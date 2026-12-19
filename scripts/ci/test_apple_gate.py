@@ -36,10 +36,11 @@ class AppleGateTests(unittest.TestCase):
                                          GITHUB_REF="refs/heads/main"), 0)
 
     def test_public_ios_jobs_are_independent_and_required(self):
-        from merge_coverage import PUBLIC
+        from merge_coverage import IOS_PARENT, PUBLIC
         from retry_apple_runner import APPLE
         workflow = Path(".github/workflows/ci.yml").read_text()
         visuals = workflow.split("\n  visuals:\n")[1].split("\n  iphone:\n")[0]
+        self.assertIn("    name: ${{ " + IOS_PARENT + " }}\n", visuals)
         self.assertIn("fail-fast: false", visuals)
         for flag, name in (("app", "iOS builds and snapshots"),
                            ("design", "iOS design-system snapshots"),

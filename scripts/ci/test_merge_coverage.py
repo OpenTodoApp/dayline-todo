@@ -60,6 +60,29 @@ class MergeCoverage(unittest.TestCase):
         status.update(state="success", creator=dict(id=1))
         self.assertFalse(self.check())
 
+    def test_skipped_ios_matrix_before_expansion(self):
+        for job in self.jobs:
+            if job["name"] in PUBLIC:
+                job["conclusion"] = "skipped"
+        self.jobs[:] = [j for j in self.jobs if not j["name"].startswith("iOS ")]
+        page = self.data["actions/runs/1/jobs?filter=latest&per_page=100"]
+        page["total_count"] = len(self.jobs)
+        self.data["commits/h/statuses?per_page=100"] = [dict(
+            context="Dayline Private / PR 50 / apple-matrix", creator=dict(id=OWNER),
+            description="Clawmac apple-matrix on h (private run 42)", state="success")]
+        self.assertFalse(self.check())
+        # Actual jobs API label from the CI-only run for PR 109.
+        parent = dict(name="matrix.name || 'iOS builds and snapshots'", conclusion="skipped")
+        self.jobs.append(parent)
+        page["total_count"] += 1
+        self.assertTrue(self.check())
+        parent["conclusion"] = "failure"
+        self.assertFalse(self.check())
+        parent["conclusion"] = "skipped"
+        self.jobs.append(dict(name="iOS Release UI", conclusion="failure"))
+        page["total_count"] += 1
+        self.assertFalse(self.check())
+
     def test_fork_needs_upstream_public_jobs_and_unchanged_ci(self):
         upstream = dict(full_name=REPO, id=1)
         fork = dict(full_name="contributor/dayline", fork=True, id=2)
