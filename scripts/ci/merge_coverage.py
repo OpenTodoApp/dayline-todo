@@ -4,8 +4,9 @@ import subprocess
 from internal_apple import result
 from private_result import OWNER, REPO, read
 
-PUBLIC = {"Mac and Watch", "iPad (Pro and mini)", "iOS builds and snapshots", "iPhone (navigation)",
-          "iPhone (editing)", "iPhone (remaining)"}
+SPLIT_IOS = {"iOS design-system snapshots", "iOS Release UI"}
+PUBLIC = SPLIT_IOS | {"Mac and Watch", "iPad (Pro and mini)", "iOS builds and snapshots",
+                      "iPhone (navigation)", "iPhone (editing)", "iPhone (remaining)"}
 REQUIRED = {"Change scope", "Linux (swift test + lint)", "Swift package tests and lint", "macOS (Xcode 27)"}
 
 
@@ -58,6 +59,8 @@ def covered(base, head, get=read, unchanged=trusted_workflows):
             return True
         if (fork or pr["user"]["id"] != OWNER or jobs.get("Mac and Watch") != "skipped"
                 or jobs.get("iOS builds and snapshots") != "skipped"
+                # A skipped matrix can appear as just its unexpanded parent.
+                or any(jobs.get(name, "skipped") != "skipped" for name in SPLIT_IOS)
                 or jobs.get("iPad (Pro and mini)") != "skipped"
                 or any(v != "skipped" for k, v in jobs.items() if k.startswith(("iPhone (", "Focused ")))):
             return False

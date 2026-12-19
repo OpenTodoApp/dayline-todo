@@ -35,6 +35,26 @@ class AppleGateTests(unittest.TestCase):
                                          LINUX="skipped", GITHUB_EVENT_NAME="push",
                                          GITHUB_REF="refs/heads/main"), 0)
 
+    def test_public_ios_jobs_are_independent_and_required(self):
+        from merge_coverage import PUBLIC
+        from retry_apple_runner import APPLE
+        workflow = Path(".github/workflows/ci.yml").read_text()
+        visuals = workflow.split("\n  visuals:\n")[1].split("\n  iphone:\n")[0]
+        self.assertIn("fail-fast: false", visuals)
+        for flag, name in (("app", "iOS builds and snapshots"),
+                           ("design", "iOS design-system snapshots"),
+                           ("release", "iOS Release UI")):
+            self.assertIn(f"- name: {name}\n            {flag}: true", visuals)
+            self.assertIn(name, PUBLIC)
+            self.assertIn(name, APPLE)
+        for outcome in ("failure", "skipped", "cancelled", ""):
+            shared = dict(CODE="true", FULL="true", SCOPE="success", VISUALS=outcome,
+                          IPHONE="success", IPAD="success")
+            self.assertNotEqual(self.check_step("Require every applicable Apple job", **shared,
+                                                PRIVATE="false", APPLE="success", FOCUSED="skipped"), 0)
+            self.assertNotEqual(self.check_step("Verify the main push or full matrix", **shared,
+                                                MAC="success", LINUX="success", ROUTE="Full"), 0)
+
     def test_public_tablet_job_is_outside_both_private_recipe_ranges(self):
         workflow = Path(".github/workflows/ci.yml").read_text()
         # The private generator extracts focused until apple, then apple

@@ -2,12 +2,14 @@
 
 The [December baseline](baseline-20261214.csv) covers 12 selected PR runs on several workflow revisions. It excludes cancelled jobs and carried-forward results. First-attempt median execution was 5.4 minutes for Linux, 82.9 for Mac with Watch and snapshots, and 32.5–37.7 for the four iPhone jobs. Only five Mac samples completed. An iPhone job waited 157.9 minutes before starting. Compare queue and execution separately.
 
-## Six public Apple jobs
+## Eight public Apple jobs
 
 | Job | Work |
 | --- | --- |
 | Mac and Watch | SwiftPM, Mac app tests and UI, macOS Design Lab, Watch build, tests and English and German snapshots |
-| iOS builds and snapshots | iOS simulator and Design Lab builds, design system, app snapshots in English and German, then the Release build's UI run on a fresh iPhone 17e |
+| iOS builds and snapshots | iOS simulator and Design Lab builds, app snapshots in English and German |
+| iOS design-system snapshots | Build only the design test bundle and its dependencies with two concurrent jobs before booting the pinned iPhone 17, then run the design-system tests |
+| iOS Release UI | Build Release and check first launch on a fresh iPhone 17e |
 | iPhone (navigation) | Navigation, settings, row actions and status, then wide iPhone |
 | iPhone (editing) | Editing, completed tasks, projects, Quick Add, repeats and sign-in flow, then isolated Inbox drag and accent persistence runs on the same build |
 | iPhone (remaining) | App unit tests and the complement of the other UI filters, including future suites, then the largest text size cases on a fresh iPhone 17e |
@@ -29,7 +31,7 @@ On Apple silicon the CI build wrapper limits a test build for one named iOS simu
 4. For a manual full run, enable **Repeat both snapshot languages** to compare the normal static-frame policy with the two-second baseline against the same references. The widget previews, browser hint and selection toolbar can finish after consecutive equal frames. Sheets, calendars and asynchronous screens retain their existing handling. Each render logs its duration. Keep references and tolerances fixed.
 5. On the same revision, compare Linux with the manual cache input off, then on twice for cold and warm runs. Only dependency repositories use the cache. Check the restore and save cost as well as the build step. There is no shared DerivedData or cross-runner build download. The measured iPhone build took about four minutes, so a transfer experiment must beat that cost including producer queue time.
 
-Main pushes select Full unless the planner verifies identical full PR coverage or the change qualifies as Content or CI. Exclude those three routes from matrix benchmarks. The iPhone budget is 110 minutes, including the iPad mini and 6.1-inch iPhone runs. Mac and Watch and iOS visuals each have 105 minutes, with 155 minutes for repeated snapshot benchmarks. Revisit limits after ten comparable runs using execution p90 and measuring queue time separately. Nightly and manual Full CI runs always select Full. Release CI repeats Full and checks unsigned archives on the same commit. Measure the release run separately, targeting 60–90 minutes including archives. Record the successful Release CI run and remaining device checks before distribution.
+Main pushes select Full unless the planner verifies identical full PR coverage or the change qualifies as Content or CI. Exclude those three routes from matrix benchmarks. The iPhone budget is 110 minutes, including the iPad mini and 6.1-inch iPhone runs. The public iOS jobs run independently with fail-fast disabled. Design-system and Release each have 55 minutes. The app snapshot job has 165 minutes, or 210 for repeated comparisons. Revisit limits after ten comparable runs using execution p90 and measuring queue time separately. Nightly and manual Full CI runs always select Full. Release CI repeats Full and checks unsigned archives on the same commit. Measure the release run separately, targeting 60–90 minutes including archives. Record the successful Release CI run and remaining device checks before distribution.
 
 ## X25519 benchmark
 
