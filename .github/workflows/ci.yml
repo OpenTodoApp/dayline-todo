@@ -476,11 +476,20 @@ jobs:
   visuals:
     needs: scope
     if: needs.scope.outputs.full == 'true' && needs.scope.outputs.private != 'true'
-    name: iOS builds and snapshots
+    # A stalled package build must not consume the app or Release runner.
+    name: ${{ matrix.name || 'iOS builds and snapshots' }}
     runs-on: xcode-27
-    # Cold hosted runners can spend 20+ minutes just building the package and
-    # another 30 building Release. Leave time to compare both locales and report.
-    timeout-minutes: ${{ inputs.repeat_snapshots && 210 || 165 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: iOS design-system snapshots
+            design: true
+          - name: iOS builds and snapshots
+            app: true
+          - name: iOS Release UI
+            release: true
+    timeout-minutes: ${{ matrix.app && (inputs.repeat_snapshots && 210 || 165) || 55 }}
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
       DERIVED_DATA: build/DerivedData
@@ -499,11 +508,14 @@ jobs:
           xcrun simctl list runtimes
 
       - name: Resolve packages from Package.resolved (as Xcode Cloud does)
+        id: resolve
+        if: matrix.app || matrix.release
         run: >
           xcodebuild -project OpenTodo.xcodeproj -scheme OpenTodo -resolvePackageDependencies
           -disableAutomaticPackageResolution -derivedDataPath "$DERIVED_DATA"
 
       - name: Build Dayline for iOS Simulator
+        if: matrix.app
         id: build_ios
         run: >
           scripts/ci/xcodebuild.sh build
@@ -512,6 +524,7 @@ jobs:
           CODE_SIGNING_ALLOWED=NO
 
       - name: Build Dayline Design Lab for iOS Simulator
+        if: matrix.app
         run: |
           scripts/ci/xcodebuild.sh build \
             -scheme OpenTodoDesignLab -destination 'generic/platform=iOS Simulator' \
@@ -519,29 +532,12 @@ jobs:
             CODE_SIGNING_ALLOWED=NO
 
       - name: Design-system snapshot tests on pinned iPhone simulator
-        if: ${{ !cancelled() && steps.build_ios.outcome == 'success' }}
-        working-directory: Packages/OpenTodoKit
+        if: matrix.design
         timeout-minutes: 35
         env:
           TEST_RUNNER_SNAPSHOT_ARTIFACTS: ${{ github.workspace }}/${{ env.RESULTS }}/snapshot-artifacts
           RESULT_BUNDLE: ${{ github.workspace }}/${{ env.RESULTS }}/test-designsystem-ios.xcresult
-        run: |
-          SNAPSHOT_DESTINATION="$(../../scripts/ci/ios-simulator-destination.py --name 'iPhone 17' --os 27.0 --per-runner "$RUNNER_NAME")"
-          xcrun simctl bootstatus "${SNAPSHOT_DESTINATION##*id=}" -b
-          mkdir -p "$TEST_RUNNER_SNAPSHOT_ARTIFACTS"
-          args=(test
-            -scheme OpenTodoKit-Package -destination "$SNAPSHOT_DESTINATION"
-            -disableAutomaticPackageResolution
-            -only-testing:OpenTodoDesignSystemTests
-            -testLanguage en -testRegion en_US
-            -collect-test-diagnostics never
-            -derivedDataPath "$GITHUB_WORKSPACE/build/DerivedData-package"
-            -resultBundlePath "$RESULT_BUNDLE")
-          if command -v xcbeautify >/dev/null 2>&1; then
-            xcodebuild "${args[@]}" 2>&1 | xcbeautify --renderer github-actions
-          else
-            xcodebuild "${args[@]}"
-          fi
+        run: bash scripts/ci/run-design-snapshots.sh
 
       - name: Build app screen snapshot tests for pinned iPhone simulator
         id: build_snapshots
@@ -564,10 +560,10 @@ jobs:
         run: bash scripts/ci/run-snapshots.sh
 
       - name: Test the Release build on a 6.1-inch iPhone
-        if: ${{ !cancelled() && steps.build_ios.outcome == 'success' }}
+        if: ${{ !cancelled() && matrix.release && steps.resolve.outcome == 'success' }}
         timeout-minutes: 40
         env:
-          # Shut down after the snapshots; the Release run gets a fresh simulator.
+          # Only a combined run has an existing snapshot simulator to stop.
           DESTINATION: ${{ steps.build_snapshots.outputs.destination }}
           GROUP: release
           NSUnbufferedIO: 'YES'
@@ -592,7 +588,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
-          name: visuals-${{ github.run_attempt }}
+          name: visuals-${{ matrix.name }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/dayline-failures
           retention-days: 5
           if-no-files-found: warn

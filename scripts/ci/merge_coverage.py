@@ -4,8 +4,11 @@ import subprocess
 from internal_apple import result
 from private_result import OWNER, REPO, read
 
-PUBLIC = {"Mac and Watch", "iPad (Pro and mini)", "iOS builds and snapshots", "iPhone (navigation)",
-          "iPhone (editing)", "iPhone (remaining)"}
+IOS = {"iOS builds and snapshots", "iOS design-system snapshots", "iOS Release UI"}
+# GitHub reports the expression itself when the job is skipped before matrix expansion.
+IOS_PARENT = "matrix.name || 'iOS builds and snapshots'"
+PUBLIC = IOS | {"Mac and Watch", "iPad (Pro and mini)", "iPhone (navigation)",
+                "iPhone (editing)", "iPhone (remaining)"}
 REQUIRED = {"Change scope", "Linux (swift test + lint)", "Swift package tests and lint", "macOS (Xcode 27)"}
 
 
@@ -56,8 +59,10 @@ def covered(base, head, get=read, unchanged=trusted_workflows):
             return False
         if all(jobs.get(k) == "success" for k in PUBLIC):
             return True
+        ios = jobs.keys() & (IOS | {IOS_PARENT})
         if (fork or pr["user"]["id"] != OWNER or jobs.get("Mac and Watch") != "skipped"
-                or jobs.get("iOS builds and snapshots") != "skipped"
+                or ios not in ({IOS_PARENT}, {"iOS builds and snapshots"}, IOS)
+                or any(jobs[name] != "skipped" for name in ios)
                 or jobs.get("iPad (Pro and mini)") != "skipped"
                 or any(v != "skipped" for k, v in jobs.items() if k.startswith(("iPhone (", "Focused ")))):
             return False

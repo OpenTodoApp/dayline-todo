@@ -46,6 +46,11 @@ class MergeCoverage(unittest.TestCase):
                       description="Clawmac apple-matrix on h (private run 42)", state="success")
         self.data["commits/h/statuses?per_page=100"] = [status]
         self.assertTrue(self.check())
+        for name in ("iOS design-system snapshots", "iOS Release UI"):
+            job = next(item for item in self.jobs if item["name"] == name)
+            job["conclusion"] = "failure"
+            self.assertFalse(self.check())
+            job["conclusion"] = "skipped"
         self.jobs.append(dict(name="Focused Mac tests", conclusion="success"))
         self.data["actions/runs/1/jobs?filter=latest&per_page=100"]["total_count"] += 1
         self.assertFalse(self.check())
@@ -53,6 +58,29 @@ class MergeCoverage(unittest.TestCase):
         status["state"] = "pending"
         self.assertFalse(self.check())
         status.update(state="success", creator=dict(id=1))
+        self.assertFalse(self.check())
+
+    def test_skipped_ios_matrix_before_expansion(self):
+        for job in self.jobs:
+            if job["name"] in PUBLIC:
+                job["conclusion"] = "skipped"
+        self.jobs[:] = [j for j in self.jobs if not j["name"].startswith("iOS ")]
+        page = self.data["actions/runs/1/jobs?filter=latest&per_page=100"]
+        page["total_count"] = len(self.jobs)
+        self.data["commits/h/statuses?per_page=100"] = [dict(
+            context="Dayline Private / PR 50 / apple-matrix", creator=dict(id=OWNER),
+            description="Clawmac apple-matrix on h (private run 42)", state="success")]
+        self.assertFalse(self.check())
+        # Actual jobs API label from the CI-only run for PR 109.
+        parent = dict(name="matrix.name || 'iOS builds and snapshots'", conclusion="skipped")
+        self.jobs.append(parent)
+        page["total_count"] += 1
+        self.assertTrue(self.check())
+        parent["conclusion"] = "failure"
+        self.assertFalse(self.check())
+        parent["conclusion"] = "skipped"
+        self.jobs.append(dict(name="iOS Release UI", conclusion="failure"))
+        page["total_count"] += 1
         self.assertFalse(self.check())
 
     def test_fork_needs_upstream_public_jobs_and_unchanged_ci(self):
