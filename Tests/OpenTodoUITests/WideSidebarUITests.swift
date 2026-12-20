@@ -388,7 +388,11 @@ final class WideSidebarUITests: XCTestCase {
         // returning inspector before sending the positive control exactly once.
         guard waitForStableControl(when, "The inspector is interactive again", in: app) else { return }
         try press(.commandD, in: app)
-        waitUntil("Without the sheet ⌘D completes the task", in: app, timeout: 5) { !row.exists }
+        waitForScreen("Without the sheet ⌘D completes the task", in: app) { screen in
+            screen["wide-sidebar-today"]?.isSelected == true
+                && screen["task-row-fixture-en-call-plumber"] != nil
+                && screen["task-row-fixture-en-electricity-bill"] == nil
+        }
     }
 
     /// The detail's When sheet stays open while the window changes its width class: turning

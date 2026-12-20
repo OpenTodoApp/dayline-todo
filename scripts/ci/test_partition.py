@@ -135,6 +135,14 @@ class PartitionTests(unittest.TestCase):
             verify(report, partition("ipad")[1])
         self.assertEqual(verify(report, partition("small-ipad")[1]), len(cases) + len(pad) - len(SMALL_IPAD_SKIPS))
 
+    def test_hosted_pro_keeps_every_filter_and_required_flow_once(self):
+        for full, sidebar, audits in zip(partition("ipad"), partition("ipad-sidebar"), partition("ipad-audits")):
+            self.assertCountEqual(full, sidebar + audits)
+            self.assertTrue(sidebar)
+            self.assertTrue(audits)
+            self.assertTrue(all("WideAccessibilityAuditTests" in item for item in audits))
+        self.assertLessEqual(set(PAD_FLOWS), set(partition("ipad-sidebar")[1]))
+
     def test_largest_text_requires_each_case_on_its_own_device(self):
         filters, required = partition("largest-text")
         self.assertEqual(filters, ["-only-testing:" + case for case in LARGEST_TEXT])

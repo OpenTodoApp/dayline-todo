@@ -8,6 +8,36 @@ from report_timings import cases, job_table, label, results, test_nodes as read_
 
 
 class ReportingTests(unittest.TestCase):
+    def test_only_hosted_mac_reports_count_constraint_signatures(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "test-macos-unit.xcresult").mkdir()
+            (root / "dayline-summary.md").write_text("1 failed")
+            logs = root / "Library/Logs/DiagnosticReports"
+            logs.mkdir(parents=True)
+            signature = "private data: more Update Constraints in Window passes"
+            (logs / "Dayline-1.ips").write_text(signature)
+            (logs / "Dayline-2.ips").write_text("-[NSWindow updateConstraintsIfNeeded]")
+            (logs / "Other-3.ips").write_text(signature)
+            (logs / "Dayline-4.ips").symlink_to(logs / "Dayline-1.ips")
+            old = logs / "Dayline-5.ips"
+            old.write_text(signature)
+            os.utime(old, (1, 1))
+            for runner in ("github-hosted", "self-hosted"):
+                env = dict(os.environ, HOME=tmp, RUNNER_TEMP=tmp, PHONE="false", RESULTS=tmp,
+                           RUNNER_ENVIRONMENT=runner)
+                run = subprocess.run(["bash", "scripts/ci/failure-report.sh"], env=env,
+                                     capture_output=True, text=True, check=True)
+                out = root / "dayline-failures"
+                self.assertEqual(list(out.iterdir()), [out / "summary.md"])
+                summary = (out / "summary.md").read_text()
+                self.assertEqual(summary, "1 failed" + run.stdout)
+                self.assertNotIn("private", summary)
+                if runner == "github-hosted":
+                    self.assertIn("reports: 2, excess constraint passes: 1, NSWindow constraint frames: 1", summary)
+                else:
+                    self.assertEqual(run.stdout, "")
+
     def test_artifacts_exclude_desktop_and_raw_logs(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
