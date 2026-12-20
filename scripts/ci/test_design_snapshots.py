@@ -44,7 +44,8 @@ class DesignSnapshots(unittest.TestCase):
     def test_build_before_boot_and_verify(self):
         run = self.invoke()
         self.assertEqual(run.returncode, 0, run.stderr)
-        build, boot, test, proof = run.stdout.splitlines()
+        build, boot, test, proof, shutdown = run.stdout.splitlines()
+        self.assertEqual(shutdown, "simctl shutdown phone")
         self.assertTrue(build.startswith("build-for-testing "))
         self.assertIn("-jobs 2 COMPILER_INDEX_STORE_ENABLE=NO", build)
         self.assertEqual(boot, "simctl bootstatus phone -b")
@@ -56,5 +57,7 @@ class DesignSnapshots(unittest.TestCase):
         failed = self.invoke(fail="build-for-testing")
         self.assertEqual(failed.returncode, 65)
         self.assertNotIn("bootstatus", failed.stdout)
-        self.assertEqual(self.invoke(fail="test-without-building").returncode, 65)
+        failed = self.invoke(fail="test-without-building")
+        self.assertEqual(failed.returncode, 65)
+        self.assertTrue(failed.stdout.endswith("simctl shutdown phone\n"))
         self.assertNotEqual(self.invoke(suite="Unrelated").returncode, 0)

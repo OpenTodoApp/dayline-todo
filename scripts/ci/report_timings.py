@@ -118,7 +118,8 @@ def test_nodes(bundle):
 
 
 def result(bundle, kind):
-    raw = subprocess.check_output(["xcrun", "xcresulttool", "get", "test-results", kind, "--path", str(bundle)])
+    raw = subprocess.check_output(["xcrun", "xcresulttool", "get", "test-results", kind, "--path", str(bundle)],
+                                  timeout=30)
     return json.loads(raw)
 
 
@@ -135,7 +136,7 @@ def results(root):
                 print("\n- Failed:", label(failure.get("testName") or failure.get("testIdentifierString")))
             for line in timing_lines(test_nodes(bundle)):
                 print(line)
-        except (OSError, ValueError, KeyError, subprocess.CalledProcessError):
+        except (OSError, ValueError, KeyError, subprocess.SubprocessError):
             print("Result incomplete. See the failed step.")
 
 

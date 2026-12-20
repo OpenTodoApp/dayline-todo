@@ -45,6 +45,7 @@ args=(-scheme "$scheme" -destination "$destination" -disableAutomaticPackageReso
       -derivedDataPath "$GITHUB_WORKSPACE/build/DerivedData-package")
 run_xcode build-for-testing "${args[@]}" -jobs 2 COMPILER_INDEX_STORE_ENABLE=NO
 xcrun simctl bootstatus "${destination##*id=}" -b
+trap 'rm -f "$file"; xcrun simctl shutdown "${destination##*id=}" 2>/dev/null || true' EXIT
 run_xcode test-without-building "${args[@]}" -parallel-testing-enabled NO \
     -testLanguage en -testRegion en_US -collect-test-diagnostics never \
     -resultBundlePath "$RESULT_BUNDLE"

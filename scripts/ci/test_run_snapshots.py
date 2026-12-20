@@ -7,7 +7,9 @@ import subprocess
 import tempfile
 import unittest
 
-from screen_snapshots import groups, passed
+from unittest.mock import patch
+
+from screen_snapshots import groups, main, passed
 
 
 def plan(count):
@@ -78,16 +80,39 @@ echo "$2 $4 $TEST_RUNNER_DAYLINE_SNAPSHOT_BASELINE ${!#}" >> calls
                 self.assertEqual(code, 1 if failure else 0)
                 self.assertEqual(calls, ["simctl bootstatus owned-device -b",
                                          "en en_US current results/test-screens-en_US-current-1.xcresult",
-                                         "de de_DE current results/test-screens-de_DE-current-1.xcresult"])
+                                         "de de_DE current results/test-screens-de_DE-current-1.xcresult",
+                                         "simctl shutdown owned-device"])
 
     def test_public_job_only_repeats_its_own_language(self):
         for region in ("en_US", "de_DE"):
             code, calls = self.simulate(region=region, repeat=True)
             self.assertEqual(code, 0)
-            self.assertEqual(calls[1:], [
+            self.assertEqual(calls[-1], "simctl shutdown owned-device")
+            self.assertEqual(calls[1:-1], [
                 f"{region[:2]} {region} {policy} results/test-screens-{region}-{policy}-1.xcresult"
                 for policy in ("current", "baseline")])
         self.assertNotEqual(self.simulate(region="unknown")[0], 0)
+
+    def test_exact_methods_skip_discovery_and_require_all_results_in_both_languages(self):
+        env = dict(SNAPSHOT_METHODS="quickAddSheet(_:) quickAddSheetEmpty(_:)", SNAPSHOT_REGION="both",
+                   DESTINATION="phone", RESULTS="results", DERIVED_DATA="build", REPEAT_SNAPSHOTS="false")
+        incomplete = {"testNodes": [{"nodeType": "Test Case", "result": "Passed",
+                                      "nodeIdentifier": "ScreenSnapshotTests/quickAddSheet(_:)"}]}
+        with patch.dict(os.environ, env), patch("screen_snapshots.subprocess.run") as run, \
+                patch("screen_snapshots.subprocess.check_output", return_value=json.dumps(incomplete).encode()), \
+                patch.object(Path, "write_bytes"), patch("builtins.print"):
+            self.assertEqual(main(), 1)
+            self.assertEqual(run.call_count, 2)
+            for call, locale in zip(run.call_args_list, ("en_US", "de_DE")):
+                args = call.args[0]
+                self.assertIn(locale, args)
+                self.assertNotIn("-enumerate-tests", args)
+                for name in env["SNAPSHOT_METHODS"].split():
+                    self.assertIn("-only-testing:OpenTodoSnapshotTests/ScreenSnapshotTests/" + name, args)
+            for invalid in ("unknown(_:)", "quickAddSheet(_:) quickAddSheet(_:)"):
+                with patch.dict(os.environ, SNAPSHOT_METHODS=invalid), self.assertRaises(ValueError):
+                    main()
+            self.assertEqual(run.call_count, 2)
 
     def test_every_identifier_runs_once_as_the_suite_grows(self):
         for count in (1, 22, 23, 87, 89):

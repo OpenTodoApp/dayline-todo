@@ -14,20 +14,19 @@ if [[ ${DAYLINE_IPAD_JOB:-} == ipad && ${GITHUB_JOB:-} == iphone ]]; then
         exit 0
     fi
 fi
-selection="$(python3 scripts/ci/partition.py "$GROUP" filters)"
-read -r -a filters <<< "$selection"
 scheme=OpenTodo
 # Runs the selection on $2 and checks the coverage that the label $1 requires there.
 run_partition() {
-    local label="$1" destination="$2" expected
-    local required
+    local label="$1" destination="$2" expected filters selection required
+    selection="$(python3 scripts/ci/partition.py "$label" filters)"
+    read -r -a filters <<< "$selection"
     required="$(python3 scripts/ci/partition.py "$label" required)"
     [[ -n "$required" ]] || { echo "No required cases for $label" >&2; exit 1; }
     read -r -a expected <<< "$required"
     bundle="$RESULTS/test-$label.xcresult"
     echo "Testing $label on $destination"
     local -a runner=(xcodebuild)
-    if [[ $label == ipad || $label == small-ipad ]]; then
+    if [[ $label == ipad || $label == ipad-sidebar || $label == small-ipad ]]; then
         # The dedicated iPad runner handles XCTest input directly. The host
         # HID client acknowledges events there without moving the selection.
         if [[ ${RUNNER_NAME:-} == dayline-mini ]]; then
@@ -74,7 +73,15 @@ case $GROUP in
         ;;
     ipad)
         fresh_device iPad-Pro-13-inch-M5-12GB
-        run_partition "$GROUP" "platform=iOS Simulator,id=$device"
+        if [[ ${DAYLINE_IPAD_JOB:-} == ipad && ${GITHUB_JOB:-} == ipad && ${RUNNER_NAME:-} != dayline-mini ]]; then
+            # The first UI query after the four accessibility audits has hung
+            # on hosted Pro runs. Keep keyboard input and audits in separate
+            # XCTest processes, with independent coverage checks on this device.
+            run_partition ipad-sidebar "platform=iOS Simulator,id=$device"
+            run_partition ipad-audits "platform=iOS Simulator,id=$device"
+        else
+            run_partition ipad "platform=iOS Simulator,id=$device"
+        fi
         ;;
     small-ipad)
         fresh_device iPad-mini-A17-Pro

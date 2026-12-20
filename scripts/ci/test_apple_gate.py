@@ -43,15 +43,19 @@ class AppleGateTests(unittest.TestCase):
         self.assertIn("    name: ${{ " + IOS_PARENT + " }}\n", visuals)
         self.assertIn("fail-fast: false", visuals)
         self.assertIn("SNAPSHOT_REGION: ${{ matrix.region }}", visuals)
-        self.assertEqual(visuals.count("builds: true"), 1)
-        self.assertIn("region: en_US\n            builds: true", visuals)
-        for flag, name in (("region: en_US", "iOS builds and snapshots"),
-                           ("region: de_DE", "iOS snapshots (de_DE)"),
-                           ("design: true", "iOS design-system snapshots"),
-                           ("release: true", "iOS Release UI")):
-            self.assertIn(f"- name: {name}\n            {flag}", visuals)
-            self.assertIn(name, PUBLIC)
-            self.assertIn(name, APPLE)
+        self.assertIn("matrix: ${{ fromJSON(needs.scope.outputs.visuals) }}", visuals)
+        self.assertIn("SNAPSHOT_METHODS: ${{ matrix.methods }}", visuals)
+        self.assertIn("needs.scope.outputs.watch_snapshots != 'false'", workflow)
+        from snapshot_scope import FULL
+        self.assertEqual(FULL, [
+            dict(name="iOS design-system snapshots", design=True),
+            dict(name="iOS builds and snapshots", region="en_US", builds=True),
+            dict(name="iOS snapshots (de_DE)", region="de_DE"),
+            dict(name="iOS Release UI", release=True),
+        ])
+        for job in FULL:
+            self.assertIn(job["name"], PUBLIC)
+            self.assertIn(job["name"], APPLE)
         for outcome in ("failure", "skipped", "cancelled", ""):
             shared = dict(CODE="true", FULL="true", SCOPE="success", VISUALS=outcome,
                           IPHONE="success", IPAD="success")
