@@ -120,6 +120,11 @@ struct MacTaskListColumn: View {
                     }
             }
         }
+        // The banner's wrapped text above the list made the column's minimum size depend
+        // on its width. The split view then asked for one more Update Constraints pass
+        // after another until AppKit ended the app, at launch with "Sign in again" shown.
+        // The column never needs a minimum of its own; the window's minimum covers it.
+        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         // A container of its own: an identifier on a plain stack goes to the elements
         // inside it and replaced the banner's "signInAgain" (issue #105).
         .accessibilityElement(children: .contain)
