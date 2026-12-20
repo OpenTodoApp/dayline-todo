@@ -97,13 +97,17 @@ struct MacShell: View {
     /// Narrow windows close the inspector first, then the sidebar (docs/design.md).
     @State private var inspectorAutoHide = ColumnAutoHide(threshold: 860)
     @State private var sidebarAutoHide = ColumnAutoHide(threshold: 640)
+    /// The widths the inspector needs room among; it shows only when it fits (crash on resize).
+    @State private var inspectorRoom = InspectorRoom()
+    /// Widths measured during a layout pass, applied once the pass has ended.
+    @State private var pendingWidths = PendingColumnWidths()
     /// The window is narrower than where the sidebar hides on its own.
     @State private var isSidebarNarrow = false
 
     @Binding private var storedSidebar: String
     @Binding private var showsInspector: Bool
-    /// The inspector column: ``showsInspector`` where the list offers one
-    /// (``offersInspector``), else closed (``syncInspectorColumn()``).
+    /// The inspector column: ``showsInspector`` where the list offers one and it fits
+    /// (``canPresentInspector``), else closed (``syncInspectorColumn()``).
     ///
     /// The inspector gets this state's own binding, not one made of closures: SwiftUI keeps
     /// the inspector's binding with the split view's columns, which can outlive the window's
@@ -112,7 +116,7 @@ struct MacShell: View {
     /// SwiftUI writes the column it closes for the Trash or the project overview into the
     /// binding it kept from the list before, and the inspector stayed closed in every list
     /// after. Only a list that offers the inspector passes the column on.
-    @State private var inspectorColumn = true
+    @State private var inspectorColumn = false
     /// The user hid the sidebar: the window opens without it again (audit F-11).
     @Binding private var hidesSidebar: Bool
     /// Weekend's day for Schedule › Weekend on several tasks (``WhenPreferences``).
@@ -151,7 +155,7 @@ struct MacShell: View {
     /// Filters & Labels and Reporting open a task beside the list they show.
     private func showInInspector(_ id: TaskID) {
         selection = [id]
-        showsInspector = true
+        showInspector()
     }
 
     var body: some View {
@@ -167,6 +171,11 @@ struct MacShell: View {
                 }
                 .focused($focus, equals: .sidebar)
                 .navigationSplitViewColumnWidth(min: 180, ideal: 248, max: 340)
+                .onGeometryChange(for: CGFloat.self) { proxy in
+                    proxy.size.width
+                } action: { width in
+                    scheduleWidths { $0.sidebar = Double(width) }
+                }
         } detail: {
             MacTaskListColumn(
                 lists: lists,
@@ -192,7 +201,6 @@ struct MacShell: View {
             .macUndoStatus(lists.undo) { [undoRegistrar] step in undoRegistrar.undo(step) }
             .navigationTitle(title)
             .navigationSubtitle(subtitle)
-            .frame(minWidth: 260)
             .inspector(isPresented: $inspectorColumn) {
                 MacInspector(
                     lists: lists,
@@ -204,6 +212,11 @@ struct MacShell: View {
                     shownTasks: shownTasks
                 )
                 .inspectorColumnWidth(min: 260, ideal: 320, max: 480)
+                .onGeometryChange(for: CGFloat.self) { proxy in
+                    proxy.size.width
+                } action: { width in
+                    scheduleWidths { $0.inspector = Double(width) }
+                }
             }
             .toolbar { toolbar }
         }
@@ -239,7 +252,7 @@ struct MacShell: View {
         .onGeometryChange(for: CGFloat.self) { proxy in
             proxy.size.width
         } action: { width in
-            adapt(toWidth: Double(width))
+            scheduleWidths { $0.window = Double(width) }
         }
         .onChange(of: showsInspector) { _, shown in
             syncInspectorColumn()
@@ -249,10 +262,14 @@ struct MacShell: View {
                 returnToListAfterInspector()
             }
         }
-        .onChange(of: offersInspector, initial: true) { syncInspectorColumn() }
+        .onChange(of: canPresentInspector, initial: true) { syncInspectorColumn() }
         .onChange(of: inspectorColumn) { _, shown in
             // The user closed or opened the column itself; elsewhere it is SwiftUI closing it.
-            if offersInspector, shown != showsInspector { showsInspector = shown }
+            guard canPresentInspector else {
+                if shown { syncInspectorColumn() }
+                return
+            }
+            if shown != showsInspector { showsInspector = shown }
         }
         .onChange(of: columnVisibility) { _, visibility in
             if visibility != .detailOnly { sidebarAutoHide.columnShown() }
@@ -356,10 +373,10 @@ struct MacShell: View {
         }
         ToolbarItem(placement: .primaryAction) {
             Button {
-                showsInspector.toggle()
+                toggleInspector()
             } label: {
                 Label {
-                    showsInspector ? Text("Hide Inspector", tableName: "Mac") : Text("Show Inspector", tableName: "Mac")
+                    inspectorColumn ? Text("Hide Inspector", tableName: "Mac") : Text("Show Inspector", tableName: "Mac")
                 } icon: {
                     Image(systemName: "sidebar.trailing")
                 }
@@ -380,14 +397,18 @@ struct MacShell: View {
         isSearching || sidebarSelection?.hasInspector != false
     }
 
-    /// Opens or closes the inspector column as ``showsInspector`` and ``offersInspector`` say.
+    /// Automatic closures must leave the user's preference intact for wider windows.
+    private var canPresentInspector: Bool {
+        offersInspector && inspectorRoom.fits(sidebarShown: columnVisibility != .detailOnly)
+    }
+
     private func syncInspectorColumn() {
-        let shown = showsInspector && offersInspector
+        let shown = showsInspector && canPresentInspector
         if inspectorColumn != shown { inspectorColumn = shown }
     }
 
     private var inspectorHelp: Text {
-        showsInspector
+        inspectorColumn
             ? Text("Hide Inspector (⌥⌘I)", tableName: "Mac")
             : Text("Show Inspector (⌥⌘I)", tableName: "Mac")
     }
@@ -629,6 +650,45 @@ struct MacShell: View {
         await model.run()
     }
 
+    /// Records a width measured in a layout pass and applies it after the pass. Showing
+    /// or hiding a column inside the pass that measured it changes the split view's sizes
+    /// while AppKit updates them; a live resize applies only the latest widths.
+    private func scheduleWidths(_ change: (inout PendingColumnWidths) -> Void) {
+        let isScheduled = !pendingWidths.isEmpty
+        change(&pendingWidths)
+        guard !isScheduled else { return }
+        DispatchQueue.main.async {
+            let widths = pendingWidths
+            pendingWidths = PendingColumnWidths()
+            // A closed column keeps the width it had.
+            if let sidebar = widths.sidebar, sidebar > 0 { inspectorRoom.sidebarWidth = sidebar }
+            if let inspector = widths.inspector, inspector > 0 { inspectorRoom.inspectorWidth = inspector }
+            if let window = widths.window {
+                inspectorRoom.windowWidth = window
+                adapt(toWidth: window)
+            }
+        }
+    }
+
+    private func toggleInspector() {
+        if inspectorColumn {
+            showsInspector = false
+        } else {
+            showInspector()
+        }
+    }
+
+    /// The user opens the inspector. In a window too narrow for it beside the sidebar, the
+    /// sidebar closes, as narrowing the window would have closed the inspector first.
+    private func showInspector() {
+        showsInspector = true
+        guard columnVisibility != .detailOnly,
+            !inspectorRoom.fits(sidebarShown: true),
+            inspectorRoom.fits(sidebarShown: false)
+        else { return }
+        columnVisibility = .detailOnly
+    }
+
     /// Narrow windows: the inspector closes first, then the sidebar. Each comes back
     /// when the window is wide enough again, unless the user changed it meanwhile.
     private func adapt(toWidth width: Double) {
@@ -700,7 +760,7 @@ struct MacShell: View {
             offersRamble: newTaskWithRambleAction != nil,
             isCovered: isCovered,
             showsCompleted: selectedProjectID.map { completedVisibility.showsCompleted(in: $0) },
-            isInspectorShown: showsInspector,
+            isInspectorShown: inspectorColumn,
             offersInspector: offersInspector,
             canPrint: MacListPrintout.isPrintable(sidebarSelection, isSearching: isSearching),
             selection: taskMenuCommands.map(MacSelectionMenu.init),
@@ -733,7 +793,7 @@ struct MacShell: View {
         case .toggleShowsCompleted:
             MacSelectionKeys.perform(toggleShowsCompleted)
         case .toggleInspector:
-            MacSelectionKeys.perform { showsInspector.toggle() }
+            MacSelectionKeys.perform(toggleInspector)
         case .print:
             MacSelectionKeys.perform(printList)
         case .retrySync:
@@ -1034,8 +1094,8 @@ struct MacShell: View {
     /// When popover.
     private func reveal(_ id: TaskID, focusing field: MacFocus?, pickingWhen: Bool = false) {
         selection = [id]
-        let wasShown = showsInspector
-        showsInspector = true
+        let wasShown = inspectorColumn
+        showInspector()
         inspectorAutoHide.columnShown()
         Task {
             // Let the inspector (or the new task's detail) appear first.
@@ -1090,5 +1150,14 @@ struct MovingTasks: Identifiable {
     MacRootView()
         .environment(\.repository, FixtureScenario.empty.makeRepository())
         .frame(width: 1_100, height: 700)
+}
+
+/// Column widths measured during a layout pass, waiting to be applied after it.
+private struct PendingColumnWidths {
+    var window: Double?
+    var sidebar: Double?
+    var inspector: Double?
+
+    var isEmpty: Bool { window == nil && sidebar == nil && inspector == nil }
 }
 #endif

@@ -62,23 +62,47 @@ struct AcceptedAuditIssue: Sendable {
         return accepted
     }
 
-    /// Whether `issue` is this accepted issue.
+    /// Missing geometry can never justify an exception.
     @MainActor
-    func matches(_ issue: XCUIAccessibilityAuditIssue, in app: XCUIApplication) -> Bool {
-        guard issue.auditType == type, let element = issue.element, element.exists else { return false }
-        let frame = element.frame
-        guard !frame.isEmpty else { return false }
+    fileprivate func matches(_ type: XCUIAccessibilityAuditType, reading: AuditReading) -> Bool {
+        guard type == self.type, let frame = reading.element?.frame, !frame.isEmpty,
+            let screen = reading.screen
+        else { return false }
         switch place {
         case .pastTheWindowEdge:
-            let window = app.windows.firstMatch.frame
+            guard let window = screen.firstDescendant(where: { $0.elementType == .window })?.frame
+            else { return false }
             return !window.isEmpty && !window.insetBy(dx: -1, dy: -1).contains(frame)
         case .inside(let identifiers):
-            return identifiers.contains { identifier in
-                app.descendants(matching: .any).matching(identifier: identifier).allElementsBoundByIndex.contains {
-                    $0.frame.insetBy(dx: -1, dy: -1).contains(frame)
-                }
-            }
+            return screen.firstDescendant {
+                identifiers.contains($0.identifier) && $0.frame.insetBy(dx: -1, dy: -1).contains(frame)
+            } != nil
         }
+    }
+}
+
+/// One reading per finding. Looking up the live element again for the keyboard, each
+/// exception and the log repeats XCTest's retries if SwiftUI has replaced that element.
+/// Never reuse geometry across findings: the system audit can change the layout.
+@MainActor
+private struct AuditReading {
+    let element: (any XCUIElementSnapshot)?
+    let screen: (any XCUIElementSnapshot)?
+
+    init(_ issue: XCUIAccessibilityAuditIssue, in app: XCUIApplication) {
+        element = try? issue.element?.snapshot()
+        screen = element == nil ? nil : try? app.snapshot()
+    }
+}
+
+extension XCUIElementSnapshot {
+    @MainActor
+    fileprivate func firstDescendant(where matches: (any XCUIElementSnapshot) -> Bool) -> (any XCUIElementSnapshot)? {
+        for child in children {
+            if matches(child) { return child }
+            if let match = child.firstDescendant(where: matches) { return match }
+        }
+        return nil
     }
 }
 
@@ -125,25 +149,28 @@ extension XCTestCase {
             XCTAssertEqual(
                 app.state, .runningForeground,
                 "The app is in front before the audit of \(screen) (state \(app.state.rawValue))")
+            let exceptions = AcceptedAuditIssue.everywhere + accepting
             var reported: [String] = []
             do {
                 try app.performAccessibilityAudit(for: types) { issue in
-                    if Self.belongsToSystemKeyboard(issue, in: app) {
+                    let reading = AuditReading(issue, in: app)
+                    if Self.belongsToSystemKeyboard(issue, reading: reading) {
                         activity.attach(
-                            Self.description(of: issue), named: "Ignored: an issue of the system keyboard (issue #319)")
+                            Self.description(of: issue, reading: reading),
+                            named: "Ignored: an issue of the system keyboard (issue #319)")
                         return true
                     }
-                    if let accepted = (AcceptedAuditIssue.everywhere + accepting).first(where: {
-                        $0.matches(issue, in: app)
+                    if let accepted = exceptions.first(where: {
+                        $0.matches(issue.auditType, reading: reading)
                     }) {
-                        let description = Self.description(of: issue)
+                        let description = Self.description(of: issue, reading: reading)
                         print("OpenTodoUITests: accepted in the audit of \(screen): \(accepted.reason)")
                         print("OpenTodoUITests:   \(description.replacingOccurrences(of: "\n", with: " | "))")
                         activity.attach(description, named: "Accepted: \(accepted.reason)")
                         return true
                     }
                     guard outcome == .reported, !AuditOutcome.isStrict else { return false }
-                    reported.append(Self.description(of: issue))
+                    reported.append(Self.description(of: issue, reading: reading))
                     return true
                 }
             } catch {
@@ -170,11 +197,9 @@ extension XCTestCase {
 
     /// The issue and the element it is about, as text.
     @MainActor
-    private static func description(of issue: XCUIAccessibilityAuditIssue) -> String {
+    private static func description(of issue: XCUIAccessibilityAuditIssue, reading: AuditReading) -> String {
         var lines = [issue.compactDescription, issue.detailedDescription]
-        // An audit can report a row SwiftUI has already replaced. Capture its
-        // diagnostics in one read instead of resolving three separate queries.
-        if let element = issue.element, let element = try? element.snapshot() {
+        if let element = reading.element {
             lines.append("\"\(element.label)\", identifier \"\(element.identifier)\", frame \(element.frame)")
         } else {
             lines.append("no element")
@@ -191,16 +216,15 @@ extension XCTestCase {
     /// names a keyboard class, or its element is a descendant of the keyboard (the same
     /// type at the same place).
     @MainActor
-    private static func belongsToSystemKeyboard(_ issue: XCUIAccessibilityAuditIssue, in app: XCUIApplication) -> Bool {
+    private static func belongsToSystemKeyboard(_ issue: XCUIAccessibilityAuditIssue, reading: AuditReading) -> Bool {
         let described = issue.compactDescription + " " + issue.detailedDescription
         if keyboardClassPrefixes.contains(where: { described.contains($0) }) { return true }
-        let keyboard = app.keyboards.firstMatch
-        guard let element = issue.element, element.exists, keyboard.exists else { return false }
-        let frame = element.frame
-        guard !frame.isEmpty else { return false }
-        return keyboard.descendants(matching: element.elementType).allElementsBoundByIndex.contains {
-            $0.frame == frame
-        }
+        guard let element = reading.element, !element.frame.isEmpty,
+            let keyboard = reading.screen?.firstDescendant(where: { $0.elementType == .keyboard })
+        else { return false }
+        return keyboard.firstDescendant {
+            $0.elementType == element.elementType && $0.frame == element.frame
+        } != nil
     }
 }
 

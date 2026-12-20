@@ -19,7 +19,7 @@ final class RowActionsTests: XCTestCase {
         row.swipeRight()
         if !row.waitForNonExistence(timeout: 2) {
             let complete = button("row-action-complete", label: "Complete", in: app)
-            XCTAssertTrue(complete.waitForExistence(timeout: 5), "The swipe offers Complete")
+            XCTAssertTrue(complete.waitForPresence(timeout: 5), "The swipe offers Complete")
             complete.tap()
         }
 
@@ -46,7 +46,7 @@ final class RowActionsTests: XCTestCase {
         XCTAssertTrue(labelled("Move to Project", in: app).exists, "The menu offers Move to Project")
         priority.tap()
         let first = button("row-priority-1", label: "Priority 1", in: app)
-        XCTAssertTrue(first.waitForExistence(timeout: 5), "Priority lists Priority 1")
+        XCTAssertTrue(first.waitForPresence(timeout: 5), "Priority lists Priority 1")
         first.tap()
 
         let undo = app.buttons["undo-button"]

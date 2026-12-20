@@ -18,7 +18,8 @@ class MergeProofTests(unittest.TestCase):
             for g in GROUPS]
         self.jobs = [dict(name=name, conclusion="success") for name in
                      ("Change scope", "Swift package tests and lint", "Linux (swift test + lint)", "macOS (Xcode 27)")]
-        self.jobs.extend(dict(name=name, conclusion="skipped") for name in ("Mac and Watch", "iOS builds and snapshots"))
+        self.jobs.extend(dict(name=name, conclusion="skipped") for name in
+                         ("Mac and Watch", "iOS builds and snapshots", "iPad (Pro and mini)"))
         self.data = {
             "commits/main": dict(sha=self.sha, parents=[dict(sha=base)], commit=dict(tree=dict(sha="tree"))),
             f"commits/{self.sha}/pulls": [self.pr],

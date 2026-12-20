@@ -8,20 +8,24 @@ final class HelpUITests: XCTestCase {
         continueAfterFailure = false
         let app = XCUIApplication.launchWithFixtures()
         let account = app.buttons["account-button"].firstMatch
-        XCTAssertTrue(account.waitForExistence(timeout: 12))
+        XCTAssertTrue(account.waitForPresence(timeout: 12))
         account.tap()
 
+        // Read the sheet and its first rows together while the form is appearing.
+        waitForScreen("Settings opens with its Sync row", in: app) { screen in
+            screen["settings-close"] != nil && screen["settings-page-sync"]?.elementType == .button
+        }
         let help = app.buttons["settings-help"].firstMatch
-        XCTAssertTrue(app.buttons["settings-page-sync"].firstMatch.waitForExistence(timeout: 5))
-        for _ in 0..<4 where !(help.exists && help.isHittable) {
-            app.buttons["settings-page-sync"].firstMatch.exists
-                ? app.buttons["settings-page-sync"].firstMatch.swipeUp() : app.swipeUp()
+        let sync = app.buttons["settings-page-sync"].firstMatch
+        for _ in 0..<4 {
+            if help.exists && help.isHittable { break }
+            if sync.exists && sync.isHittable { sync.swipeUp() } else { app.swipeUp() }
         }
         waitUntil("Help can be tapped", in: app) { help.exists && help.isHittable }
         help.tap()
 
         let first = app.descendants(matching: .any)["help-row-first-steps"].firstMatch
-        XCTAssertTrue(first.waitForExistence(timeout: 5), "Help lists its articles")
+        XCTAssertTrue(first.waitForPresence(timeout: 5), "Help lists its articles")
         first.tap()
         let title = app.staticTexts["help-article-title"].firstMatch
         XCTAssertTrue(title.waitForExistence(timeout: 5), "The article opens")
@@ -30,7 +34,7 @@ final class HelpUITests: XCTestCase {
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
         let field = app.searchFields.firstMatch
-        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertTrue(field.waitForPresence(timeout: 5))
         field.tap()
         field.typeText("recurring")
         waitForScreen("The search finds the article by a word it doesn't use", in: app) { screen in
@@ -49,7 +53,7 @@ final class MacHelpUITests: XCTestCase {
         let app = XCUIApplication.launchMac()
         app.menuBars.menuBarItems["Help"].click()
         let command = app.menuItems["Dayline Help"].firstMatch
-        XCTAssertTrue(command.waitForExistence(timeout: 5), "The Help menu has Dayline Help")
+        XCTAssertTrue(command.waitForPresence(timeout: 5), "The Help menu has Dayline Help")
         command.click()
 
         let window = app.windows["help"].firstMatch

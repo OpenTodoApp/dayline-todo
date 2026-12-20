@@ -51,10 +51,10 @@ final class OnboardingTests: XCTestCase {
         let app = XCUIApplication.signIn(
             scenario: "tunnelOnly", defaults: ["OpenTodoResetOnboarding": "YES"], flags: ["--onboarding"])
         let next = app.buttons["onboarding.continue"]
-        XCTAssertTrue(next.waitForExistence(timeout: 10), "The onboarding comes before the sign-in flow")
+        XCTAssertTrue(next.waitForPresence(timeout: 10), "The onboarding comes before the sign-in flow")
         next.tap()
         let connect = app.buttons["onboarding.connectServer"]
-        XCTAssertTrue(connect.waitForExistence(timeout: 5))
+        XCTAssertTrue(connect.waitForPresence(timeout: 5))
         connect.tap()
 
         XCTAssertTrue(app.textFields["signIn.server"].waitForExistence(timeout: 5), "The existing sign-in flow")
@@ -79,16 +79,16 @@ final class OnboardingTests: XCTestCase {
     func testShowWelcomeFromSettings() {
         let app = launch(firstRun: false, asksForOnboarding: false)
         let account = app.buttons["account-button"].firstMatch
-        XCTAssertTrue(account.waitForExistence(timeout: 10))
+        XCTAssertTrue(account.waitForPresence(timeout: 10))
         account.tap()
         let about = app.buttons["settings-page-about"].firstMatch
         for _ in 0..<3 where !about.exists {
             app.buttons["settings-page-sync"].firstMatch.swipeUp()
         }
-        XCTAssertTrue(about.waitForExistence(timeout: 5), "Settings lists About")
+        XCTAssertTrue(about.waitForPresence(timeout: 5), "Settings lists About")
         about.tap()
         let showWelcome = app.buttons["settings-show-welcome"].firstMatch
-        XCTAssertTrue(showWelcome.waitForExistence(timeout: 5), "About has Show Welcome")
+        XCTAssertTrue(showWelcome.waitForPresence(timeout: 5), "About has Show Welcome")
         showWelcome.tap()
 
         let done = app.buttons["onboarding.done"]
@@ -106,16 +106,16 @@ final class OnboardingTests: XCTestCase {
     func testSignInAfterSignOutOffersThePrivacyPolicyAndTheDemoData() {
         let app = launch(firstRun: false, asksForOnboarding: false)
         let account = app.buttons["account-button"].firstMatch
-        XCTAssertTrue(account.waitForExistence(timeout: 10), "Today has the account button")
+        XCTAssertTrue(account.waitForPresence(timeout: 10), "Today has the account button")
         account.tap()
         let accountPage = app.buttons["settings-page-account"].firstMatch
-        XCTAssertTrue(accountPage.waitForExistence(timeout: 5))
+        XCTAssertTrue(accountPage.waitForPresence(timeout: 5))
         accountPage.tap()
         let signOut = app.buttons["settings-sign-out"].firstMatch
-        XCTAssertTrue(signOut.waitForExistence(timeout: 5))
+        XCTAssertTrue(signOut.waitForPresence(timeout: 5))
         signOut.tap()
         let confirm = app.buttons["signOut.confirm"].firstMatch
-        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "Signing out asks first")
+        XCTAssertTrue(confirm.waitForPresence(timeout: 5), "Signing out asks first")
         confirm.tap()
 
         XCTAssertTrue(app.textFields["signIn.server"].waitForExistence(timeout: 10), "The sign-in flow follows")
@@ -142,7 +142,7 @@ final class OnboardingTests: XCTestCase {
             flags: ["--onboarding"])
         for id in ["onboarding.continue", "onboarding.tryDemo"] {
             let button = app.buttons[id].firstMatch
-            XCTAssertTrue(button.waitForExistence(timeout: 10))
+            XCTAssertTrue(button.waitForPresence(timeout: 10))
             button.tap()
         }
         let start = app.buttons["onboarding.startDemo"].firstMatch

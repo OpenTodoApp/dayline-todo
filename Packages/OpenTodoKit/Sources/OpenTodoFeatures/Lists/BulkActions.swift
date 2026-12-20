@@ -32,6 +32,16 @@ public struct BulkSelection: Hashable, Sendable {
     ///   - rows: The rows the list shows, in display order (a task can be listed twice, as
     ///     in Today and This Evening; it is taken once).
     public init(_ ids: Set<TaskID>, in rows: [TaskItem]) {
+        // The menu and inspector ask even when the user has just switched lists.
+        // For a single ID, only its first occurrence belongs to the selection.
+        guard !ids.isEmpty else {
+            tasks = []
+            return
+        }
+        if ids.count == 1, let id = ids.first {
+            tasks = rows.first { $0.id == id }.map { [$0] } ?? []
+            return
+        }
         var seen: Set<TaskID> = []
         tasks = rows.filter { ids.contains($0.id) && seen.insert($0.id).inserted }
     }

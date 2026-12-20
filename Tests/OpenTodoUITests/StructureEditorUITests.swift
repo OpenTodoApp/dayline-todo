@@ -7,18 +7,18 @@ final class StructureEditorUITests: XCTestCase {
         continueAfterFailure = false
         let app = XCUIApplication.launchWithFixtures()
         let projects = app.tabBars.buttons["Projects"].firstMatch
-        XCTAssertTrue(projects.waitForExistence(timeout: 10))
+        XCTAssertTrue(projects.waitForPresence(timeout: 10))
         projects.tap()
 
         let add = app.buttons["projects-add-menu"].firstMatch
-        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        XCTAssertTrue(add.waitForPresence(timeout: 5))
         add.tap()
         let newLabel = app.buttons["New Label…"].firstMatch
-        XCTAssertTrue(newLabel.waitForExistence(timeout: 5))
+        XCTAssertTrue(newLabel.waitForPresence(timeout: 5))
         newLabel.tap()
 
         let name = app.textFields["structure-name-field"].firstMatch
-        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        XCTAssertTrue(name.waitForPresence(timeout: 5))
         name.tap()
         name.typeText("Errands")
         waitForValue("Errands", of: name)

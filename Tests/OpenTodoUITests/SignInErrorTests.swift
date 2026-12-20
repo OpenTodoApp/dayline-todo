@@ -56,7 +56,7 @@ final class SignInErrorTests: XCTestCase {
         let app = XCUIApplication.signIn(scenario: "accessDenied")
         app.enterServer()
         let login = app.buttons["signIn.cloudflareLogin"]
-        XCTAssertTrue(login.waitForExistence(timeout: 10))
+        XCTAssertTrue(login.waitForPresence(timeout: 10))
         login.tap()
         XCTAssertTrue(
             app.element(containing: "Your account doesn't have access to this server").waitForExistence(timeout: 10))
@@ -105,7 +105,7 @@ final class SignInErrorTests: XCTestCase {
         let app = XCUIApplication.signIn(scenario: "accessGate")
         app.enterServer()
         let login = app.buttons["signIn.cloudflareLogin"]
-        XCTAssertTrue(login.waitForExistence(timeout: 10))
+        XCTAssertTrue(login.waitForPresence(timeout: 10))
         login.tap()
         app.enterAPIToken()
         XCTAssertTrue(

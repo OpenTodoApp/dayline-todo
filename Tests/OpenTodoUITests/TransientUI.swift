@@ -52,7 +52,7 @@ extension XCTestCase {
         line: UInt = #line,
         then slowerChecks: () -> Void = {}
     ) {
-        XCTAssertTrue(element.waitForExistence(timeout: timeout), message(), file: file, line: line)
+        XCTAssertTrue(element.waitForPresence(timeout: timeout), message(), file: file, line: line)
         slowerChecks()
     }
 }

@@ -22,6 +22,20 @@ enum UIWait {
     static let interval: TimeInterval = 0.25
 }
 
+extension XCUIElement {
+    /// XCTest's first existence poll comes about a second after the call, even
+    /// when the preceding launch or tap already waited for the app to idle.
+    /// Check once now and spend only the remaining budget on delayed controls.
+    /// Use for positive checks only, never to prove absence or stable geometry.
+    @MainActor
+    func waitForPresence(timeout: TimeInterval) -> Bool {
+        let deadline = ProcessInfo.processInfo.systemUptime + timeout
+        if exists { return true }
+        let remaining = deadline - ProcessInfo.processInfo.systemUptime
+        return remaining > 0 && waitForExistence(timeout: remaining)
+    }
+}
+
 extension XCTestCase {
     /// Waits until `condition` holds; otherwise fails the test with `what`, attaching a
     /// screenshot and `app`'s element tree.
@@ -72,6 +86,17 @@ extension XCTestCase {
 
 #if os(iOS)
 extension XCTestCase {
+    /// On iPad the sidebar is usually there at launch. Only a compact
+    /// portrait layout needs the rotation and a second check.
+    @MainActor
+    func requireWideSidebar(_ row: XCUIElement) throws {
+        if row.waitForPresence(timeout: 3) { return }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        guard row.waitForPresence(timeout: 5) else {
+            throw XCTSkip("The regular-width layout is not on screen (compact width)")
+        }
+    }
+
     /// One accessibility tree per attempt. A failed read must never count as a
     /// missing element. Callers checking absence also require a visible screen marker.
     @MainActor

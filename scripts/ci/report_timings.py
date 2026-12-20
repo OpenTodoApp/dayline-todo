@@ -1,5 +1,6 @@
 """Write small Actions summaries. Never upload result bundles, screenshots or raw logs."""
 import datetime
+import math
 import json
 import os
 from pathlib import Path
@@ -58,14 +59,67 @@ def job_table(jobs, attempt=1):
 
 
 def cases(node):
-    if node.get("nodeType") in ("Test Case", "Test Case Run", "Arguments"):
-        yield float(node.get("durationInSeconds") or 0), label(node.get("name", "case"))
+    """Count each logical case once, never a parent and its arguments/runs."""
+    if node.get("nodeType") == "Test Case":
+        if node.get("result") != "Skipped" and node.get("durationInSeconds") is not None:
+            seconds = float(node["durationInSeconds"])
+            if math.isfinite(seconds) and seconds >= 0:
+                yield seconds, label(node.get("nodeIdentifier") or node.get("name", "case"))
+        return
     for child in node.get("children", []):
         yield from cases(child)
 
 
+def repetitions(node):
+    """Xcode nests repeated runs under one test. Parameter sets are distinct."""
+    runs = [child for child in node.get("children", []) if child.get("nodeType") in ("Repetition", "Test Case Run")]
+    if len(runs) > 1:
+        durations = [run.get("durationInSeconds") for run in runs if run.get("result") != "Skipped"]
+        longest = max((d for d in durations if isinstance(d, (int, float)) and math.isfinite(d) and d >= 0),
+                      default=None)
+        mixed = {run.get("result") for run in runs} >= {"Passed", "Failed"}
+        yield len(runs) - 1, mixed, longest
+    for child in node.get("children", []):
+        yield from repetitions(child)
+
+
+def timing_lines(nodes):
+    # One bundle per device and locale. A second device is not a retry.
+    measured = sorted(case for node in nodes for case in cases(node))
+    if measured:
+        def percentile(fraction):
+            return measured[math.ceil(fraction * len(measured)) - 1][0]
+        yield (f"Timed {len(measured)} {'case' if len(measured) == 1 else 'cases'} · p50 {percentile(0.5):.2f} s · "
+               f"p95 {percentile(0.95):.2f} s · max {measured[-1][0]:.2f} s")
+    repeats = [record for node in nodes for record in repetitions(node)]
+    if repeats:
+        slowest = max((d for _, _, d in repeats if d is not None), default=None)
+        suffix = "" if slowest is None else f" · slowest run {slowest:.2f} s"
+        yield (f"Additional runs {sum(count for count, _, _ in repeats)} · "
+               f"mixed pass/fail {sum(mixed for _, mixed, _ in repeats)}{suffix}")
+    for seconds, name in measured[-5:][::-1]:
+        yield f"\n- {seconds:.1f} s · {name}"
+
+
+def test_nodes(bundle):
+    # Only use a tree produced alongside this bundle by its coverage check.
+    # This never affects whether the job passed.
+    stem = bundle.stem
+    name = {"focused": "tests", "test-macos-unit": "unit"}.get(stem, stem.removeprefix("test-"))
+    cached = bundle.with_name(name + ".json")
+    try:
+        if cached.stat().st_mtime_ns >= bundle.stat().st_mtime_ns:
+            nodes = json.loads(cached.read_text())["testNodes"]
+            if isinstance(nodes, list) and nodes:
+                return nodes
+    except (OSError, ValueError, TypeError, KeyError):
+        pass
+    return result(bundle, "tests")["testNodes"]
+
+
 def result(bundle, kind):
-    raw = subprocess.check_output(["xcrun", "xcresulttool", "get", "test-results", kind, "--path", str(bundle)])
+    raw = subprocess.check_output(["xcrun", "xcresulttool", "get", "test-results", kind, "--path", str(bundle)],
+                                  timeout=30)
     return json.loads(raw)
 
 
@@ -80,11 +134,9 @@ def results(root):
                   "· Skipped", stats.get("skippedTests", 0))
             for failure in stats.get("testFailures", [])[:10]:
                 print("\n- Failed:", label(failure.get("testName") or failure.get("testIdentifierString")))
-            nodes = result(bundle, "tests")["testNodes"]
-            slow = sorted((case for node in nodes for case in cases(node)), reverse=True)[:5]
-            for seconds, name in slow:
-                print(f"\n- {seconds:.1f} s · {name}")
-        except (OSError, ValueError, KeyError, subprocess.CalledProcessError):
+            for line in timing_lines(test_nodes(bundle)):
+                print(line)
+        except (OSError, ValueError, KeyError, subprocess.SubprocessError):
             print("Result incomplete. See the failed step.")
 
 

@@ -69,12 +69,27 @@ struct DaylineTipsTests {
             try #require(tips.status == .completed(isTest: true))
             tips.resetFeedback()
         }
-        #expect(purchases.count == 4)
+        try #require(purchases.count == 4)
+        // StoreKit can still return a just-finished transaction in the next snapshot.
+        // Recheck the queue, never the purchase, and fail if any of our IDs remain.
+        let clock = ContinuousClock()
+        let deadline = clock.now + .seconds(3)
+        var remaining = await unfinishedPurchases(in: purchases)
+        while !remaining.isEmpty && clock.now < deadline {
+            try await Task.sleep(for: .milliseconds(50))
+            remaining = await unfinishedPurchases(in: purchases)
+        }
+        #expect(remaining.isEmpty)
+    }
+
+    private func unfinishedPurchases(in purchases: Set<UInt64>) async -> Set<UInt64> {
+        var remaining = Set<UInt64>()
         for await result in Transaction.unfinished {
-            if case .verified(let transaction) = result {
-                #expect(!purchases.contains(transaction.id))
+            if case .verified(let transaction) = result, purchases.contains(transaction.id) {
+                remaining.insert(transaction.id)
             }
         }
+        return remaining
     }
 
     private final class TestBundle {}

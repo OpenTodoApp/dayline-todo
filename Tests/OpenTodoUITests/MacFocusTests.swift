@@ -20,11 +20,11 @@ final class MacFocusTests: XCTestCase {
         let window = app.windows.firstMatch
         let row = window.descendants(matching: .any)
             .matching(identifier: "task-row-fixture-en-call-plumber").firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: 12))
+        XCTAssertTrue(row.waitForPresence(timeout: 12))
         row.click()
         let compare = window.buttons["note-draft-compare"].firstMatch
         for action in ["note-draft-cancel", "note-draft-keep-stored"] {
-            XCTAssertTrue(compare.waitForExistence(timeout: 10))
+            XCTAssertTrue(compare.waitForPresence(timeout: 10))
             compare.click()
             let button = window.buttons[action].firstMatch
             XCTAssertTrue(button.waitForExistence(timeout: 10))
@@ -281,7 +281,7 @@ final class MacFocusTests: XCTestCase {
         let fileMenu = app.menuBars.menuBarItems["File"]
         fileMenu.click()
         let labels = fileMenu.menuItems["Labels…"]
-        XCTAssertTrue(labels.waitForExistence(timeout: 5))
+        XCTAssertTrue(labels.waitForPresence(timeout: 5))
         labels.click()
 
         let newLabel = element("labels-new", in: app)

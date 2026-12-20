@@ -47,7 +47,7 @@ final class RepeatingTaskTests: XCTestCase {
 
         row.press(forDuration: 1.2)
         let skip = button("row-action-skip", label: "Skip", in: app)
-        XCTAssertTrue(skip.waitForExistence(timeout: 5), "The context menu of a repeating task offers Skip")
+        XCTAssertTrue(skip.waitForPresence(timeout: 5), "The context menu of a repeating task offers Skip")
         skip.tap()
 
         let undo = app.buttons["undo-button"]

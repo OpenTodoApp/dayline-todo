@@ -174,7 +174,7 @@ final class QuickAddTests: XCTestCase {
 
         relaunched.buttons["quick-add-cancel"].tap()
         let discard = relaunched.buttons["Discard"].firstMatch
-        XCTAssertTrue(discard.waitForExistence(timeout: 5), "An edited draft asks before it is discarded")
+        XCTAssertTrue(discard.waitForPresence(timeout: 5), "An edited draft asks before it is discarded")
         discard.tap()
         XCTAssertTrue(restored.waitForNonExistence(timeout: 5))
         draftCleanup.draftWasDiscarded()
@@ -290,7 +290,7 @@ final class QuickAddTests: XCTestCase {
 
         sheet.cancel.tap()
         let discard = app.buttons["Discard"].firstMatch
-        XCTAssertTrue(discard.waitForExistence(timeout: 5))
+        XCTAssertTrue(discard.waitForPresence(timeout: 5))
         discard.tap()
         XCTAssertTrue(sheet.title.waitForNonExistence(timeout: 5))
         draftCleanup.draftWasDiscarded()

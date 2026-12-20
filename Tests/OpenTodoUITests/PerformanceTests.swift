@@ -205,6 +205,33 @@ final class MacPerformanceTests: XCTestCase {
         }
     }
 
+    /// Opening Upcoming used to build every task's ordering controls, including those
+    /// far offscreen. Return to the Inbox between measurements so the list changes each time.
+    @MainActor
+    func testOpenLargeUpcoming() {
+        let app = XCUIApplication.launchMac(
+            defaults: ["OpenTodoFixtureScenario": "large", "OpenTodoFixtureTaskCount": "1000"])
+        // This scenario has no panels. Probing for one through app.pressKey would
+        // traverse the entire accessibility tree before every shortcut.
+        let window = app.windows.firstMatch
+        let row = PerformanceRun.firstTaskRow(in: app)
+        let day = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier BEGINSWITH %@", "upcoming-day-")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 60))
+
+        let options = PerformanceRun.options(iterations: 3)
+        options.invocationOptions = [.manuallyStart]
+        measure(metrics: [XCTClockMetric(), XCTMemoryMetric(application: app)], options: options) {
+            window.typeKey("1", modifierFlags: .command)
+            XCTAssertTrue(day.waitForNonExistence(timeout: 10))
+            XCTAssertTrue(row.waitForExistence(timeout: 10))
+            startMeasuring()
+            window.typeKey("3", modifierFlags: .command)
+            XCTAssertTrue(day.waitForExistence(timeout: 15))
+            XCTAssertTrue(row.waitForExistence(timeout: 10))
+        }
+    }
+
     /// The app's processor use over 30 s with its window open and nothing happening, three
     /// times. An idle app should use next to none; a timer or an observation that keeps
     /// firing shows here as CPU time and instructions. Wake-ups themselves are not an

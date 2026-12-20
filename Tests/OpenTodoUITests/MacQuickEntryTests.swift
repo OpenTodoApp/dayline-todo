@@ -59,7 +59,7 @@ final class MacQuickEntryTests: XCTestCase {
         XCTAssertTrue(wait(for: title, value: "Renew the library card"))
         app.pressKey(.escape, modifierFlags: [])
         let discard = app.buttons["Discard"].firstMatch
-        XCTAssertTrue(discard.waitForExistence(timeout: 5), "An edited draft asks before it is discarded")
+        XCTAssertTrue(discard.waitForPresence(timeout: 5), "An edited draft asks before it is discarded")
         discard.click()
         XCTAssertTrue(panel.waitForNonExistence(timeout: 5), "Discard closes the panel")
 
@@ -95,7 +95,7 @@ final class MacQuickEntryTests: XCTestCase {
 
         app.pressKey(.escape, modifierFlags: [])
         let discard = app.buttons["Discard"].firstMatch
-        XCTAssertTrue(discard.waitForExistence(timeout: 5))
+        XCTAssertTrue(discard.waitForPresence(timeout: 5))
         discard.click()
         XCTAssertTrue(panel.waitForNonExistence(timeout: 5))
     }
@@ -107,7 +107,7 @@ final class MacQuickEntryTests: XCTestCase {
 
         app.menuBars.menuBarItems["File"].click()
         let item = app.menuItems["Quick Entry"]
-        XCTAssertTrue(item.waitForExistence(timeout: 5))
+        XCTAssertTrue(item.waitForPresence(timeout: 5))
         item.click()
 
         // Quick Entry waits a moment for a repository before it gives up.
@@ -137,7 +137,7 @@ final class MacQuickEntryTests: XCTestCase {
     private func openQuickEntry(in app: XCUIApplication) -> XCUIElement {
         app.menuBars.menuBarItems["File"].click()
         let item = app.menuItems["Quick Entry"]
-        XCTAssertTrue(item.waitForExistence(timeout: 5))
+        XCTAssertTrue(item.waitForPresence(timeout: 5))
         item.click()
 
         let panel = quickEntryPanel(in: app)
