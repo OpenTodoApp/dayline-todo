@@ -4,7 +4,8 @@ import os
 import subprocess
 
 APPLE = {"Mac and Watch", "iPad (Pro and mini)", "iPhone (navigation)", "iPhone (editing)",
-         "iOS builds and snapshots", "iOS design-system snapshots", "iOS Release UI", "iPhone (remaining)",
+         "iOS builds and snapshots", "iOS snapshots (de_DE)",
+         "iOS design-system snapshots", "iOS Release UI", "iPhone (remaining)",
          "Focused Mac tests", "Focused iPhone tests"}
 NO_RUNNER = "The job was not acquired by Runner of type hosted even after multiple attempts"
 

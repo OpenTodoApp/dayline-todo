@@ -42,10 +42,14 @@ class AppleGateTests(unittest.TestCase):
         visuals = workflow.split("\n  visuals:\n")[1].split("\n  iphone:\n")[0]
         self.assertIn("    name: ${{ " + IOS_PARENT + " }}\n", visuals)
         self.assertIn("fail-fast: false", visuals)
-        for flag, name in (("app", "iOS builds and snapshots"),
-                           ("design", "iOS design-system snapshots"),
-                           ("release", "iOS Release UI")):
-            self.assertIn(f"- name: {name}\n            {flag}: true", visuals)
+        self.assertIn("SNAPSHOT_REGION: ${{ matrix.region }}", visuals)
+        self.assertEqual(visuals.count("builds: true"), 1)
+        self.assertIn("region: en_US\n            builds: true", visuals)
+        for flag, name in (("region: en_US", "iOS builds and snapshots"),
+                           ("region: de_DE", "iOS snapshots (de_DE)"),
+                           ("design: true", "iOS design-system snapshots"),
+                           ("release: true", "iOS Release UI")):
+            self.assertIn(f"- name: {name}\n            {flag}", visuals)
             self.assertIn(name, PUBLIC)
             self.assertIn(name, APPLE)
         for outcome in ("failure", "skipped", "cancelled", ""):

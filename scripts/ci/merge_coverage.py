@@ -4,7 +4,7 @@ import subprocess
 from internal_apple import result
 from private_result import OWNER, REPO, read
 
-IOS = {"iOS builds and snapshots", "iOS design-system snapshots", "iOS Release UI"}
+IOS = {"iOS builds and snapshots", "iOS snapshots (de_DE)", "iOS design-system snapshots", "iOS Release UI"}
 # GitHub reports the expression itself when the job is skipped before matrix expansion.
 IOS_PARENT = "matrix.name || 'iOS builds and snapshots'"
 PUBLIC = IOS | {"Mac and Watch", "iPad (Pro and mini)", "iPhone (navigation)",
