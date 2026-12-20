@@ -11,6 +11,10 @@ if [[ -s "$RUNNER_TEMP/dayline-summary.md" ]]; then
 else
     echo "No completed test results. See the failed build or setup step in Actions." > "$out/summary.md"
 fi
+if [[ -s "$RUNNER_TEMP/dayline-health.txt" ]]; then
+    printf '\n### Hosted runner samples\n\n' >> "$out/summary.md"
+    sed 's/^/    /' "$RUNNER_TEMP/dayline-health.txt" >> "$out/summary.md"
+fi
 # SnapshotTesting writes rendered fixtures here, separate from desktop UI captures.
 if [[ -d "$RESULTS/snapshot-artifacts" ]]; then
     mkdir -p "$out/snapshots"

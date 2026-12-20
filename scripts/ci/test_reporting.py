@@ -4,7 +4,7 @@ import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
-from report_timings import cases, job_table, label, test_nodes as read_nodes, timing_lines
+from report_timings import cases, job_table, label, results, test_nodes as read_nodes, timing_lines
 
 
 class ReportingTests(unittest.TestCase):
@@ -23,6 +23,29 @@ class ReportingTests(unittest.TestCase):
             out = root / "dayline-failures"
             self.assertEqual({p.name for p in out.rglob("*") if p.is_file()}, {"summary.md", "fixture.png"})
             self.assertEqual((out / "summary.md").read_text(), "1 failed")
+
+    def test_phone_cleanup_keeps_hosted_samples_in_summary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "dayline-summary.md").write_text("1 failed")
+            (root / "dayline-health.txt").write_text("Runner +60s cpus=3 load1=4.75\n")
+            subprocess.run(["bash", "scripts/ci/failure-report.sh"], check=True,
+                           env=dict(os.environ, PHONE="true", RESULTS=tmp, RUNNER_TEMP=tmp))
+            summary = (root / "dayline-failures/summary.md").read_text()
+            self.assertTrue(summary.startswith("1 failed"))
+            self.assertIn("Runner +60s cpus=3 load1=4.75", summary)
+
+    @patch("report_timings.subprocess.check_output")
+    def test_stalled_optional_summary_does_not_hide_later_results(self, read):
+        with tempfile.TemporaryDirectory() as tmp, patch("builtins.print") as output:
+            root = Path(tmp)
+            for name in ("test-a", "test-b"):
+                (root / (name + ".xcresult")).mkdir()
+            read.side_effect = [subprocess.TimeoutExpired("xcresulttool", 30), '{"passedTests": 3}', '{"testNodes": []}']
+            results(root)
+            output.assert_any_call("Result incomplete. See the failed step.")
+            output.assert_any_call("Passed", 3, "· Failed", 0, "· Skipped", 0)
+            self.assertTrue(all(call.kwargs["timeout"] == 30 for call in read.call_args_list))
 
     def test_queue_excludes_execution(self):
         times = ["2026-12-14T10:0%d:00Z" % minute for minute in range(6)]

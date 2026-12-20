@@ -400,13 +400,7 @@ jobs:
           CODE_SIGNING_ALLOWED=NO
 
       - name: Test Dayline Watch on watchOS simulator
-        run: |
-          DESTINATION="$(scripts/ci/ios-simulator-destination.py --platform watchOS --per-runner "$RUNNER_NAME")"
-          trap 'xcrun simctl shutdown "${DESTINATION##*id=}" 2>/dev/null || true' EXIT
-          scripts/ci/xcodebuild.sh test \
-            -scheme OpenTodoWatch -destination "$DESTINATION" \
-            -collect-test-diagnostics never \
-            -derivedDataPath "$DERIVED_DATA" -resultBundlePath "$RESULTS/test-watchos.xcresult"
+        run: python3 scripts/ci/runner_health.py bash scripts/ci/run-watch-tests.sh
 
       - name: Watch screen snapshots on pinned Apple Watch simulator
         id: watch_snapshots
@@ -540,7 +534,7 @@ jobs:
         env:
           TEST_RUNNER_SNAPSHOT_ARTIFACTS: ${{ github.workspace }}/${{ env.RESULTS }}/snapshot-artifacts
           RESULT_BUNDLE: ${{ github.workspace }}/${{ env.RESULTS }}/test-designsystem-ios.xcresult
-        run: bash scripts/ci/run-design-snapshots.sh
+        run: python3 scripts/ci/runner_health.py bash scripts/ci/run-design-snapshots.sh
 
       - name: Build app screen snapshot tests for pinned iPhone simulator
         id: build_snapshots
@@ -561,7 +555,7 @@ jobs:
           DESTINATION: ${{ steps.build_snapshots.outputs.destination }}
           SNAPSHOT_REGION: ${{ matrix.region }}
           REPEAT_SNAPSHOTS: ${{ github.event_name == 'workflow_dispatch' && inputs.repeat_snapshots }}
-        run: bash scripts/ci/run-snapshots.sh
+        run: python3 scripts/ci/runner_health.py bash scripts/ci/run-snapshots.sh
 
       - name: Test the Release build on a 6.1-inch iPhone
         if: ${{ !cancelled() && matrix.release && steps.resolve.outcome == 'success' }}
@@ -654,7 +648,7 @@ jobs:
           DESTINATION: ${{ steps.simulator.outputs.destination }}
           GROUP: ${{ matrix.group }}
           NSUnbufferedIO: 'YES'
-        run: bash scripts/ci/run-apple-tests.sh
+        run: python3 scripts/ci/runner_health.py bash scripts/ci/run-apple-tests.sh
 
       - name: Test Inbox drag
         if: ${{ !cancelled() && matrix.group == 'editing' && steps.build_iphone.outcome == 'success' }}

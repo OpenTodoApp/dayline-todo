@@ -78,13 +78,15 @@ echo "$2 $4 $TEST_RUNNER_DAYLINE_SNAPSHOT_BASELINE ${!#}" >> calls
                 self.assertEqual(code, 1 if failure else 0)
                 self.assertEqual(calls, ["simctl bootstatus owned-device -b",
                                          "en en_US current results/test-screens-en_US-current-1.xcresult",
-                                         "de de_DE current results/test-screens-de_DE-current-1.xcresult"])
+                                         "de de_DE current results/test-screens-de_DE-current-1.xcresult",
+                                         "simctl shutdown owned-device"])
 
     def test_public_job_only_repeats_its_own_language(self):
         for region in ("en_US", "de_DE"):
             code, calls = self.simulate(region=region, repeat=True)
             self.assertEqual(code, 0)
-            self.assertEqual(calls[1:], [
+            self.assertEqual(calls[-1], "simctl shutdown owned-device")
+            self.assertEqual(calls[1:-1], [
                 f"{region[:2]} {region} {policy} results/test-screens-{region}-{policy}-1.xcresult"
                 for policy in ("current", "baseline")])
         self.assertNotEqual(self.simulate(region="unknown")[0], 0)

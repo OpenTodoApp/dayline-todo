@@ -51,6 +51,8 @@ Every Apple target that ships builds with warnings as errors (`SWIFT_TREAT_WARNI
 
 When a check fails, find the first failed step and compare it with a passing run. Reproduce assertion failures and add a regression test. If the evidence points to a runner or simulator interruption, retry only the failed jobs once and keep the original run linked. Investigate repeated failures. Check the executed test count. The full matrix runs Inbox drag and accent persistence as separate Xcode invocations after the editing suite on its existing build. The navigation job requires every wide sidebar test to pass on both a regular-width iPhone and an iPad, and the iPad keyboard and menu flows on the iPad as well. The compact test run excludes that suite.
 
+During public Watch tests, iPhone UI groups and iOS snapshot comparisons, look for `Runner +` lines in Actions and in the failure summary when available. They record logical CPU count, one-minute load average, disk space, free and compressed memory, swap use and cumulative swap-outs in MiB. Compare changes between samples on the same runner. Low free memory alone does not establish memory pressure. Each app snapshot group logs when Xcode exits and when the result passes the coverage check. Only optional summary reads have a 30-second limit per call.
+
 For a merged fork PR, main can reuse a successful public Full run only when the source and destination repositories, source branch, commit, base, merged tree and required jobs match. Changes under `.github` or `scripts/ci`, missing evidence and Focused results require fresh Full coverage for app changes. Forks cannot use private statuses.
 
 ### Internal Apple matrix

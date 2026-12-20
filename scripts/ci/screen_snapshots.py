@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import time
 
 
 MAX_METHODS = 22
@@ -33,13 +34,16 @@ def passed(nodes):
 
 
 def run_group(command, tests, path):
+    start = time.monotonic()
     bundle = str(path) + ".xcresult"
     subprocess.run([*command, *("-only-testing:" + name for name in tests),
                     "-resultBundlePath", bundle], check=True)
+    print(f"Xcode finished in {time.monotonic() - start:.1f}s. Reading test results.", flush=True)
     raw = subprocess.check_output(["xcrun", "xcresulttool", "get", "test-results", "tests", "--path", bundle])
     path.with_name(path.name.removeprefix("test-") + ".json").write_bytes(raw)
     if sorted(passed(json.loads(raw)["testNodes"])) != tests:
         raise ValueError("Executed screen tests do not match Xcode's selection")
+    print(f"Verified {len(tests)} tests in {time.monotonic() - start:.1f}s total", flush=True)
 
 
 def main():
@@ -48,7 +52,7 @@ def main():
     root = Path(os.environ["RESULTS"])
     command = ["scripts/ci/xcodebuild.sh", "test-without-building", "-scheme", "OpenTodoSnapshots",
                "-destination", os.environ["DESTINATION"], "-derivedDataPath", os.environ["DERIVED_DATA"],
-               "-parallel-testing-enabled", "NO", "-collect-test-diagnostics", "never"]
+               "-disableAutomaticPackageResolution", "-parallel-testing-enabled", "NO", "-collect-test-diagnostics", "never"]
     plan = root / "screen-plan.json"
     subprocess.run([*command, "-enumerate-tests", "-test-enumeration-format", "json",
                     "-test-enumeration-style", "flat", "-test-enumeration-output-path", str(plan.resolve())],
