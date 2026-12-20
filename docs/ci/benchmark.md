@@ -2,7 +2,9 @@
 
 The [December baseline](baseline-20261214.csv) covers 12 selected PR runs on several workflow revisions. It excludes cancelled jobs and carried-forward results. First-attempt median execution was 5.4 minutes for Linux, 82.9 for Mac with Watch and snapshots, and 32.5–37.7 for the four iPhone jobs. Only five Mac samples completed. An iPhone job waited 157.9 minutes before starting. Compare queue and execution separately.
 
-## Nine public Apple jobs
+## Full coverage on nine public Apple jobs
+
+Use the table below for full-coverage comparisons. [Public PR selections](../workflow.md) can combine simulator builds with Release UI, omit unrelated image comparisons, or test a fixed set of screen methods in both languages on one runner. Measure those runs separately. Private Full runs retain the combined design, app and Release job plus Watch comparisons.
 
 | Job | Work |
 | --- | --- |

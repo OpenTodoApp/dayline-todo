@@ -53,11 +53,22 @@ def main():
     command = ["scripts/ci/xcodebuild.sh", "test-without-building", "-scheme", "OpenTodoSnapshots",
                "-destination", os.environ["DESTINATION"], "-derivedDataPath", os.environ["DERIVED_DATA"],
                "-disableAutomaticPackageResolution", "-parallel-testing-enabled", "NO", "-collect-test-diagnostics", "never"]
-    plan = root / "screen-plan.json"
-    subprocess.run([*command, "-enumerate-tests", "-test-enumeration-format", "json",
-                    "-test-enumeration-style", "flat", "-test-enumeration-output-path", str(plan.resolve())],
-                   check=True)
-    batches = groups(json.loads(plan.read_text()))
+    methods = os.environ.get("SNAPSHOT_METHODS", "").split()
+    if methods:
+        from snapshot_scope import SCREENS
+        allowed = set(" ".join(SCREENS.values()).split())
+        if not set(methods) <= allowed or len(set(methods)) != len(methods):
+            raise ValueError("Invalid snapshot selection")
+        # No discovery launch needed for exact selectors. run_group verifies the
+        # result against the request, including stale selectors that ran zero tests.
+        names = sorted("OpenTodoSnapshotTests/ScreenSnapshotTests/" + method for method in methods)
+        batches = [names[i:i + MAX_METHODS] for i in range(0, len(names), MAX_METHODS)]
+    else:
+        plan = root / "screen-plan.json"
+        subprocess.run([*command, "-enumerate-tests", "-test-enumeration-format", "json",
+                        "-test-enumeration-style", "flat", "-test-enumeration-output-path", str(plan.resolve())],
+                       check=True)
+        batches = groups(json.loads(plan.read_text()))
     print(f"Found {sum(map(len, batches))} screen tests in {len(batches)} groups", flush=True)
     failed = False
     policies = ["current", "baseline"] if os.environ.get("REPEAT_SNAPSHOTS") == "true" else ["current"]

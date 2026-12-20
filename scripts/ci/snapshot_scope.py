@@ -1,0 +1,107 @@
+"""Plan visual checks for public PRs. Use only literal job names and test selectors."""
+import json
+import os
+import subprocess
+
+DESIGN = {"name": "iOS design-system snapshots", "design": True}
+RELEASE = {"name": "iOS Release UI", "release": True}
+FULL = [DESIGN, {"name": "iOS builds and snapshots", "region": "en_US", "builds": True},
+        {"name": "iOS snapshots (de_DE)", "region": "de_DE"}, RELEASE]
+BUILDS = {"name": "iOS builds and Release UI", "builds": True, "release": True}
+SELECTED = "iOS selected snapshots"
+
+# Xcode's exact Swift Testing identifiers. The result check requires every selected
+# method and every recorded argument to pass. Unmapped app views use the whole suite.
+SCREENS = {
+    "QuickAdd": "quickAddSheet(_:) quickAddSheetEmpty(_:) quickAddOnDuo(_:_:) settingsQuickAdd(_:) rambleConfirmation(_:)",
+    "Search": "searchOnDuo(_:_:) searchSkippedOccurrence(_:)",
+    "When": "whenPicker(_:) whenPickerEnd(_:) whenPickerChangedTime(_:) deadlineSheet(_:)",
+    "Projects": ("projects(_:) projectsWithArchivedProject(_:) projectsRightToLeft(_:) projectsInWorkspace(_:) "
+                 "projectsShared(_:) projectsWithOwnPicture(_:) projectsOnDuo(_:_:) projectOnDuo(_:_:) "
+                 "regularWidthProject(_:_:) projectEditor(_:) projectEditorOnDuo(_:) projectEditorLightSwatches(_:) "
+                 "sectionsEditor(_:) sharedProject(_:) sharedProjectWithPictures(_:) viewerProject(_:)"),
+    "Settings": ("settings(_:) settingsQuickAdd(_:) settingsTodayUpcoming(_:) settingsCalendarEvents(_:) "
+                 "settingsCalendarAccessOff(_:) settingsCalendars(_:) teamNotificationSettings(_:) "
+                 "settingsWithOwnPicture(_:) settingsWithInitial(_:) settingsOnDuo(_:_:) appearanceSettingsOnDuo(_:_:)"),
+    "TaskDetail": ("taskDetail(_:) taskDetailOnDuo(_:_:) taskDetailNoteDocument(_:) taskDetailFormattedNotes(_:) "
+                   "taskDetailEncrypted(_:) taskDetailWhenSuggestion(_:) taskDetailRefused(_:) taskDetailWithLocation(_:) "
+                   "taskDetailComments(_:) taskDetailAssignee(_:) addToNote(_:)"),
+    "Upcoming": "upcoming(_:) upcomingWithCalendarEvents(_:) upcomingOnDuo(_:_:) settingsTodayUpcoming(_:)",
+    "SignIn": "localHTTPWarning(_:) signInAfterSignOut(_:) browserLoginReloadHint(_:) signInAgain(_:) signInOnDuo(_:_:)",
+    "Completed": "completed(_:)",
+    "Trash": "trash(_:)",
+    "Where": "whereEditor(_:) locationReminders(_:) locationReminderForm(_:) locationReminderSaveOnDuo(_:)",
+}
+KIT = "Packages/OpenTodoKit/"
+
+
+def selection(event, paths, private=False):
+    if event != "pull_request" or private or not paths:
+        return FULL, True
+    design = watch = all_screens = False
+    methods = set()
+    for path in paths:
+        if path.startswith(("Watch/", "Extensions/Watch", "Tests/OpenTodoWatchSnapshotTests/",
+                            "Tests/__Snapshots__/Watch", KIT + "Sources/OpenTodoWatchBridge/")):
+            watch = True
+        elif path.startswith(KIT + "Sources/OpenTodoDesignSystem/"):
+            design = all_screens = watch = True
+        elif path.startswith(KIT + "Tests/OpenTodoDesignSystemTests/"):
+            design = True
+        elif path.startswith(("App/iOS/", "App/Shared/")):
+            area = path.split("/")[2]
+            if area in SCREENS:
+                methods.update(SCREENS[area].split())
+            else:
+                all_screens = True
+        elif path.startswith(("Tests/OpenTodoSnapshotTests/", "Tests/__Snapshots__/ScreenSnapshotTests/",
+                              "Extensions/Widgets/", "Extensions/Shared/")):
+            all_screens = True
+        elif path.startswith(("App/macOS/", "Tests/OpenTodoTests/", "Tests/OpenTodoUITests/",
+                              "Tests/OpenTodoWatchTests/", KIT + "Tests/", "docs/", "website/",
+                              "scripts/", ".github/", "DesignLab/", "TestFlight/", "Spikes/")):
+            continue
+        elif path.startswith(KIT + "Sources/") and not path.startswith(KIT + "Sources/OpenTodoFixtures/"):
+            # Domain logic is covered by package, unit and interaction tests.
+            continue
+        elif path.endswith(".md") or path in (".gitignore", ".swift-format", "wrangler.jsonc"):
+            continue
+        else:
+            # Fixtures, project/target configuration and unknown shared resources.
+            return FULL, True
+
+    if all_screens and design and watch:
+        return FULL, True
+    # Keep shortened runs distinguishable from full coverage on an identical merge.
+    jobs = [BUILDS]
+    if design:
+        jobs.append(DESIGN)
+    if all_screens:
+        jobs.extend([{"name": "iOS snapshots (en_US)", "region": "en_US"},
+                     {"name": "iOS snapshots (de_DE)", "region": "de_DE"}])
+    elif methods:
+        jobs.append({"name": SELECTED, "region": "both", "methods": " ".join(sorted(methods))})
+    return jobs, watch
+
+
+def main():
+    event = os.environ["GITHUB_EVENT_NAME"]
+    private = os.environ.get("PRIVATE") == "true"
+    paths = []
+    if event == "pull_request" and not private:
+        revision = os.environ["BASE"] + "..." + os.environ["HEAD"]
+        raw = subprocess.check_output(["git", "diff", "--no-renames", "--name-only", "-z", revision, "--"])
+        paths = [os.fsdecode(p) for p in raw.split(b"\0") if p]
+    jobs, watch = selection(event, paths, private)
+    with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+        print("visuals=" + json.dumps({"include": jobs}), file=out)
+        print("watch_snapshots=" + str(watch).lower(), file=out)
+    with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+        print("\n### Visual checks\n", file=summary)
+        for job in jobs:
+            print("-", job["name"], job.get("methods", ""), file=summary)
+        print("- Watch snapshots", "enabled" if watch else "omitted", file=summary)
+
+
+if __name__ == "__main__":
+    main()

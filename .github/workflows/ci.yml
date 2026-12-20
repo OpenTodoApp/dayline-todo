@@ -51,6 +51,8 @@ jobs:
       full: ${{ steps.classify.outputs.full }}
       suites: ${{ steps.classify.outputs.suites }}
       focus: ${{ steps.classify.outputs.focus }}
+      visuals: ${{ steps.snapshots.outputs.visuals }}
+      watch_snapshots: ${{ steps.snapshots.outputs.watch_snapshots }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -117,6 +119,14 @@ jobs:
           github.event.pull_request.head.repo.full_name == github.repository &&
           (steps.classify.outputs.full == 'true' || steps.classify.outputs.focus != '')
         run: python3 scripts/ci/internal_apple.py select
+      - name: Select visual checks for the full Apple jobs
+        id: snapshots
+        if: steps.classify.outputs.full == 'true'
+        env:
+          PRIVATE: ${{ steps.route.outputs.private }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: python3 scripts/ci/snapshot_scope.py
       - name: Check the changelog feed and TestFlight text
         if: steps.classify.outputs.release_text == 'true'
         run: |
@@ -404,7 +414,7 @@ jobs:
 
       - name: Watch screen snapshots on pinned Apple Watch simulator
         id: watch_snapshots
-        if: ${{ !cancelled() && steps.build_watch.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.build_watch.outcome == 'success' && needs.scope.outputs.watch_snapshots != 'false' }}
         timeout-minutes: 20
         continue-on-error: true
         env:
@@ -475,18 +485,8 @@ jobs:
     runs-on: xcode-27
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - name: iOS design-system snapshots
-            design: true
-          - name: iOS builds and snapshots
-            region: en_US
-            builds: true
-          - name: iOS snapshots (de_DE)
-            region: de_DE
-          - name: iOS Release UI
-            release: true
-    timeout-minutes: ${{ matrix.region && (inputs.repeat_snapshots && 210 || 165) || 55 }}
+      matrix: ${{ fromJSON(needs.scope.outputs.visuals) }}
+    timeout-minutes: ${{ matrix.region && (inputs.repeat_snapshots && 210 || 165) || matrix.builds && 75 || 55 }}
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
       DERIVED_DATA: build/DerivedData
@@ -554,6 +554,7 @@ jobs:
         env:
           DESTINATION: ${{ steps.build_snapshots.outputs.destination }}
           SNAPSHOT_REGION: ${{ matrix.region }}
+          SNAPSHOT_METHODS: ${{ matrix.methods }}
           REPEAT_SNAPSHOTS: ${{ github.event_name == 'workflow_dispatch' && inputs.repeat_snapshots }}
         run: python3 scripts/ci/runner_health.py bash scripts/ci/run-snapshots.sh
 
