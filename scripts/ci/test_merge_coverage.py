@@ -46,7 +46,8 @@ class MergeCoverage(unittest.TestCase):
                       description="Clawmac apple-matrix on h (private run 42)", state="success")
         self.data["commits/h/statuses?per_page=100"] = [status]
         self.assertTrue(self.check())
-        for name in ("iOS design-system snapshots", "iOS Release UI"):
+        for name in ("iOS builds and snapshots", "iOS snapshots (de_DE)",
+                     "iOS design-system snapshots", "iOS Release UI"):
             job = next(item for item in self.jobs if item["name"] == name)
             job["conclusion"] = "failure"
             self.assertFalse(self.check())
