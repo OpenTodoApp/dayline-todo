@@ -60,6 +60,13 @@ def partition(group):
     if group == "ipad":
         filters, required = partition("wide")
         return filters, required + list(PAD_FLOWS)
+    if group in ("ipad-sidebar", "ipad-audits"):
+        # Partition the full Pro selection, including any future wide suites.
+        filters, required = partition("ipad")
+        audit = "OpenTodoUITests/WideAccessibilityAuditTests"
+        audits = group == "ipad-audits"
+        return ([item for item in filters if (item == "-only-testing:" + audit) == audits],
+                [item for item in required if (item == audit) == audits])
     if group == "small-ipad":
         filters, required = partition("wide")
         skipped = ["-skip-testing:" + case for case in SMALL_IPAD_SKIPS]

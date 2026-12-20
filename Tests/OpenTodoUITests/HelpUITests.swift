@@ -11,11 +11,15 @@ final class HelpUITests: XCTestCase {
         XCTAssertTrue(account.waitForPresence(timeout: 12))
         account.tap()
 
+        // Read the sheet and its first rows together while the form is appearing.
+        waitForScreen("Settings opens with its Sync row", in: app) { screen in
+            screen["settings-close"] != nil && screen["settings-page-sync"]?.elementType == .button
+        }
         let help = app.buttons["settings-help"].firstMatch
-        XCTAssertTrue(app.buttons["settings-page-sync"].firstMatch.waitForExistence(timeout: 5))
-        for _ in 0..<4 where !(help.exists && help.isHittable) {
-            app.buttons["settings-page-sync"].firstMatch.exists
-                ? app.buttons["settings-page-sync"].firstMatch.swipeUp() : app.swipeUp()
+        let sync = app.buttons["settings-page-sync"].firstMatch
+        for _ in 0..<4 {
+            if help.exists && help.isHittable { break }
+            if sync.exists && sync.isHittable { sync.swipeUp() } else { app.swipeUp() }
         }
         waitUntil("Help can be tapped", in: app) { help.exists && help.isHittable }
         help.tap()

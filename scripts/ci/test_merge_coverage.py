@@ -113,6 +113,17 @@ class MergeCoverage(unittest.TestCase):
             description="Clawmac apple-matrix on h (private run 42)", state="success")]
         self.assertFalse(check())
 
+    def test_reduced_public_matrix_is_never_complete_merge_evidence(self):
+        from snapshot_scope import selection
+        from merge_coverage import IOS
+        core = [job for job in self.jobs if job["name"] not in IOS]
+        for path in ["App/macOS/MacRootView.swift", "App/Shared/QuickAdd/QuickAddView.swift",
+                     "App/Shared/Localizable.xcstrings", "Watch/WatchTodayView.swift"]:
+            selected, _ = selection("pull_request", [path])
+            self.jobs[:] = core + [dict(name=j["name"], conclusion="success") for j in selected]
+            self.data["actions/runs/1/jobs?filter=latest&per_page=100"]["total_count"] = len(self.jobs)
+            self.assertFalse(self.check(), path)
+
     def test_missing_evidence(self):
         def unavailable(_):
             raise subprocess.CalledProcessError(1, "gh")

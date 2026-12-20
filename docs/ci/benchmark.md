@@ -2,7 +2,9 @@
 
 The [December baseline](baseline-20261214.csv) covers 12 selected PR runs on several workflow revisions. It excludes cancelled jobs and carried-forward results. First-attempt median execution was 5.4 minutes for Linux, 82.9 for Mac with Watch and snapshots, and 32.5–37.7 for the four iPhone jobs. Only five Mac samples completed. An iPhone job waited 157.9 minutes before starting. Compare queue and execution separately.
 
-## Nine public Apple jobs
+## Full coverage on nine public Apple jobs
+
+Use the table below for full-coverage comparisons. [Public PR selections](../workflow.md) can combine simulator builds with Release UI, omit unrelated image comparisons, or test a fixed set of screen methods in both languages on one runner. Measure those runs separately. Private Full runs retain the combined design, app and Release job plus Watch comparisons.
 
 | Job | Work |
 | --- | --- |
@@ -16,9 +18,9 @@ The [December baseline](baseline-20261214.csv) covers 12 selected PR runs on sev
 | iPhone (remaining) | App unit tests and the complement of the other UI filters, including future suites, then the largest text size cases on a fresh iPhone 17e |
 | iPad (Pro and mini) | One UI test build for both devices, one fresh simulator at a time. Mini still runs if Pro fails a test. |
 
-The [manifest](../../scripts/ci/test_manifest.json) is based on the [first attempt of PR 62](https://github.com/OpenTodoApp/dayline-todo/actions/runs/49243894847/attempts/1). Individual XCTest durations omit build, boot, relaunch and other overhead. A PR changing the manifest must preserve the disjoint partition tests. The navigation job reuses the compact build on a Pro Max or Duo and a fresh iPad Pro 13-inch (M5) on the standard iOS 27.2 runtime. Both public and private jobs use the same test script. Each device produces a separate result bundle. A missing simulator or a skipped sidebar case on either device blocks the Apple result. Performance measurements remain opt-in.
+The [manifest](../../scripts/ci/test_manifest.json) is based on the [first attempt of PR 62](https://github.com/OpenTodoApp/dayline-todo/actions/runs/49243894847/attempts/1). Individual XCTest durations omit build, boot, relaunch and other overhead. A PR changing the manifest must preserve the disjoint partition tests. The navigation job reuses the compact build on a Pro Max or Duo. The iPad job uses a fresh iPad Pro 13-inch (M5) and a fresh mini on iOS 27.2. The hosted Pro produces two result bundles, one for sidebar interactions and one for accessibility audits. Each device and group must pass its own required cases. Performance measurements remain opt-in.
 
-Public Full requires the iPad result in the PR and main gates. The public phone job delegates tablet coverage only when the workflow sets `DAYLINE_IPAD_JOB=ipad`. The generated private workflow uses the combined phone/tablet paths. Its shared job definitions remain pinned. A public split costs one additional build. Measure wall time and billed minutes separately.
+Public Full requires the iPad result in the PR and main gates. The public phone job delegates tablet coverage only when the workflow sets `DAYLINE_IPAD_JOB=ipad`. The private controller supports a dedicated iPad job and the older combined phone/tablet paths. Its shared job definitions remain pinned. A public split costs one additional build. Measure wall time and billed minutes separately.
 
 Each test bundle reports the number of timed methods, median, p95, maximum and five slowest cases. Percentiles use nearest rank. Xcode 27 reports an average on a method with arguments or multiple executions. The report counts that method once and lists additional runs, mixed outcomes and the slowest repeated execution separately within a bundle. Two locales or two screen sizes are separate observations. A failed or skipped required case still fails verification.
 

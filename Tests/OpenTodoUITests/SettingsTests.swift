@@ -105,30 +105,44 @@ final class SettingsTests: XCTestCase {
 
     @MainActor
     func testSidebarStylePersistsAcrossRelaunch() {
+        func checkStyle(_ name: String, in app: XCUIApplication, line: UInt = #line) {
+            // Read all three traits together after the lazy list settles.
+            waitForScreen("Only \(name) is selected in Sidebar icons", in: app, line: line) { screen in
+                ["clear", "color", "compact"].allSatisfy { style in
+                    screen["settings-sidebar-\(style)"]?.isSelected == (style == name)
+                }
+            }
+        }
+
         func appearance(reset: Bool) -> XCUIApplication {
             let app = launch(resettingSettings: reset)
             openSettings(in: app)
             open(page: "appearance", in: app)
+            let ocean = app.buttons["settings-accent-ocean"].firstMatch
+            guard waitForStableControl(ocean, "Appearance is ready to scroll", in: app) else { return app }
             let compact = app.buttons["settings-sidebar-compact"].firstMatch
-            if !compact.isHittable { app.buttons["settings-accent-ocean"].firstMatch.swipeUp() }
+            if !compact.exists || !compact.isHittable { ocean.swipeUp() }
             return app
         }
 
-        let app = appearance(reset: true)
-        let original = app.buttons["settings-sidebar-clear"].firstMatch
-        XCTAssertTrue(wait(forSelected: original))
-        for name in ["color", "compact"] {
+        func choose(_ name: String, in app: XCUIApplication) {
             let option = app.buttons["settings-sidebar-\(name)"].firstMatch
-            XCTAssertTrue(option.waitForPresence(timeout: 5))
+            guard waitForStableControl(option, "Sidebar style \(name) is tappable", in: app) else { return }
             option.tap()
-            XCTAssertTrue(wait(forSelected: option))
-            XCTAssertFalse(original.isSelected)
+            checkStyle(name, in: app)
         }
+
+        let app = appearance(reset: true)
+        checkStyle("clear", in: app)
+        choose("color", in: app)
+        choose("compact", in: app)
+        XCUIDevice.shared.press(.home)
+        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 10) || app.state == .runningBackgroundSuspended)
         app.terminate()
+        XCTAssertTrue(app.wait(for: .notRunning, timeout: 10))
         let again = appearance(reset: false)
-        XCTAssertTrue(wait(forSelected: again.buttons["settings-sidebar-compact"].firstMatch))
-        again.buttons["settings-sidebar-clear"].firstMatch.tap()
-        XCTAssertTrue(wait(forSelected: again.buttons["settings-sidebar-clear"].firstMatch))
+        checkStyle("compact", in: again)
+        choose("clear", in: again)
     }
 
     @MainActor

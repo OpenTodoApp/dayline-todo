@@ -131,18 +131,40 @@ esac""" % "\n".join(cases),
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertEqual((builds, calls), ([], []))
 
-    def test_public_tablets_require_separate_results_even_without_a_phone(self):
-        for group in ("ipad", "small-ipad"):
+    def test_hosted_pro_runs_sidebar_before_audits_on_one_device(self):
+        audits = [case for case in WIDE if case.startswith("WideAccessibilityAuditTests/")]
+        sidebar = [case for case in WIDE if case not in audits] + list(PAD_FLOWS)
+        reports = {"ipad-sidebar": sidebar, "ipad-audits": audits}
+        run, builds, calls = self.run_group("ipad", reports, destination="", job="ipad")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(len(builds), 2)
+        self.assertIn("-only-testing:OpenTodoUITests/WideSidebarUITests", builds[0])
+        self.assertNotIn("WideAccessibilityAuditTests", builds[0])
+        self.assertIn("-only-testing:OpenTodoUITests/WideAccessibilityAuditTests", builds[1])
+        self.assertNotIn("WideSidebarUITests", builds[1])
+        self.assertEqual(sum(call.startswith("simctl create ") for call in calls), 1)
+        self.assertTrue(all("id=owned-device" in build for build in builds))
+        self.assertEqual(calls[-1], "simctl delete owned-device")
+        for label in reports:
+            with self.subTest(label=label):
+                partial = {**reports, label: reports[label][:-1]}
+                run, _, calls = self.run_group("ipad", partial, destination="", job="ipad")
+                self.assertNotEqual(run.returncode, 0)
+                self.assertIn(reports[label][-1], run.stderr)
+                self.assertEqual(calls[-1], "simctl delete owned-device")
+
+    def test_dedicated_pro_and_hosted_mini_still_run_once_without_a_phone(self):
+        for group, runner in (("ipad", "dayline-mini"), ("small-ipad", "shared")):
             with self.subTest(group=group):
                 cases = WIDE + list(PAD_FLOWS)
-                run, builds, calls = self.run_group(group, {group: cases}, destination="", job="ipad")
+                run, builds, calls = self.run_group(group, {group: cases}, destination="", job="ipad", runner=runner)
                 self.assertEqual(run.returncode, 0, run.stderr)
                 self.assertEqual(len(builds), 1)
                 self.assertIn("test-without-building", builds[0])
                 self.assertIn("id=owned-device", builds[0])
                 self.assertNotIn("simctl shutdown phone", calls)
                 self.assertEqual(calls[-1], "simctl delete owned-device")
-                run, _, calls = self.run_group(group, {group: WIDE}, destination="", job="ipad")
+                run, _, calls = self.run_group(group, {group: WIDE}, destination="", job="ipad", runner=runner)
                 self.assertNotEqual(run.returncode, 0)
                 self.assertIn("No passing cases for " + PAD_FLOWS[0], run.stderr)
                 self.assertEqual(calls[-1], "simctl delete owned-device")
