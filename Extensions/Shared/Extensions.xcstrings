@@ -28,6 +28,12 @@
             "value" : "Impossible d’ouvrir une nouvelle tâche. Ouvrez Dayline et ajoutez-la là-bas."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile aprire una nuova attività. Apri Dayline e aggiungila lì."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -62,6 +68,12 @@
             "value" : "Nouvelle tâche"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuova attività"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -94,6 +106,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre Dayline avec une nouvelle tâche prête à être saisie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apre Dayline con una nuova attività pronta da scrivere."
           }
         },
         "zh-Hans" : {

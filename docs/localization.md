@@ -9,8 +9,8 @@ the Mac); there is no language switch in the app.
 
 `scripts/l10n/languages.json` lists them:
 
-- **Shipped**: English, German, Simplified Chinese (`zh-Hans`, issue #80) Spanish (`es`) and French (`fr`).
-- **Planned**: it, pt-BR, ja, ko, zh-Hant, ar, hi, ru, tr, nl, pl. None of them is in a
+- **Shipped**: English, German, Simplified Chinese (`zh-Hans`, issue #80) Spanish (`es`), French (`fr`) and Italian (`it`).
+- **Planned**: pt-BR, ja, ko, zh-Hant, ar, hi, ru, tr, nl, pl. None of them is in a
   catalog yet. A language moves to shipped only together with its complete translation:
   Xcode builds every language any catalog contains, and a half-translated one would show a
   mix of it and English.
@@ -70,6 +70,15 @@ label, boîte de réception Inbox, Aujourd’hui Today, À venir Upcoming, Un jo
 Ce soir This Evening, échéance deadline, Quand When, Où Where, ajout rapide Quick Add,
 saisie rapide Quick Entry, période time sector. The same web app terms and repeat-rule
 grammar as in Spanish stay in English.
+
+Conventions for Italian: tu, Apple's it terms (Impostazioni Settings, Impostazioni di
+Sistema and Elementi login on the Mac, Comandi Rapidi Shortcuts, Spotlight, portachiavi
+Keychain, badge, abbreviazione da tastiera keyboard shortcut, Mappe for Apple Maps,
+Inspector), and the feature names attività task (a done task is *completata*; the
+server's activity log is *attività recente* so it never reads as tasks), progetto
+project, sezione section, etichetta label, In arrivo Inbox, Oggi Today, In programma
+Upcoming, Un giorno Someday, Stasera This Evening, scadenza deadline, Quando When, Dove
+Where, aggiunta rapida Quick Add, Inserimento rapido Quick Entry, periodo time sector.
 
 ## Not localized
 

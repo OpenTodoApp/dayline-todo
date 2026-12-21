@@ -29,6 +29,12 @@
             "value" : "Nouvelle tâche dans Dayline"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuova attività in Dayline"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",

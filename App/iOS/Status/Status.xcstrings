@@ -76,6 +76,24 @@
             }
           }
         },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld modifica non sincronizzata"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld modifiche non sincronizzate"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -165,6 +183,24 @@
             }
           }
         },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld modifica in sospeso"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld modifiche in sospeso"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -206,6 +242,12 @@
             "value" : "Terminer ou ignorer une tâche récurrente nécessite une connexion à votre serveur. Rien n’a été modifié."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per completare o saltare un’attività ripetuta serve una connessione al tuo server. Non è stato modificato nulla."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -239,6 +281,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible de rétablir la modification"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile ripetere la modifica"
           }
         },
         "zh-Hans" : {
@@ -276,6 +324,12 @@
             "value" : "Impossible d’enregistrer la modification"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile salvare la modifica"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -309,6 +363,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible d’annuler la modification"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile annullare la modifica"
           }
         },
         "zh-Hans" : {
@@ -346,6 +406,12 @@
             "value" : "Ignorer"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignora"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -379,6 +445,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dernière synchronisation : %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ultima sincronizzazione: %@"
           }
         },
         "zh-Hans" : {
@@ -416,6 +488,12 @@
             "value" : "Chargement"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caricamento"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -451,6 +529,12 @@
             "value" : "La tâche a changé entre-temps."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’attività è cambiata nel frattempo."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -484,6 +568,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Votre rôle dans ce projet partagé ne permet pas cette modification."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo ruolo in questo progetto condiviso non consente questa modifica."
           }
         },
         "zh-Hans" : {

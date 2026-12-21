@@ -27,6 +27,12 @@
             "value" : "Étiquettes : %@"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etichette: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -59,6 +65,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune étiquette ne correspond à « %@ »."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna etichetta corrisponde a “%@”."
           }
         },
         "zh-Hans" : {
@@ -95,6 +107,12 @@
             "value" : "Retirer les étiquettes"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimuovi etichette"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -127,6 +145,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "« %1$@ » correspond à plusieurs étiquettes : %2$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” corrisponde a più etichette: %2$@."
           }
         },
         "zh-Hans" : {
@@ -163,6 +187,12 @@
             "value" : "Projet indisponible"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progetto non disponibile"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -195,6 +225,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce projet est indisponible. Choisissez un autre projet ou la boîte de réception."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo progetto non è disponibile. Scegli un altro progetto o In arrivo."
           }
         },
         "zh-Hans" : {
@@ -231,6 +267,12 @@
             "value" : "Cette section est indisponible. Choisissez un autre projet ou la boîte de réception."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa sezione non è disponibile. Scegli un altro progetto o In arrivo."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -263,6 +305,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Réduit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compresso"
           }
         },
         "zh-Hans" : {
@@ -299,6 +347,12 @@
             "value" : "Développé"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espanso"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -331,6 +385,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un brouillon terminé n’a pas pu être supprimé. Il peut réapparaître après un redémarrage."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato possibile rimuovere una bozza completata. Potrebbe ricomparire dopo un riavvio."
           }
         },
         "zh-Hans" : {
@@ -367,6 +427,12 @@
             "value" : "Une tâche ne peut appartenir qu’à un seul projet."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un’attività può appartenere a un solo progetto."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -399,6 +465,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi"
           }
         },
         "zh-Hans" : {
@@ -435,6 +507,12 @@
             "value" : "Ajouter une tâche"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi attività"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -467,6 +545,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter une tâche, %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi attività, %@"
           }
         },
         "zh-Hans" : {
@@ -503,6 +587,12 @@
             "value" : "Ajouter à"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi a"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -535,6 +625,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter à : %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi a: %@"
           }
         },
         "zh-Hans" : {
@@ -571,6 +667,12 @@
             "value" : "Ajoutée à %@"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiunta a %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -603,6 +705,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajoutée à la boîte de réception"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiunta a In arrivo"
           }
         },
         "zh-Hans" : {
@@ -639,6 +747,12 @@
             "value" : "« %1$@ » ajoutée à %2$@."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” aggiunta a %2$@."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -671,6 +785,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "« %1$@ » ajoutée à %2$@ pour %3$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” aggiunta a %2$@ per %3$@."
           }
         },
         "zh-Hans" : {
@@ -707,6 +827,12 @@
             "value" : "« %@ » ajoutée à la boîte de réception."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” aggiunta a In arrivo."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -739,6 +865,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "« %@ » ajoutée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” aggiunta."
           }
         },
         "zh-Hans" : {
@@ -775,6 +907,12 @@
             "value" : "Ajoutée, prévue %@"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiunta, prevista %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -807,6 +945,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajoute une tâche à Dayline sans ouvrir l’app."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiunge un’attività a Dayline senza aprire l’app."
           }
         },
         "zh-Hans" : {
@@ -843,6 +987,12 @@
             "value" : "Un brouillon précédent ne peut pas être lu. Il est conservé jusqu’à ce que vous le supprimiez."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una bozza precedente non può essere letta. Viene conservata finché non la elimini."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -875,6 +1025,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annuler"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annulla"
           }
         },
         "zh-Hans" : {
@@ -911,6 +1067,12 @@
             "value" : "Fermer"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiudi"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -943,6 +1105,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible d’ajouter la tâche. Ouvrez Dayline et réessayez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile aggiungere l’attività. Apri Dayline e riprova."
           }
         },
         "zh-Hans" : {
@@ -979,6 +1147,12 @@
             "value" : "Impossible d’enregistrer la tâche"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile salvare l’attività"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1011,6 +1185,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible d’annuler"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile annullare"
           }
         },
         "zh-Hans" : {
@@ -1047,6 +1227,12 @@
             "value" : "Date"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1079,6 +1265,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprimer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elimina"
           }
         },
         "zh-Hans" : {
@@ -1115,6 +1307,12 @@
             "value" : "Supprimer le brouillon précédent"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elimina bozza precedente"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1147,6 +1345,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprimer le brouillon précédent ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminare la bozza precedente?"
           }
         },
         "zh-Hans" : {
@@ -1183,6 +1387,12 @@
             "value" : "Supprimer cette tâche ?"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminare questa attività?"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1215,6 +1425,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Date"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data"
           }
         },
         "zh-Hans" : {
@@ -1251,6 +1467,12 @@
             "value" : "Date : %@"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1283,6 +1505,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Date : aucune"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data: nessuna"
           }
         },
         "zh-Hans" : {
@@ -1319,6 +1547,12 @@
             "value" : "Boîte de réception"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In arrivo"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1351,6 +1585,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continuer la modification"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continua a modificare"
           }
         },
         "zh-Hans" : {
@@ -1387,6 +1627,12 @@
             "value" : "Garder « %@ » comme texte"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantieni “%@” come testo"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1419,6 +1665,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nouvelle tâche"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuova attività"
           }
         },
         "zh-Hans" : {
@@ -1455,6 +1707,12 @@
             "value" : "Aucune priorité"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna priorità"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1487,6 +1745,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun projet ne correspond à « %@ »."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun progetto corrisponde a “%@”."
           }
         },
         "zh-Hans" : {
@@ -1523,6 +1787,12 @@
             "value" : "Ouvre Dayline avec une nouvelle tâche prête à être saisie."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apre Dayline con una nuova attività pronta da scrivere."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1555,6 +1825,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Priorité"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Priorità"
           }
         },
         "zh-Hans" : {
@@ -1591,6 +1867,12 @@
             "value" : "Priorité %lld"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Priorità %lld"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1623,6 +1905,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Projet"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progetto"
           }
         },
         "zh-Hans" : {
@@ -1659,6 +1947,12 @@
             "value" : "Projet : %@"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progetto: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1688,6 +1982,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ramble"
+          }
+        },
+        "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ramble"
@@ -1727,6 +2027,12 @@
             "value" : "Ramble arrive bientôt"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ramble è in arrivo"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1759,6 +2065,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reconnu dans « %@ »"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riconosciuto da “%@”"
           }
         },
         "zh-Hans" : {
@@ -1795,6 +2107,12 @@
             "value" : "Retirer la date"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimuovi data"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1827,6 +2145,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retirer la priorité"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimuovi priorità"
           }
         },
         "zh-Hans" : {
@@ -1863,6 +2187,12 @@
             "value" : "Retirer le projet"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimuovi progetto"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1895,6 +2225,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Réessayer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riprova"
           }
         },
         "zh-Hans" : {
@@ -1931,6 +2267,12 @@
             "value" : "Dictez plusieurs tâches à la fois et vérifiez-les avant qu’elles soient enregistrées. Cet emplacement indique seulement où Ramble démarrera."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detta più attività alla volta e controllale prima che vengano salvate. Questo segnaposto mostra solo dove partirà Ramble."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1963,6 +2305,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nom de la tâche"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome attività"
           }
         },
         "zh-Hans" : {
@@ -1999,6 +2347,12 @@
             "value" : "Ce projet se trouve dans un autre compte ou a été choisi dans une version antérieure. Choisissez de nouveau le projet."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quel progetto si trova in un altro account o è stato scelto in una versione precedente. Scegli di nuovo il progetto."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2031,6 +2385,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La tâche ne peut pas être enregistrée en l’état."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’attività non può essere salvata così com’è."
           }
         },
         "zh-Hans" : {
@@ -2067,6 +2427,12 @@
             "value" : "La tâche a besoin d’un titre."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’attività ha bisogno di un titolo."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2099,6 +2465,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce brouillon n’a pas pu être stocké sur l’appareil. Votre texte reste ici tant que Dayline est ouverte."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato possibile memorizzare questa bozza sul dispositivo. Il tuo testo resta qui finché Dayline è aperta."
           }
         },
         "zh-Hans" : {
@@ -2135,6 +2507,12 @@
             "value" : "Titre"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titolo"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2167,6 +2545,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annuler"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annulla"
           }
         },
         "zh-Hans" : {
@@ -2203,6 +2587,12 @@
             "value" : "Quelle est la tâche ?"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qual è l’attività?"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2235,6 +2625,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous pouvez seulement consulter « %@ », pas y ajouter de tâches."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puoi solo visualizzare “%@”, non aggiungervi attività."
           }
         },
         "zh-Hans" : {
@@ -2271,6 +2667,12 @@
             "value" : "Votre brouillon précédent peut de nouveau être lu. Il s’ouvrira après cette tâche."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua bozza precedente può di nuovo essere letta. Si aprirà dopo questa attività."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2303,6 +2705,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Votre texte est conservé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo testo è conservato."
           }
         },
         "zh-Hans" : {
@@ -2339,6 +2747,12 @@
             "value" : "Votre texte est conservé. Ajouter réessaie."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo testo è conservato. Aggiungi riprova."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2371,6 +2785,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "pour %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "per %@"
           }
         },
         "zh-Hans" : {
@@ -2407,6 +2827,12 @@
             "value" : "dans %@"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2439,6 +2865,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "dans la boîte de réception"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in In arrivo"
           }
         },
         "zh-Hans" : {
@@ -2475,6 +2907,12 @@
             "value" : "dans Aujourd’hui"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in Oggi"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2507,6 +2945,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "« %1$@ » correspond à plusieurs projets : %2$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” corrisponde a più progetti: %2$@."
           }
         },
         "zh-Hans" : {
@@ -2543,6 +2987,12 @@
             "value" : "Inclure l’heure"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Includi orario"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2575,6 +3025,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conserve l’heure de la date, même minuit. Désactivé, la tâche est ajoutée pour toute la journée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantiene l’orario della data, anche la mezzanotte. Se disattivato, l’attività viene aggiunta per tutto il giorno."
           }
         },
         "zh-Hans" : {
@@ -2611,6 +3067,12 @@
             "value" : "« %1$@ » ajoutée pour %2$@."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” aggiunta per %2$@."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2643,6 +3105,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le texte sélectionné est ajouté aux notes de la tâche."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il testo selezionato viene aggiunto alle note dell’attività."
           }
         },
         "zh-Hans" : {
@@ -2679,6 +3147,12 @@
             "value" : "Le texte sélectionné est ajouté aux notes de la tâche, raccourci : une note contient au maximum 64 Ko."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il testo selezionato viene aggiunto alle note dell’attività, accorciato: una nota contiene al massimo 64 KB."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2711,6 +3185,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retirer les notes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimuovi note"
           }
         },
         "zh-Hans" : {

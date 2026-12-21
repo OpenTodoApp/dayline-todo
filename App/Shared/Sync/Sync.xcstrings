@@ -27,6 +27,12 @@
             "value" : "Actualiser"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiorna"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",

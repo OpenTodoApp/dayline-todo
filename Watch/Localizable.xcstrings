@@ -75,6 +75,24 @@
             }
           }
         },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld modifica non inviata"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld modifiche non inviate"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -163,6 +181,24 @@
             }
           }
         },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Altra %lld su iPhone"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Altre %lld su iPhone"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -203,6 +239,12 @@
             "value" : "Ajouter une tâche"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi attività"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -235,6 +277,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter à la boîte de réception"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi a In arrivo"
           }
         },
         "zh-Hans" : {
@@ -271,6 +319,12 @@
             "value" : "Ajoutée à la boîte de réception"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiunta a In arrivo"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -303,6 +357,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mis à jour : %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiornato: %@"
           }
         },
         "zh-Hans" : {
@@ -339,6 +399,12 @@
             "value" : "Annuler"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annulla"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -371,6 +437,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les modifications restent sur cette Watch d’ici là."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fino ad allora le modifiche restano su questo Watch."
           }
         },
         "zh-Hans" : {
@@ -407,6 +479,12 @@
             "value" : "Terminer"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completa"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -439,6 +517,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completata"
           }
         },
         "zh-Hans" : {
@@ -475,6 +559,12 @@
             "value" : "Supprimer"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elimina"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -507,6 +597,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modifier la tâche"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifica attività"
           }
         },
         "zh-Hans" : {
@@ -543,6 +639,12 @@
             "value" : "Pour un compte qui n’est plus connecté sur votre iPhone."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per un account non più connesso sul tuo iPhone."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -575,6 +677,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Boîte de réception"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In arrivo"
           }
         },
         "zh-Hans" : {
@@ -611,6 +719,12 @@
             "value" : "Ses mots restent dans le titre"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le sue parole restano nel titolo"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -643,6 +757,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Marquer comme non terminée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segna come da completare"
           }
         },
         "zh-Hans" : {
@@ -679,6 +799,12 @@
             "value" : "Nouvelle tâche"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuova attività"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -711,6 +837,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pas encore attribuée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ancora assegnata"
           }
         },
         "zh-Hans" : {
@@ -747,6 +879,12 @@
             "value" : "Non enregistrée"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non salvata"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -779,6 +917,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non synchronisée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non sincronizzata"
           }
         },
         "zh-Hans" : {
@@ -815,6 +959,12 @@
             "value" : "Rien de prévu aujourd’hui"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niente in programma per oggi"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -844,6 +994,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
@@ -883,6 +1039,12 @@
             "value" : "Ouvrez Dayline sur votre iPhone pour voir Aujourd’hui ici."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri Dayline sul tuo iPhone per vedere Oggi qui."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -915,6 +1077,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En retard"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In ritardo"
           }
         },
         "zh-Hans" : {
@@ -999,6 +1167,24 @@
             }
           }
         },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In ritardo da %lld giorno"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In ritardo da %lld giorni"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -1039,6 +1225,12 @@
             "value" : "En retard depuis hier"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In ritardo da ieri"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1071,6 +1263,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prototype"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prototipo"
           }
         },
         "zh-Hans" : {
@@ -1107,6 +1305,12 @@
             "value" : "Retirer la date"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimuovi data"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1139,6 +1343,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vérifier la tâche"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlla attività"
           }
         },
         "zh-Hans" : {
@@ -1175,6 +1385,12 @@
             "value" : "Enregistrer sur la Watch"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salva su Watch"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1207,6 +1423,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les modifications enregistrées ne peuvent pas être lues"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modifiche salvate non possono essere lette"
           }
         },
         "zh-Hans" : {
@@ -1243,6 +1465,12 @@
             "value" : "Enregistrée sur la Watch"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvata su Watch"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1275,6 +1503,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enregistrées sur cette Watch uniquement. Vous pourrez les ajouter dès qu’un compte sera ouvert sur votre iPhone."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvate solo su questo Watch. Puoi aggiungerle quando sul tuo iPhone è aperto un account."
           }
         },
         "zh-Hans" : {
@@ -1311,6 +1545,12 @@
             "value" : "Enregistrées sur cette Watch, dans aucun compte pour l’instant. Les ajouter au compte ouvert sur votre iPhone ?"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvate su questo Watch, non ancora in un account. Aggiungerle all’account aperto sul tuo iPhone?"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1343,6 +1583,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Envoyée à l’iPhone"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inviata a iPhone"
           }
         },
         "zh-Hans" : {
@@ -1379,6 +1625,12 @@
             "value" : "Connectez-vous à Dayline sur votre iPhone pour voir Aujourd’hui ici."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accedi a Dayline sul tuo iPhone per vedere Oggi qui."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1411,6 +1663,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déconnecté sur l’iPhone"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uscito su iPhone"
           }
         },
         "zh-Hans" : {
@@ -1447,6 +1705,12 @@
             "value" : "Certaines modifications de cette Watch n’ont peut-être pas été envoyées. Elles sont conservées et seront réessayées."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcune modifiche su questo Watch potrebbero non essere inviate. Vengono conservate e ritentate."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1479,6 +1743,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Commencée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniziata"
           }
         },
         "zh-Hans" : {
@@ -1515,6 +1785,12 @@
             "value" : "Synchronisée"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizzata"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1547,6 +1823,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tâche non ajoutée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attività non aggiunta"
           }
         },
         "zh-Hans" : {
@@ -1583,6 +1865,12 @@
             "value" : "Titre de la tâche"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titolo dell’attività"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1615,6 +1903,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Des tâches du jour peuvent manquer. Ouvrez Dayline sur votre iPhone pour mettre à jour."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potrebbero mancare attività di oggi. Apri Dayline sul tuo iPhone per aggiornare."
           }
         },
         "zh-Hans" : {
@@ -1651,6 +1945,12 @@
             "value" : "Le texte est trop long pour un titre. Dictez-en un plus court."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il testo è troppo lungo per un titolo. Dettane uno più breve."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1683,6 +1983,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le titre est vide."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il titolo è vuoto."
           }
         },
         "zh-Hans" : {
@@ -1719,6 +2025,12 @@
             "value" : "Ce soir"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stasera"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1751,6 +2063,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Réessayez ou modifiez ce brouillon. Le fermer peut le faire perdre."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riprova o modifica questa bozza. Chiudendola potresti perderla."
           }
         },
         "zh-Hans" : {
@@ -1787,6 +2105,12 @@
             "value" : "Cette tâche n’est plus dans Aujourd’hui"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa attività non è più in Oggi"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1819,6 +2143,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aujourd’hui"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oggi"
           }
         },
         "zh-Hans" : {
@@ -1855,6 +2185,12 @@
             "value" : "Aujourd’hui à %@"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oggi alle %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1887,6 +2223,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Réessayer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riprova"
           }
         },
         "zh-Hans" : {
@@ -1923,6 +2265,12 @@
             "value" : "Mettez à jour Dayline sur l’Apple Watch"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiorna Dayline su Apple Watch"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1955,6 +2303,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mettez à jour Dayline sur l’iPhone"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiorna Dayline su iPhone"
           }
         },
         "zh-Hans" : {
@@ -1991,6 +2345,12 @@
             "value" : "Mis à jour %@"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiornato %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2023,6 +2383,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En attente de l’iPhone"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In attesa di iPhone"
           }
         },
         "zh-Hans" : {
@@ -2059,6 +2425,12 @@
             "value" : "En attente de synchronisation"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In attesa di sincronizzazione"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2093,6 +2465,12 @@
             "value" : "iPhone injoignable"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone non raggiungibile"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2125,6 +2503,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPhone joignable"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone raggiungibile"
           }
         },
         "zh-Hans" : {

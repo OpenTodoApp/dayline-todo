@@ -27,6 +27,12 @@
             "value" : "%lld de plus"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altre %lld"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -59,6 +65,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compte"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account"
           }
         },
         "zh-Hans" : {
@@ -95,6 +107,12 @@
             "value" : "Ajouter une tâche"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi attività"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -127,6 +145,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mis à jour : %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiornato: %@"
           }
         },
         "zh-Hans" : {
@@ -164,6 +188,12 @@
             "value" : "Acheter du lait"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprare il latte"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -197,6 +227,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Appeler le plombier"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiamare l’idraulico"
           }
         },
         "zh-Hans" : {
@@ -233,6 +269,12 @@
             "value" : "Terminer la tâche"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completa attività"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -265,6 +307,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rouvrir la tâche"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riapri attività"
           }
         },
         "zh-Hans" : {
@@ -301,6 +349,12 @@
             "value" : "Terminer « %@ »"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completa “%@”"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -333,6 +387,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completata"
           }
         },
         "zh-Hans" : {
@@ -369,6 +429,12 @@
             "value" : "Marquer la tâche comme non terminée"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segna attività come da completare"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -401,6 +467,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Marquer « %@ » comme non terminée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segna “%@” come da completare"
           }
         },
         "zh-Hans" : {
@@ -437,6 +509,12 @@
             "value" : "Nouvelle tâche"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuova attività"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -469,6 +547,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrez Dayline pour afficher Aujourd’hui ici."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri Dayline per mostrare Oggi qui."
           }
         },
         "zh-Hans" : {
@@ -505,6 +589,12 @@
             "value" : "Ouvrez l’app pour mettre à jour Aujourd’hui."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri l’app per aggiornare Oggi."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -537,6 +627,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre Dayline avec une nouvelle tâche prête à être saisie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apre Dayline con una nuova attività pronta da scrivere."
           }
         },
         "zh-Hans" : {
@@ -574,6 +670,12 @@
             "value" : "Planifier la semaine"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pianificare la settimana"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -606,6 +708,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se répète"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si ripete"
           }
         },
         "zh-Hans" : {
@@ -642,6 +750,12 @@
             "value" : "Affiche les tâches du jour et vous permet de les terminer."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra le attività di oggi e ti permette di completarle."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -674,6 +788,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connectez-vous à Dayline pour voir Aujourd’hui."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accedi a Dayline per vedere Oggi."
           }
         },
         "zh-Hans" : {
@@ -710,6 +830,12 @@
             "value" : "Tâche"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attività"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -742,6 +868,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aujourd’hui"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oggi"
           }
         },
         "zh-Hans" : {
@@ -777,6 +909,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arroser les plantes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annaffiare le piante"
           }
         },
         "zh-Hans" : {

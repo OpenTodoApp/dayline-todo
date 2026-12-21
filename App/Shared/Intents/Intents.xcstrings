@@ -27,6 +27,12 @@
             "value" : "Compte"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -59,6 +65,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminer la tâche"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completa attività"
           }
         },
         "zh-Hans" : {
@@ -95,6 +107,12 @@
             "value" : "« %@ » terminée, mais certaines sous-tâches n’ont pas pu être enregistrées. Elles restent ouvertes."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” completata, ma non è stato possibile salvare tutte le sottoattività. Queste restano aperte."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -127,6 +145,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "« %@ » terminée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” completata."
           }
         },
         "zh-Hans" : {
@@ -163,6 +187,12 @@
             "value" : "Terminer une tâche récurrente nécessite une connexion à votre serveur. Réessayez une fois en ligne."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per completare un’attività ripetuta serve una connessione al tuo server. Riprova quando sei online."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -195,6 +225,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Achèvement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completamento"
           }
         },
         "zh-Hans" : {
@@ -231,6 +267,12 @@
             "value" : "Impossible de terminer la tâche. Ouvrez Dayline et réessayez."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile completare l’attività. Apri Dayline e riprova."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -263,6 +305,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible de rouvrir la tâche. Ouvrez Dayline et réessayez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile riaprire l’attività. Apri Dayline e riprova."
           }
         },
         "zh-Hans" : {
@@ -299,6 +347,12 @@
             "value" : "Dayline ne peut pas ouvrir vos tâches pour le moment. Ouvrez Dayline et réessayez."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline non riesce ad aprire le tue attività in questo momento. Apri Dayline e riprova."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -331,6 +385,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Boîte de réception"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In arrivo"
           }
         },
         "zh-Hans" : {
@@ -367,6 +427,12 @@
             "value" : "Marque une tâche de Dayline comme terminée."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segna un’attività di Dayline come completata."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -399,6 +465,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrir la boîte de réception"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri In arrivo"
           }
         },
         "zh-Hans" : {
@@ -435,6 +507,12 @@
             "value" : "Ouvrir Aujourd’hui"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri Oggi"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -467,6 +545,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre la liste Aujourd’hui dans Dayline."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apre l’elenco Oggi in Dayline."
           }
         },
         "zh-Hans" : {
@@ -503,6 +587,12 @@
             "value" : "Ouvre la boîte de réception dans Dayline."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apre In arrivo in Dayline."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -535,6 +625,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rouvrir"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riapri"
           }
         },
         "zh-Hans" : {
@@ -571,6 +667,12 @@
             "value" : "Rouvrir la tâche"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riapri attività"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -603,6 +705,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "« %@ » rouverte."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” riaperta."
           }
         },
         "zh-Hans" : {
@@ -639,6 +747,12 @@
             "value" : "Rouvre la tâche que Terminer la tâche vient de terminer."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riapre l’attività appena completata da Completa attività."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -671,6 +785,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tâche"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attività"
           }
         },
         "zh-Hans" : {
@@ -707,6 +827,12 @@
             "value" : "Tâche terminée, mais certaines sous-tâches n’ont pas pu être enregistrées. Elles restent ouvertes."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attività completata, ma non è stato possibile salvare tutte le sottoattività. Queste restano aperte."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -739,6 +865,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tâche terminée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attività completata."
           }
         },
         "zh-Hans" : {
@@ -775,6 +907,12 @@
             "value" : "Tâche rouverte."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attività riaperta."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -807,6 +945,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tâches"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attività"
           }
         },
         "zh-Hans" : {
@@ -843,6 +987,12 @@
             "value" : "Cette tâche est déjà terminée."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa attività è già completata."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -875,6 +1025,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cette tâche est déjà rouverte."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa attività è già di nuovo aperta."
           }
         },
         "zh-Hans" : {
@@ -911,6 +1067,12 @@
             "value" : "Cette tâche se trouve dans un autre compte ou a été choisie dans une version antérieure. Choisissez de nouveau la tâche."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa attività si trova in un altro account o è stata scelta in una versione precedente. Scegli di nuovo l’attività."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -943,6 +1105,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cette tâche n’est plus dans Dayline."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa attività non è più in Dayline."
           }
         },
         "zh-Hans" : {
@@ -979,6 +1147,12 @@
             "value" : "Cette tâche récurrente n’a pas de date. Terminez-la dans l’app web OpenTodo."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa attività ripetuta non ha una data. Completala nell’app web di OpenTodo."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1011,6 +1185,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aujourd’hui"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oggi"
           }
         },
         "zh-Hans" : {
@@ -1047,6 +1227,12 @@
             "value" : "Quelle tâche ?"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quale attività?"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1079,6 +1265,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous n’êtes pas connecté. Ouvrez Dayline et connectez-vous d’abord."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non hai effettuato l’accesso. Apri Dayline ed effettua prima l’accesso."
           }
         },
         "zh-Hans" : {
@@ -1115,6 +1307,12 @@
             "value" : "« %@ » est déjà terminée."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” è già completata."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1149,6 +1347,12 @@
             "value" : "« %@ » est déjà rouverte."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” è già di nuovo aperta."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1181,6 +1385,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "« Terminer la tâche » est une action de l’app Raccourcis : elle marque une tâche comme terminée sans ouvrir l’app, et son résultat propose Rouvrir. Vos tâches ouvertes apparaissent aussi dans Spotlight : recherchez un titre et touchez-le pour ouvrir la tâche."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Completa attività” è un’azione dell’app Comandi Rapidi: segna un’attività come completata senza aprire l’app, e il suo risultato offre Riapri. Le tue attività aperte compaiono anche in Spotlight: cerca un titolo e toccalo per aprire l’attività."
           }
         },
         "zh-Hans" : {

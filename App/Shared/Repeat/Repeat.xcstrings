@@ -29,6 +29,12 @@
             "value" : "%@ après achèvement"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ dopo il completamento"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -63,6 +69,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ et %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ e %2$@"
           }
         },
         "zh-Hans" : {
@@ -101,6 +113,12 @@
             "value" : "%1$@ jusqu’au %2$@"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ fino al %2$@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -135,6 +153,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$lld fois"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$lld volte"
           }
         },
         "zh-Hans" : {
@@ -173,6 +197,12 @@
             "value" : "%@, 1 fois"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, 1 volta"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -205,6 +235,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annuler"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annulla"
           }
         },
         "zh-Hans" : {
@@ -243,6 +279,12 @@
             "value" : "Terminée : %1$@ (%2$@). Suivante : %3$@"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completata: %1$@ (%2$@). Prossima: %3$@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -279,6 +321,12 @@
             "value" : "Terminée : %1$@ (%2$@). C’était la dernière."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completata: %1$@ (%2$@). Era l’ultima."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -311,6 +359,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Répétition personnalisée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripetizione personalizzata"
           }
         },
         "zh-Hans" : {
@@ -347,6 +401,12 @@
             "value" : "Personnaliser…"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personalizza…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -379,6 +439,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fine"
           }
         },
         "zh-Hans" : {
@@ -417,6 +483,12 @@
             "value" : "Tous les %lld jours"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni %lld giorni"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -451,6 +523,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les %lld mois"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni %lld mesi"
           }
         },
         "zh-Hans" : {
@@ -489,6 +567,12 @@
             "value" : "Toutes les %lld semaines"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni %lld settimane"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -523,6 +607,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toutes les %1$lld semaines le %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni %1$lld settimane il %2$@"
           }
         },
         "zh-Hans" : {
@@ -561,6 +651,12 @@
             "value" : "Tous les %lld ans"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni %lld anni"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -595,6 +691,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les jours"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni giorno"
           }
         },
         "zh-Hans" : {
@@ -633,6 +735,12 @@
             "value" : "Tous les mois"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni mese"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -667,6 +775,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les mois le %lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni mese il giorno %lld"
           }
         },
         "zh-Hans" : {
@@ -705,6 +819,12 @@
             "value" : "Tous les mois le premier %@"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni mese il primo %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -739,6 +859,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les mois le premier jour ouvré"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni mese il primo giorno feriale"
           }
         },
         "zh-Hans" : {
@@ -777,6 +903,12 @@
             "value" : "Tous les mois le quatrième %@"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni mese il quarto %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -811,6 +943,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les mois le quatrième jour ouvré"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni mese il quarto giorno feriale"
           }
         },
         "zh-Hans" : {
@@ -849,6 +987,12 @@
             "value" : "Tous les mois le dernier %@"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni mese l’ultimo %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -883,6 +1027,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les mois le dernier jour"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni mese l’ultimo giorno"
           }
         },
         "zh-Hans" : {
@@ -921,6 +1071,12 @@
             "value" : "Tous les mois le dernier jour ouvré"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni mese l’ultimo giorno feriale"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -955,6 +1111,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les mois le deuxième %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni mese il secondo %@"
           }
         },
         "zh-Hans" : {
@@ -993,6 +1155,12 @@
             "value" : "Tous les mois le deuxième jour ouvré"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni mese il secondo giorno feriale"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1027,6 +1195,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les mois le troisième %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni mese il terzo %@"
           }
         },
         "zh-Hans" : {
@@ -1065,6 +1239,12 @@
             "value" : "Tous les mois le troisième jour ouvré"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni mese il terzo giorno feriale"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1099,6 +1279,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toutes les semaines"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni settimana"
           }
         },
         "zh-Hans" : {
@@ -1137,6 +1323,12 @@
             "value" : "Toutes les semaines le %@"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni settimana il %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1171,6 +1363,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les jours ouvrés"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni giorno feriale"
           }
         },
         "zh-Hans" : {
@@ -1209,6 +1407,12 @@
             "value" : "Tous les ans"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni anno"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1243,6 +1447,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les ans le %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni anno il %@"
           }
         },
         "zh-Hans" : {
@@ -1281,6 +1491,12 @@
             "value" : "Tous les ans le premier %1$@ de %2$@"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni anno il primo %1$@ di %2$@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1315,6 +1531,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les ans le quatrième %1$@ de %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni anno il quarto %1$@ di %2$@"
           }
         },
         "zh-Hans" : {
@@ -1353,6 +1575,12 @@
             "value" : "Tous les ans le dernier %1$@ de %2$@"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni anno l’ultimo %1$@ di %2$@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1387,6 +1615,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les ans le deuxième %1$@ de %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni anno il secondo %1$@ di %2$@"
           }
         },
         "zh-Hans" : {
@@ -1425,6 +1659,12 @@
             "value" : "Tous les ans le troisième %1$@ de %2$@"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni anno il terzo %1$@ di %2$@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1457,6 +1697,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jamais"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mai"
           }
         },
         "zh-Hans" : {
@@ -1493,6 +1739,12 @@
             "value" : "Règle non comprise"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regola non compresa"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1525,6 +1777,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre les options de répétition"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apre le opzioni di ripetizione"
           }
         },
         "zh-Hans" : {
@@ -1561,6 +1819,12 @@
             "value" : "Retirer la répétition"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimuovi ripetizione"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1593,6 +1857,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Répéter"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripeti"
           }
         },
         "zh-Hans" : {
@@ -1629,6 +1899,12 @@
             "value" : "Modification de la répétition"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifica ripetizione"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1661,6 +1937,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Répétition modifiée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripetizione modificata"
           }
         },
         "zh-Hans" : {
@@ -1697,6 +1979,12 @@
             "value" : "Répétition arrêtée"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripetizione interrotta"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1729,6 +2017,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Répétition : %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripeti: %@"
           }
         },
         "zh-Hans" : {
@@ -1765,6 +2059,12 @@
             "value" : "Règle"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regola"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1797,6 +2097,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les règles s’écrivent en anglais, comme dans l’app web : every day, every 2 weeks on monday, every 15th, every last friday, every 3 days after completion, every week for 10 times."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le regole si scrivono in inglese, come nell’app web: every day, every 2 weeks on monday, every 15th, every last friday, every 3 days after completion, every week for 10 times."
           }
         },
         "zh-Hans" : {
@@ -1833,6 +2139,12 @@
             "value" : "Arrêter la répétition"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interrompi ripetizione"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1862,6 +2174,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "every 2 weeks on monday"
+          }
+        },
+        "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "every 2 weeks on monday"

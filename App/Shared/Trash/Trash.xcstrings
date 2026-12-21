@@ -27,6 +27,12 @@
             "value": "Actions pour %@"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Azioni per %@"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -59,6 +65,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copie restaurée dans la boîte de réception"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia ripristinata in In arrivo"
           }
         },
         "zh-Hans": {
@@ -95,6 +107,12 @@
             "value": "Impossible de restaurer l’élément"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile ripristinare l’elemento"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -127,6 +145,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ supprimé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ eliminato"
           }
         },
         "zh-Hans": {
@@ -163,6 +187,12 @@
             "value": "Élément chiffré"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elemento crittografato"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -195,6 +225,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Élément restauré"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elemento ripristinato"
           }
         },
         "zh-Hans": {
@@ -231,6 +267,12 @@
             "value": "Chargement de la corbeille…"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caricamento del Cestino…"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -260,6 +302,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "it": {
           "stringUnit": {
             "state": "translated",
             "value": "OK"
@@ -299,6 +347,12 @@
             "value": "Projet"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Progetto"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -331,6 +385,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Restaurer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ripristina"
           }
         },
         "zh-Hans": {
@@ -367,6 +427,12 @@
             "value": "Restaurer une copie dans la boîte de réception"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ripristina una copia in In arrivo"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -399,6 +465,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tâche"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attività"
           }
         },
         "zh-Hans": {
@@ -435,6 +507,12 @@
             "value": "Cet élément n’a plus pu être restauré. Vérifiez la corbeille et réessayez."
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è più stato possibile ripristinare questo elemento. Controlla il Cestino e riprova."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -467,6 +545,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Corbeille"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cestino"
           }
         },
         "zh-Hans": {
@@ -503,6 +587,12 @@
             "value": "La corbeille est vide"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il Cestino è vuoto"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -535,6 +625,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "La corbeille n’est pas disponible"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il Cestino non è disponibile"
           }
         },
         "zh-Hans": {
@@ -571,6 +667,12 @@
             "value": "Élément sans titre"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elemento senza titolo"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -603,6 +705,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Votre rôle ne vous permet pas de restaurer cet élément."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo ruolo non ti consente di ripristinare questo elemento."
           }
         },
         "zh-Hans": {
