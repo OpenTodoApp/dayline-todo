@@ -93,7 +93,7 @@ struct CombinedTaskListTests {
         #expect(fromB?.map(\.title).sorted() == ["B inbox work", "B inbox work sub"])
     }
 
-    @Test("A removed workspace lists nothing, never the default's tasks, and comes back")
+    @Test("A removed workspace lists nothing, never the default's tasks, and comes back", .timeLimit(.minutes(1)))
     func workspaceRemoval() async {
         let server = makeServer("A")
         let stream = CombinedTaskList.rows(.today, repository: server, workspace: "ws-work")
@@ -146,18 +146,34 @@ struct CombinedTaskListTests {
         #expect(CombinedTaskList.firstOccurrences(days).map(\.id) == ["weekly", "once"])
     }
 
-    @Test("Cancelling the reading task ends the stream")
-    func cancellation() async {
+    @Test("A subscription follows live writes and stops when cancelled", .timeLimit(.minutes(1)))
+    func cancellation() async throws {
         let server = makeServer("A")
         let stream = CombinedTaskList.rows(.inbox, repository: server, workspace: "ws-work")
+        let (events, sink) = AsyncStream.makeStream(of: [TaskItem].self)
         let reader = Task {
-            var count = 0
-            for await _ in stream { count += 1 }
-            return count
+            defer { sink.finish() }
+            for await rows in stream { sink.yield(rows) }
         }
-        try? await Task.sleep(for: .milliseconds(200))
+        defer { reader.cancel() }
+        var values = events.makeAsyncIterator()
+        let initial = try #require(await values.next())
+        #expect(!initial.contains { $0.id == "new" })
+        let task = TaskItem(id: "new", title: "Test", workspaceID: "ws-work", createdAt: Date())
+        try await server.perform(.create(id: .generate(), task: task))
+        var found = false
+        while let rows = await values.next() {
+            if rows.contains(where: { $0.id == "new" }) {
+                found = true
+                break
+            }
+        }
+        #expect(found)
         reader.cancel()
-        let count = await reader.value
-        #expect(count >= 0)
+        await reader.value
+        // The relay may already contain duplicate snapshots from the project and
+        // workspace observations. Check termination on the actual source stream.
+        var afterCancel = stream.makeAsyncIterator()
+        #expect(await afterCancel.next() == nil)
     }
 }

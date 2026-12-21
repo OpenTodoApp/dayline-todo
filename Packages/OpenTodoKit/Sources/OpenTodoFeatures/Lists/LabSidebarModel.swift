@@ -62,6 +62,13 @@ public struct LabSidebarLayout: Codable, Hashable, Sendable {
     /// The view the sidebar shows; `nil` for all projects.
     public private(set) var activeViewID: String?
 
+    // Optional so stored v1 sidebars without task list views still decode.
+    private var workspaceViews: WorkspaceViews?
+    public var taskViews: WorkspaceViews {
+        get { workspaceViews ?? WorkspaceViews() }
+        set { workspaceViews = newValue == WorkspaceViews() ? nil : newValue }
+    }
+
     public init() {}
 
     // MARK: Local customization
@@ -109,7 +116,9 @@ public struct LabSidebarLayout: Codable, Hashable, Sendable {
 
     public mutating func resetSidebar() {
         let names = aliases
+        let lists = taskViews
         self = Self()
+        taskViews = lists
         aliases = names
     }
 
@@ -310,6 +319,7 @@ public struct LabSidebarLayout: Codable, Hashable, Sendable {
 
     /// Drops everything stored about `owner`'s projects, for an account that was removed.
     public mutating func forget(_ owner: RouteOwner) {
+        taskViews.forget(owner)
         for space in excludedSpaces ?? [] where space.owner == owner { Self.set(space, in: &excludedSpaces, false) }
         for ref in foldedProjects ?? [] where ref.owner == owner { Self.set(ref, in: &foldedProjects, false) }
         Self.set(owner, in: &foldedServers, false)

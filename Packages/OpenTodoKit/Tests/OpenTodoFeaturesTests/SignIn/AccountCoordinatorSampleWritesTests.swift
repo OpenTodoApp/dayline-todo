@@ -68,13 +68,13 @@ struct AccountCoordinatorSampleWritesTests {
             try await coordinator.addSampleTask(
                 title: "x", to: Routed("team", owner: a.id), project: ProjectRef("missing", owner: a.id))
         }
-        await fixture(a).setArchived(true, of: "planning")
+        try await fixture(a).setArchived(true, of: "planning")
         try await waitUntil { coordinator.resolve(ProjectRef("planning", owner: a.id)) == nil }
         await #expect(throws: SampleWriteError.missingDestination) {
             try await coordinator.addSampleTask(
                 title: "x", to: Routed("team", owner: a.id), project: ProjectRef("planning", owner: a.id))
         }
-        await fixture(a).setWorkspaces([Workspace(id: "default", name: "Personal", isDefault: true)])
+        try await fixture(a).setWorkspaces([Workspace(id: "default", name: "Personal", isDefault: true)])
         try await waitUntil { a.workspaces.count == 1 }
         await #expect(throws: SampleWriteError.missingDestination) {
             try await coordinator.addSampleTask(title: "x", to: Routed("team", owner: a.id), project: nil)
@@ -90,6 +90,24 @@ struct AccountCoordinatorSampleWritesTests {
         await coordinator.close()
     }
 
+    @Test("A removed workspace cannot redirect a task or project write to the default")
+    func staleProjectWorkspace() async throws {
+        let (coordinator, a, _) = try await ready()
+        let repo = try fixture(a)
+        await repo.setWorkspaces([Workspace(id: "default", name: "Personal", isDefault: true)])
+        try await waitUntil { a.workspaces.count == 1 }
+        await #expect(throws: SampleWriteError.missingDestination) {
+            try await coordinator.addSampleTask(
+                title: "x", to: Routed("default", owner: a.id), project: ProjectRef("planning", owner: a.id))
+        }
+        await #expect(throws: SampleWriteError.missingDestination) {
+            _ = try await coordinator.completeSampleTask(TaskRef("two", owner: a.id), in: "default")
+        }
+        #expect(await repo.task("two")?.isCompleted == false)
+        #expect(!(await repo.projectSnapshot("planning")).contains { $0.title == "x" })
+        await coordinator.close()
+    }
+
     @Test("Colliding task IDs complete and undo on their own account only")
     func collidingCompletions() async throws {
         let (coordinator, a, b) = try await ready()
@@ -98,8 +116,8 @@ struct AccountCoordinatorSampleWritesTests {
         }
         let done = try await coordinator.completeSampleTask(TaskRef("one", owner: a.id), in: nil)
         #expect(done.owner == a.id)
-        #expect(await fixture(a).task("one")?.isCompleted == true)
-        #expect(await fixture(b).task("one")?.isCompleted == false)
+        #expect(try await fixture(a).task("one")?.isCompleted == true)
+        #expect(try await fixture(b).task("one")?.isCompleted == false)
         await #expect(throws: SampleWriteError.alreadyCompleted) {
             _ = try await coordinator.completeSampleTask(TaskRef("one", owner: a.id), in: nil)
         }
@@ -107,9 +125,9 @@ struct AccountCoordinatorSampleWritesTests {
         await #expect(throws: SampleWriteError.staleAction) {
             try await coordinator.undoSampleCompletion(Routed(done.value, owner: b.id))
         }
-        #expect(await fixture(a).task("one")?.isCompleted == true)
+        #expect(try await fixture(a).task("one")?.isCompleted == true)
         try await coordinator.undoSampleCompletion(done)
-        #expect(await fixture(a).task("one")?.isCompleted == false)
+        #expect(try await fixture(a).task("one")?.isCompleted == false)
         await #expect(throws: SampleWriteError.staleAction) { try await coordinator.undoSampleCompletion(done) }
         await #expect(throws: SampleWriteError.staleAction) {
             try await coordinator.undoSampleCompletion(Routed(.generate(), owner: a.id))
@@ -131,7 +149,7 @@ struct AccountCoordinatorSampleWritesTests {
         }
         await coordinator.close()
         await #expect(throws: SampleWriteError.closed) { try await coordinator.undoSampleCompletion(doneB) }
-        #expect(await fixture(b).task("two")?.isCompleted == true)
+        #expect(try await fixture(b).task("two")?.isCompleted == true)
     }
 
     @Test("Writes need the foreground and a sample coordinator")

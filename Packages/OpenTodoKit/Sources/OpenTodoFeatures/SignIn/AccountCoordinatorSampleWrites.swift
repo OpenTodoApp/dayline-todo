@@ -36,31 +36,14 @@ public enum SampleWriteError: Error, Equatable, Sendable {
     case emptyTitle
 }
 
-/// Sample completions this process made, so an undo only ever reaches the exact server
-/// instance that made it, once. Weak references: a removed or closed server makes its
-/// entries stale instead of matching a later object at the same address.
-@MainActor
-private enum SampleCompletionLedger {
-    struct Entry {
-        weak var coordinator: AccountCoordinator?
-        weak var server: AccountCoordinator.Server?
-        let owner: RouteOwner
-        let task: TaskID
-    }
-
-    static var entries: [CommandID: Entry] = [:]
-
-    static func record(_ id: CommandID, entry: Entry) {
-        entries = entries.filter { $0.value.server != nil && $0.value.coordinator != nil }
-        entries[id] = entry
-    }
-}
-
 extension AccountCoordinator {
     /// Adds a task to the sample data of `destination.owner`: into `project`, or into the
     /// Inbox of `destination.value` (`nil`: the default workspace). The project must
     /// belong to the same owner and lie in exactly that workspace.
     public func addSampleTask(title: String, to destination: Routed<WorkspaceID?>, project: ProjectRef?) async throws {
+        guard !sampleWriteRunning else { throw SampleWriteError.busy }
+        sampleWriteRunning = true
+        defer { sampleWriteRunning = false }
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { throw SampleWriteError.emptyTitle }
         if let project, project.owner != destination.owner { throw SampleWriteError.missingDestination }
@@ -74,7 +57,7 @@ extension AccountCoordinator {
         if let project {
             guard let found = projects.first(where: { $0.id == project.value }), !found.isArchived,
                 server.projects.contains(where: { $0.id == project.value }),
-                workspace.partition.workspace(ofProject: found.id) == workspace.id
+                try checkedWorkspace(of: found.id, on: server, projects: projects) == workspace.id
             else { throw SampleWriteError.missingDestination }
             task.projectID = found.id
         } else {
@@ -88,6 +71,9 @@ extension AccountCoordinator {
     /// `workspace` (`nil`: the default workspace).
     /// - Returns: the completion, for ``undoSampleCompletion(_:)``.
     public func completeSampleTask(_ ref: TaskRef, in workspace: WorkspaceID?) async throws -> Routed<CommandID> {
+        guard !sampleWriteRunning else { throw SampleWriteError.busy }
+        sampleWriteRunning = true
+        defer { sampleWriteRunning = false }
         let (server, repository) = try sampleTarget(ref.owner)
         guard let task = try await repository.currentTask(ref.value), !task.isDeleted else {
             throw SampleWriteError.missingTask
@@ -95,39 +81,47 @@ extension AccountCoordinator {
         let projects = try await repository.currentProjects()
         var parents: [TaskID: TaskItem] = [:]
         var next = task.parentID
-        while let id = next, parents[id] == nil, parents.count < 64 {
-            guard let parent = try await repository.currentTask(id) else { break }
+        while let id = next {
+            guard parents[id] == nil, parents.count < 64,
+                let parent = try await repository.currentTask(id), !parent.isDeleted
+            else { throw SampleWriteError.missingTask }
             parents[id] = parent
             next = parent.parentID
         }
         let current = try sampleTarget(ref.owner)
         guard current.server === server else { throw SampleWriteError.missingServer }
         let target = try sampleWorkspace(workspace, on: server, projects: projects)
+        for row in [task] + Array(parents.values) {
+            if let project = row.projectID {
+                guard try checkedWorkspace(of: project, on: server, projects: projects) == target.id else {
+                    throw SampleWriteError.missingTask
+                }
+            } else if let space = row.workspaceID, space != target.id {
+                throw SampleWriteError.missingTask
+            }
+        }
         guard target.partition.workspace(ofTask: task, parent: { parents[$0] }) == target.id else {
             throw SampleWriteError.missingTask
         }
         guard !task.isCompleted else { throw SampleWriteError.alreadyCompleted }
         guard !task.isRecurring else { throw SampleWriteError.repeating }
         let id = try await repository.perform(.complete(id: .generate(), taskID: task.id, completedAt: Date()))
-        SampleCompletionLedger.record(
-            id, entry: .init(coordinator: self, server: server, owner: ref.owner, task: task.id))
+        server.sampleCompletions.insert(id)
         return Routed(id, owner: ref.owner)
     }
 
     /// Undoes a completion returned by ``completeSampleTask(_:in:)`` on the same server
     /// instance, once.
     public func undoSampleCompletion(_ ref: Routed<CommandID>) async throws {
-        guard let entry = SampleCompletionLedger.entries[ref.value], entry.owner == ref.owner,
-            entry.coordinator === self, let recorded = entry.server
-        else { throw SampleWriteError.staleAction }
+        guard !sampleWriteRunning else { throw SampleWriteError.busy }
+        sampleWriteRunning = true
+        defer { sampleWriteRunning = false }
         let (server, repository) = try sampleTarget(ref.owner)
-        guard server === recorded else { throw SampleWriteError.staleAction }
-        // Claimed before the write, so a second undo racing this one is refused.
-        SampleCompletionLedger.entries[ref.value] = nil
+        guard server.sampleCompletions.remove(ref.value) != nil else { throw SampleWriteError.staleAction }
         do {
             try await repository.undo(ref.value)
         } catch {
-            SampleCompletionLedger.entries[ref.value] = entry
+            server.sampleCompletions.insert(ref.value)
             throw error
         }
     }
@@ -136,7 +130,7 @@ extension AccountCoordinator {
 
     /// The attached sample server of `owner` and its in-memory repository, after every
     /// coordinator-wide check. Called again after each suspension.
-    private func sampleTarget(_ owner: RouteOwner) throws -> (Server, FixtureRepository) {
+    private func sampleTarget(_ owner: RouteOwner) throws -> (server: Server, repository: FixtureRepository) {
         guard isSample else { throw SampleWriteError.notSample }
         guard !isClosed else { throw SampleWriteError.closed }
         guard !busy else { throw SampleWriteError.busy }
@@ -150,6 +144,28 @@ extension AccountCoordinator {
             throw SampleWriteError.notSampleRepository
         }
         return (server, repository)
+    }
+
+    /// The read partition falls back to the default for a missing workspace. Before
+    /// writing, verify the entire project path and its root's original assignment.
+    private func checkedWorkspace(of id: ProjectID, on server: Server, projects: [Project]) throws -> WorkspaceID {
+        var seen = Set<ProjectID>()
+        var next = id
+        while seen.count < 64, seen.insert(next).inserted,
+            let project = projects.first(where: { $0.id == next }), !project.isArchived
+        {
+            if let parent = project.parentID {
+                next = parent
+                continue
+            }
+            if let workspace = server.workspaces.first(where: { space in
+                project.workspaceID.map { $0 == space.id } ?? space.isDefault
+            }) {
+                return workspace.id
+            }
+            break
+        }
+        throw SampleWriteError.missingDestination
     }
 
     /// The exact workspace named: a known workspace, or the default for `nil`. An unknown
