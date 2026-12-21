@@ -2,6 +2,11 @@
 
 Usage on macOS: python3 scripts/qa/encrypted_loopback.py /path/to/verified/opentodo
 Pass a trusted executable, never a server URL. No existing server or user data is needed.
+
+With Node (found on PATH or given with --node), a browser-compatible client written against
+standard WebCrypto (encrypted_loopback_webcrypto.mjs) first checks the upstream vectors, then
+seals a synthetic task that Dayline must open, and finally opens Dayline's sealed revision.
+The Swift test also loses one upload's answer, retries it, and resolves an offline conflict.
 """
 
 import argparse
@@ -10,12 +15,14 @@ import json
 import os
 from pathlib import Path
 import secrets
+import shutil
 import socket
 import subprocess
 import tempfile
 import time
 import urllib.parse
 import urllib.request
+import uuid
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -28,6 +35,66 @@ RECORD = {
     "wrappedByPassphrase": "jXCLEQv9tWytDNF5q8chmKuRFrlJooWCDwHCRApYsdC2hfTS2-wQDg",
     "wrappedByRecovery": "LCFihcp0aqAZBq7Cl9C3ZQbzk03iDPjbEPS6-nUmlKdywd1DzgriFw",
 }
+# The public synthetic passphrase of RECORD, decomposed on purpose (both sides apply NFC).
+PASSPHRASE = "Dayline cafe\u0301 \U0001F50F"
+WEBCRYPTO = Path(__file__).resolve().with_name("encrypted_loopback_webcrypto.mjs")
+VECTORS = ROOT / "Packages/OpenTodoKit/Tests/OpenTodoAPITests/Fixtures/e2ee.json"
+
+
+def webcrypto(node, folder, *args, request=None):
+    """Run the helper with no inherited environment. Values travel over stdin and stdout."""
+    result = subprocess.run(
+        [str(node), "--no-warnings", str(WEBCRYPTO), *args], cwd=folder, env={"HOME": str(folder)},
+        input=None if request is None else json.dumps(request), capture_output=True, text=True, timeout=120,
+    )
+    if result.returncode != 0:
+        raise RuntimeError("WebCrypto helper failed: " + result.stderr.strip()[-200:])
+    return json.loads(result.stdout)
+
+
+def browser_task(node, folder):
+    """A personal task as a WebCrypto client creates it: title v1, notes v2."""
+    record = folder / "record.json"
+    with record.open("x", encoding="utf-8") as handle:
+        json.dump(RECORD, handle)
+    checked = webcrypto(node, folder, "selftest", str(VECTORS), str(record))["checked"]
+    print(f"WebCrypto helper reproduced {checked} upstream checks.")
+    task = str(uuid.uuid4())
+    title = "Browser synthetic title " + secrets.token_hex(8)
+    notes = "Browser synthetic note \u00e9 " + secrets.token_hex(8)
+    device = "browser-qa-" + secrets.token_hex(8)
+    ts = int(time.time() * 1000)
+    fields = [
+        ("title", title, "v1"), ("description", notes, "v2"), ("project_id", None, None),
+        ("parent_id", None, None), ("created_at", ts, None), ("completed_at", None, None),
+        ("deleted_at", None, None),
+    ]
+    ops = []
+    for field, value, sealing in fields:
+        op = {"id": str(uuid.uuid4()), "entity": "task", "entityId": task, "field": field,
+              "value": value, "ts": ts, "device": device}
+        if sealing:
+            op["seal"] = sealing
+        ops.append(op)
+    sealed = webcrypto(node, folder, "seal", request={"record": RECORD, "passphrase": PASSPHRASE, "ops": ops})
+    wire = json.dumps(sealed)
+    if title in wire or notes in wire:
+        raise RuntimeError("The browser client leaked plaintext")
+    return {"task": task, "title": title, "notes": notes, "device": device, "ops": sealed["ops"],
+            "revisedTitle": "Dayline revision " + secrets.token_hex(8)}
+
+
+def check_browser_reply(node, folder, web):
+    served = (folder / "fixture.json.served").read_text(encoding="utf-8")
+    if any(secret in served for secret in (web["title"], web["notes"], web["revisedTitle"])):
+        raise RuntimeError("The server returned private plaintext")
+    result = webcrypto(node, folder, "open", request={
+        "record": RECORD, "passphrase": PASSPHRASE, "entityId": web["task"], "ops": json.loads(served),
+        "expected": {"title": web["revisedTitle"], "description": web["notes"]},
+    })
+    if result["formats"] != {"title": "enc:v1", "description": "enc:v2"}:
+        raise RuntimeError("Unexpected envelope formats from the server")
+    print(f"WebCrypto opened {result['opened']} sealed values written by Dayline and the browser.")
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -90,7 +157,7 @@ def provision(base, setup):
     }
 
 
-def run(binary, folder, skip_build):
+def run(binary, folder, skip_build, node):
     host = "127.0.0.1"
     with socket.socket() as sock:
         sock.bind((host, 0))
@@ -124,9 +191,10 @@ def run(binary, folder, skip_build):
         if server.poll() is not None:
             raise RuntimeError("The disposable server exited before registration")
         fixture = folder / "fixture.json"
+        web = browser_task(node, folder) if node else None
         with fixture.open("x", encoding="utf-8") as handle:
             os.fchmod(handle.fileno(), 0o600)
-            json.dump(dict(port=port, **provision(base, setup)), handle)
+            json.dump(dict(port=port, web=web, **provision(base, setup)), handle)
         command = [
             "swift", "test", "--package-path", str(ROOT / "Packages/OpenTodoKit"),
             "--filter", "EncryptedLoopbackTests", "--disable-automatic-resolution",
@@ -141,7 +209,9 @@ def run(binary, folder, skip_build):
         result = folder / "fixture.json.result"
         if not result.is_file() or result.read_bytes() != b"passed":
             raise RuntimeError("The Swift test did not complete the two-client round trip")
-        print("Encrypted round trip passed on disposable OpenTodo.")
+        if web:
+            check_browser_reply(node, folder, web)
+        print("Encrypted round trip, lost-answer retry and offline conflict passed on disposable OpenTodo.")
     finally:
         if server.poll() is None:
             server.terminate()
@@ -156,9 +226,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary", type=Path)
     parser.add_argument("--skip-build", action="store_true", help="Use an already built test bundle")
+    parser.add_argument("--node", type=Path, help="Node for the WebCrypto client (default: node on PATH)")
+    parser.add_argument("--no-web", action="store_true", help="Skip WebCrypto interoperability")
     args = parser.parse_args()
+    node = None
+    if not args.no_web:
+        found = args.node or (shutil.which("node") and Path(shutil.which("node")))
+        if not found:
+            parser.error("Node is needed for WebCrypto interoperability; pass --node or --no-web")
+        node = found.resolve(strict=True)
     with tempfile.TemporaryDirectory(prefix="dayline-e2ee-") as directory:
-        run(args.binary.resolve(strict=True), Path(directory), args.skip_build)
+        run(args.binary.resolve(strict=True), Path(directory), args.skip_build, node)
 
 
 if __name__ == "__main__":

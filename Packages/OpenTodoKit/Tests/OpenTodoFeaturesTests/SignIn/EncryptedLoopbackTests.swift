@@ -6,6 +6,7 @@ import OpenTodoModel
 import OpenTodoPersistence
 import OpenTodoRepository
 import OpenTodoSync
+import Synchronization
 import Testing
 @testable import OpenTodoFeatures
 
@@ -23,8 +24,57 @@ struct EncryptedLoopbackTests {
         let sharedTask: String
         let tree: String
         let child: String
+        /// Present when the launcher has Node: a task sealed by standard WebCrypto.
+        let web: Web?
 
         var customMirror: Mirror { Mirror(self, children: [:]) }
+    }
+
+    /// Written by scripts/qa/encrypted_loopback_webcrypto.mjs, the browser-compatible client:
+    /// a personal task whose title is sealed as v1 and whose notes are sealed as v2.
+    private struct Web: Decodable, CustomReflectable {
+        let task: String
+        let title: String
+        let notes: String
+        let revisedTitle: String
+        let device: String
+        let ops: [SyncOp]
+
+        var customMirror: Mirror { Mirror(self, children: [:]) }
+    }
+
+    /// Forwards to the real loopback transport. Offline refuses before sending. Losing
+    /// replies delivers a sync request to the server and then drops its answer.
+    private final class FlakyTransport: HTTPTransport {
+        enum Mode: Sendable { case online, offline, losingSyncReplies }
+        private struct State: Sendable {
+            var mode = Mode.online
+            var lost = 0
+            var refused = 0
+        }
+
+        private let base: any HTTPTransport
+        private let state = Mutex(State())
+
+        init(_ base: any HTTPTransport) { self.base = base }
+
+        func set(_ mode: Mode) { state.withLock { $0.mode = mode } }
+        var lost: Int { state.withLock { $0.lost } }
+        var refused: Int { state.withLock { $0.refused } }
+
+        func send(_ request: HTTPRequest) async throws -> HTTPResponse {
+            switch state.withLock({ $0.mode }) {
+            case .offline:
+                state.withLock { $0.refused += 1 }
+                throw URLError(.notConnectedToInternet)
+            case .losingSyncReplies where request.url.path == "/api/v1/sync":
+                _ = try await base.send(request)
+                state.withLock { $0.lost += 1 }
+                throw URLError(.networkConnectionLost)
+            case .online, .losingSyncReplies:
+                return try await base.send(request)
+            }
+        }
     }
 
     /// Only authorize this fixture's explicit move and two named edits. No general auto-confirmation.
@@ -247,12 +297,156 @@ struct EncryptedLoopbackTests {
         try await checkPrivateMove(confirmation, owner: owner, member: first, second: second, rawClient: secondClient)
         try await checkTree(fixture, owner: owner, member: first, second: second)
         try await checkSharing(fixture, owner: owner, member: first, shared: shared, offline: offline)
+        if let web = fixture.web {
+            try await checkBrowser(web, raw: secondClient, member: first, other: second, file: file)
+        }
+        let network = FlakyTransport(URLSessionTransport(timeout: 10) { $0.connectionProxyDictionary = [:] })
+        let third = try await Device(
+            server: server,
+            client: OpenTodoClient(
+                server: config, transport: network, auth: OpenTodoTokenAuth(token: .init(fixture.firstToken))),
+            user: fixture.user, directory: directory)
+        let fresh = try await Device(server: server, client: secondClient, user: fixture.user, directory: directory)
+        try await checkRetryAndConflict(third, network: network, other: second, fresh: fresh, raw: secondClient)
+        await third.session.close()
+        await fresh.session.close()
         await first.session.close()
         await second.session.close()
         try #require(first.session.currentStatus == .blocked(.closed))
         try #require(second.session.currentStatus == .blocked(.closed))
         // The launcher distinguishes success from a skipped suite or a filter matching no tests.
         try Data("passed".utf8).write(to: file.appendingPathExtension("result"))
+    }
+
+    /// Every page of the server's raw log, without a decrypting transport.
+    private func serverOps(_ raw: OpenTodoClient) async throws -> [SyncOp] {
+        let device = UUID().uuidString
+        var cursor: Int64 = 0
+        var ops: [SyncOp] = []
+        while true {
+            let page = try await raw.sync(SyncRequest(device: device, cursor: cursor, ops: []))
+            ops += page.ops
+            guard page.hasMore else { return ops }
+            try #require(page.cursor > cursor)
+            cursor = page.cursor
+        }
+    }
+
+    /// Dayline must open what standard WebCrypto sealed in both formats, and the launcher
+    /// opens Dayline's reply with WebCrypto again. Only ciphertext is written for that.
+    private func checkBrowser(_ web: Web, raw: OpenTodoClient, member: Device, other: Device, file: URL) async throws {
+        let task = TaskID(web.task)
+        let sent = String(decoding: try JSONEncoder().encode(web.ops), as: UTF8.self)
+        try #require(!sent.contains(web.title) && !sent.contains(web.notes))
+        let formats = web.ops.compactMap { op -> String? in
+            guard case .string(let value) = op.value, value.hasPrefix("enc:") else { return nil }
+            return String(value.prefix(7))
+        }
+        try #require(formats.sorted() == ["enc:v1:", "enc:v2:"])
+        let pushed = try await raw.sync(SyncRequest(device: web.device, cursor: 0, ops: web.ops))
+        try #require(pushed.applied == web.ops.count && pushed.rejected.isEmpty)
+        let pulled = await member.engine.sync()
+        try #require(pulled.outcome == .completed)
+        let opened = try #require(try await member.database.task(task))
+        try #require(opened.title == web.title && opened.notes == web.notes && opened.projectID == nil)
+        let changes = TaskChanges(title: .init(old: web.title, new: web.revisedTitle))
+        try await member.repository.perform(.update(id: .generate(), taskID: task, changes: changes))
+        let edited = await member.engine.sync()
+        try #require(edited.outcome == .completed && edited.opsSent == 1)
+        try #require(try await member.database.pendingOps(.all, limit: nil).isEmpty)
+        let served = try await serverOps(raw).filter { $0.entityId == web.task }
+        let body = try JSONEncoder().encode(served)
+        let text = String(decoding: body, as: UTF8.self)
+        for secret in [web.title, web.notes, web.revisedTitle] { try #require(!text.contains(secret)) }
+        let latest = try #require(served.filter { $0.field == "title" }.max { $0.ts < $1.ts })
+        guard case .string(let envelope) = latest.value, envelope.hasPrefix("enc:v1:"), latest.device != web.device
+        else {
+            Issue.record("Dayline's revision of the browser task was not sealed")
+            return
+        }
+        try body.write(to: file.appendingPathExtension("served"), options: .withoutOverwriting)
+        let received = await other.engine.sync()
+        try #require(received.outcome == .completed)
+        let copy = try #require(try await other.database.task(task))
+        try #require(copy.title == web.revisedTitle && copy.notes == web.notes)
+    }
+
+    /// The server stores an upload whose answer is lost. The retry must reuse the op IDs, so
+    /// nothing is duplicated. Then an offline edit loses its title to a later remote edit,
+    /// while its notes, a field nobody else changed, survive. Everything stays sealed.
+    private func checkRetryAndConflict(
+        _ device: Device, network: FlakyTransport, other: Device, fresh: Device, raw: OpenTodoClient
+    ) async throws {
+        try await device.transport.unlock(.passphrase("Dayline cafe\u{301} 🔏"))
+        let initial = await device.engine.sync()
+        try #require(initial.outcome == .completed)
+        let id = TaskID(UUID().uuidString.lowercased())
+        let title = "Interrupted private title " + UUID().uuidString
+        let note = "Interrupted private note " + UUID().uuidString
+        let task = TaskItem(id: id, title: title, notes: note, createdAt: Date())
+        try await device.repository.perform(.create(id: .generate(), task: task))
+        let queued = try await device.database.pendingOps(.sendable, limit: nil).map(\.id)
+        try #require(!queued.isEmpty)
+        network.set(.losingSyncReplies)
+        let interrupted = await device.engine.sync()
+        try #require(interrupted.outcome == .stopped(.offline) && network.lost == 1)
+        try #require(try await device.database.pendingOps(.sendable, limit: nil).map(\.id) == queued)
+        let stored = try await serverOps(raw).filter { $0.entityId == id.rawValue }
+        try #require(Set(stored.map(\.field)).isSuperset(of: ["title", "description", "created_at"]))
+        network.set(.online)
+        let retried = await device.engine.sync()
+        try #require(retried.outcome == .completed && retried.opsSent == queued.count)
+        try #require(retried.opsAcknowledged == queued.count)
+        try #require(try await device.database.pendingOps(.all, limit: nil).isEmpty)
+        let afterRetry = try await serverOps(raw).filter { $0.entityId == id.rawValue }
+        try #require(Set(afterRetry.map(\.id)) == Set(stored.map(\.id)) && afterRetry.count == stored.count)
+        let received = await other.engine.sync()
+        try #require(received.outcome == .completed)
+        try #require(try await other.database.task(id)?.title == title)
+
+        network.set(.offline)
+        let loser = "Offline private title " + UUID().uuidString
+        let offlineNote = "Offline private note " + UUID().uuidString
+        let offlineChanges = TaskChanges(
+            title: .init(old: title, new: loser), notes: .init(old: note, new: offlineNote))
+        try await device.repository.perform(.update(id: .generate(), taskID: id, changes: offlineChanges))
+        let offline = await device.engine.sync()
+        try #require(offline.outcome == .stopped(.offline) && network.refused > 0)
+        try #require(try await device.database.pendingOps(.sendable, limit: nil).count == 2)
+        // Keep the remote edit strictly later on the hybrid clock.
+        try await Task.sleep(for: .milliseconds(50))
+        let winner = "Remote winning title " + UUID().uuidString
+        let remoteChanges = TaskChanges(title: .init(old: title, new: winner))
+        try await other.repository.perform(.update(id: .generate(), taskID: id, changes: remoteChanges))
+        let remote = await other.engine.sync()
+        try #require(remote.outcome == .completed && remote.opsSent == 1)
+        network.set(.online)
+        let merged = await device.engine.sync()
+        try #require(merged.outcome == .completed && merged.opsSent == 2)
+        try #require(try await device.database.pendingOps(.all, limit: nil).isEmpty)
+        try #require(device.session.currentStatus == .unlocked && device.session.reviewableEdit == nil)
+        let local = try #require(try await device.database.task(id))
+        try #require(local.title == winner && local.notes == offlineNote)
+        let back = await other.engine.sync()
+        try #require(back.outcome == .completed)
+        let mirrored = try #require(try await other.database.task(id))
+        try #require(mirrored.title == winner && mirrored.notes == offlineNote)
+        // A replica with no history shows what the server itself kept.
+        try await fresh.transport.unlock(
+            .recovery("QCAY-FA4E-QWDI-PCEJ-RKFY-ZDMO-R6IJ-DEUT-SSKZ-NF4Y-TGNJ-XHE5-T2PQ-QLMG"))
+        let copied = await fresh.engine.sync()
+        try #require(copied.outcome == .completed)
+        let replica = try #require(try await fresh.database.task(id))
+        try #require(replica.title == winner && replica.notes == offlineNote)
+        let log = try await serverOps(raw).filter { $0.entityId == id.rawValue }
+        let text = String(decoding: try JSONEncoder().encode(log), as: UTF8.self)
+        for secret in [title, note, loser, offlineNote, winner] { try #require(!text.contains(secret)) }
+        for op in log where ["title", "description"].contains(op.field) {
+            guard case .string(let value) = op.value, value.hasPrefix("enc:v1:") else {
+                Issue.record("A retried or conflicting edit reached the server unsealed")
+                return
+            }
+        }
     }
 
     private func checkOversizedEdit(_ first: Device, _ second: Device, task: TaskID, note: String) async throws {
