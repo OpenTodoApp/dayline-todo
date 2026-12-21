@@ -174,6 +174,7 @@ final class MacRequestWindowOpener {
     private func watch() {
         withObservationTracking {
             _ = router.pendingTaskID
+            _ = router.pendingMove
             _ = intents.openRequests.count
         } onChange: { [weak self] in
             Task { @MainActor in
@@ -185,7 +186,7 @@ final class MacRequestWindowOpener {
 
     private func requestsChanged() {
         let count = intents.openRequests.count
-        let hasRequest = count != requestCount || router.pendingTaskID != nil
+        let hasRequest = count != requestCount || router.pendingTaskID != nil || router.pendingMove != nil
         requestCount = count
         if hasWindowOnScreen() {
             isOpening = false

@@ -76,23 +76,34 @@ private func makeHandler(
 
 @Suite("Reminder notification categories and content")
 struct ReminderNotificationCategoryTests {
-    @Test("Three categories, registered once: Complete, the snoozes and Open; the snoozes and Open; Open alone")
+    @Test("Four categories, registered once: with Complete, also with Move to Tomorrow, without Complete, Open alone")
     func categories() {
-        #expect(ReminderNotificationCategory.allCases.map(\.rawValue).count == 3)
-        #expect(Set(ReminderNotificationCategory.allCases.map(\.rawValue)).count == 3)
+        #expect(ReminderNotificationCategory.allCases.map(\.rawValue).count == 4)
+        #expect(Set(ReminderNotificationCategory.allCases.map(\.rawValue)).count == 4)
         #expect(
             ReminderNotificationCategory.reminder.actions == [
-                .complete, .snoozeTenMinutes, .snoozeOneHour, .snoozeTomorrowMorning, .open,
+                .complete, .snoozeOneHour, .snoozeTenMinutes, .snoozeTomorrowMorning, .open,
+            ])
+        #expect(
+            ReminderNotificationCategory.reminderWithMove.actions == [
+                .complete, .snoozeOneHour, .snoozeTenMinutes, .snoozeTomorrowMorning, .moveToTomorrow, .open,
             ])
         #expect(
             ReminderNotificationCategory.reminderWithoutComplete.actions == [
-                .snoozeTenMinutes, .snoozeOneHour, .snoozeTomorrowMorning, .open,
+                .snoozeOneHour, .snoozeTenMinutes, .snoozeTomorrowMorning, .open,
             ])
         // A follow-up's (issue #239): nothing to write, nothing to snooze. Its identifier is
         // the one reminders without Complete had before issue #336.
         #expect(ReminderNotificationCategory.openOnly.actions == [.open])
         #expect(ReminderNotificationCategory.openOnly.rawValue == "opentodo.category.reminder.open-only")
         #expect(ReminderNotificationCategory(canComplete: false) == .reminderWithoutComplete)
+        #expect(ReminderNotificationCategory(canComplete: true) == .reminder)
+        #expect(ReminderNotificationCategory(canComplete: true, canMoveToTomorrow: true) == .reminderWithMove)
+        #expect(ReminderNotificationCategory(canComplete: false, canMoveToTomorrow: true) == .reminderWithoutComplete)
+        // Move to Tomorrow asks in the app, on an unlocked device (issue #44).
+        #expect(ReminderNotificationAction.moveToTomorrow.opensApp)
+        #expect(ReminderNotificationAction.moveToTomorrow.requiresUnlock)
+        #expect(ReminderNotificationAction.moveToTomorrow.snooze == nil)
         #expect(ReminderNotificationAction.open.opensApp)
         #expect(!ReminderNotificationAction.complete.opensApp)
         #expect(ReminderNotificationAction.complete.requiresUnlock)
@@ -147,6 +158,8 @@ struct ReminderNotificationCategoryTests {
                     case .open: .open("t")
                     case .complete: .complete("t")
                     case .snoozeTenMinutes, .snoozeOneHour, .snoozeTomorrowMorning: nil
+                    // The Watch has no question to ask, so it must never write (issue #44).
+                    case .moveToTomorrow: nil
                     }
                 #expect(watch == expected)
             }

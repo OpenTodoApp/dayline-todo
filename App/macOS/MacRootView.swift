@@ -303,6 +303,7 @@ struct MacShell: View {
         // A tapped reminder notification (issue #156): the task in its list with the
         // inspector, also from the Trash and the project overview, which have none.
         .opensReminderTasks { handle(.task($0)) }
+        .reviewsReminderMoves(in: lists)
         .onChange(of: undoManager, initial: true) { _, manager in
             undoRegistrar.undoManager = manager
         }

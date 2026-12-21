@@ -49,7 +49,7 @@ struct UserNotificationReminderCenter: ReminderNotificationCenter, @unchecked Se
                 for: request, shownAt: request.fireAt, calendar: .current, locale: .current, words: Self.bodyWords)
             content.sound = .default
             content.userInfo = request.userInfo
-            // Its buttons (issue #27): Complete and Open, or Open alone.
+            // Its buttons (issue #27, ``ReminderNotificationCategory/actions``).
             content.categoryIdentifier = request.category.rawValue
             let trigger = UNTimeIntervalNotificationTrigger(
                 timeInterval: max(1, request.fireAt.timeIntervalSince(now)), repeats: false)
@@ -198,6 +198,10 @@ extension UserNotificationReminderCenter {
         case .snoozeTomorrowMorning:
             title = String(localized: "Tomorrow Morning", table: "Reminders")
             symbol = "sunrise"
+        // Issue #44: changes the task's due date, after a question in the app.
+        case .moveToTomorrow:
+            title = String(localized: "Move to Tomorrow", table: "Reminders")
+            symbol = "calendar"
         }
         return UNNotificationAction(
             identifier: action.rawValue, title: title, options: options,

@@ -55,7 +55,9 @@ public struct ReminderNotificationRequest: Hashable, Sendable {
         self.init(
             reminderID: reminder.reminderID, taskID: reminder.taskID, fireAt: reminder.fireAt,
             title: showsTitles ? reminder.taskTitle : nil, accountID: account,
-            category: ReminderNotificationCategory(canComplete: reminder.canComplete), due: reminder.due,
+            category: ReminderNotificationCategory(
+                canComplete: reminder.canComplete, canMoveToTomorrow: reminder.canMoveToTomorrow),
+            due: reminder.due,
             project: showsTitles ? reminder.project : nil)
     }
 

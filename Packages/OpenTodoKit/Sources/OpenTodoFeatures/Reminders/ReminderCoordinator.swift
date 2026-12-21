@@ -188,8 +188,11 @@ public final class ReminderCoordinator {
         }
         guard let snapshot = try? await source.reminderSnapshot(), current == generation, settings.schedulesReminders
         else { return }
+        let moves = await source.reminderMovePolicy()
+        guard current == generation, settings.schedulesReminders else { return }
         let now = scheduler.now()
-        let candidates = scheduler.wanted(snapshot, at: now, showsTitles: showsTitles, account: account)
+        let candidates = scheduler.wanted(
+            snapshot, at: now, showsTitles: showsTitles, account: account, moves: moves)
         var budget = reminderBudget
         var wanted = Array(candidates.prefix(budget))
         let needsReconcile =

@@ -18,10 +18,13 @@ public enum ReminderNotificationAction: String, CaseIterable, Hashable, Sendable
     case snoozeOneHour = "opentodo.action.snooze-1-hour"
     /// Shows the notification again tomorrow at 09:00.
     case snoozeTomorrowMorning = "opentodo.action.snooze-tomorrow-morning"
+    /// Opens the app and asks before it makes the task due tomorrow (issue #44,
+    /// ``ReminderMovePolicy``). It changes the task, unlike ``snoozeTomorrowMorning``.
+    case moveToTomorrow = "opentodo.action.move-to-tomorrow"
 
     /// Whether the button brings the app to the front. Complete and the snoozes run in the
     /// background.
-    public var opensApp: Bool { self == .open }
+    public var opensApp: Bool { self == .open || self == .moveToTomorrow }
 
     /// Whether the device has to be unlocked first. Complete changes the user's data, and
     /// the lock screen is discreet by default (docs/architecture.md › Notifications), so a
@@ -30,10 +33,10 @@ public enum ReminderNotificationAction: String, CaseIterable, Hashable, Sendable
     /// screen.
     public var requiresUnlock: Bool { snooze == nil }
 
-    /// The snooze this button asks for, or `nil` for Complete and Open.
+    /// The snooze this button asks for, or `nil` for the other buttons.
     public var snooze: ReminderSnoozeChoice? {
         switch self {
-        case .complete, .open: nil
+        case .complete, .open, .moveToTomorrow: nil
         case .snoozeTenMinutes: .tenMinutes
         case .snoozeOneHour: .oneHour
         case .snoozeTomorrowMorning: .tomorrowMorning
@@ -46,6 +49,8 @@ public enum ReminderNotificationAction: String, CaseIterable, Hashable, Sendable
 public enum ReminderNotificationCategory: String, CaseIterable, Hashable, Sendable {
     /// Complete, the snoozes and Open.
     case reminder = "opentodo.category.reminder"
+    /// Complete, the snoozes, Move to Tomorrow (issue #44) and Open.
+    case reminderWithMove = "opentodo.category.reminder.with-move"
     /// The snoozes and Open: this client does not complete the task from the notification
     /// (``ReminderSelection/canComplete(_:from:at:)``), so no button offers it. Until issue
     /// #336 such a reminder had ``openOnly``; one scheduled then keeps it until it fires.
@@ -54,17 +59,25 @@ public enum ReminderNotificationCategory: String, CaseIterable, Hashable, Sendab
     /// write and nothing to snooze.
     case openOnly = "opentodo.category.reminder.open-only"
 
-    /// The category for a task that can (or cannot) be completed here.
-    public init(canComplete: Bool) {
-        self = canComplete ? .reminder : .reminderWithoutComplete
+    /// The category for a task that can (or cannot) be completed and moved here. A task that
+    /// can be moved does not repeat, so it can be completed too.
+    public init(canComplete: Bool, canMoveToTomorrow: Bool = false) {
+        guard canComplete else {
+            self = .reminderWithoutComplete
+            return
+        }
+        self = canMoveToTomorrow ? .reminderWithMove : .reminder
     }
 
     /// The buttons, in the order the system shows them: Complete first (where it is
-    /// offered), then the three snoozes (issue #336, a reminder's only), then Open.
+    /// offered), then the three snoozes (issue #336, a reminder's only), Move to Tomorrow
+    /// (where it is offered) and Open. Where the system has room for two buttons it shows the
+    /// first two, so Snooze 1 Hour comes right after Complete (issue #44).
     public var actions: [ReminderNotificationAction] {
-        let snoozes = ReminderSnoozeChoice.allCases.map(\.action)
+        let snoozes: [ReminderNotificationAction] = [.snoozeOneHour, .snoozeTenMinutes, .snoozeTomorrowMorning]
         return switch self {
         case .reminder: [.complete] + snoozes + [.open]
+        case .reminderWithMove: [.complete] + snoozes + [.moveToTomorrow, .open]
         case .reminderWithoutComplete: snoozes + [.open]
         case .openOnly: [.open]
         }
@@ -137,6 +150,8 @@ public struct ReminderNotificationResponse: Hashable, Sendable {
 public enum ReminderResponseOutcome: Hashable, Sendable {
     /// The task is waiting to be shown in the first window (``ReminderTaskRouter``).
     case opened(TaskID)
+    /// A window asks whether to move the task to tomorrow (issue #44); nothing was written.
+    case reviewingMove(TaskID)
     /// The notification shows again at `until` on this device (issue #336); nothing was
     /// written.
     case snoozed(TaskID, until: Date)
@@ -173,6 +188,10 @@ public enum ReminderResponseOutcome: Hashable, Sendable {
         case needsConnection
         /// The completion could not be stored.
         case notStored
+        /// Move to Tomorrow no longer fits (issue #44): the reminder was moved, or the task
+        /// repeats now, is due after today or is in a project the user may only view. The
+        /// task is opened instead.
+        case cannotMove
     }
 }
 
@@ -183,6 +202,11 @@ public enum ReminderResponseOutcome: Hashable, Sendable {
 public final class ReminderTaskRouter {
     public private(set) var pending: TaskRef?
     public var pendingTaskID: TaskID? { pending?.value }
+    /// The move to tomorrow a window should ask about (issue #44).
+    public private(set) var pendingMove: ReminderMoveReview?
+    /// The moves not answered yet, in a window or pending. One that is gone from here (the
+    /// account closed, or it was answered in another window) must not be asked any more.
+    public private(set) var openMoves: Set<ReminderMoveReview> = []
 
     public init() {}
 
@@ -193,13 +217,48 @@ public final class ReminderTaskRouter {
     /// The front window may have changed since the notification was accepted.
     /// Consume a mismatch too, so it cannot reopen after a later account switch.
     public func take(for owner: RouteOwner) -> TaskID? {
-        defer { clear() }
+        defer { pending = nil }
         guard let pending, pending.owner == owner else { return nil }
         return pending.value
     }
 
+    /// Asks for `review` in the window in front. It replaces one no window has taken yet.
+    func ask(_ review: ReminderMoveReview) {
+        if let pendingMove { openMoves.remove(pendingMove) }
+        openMoves.insert(review)
+        pendingMove = review
+    }
+
+    /// The question for a window of `owner`, once. Like ``take(for:)``, a mismatch is dropped.
+    public func takeMove(for owner: RouteOwner) -> ReminderMoveReview? {
+        guard let review = pendingMove else { return nil }
+        pendingMove = nil
+        guard review.task.owner == owner else {
+            openMoves.remove(review)
+            return nil
+        }
+        return review
+    }
+
+    /// The user declined: nothing is written.
+    public func cancelMove(_ review: ReminderMoveReview) {
+        openMoves.remove(review)
+        if pendingMove == review { pendingMove = nil }
+    }
+
+    /// The user confirmed `review`: `true` once. Every other question about the same task is
+    /// answered with it.
+    func confirm(_ review: ReminderMoveReview) -> Bool {
+        guard openMoves.contains(review) else { return false }
+        openMoves = openMoves.filter { $0.task != review.task }
+        if pendingMove?.task == review.task { pendingMove = nil }
+        return true
+    }
+
     public func clear() {
         pending = nil
+        pendingMove = nil
+        openMoves = []
     }
 }
 
@@ -227,6 +286,9 @@ public final class ReminderTaskRouter {
 ///   system would drop whichever fires last, possibly the snooze; the schedule is then
 ///   planned again with the snooze counted (finding D-7). Opening the task (``taskOpened(_:)``, Open or a tap)
 ///   and completing it remove a pending snoozed notification.
+/// - **Move to Tomorrow** (issue #44): opens the app, where a window asks first
+///   (``ReminderMoveReview``). Only ``confirmMove(_:in:perform:)`` writes, after it has read
+///   the task again, through the window's undo coordinator.
 /// - **Repeating task:** its current occurrence is completed through the server
 ///   (``Repository/actOnOccurrence(_:)``, routed from the `complete` command), and only
 ///   while the notification's reminder still fires at the notification's time; otherwise
@@ -358,7 +420,35 @@ public final class ReminderResponseHandler {
         case .snoozeTenMinutes, .snoozeOneHour, .snoozeTomorrowMorning:
             guard let choice = response.action.snooze else { return .ignored(.notReminder) }
             return await snooze(request, choice, in: repository)
+        case .moveToTomorrow:
+            return await askToMove(request, of: account, in: repository)
         }
+    }
+
+    /// The user confirmed `review` in a window of `owner` (issue #44). The task is read again,
+    /// and `perform` writes the move only while the same account is open and the task, its
+    /// reminder and the account's tomorrow are what the user was asked about. Each question is
+    /// acted on once. Afterwards the task's delivered reminders and pending snoozes are
+    /// removed, since its reminder now fires tomorrow.
+    /// - Parameter perform: Stores the command with an Undo (``UndoCoordinator``) and returns
+    ///   whether it was stored.
+    public func confirmMove(
+        _ review: ReminderMoveReview, in owner: RouteOwner, perform: @MainActor (Command) async -> Bool
+    ) async -> ReminderMoveOutcome {
+        guard router.confirm(review) else { return .alreadyAnswered }
+        guard let account, let repository, review.task.owner == .account(account), owner == review.task.owner
+        else { return .changed }
+        let current = opening
+        guard let move = await plannedMove(for: review.request, in: repository), current == opening,
+            review.matches(move.task, movedDue: move.due)
+        else { return .changed }
+        guard await perform(move.command) else { return .notStored }
+        await taskOpened(review.task)
+        guard current == opening else { return .moved }
+        await center.removeDelivered(of: review.task)
+        guard current == opening else { return .moved }
+        await reschedule()
+        return .moved
     }
 
     /// The task was opened (its detail, or a notification's tap or Open): its pending
@@ -513,6 +603,46 @@ public final class ReminderResponseHandler {
         }
         await afterCompletion(of: taskID, account: account)
         return .completed(taskID)
+    }
+
+    /// Asks a window about moving the task of `request` to tomorrow; nothing is written. When
+    /// the move no longer fits, the task is opened, so the user sees why.
+    private func askToMove(
+        _ request: ReminderNotificationRequest, of account: AccountID, in repository: any Repository
+    ) async -> ReminderResponseOutcome {
+        let current = opening
+        let ref = TaskRef(request.taskID, owner: .account(account))
+        guard let task = try? await repository.currentTask(request.taskID), !task.isDeleted else {
+            return .ignored(.taskGone)
+        }
+        let move = await plannedMove(for: request, in: repository)
+        guard current == opening else { return .ignored(.otherAccount) }
+        guard let move else {
+            router.open(ref)
+            return task.isCompleted ? .alreadyCompleted(request.taskID) : .ignored(.cannotMove)
+        }
+        router.ask(ReminderMoveReview(task: ref, movedDue: move.due, request: request, stored: move.task))
+        return .reviewingMove(request.taskID)
+    }
+
+    /// The move `request` asks for, from what is stored now; `nil` when its reminder no longer
+    /// fires at the notification's time or the task cannot be moved (``ReminderMovePolicy``).
+    private func plannedMove(
+        for request: ReminderNotificationRequest, in repository: any Repository
+    ) async -> (task: TaskItem, due: Due, command: Command)? {
+        let team = await repository.currentTeam()
+        let reminders = await Self.first(repository.reminders(of: request.taskID)) ?? []
+        guard let reminder = reminders.first(where: { $0.id == request.reminderID }), let fireAt = reminder.fireAt,
+            Int64((fireAt.timeIntervalSince1970 * 1_000).rounded()) == request.fireAtMilliseconds,
+            // Last, so nothing older than this is judged.
+            let task = try? await repository.currentTask(request.taskID)
+        else { return nil }
+        let date = now()
+        let policy = ReminderMovePolicy(team: team, dayStartMinutes: repository.dayStartMinutes, calendar: calendar)
+        guard let due = policy.movedDue(of: task, from: reminder, at: date),
+            let command = policy.command(for: task, at: date)
+        else { return nil }
+        return (task, due, command)
     }
 
     /// Schedules `request` again at `choice`'s time (issue #336), while its task is open;

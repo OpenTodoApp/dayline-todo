@@ -106,6 +106,7 @@ struct PhoneShell: View {
         Group {
             if hasRestored {
                 layout.opensReminderTasks(openTask)
+                    .reviewsReminderMoves(in: lists, isBlocked: isShowingSettings || quickAdd.isPresented)
             } else {
                 // One frame, so every tab starts from the restored state.
                 Color.clear.onAppear(perform: restore)
