@@ -58,6 +58,10 @@ package enum SharedDisclosureError: Error, Hashable, Sendable {
     /// The account, destination, owner or content changed after the user confirmed, or an
     /// undo or redo of a confirmed move no longer matches what was disclosed.
     case changed
+    /// The undo of a move out of a shared project after sync may have sent it: restoring
+    /// the originals would write to the shared project without a confirmation, so it is
+    /// refused whole and the move stays available for a later local undo attempt.
+    case inverseUnsupported
 }
 
 /// The confirmation an encrypted Debug session uses, with the account it confirms for.
@@ -77,14 +81,28 @@ extension LiveRepository {
     /// request built again in the write transaction equals the confirmed one. Its copy
     /// ops are recorded in ``SharedIntentLedger`` with a ``DisclosureConsent`` in the same
     /// transaction: all of it or nothing is written. A move to a personal destination
-    /// discloses nothing and is performed as before.
+    /// discloses nothing. When it takes a task out of a shared project, only the
+    /// originals' tombstones are recorded, as ``SharingOrigin/removedFromShared`` under the
+    /// source project and the owner read before the write; the copies stay personal.
     func performDisclosingMove(
-        _ command: StructureCommand, gate: SharedDisclosureGate, replaying: StructureDisclosure? = nil
+        _ command: StructureCommand, gate: SharedDisclosureGate, replaying: StructureDisclosure? = nil,
+        rewithdrawing: StructureWithdrawal? = nil
     ) async throws -> Bool {
         let me = identity.current
-        let asked = try await store.read { tx in try Self.disclosureRequest(command, gate: gate, me: me, in: tx) }
+        let (asked, withdrawing) = try await store.read { tx in
+            (
+                try Self.disclosureRequest(command, gate: gate, me: me, in: tx),
+                try Self.withdrawalSource(command, in: tx)
+            )
+        }
         if let replaying {
             guard let asked, asked.ownerID == replaying.ownerID, asked.destinationProjectID == replaying.projectID
+            else { throw SharedDisclosureError.changed }
+        }
+        if let rewithdrawing {
+            // A redo of a move out never discloses: the destination must still be personal.
+            guard asked == nil, let withdrawing, withdrawing.projectID == rewithdrawing.projectID,
+                withdrawing.ownerID == rewithdrawing.ownerID
             else { throw SharedDisclosureError.changed }
         }
         if let asked, !(await gate.presenter.confirm(asked)) { throw SharedDisclosureError.declined }
@@ -92,13 +110,17 @@ extension LiveRepository {
         let now = clock.now()
         let account = SharedIntentAccount(accountID: gate.accountID, server: gate.server, user: gate.user)
         let (writes, consent) = try await store.write { tx -> ([FieldWrite], DisclosureConsent?) in
-            guard try Self.disclosureRequest(command, gate: gate, me: me, in: tx) == asked else {
-                throw SharedDisclosureError.changed
-            }
+            guard try Self.disclosureRequest(command, gate: gate, me: me, in: tx) == asked,
+                try Self.withdrawalSource(command, in: tx) == withdrawing
+            else { throw SharedDisclosureError.changed }
             let snapshot = try LocalStructure.snapshot(for: command.intent, me: me, in: tx)
             let writes = try StructurePlanner.plan(command.intent, in: snapshot, now: now)
             guard !writes.isEmpty else { throw SharedDisclosureError.changed }
             try LocalStructure.apply(writes, commandID: command.id, now: now, in: tx)
+            if asked == nil, let withdrawing {
+                try Self.recordTombstones(
+                    of: writes, command: command.id, from: withdrawing, account: account, at: now, in: tx)
+            }
             guard let asked else { return (writes, nil) }
             // The copies' ops; the originals' tombstones stay personal and unrecorded.
             let created = Set(writes.filter { $0.previous == nil }.map(\.id))
@@ -119,6 +141,11 @@ extension LiveRepository {
                 account: account, projectID: asked.destinationProjectID, ownerID: asked.ownerID,
                 taskID: asked.taskID, copies: StructurePlanner.taskCopies(in: writes), consent: consent,
                 discloses: true, placement: placement)
+        }
+        if asked == nil, let withdrawing, case .moveTaskAcrossScopes(let taskID, let placement) = command.intent {
+            step.withdrawal = StructureWithdrawal(
+                account: account, projectID: withdrawing.projectID, ownerID: withdrawing.ownerID, taskID: taskID,
+                copies: StructurePlanner.taskCopies(in: writes), placement: placement)
         }
         structureSteps[command.id] = step
         await syncEngine.trigger(.localChange)
@@ -153,6 +180,121 @@ extension LiveRepository {
             destinationProjectID: destination, ownerID: membership.ownerID?.rawValue ?? "",
             title: current?.title ?? "", taskCount: StructurePlanner.taskCopies(in: writes).count,
             destinationName: destinationName, contentRevision: writes)
+    }
+}
+
+/// The shared project, and its owner as the cached memberships name it, that a move out of
+/// it to a personal destination takes a task from (issue #81).
+struct WithdrawalSource: Sendable, Equatable {
+    var projectID: ProjectID
+    var ownerID: String
+}
+
+/// A move of an encrypted session that took a task out of a shared project into a personal
+/// destination (issue #81). Its tombstones were recorded as
+/// ``SharingOrigin/removedFromShared``. Undo is local only: it removes the unsent personal
+/// copies and their ops and restores the originals without sending anything. Once sync may
+/// have sent the move, undo is refused (``SharedDisclosureError/inverseUnsupported``). Redo
+/// after a local undo moves out afresh, only while the destination is still personal and
+/// the source still shared under the same owner.
+struct StructureWithdrawal: Sendable, Equatable {
+    var account: SharedIntentAccount
+    var projectID: ProjectID
+    var ownerID: String
+    /// The shared task moved out (the root of the copied subtree).
+    var taskID: TaskID
+    /// The personal copies, by shared original.
+    var copies: [String: String]
+    var placement: TaskPlacement
+    /// Set on the undo step that removed the unsent copies locally.
+    var cancelledLocally = false
+}
+
+extension LiveRepository {
+    /// The shared source of a move across scopes to a personal destination; `nil` for any
+    /// other move. Throws ``SharedDisclosureError/changed`` when the cached memberships list
+    /// the source without an owner.
+    static func withdrawalSource(_ command: StructureCommand, in tx: any LocalStoreTransaction) throws
+        -> WithdrawalSource?
+    {
+        guard case let .moveTaskAcrossScopes(taskID, placement) = command.intent else { return nil }
+        let directory = try TeamDirectory.read(tx)
+        if let destination = placement.projectID, directory.contains(where: { $0.projectID == destination }) {
+            return nil
+        }
+        guard let source = try WriteSafety.current(taskID, in: tx)?.projectID,
+            let membership = directory.first(where: { $0.projectID == source })
+        else { return nil }
+        guard let owner = membership.ownerID?.rawValue, !owner.isEmpty else { throw SharedDisclosureError.changed }
+        return WithdrawalSource(projectID: source, ownerID: owner)
+    }
+
+    /// Records the originals' tombstones of a move out of `source` in the ledger. The
+    /// command's ops on the originals must be exactly one `deleted_at` each; the copies'
+    /// ops stay personal and unrecorded.
+    static func recordTombstones(
+        of writes: [FieldWrite], command: CommandID, from source: WithdrawalSource, account: SharedIntentAccount,
+        at now: Date, in tx: any LocalStoreTransaction
+    ) throws {
+        let originals = writes.filter { $0.previous != nil }
+        let originalIDs = Set(originals.map(\.id))
+        guard !originals.isEmpty, originalIDs.count == originals.count,
+            originals.allSatisfy({ $0.entity == .task && $0.field == "deleted_at" })
+        else { throw SharedDisclosureError.changed }
+        let ops = try tx.pendingOps(.command(command), limit: nil).filter { originalIDs.contains($0.entity.id) }
+        guard ops.count == originalIDs.count, Set(ops.map(\.entity.id)) == originalIDs,
+            ops.allSatisfy({ $0.entity.kind == .task && $0.field == "deleted_at" })
+        else { throw SharedDisclosureError.changed }
+        try SharedIntentLedger.record(
+            ops.map(\.id), in: source.projectID.rawValue, origin: .removedFromShared, account: account, at: now,
+            tx: tx)
+    }
+
+    /// Undo or redo of a move out of a shared project (``StructureWithdrawal``).
+    func undoWithdrawal(_ commandID: CommandID, step: StructureStep, _ withdrawal: StructureWithdrawal)
+        async throws -> CommandID
+    {
+        guard !step.isUndone else { throw CommandError.alreadyUndone(commandID) }
+        guard let gate = disclosureGate,
+            withdrawal.account
+                == SharedIntentAccount(accountID: gate.accountID, server: gate.server, user: gate.user)
+        else { throw SharedDisclosureError.changed }
+        structureSteps[commandID]?.isUndone = true
+        if withdrawal.cancelledLocally {
+            let redo = StructureCommand(.moveTaskAcrossScopes(withdrawal.taskID, to: withdrawal.placement))
+            do {
+                _ = try await performDisclosingMove(redo, gate: gate, rewithdrawing: withdrawal)
+                return redo.id
+            } catch {
+                structureSteps[commandID]?.isUndone = false
+                throw error
+            }
+        }
+        let inverseID = CommandID.generate()
+        let now = clock.now()
+        do {
+            try await store.write { tx in
+                guard try tx.syncMetadata(AccountIdentity.key) == Data(withdrawal.account.user.utf8) else {
+                    throw SharedDisclosureError.changed
+                }
+                // Only an unsent move is taken back, locally: un-trashing the originals
+                // would otherwise write to the shared project without a confirmation.
+                guard
+                    try LocalStructure.cancelLocalCopy(
+                        commandID, writes: step.writes, copies: withdrawal.copies, in: tx)
+                else { throw SharedDisclosureError.inverseUnsupported }
+                _ = try SharedIntentLedger.reconcile(account: withdrawal.account, observation: nil, in: tx)
+                try tx.applyLocalChange(LocalChange(commandID: inverseID, ops: [], now: now))
+            }
+        } catch {
+            structureSteps[commandID]?.isUndone = false
+            throw error
+        }
+        var undone = withdrawal
+        undone.cancelledLocally = true
+        structureSteps[inverseID] = StructureStep(writes: [], withdrawal: undone)
+        await syncEngine.trigger(.localChange)
+        return inverseID
     }
 }
 

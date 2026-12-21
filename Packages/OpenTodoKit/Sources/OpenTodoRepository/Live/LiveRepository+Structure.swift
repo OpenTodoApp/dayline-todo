@@ -13,6 +13,9 @@ struct StructureStep: Sendable {
     /// them back (issue #81): its undo then goes through
     /// ``LiveRepository/undoDisclosure(_:step:_:)``.
     var disclosure: StructureDisclosure?
+    /// Set when the step moved a task out of a shared project in an encrypted session, or
+    /// took that move back locally (issue #81): ``LiveRepository/undoWithdrawal(_:step:_:)``.
+    var withdrawal: StructureWithdrawal?
     #endif
 
     /// The task that took `id`'s place in one of `steps` (issue #334): its copy while the
@@ -88,6 +91,7 @@ extension LiveRepository {
         guard let step = structureSteps[commandID] else { throw CommandError.unknownCommand(commandID) }
         #if canImport(CryptoKit)
         if let disclosure = step.disclosure { return try await undoDisclosure(commandID, step: step, disclosure) }
+        if let withdrawal = step.withdrawal { return try await undoWithdrawal(commandID, step: step, withdrawal) }
         #endif
         guard !step.isUndone else { throw CommandError.alreadyUndone(commandID) }
         let inverse = StructurePlanner.inverse(of: step.writes, now: clock.now())

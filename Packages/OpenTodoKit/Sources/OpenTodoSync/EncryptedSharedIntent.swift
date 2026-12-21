@@ -66,6 +66,12 @@ package enum SharingOrigin: Codable, Hashable, Sendable {
     /// Content of the personal scope, copied or moved into the shared project, disclosed
     /// with the user's explicit consent.
     case disclosedPersonal(DisclosureConsent)
+    /// The tombstone (`deleted_at` set to a time) of a task of the shared project that the
+    /// user moved out to a personal destination, as upstream does it: a personal copy plus
+    /// the original's deletion. Accepted only at edit time, only for task tombstones, and
+    /// only when no op of the same command goes to another shared project or stays
+    /// unresolved. The tombstone carries no content; the copy stays personal (sealed).
+    case removedFromShared
 }
 
 /// The recorded intent that one exact outbox op of one account goes to one shared project.
@@ -264,6 +270,8 @@ package enum SharedIntentLedger {
         case membershipsUnknown
         /// An intent for different content or another project was recorded under this ID.
         case conflictingIntent
+        /// ``SharingOrigin/removedFromShared`` for an op that is not a task tombstone.
+        case notTombstone
     }
 
     struct Stored: Codable, Equatable {
@@ -371,6 +379,25 @@ package enum SharedIntentLedger {
                 consent.grantedAt <= recordedAt,
                 consent.source.map({ source in !wire.contains { ScopeEntity($0) == source } }) ?? true
             else { throw Failure.consentInvalid }
+        case .removedFromShared:
+            for op in ops {
+                guard op.entity.kind == .task, op.field == "deleted_at", isTombstone(op.value) else {
+                    throw Failure.notTombstone
+                }
+                let age = date.timeIntervalSince(op.createdAt)
+                guard op.attempts == 0, age >= -editTimeWindow, age <= editTimeWindow else {
+                    throw Failure.editTimePassed
+                }
+            }
+            // The personal copies may sit beside the tombstones; nothing may reach another
+            // shared project or stay unresolved.
+            for op in siblings {
+                switch resolution.decision(for: op) {
+                case .personal: continue
+                case .shared where resolution.sharedProjects(for: ScopeEntity(op)) == [projectID]: continue
+                default: throw Failure.notShared
+                }
+            }
         }
         guard
             let membership = try TeamDirectory.read(tx).first(where: { $0.projectID.rawValue == projectID }),
@@ -390,6 +417,12 @@ package enum SharedIntentLedger {
             stored.intents[intent.opID] = intent
         }
         try write(stored, tx)
+    }
+
+    /// A `deleted_at` value that sets a time: a positive number of milliseconds.
+    static func isTombstone(_ value: Data) -> Bool {
+        guard let millis = try? JSONDecoder().decode(Double.self, from: value) else { return false }
+        return millis.isFinite && millis > 0
     }
 
     // MARK: - Authorizing
@@ -471,6 +504,12 @@ package enum SharedIntentLedger {
             guard consent.user == account.user, consent.projectID == intent.projectID, consent.grantedAt > 0,
                 consent.grantedAt <= intent.recordedAt
             else { return .consentMissing }
+        }
+        if case .removedFromShared = intent.origin {
+            // Only ever a task tombstone: the digest binds the value recorded at edit time.
+            guard intent.entity.kind == EntityKind.task.rawValue, intent.field == "deleted_at",
+                isTombstone(queued.value)
+            else { return .intentMismatch }
         }
         return membership.refusal(for: intent)
     }
