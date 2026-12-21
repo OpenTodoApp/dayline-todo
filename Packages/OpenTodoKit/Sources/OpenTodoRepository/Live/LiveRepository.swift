@@ -509,6 +509,22 @@ public actor LiveRepository: Repository {
         store.observeVisibleTask(id)
     }
 
+    /// Read directly from the existing registers so previously synced tasks need no
+    /// migration. A pending copy across sharing scopes can already have an origin.
+    public nonisolated func taskOrigin(_ id: TaskID) -> AsyncStream<TaskOrigin> {
+        observeSyncedValue(default: TaskOrigin.absent) { store in
+            try await store.read { tx in
+                let entity = EntityRef.task(id)
+                let register = try tx.fieldRegister(entity, field: "origin")
+                let winners = RowMaterializer.winners(
+                    registers: register.map { [$0] } ?? [],
+                    pending: try tx.pendingOps(.entity(entity), limit: nil).filter { $0.field == "origin" })
+                guard let value = winners["origin"]?.value else { return .absent }
+                return TaskOrigin(register: value)
+            }
+        }
+    }
+
     public nonisolated func currentTask(_ id: TaskID) async throws -> TaskItem? {
         try await store.visibleTaskSnapshot(id)
     }
@@ -552,13 +568,12 @@ public actor LiveRepository: Repository {
     nonisolated func writablePreferenceSwitch(
         _ read: @escaping @Sendable (any LocalStore) async throws -> Bool
     ) -> AsyncStream<Bool> {
-        writablePreference(default: false, read)
+        observeSyncedValue(default: false, read)
     }
 
-    /// A `user_prefs` value this device also writes, read as
-    /// ``writablePreferenceSwitch(_:)`` reads a switch. A failed read keeps the last value;
-    /// `unreadable` when there is none.
-    nonisolated func writablePreference<Value: Equatable & Sendable>(
+    /// Read a value initially and after outbox or sync activity changes. On read
+    /// failure keep the last value, or `unreadable` if there is none.
+    private nonisolated func observeSyncedValue<Value: Equatable & Sendable>(
         default unreadable: Value, _ read: @escaping @Sendable (any LocalStore) async throws -> Value
     ) -> AsyncStream<Value> {
         let store = store
@@ -594,7 +609,7 @@ public actor LiveRepository: Repository {
     /// change of the sync engine's activity (one made elsewhere), without repeats. A
     /// failed read keeps the last order; ``DayOrderSettings/none`` only before the first.
     public nonisolated func dayOrder() -> AsyncStream<DayOrderSettings> {
-        writablePreference(default: .none) { store in try await UserPreferences.dayOrder(in: store) }
+        observeSyncedValue(default: .none) { store in try await UserPreferences.dayOrder(in: store) }
     }
 
     /// The synced `user_prefs.day_parts` (``DayPartsPreference``), re-read after every sync

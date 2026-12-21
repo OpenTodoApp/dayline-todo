@@ -44,6 +44,7 @@ public final class TaskDetailModel {
     public private(set) var taskID: TaskID
     /// The task as last seen, `nil` until found.
     public private(set) var task: TaskItem?
+    public private(set) var origin: TaskOrigin = .absent
     public private(set) var phase: Phase = .loading
 
     /// The title being edited. Saved by ``commitTitle()``. Follows the stored title
@@ -1161,6 +1162,10 @@ public final class TaskDetailModel {
             let replaced = await withTaskGroup(of: Bool.self) { group in
                 group.addTask { await self.observeTask(id) }
                 group.addTask {
+                    await self.observeOrigin(id)
+                    return false
+                }
+                group.addTask {
                     await self.observeSubtasks(id)
                     return false
                 }
@@ -1191,6 +1196,7 @@ public final class TaskDetailModel {
                     heldNoteDrafts?.hold(nil, for: id)
                 }
                 editDrafts?.move(id, to: copy)
+                origin = .absent
                 taskID = copy
                 return true
             }
@@ -1214,6 +1220,13 @@ public final class TaskDetailModel {
     private func observePlaces() async {
         for await places in repository.places() where places != self.places {
             self.places = places
+        }
+    }
+
+    private func observeOrigin(_ id: TaskID) async {
+        for await value in repository.taskOrigin(id) {
+            guard !Task.isCancelled, taskID == id else { return }
+            origin = value
         }
     }
 

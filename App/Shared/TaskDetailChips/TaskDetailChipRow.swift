@@ -835,3 +835,65 @@ private struct DeadlinePopover: View {
     }
 }
 #endif
+
+/// Shared by the phone, iPad and Mac details. The supplied title is plain text.
+/// A link always shows its own destination, even when the title names another site.
+struct TaskOriginRow: View {
+    let origin: TaskOrigin
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text("Origin")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            switch origin {
+            case .absent:
+                EmptyView()
+            case .encrypted:
+                Label("Encrypted origin", systemImage: "lock")
+                    .foregroundStyle(.secondary)
+            case let .source(source):
+                if let url = source.webURL, let host = url.host {
+                    Link(destination: url) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            if source.title != nil || source.reference != nil {
+                                label(source)
+                            }
+                            Label {
+                                Text(verbatim: host)
+                            } icon: {
+                                Image(systemName: "arrow.up.right.square")
+                            }
+                        }
+                    }
+                } else {
+                    label(source)
+                }
+            }
+        }
+        .font(.callout)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("task-origin")
+    }
+
+    @ViewBuilder private func label(_ source: TaskOrigin.Source) -> some View {
+        if let title = source.title {
+            Text(verbatim: title)
+                .lineLimit(3)
+        }
+        if let reference = source.reference, reference != source.title {
+            Text(verbatim: reference)
+                .lineLimit(2)
+        } else if source.title == nil {
+            switch source.kind {
+            case .email: Text("Email")
+            case .import: Text("Import")
+            case .issue: Text("Issue")
+            case .form: Text("Form")
+            case .note: Text("Note")
+            case .obsidian: Text(verbatim: "Obsidian")
+            case .url: Text("Link")
+            }
+        }
+    }
+}

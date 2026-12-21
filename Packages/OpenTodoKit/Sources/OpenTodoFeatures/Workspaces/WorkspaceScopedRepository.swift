@@ -187,6 +187,7 @@ public final class WorkspaceScopedRepository: Repository {
     public func subtaskRows() -> AsyncStream<[TaskItem]> { scopedTasks(base.subtaskRows()) }
     public func subtasks(of taskID: TaskID) -> AsyncStream<[TaskItem]> { base.subtasks(of: taskID) }
     public func task(_ id: TaskID) -> AsyncStream<TaskItem?> { base.task(id) }
+    public func taskOrigin(_ id: TaskID) -> AsyncStream<TaskOrigin> { base.taskOrigin(id) }
     public func currentTask(_ id: TaskID) async throws -> TaskItem? { try await base.currentTask(id) }
     public func currentSubtasks(of taskID: TaskID) async throws -> [TaskItem] {
         try await base.currentSubtasks(of: taskID)

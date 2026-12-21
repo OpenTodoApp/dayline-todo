@@ -301,6 +301,10 @@ struct MacTaskDetail: View {
 
                 notes(task)
 
+                if model.origin != .absent {
+                    TaskOriginRow(origin: model.origin)
+                }
+
                 // A draft that could not simply be saved (issue #27): another device changed
                 // the note, or it became read-only. The user decides what happens to it.
                 if model.noteConflict != nil || model.unsavedNoteDraft != nil {

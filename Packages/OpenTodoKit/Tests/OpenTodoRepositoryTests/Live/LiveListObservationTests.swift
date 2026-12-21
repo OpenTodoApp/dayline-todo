@@ -1,5 +1,6 @@
 import Foundation
 import GRDB
+import OpenTodoAPI
 import OpenTodoFeatures
 import OpenTodoFixtures
 import OpenTodoModel
@@ -235,6 +236,37 @@ struct LiveListObservationTests {
         let run = Task { await detail.run() }
         defer { run.cancel() }
         #expect(await waitFor { detail.notesDraft == task.notes })
+    }
+
+    @Test("Task detail follows origin changes through the workspace repository without writing",
+          arguments: StoreKind.allCases)
+    @MainActor
+    func taskOrigin(kind: StoreKind) async throws {
+        let h = try await Harness(kind)
+        let task = TaskItem(id: "t", title: "Plan", createdAt: Fixtures.referenceDate)
+        h.server.seed(task)
+        h.server.write(task.id, "origin", .object([
+            "kind": .string("email"), "title": .string("Invitation"), "id": .string("1"),
+        ]), ts: 2)
+        await h.repository.refresh()
+
+        let selection = WorkspaceSelection(account: "one", store: InMemoryWorkspaceChoiceStore())
+        let repository = WorkspaceScopedRepository(base: h.repository, selection: selection)
+        let detail = TaskLists(repository: repository).detailModel(task.id)
+        let run = Task { await detail.run() }
+        defer { run.cancel() }
+        #expect(await waitFor {
+            guard case let .source(source) = detail.origin else { return false }
+            return detail.task?.id == task.id && source.title == "Invitation" && source.webURL == nil
+        })
+
+        h.server.write(task.id, "origin", .string("enc:v1:secret"), ts: 3)
+        await h.repository.refresh()
+        #expect(await waitFor { detail.origin == .encrypted })
+        h.server.write(task.id, "origin", .null, ts: 4)
+        await h.repository.refresh()
+        #expect(await waitFor { detail.origin == .absent })
+        #expect(try await h.outbox().isEmpty)
     }
 
     @Test("Deleting a projected row keeps its full task for undo")

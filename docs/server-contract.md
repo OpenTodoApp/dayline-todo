@@ -253,7 +253,8 @@ Authoritative op schema: [SURF] `ops.task` (51 fields at v1.16.0). REST represen
 | `blocked_by` | string[] | ≤ 50 task ids | [API] |
 | `fields` | object | custom field values by definition id | [API] |
 | `workspace_id` | string or null | the task's own workspace; absent or null = the account's default workspace; a task with a known project follows the project's (see [Workspaces](#workspaces-issue-196)). Modelled since #196: read, stored, preserved; written on a new Inbox task outside the default workspace and when a task leaves its project for the Inbox | [SURF], [SYNC] |
-| `origin`, `location`, `energy`, `span`, `flow_mode`, `rotation`, `billable`, `billing_text`, `ical_extra`, `note_mentions`, `habit_*`, `tiny`, `sample` | various | not needed for v1 of this client; keep and ignore | [SURF], [API] |
+| `origin` | object or null, encrypted string for E2EE | Read-only in task detail (#113). The winning register supplies `kind`, `provider`, `id`, `url` and `title`. Only HTTP(S) links open. Other schemes remain text until the client supports upstream app permissions and device confirmation. | [API], [app links](https://github.com/OpenTodoApp/OpenTodo/blob/main/docs/app-links.md) |
+| `location`, `energy`, `span`, `flow_mode`, `rotation`, `billable`, `billing_text`, `ical_extra`, `note_mentions`, `habit_*`, `tiny`, `sample` | various | not needed for v1 of this client; keep and ignore | [SURF], [API] |
 
 REST reads add `body_version` (string `"<ts>:<device>"`, `"0"` for none) and `appends` [API "Body version", OAS `getTasks`].
 

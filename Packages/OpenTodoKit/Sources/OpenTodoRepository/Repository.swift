@@ -166,6 +166,8 @@ public protocol Repository: Sendable {
     /// lists, it finds every task however it is planned: parked in Someday without a
     /// project, deferred or completed.
     func task(_ id: TaskID) -> AsyncStream<TaskItem?>
+    /// The task's read-only origin, observed only by its detail.
+    func taskOrigin(_ id: TaskID) -> AsyncStream<TaskOrigin>
 
     // The same reads once, for what decides a write or answers one question. They throw
     // when the local copy cannot be read, where the streams wait until it can. The default
@@ -537,6 +539,13 @@ extension Repository {
     }
 
     public func retryLocalReads() {}
+
+    public func taskOrigin(_ id: TaskID) -> AsyncStream<TaskOrigin> {
+        AsyncStream { continuation in
+            continuation.yield(.absent)
+            continuation.finish()
+        }
+    }
 
     public func currentTask(_ id: TaskID) async throws -> TaskItem? {
         try await Self.first(of: task(id)) ?? nil
