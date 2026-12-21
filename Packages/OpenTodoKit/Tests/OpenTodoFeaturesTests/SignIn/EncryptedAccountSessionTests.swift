@@ -180,6 +180,32 @@ struct EncryptedAccountSessionTests {
         #expect(gate.currentStatus == .unlocked)
     }
 
+    @Test("A missing, stale or oversized correction preserves every operation", arguments: ["none", "stale", "large"])
+    func unsafeCorrection(_ kind: String) async throws {
+        let store = try SQLiteLocalStore.inMemory()
+        let (repository, gate) = try openSession(store)
+        try await #require(gate.unlocking).unlock(recovery)
+        let huge = String(repeating: "abcde", count: 11_000)
+        let task = TaskItem(id: "t1", title: "Test", notes: huge, createdAt: Date())
+        try await repository.perform(.create(id: .generate(), task: task))
+        if kind != "none" {
+            let replacement = kind == "large" ? huge + "!" : "corrected"
+            let changes = TaskChanges(notes: .init(old: huge, new: replacement))
+            try await repository.perform(.update(id: .generate(), taskID: task.id, changes: changes))
+            if kind == "stale" {
+                try await store.write { tx in try tx.upsertTask(task) }
+            }
+        }
+        let before = try await store.pendingOps(.all, limit: nil).map(\.id)
+        let report = await repository.syncEngine.sync()
+        #expect(report.outcome == .transferPaused)
+        #expect(report.opsSent == 0)
+        #expect(report.opsAcknowledged == 0)
+        #expect(gate.currentStatus == .transferPaused(.valueTooLarge))
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+        #expect(try await store.pendingOps(.all, limit: nil).map(\.id) == before)
+    }
+
     @Test("An unreadable reply covers the account and cannot settle or replay a partial page")
     func invalidReply() async throws {
         let (store, _) = try await plannedStore()

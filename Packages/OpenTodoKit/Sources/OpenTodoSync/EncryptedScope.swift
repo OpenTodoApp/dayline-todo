@@ -1,5 +1,6 @@
 import Foundation
 import OpenTodoAPI
+import OpenTodoModel
 import OpenTodoPersistence
 
 // Encrypted accounts only (issue #81). The staged transport checks the planned request
@@ -485,6 +486,66 @@ package struct EncryptedOutbox: Sendable {
             return try SharedIntentLedger.authorize(
                 request.ops, resolution: verified.resolution, pending: verified.pending, account: account,
                 observation: observation, now: now, in: tx)
+        }
+    }
+
+    /// Replan only when a later local edit has already replaced an unsendable
+    /// private value. Both operations must still be in the exact authorized batch.
+    /// No operation is acknowledged, rewritten or transferred here.
+    package func retireOversizedText(
+        _ request: SyncRequest, user: String, exchange: EncryptedExchange, observation: MembershipObservation?
+    ) async throws -> Bool {
+        let account = SharedIntentAccount(accountID: accountID, server: server, user: user)
+        return try await store.write { tx in
+            try Task.checkCancellation()
+            let verified = try Self.verify(request, user: user, in: tx)
+            let approval = try SharedIntentLedger.authorize(
+                request.ops, resolution: verified.resolution, pending: verified.pending, account: account,
+                observation: observation, now: Date(), in: tx)
+            guard approval.isAuthorized else { return false }
+            let planned = Set(request.ops.map(\.id))
+            var obsolete: [OpID] = []
+            var commands = Set<CommandID>()
+            for op in request.ops where op.entity == "task" && (op.field == "title" || op.field == "description") {
+                guard approval.exchangeScope(for: op) == .personal, case .string(let text) = op.value,
+                    text.utf8.count > SyncValueSize.maximumBytes / 2
+                else { continue }
+                var single = request
+                single.ops = [op]
+                do {
+                    _ = try exchange.sending(single, scope: approval.exchangeScope(for:))
+                    continue
+                } catch EncryptedExchange.Failure.valueTooLarge {
+                    // Confirmed by the actual writer, independent of the planner estimate.
+                }
+                let entity = EntityRef.task(TaskID(op.entityId))
+                let edits = verified.pending.filter { $0.entity == entity && $0.field == op.field }
+                guard let old = edits.first(where: { $0.id.rawValue == op.id }),
+                    let latest = edits.max(by: { $0.sequence < $1.sequence }),
+                    latest.sequence > old.sequence, latest.ts > old.ts,
+                    latest.device == request.device, old.device == request.device,
+                    old.status == .pending, latest.status == .pending,
+                    planned.contains(latest.id.rawValue),
+                    let replacement = OutboxBatchPlanner.wireOp(latest, deviceID: request.device),
+                    approval.exchangeScope(for: replacement) == .personal,
+                    let task = try tx.task(TaskID(op.entityId)), !task.isDeleted,
+                    TaskField(rawValue: op.field)?.value(of: task) == latest.value
+                else { return false }
+                if let confirmed = try tx.fieldRegister(entity, field: op.field),
+                    !latest.register.wins(over: confirmed)
+                {
+                    return false
+                }
+                single.ops = [replacement]
+                _ = try exchange.sending(single, scope: approval.exchangeScope(for:))
+                obsolete.append(old.id)
+                if let command = old.commandID { commands.insert(command) }
+            }
+            guard !obsolete.isEmpty else { return false }
+            try Task.checkCancellation()
+            try tx.removePendingOps(obsolete)
+            try tx.cancelIfEmpty(commands)
+            return true
         }
     }
 

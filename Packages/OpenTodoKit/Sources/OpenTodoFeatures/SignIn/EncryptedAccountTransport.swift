@@ -161,7 +161,17 @@ actor EncryptedAccountTransport: MembershipAwareTransport {
         let current = try storedKey()
         guard current.version == saved.version, current.key == saved.key else { throw Failure.profileChanged }
         let exchange = EncryptedExchange(cipher: try EncryptedContent(key: SymmetricKey(data: current.key)))
-        let encrypted = try exchange.sending(request, scope: authorization.exchangeScope(for:))
+        let encrypted: SyncRequest
+        do {
+            encrypted = try exchange.sending(request, scope: authorization.exchangeScope(for:))
+        } catch EncryptedExchange.Failure.valueTooLarge {
+            try check(ticket)
+            let replaced = try await outbox.retireOversizedText(
+                request, user: user, exchange: exchange, observation: observation)
+            try check(ticket)
+            if replaced { throw SyncPreflightError.supersededOversizedText }
+            throw EncryptedExchange.Failure.valueTooLarge
+        }
         try check(ticket)
         // The planner estimates growth. Check the complete envelope too, without
         // splitting the batch behind the engine's back or acknowledging a prefix.

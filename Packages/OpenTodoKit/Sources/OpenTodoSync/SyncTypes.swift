@@ -8,6 +8,7 @@ import Synchronization
 package enum SyncPreflightError: Error {
     case bodyTooLarge
     case refreshMemberships
+    case supersededOversizedText
 }
 
 /// Sends one exchange (`POST /api/v1/sync`). ``OpenTodoClient`` is the real one.

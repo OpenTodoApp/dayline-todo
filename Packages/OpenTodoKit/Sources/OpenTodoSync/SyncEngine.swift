@@ -906,6 +906,11 @@ public actor SyncEngine {
                 #else
                 response = try await transport.exchange(plan.request)
                 #endif
+            } catch SyncPreflightError.supersededOversizedText {
+                // A newer edit replaced text that could never fit after encryption.
+                // Nothing was submitted. Replan against the remaining outbox.
+                report.opsSent -= plan.sent.count
+                continue
             } catch SyncPreflightError.refreshMemberships {
                 report.opsSent -= plan.sent.count
                 // Retry a blocked upload only once. An answer without memberships
