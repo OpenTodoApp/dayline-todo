@@ -68,7 +68,7 @@ struct HelpLibraryTests {
             ("de_AT", HelpLanguage.german), ("en_GB", .english), ("de", .german),
             ("zh_CN", .simplifiedChinese), ("zh-Hans", .simplifiedChinese), ("zh-Hans-SG", .simplifiedChinese),
             ("zh", .simplifiedChinese), ("zh_TW", .english), ("zh-Hant", .english), ("zh-Hant-HK", .english),
-            ("zh_HK", .english), ("ko_KR", .english),
+            ("zh_HK", .english), ("ru_RU", .english),
             ("es_MX", .spanish),
             ("es-419", .spanish),
             ("es_ES", .spanish),
@@ -81,6 +81,8 @@ struct HelpLibraryTests {
             ("pt_PT", .brazilianPortuguese),
             ("ja_JP", .japanese),
             ("ja", .japanese),
+            ("ko_KR", .korean),
+            ("ko", .korean),
         ])
     func language(_ identifier: String, _ expected: HelpLanguage) {
         #expect(HelpLanguage(locale: Locale(identifier: identifier)) == expected)
@@ -128,6 +130,12 @@ struct HelpLibraryTests {
             (.japanese, "クイック入力", "quick-entry"),
             (.japanese, "ゴミ箱", "complete-and-undo"),
             (.japanese, "繰り返", "repeating-tasks"),
+            (.korean, "섹션", "sections"),
+            (.korean, "오프라인", "sync-and-offline"),
+            (.korean, "토큰", "connect-server"),
+            (.korean, "빠른 입력", "quick-entry"),
+            (.korean, "휴지통", "complete-and-undo"),
+            (.korean, "반복", "repeating-tasks"),
         ])
     func search(_ language: HelpLanguage, _ query: String, _ expected: String) throws {
         let results = try HelpLibrary.bundled(language).search(query)
@@ -177,6 +185,7 @@ struct HelpLibraryTests {
         #expect(HelpKeys.spoken("Type `p1`.", in: .english) == nil)
         #expect(HelpKeys.spoken("按下 `⌥⌘↑`。", in: .simplifiedChinese) == "按下 Option Command 上箭头。")
         #expect(HelpKeys.spoken("`⌥⌘↓` を押します。", in: .japanese) == "Option Command 下矢印 を押します。")
+        #expect(HelpKeys.spoken("`⌥⌘↑`를 누릅니다.", in: .korean) == "Option Command 위쪽 화살표를 누릅니다.")
     }
 
     @Test("Every language names every key, each differently", arguments: HelpLanguage.allCases)

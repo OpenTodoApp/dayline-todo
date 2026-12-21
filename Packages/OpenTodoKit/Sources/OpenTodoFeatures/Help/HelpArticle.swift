@@ -16,6 +16,7 @@ public enum HelpLanguage: String, CaseIterable, Sendable {
     case italian = "it"
     case brazilianPortuguese = "pt-BR"
     case japanese = "ja"
+    case korean = "ko"
 
     /// The language for an interface in `locale`, or English when Help isn't written in it.
     /// Chinese has to be in simplified script.

@@ -160,6 +160,8 @@ public enum HelpKeys {
              "Vírgula", "Ponto de Interrogação"]
         case .japanese:
             ["Control", "Option", "Shift", "Command", "Return", "Delete", "上矢印", "下矢印", "カンマ", "疑問符"]
+        case .korean:
+            ["Control", "Option", "Shift", "Command", "Return", "Delete", "위쪽 화살표", "아래쪽 화살표", "쉼표", "물음표"]
         }
     }
 
