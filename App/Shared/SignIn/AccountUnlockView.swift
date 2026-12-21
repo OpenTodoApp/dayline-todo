@@ -306,7 +306,12 @@ struct EncryptedSessionUnlockHost: ViewModifier {
             Text("Encrypted sync paused", tableName: "AccountUnlock").bold()
             switch reason {
             case .unconfirmedScope:
-                Text("Check project access before sharing these changes.", tableName: "AccountUnlock")
+                if session.blockedEditID != nil {
+                    Text("Sharing permission changed. This edit is still on this device.", tableName: "AccountUnlock")
+                } else {
+                    Text("Check project access before sharing these changes.", tableName: "AccountUnlock")
+                }
+                BlockedEditButton(session: session)
             case .unsupportedWrite:
                 Text("Encrypted sync does not support this change yet.", tableName: "AccountUnlock")
             case .invalidContent, .invalidResponse:
@@ -314,7 +319,7 @@ struct EncryptedSessionUnlockHost: ViewModifier {
             case .valueTooLarge:
                 Text("A change is too large to sync after encryption.", tableName: "AccountUnlock")
                 Text("If you edited a task, shorten its title or notes and try again.", tableName: "AccountUnlock")
-                OversizedEditButton(session: session)
+                BlockedEditButton(session: session)
             }
             Button {
                 Task { await session.sync.refresh() }
@@ -404,22 +409,22 @@ struct EncryptedSessionUnlockHost: ViewModifier {
 
 /// Only a deliberate review reveals the affected task. A different retry, account
 /// or lock dismisses the dialog. Cancelling leaves the local text intact.
-private struct OversizedEditButton: View {
+private struct BlockedEditButton: View {
     let session: AccountSession
     @Environment(\.scenePhase) private var phase
-    @State private var review: OversizedEditReview?
+    @State private var review: BlockedEditReview?
     @State private var busy = false
     @State private var failed = false
 
     var body: some View {
         VStack {
-            if let id = session.oversizedEditID {
+            if let id = session.blockedEditID {
                 Button {
                     busy = true
                     Task {
                         defer { busy = false }
-                        let result = await session.reviewOversizedEdit(id)
-                        guard phase == .active, session.oversizedEditID == id else { return }
+                        let result = await session.reviewBlockedEdit(id)
+                        guard phase == .active, session.blockedEditID == id else { return }
                         review = result
                         failed = result == nil
                     }
@@ -433,7 +438,7 @@ private struct OversizedEditButton: View {
                 Text("The edit could not be discarded. Try syncing again.", tableName: "AccountUnlock")
             }
         }
-        .onChange(of: session.oversizedEditID) { _, id in
+        .onChange(of: session.blockedEditID) { _, id in
             review = nil
             if id != nil { failed = false }
         }
@@ -452,11 +457,22 @@ private struct OversizedEditButton: View {
                 .font(.headline)
                 .accessibilityAddTraits(.isHeader)
                 ScrollView {
-                    Text(verbatim: edit.title)
-                        .privacySensitive()
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    VStack(alignment: .leading, spacing: 10) {
+                        if edit.isRevokedShared { sharedWarning }
+                        Text(
+                            "Dayline will restore the last synced value. This cannot be undone.",
+                            tableName: "AccountUnlock")
+                        if !edit.isTitle {
+                            Text(verbatim: edit.title).bold()
+                        }
+                        Text("Unsynced text", tableName: "AccountUnlock")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                        Text(verbatim: edit.preview)
+                    }
+                    .privacySensitive()
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                Text("Dayline will restore the last synced value. This cannot be undone.", tableName: "AccountUnlock")
                 ViewThatFits(in: .horizontal) {
                     HStack { actions(edit) }
                     VStack { actions(edit) }
@@ -465,12 +481,18 @@ private struct OversizedEditButton: View {
             .padding()
             .multilineTextAlignment(.leading)
             #if os(macOS)
-            .frame(width: 420, height: 310)
+            .frame(width: 420, height: 380)
             #endif
         }
     }
 
-    @ViewBuilder private func actions(_ edit: OversizedEditReview) -> some View {
+    private var sharedWarning: some View {
+        Text(
+            "Discarding this edit only changes the local copy. It won’t remove any version already shared.",
+            tableName: "AccountUnlock")
+    }
+
+    @ViewBuilder private func actions(_ edit: BlockedEditReview) -> some View {
         Button(role: .cancel) {
             review = nil
         } label: {
@@ -481,7 +503,7 @@ private struct OversizedEditButton: View {
             review = nil
             busy = true
             Task {
-                failed = !(await session.discardOversizedEdit(edit))
+                failed = !(await session.discardBlockedEdit(edit))
                 busy = false
             }
         } label: {

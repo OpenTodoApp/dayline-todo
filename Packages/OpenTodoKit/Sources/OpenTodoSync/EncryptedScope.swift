@@ -2,6 +2,7 @@ import Foundation
 import OpenTodoAPI
 import OpenTodoModel
 import OpenTodoPersistence
+import Synchronization
 
 // Encrypted accounts only (issue #81). The staged transport checks the planned request
 // against the same account's outbox on every exchange. Memberships are a local snapshot,
@@ -583,6 +584,18 @@ package struct EncryptedOutbox: Sendable {
     }
 
     #if DEBUG
+    /// Keep only command IDs for the lifetime of the account's undo history. SQLite
+    /// keeps just the last 1,000 outcomes, and a later edit can change the row again.
+    private final class Discards: Sendable {
+        let ids = Mutex<Set<CommandID>>([])
+    }
+
+    private let discards = Discards()
+
+    package func wasDiscarded(_ id: CommandID) -> Bool {
+        discards.ids.withLock { $0.contains(id) }
+    }
+
     /// Offers to drop the single private title or description edit of `request` that the
     /// actual writer refused as too large once sealed, when nothing could replace it: call it
     /// after `exchange.sending` threw ``EncryptedExchange/Failure/valueTooLarge`` and
@@ -590,11 +603,11 @@ package struct EncryptedOutbox: Sendable {
     ///
     /// Reads only. `nil` unless exactly one op of the request is refused that way and it is
     /// the sole queued edit of a confirmed, live, personal task with a confirmed prior
-    /// plaintext value (``OversizedTextDiscard``). Throws like ``resolve(_:user:)`` when the
+    /// plaintext value (``BlockedTextDiscard``). Throws like ``resolve(_:user:)`` when the
     /// request is not exactly what the outbox holds.
     package func prepareDiscard(
         _ request: SyncRequest, user: String, exchange: EncryptedExchange
-    ) async throws -> OversizedTextDiscard? {
+    ) async throws -> BlockedTextDiscard? {
         let account = SharedIntentAccount(accountID: accountID, server: server, user: user)
         return try await store.read { tx in
             try Task.checkCancellation()
@@ -614,7 +627,7 @@ package struct EncryptedOutbox: Sendable {
                 }
             }
             guard refused.count == 1, let op = refused.first else { return nil }
-            return try OversizedTextDiscardCheck.inspect(
+            return try BlockedTextDiscardCheck.inspect(
                 OpID(op.id), account: account, purpose: .oversized(exchange), in: tx)
         }
     }
@@ -627,18 +640,16 @@ package struct EncryptedOutbox: Sendable {
     /// Reads only. `nil` unless exactly one op of the request is refused as revoked
     /// (``SharedScopeAuthorization/Refusal/projectRevoked``) with `observation`, it is a
     /// title or description edit, and every condition of a revoked shared discard holds
-    /// (``OversizedTextDiscard``): `observation` is this user's, fresh and exactly what the
+    /// (``BlockedTextDiscard``): `observation` is this user's, fresh and exactly what the
     /// store applied, still listing the project with the intent's owner and a known role; the
     /// ledger holds a matching revoked intent of origin ``SharingOrigin/shared`` for exactly
     /// this op and nothing else for the task or command; the op is the sole queued edit of a
     /// confirmed, live task in that project with a confirmed prior value. Nothing is sealed,
     /// sent, approved or unrevoked. Throws like ``resolve(_:user:)`` when the request is not
     /// exactly what the outbox holds.
-    ///
-    /// - Parameter exchange: the account's writer; a revoked edit is never sealed or measured.
     package func prepareRevokedDiscard(
-        _ request: SyncRequest, user: String, observation: MembershipObservation, exchange: EncryptedExchange
-    ) async throws -> OversizedTextDiscard? {
+        _ request: SyncRequest, user: String, observation: MembershipObservation
+    ) async throws -> BlockedTextDiscard? {
         let account = SharedIntentAccount(accountID: accountID, server: server, user: user)
         return try await store.read { tx in
             try Task.checkCancellation()
@@ -646,11 +657,12 @@ package struct EncryptedOutbox: Sendable {
             let approval = try SharedIntentLedger.authorize(
                 request.ops, resolution: verified.resolution, pending: verified.pending, account: account,
                 observation: observation, now: Date(), in: tx)
+            guard approval.resolution.isResolved, approval.refusals.count == 1 else { return nil }
             let revoked = request.ops.filter { approval.refusal(for: $0) == .projectRevoked }
             guard revoked.count == 1, let op = revoked.first, op.entity == "task",
                 op.field == "title" || op.field == "description"
             else { return nil }
-            return try OversizedTextDiscardCheck.inspect(
+            return try BlockedTextDiscardCheck.inspect(
                 OpID(op.id), account: account, purpose: .revokedShared(observation), in: tx)
         }
     }
@@ -661,7 +673,7 @@ package struct EncryptedOutbox: Sendable {
     ///
     /// In one write transaction: every condition of ``prepareDiscard(_:user:exchange:)``, or
     /// for a revoked shared edit of
-    /// ``prepareRevokedDiscard(_:user:observation:exchange:)`` with the observation the ticket
+    /// ``prepareRevokedDiscard(_:user:observation:)`` with the observation the ticket
     /// was found with (no longer fresh makes it stale), is checked anew and the ticket must
     /// match the store exactly (any change of the op, register, row, outbox of the task,
     /// checkpoint, memberships, ledger, marker or account makes it stale). Then only this op
@@ -674,23 +686,26 @@ package struct EncryptedOutbox: Sendable {
     ///   account or `isCurrent` turned `false`.
     /// - Throws: `CancellationError` when cancelled, with nothing changed.
     package func discard(
-        _ ticket: OversizedTextDiscard, user: String, exchange: EncryptedExchange,
+        _ ticket: BlockedTextDiscard, user: String, exchange: EncryptedExchange,
         isCurrent: @Sendable @escaping () -> Bool
     ) async throws -> Bool {
         let account = SharedIntentAccount(accountID: accountID, server: server, user: user)
         do {
-            return try await store.write { tx in
+            let command: CommandID? = try await store.write { tx in
                 try Task.checkCancellation()
                 guard isCurrent(),
-                    let fresh = try OversizedTextDiscardCheck.inspect(
+                    let fresh = try BlockedTextDiscardCheck.inspect(
                         ticket, account: account, exchange: exchange, in: tx),
                     fresh == ticket
-                else { return false }
-                try OversizedTextDiscardCheck.apply(ticket, account: account, in: tx)
+                else { return nil }
+                let id = try BlockedTextDiscardCheck.apply(ticket, account: account, in: tx)
                 guard isCurrent() else { throw DiscardSuperseded() }
                 try Task.checkCancellation()
-                return true
+                return id
             }
+            guard let command else { return false }
+            _ = discards.ids.withLock { $0.insert(command) }
+            return true
         } catch is DiscardSuperseded {
             return false
         }

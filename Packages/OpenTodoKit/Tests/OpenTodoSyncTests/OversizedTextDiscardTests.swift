@@ -102,12 +102,12 @@ struct OversizedTextDiscardTests {
         EncryptedExchange(cipher: try EncryptedContent(key: SymmetricKey(size: .bits256)))
     }
 
-    private func prepare(_ request: SyncRequest, store: InMemoryLocalStore) async throws -> OversizedTextDiscard? {
+    private func prepare(_ request: SyncRequest, store: InMemoryLocalStore) async throws -> BlockedTextDiscard? {
         try await outbox(store).prepareDiscard(request, user: "user-1", exchange: try exchange())
     }
 
     private func discard(
-        _ ticket: OversizedTextDiscard, store: InMemoryLocalStore, accountID: String = "home", user: String = "user-1",
+        _ ticket: BlockedTextDiscard, store: InMemoryLocalStore, accountID: String = "home", user: String = "user-1",
         isCurrent: @Sendable @escaping () -> Bool = { true }
     ) async throws -> Bool {
         try await outbox(store, accountID: accountID).discard(

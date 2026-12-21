@@ -289,10 +289,10 @@ struct EncryptedLoopbackTests {
         let offered = try #require(first.session.reviewableEdit)
         try #require(offered.id != stale.id)
         let cursor = try await first.database.syncCheckpoint()
-        let staleApplied = try await first.transport.discardOversizedEdit(stale.id)
+        let staleApplied = try await first.transport.discardBlockedEdit(stale.id)
         try #require(!staleApplied)
         try #require(try await first.database.task(task)?.notes == huge)
-        try #require(try await first.transport.discardOversizedEdit(offered.id))
+        try #require(try await first.transport.discardBlockedEdit(offered.id))
         try #require(first.session.reviewableEdit == nil)
         try #require(try await first.database.syncCheckpoint() == cursor)
         try #require(try await first.database.commandRecord(edit).outcome == .cancelled)
@@ -446,18 +446,19 @@ struct EncryptedLoopbackTests {
     ) async throws {
         let task = TaskID(fixture.sharedTask)
         let project = fixture.sharedProject
-        func queue(_ title: String) async throws {
+        func queue(_ title: String) async throws -> CommandID {
             let previous = try #require(try await member.database.task(task))
             let changes = TaskChanges(title: .init(old: previous.title, new: title))
-            try await member.repository.perform(.update(id: .generate(), taskID: task, changes: changes))
+            return try await member.repository.perform(.update(id: .generate(), taskID: task, changes: changes))
         }
-        try await queue(shared)
+        _ = try await queue(shared)
         let sent = await member.engine.sync()
         try #require(sent.outcome == .completed && sent.opsSent == 1)
         let visible = try await owner.task(id: task)
         try #require(visible.title == shared)
 
-        try await queue(offline)
+        let edit = try await queue(offline)
+        var firstReview: UUID?
         let path = "/api/v1/projects/\(project)/members/\(fixture.user)"
         // Losing write access revokes the approval for this specific offline change.
         // Reinstatement must pull the role back in without ever uploading the edit.
@@ -474,18 +475,73 @@ struct EncryptedLoopbackTests {
             let records = try await member.database.read { try SharedIntentLedger.intents(for: account, in: $0) }
             try #require(records.count == 1 && records.first?.revokedAt != nil)
             try #require(try await owner.task(id: task).title == shared)
+            let offered = try #require(member.session.reviewableEdit)
+            try #require(offered.proposal.isRevokedShared && offered.proposal.isTitle)
+            try #require(offered.proposal.taskID == task)
+            if let firstReview {
+                try #require(firstReview != offered.id)
+                let stale = try await member.transport.discardBlockedEdit(firstReview)
+                try #require(!stale)
+                try #require(try await member.database.task(task)?.title == offline)
+                try await discardRevokedTitle(member, edit: edit, review: offered.id, task: task, shared: shared)
+            } else {
+                firstReview = offered.id
+            }
         }
+        try #require(try await owner.task(id: task).title == shared)
+
+        // Removing the member must still purge a second pending edit and its review.
+        _ = try await queue(offline)
+        try await owner.send(
+            Endpoint(method: .patch, path: path, body: try JSONEncoder().encode(["role": "viewer"]), decode: { _ in }))
+        let denied = await member.engine.sync()
+        try #require(denied.opsSent == 0 && denied.outcome == .transferPaused)
+        let beforeRemoval = try #require(member.session.reviewableEdit)
         try await owner.send(
             Endpoint(
                 method: .delete, path: path,
                 expectsJSON: false, decode: { _ in }))
         let revoked = await member.engine.sync()
         try #require(revoked.opsSent == 0)
+        try #require(member.session.reviewableEdit == nil)
+        let obsolete = try await member.transport.discardBlockedEdit(beforeRemoval.id)
+        try #require(!obsolete)
         let unchanged = try await owner.task(id: task)
         try #require(unchanged.title == shared)
         try #require(try await member.database.pendingOps(.all, limit: nil).isEmpty)
         try #require(try await member.database.read { try PurgedUnsentChanges.count($0) } == 1)
         try #require(try await member.database.read { try $0.syncMetadata(SharedIntentLedger.key) } == nil)
+    }
+
+    private func discardRevokedTitle(
+        _ member: Device, edit: CommandID, review: UUID, task: TaskID, shared: String
+    ) async throws {
+        let checkpoint = try await member.database.syncCheckpoint()
+        try #require(try await member.transport.discardBlockedEdit(review))
+        try #require(member.session.reviewableEdit == nil)
+        try #require(try await member.database.syncCheckpoint() == checkpoint)
+        try #require(try await member.database.task(task)?.title == shared)
+        try #require(try await member.database.commandRecord(edit).outcome == .cancelled)
+        try #require(try await member.database.pendingOps(.all, limit: nil).isEmpty)
+        try #require(try await member.database.read { try $0.syncMetadata(SharedIntentLedger.key) } == nil)
+        // A later edit can even put the same text back. Once SQLite has forgotten the
+        // cancellation, the old undo must still be inert for this account's session.
+        let restored = try #require(try await member.database.task(task))
+        try await member.database.write { tx in
+            try tx.cancelIfEmpty(Set((0..<1_000).map { _ in CommandID.generate() }))
+            var updated = restored
+            updated.title = "Another edit"
+            try tx.upsertTask(updated)
+        }
+        try #require(try await member.database.commandRecord(edit).outcome == nil)
+        await #expect(throws: CommandError.alreadyUndone(edit)) {
+            _ = try await member.repository.undo(edit)
+        }
+        try #require(try await member.database.task(task)?.title == "Another edit")
+        try await member.database.write { try $0.upsertTask(restored) }
+        let resumed = await member.engine.sync()
+        try #require(resumed.outcome == .completed && resumed.opsSent == 0)
+        try #require(member.session.currentStatus == .unlocked)
     }
 }
 #endif

@@ -251,6 +251,8 @@ public actor LiveRepository: Repository {
     /// Asks the user before a move discloses a task to a shared project (issue #81). Set
     /// only for an opt-in encrypted Debug session; `nil` keeps every move as it was.
     let disclosureGate: SharedDisclosureGate?
+    /// Explicit discards remain final for the lifetime of this account’s undo history.
+    private let wasDiscarded: (@Sendable (CommandID) -> Bool)?
     /// The account's profile pictures (issue #397, LiveRepository+Avatars.swift).
     nonisolated let avatars: AvatarStore
     /// Sends Quick Add's parse requests (issue #313); `nil` recognises nothing.
@@ -321,8 +323,10 @@ public actor LiveRepository: Repository {
         userID: UserID? = nil,
         avatars: (any AvatarTransport)? = nil,
         avatarFolder: URL? = nil,
-        disclosureGate: SharedDisclosureGate? = nil
+        disclosureGate: SharedDisclosureGate? = nil,
+        wasDiscarded: (@Sendable (CommandID) -> Bool)? = nil
     ) {
+        self.wasDiscarded = wasDiscarded
         self.disclosureGate = disclosureGate
         self.avatars = AvatarStore(transport: avatars, folder: avatarFolder, now: clock.now)
         self.occurrences = occurrences
@@ -1346,11 +1350,11 @@ public actor LiveRepository: Repository {
             #if canImport(CryptoKit)
             // A discarded encrypted edit is refused before any approval is asked for; the
             // write below checks again in case it was discarded while the user was asked.
-            if original.kind == .update {
+            if wasDiscarded?(commandID) == true { throw CommandError.alreadyUndone(commandID) }
+            if original.kind == .update, entry.textDestination != nil {
                 let now = clock.now()
-                let sharedText = entry.textDestination != nil
                 if try await store.read({
-                    try Self.isRetiredUpdate(original, inverse: inverse, sharedText: sharedText, now: now, in: $0)
+                    try Self.isRetiredUpdate(original, inverse: inverse, sharedText: true, now: now, in: $0)
                 }) {
                     throw CommandError.alreadyUndone(commandID)
                 }
@@ -1397,8 +1401,9 @@ public actor LiveRepository: Repository {
                 // A size preflight or an explicit discard may have retired this edit after it
                 // entered our in-memory undo history, even while the user was asked above.
                 // Its inverse must not overwrite subsequent edits or be queued.
-                if try Self.isRetiredUpdate(
-                    original, inverse: inverse, sharedText: entry.textDestination != nil, now: now, in: tx)
+                if try self.wasDiscarded?(commandID) == true
+                    || Self.isRetiredUpdate(
+                        original, inverse: inverse, sharedText: entry.textDestination != nil, now: now, in: tx)
                 {
                     throw CommandError.alreadyUndone(commandID)
                 }
@@ -1661,8 +1666,7 @@ public actor LiveRepository: Repository {
     /// inverse would write, as the discard restored it; such an undo would change nothing
     /// but would still ask and publish the old text again. An acknowledged edit whose
     /// values are still in place, or whose outcome is still logged, is undone as before.
-    /// A retired edit whose row has changed again since cannot be told from an aged-out
-    /// acknowledged one here; it is left to the approval and the write's checks.
+    /// The account's session also retains explicit discard IDs independently of this log.
     static func isRetiredUpdate(
         _ original: Command, inverse: Command, sharedText: Bool, now: Date, in tx: any LocalStoreTransaction
     ) throws -> Bool {

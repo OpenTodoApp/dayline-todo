@@ -255,9 +255,10 @@ private final class StatusChannel: Sendable {
     /// Closed is final: nothing replaces it.
     func publish(_ status: EncryptedSessionStatus) {
         state.withLock { state in
-            // Two successive size failures can have different reviewable edits.
+            // A retry can invalidate a pending review even when the pause reason is unchanged.
             guard state.current != .blocked(.closed),
                 state.current != status || status == .transferPaused(.valueTooLarge)
+                    || status == .transferPaused(.unconfirmedScope)
             else { return }
             state.current = status
             for observer in state.observers.values { observer.yield(status) }

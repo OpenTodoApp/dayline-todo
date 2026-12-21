@@ -31,7 +31,7 @@ actor EncryptedAccountTransport: MembershipAwareTransport {
     /// sign-out, expires it (``ContentKeyLedger``).
     private let lease: ContentKeyLedger.Lease
     #if DEBUG
-    nonisolated let recovery = OversizedEditRecovery()
+    nonisolated let recovery = BlockedEditRecovery()
     #endif
     private var generation = UUID() {
         didSet {
@@ -150,7 +150,7 @@ actor EncryptedAccountTransport: MembershipAwareTransport {
 
     #if DEBUG
     /// Never reuse a previous dialog, even if a retry paused for the same reason.
-    func discardOversizedEdit(_ id: UUID) async throws -> Bool {
+    func discardBlockedEdit(_ id: UUID) async throws -> Bool {
         let ticket = generation
         try check(ticket)
         guard let offer = recovery.current, offer.id == id else { return false }
@@ -188,6 +188,19 @@ actor EncryptedAccountTransport: MembershipAwareTransport {
             {
                 throw SyncPreflightError.refreshMemberships
             }
+            #if DEBUG
+            // A local recovery option must never make this request eligible for upload.
+            if let observation, authorization.refused == [.projectRevoked],
+                authorization.refusals.count == 1, authorization.resolution.isResolved
+            {
+                if let proposal = try? await outbox.prepareRevokedDiscard(
+                    request, user: user, observation: observation)
+                {
+                    try check(ticket)
+                    recovery.offer(proposal, attempt: attempt, version: saved.version)
+                }
+            }
+            #endif
             throw EncryptedExchange.Failure.unresolvedScope
         }
         let current = try storedKey()

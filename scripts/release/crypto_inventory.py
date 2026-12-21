@@ -76,7 +76,7 @@ SYSTEM_CRYPTO = {
         "import CryptoKit", "SymmetricKey"},
     "Packages/OpenTodoKit/Sources/OpenTodoPersistence/SealedSQLiteStore.swift": {
         "import CryptoKit", "SymmetricKey", "AES.GCM", "CryptoKit.SHA256.hash"},
-    "Packages/OpenTodoKit/Sources/OpenTodoSync/OversizedTextDiscard.swift": {
+    "Packages/OpenTodoKit/Sources/OpenTodoSync/BlockedTextDiscard.swift": {
         "import CryptoKit", "SymmetricKey", "HMAC"},
     "Packages/OpenTodoKit/Sources/OpenTodoSync/EncryptedSharedIntent.swift": {
         "import CryptoKit", "CryptoKit.SHA256.hash"},

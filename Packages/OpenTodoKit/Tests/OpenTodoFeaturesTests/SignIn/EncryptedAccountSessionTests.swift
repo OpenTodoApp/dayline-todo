@@ -334,32 +334,35 @@ struct EncryptedAccountSessionTests {
         try await repository.perform(command)
         let pause = await repository.syncEngine.sync()
         try #require(pause.outcome == .transferPaused)
-        try #require(await eventually { session.oversizedEditID != nil })
-        let id = try #require(session.oversizedEditID)
-        let old = try #require(await session.reviewOversizedEdit(id))
+        try #require(await eventually { session.blockedEditID != nil })
+        let id = try #require(session.blockedEditID)
+        let old = try #require(await session.reviewBlockedEdit(id))
         #expect(old.title == task.title && !old.isTitle)
+        #expect(!old.isRevokedShared)
+        #expect(old.preview == String(huge.prefix(512)) + "…")
         #expect(!String(reflecting: old).contains(task.title))
+        #expect(!String(reflecting: old).contains("abcde"))
         #expect(try await store.task(task.id)?.notes == huge)
         _ = await repository.syncEngine.sync()
-        try #require(await eventually { session.oversizedEditID != nil && session.oversizedEditID != id })
-        let refused = await session.discardOversizedEdit(old)
+        try #require(await eventually { session.blockedEditID != nil && session.blockedEditID != id })
+        let refused = await session.discardBlockedEdit(old)
         #expect(!refused)
         #expect(try await store.task(task.id)?.notes == huge)
-        let latest = try #require(session.oversizedEditID)
-        let review = try #require(await session.reviewOversizedEdit(latest))
-        #expect(await session.discardOversizedEdit(review))
+        let latest = try #require(session.blockedEditID)
+        let review = try #require(await session.reviewBlockedEdit(latest))
+        #expect(await session.discardBlockedEdit(review))
         #expect(try await store.task(task.id)?.notes == "Before")
-        #expect(session.oversizedEditID == nil)
+        #expect(session.blockedEditID == nil)
         let next = command.withID(.generate())
         try await repository.perform(next)
         _ = await repository.syncEngine.sync()
-        try #require(await eventually { session.oversizedEditID != nil })
-        let finalID = try #require(session.oversizedEditID)
-        let beforeClose = try #require(await session.reviewOversizedEdit(finalID))
+        try #require(await eventually { session.blockedEditID != nil })
+        let finalID = try #require(session.blockedEditID)
+        let beforeClose = try #require(await session.reviewBlockedEdit(finalID))
         session.gate.requestSignOut(unsentChangeCount: 1)
         session.gate.confirmSignOut()
-        #expect(session.oversizedEditID == nil)
-        let discarded = await session.discardOversizedEdit(beforeClose)
+        #expect(session.blockedEditID == nil)
+        let discarded = await session.discardBlockedEdit(beforeClose)
         #expect(!discarded)
         #expect(try await store.task(task.id)?.notes == huge)
         #expect(wire.requests(to: "/api/v1/sync").isEmpty)
@@ -468,6 +471,75 @@ struct EncryptedAccountSessionTests {
         #expect(try await database.read { try PurgedUnsentChanges.count($0) } == (revoked ? 1 : 0))
         #expect(try await database.pendingOps(.all, limit: nil).isEmpty)
         #expect(try await database.read { try $0.syncMetadata(SharedIntentLedger.key) } == nil)
+    }
+
+    @Test("Offline shared notes can be discarded only while the same unlocked session holds the review")
+    func downgradedNotes() async throws {
+        let database = try SQLiteLocalStore.inMemory()
+        let (repository, session) = try openSession(database)
+        let account = session.intentAccount
+        let text = "Local draft unavailable to the owner"
+        try await database.write { tx in
+            try tx.setSyncCheckpoint(SyncCheckpoint(deviceID: "d", cursor: 9))
+            try tx.setSyncMetadata(Data("u".utf8), for: "account_user_id")
+            try tx.setSyncMetadata(JSONCoding.encode(["s"]), for: "shared_projects")
+            let membership = ProjectMembership(projectID: "s", role: .editor, ownerID: "creator")
+            try tx.setSyncMetadata(JSONCoding.encode([membership]), for: "memberships")
+            let task = TaskItem(
+                id: "t1", title: "Shared", notes: text, projectID: "s", createdAt: Date(timeIntervalSince1970: 1))
+            try tx.upsertTask(task)
+            let fields: [String: JSONValue] = [
+                "project_id": .string("s"), "title": .string(task.title), "description": .null,
+                "created_at": .number(1000),
+            ]
+            for (name, value) in fields {
+                try tx.writeFieldRegister(
+                    FieldRegister(
+                        entity: .task(task.id), field: name, value: try JSONEncoder().encode(value),
+                        ts: 1, device: "remote"))
+            }
+            let date = Date()
+            let edits = try tx.enqueue(
+                [LocalOp(entity: .task(task.id), field: "description", value: JSONCoding.encode(text))],
+                commandID: "notes", now: date)
+            try SharedIntentLedger.record(edits.map(\.id), in: "s", origin: .shared, account: account, at: date, tx: tx)
+        }
+        let transport = try #require(session.unlocking)
+        try await transport.unlock(recovery)
+        wire.on(
+            "/api/v1/sync",
+            Answer.json(
+                200,
+                """
+                {"applied":0,"cursor":10,"serverTime":100,"ops":[],
+                "memberships":[{"projectId":"s","role":"viewer","ownerId":"creator"}]}
+                """))
+        let report = await repository.syncEngine.sync()
+        try #require(report.opsSent == 0 && report.outcome == .transferPaused)
+        let first = try #require(session.reviewableEdit)
+        #expect(first.proposal.isRevokedShared && !first.proposal.isTitle)
+        try await transport.lock()
+        #expect(session.reviewableEdit == nil)
+        try await transport.unlock(recovery)
+        let stale = try await transport.discardBlockedEdit(first.id)
+        #expect(!stale)
+        #expect(try await database.task("t1")?.notes == text)
+        let retry = await repository.syncEngine.sync()
+        try #require(retry.opsSent == 0 && retry.outcome == .transferPaused)
+        let latest = try #require(session.reviewableEdit)
+        try #require(latest.id != first.id)
+        try #require(try await transport.discardBlockedEdit(latest.id))
+        #expect(try await database.task("t1")?.notes == nil)
+        #expect(try await database.task("t1")?.title == "Shared")
+        #expect(try await database.pendingOps(.all, limit: nil).isEmpty)
+        let sent = wire.requests(to: "/api/v1/sync")
+        #expect(sent.count == 2)
+        for request in sent {
+            let body = try #require(request.body)
+            let json = try #require(JSONSerialization.jsonObject(with: body) as? [String: Any])
+            #expect((json["ops"] as? [Any])?.isEmpty == true)
+            #expect(!String(decoding: body, as: UTF8.self).contains(text))
+        }
     }
 
     // MARK: - No fallback to plaintext

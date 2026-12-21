@@ -533,7 +533,7 @@ package enum SharedIntentLedger {
     }
 
     /// The observation, checked once per request against the account and the store.
-    private struct MembershipCheck {
+    struct MembershipCheck {
         private enum State {
             case unusable(SharedScopeAuthorization.Refusal)
             case fresh(observedAt: Int64, projects: [String: MembershipObservation.Entry])
@@ -571,6 +571,12 @@ package enum SharedIntentLedger {
             state = .fresh(observedAt: observation.observedAt, projects: projects)
         }
 
+        /// A local discard still requires an observation that agrees with the store.
+        var appliedProjects: [String: MembershipObservation.Entry]? {
+            guard case .fresh(_, let projects) = state else { return nil }
+            return projects
+        }
+
         func refusal(for intent: SharedIntent) -> SharedScopeAuthorization.Refusal? {
             switch state {
             case .unusable(let refusal):
@@ -587,7 +593,7 @@ package enum SharedIntentLedger {
     }
 
     /// The roles whose permissions this client knows; any other role (or none) never writes.
-    private static let knownRoles: Set<ProjectRole> = [.owner, .admin, .editor, .viewer]
+    static let knownRoles: Set<ProjectRole> = [.owner, .admin, .editor, .viewer]
 
     /// Whether `role` may send the op of `intent` to its project: the same rule on every
     /// attempt and when an observation revokes an intent.

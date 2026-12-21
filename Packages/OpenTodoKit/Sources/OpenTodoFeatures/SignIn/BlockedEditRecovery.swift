@@ -4,20 +4,22 @@ import OpenTodoSync
 import Synchronization
 
 /// A transient preview for the unlocked account. The task title never enters sync status.
-public struct OversizedEditReview: Identifiable, Sendable, CustomReflectable, CustomStringConvertible {
+public struct BlockedEditReview: Identifiable, Sendable, CustomReflectable, CustomStringConvertible {
     public let id: UUID
     public let title: String
     public let isTitle: Bool
-    public var description: String { "OversizedEditReview(redacted)" }
+    public let isRevokedShared: Bool
+    public let preview: String
+    public var description: String { "BlockedEditReview(redacted)" }
     public var customMirror: Mirror { Mirror(self, children: [:]) }
 }
 
 /// The local store's write closure must be able to check for lock, account change or
 /// a concurrent retry synchronously. Keep only the opaque proposal between attempts.
-final class OversizedEditRecovery: Sendable {
+final class BlockedEditRecovery: Sendable {
     struct Offer: Sendable {
         let id: UUID
-        let proposal: OversizedTextDiscard
+        let proposal: BlockedTextDiscard
         let version: Int
     }
 
@@ -38,7 +40,7 @@ final class OversizedEditRecovery: Sendable {
         }
     }
 
-    func offer(_ proposal: OversizedTextDiscard, attempt: UUID, version: Int) {
+    func offer(_ proposal: BlockedTextDiscard, attempt: UUID, version: Int) {
         state.withLock {
             guard $0.attempt == attempt else { return }
             $0.offer = Offer(id: attempt, proposal: proposal, version: version)
@@ -53,9 +55,10 @@ final class OversizedEditRecovery: Sendable {
 }
 
 extension EncryptedSessionTransport {
-    nonisolated var reviewableEdit: OversizedEditRecovery.Offer? {
-        guard currentStatus == .transferPaused(.valueTooLarge) else { return nil }
-        return unlocking?.recovery.current
+    nonisolated var reviewableEdit: BlockedEditRecovery.Offer? {
+        guard let offer = unlocking?.recovery.current else { return nil }
+        let reason: EncryptedSessionStatus.Pause = offer.proposal.isRevokedShared ? .unconfirmedScope : .valueTooLarge
+        return currentStatus == .transferPaused(reason) ? offer : nil
     }
 }
 #endif

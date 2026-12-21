@@ -197,7 +197,7 @@ public final class AccountSession {
     #if DEBUG && canImport(CryptoKit) && canImport(CommonCrypto)
     public private(set) var disclosurePrompt: SharedDisclosurePrompt?
     /// Presentation identity only. No account data is displayed in the paused banner.
-    public private(set) var oversizedEditID: UUID?
+    public private(set) var blockedEditID: UUID?
     #endif
     @ObservationIgnored private var encryptedStatusObservation: Task<Void, Never>?
     /// Set when the Keychain or the account list could not be written at sign-in: the
@@ -826,7 +826,7 @@ public final class AccountSession {
         let closed = ClosedAccount(sync: running?.stop(), opening: opening?.task, closeOpened: closeOpened)
         #if DEBUG && canImport(CryptoKit) && canImport(CommonCrypto)
         opened?.encryptedSession?.unlocking?.recovery.invalidate()
-        oversizedEditID = nil
+        blockedEditID = nil
         disclosurePrompt?.close()
         disclosurePrompt = nil
         #endif
@@ -871,7 +871,7 @@ public final class AccountSession {
 // Development only (issue #81): the open account's encrypted session.
 extension AccountSession {
     /// Look up the task only once the user asks to review this particular edit.
-    public func reviewOversizedEdit(_ id: UUID) async -> OversizedEditReview? {
+    public func reviewBlockedEdit(_ id: UUID) async -> BlockedEditReview? {
         guard let gate = opened?.encryptedSession, let offer = gate.reviewableEdit, offer.id == id,
             let repository, gate.owner == account?.id
         else { return nil }
@@ -879,17 +879,23 @@ extension AccountSession {
         guard let row = await tasks.next(), let task = row, !Task.isCancelled,
             task.id == offer.proposal.taskID, opened?.encryptedSession === gate, gate.reviewableEdit?.id == id
         else { return nil }
-        return OversizedEditReview(id: id, title: String(task.title.prefix(160)), isTitle: offer.proposal.isTitle)
+        let text = offer.proposal.isTitle ? task.title : (task.notes ?? "")
+        // Bound the text laid out by SwiftUI even when encryption rejected a very large field.
+        let excerpt = text.prefix(512)
+        let preview = String(excerpt) + (excerpt.endIndex == text.endIndex ? "" : "…")
+        return BlockedEditReview(
+            id: id, title: String(task.title.prefix(160)), isTitle: offer.proposal.isTitle,
+            isRevokedShared: offer.proposal.isRevokedShared, preview: preview)
     }
 
     /// The button confirms a specific, previously reviewed edit, never the latest one.
-    public func discardOversizedEdit(_ review: OversizedEditReview) async -> Bool {
+    public func discardBlockedEdit(_ review: BlockedEditReview) async -> Bool {
         guard let gate = opened?.encryptedSession, gate.owner == account?.id, gate.reviewableEdit?.id == review.id,
             let transport = gate.unlocking
         else { return false }
-        let discarded = (try? await transport.discardOversizedEdit(review.id)) == true
+        let discarded = (try? await transport.discardBlockedEdit(review.id)) == true
         guard opened?.encryptedSession === gate else { return false }
-        oversizedEditID = gate.reviewableEdit?.id
+        blockedEditID = gate.reviewableEdit?.id
         if discarded { await sync.refresh() }
         return discarded
     }
@@ -933,13 +939,13 @@ extension AccountSession {
             return
         }
         encryptedSessionStatus = gate.currentStatus
-        oversizedEditID = gate.reviewableEdit?.id
+        blockedEditID = gate.reviewableEdit?.id
         let statuses = gate.statuses()
         encryptedStatusObservation = Task { [weak self] in
             for await status in statuses {
                 guard !Task.isCancelled, let self, self.running === session else { return }
                 if !self.contentExposure.showsAccountContent(at: status) { self.disclosurePrompt?.cancel() }
-                self.oversizedEditID = gate.reviewableEdit?.id
+                self.blockedEditID = gate.reviewableEdit?.id
                 if self.encryptedSessionStatus != status { self.encryptedSessionStatus = status }
             }
         }

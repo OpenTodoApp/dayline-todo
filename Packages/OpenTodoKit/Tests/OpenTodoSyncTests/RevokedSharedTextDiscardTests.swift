@@ -170,13 +170,13 @@ struct RevokedSharedTextDiscardTests {
     private func prepare(
         _ request: SyncRequest, store: InMemoryLocalStore, observation: MembershipObservation? = nil,
         user: String = "user-1"
-    ) async throws -> OversizedTextDiscard? {
+    ) async throws -> BlockedTextDiscard? {
         try await outbox(store).prepareRevokedDiscard(
-            request, user: user, observation: observation ?? self.observation(viewers), exchange: try exchange())
+            request, user: user, observation: observation ?? self.observation(viewers))
     }
 
     private func discard(
-        _ ticket: OversizedTextDiscard, store: InMemoryLocalStore, accountID: String = "home", user: String = "user-1",
+        _ ticket: BlockedTextDiscard, store: InMemoryLocalStore, accountID: String = "home", user: String = "user-1",
         isCurrent: @Sendable @escaping () -> Bool = { true }
     ) async throws -> Bool {
         try await outbox(store, accountID: accountID).discard(

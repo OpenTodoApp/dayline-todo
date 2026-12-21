@@ -9,7 +9,7 @@ import OpenTodoPersistence
 /// can never be sent: either a private edit too large once sealed, as
 /// ``EncryptedOutbox/prepareDiscard(_:user:exchange:)`` found it, or a shared edit whose
 /// intent a fresh observation revoked, as
-/// ``EncryptedOutbox/prepareRevokedDiscard(_:user:observation:exchange:)`` found it.
+/// ``EncryptedOutbox/prepareRevokedDiscard(_:user:observation:)`` found it.
 ///
 /// Opaque: it holds no text, no key and no plain digest of either. Everything it binds (the
 /// account, server and user; the op; the confirmed register; the checkpoint; the task's
@@ -18,7 +18,7 @@ import OpenTodoPersistence
 /// a key that lives only in this process, so a ticket is worthless outside it and stale as
 /// soon as any bound state changes. ``EncryptedOutbox/discard(_:user:exchange:isCurrent:)``
 /// recomputes it from the store and acts only on an exact match.
-package struct OversizedTextDiscard: Sendable, Equatable {
+package struct BlockedTextDiscard: Sendable, Equatable {
     /// `true` for the title, `false` for the description.
     package let isTitle: Bool
     package let taskID: TaskID
@@ -41,7 +41,7 @@ package struct OversizedTextDiscard: Sendable, Equatable {
 }
 
 /// The checks both steps of a discard run, always in one transaction of the account's store.
-enum OversizedTextDiscardCheck {
+enum BlockedTextDiscardCheck {
     /// `sync_meta` key of the encrypted-account marker (`AccountBoundDatabase.encryptionMarker`
     /// in OpenTodoRepository), and the only value it is ever written with.
     static let encryptionMarkerKey = "requires_encrypted_sync"
@@ -58,14 +58,11 @@ enum OversizedTextDiscardCheck {
         case revokedShared(MembershipObservation)
     }
 
-    /// The roles whose permissions this client knows (as ``SharedIntentLedger`` revokes).
-    private static let knownRoles: Set<ProjectRole> = [.owner, .admin, .editor, .viewer]
-
     /// The ticket for the ticket's own purpose, recomputed from the store.
     static func inspect(
-        _ ticket: OversizedTextDiscard, account: SharedIntentAccount, exchange: EncryptedExchange,
+        _ ticket: BlockedTextDiscard, account: SharedIntentAccount, exchange: EncryptedExchange,
         in tx: any LocalStoreTransaction
-    ) throws -> OversizedTextDiscard? {
+    ) throws -> BlockedTextDiscard? {
         let purpose: Purpose
         switch (ticket.isRevokedShared, ticket.observation) {
         case (false, nil): purpose = .oversized(exchange)
@@ -89,7 +86,7 @@ enum OversizedTextDiscardCheck {
     /// - for ``Purpose/revokedShared(_:)``: see ``revokedSharedScope(_:op:wire:row:account:observation:evidence:pending:in:)``.
     static func inspect(
         _ opID: OpID, account: SharedIntentAccount, purpose: Purpose, in tx: any LocalStoreTransaction
-    ) throws -> OversizedTextDiscard? {
+    ) throws -> BlockedTextDiscard? {
         guard account.isComplete, try tx.syncMetadata(encryptionMarkerKey) == encryptionMarkerValue else {
             return nil
         }
@@ -201,7 +198,7 @@ enum OversizedTextDiscardCheck {
                     [utf8(id), utf8(entry.role.map { "r:" + $0 } ?? "-"), utf8(entry.ownerID.map { "o:" + $0 } ?? "-")])
             }
         }
-        return OversizedTextDiscard(
+        return BlockedTextDiscard(
             isTitle: field == .title, taskID: taskID, opID: op.id, observation: observation, seal: Data(mac.finalize()))
     }
 
@@ -258,24 +255,11 @@ enum OversizedTextDiscardCheck {
         observation: MembershipObservation, evidence: StoreScopeEvidence, pending: [PendingOp],
         in tx: any LocalStoreTransaction
     ) throws -> Bool {
-        let now = JSONCoding.milliseconds(Date())
-        guard observation.user == account.user, let projects = observation.projects,
-            observation.observedAt > 0, observation.observedAt <= now,
-            Double(now - observation.observedAt) <= SharedIntentLedger.maximumObservationAge * 1_000
-        else { return false }
-        // Fully applied: the resolver placed the task with the memberships checked here.
-        let directory = try TeamDirectory.read(tx)
-        let applied = Dictionary(
-            directory.map {
-                (
-                    $0.projectID.rawValue,
-                    MembershipObservation.Entry(role: $0.role?.rawValue, ownerID: $0.ownerID?.rawValue)
-                )
-            }, uniquingKeysWith: { first, _ in first })
-        guard try SyncMetadata.read(tx).sharedProjects == Set(projects.keys),
-            try evidence.sharedProjectIDs() == Set(projects.keys),
-            applied.count == directory.count, applied == projects
-        else { return false }
+        let now = Date()
+        let membership = try SharedIntentLedger.MembershipCheck(
+            observation: observation, account: account, now: now,
+            maximumAge: SharedIntentLedger.maximumObservationAge, tx: tx)
+        guard let projects = membership.appliedProjects else { return false }
 
         guard let data = try tx.syncMetadata(SharedIntentLedger.key),
             let stored = try? JSONDecoder().decode(SharedIntentLedger.Stored.self, from: data),
@@ -296,7 +280,7 @@ enum OversizedTextDiscardCheck {
         }
 
         guard let entry = projects[intent.projectID], let owner = entry.ownerID, owner == intent.ownerID,
-            let role = entry.role.map({ ProjectRole($0) }), knownRoles.contains(role),
+            let role = entry.role.map({ ProjectRole($0) }), SharedIntentLedger.knownRoles.contains(role),
             row.projectID?.rawValue == intent.projectID,
             try evidence.confirmedValue(of: intent.entity, field: TaskField.projectID.rawValue)
                 == .string(intent.projectID),
@@ -308,7 +292,7 @@ enum OversizedTextDiscardCheck {
         else { return false }
         let checked = try SharedIntentLedger.authorize(
             [wire], resolution: alone, pending: pending, account: account, observation: observation,
-            now: Date(timeIntervalSince1970: TimeInterval(now) / 1_000), in: tx)
+            now: now, in: tx)
         return checked.refusals == [wire.id: .projectRevoked]
     }
 
@@ -318,14 +302,15 @@ enum OversizedTextDiscardCheck {
     /// Throws, so the caller's transaction rolls back, if the confirmed register is not then
     /// the winner or reconciling would change anything else.
     static func apply(
-        _ ticket: OversizedTextDiscard, account: SharedIntentAccount, in tx: any LocalStoreTransaction
-    ) throws {
+        _ ticket: BlockedTextDiscard, account: SharedIntentAccount, in tx: any LocalStoreTransaction
+    ) throws -> CommandID {
         let intents = try SharedIntentLedger.intents(for: account, in: tx)
-        guard let op = try tx.pendingOp(ticket.opID), let field = TaskField(rawValue: op.field),
+        guard let op = try tx.pendingOp(ticket.opID), let command = op.commandID,
+            let field = TaskField(rawValue: op.field),
             var row = try tx.task(ticket.taskID)
         else { throw EncryptedExchange.Failure.unresolvedScope }
         try tx.removePendingOps([op.id])
-        if let command = op.commandID { try tx.cancelIfEmpty([command]) }
+        try tx.cancelIfEmpty([command])
         let winners = RowMaterializer.winners(
             registers: try tx.fieldRegisters(of: op.entity), pending: try tx.pendingOps(.entity(op.entity), limit: nil))
         guard let winner = winners[op.field], let confirmed = try tx.fieldRegister(op.entity, field: op.field),
@@ -338,11 +323,12 @@ enum OversizedTextDiscardCheck {
             throw EncryptedExchange.Failure.unresolvedScope
         }
         try tx.upsertTask(row)
-        guard ticket.isRevokedShared else { return }
+        guard ticket.isRevokedShared else { return command }
         let reconciled = try SharedIntentLedger.reconcile(account: account, observation: nil, in: tx)
         guard reconciled == SharedIntentLedger.Reconciliation(dropped: 1, revoked: 0, reset: false),
             try SharedIntentLedger.intents(for: account, in: tx) == intents.filter({ $0.opID != op.id.rawValue })
         else { throw EncryptedExchange.Failure.unresolvedScope }
+        return command
     }
 
     private static func sameCommand(_ a: PendingOp, _ b: PendingOp) -> Bool {

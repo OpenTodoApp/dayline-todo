@@ -115,11 +115,16 @@ extension LiveRepository {
         let database = AccountBoundDatabase(
             outbox: EncryptedOutbox(accountID: accountID, server: client.server.baseURL, store: store), store: store)
         let transport = try makeTransport(database)
+        var wasDiscarded: (@Sendable (CommandID) -> Bool)?
+        #if DEBUG
+        wasDiscarded = database.outbox.wasDiscarded
+        #endif
         return LiveRepository(
             store: store, transport: transport, versionCheck: client, clock: clock, options: options,
             dayChanges: nil, occurrences: nil, placeSearch: nil, quickAddParse: nil, identity: client, userID: userID,
             avatars: client, avatarFolder: avatarFolder,
-            disclosureGate: disclosureGate(confirmDisclosure, transport: transport, accountID: accountID))
+            disclosureGate: disclosureGate(confirmDisclosure, transport: transport, accountID: accountID),
+            wasDiscarded: wasDiscarded)
     }
 
     /// The gate for `presenter`, bound to the account `transport` proved (issue #81). Without a
