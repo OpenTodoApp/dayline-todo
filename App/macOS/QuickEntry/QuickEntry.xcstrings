@@ -39,6 +39,12 @@
             "value" : "閉じる"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "닫기"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -89,6 +95,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline クイック入力"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 빠른 입력"
           }
         },
         "pt-BR" : {
@@ -143,6 +155,12 @@
             "value" : "メニューバーから隠す"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메뉴 막대에서 가리기"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -193,6 +211,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline を開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 열기"
           }
         },
         "pt-BR" : {
@@ -247,6 +271,12 @@
             "value" : "タスクを追加するには Dayline を開いてください"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "할 일을 추가하려면 Dayline을 여세요"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -297,6 +327,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "クイック入力"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "빠른 입력"
           }
         },
         "pt-BR" : {
@@ -351,6 +387,12 @@
             "value" : "クイック入力は OpenTodo アカウントにタスクを追加します。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "빠른 입력은 OpenTodo 계정에 할 일을 추가합니다."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -401,6 +443,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "クイック入力をメニューバーに表示"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메뉴 막대에 빠른 입력 표시"
           }
         },
         "pt-BR" : {
@@ -455,6 +503,12 @@
             "value" : "まず Dayline にサインインしてください"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "먼저 Dayline에 로그인하세요"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -505,6 +559,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "アカウントの準備ができるまで、タスクは Dayline のウインドウに残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정이 준비될 때까지 할 일은 Dayline 윈도우에 남아 있습니다."
           }
         },
         "pt-BR" : {

@@ -39,6 +39,12 @@
             "value" : "「%@」という名前のラベルはすでに存在します。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’(이)라는 레이블이 이미 있습니다."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -89,6 +95,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추가"
           }
         },
         "pt-BR" : {
@@ -143,6 +155,12 @@
             "value" : "ラベルを追加"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레이블 추가"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -193,6 +211,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "プロジェクトを追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로젝트 추가"
           }
         },
         "pt-BR" : {
@@ -247,6 +271,12 @@
             "value" : "セクションを追加"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "섹션 추가"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -297,6 +327,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "メモに追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메모에 추가"
           }
         },
         "pt-BR" : {
@@ -351,6 +387,12 @@
             "value" : "メモに追加…"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메모에 추가…"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -401,6 +443,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "プロジェクトをアーカイブ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로젝트 보관"
           }
         },
         "pt-BR" : {
@@ -455,6 +503,12 @@
             "value" : "「%@」をアーカイブしますか？"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’을(를) 보관하시겠습니까?"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -505,6 +559,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "アーカイブ…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보관…"
           }
         },
         "pt-BR" : {
@@ -559,6 +619,12 @@
             "value" : "ブルー"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파란색"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -609,6 +675,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "キャンセル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "취소"
           }
         },
         "pt-BR" : {
@@ -663,6 +735,12 @@
             "value" : "カラー"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "색상"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -713,6 +791,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "変更できませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "변경할 수 없음"
           }
         },
         "pt-BR" : {
@@ -767,6 +851,12 @@
             "value" : "シアン"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "청록색"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -817,6 +907,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삭제"
           }
         },
         "pt-BR" : {
@@ -871,6 +967,12 @@
             "value" : "ラベルを削除"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레이블 삭제"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -921,6 +1023,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "プロジェクトを削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로젝트 삭제"
           }
         },
         "pt-BR" : {
@@ -975,6 +1083,12 @@
             "value" : "セクションを削除"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "섹션 삭제"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1025,6 +1139,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ラベル「%@」を削除しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’ 레이블을 삭제하시겠습니까?"
           }
         },
         "pt-BR" : {
@@ -1079,6 +1199,12 @@
             "value" : "セクション「%@」を削除しますか？"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’ 섹션을 삭제하시겠습니까?"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1129,6 +1255,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "「%@」を削除しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’을(를) 삭제하시겠습니까?"
           }
         },
         "pt-BR" : {
@@ -1183,6 +1315,12 @@
             "value" : "削除…"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삭제…"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1233,6 +1371,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "完了"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완료"
           }
         },
         "pt-BR" : {
@@ -1287,6 +1431,12 @@
             "value" : "ラベルを編集"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레이블 편집"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1337,6 +1487,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "プロジェクトを編集"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로젝트 편집"
           }
         },
         "pt-BR" : {
@@ -1391,6 +1547,12 @@
             "value" : "編集…"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "편집…"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1441,6 +1603,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "名前を入力してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름을 입력하세요."
           }
         },
         "pt-BR" : {
@@ -1495,6 +1663,12 @@
             "value" : "グリーン"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "초록색"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1545,6 +1719,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "インディゴ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "남색"
           }
         },
         "pt-BR" : {
@@ -1599,6 +1779,12 @@
             "value" : "「%@」の中"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’ 내부"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1649,6 +1835,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "これ以上移動できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 이상 이동할 수 없습니다."
           }
         },
         "pt-BR" : {
@@ -1703,6 +1895,12 @@
             "value" : "メモの末尾に追加されます。メモ自体は OpenTodo の Web アプリで編集します。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메모의 끝에 추가됩니다. 메모 자체는 OpenTodo 웹 앱에서 편집합니다."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1753,6 +1951,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "すべてのメンバーに対してアーカイブされます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 구성원에게 보관됩니다."
           }
         },
         "pt-BR" : {
@@ -1807,6 +2011,12 @@
             "value" : "すべてのメンバーに対して削除されます。未完了のタスクのコピーは受信箱に移り、サブプロジェクトは1階層上に移動します。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 구성원에게 삭제됩니다. 미완료 할 일의 사본은 수신함으로 이동하고, 하위 프로젝트는 한 단계 위로 이동합니다."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1857,6 +2067,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "このラベルが付いているすべてのタスクから外されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 레이블이 붙은 모든 할 일에서 제거됩니다."
           }
         },
         "pt-BR" : {
@@ -1911,6 +2127,12 @@
             "value" : "アーカイブに移動します。タスクはそのまま残り、復元するまで変更できません。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보관됨으로 이동합니다. 할 일은 그대로 유지되며 복원할 때까지 변경할 수 없습니다."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1961,6 +2183,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "タスクとともにゴミ箱に移動し、サブプロジェクトは1階層上に移動します。ゴミ箱から復元できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "할 일과 함께 휴지통으로 이동하고, 하위 프로젝트는 한 단계 위로 이동합니다. 휴지통에서 복원할 수 있습니다."
           }
         },
         "pt-BR" : {
@@ -2015,6 +2243,12 @@
             "value" : "もう存在しません。別のデバイスで削除された可能性があります。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 이상 존재하지 않습니다. 다른 기기에서 삭제되었을 수 있습니다."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2065,6 +2299,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未完了のタスクはプロジェクト内の「セクションなし」に残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미완료 할 일은 프로젝트의 섹션 없음 아래에 남습니다."
           }
         },
         "pt-BR" : {
@@ -2119,6 +2359,12 @@
             "value" : "サブプロジェクトもアーカイブされます。復元はプロジェクトごとに行います。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하위 프로젝트도 보관됩니다. 각 프로젝트는 개별적으로 복원합니다."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2169,6 +2415,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ラベルを追加しました：%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레이블 추가됨: %@"
           }
         },
         "pt-BR" : {
@@ -2223,6 +2475,12 @@
             "value" : "ラベルを変更しました：%@"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레이블 변경됨: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2273,6 +2531,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ラベルを削除しました：%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레이블 삭제됨: %@"
           }
         },
         "pt-BR" : {
@@ -2327,6 +2591,12 @@
             "value" : "ラベルを移動しました：%@"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레이블 이동됨: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2377,6 +2647,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ラベル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레이블"
           }
         },
         "pt-BR" : {
@@ -2431,6 +2707,12 @@
             "value" : "ラベル…"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레이블…"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2481,6 +2763,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ライム"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라임"
           }
         },
         "pt-BR" : {
@@ -2535,6 +2823,12 @@
             "value" : "下に移動"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아래로 이동"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2585,6 +2879,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ラベルを移動"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레이블 이동"
           }
         },
         "pt-BR" : {
@@ -2639,6 +2939,12 @@
             "value" : "プロジェクトを移動"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로젝트 이동"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2689,6 +2995,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "セクションを移動"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "섹션 이동"
           }
         },
         "pt-BR" : {
@@ -2743,6 +3055,12 @@
             "value" : "上に移動"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "위로 이동"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2793,6 +3111,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "名前"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름"
           }
         },
         "pt-BR" : {
@@ -2847,6 +3171,12 @@
             "value" : "新規ラベル"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 레이블"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2897,6 +3227,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新規ラベル…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 레이블…"
           }
         },
         "pt-BR" : {
@@ -2951,6 +3287,12 @@
             "value" : "新規プロジェクト"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 프로젝트"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3001,6 +3343,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新規プロジェクト…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 프로젝트…"
           }
         },
         "pt-BR" : {
@@ -3055,6 +3403,12 @@
             "value" : "新規セクション"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 섹션"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3105,6 +3459,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新規サブプロジェクト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 하위 프로젝트"
           }
         },
         "pt-BR" : {
@@ -3159,6 +3519,12 @@
             "value" : "新規サブプロジェクト…"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 하위 프로젝트…"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3209,6 +3575,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ラベルなし"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레이블 없음"
           }
         },
         "pt-BR" : {
@@ -3263,6 +3635,12 @@
             "value" : "まだ同期されていません"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 동기화되지 않음"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3313,6 +3691,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "확인"
           }
         },
         "pt-BR" : {
@@ -3367,6 +3751,12 @@
             "value" : "オレンジ"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주황색"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3417,6 +3807,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ピンク"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "분홍색"
           }
         },
         "pt-BR" : {
@@ -3471,6 +3867,12 @@
             "value" : "プロジェクトを追加しました：%@"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로젝트 추가됨: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3521,6 +3923,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "プロジェクトをアーカイブしました：%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로젝트 보관됨: %@"
           }
         },
         "pt-BR" : {
@@ -3575,6 +3983,12 @@
             "value" : "プロジェクトを変更しました：%@"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로젝트 변경됨: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3625,6 +4039,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "プロジェクトを削除しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로젝트 삭제됨"
           }
         },
         "pt-BR" : {
@@ -3679,6 +4099,12 @@
             "value" : "プロジェクトを削除しました：%@"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로젝트 삭제됨: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3729,6 +4155,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "プロジェクトを移動しました：%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로젝트 이동됨: %@"
           }
         },
         "pt-BR" : {
@@ -3783,6 +4215,12 @@
             "value" : "プロジェクトを復元しました：%@"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로젝트 복원됨: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3833,6 +4271,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "レッド"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "빨간색"
           }
         },
         "pt-BR" : {
@@ -3887,6 +4331,12 @@
             "value" : "名前を変更"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름 변경"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3937,6 +4387,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "セクション名を変更"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "섹션 이름 변경"
           }
         },
         "pt-BR" : {
@@ -3991,6 +4447,12 @@
             "value" : "復元"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "복원"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4041,6 +4503,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "プロジェクトを復元"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로젝트 복원"
           }
         },
         "pt-BR" : {
@@ -4095,6 +4563,12 @@
             "value" : "保存"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4145,6 +4619,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "セクションを追加しました：%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "섹션 추가됨: %@"
           }
         },
         "pt-BR" : {
@@ -4199,6 +4679,12 @@
             "value" : "セクションを変更しました：%@"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "섹션 변경됨: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4249,6 +4735,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "セクションを削除しました：%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "섹션 삭제됨: %@"
           }
         },
         "pt-BR" : {
@@ -4303,6 +4795,12 @@
             "value" : "セクションを移動しました：%@"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "섹션 이동됨: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4353,6 +4851,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "セクション"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "섹션"
           }
         },
         "pt-BR" : {
@@ -4407,6 +4911,12 @@
             "value" : "セクション…"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "섹션…"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4457,6 +4967,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "スレート"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "슬레이트"
           }
         },
         "pt-BR" : {
@@ -4511,6 +5027,12 @@
             "value" : "ティール"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "틸"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4561,6 +5083,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "追加するテキスト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추가할 텍스트"
           }
         },
         "pt-BR" : {
@@ -4615,6 +5143,12 @@
             "value" : "このデバイスで変更を保存できませんでした。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기에서 변경 사항을 저장할 수 없었습니다."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4665,6 +5199,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "タスクをそこに移動することはできません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "할 일을 그곳으로 이동할 수 없습니다."
           }
         },
         "pt-BR" : {
@@ -4719,6 +5259,12 @@
             "value" : "テキストが長すぎて追加できません。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "텍스트가 너무 길어서 추가할 수 없습니다."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4769,6 +5315,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "この名前は暗号化されたテキストのような書き出しです。別の書き出しにしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 이름은 암호화된 텍스트처럼 시작합니다. 다른 시작 부분을 선택하세요."
           }
         },
         "pt-BR" : {
@@ -4823,6 +5375,12 @@
             "value" : "このメモはエンドツーエンドで暗号化されています。OpenTodo の Web アプリで追加してください。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 메모는 종단 간 암호화되어 있습니다. OpenTodo 웹 앱에서 추가하세요."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4873,6 +5431,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "このプロジェクトにはまだセクションがありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 프로젝트에는 아직 섹션이 없습니다."
           }
         },
         "pt-BR" : {
@@ -4927,6 +5491,12 @@
             "value" : "バイオレット"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보라색"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4977,6 +5547,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "選択しない場合、ほかのラベルが使っていない最初のカラーが割り当てられます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택하지 않으면 다른 레이블이 사용하지 않는 첫 번째 색상이 지정됩니다."
           }
         },
         "pt-BR" : {
@@ -5031,6 +5607,12 @@
             "value" : "イエロー"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "노란색"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5083,6 +5665,12 @@
             "value" : "ゴミ箱から復元できます。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "휴지통에서 복원할 수 있습니다."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5133,6 +5721,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "この共有プロジェクトでのあなたの役割では、この変更は許可されていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 공유 프로젝트에서의 역할로는 이 변경을 할 수 없습니다."
           }
         },
         "pt-BR" : {

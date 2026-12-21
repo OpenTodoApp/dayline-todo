@@ -39,6 +39,12 @@
             "value" : "「%@」をタスクとして追加"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’을(를) 할 일로 추가"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -89,6 +95,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "アーカイブ済み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보관됨"
           }
         },
         "pt-BR" : {
@@ -143,6 +155,12 @@
             "value" : "移動"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이동"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -193,6 +211,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "プロジェクト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로젝트"
           }
         },
         "pt-BR" : {
@@ -247,6 +271,12 @@
             "value" : "検索"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "검색"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -297,6 +327,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "検索はオフラインでもこのデバイス上のタイトルとメモを対象に行われます。入力した内容は送信されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "검색은 오프라인에서도 이 기기의 제목과 메모를 대상으로 합니다. 입력한 내용은 전송되지 않습니다."
           }
         },
         "pt-BR" : {
@@ -351,6 +387,12 @@
             "value" : "タスクを検索"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "할 일 검색"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -401,6 +443,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@のサブプロジェクト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@의 하위 프로젝트"
           }
         },
         "pt-BR" : {
@@ -455,6 +503,12 @@
             "value" : "タスク"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "할 일"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -507,6 +561,12 @@
             "value" : "タスクとプロジェクト"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "할 일 및 프로젝트"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -557,6 +617,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "オフラインです。結果はこのデバイス上のコピーから表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오프라인 상태입니다. 결과는 이 기기의 사본에서 가져옵니다."
           }
         },
         "pt-BR" : {

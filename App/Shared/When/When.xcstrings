@@ -39,6 +39,12 @@
             "value" : "カレンダーで選択した日に時刻を適用します"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캘린더에서 선택한 날짜에 시간을 적용합니다"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -89,6 +95,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "キャンセル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "취소"
           }
         },
         "pt-BR" : {
@@ -143,6 +155,12 @@
             "value" : "日付を選択…"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날짜 선택…"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -193,6 +211,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "日付"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날짜"
           }
         },
         "pt-BR" : {
@@ -247,6 +271,12 @@
             "value" : "完了"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완료"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -297,6 +327,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "期日を削除しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기한 제거됨"
           }
         },
         "pt-BR" : {
@@ -352,6 +388,12 @@
             "value" : "時刻を含める"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시간 포함"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -402,6 +444,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "すべて今日に移動"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두 오늘로 이동"
           }
         },
         "pt-BR" : {
@@ -457,6 +505,12 @@
             "value" : "日付に移動"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날짜로 이동"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -507,6 +561,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "来週に移動"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 주로 이동"
           }
         },
         "pt-BR" : {
@@ -561,6 +621,12 @@
             "value" : "いつかに移動"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "언젠가로 이동"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -611,6 +677,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今夜に移動"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘 저녁으로 이동"
           }
         },
         "pt-BR" : {
@@ -665,6 +737,12 @@
             "value" : "今日に移動"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘로 이동"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -717,6 +795,12 @@
             "value" : "明日に移動"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내일로 이동"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -767,6 +851,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "週末に移動"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주말로 이동"
           }
         },
         "pt-BR" : {
@@ -822,6 +912,12 @@
             "value" : "%@に移動しました"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@(으)로 이동됨"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -872,6 +968,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "来週に移動しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 주로 이동됨"
           }
         },
         "pt-BR" : {
@@ -926,6 +1028,12 @@
             "value" : "いつかに移動しました"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "언젠가로 이동됨"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -976,6 +1084,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今夜に移動しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘 저녁으로 이동됨"
           }
         },
         "pt-BR" : {
@@ -1030,6 +1144,12 @@
             "value" : "今日に移動しました"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘로 이동됨"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1080,6 +1200,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "明日に移動しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내일로 이동됨"
           }
         },
         "pt-BR" : {
@@ -1134,6 +1260,12 @@
             "value" : "週末に移動しました"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주말로 이동됨"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1184,6 +1316,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "来週"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 주"
           }
         },
         "pt-BR" : {
@@ -1238,6 +1376,12 @@
             "value" : "日付なし"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날짜 없음"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1288,6 +1432,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "期限切れのタスクをすべてまとめて予定に入れます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기한이 지난 할 일을 한 번에 모두 계획합니다"
           }
         },
         "pt-BR" : {
@@ -1342,6 +1492,12 @@
             "value" : "期日を削除"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기한 제거"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1392,6 +1548,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "日程を変更"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정 변경"
           }
         },
         "pt-BR" : {
@@ -1446,6 +1608,12 @@
             "value" : "すべての日程を変更…"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두 일정 변경…"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1496,6 +1664,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "カレンダーまでスクロールします"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캘린더로 스크롤합니다"
           }
         },
         "pt-BR" : {
@@ -1550,6 +1724,12 @@
             "value" : "日付を設定"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날짜 설정"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1600,6 +1780,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "いつか"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "언젠가"
           }
         },
         "pt-BR" : {
@@ -1654,6 +1840,12 @@
             "value" : "「いつか」はタスクを保留にします。日付を設定するまで「今日」と受信箱から外れます。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "언젠가는 할 일을 보류합니다. 날짜를 지정할 때까지 오늘과 수신함에서 빠집니다."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1704,6 +1896,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今夜"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘 저녁"
           }
         },
         "pt-BR" : {
@@ -1758,6 +1956,12 @@
             "value" : "時刻"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시간"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1808,6 +2012,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今日"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘"
           }
         },
         "pt-BR" : {
@@ -1862,6 +2072,12 @@
             "value" : "明日"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내일"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1912,6 +2128,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "週末"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주말"
           }
         },
         "pt-BR" : {
@@ -1966,6 +2188,12 @@
             "value" : "日時"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2016,6 +2244,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "日時…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정…"
           }
         },
         "pt-BR" : {

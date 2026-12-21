@@ -9,8 +9,8 @@ the Mac); there is no language switch in the app.
 
 `scripts/l10n/languages.json` lists them:
 
-- **Shipped**: English, German, Simplified Chinese (`zh-Hans`, issue #80) Spanish (`es`), French (`fr`), Italian (`it`), Brazilian Portuguese (`pt-BR`) and Japanese (`ja`).
-- **Planned**: ko, zh-Hant, ar, hi, ru, tr, nl, pl. None of them is in a
+- **Shipped**: English, German, Simplified Chinese (`zh-Hans`, issue #80) Spanish (`es`), French (`fr`), Italian (`it`), Brazilian Portuguese (`pt-BR`), Japanese (`ja`) and Korean (`ko`).
+- **Planned**: zh-Hant, ar, hi, ru, tr, nl, pl. None of them is in a
   catalog yet. A language moves to shipped only together with its complete translation:
   Xcode builds every language any catalog contains, and a half-translated one would show a
   mix of it and English.
@@ -101,6 +101,17 @@ none before a counter (`%lld件`), and the feature names タスク task (完了�
 受信箱 Inbox, 今日 Today, 予定 Upcoming, いつか Someday, 今夜 This Evening, 期日 due date,
 締め切り deadline, 日時 When, 場所 Where, クイック追加 Quick Add, クイック入力 Quick Entry,
 期間 time sector. Japanese has only the `other` plural form. The same web app terms and
+repeat-rule grammar as in Spanish stay in English.
+
+Conventions for Korean: polite 합니다／하세요 sentences and noun-ending labels (`동기화 안 됨`),
+Apple's ko terms (설정 Settings, 시스템 설정 and 로그인 항목 on the Mac, 단축어 Shortcuts,
+Spotlight, 키체인 Keychain, 배지 badges, 키보드 단축키, 지도 / Apple 지도, 스마트 스택 Smart
+Stack, 인스펙터, 실행 취소 / 실행 복귀 Undo / Redo, 미리 알림 reminder), 로그인 / 로그아웃,
+‘ ’ quotes with particles such as 을(를) after a placeholder, and the feature names 할 일 task
+(완료하기 to complete, 완료됨 done, 미완료로 표시 to reopen), 프로젝트 project, 섹션 section,
+레이블 label, 수신함 Inbox, 오늘 Today, 예정 Upcoming, 언젠가 Someday, 오늘 저녁 This Evening,
+기한 due date, 마감일 deadline, 일정 When, 장소 Where, 빠른 추가 Quick Add, 빠른 입력 Quick
+Entry, 기간 time sector. Korean has only the `other` plural form. The same web app terms and
 repeat-rule grammar as in Spanish stay in English.
 
 ## Not localized

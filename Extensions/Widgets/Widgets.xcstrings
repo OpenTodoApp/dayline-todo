@@ -39,6 +39,12 @@
             "value" : "ほか%lld件"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld개 더 있음"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -89,6 +95,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "アカウント"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정"
           }
         },
         "pt-BR" : {
@@ -143,6 +155,12 @@
             "value" : "タスクを追加"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "할 일 추가"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -193,6 +211,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@時点"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 기준"
           }
         },
         "pt-BR" : {
@@ -248,6 +272,12 @@
             "value" : "牛乳を買う"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "우유 사기"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -299,6 +329,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "水道業者に電話する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "배관공에게 전화하기"
           }
         },
         "pt-BR" : {
@@ -353,6 +389,12 @@
             "value" : "タスクを完了"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "할 일 완료"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -403,6 +445,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "タスクを再開"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "할 일 다시 열기"
           }
         },
         "pt-BR" : {
@@ -457,6 +505,12 @@
             "value" : "「%@」を完了にする"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’ 완료하기"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -507,6 +561,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "完了済み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완료됨"
           }
         },
         "pt-BR" : {
@@ -561,6 +621,12 @@
             "value" : "タスクを未完了にする"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "할 일을 미완료로 표시"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -611,6 +677,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "「%@」を未完了にする"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’을(를) 미완료로 표시"
           }
         },
         "pt-BR" : {
@@ -665,6 +737,12 @@
             "value" : "新規タスク"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새로운 할 일"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -715,6 +793,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ここに「今日」を表示するには Dayline を開いてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여기에 오늘을 표시하려면 Dayline을 여세요."
           }
         },
         "pt-BR" : {
@@ -769,6 +853,12 @@
             "value" : "「今日」を更新するには App を開いてください。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘을 업데이트하려면 앱을 여세요."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -819,6 +909,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新しいタスクをすぐ入力できる状態で Dayline を開きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새로운 할 일을 바로 입력할 수 있도록 Dayline을 엽니다."
           }
         },
         "pt-BR" : {
@@ -874,6 +970,12 @@
             "value" : "1週間の計画を立てる"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한 주 계획 세우기"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -924,6 +1026,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "繰り返し"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "반복"
           }
         },
         "pt-BR" : {
@@ -978,6 +1086,12 @@
             "value" : "今日のタスクを表示し、完了にできます。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘 할 일을 표시하고 완료할 수 있습니다."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1028,6 +1142,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "「今日」を表示するには Dayline にサインインしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘을 보려면 Dayline에 로그인하세요."
           }
         },
         "pt-BR" : {
@@ -1082,6 +1202,12 @@
             "value" : "タスク"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "할 일"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1132,6 +1258,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今日"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘"
           }
         },
         "pt-BR" : {
@@ -1185,6 +1317,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "植物に水をやる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "화분에 물 주기"
           }
         },
         "pt-BR" : {

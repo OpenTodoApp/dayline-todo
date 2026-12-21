@@ -41,6 +41,12 @@
             "value" : "戻る"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "뒤로"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -93,6 +99,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline ヘルプ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 도움말"
           }
         },
         "pt-BR" : {
@@ -149,6 +161,12 @@
             "value" : "ガイドと解決方法。オフラインでも使えます。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가이드와 해결 방법, 오프라인에서도 볼 수 있습니다."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -201,6 +219,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ヘルプ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "도움말"
           }
         },
         "pt-BR" : {
@@ -257,6 +281,12 @@
             "value" : "ヘルプを利用できません"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "도움말을 사용할 수 없음"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -309,6 +339,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重要"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "중요"
           }
         },
         "pt-BR" : {
@@ -365,6 +401,12 @@
             "value" : "復元するには Dayline を再インストールしてください。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "복원하려면 Dayline을 다시 설치하세요."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -417,6 +459,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "次の記事"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 문서"
           }
         },
         "pt-BR" : {
@@ -473,6 +521,12 @@
             "value" : "メモ"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참고"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -525,6 +579,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline ヘルプを開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 도움말 열기"
           }
         },
         "pt-BR" : {
@@ -581,6 +641,12 @@
             "value" : "ヘルプを検索"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "도움말 검색"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -633,6 +699,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ヒント"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "팁"
           }
         },
         "pt-BR" : {

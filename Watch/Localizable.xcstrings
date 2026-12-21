@@ -105,6 +105,18 @@
             }
           }
         },
+        "ko" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "변경 사항 %lld개 전송 안 됨"
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -241,6 +253,18 @@
             }
           }
         },
+        "ko" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPhone에 %lld개 더 있음"
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -311,6 +335,12 @@
             "value" : "タスクを追加"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "할 일 추가"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -361,6 +391,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "受信箱に追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수신함에 추가"
           }
         },
         "pt-BR" : {
@@ -415,6 +451,12 @@
             "value" : "受信箱に追加しました"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수신함에 추가됨"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -465,6 +507,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@時点"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 기준"
           }
         },
         "pt-BR" : {
@@ -519,6 +567,12 @@
             "value" : "キャンセル"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "취소"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -569,6 +623,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "それまで変更はこの Watch に残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그때까지 변경 사항은 이 Watch에 남아 있습니다."
           }
         },
         "pt-BR" : {
@@ -623,6 +683,12 @@
             "value" : "完了にする"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완료하기"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -673,6 +739,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "完了済み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완료됨"
           }
         },
         "pt-BR" : {
@@ -727,6 +799,12 @@
             "value" : "削除"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삭제"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -777,6 +855,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "タスクを編集"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "할 일 편집"
           }
         },
         "pt-BR" : {
@@ -831,6 +915,12 @@
             "value" : "iPhone でサインインしていないアカウント用です。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 이상 iPhone에 로그인되어 있지 않은 계정용입니다."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -881,6 +971,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "受信箱"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수신함"
           }
         },
         "pt-BR" : {
@@ -935,6 +1031,12 @@
             "value" : "言葉はタイトルに残ります"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "말한 내용은 제목에 남습니다"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -985,6 +1087,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未完了にする"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미완료로 표시"
           }
         },
         "pt-BR" : {
@@ -1039,6 +1147,12 @@
             "value" : "新規タスク"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새로운 할 일"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1089,6 +1203,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "まだ割り当てられていません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 지정되지 않음"
           }
         },
         "pt-BR" : {
@@ -1143,6 +1263,12 @@
             "value" : "保存されていません"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장되지 않음"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1193,6 +1319,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未同期"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동기화 안 됨"
           }
         },
         "pt-BR" : {
@@ -1247,6 +1379,12 @@
             "value" : "今日の予定はありません"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘 계획 없음"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1297,6 +1435,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "확인"
           }
         },
         "pt-BR" : {
@@ -1351,6 +1495,12 @@
             "value" : "ここに「今日」を表示するには、iPhone で Dayline を開いてください。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여기에 오늘을 표시하려면 iPhone에서 Dayline을 여세요."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1401,6 +1551,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "期限切れ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기한 지남"
           }
         },
         "pt-BR" : {
@@ -1521,6 +1677,18 @@
             }
           }
         },
+        "ko" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld일 동안 기한 지남"
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -1591,6 +1759,12 @@
             "value" : "昨日から期限切れ"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "어제부터 기한 지남"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1641,6 +1815,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "プロトタイプ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로토타입"
           }
         },
         "pt-BR" : {
@@ -1695,6 +1875,12 @@
             "value" : "日付を削除"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날짜 제거"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1745,6 +1931,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "タスクを確認"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "할 일 검토"
           }
         },
         "pt-BR" : {
@@ -1799,6 +1991,12 @@
             "value" : "Watch に保存"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch에 저장"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1849,6 +2047,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "保存済みの変更を読み取れません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장된 변경 사항을 읽을 수 없음"
           }
         },
         "pt-BR" : {
@@ -1903,6 +2107,12 @@
             "value" : "Watch に保存済み"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch에 저장됨"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1953,6 +2163,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "この Watch にのみ保存されています。iPhone でアカウントが開かれたら追加できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Watch에만 저장되어 있습니다. iPhone에 계정이 열리면 추가할 수 있습니다."
           }
         },
         "pt-BR" : {
@@ -2007,6 +2223,12 @@
             "value" : "この Watch に保存されていますが、まだどのアカウントにも入っていません。iPhone で開いているアカウントに追加しますか？"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Watch에 저장되어 있으며 아직 어떤 계정에도 없습니다. iPhone에 열려 있는 계정에 추가하시겠습니까?"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2057,6 +2279,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPhone に送信済み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone으로 전송됨"
           }
         },
         "pt-BR" : {
@@ -2111,6 +2339,12 @@
             "value" : "ここに「今日」を表示するには、iPhone で Dayline にサインインしてください。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여기에 오늘을 표시하려면 iPhone에서 Dayline에 로그인하세요."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2161,6 +2395,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPhone でサインアウト済み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone에서 로그아웃됨"
           }
         },
         "pt-BR" : {
@@ -2215,6 +2455,12 @@
             "value" : "この Watch 上の一部の変更が送信されていない可能性があります。保持され、再試行されます。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Watch의 일부 변경 사항이 전송되지 않았을 수 있습니다. 보존되며 다시 시도됩니다."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2265,6 +2511,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "開始済み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시작됨"
           }
         },
         "pt-BR" : {
@@ -2319,6 +2571,12 @@
             "value" : "同期済み"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동기화됨"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2369,6 +2627,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "タスクは追加されませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "할 일이 추가되지 않음"
           }
         },
         "pt-BR" : {
@@ -2423,6 +2687,12 @@
             "value" : "タスクのタイトル"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "할 일 제목"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2473,6 +2743,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今日のタスクが欠けている可能性があります。更新するには iPhone で Dayline を開いてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘 할 일이 빠져 있을 수 있습니다. 업데이트하려면 iPhone에서 Dayline을 여세요."
           }
         },
         "pt-BR" : {
@@ -2527,6 +2803,12 @@
             "value" : "テキストが長すぎてタイトルにできません。もっと短く音声入力してください。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "텍스트가 너무 길어서 제목으로 사용할 수 없습니다. 더 짧게 받아쓰세요."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2577,6 +2859,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "タイトルが空です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제목이 비어 있습니다."
           }
         },
         "pt-BR" : {
@@ -2631,6 +2919,12 @@
             "value" : "今夜"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘 저녁"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2681,6 +2975,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "もう一度試すか、この下書きを編集してください。閉じると失われる可能性があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 시도하거나 이 초안을 편집하세요. 닫으면 사라질 수 있습니다."
           }
         },
         "pt-BR" : {
@@ -2735,6 +3035,12 @@
             "value" : "このタスクはもう「今日」にありません"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 할 일은 더 이상 오늘에 없습니다"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2785,6 +3091,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今日"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘"
           }
         },
         "pt-BR" : {
@@ -2839,6 +3151,12 @@
             "value" : "今日 %@"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘 %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2889,6 +3207,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "再試行"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 시도"
           }
         },
         "pt-BR" : {
@@ -2943,6 +3267,12 @@
             "value" : "Apple Watch の Dayline をアップデート"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch에서 Dayline 업데이트"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2993,6 +3323,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPhone の Dayline をアップデート"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone에서 Dayline 업데이트"
           }
         },
         "pt-BR" : {
@@ -3047,6 +3383,12 @@
             "value" : "%@に更新"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에 업데이트됨"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3097,6 +3439,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPhone を待っています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone 기다리는 중"
           }
         },
         "pt-BR" : {
@@ -3151,6 +3499,12 @@
             "value" : "同期待ち"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동기화 대기 중"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3203,6 +3557,12 @@
             "value" : "iPhone に接続できません"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone에 연결할 수 없음"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3253,6 +3613,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPhone に接続できます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone에 연결 가능"
           }
         },
         "pt-BR" : {

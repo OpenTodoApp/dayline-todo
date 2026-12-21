@@ -39,6 +39,12 @@
             "value" : "位置情報へのアクセスを許可…"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "위치 접근 허용…"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -89,6 +95,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@に到着"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에 도착"
           }
         },
         "pt-BR" : {
@@ -143,6 +155,12 @@
             "value" : "場所に到着したとき"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "장소에 도착할 때"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -193,6 +211,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "続ける"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계속"
           }
         },
         "pt-BR" : {
@@ -247,6 +271,12 @@
             "value" : "Dayline は、郵便局に着いたら「切手を買う」のように、場所に到着したときや場所を離れたときにリマインドできます。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline은 우체국에 도착하면 ‘우표 사기’처럼 장소에 도착하거나 떠날 때 알려 줄 수 있습니다."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -297,6 +327,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "閉じる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "닫기"
           }
         },
         "pt-BR" : {
@@ -351,6 +387,12 @@
             "value" : "完了にする"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완료하기"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -401,6 +443,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "そのために、このデバイスは場所のリマインダーの場所を監視します。一度に最大19か所で、現在地に最も近い場所が対象です。確認されたら「App の使用中は許可」を選び、次に「常に許可に変更」を選んでください。「App の使用中」のみの場合は何も監視されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이를 위해 이 기기는 위치 기반 미리 알림의 장소를 감시합니다. 한 번에 최대 19곳까지, 현재 위치에서 가장 가까운 곳이 대상입니다. 요청이 표시되면 ‘앱을 사용하는 동안 허용’을 선택한 다음 ‘항상 허용으로 변경’을 선택하세요. ‘앱을 사용하는 동안’만 허용하면 아무것도 감시하지 않습니다."
           }
         },
         "pt-BR" : {
@@ -455,6 +503,12 @@
             "value" : "%@を出発"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에서 출발"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -505,6 +559,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "場所を離れたとき"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "장소를 떠날 때"
           }
         },
         "pt-BR" : {
@@ -559,6 +619,12 @@
             "value" : "場所のリマインダー"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "위치 기반 미리 알림"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -609,6 +675,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今はしない"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나중에"
           }
         },
         "pt-BR" : {
@@ -663,6 +735,12 @@
             "value" : "何も監視されていません：Dayline の位置情報へのアクセスがオフです。システムの設定で「常に」を許可してください。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "감시 중인 장소 없음: Dayline의 위치 접근이 꺼져 있습니다. 시스템 설정에서 ‘항상’을 허용하세요."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -713,6 +791,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "何も監視されていません：このデバイスでは位置情報へのアクセスが許可されていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "감시 중인 장소 없음: 이 기기에서는 위치 접근이 허용되지 않습니다."
           }
         },
         "pt-BR" : {
@@ -767,6 +851,12 @@
             "value" : "何も監視されていません：場所のリマインダーには位置情報へのアクセス「常に」が必要です。「App の使用中」では、Dayline を閉じているときに通知されません。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "감시 중인 장소 없음: 위치 기반 미리 알림에는 ‘항상’ 위치 접근이 필요합니다. ‘앱을 사용하는 동안’에서는 Dayline이 닫혀 있을 때 알림이 울리지 않습니다."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -817,6 +907,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "何も監視されていません：システムの設定で Dayline の通知がオフになっています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "감시 중인 장소 없음: 시스템 설정에서 Dayline의 알림이 꺼져 있습니다."
           }
         },
         "pt-BR" : {
@@ -871,6 +967,12 @@
             "value" : "このデバイス上"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기에서"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -921,6 +1023,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "オン。監視する場所のリマインダーはまだありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "켜짐. 아직 감시할 위치 기반 미리 알림이 없습니다."
           }
         },
         "pt-BR" : {
@@ -1041,6 +1149,18 @@
             }
           }
         },
+        "ko" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "켜짐. %lld곳을 감시 중입니다."
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -1111,6 +1231,12 @@
             "value" : "オン。%2$lld か所のうち最も近い%1$lld か所を監視中です。移動すると選び直されます。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "켜짐. %2$lld곳 중 가장 가까운 %1$lld곳을 감시 중이며, 이동하면 다시 선택됩니다."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1161,6 +1287,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "このデバイスのみ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기에만"
           }
         },
         "pt-BR" : {
@@ -1215,6 +1347,12 @@
             "value" : "設定を開く"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정 열기"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1265,6 +1403,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "場所でのリマインダー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "장소 기반 미리 알림"
           }
         },
         "pt-BR" : {
@@ -1319,6 +1463,12 @@
             "value" : "場所に到着したときや場所を離れたときのリマインダーは、このデバイスで通知されます。位置情報はこのデバイスにとどまります。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "장소에 도착하거나 떠날 때의 미리 알림은 이 기기에서 울립니다. 위치는 이 기기에만 남습니다."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1369,6 +1519,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "場所のリマインダーにのみ使用されます。サーバに送信されず、記録されず、診断情報にも含まれません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "위치 기반 미리 알림에만 사용됩니다. 서버로 전송되지 않고, 기록되지 않으며, 진단 정보에도 포함되지 않습니다."
           }
         },
         "pt-BR" : {
@@ -1423,6 +1579,12 @@
             "value" : "位置情報"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 위치"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1473,6 +1635,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "位置情報はこのデバイスにとどまります。サーバに送信されることも、記録されることも、診断情報に含まれることもありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "위치는 이 기기에만 남습니다. 서버로 전송되거나 기록되거나 진단 정보에 포함되는 일은 없습니다."
           }
         },
         "pt-BR" : {

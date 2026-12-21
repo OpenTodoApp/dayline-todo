@@ -106,6 +106,18 @@
             }
           }
         },
+        "ko" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "변경 사항 %lld개 동기화 안 됨"
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -243,6 +255,18 @@
             }
           }
         },
+        "ko" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "대기 중인 변경 사항 %lld개"
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -314,6 +338,12 @@
             "value" : "繰り返しタスクの完了やスキップにはサーバへの接続が必要です。何も変更されませんでした。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "반복 할 일을 완료하거나 건너뛰려면 서버에 연결되어 있어야 합니다. 아무것도 변경되지 않았습니다."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -365,6 +395,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "変更をやり直せませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "변경 사항을 실행 복귀할 수 없음"
           }
         },
         "pt-BR" : {
@@ -420,6 +456,12 @@
             "value" : "変更を保存できませんでした"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "변경 사항을 저장할 수 없음"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -471,6 +513,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "変更を取り消せませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "변경 사항을 실행 취소할 수 없음"
           }
         },
         "pt-BR" : {
@@ -526,6 +574,12 @@
             "value" : "閉じる"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "닫기"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -577,6 +631,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "最終同期：%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마지막 동기화: %@"
           }
         },
         "pt-BR" : {
@@ -632,6 +692,12 @@
             "value" : "読み込み中"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "불러오는 중"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -685,6 +751,12 @@
             "value" : "その間にタスクが変更されました。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그동안 할 일이 변경되었습니다."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -736,6 +808,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "この共有プロジェクトでのあなたの役割では、この変更は許可されていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 공유 프로젝트에서의 역할로는 이 변경을 할 수 없습니다."
           }
         },
         "pt-BR" : {

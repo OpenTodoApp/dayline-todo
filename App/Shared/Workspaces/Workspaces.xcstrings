@@ -40,6 +40,12 @@
             "value" : "受信箱%1$lld件 · 今日%2$lld件"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수신함 %1$lld개 · 오늘 %2$lld개"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -91,6 +97,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ワークスペースの作成と管理は OpenTodo の Web アプリで行います。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "작업 공간은 OpenTodo 웹 앱에서 만들고 관리하세요."
           }
         },
         "pt-BR" : {
@@ -146,6 +158,12 @@
             "value" : "個人"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "개인"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -199,6 +217,12 @@
             "value" : "別のワークスペースのリスト、プロジェクト、ラベルを表示します。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 작업 공간의 목록, 프로젝트, 레이블을 표시합니다."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -250,6 +274,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ワークスペース"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "작업 공간"
           }
         },
         "pt-BR" : {

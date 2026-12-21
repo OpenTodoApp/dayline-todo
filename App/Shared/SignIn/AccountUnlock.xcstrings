@@ -40,6 +40,12 @@
             "value" : "アカウント"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -91,6 +97,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "パスフレーズ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "암호문"
           }
         },
         "pt-BR" : {
@@ -146,6 +158,12 @@
             "value" : "復旧キー"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "복구 키"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -197,6 +215,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ロック解除の方法"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잠금 해제 방법"
           }
         },
         "pt-BR" : {
@@ -252,6 +276,12 @@
             "value" : "暗号化によって個人的なコンテンツが保護されます。共有プロジェクトは暗号化されません。Web アプリで設定したパスフレーズまたは復旧キーを入力してください。Dayline はどちらも保存しません。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "암호화는 개인 콘텐츠를 보호합니다. 공유 프로젝트는 암호화되지 않습니다. 웹 앱에서 설정한 암호문 또는 복구 키를 입력하세요. Dayline은 둘 다 저장하지 않습니다."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -303,6 +333,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ロック解除中…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잠금 해제 중…"
           }
         },
         "pt-BR" : {
@@ -358,6 +394,12 @@
             "value" : "ロック解除"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잠금 해제"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -409,6 +451,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ロック解除を中止"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잠금 해제 중단"
           }
         },
         "pt-BR" : {
@@ -464,6 +512,12 @@
             "value" : "アカウントのロックを解除"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정 잠금 해제"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -515,6 +569,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "キャンセル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "취소"
           }
         },
         "pt-BR" : {
@@ -570,6 +630,12 @@
             "value" : "パスフレーズを入力してください。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "암호문을 입력하세요."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -621,6 +687,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "復旧キーを入力してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "복구 키를 입력하세요."
           }
         },
         "pt-BR" : {
@@ -676,6 +748,12 @@
             "value" : "そのパスフレーズではこのアカウントのロックを解除できませんでした。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "해당 암호문으로 이 계정의 잠금을 해제하지 못했습니다."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -727,6 +805,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "その復旧キーではこのアカウントのロックを解除できませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "해당 복구 키로 이 계정의 잠금을 해제하지 못했습니다."
           }
         },
         "pt-BR" : {
@@ -782,6 +866,12 @@
             "value" : "確認してもう一度お試しください。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "확인 후 다시 시도하세요."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -833,6 +923,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "サーバが別のアカウントとして応答しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버가 다른 계정으로 응답했습니다."
           }
         },
         "pt-BR" : {
@@ -888,6 +984,12 @@
             "value" : "このアカウントにもう一度サインインしてから、ロックを解除してください。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 계정에 다시 로그인한 다음 잠금을 해제하세요."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -939,6 +1041,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "このアカウントは利用できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 계정을 사용할 수 없습니다."
           }
         },
         "pt-BR" : {
@@ -994,6 +1102,12 @@
             "value" : "サインアウトされた可能性があります。この画面を閉じてもう一度お試しください。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그아웃되었을 수 있습니다. 이 화면을 닫고 다시 시도하세요."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1045,6 +1159,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ロック解除中にサーバで暗号化が変更されました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잠금 해제 중에 서버에서 암호화가 변경되었습니다."
           }
         },
         "pt-BR" : {
@@ -1100,6 +1220,12 @@
             "value" : "もう一度お試しください。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 시도하세요."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1151,6 +1277,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ロック解除が中断されました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잠금 해제가 중단되었습니다."
           }
         },
         "pt-BR" : {
@@ -1206,6 +1338,12 @@
             "value" : "Dayline はこのアカウントのロックを解除できませんでした。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline이 이 계정의 잠금을 해제하지 못했습니다."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1257,6 +1395,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "アカウントがロックされています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정 잠김"
           }
         },
         "pt-BR" : {
@@ -1312,6 +1456,12 @@
             "value" : "タスクを表示するには、このアカウントのロックを解除してください。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "할 일을 보려면 이 계정의 잠금을 해제하세요."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1363,6 +1513,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "アカウントまたはその暗号化が変更されました。サーバ上のアカウントを確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정 또는 계정의 암호화가 변경되었습니다. 서버에서 계정을 확인하세요."
           }
         },
         "pt-BR" : {
@@ -1418,6 +1574,12 @@
             "value" : "このアカウントを確認するには、サーバに接続してください。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 계정을 확인하려면 서버에 연결하세요."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1469,6 +1631,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "再試行"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 시도"
           }
         },
         "pt-BR" : {
@@ -1524,6 +1692,12 @@
             "value" : "サインアウト"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그아웃"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1575,6 +1749,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暗号化された同期を一時停止中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "암호화된 동기화 일시 정지됨"
           }
         },
         "pt-BR" : {
@@ -1630,6 +1810,12 @@
             "value" : "これらの変更を共有する前に、プロジェクトへのアクセスを確認してください。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 변경 사항을 공유하기 전에 프로젝트 접근 권한을 확인하세요."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1681,6 +1867,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暗号化された同期はこの変更にまだ対応していません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "암호화된 동기화는 아직 이 변경을 지원하지 않습니다."
           }
         },
         "pt-BR" : {
@@ -1736,6 +1928,12 @@
             "value" : "Dayline は暗号化されたコンテンツを検証できませんでした。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline이 암호화된 콘텐츠를 확인하지 못했습니다."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1787,6 +1985,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暗号化後の変更が大きすぎて同期できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "암호화 후 변경 사항이 너무 커서 동기화할 수 없습니다."
           }
         },
         "pt-BR" : {
@@ -1842,6 +2046,12 @@
             "value" : "タスク"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "할 일"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1893,6 +2103,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "共有プロジェクト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유 프로젝트"
           }
         },
         "pt-BR" : {
@@ -1948,6 +2164,12 @@
             "value" : "タスク（サブタスクを含む）"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하위 할 일을 포함한 할 일"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1999,6 +2221,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "プロジェクトのメンバーとサーバは、エンドツーエンド暗号化なしでこれらのタスクとそのメモを読み取れます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로젝트 구성원과 서버는 종단 간 암호화 없이 이 할 일과 메모를 읽을 수 있습니다."
           }
         },
         "pt-BR" : {
@@ -2054,6 +2282,12 @@
             "value" : "移動して共有"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이동 및 공유"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2105,6 +2339,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "タスクを共有しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "할 일을 공유하시겠습니까?"
           }
         },
         "pt-BR" : {

@@ -40,6 +40,12 @@
             "value" : "新規タスクを開けませんでした。Dayline を開いてそこで追加してください。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새로운 할 일을 열 수 없었습니다. Dayline을 열고 그곳에서 추가하세요."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -92,6 +98,12 @@
             "value" : "新規タスク"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새로운 할 일"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -142,6 +154,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新しいタスクをすぐ入力できる状態で Dayline を開きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새로운 할 일을 바로 입력할 수 있도록 Dayline을 엽니다."
           }
         },
         "pt-BR" : {

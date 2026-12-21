@@ -41,6 +41,12 @@
             "value" : "完了後%@"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완료 후 %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -93,6 +99,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@と%2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 및 %2$@"
           }
         },
         "pt-BR" : {
@@ -149,6 +161,12 @@
             "value" : "%2$@まで%1$@"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@까지 %1$@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -201,6 +219,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@、%2$lld回"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$lld회"
           }
         },
         "pt-BR" : {
@@ -257,6 +281,12 @@
             "value" : "%@、1回"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, 1회"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -307,6 +337,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "キャンセル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "취소"
           }
         },
         "pt-BR" : {
@@ -363,6 +399,12 @@
             "value" : "完了：%1$@（%2$@）。次回：%3$@"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완료됨: %1$@(%2$@). 다음: %3$@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -417,6 +459,12 @@
             "value" : "完了：%1$@（%2$@）。これが最後でした。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완료됨: %1$@(%2$@). 마지막 회차였습니다."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -467,6 +515,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "カスタムの繰り返し"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용자 설정 반복"
           }
         },
         "pt-BR" : {
@@ -521,6 +575,12 @@
             "value" : "カスタム…"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용자 설정…"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -571,6 +631,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "完了"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완료"
           }
         },
         "pt-BR" : {
@@ -627,6 +693,12 @@
             "value" : "%lld日ごと"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld일마다"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -679,6 +751,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lldか月ごと"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld개월마다"
           }
         },
         "pt-BR" : {
@@ -735,6 +813,12 @@
             "value" : "%lld週間ごと"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld주마다"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -787,6 +871,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld週間ごとの%2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld주마다 %2$@"
           }
         },
         "pt-BR" : {
@@ -843,6 +933,12 @@
             "value" : "%lld年ごと"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld년마다"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -895,6 +991,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "毎日"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매일"
           }
         },
         "pt-BR" : {
@@ -951,6 +1053,12 @@
             "value" : "毎月"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매월"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1003,6 +1111,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "毎月%lld日"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매월 %lld일"
           }
         },
         "pt-BR" : {
@@ -1059,6 +1173,12 @@
             "value" : "毎月第1%@"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매월 첫째 주 %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1111,6 +1231,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "毎月第1平日"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매월 첫 번째 평일"
           }
         },
         "pt-BR" : {
@@ -1167,6 +1293,12 @@
             "value" : "毎月第4%@"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매월 넷째 주 %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1219,6 +1351,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "毎月第4平日"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매월 네 번째 평일"
           }
         },
         "pt-BR" : {
@@ -1275,6 +1413,12 @@
             "value" : "毎月最終%@"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매월 마지막 주 %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1327,6 +1471,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "毎月末日"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매월 마지막 날"
           }
         },
         "pt-BR" : {
@@ -1383,6 +1533,12 @@
             "value" : "毎月最終平日"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매월 마지막 평일"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1435,6 +1591,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "毎月第2%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매월 둘째 주 %@"
           }
         },
         "pt-BR" : {
@@ -1491,6 +1653,12 @@
             "value" : "毎月第2平日"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매월 두 번째 평일"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1543,6 +1711,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "毎月第3%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매월 셋째 주 %@"
           }
         },
         "pt-BR" : {
@@ -1599,6 +1773,12 @@
             "value" : "毎月第3平日"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매월 세 번째 평일"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1651,6 +1831,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "毎週"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매주"
           }
         },
         "pt-BR" : {
@@ -1707,6 +1893,12 @@
             "value" : "毎週%@"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매주 %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1759,6 +1951,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "平日毎日"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "평일마다"
           }
         },
         "pt-BR" : {
@@ -1815,6 +2013,12 @@
             "value" : "毎年"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매년"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1867,6 +2071,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "毎年%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매년 %@"
           }
         },
         "pt-BR" : {
@@ -1923,6 +2133,12 @@
             "value" : "毎年%2$@の第1%1$@"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매년 %2$@ 첫째 주 %1$@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1975,6 +2191,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "毎年%2$@の第4%1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매년 %2$@ 넷째 주 %1$@"
           }
         },
         "pt-BR" : {
@@ -2031,6 +2253,12 @@
             "value" : "毎年%2$@の最終%1$@"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매년 %2$@ 마지막 주 %1$@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2083,6 +2311,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "毎年%2$@の第2%1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매년 %2$@ 둘째 주 %1$@"
           }
         },
         "pt-BR" : {
@@ -2139,6 +2373,12 @@
             "value" : "毎年%2$@の第3%1$@"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매년 %2$@ 셋째 주 %1$@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2189,6 +2429,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "なし"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "안 함"
           }
         },
         "pt-BR" : {
@@ -2243,6 +2489,12 @@
             "value" : "理解できないルールです"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이해할 수 없는 규칙입니다"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2293,6 +2545,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "繰り返しの選択肢を開きます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "반복 옵션을 엽니다"
           }
         },
         "pt-BR" : {
@@ -2347,6 +2605,12 @@
             "value" : "繰り返しを削除"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "반복 제거"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2397,6 +2661,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "繰り返し"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "반복"
           }
         },
         "pt-BR" : {
@@ -2451,6 +2721,12 @@
             "value" : "繰り返しの変更"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "반복 변경"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2501,6 +2777,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "繰り返しを変更しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "반복 변경됨"
           }
         },
         "pt-BR" : {
@@ -2555,6 +2837,12 @@
             "value" : "繰り返しを停止しました"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "반복 중단됨"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2605,6 +2893,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "繰り返し：%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "반복: %@"
           }
         },
         "pt-BR" : {
@@ -2659,6 +2953,12 @@
             "value" : "ルール"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "규칙"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2709,6 +3009,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ルールは Web アプリと同様に英語で記述します：every day、every 2 weeks on monday、every 15th、every last friday、every 3 days after completion、every week for 10 times。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "규칙은 웹 앱과 마찬가지로 영어로 작성합니다: every day, every 2 weeks on monday, every 15th, every last friday, every 3 days after completion, every week for 10 times."
           }
         },
         "pt-BR" : {
@@ -2763,6 +3069,12 @@
             "value" : "繰り返しを停止"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "반복 중단"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2810,6 +3122,12 @@
           }
         },
         "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "every 2 weeks on monday"
+          }
+        },
+        "ko" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "every 2 weeks on monday"

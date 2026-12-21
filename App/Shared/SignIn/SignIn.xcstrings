@@ -105,6 +105,18 @@
             }
           }
         },
+        "ko": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "변경 사항 %lld개가 아직 서버로 전송되지 않았습니다. 지금 로그아웃하면 사라집니다. 저장되지 않은 메모 초안도 사라집니다."
+                }
+              }
+            }
+          }
+        },
         "pt-BR": {
           "variations": {
             "plural": {
@@ -175,6 +187,12 @@
             "value": "まだサインインしています"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 로그인되어 있습니다"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -225,6 +243,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dayline は共有とウィジェットからの新しい保存を止められませんでした。後でもう一度サインアウトしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline이 공유 및 위젯에서의 새 저장을 막지 못했습니다. 나중에 다시 로그아웃해 보세요."
           }
         },
         "pt-BR": {
@@ -279,6 +303,12 @@
             "value": "API トークン"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API 토큰"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -329,6 +359,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "API トークン"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API 토큰"
           }
         },
         "pt-BR": {
@@ -383,6 +419,12 @@
             "value": "アカウント：%@"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정: %@"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -433,6 +475,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "戻る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "뒤로"
           }
         },
         "pt-BR": {
@@ -487,6 +535,12 @@
             "value": "ログイン方法の選択に戻る"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로그인 방법 선택으로 돌아가기"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -537,6 +591,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "キャンセル"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "취소"
           }
         },
         "pt-BR": {
@@ -591,6 +651,12 @@
             "value": "サービストークンを確認中…"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서비스 토큰 확인 중…"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -641,6 +707,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "サーバを確認中…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서버 확인 중…"
           }
         },
         "pt-BR": {
@@ -695,6 +767,12 @@
             "value": "トークンを確認中…"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "토큰 확인 중…"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -745,6 +823,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "このデバイスがそれを通過する方法を選んでください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기가 이를 통과할 방법을 선택하세요."
           }
         },
         "pt-BR": {
@@ -799,6 +883,12 @@
             "value": "クライアント ID"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클라이언트 ID"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -851,6 +941,12 @@
             "value": "クライアントシークレット"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클라이언트 비밀"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -898,6 +994,12 @@
           }
         },
         "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Access"
+          }
+        },
+        "ko": {
           "stringUnit": {
             "state": "translated",
             "value": "Cloudflare Access"
@@ -955,6 +1057,12 @@
             "value": "Cloudflare Access サービストークン"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Access 서비스 토큰"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1005,6 +1113,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "直接接続"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "직접 연결됨"
           }
         },
         "pt-BR": {
@@ -1059,6 +1173,12 @@
             "value": "Cloudflare Access サービストークン経由で接続"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Access 서비스 토큰을 통해 연결됨"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1109,6 +1229,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cloudflare Access ログイン経由で接続"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Access 로그인을 통해 연결됨"
           }
         },
         "pt-BR": {
@@ -1163,6 +1289,12 @@
             "value": "続ける"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계속"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1213,6 +1345,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ブラウザで続ける"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "브라우저에서 계속"
           }
         },
         "pt-BR": {
@@ -1267,6 +1405,12 @@
             "value": "Cloudflare Zero Trust でサービストークンを作成してください。サーバの所有者が Access ポリシーでそれを許可する必要があります。続けた後、シークレットは再表示されません。"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Zero Trust에서 서비스 토큰을 생성하세요. 서버 소유자가 Access 정책에서 이를 허용해야 합니다. 계속하면 비밀은 다시 표시되지 않습니다."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1317,6 +1461,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dayline は暗号化されたテキストを読み取れません。新しいテキストはエンドツーエンドで暗号化されません。個人的なタスクには OpenTodo の Web アプリを使ってください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline은 암호화된 텍스트를 읽을 수 없습니다. 새 텍스트는 종단 간 암호화되지 않습니다. 개인 할 일에는 OpenTodo 웹 앱을 사용하세요."
           }
         },
         "pt-BR": {
@@ -1371,6 +1521,12 @@
             "value": "エンドツーエンド暗号化がオンです"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "종단 간 암호화가 켜져 있습니다"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1421,6 +1577,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "クライアント ID とクライアントシークレットの両方を入力してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클라이언트 ID와 클라이언트 비밀을 모두 입력하세요."
           }
         },
         "pt-BR": {
@@ -1475,6 +1637,12 @@
             "value": "サーバのアドレスを入力してください。"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서버 주소를 입력하세요."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1525,6 +1693,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ブラウザでサインインを完了してください。Dayline は自動的に続行します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "브라우저에서 로그인을 완료하세요. Dayline이 자동으로 계속합니다."
           }
         },
         "pt-BR": {
@@ -1579,6 +1753,12 @@
             "value": "ブラウザのページが止まっていますか？⇧⌘R で再読み込みし、サインインを承認した後にもう一度再読み込みしてください。"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "브라우저 페이지가 멈췄나요? ⇧⌘R로 새로 고치고, 로그인을 승인한 후 한 번 더 새로 고치세요."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1629,6 +1809,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ブラウザのページが止まっていますか？下に引くか再読み込みボタンをタップして再読み込みし、サインインを承認した後にもう一度再読み込みしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "브라우저 페이지가 멈췄나요? 아래로 당기거나 새로 고침 버튼을 탭해 새로 고치고, 로그인을 승인한 후 한 번 더 새로 고치세요."
           }
         },
         "pt-BR": {
@@ -1683,6 +1869,12 @@
             "value": "タスクを開いています…"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "할 일 여는 중…"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1733,6 +1925,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Google、GitHub、パスキー、独自の ID プロバイダなど、サーバのすべてのサインイン方法に対応します。すでにそこでサインインしている場合もあります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google, GitHub, 패스키 또는 자체 ID 제공자 등 서버의 모든 로그인 방법에서 작동합니다. 이미 그곳에 로그인되어 있을 수도 있습니다."
           }
         },
         "pt-BR": {
@@ -1787,6 +1985,12 @@
             "value": "キャンセルして「メールコードでサインイン」を選ぶと、App 内でサインインすることもできます。"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "취소하고 ‘이메일 코드로 로그인’을 선택해 앱 안에서 로그인할 수도 있습니다."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1837,6 +2041,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Google では App 内でのサインインが許可されていません。メールで送られるワンタイム PIN など、別のサインイン方法を選んでください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google은 앱 안에서의 로그인을 허용하지 않습니다. 이메일로 받는 일회용 PIN 등 다른 로그인 방법을 선택하세요."
           }
         },
         "pt-BR": {
@@ -1891,6 +2101,12 @@
             "value": "このサインインでパスキーを求められた場合は、ブラウザで続けてください。"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 로그인에서 패스키를 요구하면 브라우저에서 계속하세요."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1941,6 +2157,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "OpenTodo の Web アプリで Settings › Integrations › API tokens を開き、Full access の新しいトークンを作成します。それをコピーしてここにペーストしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo 웹 앱에서 Settings › Integrations › API tokens를 열고 Full access로 새 토큰을 생성하세요. 토큰을 복사해 여기에 붙여넣으세요."
           }
         },
         "pt-BR": {
@@ -1995,6 +2217,12 @@
             "value": "Cloudflare のログインを読み込み中…"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare 로그인 불러오는 중…"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2045,6 +2273,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "このデバイスにはまだタスクがありません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 이 기기에 할 일이 없음"
           }
         },
         "pt-BR": {
@@ -2099,6 +2333,12 @@
             "value": "ブラウザをもう一度開く"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "브라우저 다시 열기"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2149,6 +2389,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "OpenTodo API トークン"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo API 토큰"
           }
         },
         "pt-BR": {
@@ -2203,6 +2449,12 @@
             "value": "メールまたは GitHub によるワンタイム PIN 用に、App 内でログインページを開きます。Google とパスキーはブラウザでのみ使えます。"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이메일 또는 GitHub를 통한 일회용 PIN을 위해 앱 안에서 로그인 페이지를 엽니다. Google과 패스키는 브라우저에서만 작동합니다."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2253,6 +2505,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cloudflare Zero Trust のクライアント ID とクライアントシークレットをペーストします。バックグラウンド同期に最適で、サーバの所有者が許可する必要があります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Zero Trust의 클라이언트 ID와 클라이언트 비밀을 붙여넣으세요. 백그라운드 동기화에 가장 적합하며, 서버 소유자가 허용해야 합니다."
           }
         },
         "pt-BR": {
@@ -2307,6 +2565,12 @@
             "value": "OpenTodo API トークンをペーストしてください。"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo API 토큰을 붙여넣으세요."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2357,6 +2621,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "トークンをペースト"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "토큰 붙여넣기"
           }
         },
         "pt-BR": {
@@ -2411,6 +2681,12 @@
             "value": "サーバのアドレス"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서버 주소"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2461,6 +2737,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "サーバ：%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서버: %@"
           }
         },
         "pt-BR": {
@@ -2515,6 +2797,12 @@
             "value": "サインイン"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로그인"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2565,6 +2853,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "メールコードでサインイン"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이메일 코드로 로그인"
           }
         },
         "pt-BR": {
@@ -2619,6 +2913,12 @@
             "value": "サインアウト"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로그아웃"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2669,6 +2969,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "サインアウトして変更を破棄"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로그아웃하고 변경 사항 폐기"
           }
         },
         "pt-BR": {
@@ -2723,6 +3029,12 @@
             "value": "Cloudflare でサインイン"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare로 로그인"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2773,6 +3085,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "代わりに Cloudflare でサインイン"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대신 Cloudflare로 로그인"
           }
         },
         "pt-BR": {
@@ -2827,6 +3145,12 @@
             "value": "サーバの所有者がアクセスを許可したアカウントでサインインしてください。Dayline がブラウザのデータを読み取ることはありません。"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서버 소유자가 접근 권한을 준 계정으로 로그인하세요. Dayline은 브라우저 데이터를 절대 읽지 않습니다."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2877,6 +3201,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "サーバの所有者がアクセスを許可したアカウントでサインインしてください。ログインページは App 内で開きます。Dayline がブラウザのデータを読み取ることはなく、サインアウトするとこのログインを消去します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서버 소유자가 접근 권한을 준 계정으로 로그인하세요. 로그인 페이지는 앱 안에서 열립니다. Dayline은 브라우저 데이터를 절대 읽지 않으며, 로그아웃하면 이 로그인을 지웁니다."
           }
         },
         "pt-BR": {
@@ -2931,6 +3261,12 @@
             "value": "ブラウザまたは App 内で、自分のアカウントでサインインします。セッションが終了したら再度サインインします。"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "브라우저나 앱 안에서 본인 계정으로 로그인하세요. 세션이 끝나면 다시 로그인합니다."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2981,6 +3317,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dayline からサインアウトしますか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline에서 로그아웃하시겠습니까?"
           }
         },
         "pt-BR": {
@@ -3035,6 +3377,12 @@
             "value": "サインイン済み"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로그인됨"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -3085,6 +3433,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dayline を使い始める"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline 사용 시작"
           }
         },
         "pt-BR": {
@@ -3139,6 +3493,12 @@
             "value": "アカウントを切り替える"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 전환"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -3189,6 +3549,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "切り替えて変更を破棄"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전환하고 변경 사항 폐기"
           }
         },
         "pt-BR": {
@@ -3243,6 +3609,12 @@
             "value": "別のアカウントに切り替えますか？"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 계정으로 전환하시겠습니까?"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -3293,6 +3665,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "タスクの同期には Full access が必要です。読み取り専用のトークンでは変更を保存できません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "할 일을 동기화하려면 Full access가 필요합니다. 읽기 전용 토큰으로는 변경 사항을 저장할 수 없습니다."
           }
         },
         "pt-BR": {
@@ -3347,6 +3725,12 @@
             "value": "ブラウザで OpenTodo を開くときのアドレスです。デフォルトは HTTPS です。"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "브라우저에서 OpenTodo를 열 때 사용하는 주소입니다. 기본값은 HTTPS입니다."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -3397,6 +3781,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "このデバイスにはまだタスクのコピーがありません。サーバに接続できるとすぐに表示されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 이 기기에 할 일 사본이 없습니다. 서버에 연결되면 바로 나타납니다."
           }
         },
         "pt-BR": {
@@ -3451,6 +3841,12 @@
             "value": "この接続は暗号化されていません。信頼できるネットワークでのみ使用してください。"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 연결은 암호화되지 않았습니다. 신뢰할 수 있는 네트워크에서만 사용하세요."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -3501,6 +3897,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "このデバイス上のタスクのコピーを読み取れなかったため、サーバにまだ送信されていない変更が含まれている可能性があります。今サインアウトすると失われます。保存されていないメモの下書きも失われます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기의 할 일 사본을 읽을 수 없어서 아직 서버로 전송되지 않은 변경 사항이 있을 수 있습니다. 지금 로그아웃하면 사라집니다. 저장되지 않은 메모 초안도 사라집니다."
           }
         },
         "pt-BR": {
@@ -3555,6 +3957,12 @@
             "value": "これはサーバのアドレスではありません。例：opentodo.example.com"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서버 주소가 아닙니다. 예: opentodo.example.com"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -3605,6 +4013,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "このサーバは Cloudflare Access で保護されています"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 서버는 Cloudflare Access로 보호되고 있습니다"
           }
         },
         "pt-BR": {
@@ -3659,6 +4073,12 @@
             "value": "この下書きはこのウインドウでのみ利用できます。ウインドウを閉じるか App を終了する前にコピーしてください。"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 초안은 이 윈도우에서만 사용할 수 있습니다. 윈도우를 닫거나 앱을 종료하기 전에 복사하세요."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -3709,6 +4129,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "この下書きは決めるまでこのデバイスに保持されます。サインアウトすると削除されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 초안은 결정할 때까지 이 기기에 보관됩니다. 로그아웃하면 삭제됩니다."
           }
         },
         "pt-BR": {
@@ -3763,6 +4189,12 @@
             "value": "このトークンは別の OpenTodo アカウントのものです。このデバイス上のタスクのコピーを読み取れませんでした。切り替えると、そのコピーと未送信の変更が削除されます。保存されていないメモの下書きも失われます。"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 토큰은 다른 OpenTodo 계정의 토큰입니다. 이 기기의 할 일 사본을 읽을 수 없었습니다. 전환하면 해당 사본과 전송되지 않은 변경 사항이 삭제됩니다. 저장되지 않은 메모 초안도 사라집니다."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -3813,6 +4245,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "このトークンは別の OpenTodo アカウントのものです。切り替えると、このデバイスは現在のアカウントからサインアウトし、ローカルコピーを削除します。タスクはサーバに残ります。保存されていないメモの下書きも失われます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 토큰은 다른 OpenTodo 계정의 토큰입니다. 전환하면 이 기기가 현재 계정에서 로그아웃되고 로컬 사본이 삭제됩니다. 할 일은 서버에 그대로 남습니다. 저장되지 않은 메모 초안도 사라집니다."
           }
         },
         "pt-BR": {
@@ -3933,6 +4371,18 @@
             }
           }
         },
+        "ko": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "이 토큰은 다른 OpenTodo 계정의 토큰입니다. 전환하면 이 기기가 현재 계정에서 로그아웃됩니다. 변경 사항 %lld개가 아직 서버로 전송되지 않았습니다. 지금 전환하면 사라집니다. 저장되지 않은 메모 초안도 사라집니다."
+                }
+              }
+            }
+          }
+        },
         "pt-BR": {
           "variations": {
             "plural": {
@@ -4003,6 +4453,12 @@
             "value": "このトークンではタスクを同期できません。OpenTodo で Full access のトークンを作成し、ここにペーストしてください。"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 토큰으로는 할 일을 동기화할 수 없습니다. OpenTodo에서 Full access 토큰을 생성해 여기에 붙여넣으세요."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -4055,6 +4511,12 @@
             "value": "このトークンが、このデバイスでサインインしているアカウントのものか確認できませんでした。このデバイス上のタスクのコピーを読み取れませんでした。切り替えると、そのコピーと未送信の変更が削除されます。保存されていないメモの下書きも失われます。"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 토큰이 이 기기에 로그인된 계정의 토큰인지 확인할 수 없었습니다. 이 기기의 할 일 사본을 읽을 수 없었습니다. 전환하면 해당 사본과 전송되지 않은 변경 사항이 삭제됩니다. 저장되지 않은 메모 초안도 사라집니다."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -4105,6 +4567,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "このトークンが、このデバイスでサインインしているアカウントのものか確認できませんでした。切り替えると、このデバイスは現在のアカウントからサインアウトし、ローカルコピーを削除します。タスクはサーバに残ります。保存されていないメモの下書きも失われます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 토큰이 이 기기에 로그인된 계정의 토큰인지 확인할 수 없었습니다. 전환하면 이 기기가 현재 계정에서 로그아웃되고 로컬 사본이 삭제됩니다. 할 일은 서버에 그대로 남습니다. 저장되지 않은 메모 초안도 사라집니다."
           }
         },
         "pt-BR": {
@@ -4225,6 +4693,18 @@
             }
           }
         },
+        "ko": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "이 토큰이 이 기기에 로그인된 계정의 토큰인지 확인할 수 없었습니다. 전환하면 이 기기가 현재 계정에서 로그아웃됩니다. 변경 사항 %lld개가 아직 서버로 전송되지 않았습니다. 지금 전환하면 사라집니다. 저장되지 않은 메모 초안도 사라집니다."
+                }
+              }
+            }
+          }
+        },
         "pt-BR": {
           "variations": {
             "plural": {
@@ -4295,6 +4775,12 @@
             "value": "代わりにサービストークンを使用"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대신 서비스 토큰 사용"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -4345,6 +4831,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "公開サーバのアドレスには https:// が必要です。http:// はローカルネットワーク内のサーバにのみ使用してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "공개 서버 주소에는 https://가 필요합니다. http://는 로컬 네트워크의 서버에만 사용하세요."
           }
         },
         "pt-BR": {
@@ -4399,6 +4891,12 @@
             "value": "サービストークンを使用"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서비스 토큰 사용"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -4449,6 +4947,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cloudflare のサインインを待っています…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare 로그인 대기 중…"
           }
         },
         "pt-BR": {
@@ -4503,6 +5007,12 @@
             "value": "ブラウザでのサインインを待っています…"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "브라우저에서 로그인 대기 중…"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -4553,6 +5063,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "サインインしました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로그인되었습니다"
           }
         },
         "pt-BR": {
@@ -4607,6 +5123,12 @@
             "value": "あなたの OpenTodo サーバ"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "나의 OpenTodo 서버"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -4657,6 +5179,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "再びサインインすると、ここにタスクが表示されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다시 로그인하면 할 일이 여기에 나타납니다."
           }
         },
         "pt-BR": {
@@ -4711,6 +5239,12 @@
             "value": "タスクはサーバに残ります。このデバイスはサインイン情報とローカルコピーを消去します。保存されていないメモの下書きは失われます。"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "할 일은 서버에 그대로 남습니다. 이 기기는 로그인 정보와 로컬 사본을 지웁니다. 저장되지 않은 메모 초안은 사라집니다."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -4763,6 +5297,12 @@
             "value": "%@への暗号化されていない接続を許可"
           }
         },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@에 대한 암호화되지 않은 연결 허용"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -4813,6 +5353,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "サインインするには、暗号化されていない接続を許可してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로그인하려면 암호화되지 않은 연결을 허용하세요."
           }
         },
         "pt-BR": {

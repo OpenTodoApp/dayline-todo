@@ -40,6 +40,12 @@
             "value" : "%1$@、%2$@"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -154,6 +160,18 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "ほかに%lld件のサブプロジェクト"
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "하위 프로젝트 %lld개 더 있음"
                 }
               }
             }
@@ -332,6 +350,24 @@
             }
           }
         },
+        "ko" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "미완료 할 일 없음"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "미완료 할 일 %lld개"
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -414,6 +450,12 @@
             "value" : "アーカイブ済み"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보관됨"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -465,6 +507,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "日付"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날짜"
           }
         },
         "pt-BR" : {
@@ -519,6 +567,12 @@
             "value" : "アーカイブ済みのプロジェクトを隠す"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보관된 프로젝트 가리기"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -571,6 +625,12 @@
             "value" : "%@のサブプロジェクトを隠す"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@의 하위 프로젝트 가리기"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -621,6 +681,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "別のデバイスで削除された可能性があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 기기에서 삭제되었을 수 있습니다."
           }
         },
         "pt-BR" : {
@@ -676,6 +742,12 @@
             "value" : "ラベル"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레이블"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -726,6 +798,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ラベルを利用できません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레이블을 사용할 수 없음"
           }
         },
         "pt-BR" : {
@@ -781,6 +859,12 @@
             "value" : "ラベル"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레이블"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -832,6 +916,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "手動"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수동"
           }
         },
         "pt-BR" : {
@@ -887,6 +977,12 @@
             "value" : "その他"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 보기"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -938,6 +1034,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "セクションなし"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "섹션 없음"
           }
         },
         "pt-BR" : {
@@ -992,6 +1094,12 @@
             "value" : "未完了のタスクはありません"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미완료 할 일 없음"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1042,6 +1150,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "プロジェクトはありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로젝트 없음"
           }
         },
         "pt-BR" : {
@@ -1097,6 +1211,12 @@
             "value" : "セクションなし"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "섹션 없음"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1149,6 +1269,12 @@
             "value" : "このプロジェクトの未完了のタスクがここに表示されます。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 프로젝트의 미완료 할 일이 여기에 표시됩니다."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1199,6 +1325,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "このラベルが付いた未完了のタスクがここに表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 레이블이 붙은 미완료 할 일이 여기에 표시됩니다."
           }
         },
         "pt-BR" : {
@@ -1254,6 +1386,12 @@
             "value" : "優先度"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "우선순위"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1307,6 +1445,12 @@
             "value" : "プロジェクト"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로젝트"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1357,6 +1501,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "プロジェクトを利用できません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로젝트를 사용할 수 없음"
           }
         },
         "pt-BR" : {
@@ -1412,6 +1562,12 @@
             "value" : "プロジェクト"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로젝트"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1462,6 +1618,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OpenTodo で作成したプロジェクトとラベルがここに表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenTodo에서 만든 프로젝트와 레이블이 여기에 표시됩니다."
           }
         },
         "pt-BR" : {
@@ -1516,6 +1678,12 @@
             "value" : "プロジェクト、セクション、ラベルは OpenTodo サーバから取得されます。"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로젝트, 섹션, 레이블은 OpenTodo 서버에서 가져옵니다."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1566,6 +1734,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "アーカイブ済みのプロジェクトを表示"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보관된 프로젝트 보기"
           }
         },
         "pt-BR" : {
@@ -1620,6 +1794,12 @@
             "value" : "%@のサブプロジェクトを表示"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@의 하위 프로젝트 보기"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1670,6 +1850,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "並べ替え"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정렬 기준"
           }
         },
         "pt-BR" : {
@@ -1725,6 +1911,12 @@
             "value" : "%@のサブプロジェクト"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@의 하위 프로젝트"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1776,6 +1968,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "サブプロジェクト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하위 프로젝트"
           }
         },
         "pt-BR" : {
