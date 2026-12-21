@@ -82,6 +82,10 @@ Dayline connects to your own OpenTodo server. We compared features with OpenTodo
 
 After version 1.
 
+- Unlock, read and edit personal tasks in accounts that already use end-to-end encryption, including offline. Shared projects stay in plaintext. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/81)) <!-- OpenTodo v0.1.0; gap analysis: "End-to-end encryption, assistant, closed-app push" -->
+- Switch between OpenTodo servers and pin projects from different servers together. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/51))
+- Choose which list or project opens in a new window. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/105))
+- See where a task came from and open its original web link. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/113))
 - A Focus timer and time tracking, using the time entries of your OpenTodo server. <!-- OpenTodo v0.6.0; gap analysis: "Advanced project and planning tools" -->
 - Push notifications from your server while the app is closed. This needs the OpenTodo server’s Apple push relay to accept Dayline. <!-- OpenTodo v1.12.0; gap analysis: "End-to-end encryption, assistant, closed-app push" and "Per-device push categories and repeat/habit reminders" (v1.17.0) -->
 - A full Apple Watch app with more lists, and complications that show your tasks.
@@ -122,7 +126,6 @@ Also in the OpenTodo web app today and not in Dayline. These are further out.
 - Editing rich notes that were written in the web app, standalone notes and attachments. <!-- OpenTodo v0.5.0 and v0.19.0; gap analysis: "Task notes opened on the web" -->
 - A journal for notes, voice notes and conversations about a passage. Needs OpenTodo 1.20 or later. <!-- OpenTodo v1.20.0; gap analysis: "Note comments, presence, shelving and resurfacing" -->
 - The history of changes to a task, and an activity timeline. <!-- OpenTodo v0.1.0 and v1.18.0; gap analysis: "Trash, restore and per-entity history" and "Activity, public links and guest pages" -->
-- Reading and editing end-to-end encrypted content. <!-- OpenTodo v0.1.0; gap analysis: "End-to-end encryption, assistant, closed-app push" -->
 - The OpenTodo assistant. <!-- OpenTodo v0.3.0; gap analysis: "End-to-end encryption, assistant, closed-app push" -->
 - Inviting people, managing members and sharing a project with its sub-projects. <!-- OpenTodo v0.1.0 and v1.17.0; gap analysis: "Shared projects, viewers, assignment and Assigned to me" and "Share and remove access across sub-projects" -->
 - Creating workspaces and groups. <!-- OpenTodo v0.10.0; gap analysis: "Workspace switching" -->
