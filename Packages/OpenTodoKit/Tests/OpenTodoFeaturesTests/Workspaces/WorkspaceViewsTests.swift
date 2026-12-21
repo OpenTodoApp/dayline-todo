@@ -8,6 +8,26 @@ struct WorkspaceViewsTests {
     private let a = RouteOwner.account(AccountID(rawValue: "A"))
     private let b = RouteOwner.account(AccountID(rawValue: "B"))
 
+    @Test("An Inbox default is exact, local, and never a fallback for a missing server")
+    func captureDefault() throws {
+        let alpha = WorkspaceRef("one", owner: a)
+        let beta = WorkspaceRef("one", owner: b)
+        var views = WorkspaceViews()
+        #expect(views.initialInbox(in: [alpha, beta], partial: false) == nil)
+        #expect(views.initialInbox(in: [alpha], partial: true) == nil)
+        views.captureDefault = beta
+        let data = try JSONEncoder().encode(views)
+        var restored = try JSONDecoder().decode(WorkspaceViews.self, from: data)
+        #expect(restored.initialInbox(in: [alpha, beta], partial: false) == beta)
+        #expect(restored.initialInbox(in: [alpha], partial: false) == alpha)
+        #expect(restored.initialInbox(in: [alpha], partial: true) == nil)
+        #expect(restored.initialInbox(in: [], partial: false) == nil)
+        restored.forget(a)
+        #expect(restored.captureDefault == beta)
+        restored.forget(b)
+        #expect(restored.captureDefault == nil)
+    }
+
     @Test("Colliding IDs stay distinct and unavailable sources never expand a saved list")
     func exactMembership() throws {
         let home = WorkspaceRef("one", owner: a)

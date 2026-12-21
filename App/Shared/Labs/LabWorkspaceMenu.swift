@@ -57,6 +57,25 @@ struct LabWorkspaceMenu: View {
                 lab("Workspaces")
             }
             .pickerStyle(.inline)
+            if coordinator.isSample {
+                Picker(
+                    selection: Binding(
+                        get: { sidebar.layout.taskViews.captureDefault },
+                        set: { choice in sidebar.update { $0.taskViews.captureDefault = choice } }
+                    )
+                ) {
+                    lab("Ask Each Time").tag(nil as WorkspaceRef?)
+                    ForEach(coordinator.listSources, id: \.self) { source in
+                        coordinator.title(for: source, layout: sidebar.layout).tag(Optional(source))
+                    }
+                    if let target = views.captureDefault, !coordinator.listSources.contains(target) {
+                        lab("Unavailable").tag(Optional(target))
+                    }
+                } label: {
+                    lab("Default Inbox")
+                }
+                .pickerStyle(.menu)
+            }
             Button {
                 original = nil
                 editing = true
@@ -164,98 +183,5 @@ private struct LabWorkspaceEditor: View {
         #if os(macOS)
         .frame(minWidth: 430, minHeight: 340)
         #endif
-    }
-}
-
-struct LabCapture: View {
-    let coordinator: AccountCoordinator
-    let sidebar: LabSidebarModel
-    let sources: [WorkspaceRef]
-    let project: ProjectRef?
-    @Environment(\.dismiss) private var dismiss
-    @State private var title = ""
-    @State private var destination: WorkspaceRef?
-    @State private var saving = false
-    @State private var failed = false
-
-    init(coordinator: AccountCoordinator, sidebar: LabSidebarModel, sources: [WorkspaceRef], project: ProjectRef?) {
-        self.coordinator = coordinator
-        self.sidebar = sidebar
-        self.sources = sources
-        self.project = project
-        // Only seed the draft once. Refreshes cannot silently redirect it.
-        _destination = State(initialValue: sources.count == 1 ? sources.first : nil)
-    }
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                TextField(text: $title) { lab("Task Title") }
-                    .accessibilityIdentifier("labs-task-title")
-                if let project {
-                    if let server = coordinator.resolve(project),
-                        let item = server.projects.first(where: { $0.id == project.value })
-                    {
-                        Text(verbatim: item.name)
-                    }
-                } else {
-                    lab("Inbox")
-                }
-                Picker(selection: $destination) {
-                    lab("Choose a destination").tag(nil as WorkspaceRef?)
-                    ForEach(sources, id: \.self) { source in
-                        coordinator.title(for: source, layout: sidebar.layout).tag(Optional(source))
-                    }
-                    if let destination, !sources.contains(destination) {
-                        lab("Unavailable").tag(Optional(destination))
-                    }
-                } label: {
-                    lab("Server and workspace")
-                }
-                .accessibilityIdentifier("labs-destination")
-                if failed { lab("Could not change this task.").foregroundStyle(.red) }
-            }
-            .formStyle(.grouped)
-            .disabled(saving)
-            .navigationTitle(lab("Add Task"))
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button {
-                        dismiss()
-                    } label: {
-                        LabSidebarText.cancel
-                    }
-                    .disabled(saving)
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button {
-                        save()
-                    } label: {
-                        LabSidebarText.save
-                    }
-                    .disabled(
-                        saving || title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                            || destination.map { sources.contains($0) } != true
-                    )
-                    .accessibilityIdentifier("labs-task-save")
-                }
-            }
-        }
-        .interactiveDismissDisabled(saving || !title.isEmpty)
-        #if os(macOS)
-        .frame(minWidth: 430, minHeight: 300)
-        #endif
-    }
-
-    private func save() {
-        guard !saving, let destination, sources.contains(destination) else { return }
-        saving = true
-        Task {
-            defer { saving = false }
-            do {
-                try await coordinator.addSampleTask(title: title, to: destination, project: project)
-                dismiss()
-            } catch { failed = true }
-        }
     }
 }

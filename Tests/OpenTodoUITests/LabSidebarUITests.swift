@@ -19,13 +19,23 @@ private enum LabSamples {
     /// sidebar is covered for this launch: an argument wins over the stored value, and text
     /// in place of data reads as nothing stored. The app still writes to its own defaults,
     /// so a relaunch without it finds what this launch saved.
-    static func defaults(resetsSidebar: Bool) -> KeyValuePairs<String, String> {
-        resetsSidebar
-            ? [
+    static func defaults(resetsSidebar: Bool, restoreDraft: Bool = false) -> KeyValuePairs<String, String> {
+        // A draft relaunch must not inherit another test's favorites or folded servers.
+        if restoreDraft {
+            return [
                 "LabsAccess.revealed": "YES", "LabsAccess.multiServerEnabled": "YES",
                 "OpenTodoSampleLabSidebar": "reset",
             ]
-            : ["LabsAccess.revealed": "YES", "LabsAccess.multiServerEnabled": "YES"]
+        }
+        return resetsSidebar
+            ? [
+                "LabsAccess.revealed": "YES", "LabsAccess.multiServerEnabled": "YES",
+                "OpenTodoSampleLabSidebar": "reset", "OpenTodoLabCaptureDraft": "reset",
+            ]
+            : [
+                "LabsAccess.revealed": "YES", "LabsAccess.multiServerEnabled": "YES",
+                "OpenTodoLabCaptureDraft": "reset",
+            ]
     }
 }
 
@@ -166,6 +176,68 @@ final class LabSidebarUITests: XCTestCase {
     }
 
     @MainActor
+    func testRenameUndoFollowsOriginalServerAfterSwitch() {
+        let app = openSamples(resetsSidebar: true)
+        tap("labs-today", in: app)
+        tap("labs-rename-\(LabSamples.beta)-one", in: app)
+        let field = app.textFields["labs-task-title"].firstMatch
+        waitUntil("Editing the Beta title", in: app) { field.isHittable && field.value as? String == "Beta · Launch" }
+        field.tap()
+        field.typeText(" revised")
+        tap("labs-task-save", in: app)
+        let changed = app.staticTexts["Beta · Launch revised"].firstMatch
+        let alpha = app.staticTexts["Alpha · Launch"].firstMatch
+        waitUntil("Only Beta was renamed", in: app) { changed.exists && alpha.exists }
+        goBack(in: app)
+        tap(LabSamples.project("shared", LabSamples.alpha), in: app)
+        tap("labs-undo", in: app)
+        waitUntil("Alpha kept its title", in: app) { alpha.exists && !app.buttons["labs-undo"].firstMatch.exists }
+        goBack(in: app)
+        tap("labs-today", in: app)
+        waitUntil("Beta was restored", in: app) {
+            app.staticTexts["Beta · Launch"].firstMatch.exists && alpha.exists && !changed.exists
+        }
+    }
+
+    @MainActor
+    func testProjectDraftKeepsDestinationThroughRelaunch() {
+        let app = openSamples(resetsSidebar: true)
+        tap(LabSamples.project("shared", LabSamples.beta), in: app)
+        tap("labs-add-task", in: app)
+        let field = app.textFields["labs-task-title"].firstMatch
+        waitUntil("The new task opens", in: app) { field.isHittable }
+        field.tap()
+        field.typeText("Beta draft")
+        tap("labs-editor-close", in: app)
+        waitUntil("The draft is resumable", in: app) { app.buttons["labs-resume"].firstMatch.exists }
+        app.terminate()
+
+        let again = openSamples(resetsSidebar: true, restoreDraft: true)
+        tap(LabSamples.project("shared", LabSamples.alpha), in: again)
+        tap("labs-resume", in: again)
+        waitUntil("Beta text survives the restart", in: again) {
+            again.textFields["labs-task-title"].firstMatch.value as? String == "Beta draft"
+        }
+        tap("labs-task-save", in: again)
+        let added = again.staticTexts["Beta draft"].firstMatch
+        waitUntil("The draft is cleared without writing on Alpha", in: again) {
+            !again.buttons["labs-resume"].firstMatch.exists
+                && again.staticTexts["Alpha · Launch"].firstMatch.exists && !added.exists
+        }
+        goBack(in: again)
+        let beta = again.buttons[LabSamples.server(LabSamples.beta)].firstMatch
+        waitUntil("Back on the sample servers", in: again) { beta.exists }
+        if !again.buttons[LabSamples.project("shared", LabSamples.beta)].firstMatch.exists {
+            again.buttons[LabSamples.server(LabSamples.alpha)].firstMatch.swipeUp()
+        }
+        tap(LabSamples.project("shared", LabSamples.beta), in: again)
+        waitUntil("Beta has the only copy", in: again) {
+            again.staticTexts["Beta · Launch"].firstMatch.exists && added.exists
+                && again.staticTexts.matching(NSPredicate(format: "label == %@", "Beta draft")).count == 1
+        }
+    }
+
+    @MainActor
     func testCombinedWorkspaceSelectionAlsoFiltersSearch() {
         let app = openSamples(resetsSidebar: true)
         tap("labs-today", in: app)
@@ -205,8 +277,9 @@ final class LabSidebarUITests: XCTestCase {
 
     /// Opens Settings › About › Multi-Server Lab on the sample servers.
     @MainActor
-    private func openSamples(resetsSidebar: Bool) -> XCUIApplication {
-        let app = XCUIApplication.launchWithFixtures(defaults: LabSamples.defaults(resetsSidebar: resetsSidebar))
+    private func openSamples(resetsSidebar: Bool, restoreDraft: Bool = false) -> XCUIApplication {
+        let app = XCUIApplication.launchWithFixtures(
+            defaults: LabSamples.defaults(resetsSidebar: resetsSidebar, restoreDraft: restoreDraft))
         tap("account-button", in: app)
         let sync = app.buttons["settings-page-sync"].firstMatch
         waitUntil("Settings opens", in: app) { sync.exists }

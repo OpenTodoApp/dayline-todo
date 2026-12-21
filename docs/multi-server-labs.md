@@ -12,7 +12,9 @@ The [Debug-only Labs screen](labs-access.md) lets you edit in-memory sample task
 6. Create a view with an empty filter and add a project from each server via the context menu. A saved filter also includes matching projects. Check the source label when opening either row.
 
 7. In **Today**, select **All Workspaces**. Look for both Launch and Plan on both servers. Save a workspace view containing only Alpha Personal and Beta Team. Check the same sources in **Inbox** and under **More Lists** in **Upcoming**, **Assigned to Me** and **Search**. Search for `Plan` and check that only Beta matches. Hiding a project in the sidebar leaves these lists alone. Losing a saved source should leave a gap, even if it was the last source.
-8. Complete Alpha’s Launch task and undo it. Verify the identically numbered task on Beta remains open. In a combined list, add a task. With several sources you must choose the destination server and workspace. Check the task in that Inbox. From a project the destination is fixed. Close and reopen Labs. The view survives and the sample tasks reset.
+8. Complete Alpha’s Launch task and undo it. Verify the identically numbered task on Beta remains open. Rename Beta’s task, open Alpha’s project and choose **Undo Rename**. Check both titles.
+9. In a combined list, add a task. With several sources, choose the server and workspace. Set **Default Inbox** in the workspace menu and check that it only preselects a destination within the current selection. A project has a fixed target.
+10. Start a task in Beta’s Launch project and choose **Keep Draft**. Relaunch the app, open Alpha’s Launch project and choose **Resume Draft**. Check that the destination still names Beta and save. Only Beta should have the new task. **Discard Draft** clears a draft after confirmation. The single sample draft and default Inbox are stored locally in preferences. Use fictional text only. Closing Labs resets sample tasks and Undo history.
 
 ## Connected walkthrough on macOS and iOS
 
@@ -25,7 +27,7 @@ Closing the screen stops its sessions. Hiding Labs does not erase stored account
 
 ## Routing checks still required for 1.1 (#54, #61)
 
-Keep release enrolment disabled. The sample servers exercise colliding IDs for reads, capture, completion and undo in memory. Use a gated build with two writable test accounts for the remaining checks, and record automated, simulator and device results separately.
+Keep release enrolment disabled. The sample servers exercise colliding IDs for reads, capture, renaming, completion and undo in memory. `MultiServerOfflineTests` also exercises two temporary SQLite stores with identical task and command IDs, independent pending edits, restart, local undo and removal. Automatic sync is disabled for these tests. Use a gated build with two writable test accounts for the remaining checks, and record automated, simulator and device results separately.
 
 - On Mac, restore two windows with matching project and task IDs. Alternate focus during edit, retry and undo. Revoke a project, remove an account and retry old links and cross-window drops. Verify both servers' change histories.
 - On compact and wide iPhone, test search, pinned projects, capture, keyboard and VoiceOver. On a paired Watch and widgets, switch accounts with a detail open and a reminder pending. Check stale taps and completion actions.

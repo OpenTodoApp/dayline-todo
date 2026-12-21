@@ -29,12 +29,11 @@ struct LabTasks: View {
     let coordinator: AccountCoordinator
     let sidebar: LabSidebarModel
     let route: LabDestination
+    let actions: LabTaskActions
     let select: (WorkspaceRef) -> Void
     @State private var query = ""
-    @State private var adding = false
-    @State private var writing = false
+    @State private var editor: LabTaskEditor.Input?
     @State private var failed = false
-    @State private var undo: Routed<CommandID>?
 
     private var sources: [WorkspaceRef] {
         if let ref = route.project {
@@ -80,13 +79,36 @@ struct LabTasks: View {
                     lab("No available workspaces")
                 }
             }
-            if let undo {
+            if coordinator.isSample, let draft = actions.draft {
                 Button {
-                    undoCompletion(undo)
+                    editor = .init(draft: draft, resuming: true)
                 } label: {
-                    lab("Undo Completion")
+                    LabeledContent {
+                        if let source = draft.destination {
+                            coordinator.title(for: source, layout: sidebar.layout)
+                        }
+                    } label: {
+                        lab("Resume Draft")
+                    }
                 }
-                .disabled(writing)
+                .disabled(actions.writing)
+                .accessibilityIdentifier("labs-resume")
+            }
+            if let undo = actions.last,
+                let server = coordinator.browsableServers.first(where: { $0.id == undo.command.owner })
+            {
+                Button {
+                    Task {
+                        do { try await actions.undo(undo, on: coordinator) } catch { failed = true }
+                    }
+                } label: {
+                    LabeledContent {
+                        Text(verbatim: sidebar.layout.displayName(server))
+                    } label: {
+                        undo.isRename ? lab("Undo Rename") : lab("Undo Completion")
+                    }
+                }
+                .disabled(actions.writing)
                 .accessibilityIdentifier("labs-undo")
             }
             ForEach(visible, id: \.self) { source in
@@ -94,7 +116,10 @@ struct LabTasks: View {
                     LabTaskSection(
                         server: server, name: sidebar.layout.displayName(server), source: source,
                         project: route.project, list: route.list(query: query),
-                        writable: coordinator.isSample && !writing, complete: complete)
+                        writable: coordinator.isSample && !actions.writing, complete: complete,
+                        rename: { ref, title in
+                            editor = .init(draft: .init(title: title, destination: source), task: ref)
+                        })
                 }
             }
         }
@@ -103,21 +128,35 @@ struct LabTasks: View {
             if coordinator.isSample {
                 ToolbarItem(placement: .primaryAction) {
                     Button {
-                        adding = true
+                        if let draft = actions.draft {
+                            editor = .init(draft: draft, resuming: true)
+                        } else {
+                            let views = sidebar.layout.taskViews
+                            let partial =
+                                views.selectedView.map { !$0.sources.isSubset(of: visible) }
+                                ?? (coordinator.servers.count != coordinator.browsableServers.count)
+                            let target =
+                                route.project == nil
+                                ? views.initialInbox(in: visible, partial: partial) : visible.first
+                            editor = .init(draft: .init(destination: target, project: route.project))
+                        }
                     } label: {
                         Label {
-                            lab("Add Task")
+                            actions.draft == nil ? lab("Add Task") : lab("Resume Draft")
                         } icon: {
-                            Image(systemName: "plus")
+                            Image(systemName: actions.draft == nil ? "plus" : "square.and.pencil")
                         }
                     }
-                    .disabled(visible.isEmpty || writing)
+                    .keyboardShortcut("n", modifiers: .command)
+                    .disabled((visible.isEmpty && actions.draft == nil) || actions.writing)
                     .accessibilityIdentifier("labs-add-task")
                 }
             }
         }
-        .sheet(isPresented: $adding) {
-            LabCapture(coordinator: coordinator, sidebar: sidebar, sources: visible, project: route.project)
+        .sheet(item: $editor) { input in
+            LabTaskEditor(
+                coordinator: coordinator, sidebar: sidebar, actions: actions,
+                sources: input.resuming ? coordinator.listSources : visible, input: input)
         }
         .alert(lab("Could not change this task."), isPresented: $failed) {
             Button(role: .cancel) {
@@ -132,22 +171,9 @@ struct LabTasks: View {
     }
 
     private func complete(_ ref: TaskRef, workspace: WorkspaceID?) {
-        guard !writing else { return }
-        writing = true
         Task {
-            defer { writing = false }
-            do { undo = try await coordinator.completeSampleTask(ref, in: workspace) } catch { failed = true }
-        }
-    }
-
-    private func undoCompletion(_ command: Routed<CommandID>) {
-        guard !writing else { return }
-        writing = true
-        Task {
-            defer { writing = false }
             do {
-                try await coordinator.undoSampleCompletion(command)
-                undo = nil
+                try await actions.complete(ref, in: workspace, on: coordinator)
             } catch { failed = true }
         }
     }
@@ -177,6 +203,7 @@ private struct LabTaskSection: View {
     let list: CombinedTaskList?
     let writable: Bool
     let complete: (TaskRef, WorkspaceID?) -> Void
+    let rename: (TaskRef, String) -> Void
     @State private var rows: [TaskItem]?
 
     var body: some View {
@@ -198,6 +225,18 @@ private struct LabTaskSection: View {
                             .accessibilityIdentifier("labs-complete-\(ref.owner.storageValue)-\(item.id.rawValue)")
                         }
                         Text(taskTitle: item.title, locale: .current)
+                        if writable {
+                            Spacer()
+                            Button {
+                                rename(ref, item.title)
+                            } label: {
+                                Image(systemName: "pencil").frame(minWidth: 32, minHeight: 32)
+                            }
+                            .buttonStyle(.borderless)
+                            .accessibilityLabel(lab("Rename Task"))
+                            .accessibilityValue(Text(verbatim: "\(name) · \(item.title)"))
+                            .accessibilityIdentifier("labs-rename-\(ref.owner.storageValue)-\(item.id.rawValue)")
+                        }
                     }
                     .id(ref)
                 }

@@ -14,6 +14,7 @@ struct MultiServerLabView: View {
     @State private var sidebar: LabSidebarModel?
     @State private var service: LiveSignInService?
     @State private var access = AccessLoginController()
+    @State private var actions = LabTaskActions()
     @State private var closing = false
     @State private var problem: LabProblem?
     @State private var loginProblem: LabProblem?
@@ -88,7 +89,7 @@ struct MultiServerLabView: View {
             .navigationTitle(lab("Multi-server test"))
             .navigationDestination(item: $destination) { route in
                 if let coordinator, let sidebar {
-                    LabTasks(coordinator: coordinator, sidebar: sidebar, route: route) { choice in
+                    LabTasks(coordinator: coordinator, sidebar: sidebar, route: route, actions: actions) { choice in
                         switchWorkspace(choice, in: coordinator)
                     }
                     .id(route)
@@ -175,6 +176,7 @@ struct MultiServerLabView: View {
                     // Removal may finish locally even if credential cleanup reports an error.
                     if !coordinator.servers.contains(where: { $0.id == server.id }) {
                         sidebar.update { $0.forget(server.id) }
+                        actions.forget(server.id)
                     }
                 }
             } label: {
@@ -357,6 +359,7 @@ struct MultiServerLabView: View {
         do {
             if samples {
                 coordinator = try AccountCoordinator.samples()
+                actions = LabTaskActions(draft: LabCaptureDraftStore().load())
             } else {
                 let presenter = TimeLimitedAccessLogin(
                     access.presenter,
@@ -379,6 +382,7 @@ struct MultiServerLabView: View {
         closing = true
         await current.close()
         coordinator = nil
+        actions = LabTaskActions()
         sidebar = nil
         service = nil
         destination = nil

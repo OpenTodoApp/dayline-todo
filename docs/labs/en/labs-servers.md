@@ -24,7 +24,11 @@ Open the filter menu beside a server's name and turn workspaces on or off. You c
 
 **Today** and **Inbox** start with one workspace per server. In a list you can show all workspaces or save a selection under a name. **More Lists** opens Upcoming, Assigned to Me and Search. These lists use the same selection.
 
-On the sample servers you can complete tasks and undo a completion. When adding a task from a combined list, choose the server and workspace for its Inbox. In a project the destination is already set. Closing Labs resets the sample tasks.
+On the sample servers you can rename and complete tasks. Undo still applies to the original server after you switch lists. Its name appears next to the action.
+
+In the workspace menu, choose **Default Inbox** to set a destination for combined lists. An open project or a single workspace takes priority. If a combined list has several destinations and your default is missing, choose an Inbox yourself.
+
+Use **Keep Draft** to save one unfinished task and its destination. **Resume Draft** opens it from any sample list, even after a restart. If its project disappears, the text stays available. Choose **Discard Draft** to remove it. Only use fictional data. The draft stays on this device until you discard it or add the task. Closing Labs resets the sample tasks.
 
 ## Hide projects and save views
 

@@ -24,7 +24,11 @@ Wähle den Namen eines Servers, um seine Projekte ein- oder auszuklappen. Unterp
 
 **Heute** und **Eingang** verwenden anfangs je Server einen Arbeitsbereich. In einer Liste kannst du auch alle Arbeitsbereiche einblenden oder eine Auswahl unter einem Namen speichern. **Weitere Listen** öffnet die anstehenden Aufgaben, deine Zuweisungen und die Suche. Für alle gilt dieselbe Auswahl.
 
-Auf den Beispielservern kannst du Aufgaben erledigen und das Erledigen rückgängig machen. Beim Hinzufügen aus einer gemeinsamen Liste wählst du den Eingang anhand von Server und Arbeitsbereich. In einem Projekt steht das Ziel bereits fest. Wenn du Labs schließt, werden die Beispielaufgaben zurückgesetzt.
+Auf den Beispielservern kannst du Aufgaben umbenennen und erledigen. **Rückgängig** wirkt auch nach einem Listenwechsel auf dem ursprünglichen Server. Neben der Aktion steht dessen Name.
+
+Im Arbeitsbereichsmenü kannst du unter **Standardeingang** das Ziel für gemeinsame Listen festlegen. Ein geöffnetes Projekt oder ein einzelner Arbeitsbereich hat Vorrang. Fehlt der Standardeingang in einer gemeinsamen Liste mit mehreren Zielen, wählst du den Eingang selbst.
+
+Mit **Entwurf behalten** sicherst du eine angefangene Aufgabe samt Ziel. **Entwurf fortsetzen** öffnet sie auch nach einem Neustart in jeder Beispielliste. Wenn das Projekt fehlt, bleibt der Text erhalten. Mit **Entwurf verwerfen** löschst du ihn. Verwende nur erfundene Daten. Der Entwurf bleibt lokal gespeichert, bis du ihn verwirfst oder die Aufgabe anlegst. Wenn du Labs schließt, werden die Beispielaufgaben zurückgesetzt.
 
 ## Projekte ausblenden und Ansichten sichern
 

@@ -19,6 +19,7 @@ public struct WorkspaceViews: Codable, Hashable, Sendable {
 
     public private(set) var saved: [Saved] = []
     public private(set) var selection: Selection = .current
+    public var captureDefault: WorkspaceRef?
 
     public init() {}
 
@@ -53,9 +54,18 @@ public struct WorkspaceViews: Codable, Hashable, Sendable {
 
     /// Keep an empty named list empty after removing its last account.
     public mutating func forget(_ owner: RouteOwner) {
+        if captureDefault?.owner == owner { captureDefault = nil }
         saved = saved.map { view in
             Saved(id: view.id, name: view.name, sources: view.sources.filter { $0.owner != owner })
         }
+    }
+
+    /// Only seed a new Inbox draft. A partial selection is still ambiguous if
+    /// another source is missing. Existing drafts and project targets take priority.
+    public func initialInbox(in visible: [WorkspaceRef], partial: Bool) -> WorkspaceRef? {
+        if !partial, visible.count == 1 { return visible.first }
+        guard let captureDefault, visible.contains(captureDefault) else { return nil }
+        return captureDefault
     }
 
     /// Preserve display order and take a source only once. Never resolve a vanished

@@ -158,6 +158,8 @@ REQUIRED_FLOWS = {
         "testWorkspaceFilterLeavesTodayAndInboxAlone",
         "testCombinedCompletionAndCaptureStayWithTheirServer",
         "testCombinedWorkspaceSelectionAlsoFiltersSearch",
+        "testRenameUndoFollowsOriginalServerAfterSwitch",
+        "testProjectDraftKeepsDestinationThroughRelaunch",
     ),
     "MacLabSidebarUITests": ("testFavoritesAndFoldingSurviveRelaunch", "testWorkspaceFilterLeavesTodayAlone"),
 }
