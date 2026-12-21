@@ -16,6 +16,8 @@ Sélectionnez les notes pour les modifier. Les titres, listes, liens et le texte
 
 Choisissez **Ajouter une sous-tâche** et appuyez sur Retour après chacune. Dans les listes, la flèche d’une tâche affiche ou masque ses sous-tâches ouvertes. La fraction à côté indique combien sont faites.
 
+Choisis **Suggérer des sous-tâches…** pour créer des étapes sur cet appareil à partir des notes ou du titre. Modifie les suggestions et sélectionne celles à ajouter.
+
 ## Ajouter un lieu
 
 Sélectionnez le signe plus, choisissez **Où** et tapez un nom, une adresse ou des coordonnées. La recherche d’adresse interroge votre propre serveur. **Ouvrir dans Plans** transmet le lieu à Plans, et seulement quand vous le choisissez.

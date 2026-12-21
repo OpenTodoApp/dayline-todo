@@ -17,7 +17,7 @@ L’app per Apple Watch mostra **Oggi** e accetta nuove attività dettate. Funzi
 - Toccare il segno più e dettare un’attività. Controlla la data riconosciuta, poi scegli **Aggiungi a In arrivo**.
 - Aggiungere la complicazione **Nuova attività** a un quadrante per iniziare subito a dettare.
 
-Progetti, ricerca e modifica si trovano su iPhone, iPad e Mac.
+Apri **Elenchi** per vedere la posta in arrivo, i prossimi sette giorni e fino a tre progetti preferiti. Scegli i progetti nelle impostazioni di Apple Watch su iPhone.
 
 ## Quando l’iPhone non è vicino
 

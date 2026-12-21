@@ -17,7 +17,7 @@ Die Watch-App zeigt **Heute** und nimmt neue Aufgaben per Diktat auf. Sie arbeit
 - Auf das Pluszeichen tippen und eine Aufgabe diktieren. Prüfe das erkannte Datum und wähle dann **Zum Eingang hinzufügen**.
 - Die Komplikation **Neue Aufgabe** auf ein Zifferblatt legen, um gleich zu diktieren.
 
-Projekte, Suche und Bearbeiten gibt es auf iPhone, iPad und Mac.
+Öffne **Listen** für den Eingang, die nächsten sieben Tage und bis zu drei Lieblingsprojekte. Wähle die Projekte auf dem iPhone in den Einstellungen für die Apple Watch aus.
 
 ## Wenn das iPhone nicht in der Nähe ist
 

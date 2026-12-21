@@ -16,6 +16,8 @@ Selecteer de notities om ze te wijzigen. Koppen, lijsten, links en vetgedrukte t
 
 Kies **Voeg subtaak toe** en druk na elke subtaak op Return. In lijsten toont of verbergt het pijltje bij een taak de open subtaken. De breuk ernaast geeft aan hoeveel er af zijn.
 
+Kies **Stel subtaken voor…** om op dit apparaat stappen te maken uit de notities of de titel. Bewerk de voorstellen en selecteer de stappen die je wilt toevoegen.
+
 ## Voeg een locatie toe
 
 Selecteer het plusteken, kies **Waar** en typ een naam, adres of coördinaten. Het zoeken naar een adres gaat via je eigen server. **Open in Kaarten** geeft de locatie door aan Apple Kaarten, en alleen wanneer je dat kiest.

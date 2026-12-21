@@ -31,3 +31,5 @@ Her günün görev eklemek için kendi yeri vardır ve bir görevi başka bir g�
 ## Takvim etkinliklerinizi görün
 
 **Ayarlar** › **Bugün ve Yaklaşan** altında **Takvim Etkinliklerini Göster**’i açın. Bu aygıtın takvimlerindeki etkinlikler görevlerinizin üstünde görünür. Dayline bunları yalnızca okur ve asla sunucunuza göndermez.
+
+Bugün bölümünde boş zaman bulmak için **Bugünü Planla…** seçeneğini kullanın. Zamanlamak için bir görevi onaylayın. Takvim erişimi olmasa da iş yükünü görebilirsiniz.

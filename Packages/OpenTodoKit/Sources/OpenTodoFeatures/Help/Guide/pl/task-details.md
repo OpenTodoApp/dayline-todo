@@ -16,6 +16,8 @@ Zaznacz notatki, aby je edytować. Nagłówki, listy, łącza i pogrubiony tekst
 
 Wybierz **Dodaj podzadanie** i naciskaj Return po każdym z nich. Na listach strzałka przy zadaniu pokazuje lub ukrywa jego otwarte podzadania. Ułamek obok pokazuje, ile z nich jest gotowych.
 
+Wybierz **Zaproponuj podzadania…**, aby na tym urządzeniu utworzyć kroki z notatek lub tytułu. Edytuj propozycje i zaznacz tylko te kroki, które chcesz dodać.
+
 ## Dodaj miejsce
 
 Zaznacz znak plus, wybierz **Gdzie** i wpisz nazwę, adres lub współrzędne. Wyszukiwanie adresu pyta Twój własny serwer. **Otwórz w Mapach** przekazuje miejsce do Map Apple, i to tylko wtedy, gdy to wybierzesz.

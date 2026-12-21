@@ -16,6 +16,8 @@ Seleziona le note per modificarle. Intestazioni, elenchi, link e testo in grasse
 
 Scegli **Aggiungi sottoattività** e premi A capo dopo ognuna. Negli elenchi, la freccia su un’attività mostra o nasconde le sue sottoattività aperte. La frazione accanto indica quante sono fatte.
 
+Scegli **Suggerisci sottoattività…** per ricavare i passaggi dalle note o dal titolo su questo dispositivo. Modifica i suggerimenti e seleziona quelli da aggiungere.
+
 ## Aggiungi un luogo
 
 Seleziona il segno più, scegli **Dove** e scrivi un nome, un indirizzo o delle coordinate. La ricerca degli indirizzi interroga il tuo server. **Apri in Mappe** passa il luogo a Mappe, e solo quando lo scegli.

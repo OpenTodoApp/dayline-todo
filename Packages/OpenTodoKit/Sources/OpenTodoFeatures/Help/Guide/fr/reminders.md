@@ -12,6 +12,8 @@ Dayline affiche les rappels de vos tâches sous forme de notifications. Sur l’
 
 Dayline programme les rappels des sept prochains jours à chaque synchronisation. Depuis une notification, vous pouvez terminer la tâche ou demander un nouveau rappel plus tard.
 
+Reporter le rappel ne modifie pas la tâche. Si l’option **Déplacer à demain** est disponible, la confirmer change la date prévue et conserve l’heure.
+
 Désactivez **Afficher les titres des tâches** si d’autres personnes peuvent voir votre écran. Les notifications indiquent alors seulement qu’il y a un rappel et quand la tâche est prévue. Les notifications sur les tâches partagées disent alors seulement « Une tâche partagée ».
 
 ## Rappels à un endroit

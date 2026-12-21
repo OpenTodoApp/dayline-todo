@@ -16,6 +16,8 @@ Wähle die Notizen, um sie zu bearbeiten. Überschriften, Listen, Links und fett
 
 Wähle **Unteraufgabe hinzufügen** und drücke nach jeder den Zeilenschalter. In Listen blendet der Pfeil an einer Aufgabe ihre offenen Unteraufgaben ein oder aus. Der Bruch daneben zeigt, wie viele erledigt sind.
 
+Wähle **Unteraufgaben vorschlagen …**, um auf diesem Gerät aus Notizen oder dem Titel einzelne Schritte zu machen. Bearbeite die Vorschläge und wähle aus, welche du hinzufügen möchtest.
+
 ## Einen Ort ergänzen
 
 Wähle das Pluszeichen, dann **Ort**, und gib einen Namen, eine Adresse oder Koordinaten ein. Die Adresssuche fragt deinen eigenen Server. **In Karten öffnen** gibt den Ort an Apple Karten weiter, und nur, wenn du es wählst.

@@ -17,7 +17,7 @@ O app do Watch mostra **Hoje** e recebe novas tarefas por ditado. Ele funciona j
 - Tocar no sinal de mais e ditar uma tarefa. Confira a data reconhecida e escolha **Adicionar à Entrada**.
 - Adicionar a complicação **Nova Tarefa** a um mostrador para começar a ditar na hora.
 
-Projetos, busca e edição ficam no iPhone, iPad e Mac.
+Abra **Listas** para ver a caixa de entrada, os próximos sete dias e até três projetos favoritos. Escolha os projetos nos ajustes do Apple Watch no iPhone.
 
 ## Quando o iPhone não está por perto
 

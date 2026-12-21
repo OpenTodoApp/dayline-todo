@@ -16,6 +16,8 @@ Notları düzenlemek için seçin. Başlıklar, listeler, bağlantılar ve kalı
 
 **Alt görev ekle**’yi seçin ve her birinden sonra Return’e basın. Listelerde bir görevdeki ok, açık alt görevlerini gösterir ya da gizler. Yanındaki kesir kaçının bittiğini söyler.
 
+Bu aygıtta notlardan veya başlıktan adımlar oluşturmak için **Alt Görev Öner…** seçeneğini kullanın. Önerileri düzenleyip yalnızca eklemek istediğiniz adımları seçin.
+
 ## Bir yer ekleyin
 
 Artı işaretini seçin, **Nerede**’yi seçin ve bir ad, adres ya da koordinat yazın. Adres araması kendi sunucunuza sorar. **Harita’da Aç**, yeri Apple Harita’ya yalnızca siz seçtiğinizde verir.

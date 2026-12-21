@@ -31,3 +31,5 @@ Chaque jour a son propre emplacement pour ajouter une tâche, et vous pouvez fai
 ## Voir les événements de votre calendrier
 
 Activez **Afficher les événements du calendrier** dans **Réglages** › **Aujourd’hui et À venir**. Les événements des calendriers de cet appareil apparaissent au-dessus de vos tâches. Dayline se contente de les lire et ne les envoie jamais à votre serveur.
+
+Dans Aujourd’hui, choisis **Planifier aujourd’hui…** pour trouver un créneau. Confirme une tâche pour la planifier. Même sans accès au calendrier, tu peux consulter ta charge de travail.

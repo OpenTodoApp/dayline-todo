@@ -31,3 +31,5 @@ Każdy dzień ma własne miejsce na dodanie zadania, a zadanie możesz przeciąg
 ## Zobacz wydarzenia z kalendarza
 
 Włącz **Pokazuj wydarzenia z kalendarza** w sekcji **Ustawienia** › **Dzisiaj i Nadchodzące**. Wydarzenia z kalendarzy tego urządzenia pojawią się nad Twoimi zadaniami. Dayline tylko je odczytuje i nigdy nie wysyła ich na Twój serwer.
+
+W widoku Dzisiaj wybierz **Zaplanuj dzisiaj…**, aby znaleźć wolny czas. Potwierdź jedno zadanie, aby je zaplanować. Nawet bez dostępu do kalendarza możesz sprawdzić ilość pracy.

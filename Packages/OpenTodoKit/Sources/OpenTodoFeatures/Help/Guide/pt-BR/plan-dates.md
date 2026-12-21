@@ -31,3 +31,5 @@ Cada dia tem o próprio lugar para adicionar uma tarefa, e você pode arrastar u
 ## Veja os eventos do calendário
 
 Ative **Mostrar Eventos do Calendário** em **Ajustes** › **Hoje e Próximas**. Os eventos dos calendários deste dispositivo aparecem acima das suas tarefas. O Dayline só os lê e nunca os envia ao seu servidor.
+
+Em Hoje, escolha **Planejar hoje…** para encontrar um horário livre. Confirme uma tarefa para agendá-la. Mesmo sem acesso ao calendário, você pode ver a carga de trabalho.

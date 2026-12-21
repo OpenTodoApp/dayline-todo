@@ -31,3 +31,5 @@ Elke dag heeft een eigen plek om een taak toe te voegen, en je kunt een taak naa
 ## Bekijk je agenda-activiteiten
 
 Schakel **Toon agenda-activiteiten** in onder **Instellingen** › **Vandaag en Binnenkort**. Activiteiten uit de agenda's van dit apparaat verschijnen boven je taken. Dayline leest ze alleen en stuurt ze nooit naar je server.
+
+Kies in Vandaag voor **Vandaag plannen…** om vrije tijd te vinden. Bevestig één taak om die in te plannen. Ook zonder toegang tot je agenda zie je hoeveel werk er is.

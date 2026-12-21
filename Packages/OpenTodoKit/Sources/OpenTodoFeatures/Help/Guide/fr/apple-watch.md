@@ -17,7 +17,7 @@ L’app de la montre affiche **Aujourd’hui** et prend de nouvelles tâches par
 - Toucher le signe plus et dicter une tâche. Vérifiez la date reconnue, puis choisissez **Ajouter à la boîte de réception**.
 - Ajouter la complication **Nouvelle tâche** à un cadran pour commencer à dicter immédiatement.
 
-Les projets, la recherche et la modification se trouvent sur l’iPhone, l’iPad et le Mac.
+Ouvre **Listes** pour voir la boîte de réception, les sept prochains jours et jusqu’à trois projets favoris. Choisis ces projets dans les réglages de l’Apple Watch sur ton iPhone.
 
 ## Quand l’iPhone n’est pas à proximité
 

@@ -12,6 +12,8 @@ Dayline pokazuje przypomnienia Twoich zadań jako powiadomienia. Na iPhonie moż
 
 Przy każdej synchronizacji Dayline planuje przypomnienia na najbliższe siedem dni. Z poziomu powiadomienia możesz ukończyć zadanie lub poprosić o ponowne przypomnienie później.
 
+Drzemka opóźnia tylko powiadomienie. Jeśli opcja **Przenieś na Jutro** jest dostępna, jej potwierdzenie zmienia datę zadania bez zmiany godziny.
+
 Wyłącz **Pokazuj tytuły zadań**, jeśli inni mogą widzieć Twój ekran. Powiadomienia mówią wtedy tylko, że jest przypomnienie i kiedy mija termin zadania. Powiadomienia o wspólnych zadaniach mówią wtedy tylko „Wspólne zadanie”.
 
 ## Przypomnienia w danym miejscu

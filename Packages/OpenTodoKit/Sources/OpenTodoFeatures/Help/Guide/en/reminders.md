@@ -12,6 +12,8 @@ Dayline shows the reminders of your tasks as notifications. On iPhone it can als
 
 Dayline schedules the reminders of the next seven days each time it syncs. From a notification you can complete the task or be reminded again later.
 
+Snoozing changes only the alert. If **Move to Tomorrow** is available, confirming it changes the task’s due date and keeps its time.
+
 Turn off **Show task titles** if others can see your screen. Notifications then say only that there is a reminder, and when the task is due. Notifications about shared tasks then say only “A shared task”.
 
 ## Reminders at a place

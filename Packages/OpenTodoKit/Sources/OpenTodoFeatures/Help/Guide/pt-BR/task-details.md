@@ -16,6 +16,8 @@ Selecione as notas para editá-las. Cabeçalhos, listas, links e texto em negrit
 
 Escolha **Adicionar subtarefa** e pressione Return após cada uma. Nas listas, a seta em uma tarefa mostra ou oculta as subtarefas abertas dela. A fração ao lado diz quantas estão concluídas.
 
+Escolha **Sugerir subtarefas…** para criar etapas a partir das notas ou do título neste dispositivo. Edite as sugestões e selecione as que deseja adicionar.
+
 ## Adicione um local
 
 Selecione o sinal de mais, escolha **Onde** e digite um nome, um endereço ou coordenadas. A busca de endereços consulta o seu próprio servidor. **Abrir no Mapas** passa o local para o Apple Mapas, e só quando você escolhe.

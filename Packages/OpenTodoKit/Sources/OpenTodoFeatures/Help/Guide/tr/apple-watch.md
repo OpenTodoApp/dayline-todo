@@ -17,7 +17,7 @@ Watch uygulaması **Bugün**’ü gösterir ve dikteyle yeni görevler alır. iP
 - Artı işaretine dokunun ve bir görevi dikte edin. Tanınan tarihi kontrol edin, sonra **Gelen Kutusu’na Ekle**’yi seçin.
 - Dikteye hemen başlamak için **Yeni Görev** komplikasyonunu bir saat kadranına ekleyin.
 
-Projeler, arama ve düzenleme iPhone, iPad ve Mac’tedir.
+Gelen kutusunu, gelecek yedi günü ve en fazla üç favori projeyi görmek için **Listeler** bölümünü açın. Projeleri iPhone’daki Apple Watch ayarlarında seçin.
 
 ## iPhone yakında değilken
 

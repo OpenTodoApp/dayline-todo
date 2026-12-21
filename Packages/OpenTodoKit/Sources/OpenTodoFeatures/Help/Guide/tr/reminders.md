@@ -12,6 +12,8 @@ Dayline görevlerinizin hatırlatıcılarını bildirim olarak gösterir. iPhone
 
 Dayline her eşzamanlamada önümüzdeki yedi günün hatırlatıcılarını planlar. Bir bildirimden görevi tamamlayabilir ya da daha sonra yeniden hatırlatılmayı seçebilirsiniz.
 
+Erteleme yalnızca uyarıyı erteler. **Yarına Taşı** seçeneği varsa onayladığınızda görevin tarihi değişir, saati aynı kalır.
+
 Ekranınızı başkaları görebiliyorsa **Görev başlıklarını göster**’i kapatın. Bildirimler o zaman yalnızca bir hatırlatıcı olduğunu ve görevin ne zaman bittiğini söyler. Paylaşılan görevlerle ilgili bildirimler de yalnızca “Paylaşılan bir görev” der.
 
 ## Bir yerde hatırlatıcılar

@@ -17,7 +17,7 @@ La app del reloj muestra **Hoy** y recoge tareas nuevas por dictado. Funciona ju
 - Tocar el signo más y dictar una tarea. Revisa la fecha reconocida y elige **Añadir a la Entrada**.
 - Añadir la complicación **Nueva tarea** a una esfera para empezar a dictar al instante.
 
-Los proyectos, la búsqueda y la edición están en el iPhone, el iPad y el Mac.
+Abre **Listas** para ver la entrada, los próximos siete días y hasta tres proyectos favoritos. Elige los proyectos en los ajustes del Apple Watch en el iPhone.
 
 ## Cuando el iPhone no está cerca
 

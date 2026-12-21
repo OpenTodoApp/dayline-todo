@@ -12,6 +12,8 @@ O Dayline mostra os lembretes das suas tarefas como notificações. No iPhone, e
 
 O Dayline agenda os lembretes dos próximos sete dias toda vez que sincroniza. A partir de uma notificação, você pode concluir a tarefa ou ser lembrado de novo mais tarde.
 
+Adiar o alerta não altera a tarefa. Se a opção **Mover para Amanhã** estiver disponível, confirme para mudar a data de vencimento e manter a hora.
+
 Desative **Mostrar títulos das tarefas** se outras pessoas puderem ver a sua tela. As notificações então dizem só que há um lembrete e quando a tarefa vence. As notificações sobre tarefas compartilhadas dizem só “Uma tarefa compartilhada”.
 
 ## Lembretes em um local

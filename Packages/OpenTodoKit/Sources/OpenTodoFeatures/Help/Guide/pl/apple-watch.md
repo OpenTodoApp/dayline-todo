@@ -17,7 +17,7 @@ Aplikacja na zegarek pokazuje listę **Dzisiaj** i przyjmuje nowe zadania dyktow
 - Stuknąć znak plus i podyktować zadanie. Sprawdź rozpoznaną datę, a potem wybierz **Dodaj do Skrzynki odbiorczej**.
 - Dodać komplikację **Nowe zadanie** do tarczy zegarka, aby od razu zacząć dyktować.
 
-Projekty, wyszukiwanie i edycja są na iPhonie, iPadzie i Macu.
+Otwórz **Listy**, aby zobaczyć skrzynkę odbiorczą, najbliższe siedem dni i maksymalnie trzy ulubione projekty. Wybierz projekty w ustawieniach Apple Watch na iPhonie.
 
 ## Gdy iPhone nie jest w pobliżu
 

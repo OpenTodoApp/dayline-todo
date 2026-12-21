@@ -31,3 +31,5 @@ Ogni giorno ha il suo spazio per aggiungere un’attività, e puoi trascinare un
 ## Vedi gli eventi del calendario
 
 Attiva **Mostra eventi del calendario** in **Impostazioni** › **Oggi e In programma**. Gli eventi dei calendari di questo dispositivo compaiono sopra le tue attività. Dayline li legge soltanto e non li invia mai al tuo server.
+
+In Oggi, scegli **Pianifica oggi…** per trovare del tempo libero. Conferma un’attività per programmarla. Anche senza accesso al calendario puoi vedere il carico di lavoro.

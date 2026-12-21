@@ -12,6 +12,8 @@ Dayline toont de herinneringen van je taken als meldingen. Op de iPhone kan het 
 
 Dayline plant bij elke synchronisatie de herinneringen van de komende zeven dagen. Vanuit een melding kun je de taak voltooien of je later opnieuw laten herinneren.
 
+Sluimeren stelt alleen de melding uit. Als **Verplaats naar Morgen** beschikbaar is, verandert na bevestiging de datum van de taak en blijft de tijd gelijk.
+
 Schakel **Toon taaktitels** uit als anderen je scherm kunnen zien. Meldingen zeggen dan alleen dat er een herinnering is en wanneer de taak vervalt. Meldingen over gedeelde taken zeggen dan alleen “Een gedeelde taak”.
 
 ## Herinneringen op een locatie

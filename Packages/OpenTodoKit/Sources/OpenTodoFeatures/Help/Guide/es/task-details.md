@@ -16,6 +16,8 @@ Selecciona las notas para editarlas. Los encabezados, listas, enlaces y el texto
 
 Elige **Añadir subtarea** y pulsa Retorno después de cada una. En las listas, la flecha de una tarea muestra u oculta sus subtareas abiertas. La fracción de al lado indica cuántas están hechas.
 
+Elige **Sugerir subtareas…** para obtener pasos a partir de las notas o del título en este dispositivo. Edita las sugerencias y selecciona las que quieras añadir.
+
 ## Añade un lugar
 
 Selecciona el signo más, elige **Dónde** y escribe un nombre, una dirección o unas coordenadas. La búsqueda de direcciones consulta tu propio servidor. **Abrir en Mapas** pasa el lugar a Mapas de Apple, y solo cuando lo eliges.

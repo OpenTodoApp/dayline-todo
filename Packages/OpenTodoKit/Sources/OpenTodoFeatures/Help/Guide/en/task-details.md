@@ -16,6 +16,8 @@ Select the notes to edit them. Headings, lists, links and bold text are shown fo
 
 Choose **Add subtask** and press Return after each one. In lists, the arrow on a task shows or hides its open subtasks. The fraction beside it says how many are done.
 
+Choose **Suggest Subtasks…** to turn notes or a title into steps on this device. Edit the suggestions and select just the ones you want to add.
+
 ## Add a place
 
 Select the plus sign, choose **Where** and type a name, address or coordinates. Address search asks your own server. **Open in Maps** hands the place to Apple Maps, and only when you choose it.

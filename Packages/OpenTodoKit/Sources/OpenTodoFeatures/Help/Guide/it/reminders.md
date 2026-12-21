@@ -12,6 +12,8 @@ Dayline mostra i promemoria delle tue attività come notifiche. Su iPhone può a
 
 Dayline programma i promemoria dei prossimi sette giorni a ogni sincronizzazione. Da una notifica puoi completare l’attività o fartela ricordare più tardi.
 
+Posticipare l’avviso non modifica l’attività. Se è disponibile **Sposta a domani**, confermando cambi la data di scadenza e mantieni l’ora.
+
 Disattiva **Mostra i titoli delle attività** se altre persone possono vedere il tuo schermo. Le notifiche diranno allora solo che c’è un promemoria e quando scade l’attività. Le notifiche sulle attività condivise diranno solo «Un’attività condivisa».
 
 ## Promemoria in un luogo

@@ -31,3 +31,5 @@ Cada día tiene su propio sitio para añadir una tarea, y puedes arrastrar una t
 ## Consulta los eventos de tu calendario
 
 Activa **Mostrar eventos del calendario** en **Ajustes** › **Hoy y Próximo**. Los eventos de los calendarios de este dispositivo aparecen encima de tus tareas. Dayline solo los lee y nunca los envía a tu servidor.
+
+En Hoy, elige **Planificar hoy…** para buscar un hueco. Confirma una tarea para programarla. Sin acceso al calendario puedes ver la carga de trabajo.

@@ -12,6 +12,8 @@ Dayline muestra los recordatorios de tus tareas como notificaciones. En el iPhon
 
 Dayline programa los recordatorios de los siete días siguientes cada vez que sincroniza. Desde una notificación puedes completar la tarea o pedir que te lo recuerde más tarde.
 
+Posponer el aviso no cambia la tarea. Si se ofrece **Mover a Mañana**, al confirmar cambias la fecha de vencimiento y mantienes la hora.
+
 Desactiva **Mostrar títulos de las tareas** si otras personas pueden ver tu pantalla. Así, las notificaciones solo dicen que hay un recordatorio y cuándo vence la tarea. Las notificaciones sobre tareas compartidas solo dicen «Una tarea compartida».
 
 ## Recordatorios en un lugar

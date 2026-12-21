@@ -17,7 +17,7 @@ De Watch-app toont **Vandaag** en neemt nieuwe taken aan via dicteren. Ze werkt 
 - Op het plusteken tikken en een taak dicteren. Controleer de herkende datum en kies dan **Voeg toe aan Inbox**.
 - De complicatie **Nieuwe taak** aan een wijzerplaat toevoegen om meteen te dicteren.
 
-Projecten, zoeken en wijzigen vind je op de iPhone, iPad en Mac.
+Open **Lijsten** voor de inbox, de komende zeven dagen en maximaal drie favoriete projecten. Kies de projecten in de instellingen voor de Apple Watch op je iPhone.
 
 ## Als de iPhone niet in de buurt is
 
