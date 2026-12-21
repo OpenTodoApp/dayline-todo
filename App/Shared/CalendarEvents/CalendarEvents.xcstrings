@@ -34,6 +34,12 @@
             "value" : "%1$lld sur %2$lld"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld में से %1$lld"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -102,6 +108,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toute la journée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरे दिन"
           }
         },
         "it" : {
@@ -175,6 +187,12 @@
             "value" : "Toute la journée · Jour %1$lld sur %2$lld"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरे दिन · %2$lld में से दिन %1$lld"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -243,6 +261,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Autoriser l’accès au calendrier…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कैलेंडर ऐक्सेस की अनुमति दें…"
           }
         },
         "it" : {
@@ -316,6 +340,12 @@
             "value" : "Événements du calendrier"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कैलेंडर इवेंट"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -384,6 +414,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’accès au calendrier n’est pas autorisé sur cet appareil."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस डिवाइस पर कैलेंडर ऐक्सेस की अनुमति नहीं है।"
           }
         },
         "it" : {
@@ -457,6 +493,12 @@
             "value" : "Événement du calendrier : %1$@, %2$@, calendrier %3$@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कैलेंडर इवेंट: %1$@, %2$@, कैलेंडर %3$@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -526,6 +568,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Événements du calendrier"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कैलेंडर इवेंट"
           }
         },
         "it" : {
@@ -598,6 +646,12 @@
             "value" : "Calendriers"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कैलेंडर"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -666,6 +720,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choisissez les calendriers dont les événements apparaissent dans Aujourd’hui et À venir."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वे कैलेंडर चुनें जिनके इवेंट आज और आगामी में दिखाई दें।"
           }
         },
         "it" : {
@@ -738,6 +798,12 @@
             "value" : "Dayline peut seulement ajouter des événements, pas les lire. Autorisez l’accès complet dans les Réglages du système."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline केवल इवेंट जोड़ सकता है, उन्हें पढ़ नहीं सकता। सिस्टम सेटिंग्ज़ में पूरे ऐक्सेस की अनुमति दें।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -808,6 +874,12 @@
             "value" : "Dayline ne peut pas lire vos calendriers : l’accès au calendrier est désactivé. Autorisez l’accès complet dans les Réglages du système."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline आपके कैलेंडर नहीं पढ़ सकता: कैलेंडर ऐक्सेस बंद है। सिस्टम सेटिंग्ज़ में पूरे ऐक्सेस की अनुमति दें।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -876,6 +948,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline a besoin d’accéder à vos calendriers pour afficher leurs événements."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इवेंट दिखाने के लिए Dayline को आपके कैलेंडर का ऐक्सेस चाहिए।"
           }
         },
         "it" : {
@@ -949,6 +1027,12 @@
             "value" : "À partir de %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ से"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1017,6 +1101,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun calendrier n’est choisi, donc aucun événement n’est affiché."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई कैलेंडर नहीं चुना गया है, इसलिए कोई इवेंट नहीं दिखाया जाता।"
           }
         },
         "it" : {
@@ -1089,6 +1179,12 @@
             "value" : "Uniquement sur cet appareil"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "केवल इस डिवाइस पर"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1157,6 +1253,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrir Réglages"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेटिंग्ज़ खोलें"
           }
         },
         "it" : {
@@ -1229,6 +1331,12 @@
             "value" : "Ouvre l’événement dans Calendrier"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इवेंट को कैलेंडर में खोलता है"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1299,6 +1407,12 @@
             "value" : "Lus depuis les calendriers de cet appareil pour les afficher dans Aujourd’hui et À venir. Jamais envoyés à votre serveur."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज और आगामी में दिखाने के लिए इस डिवाइस के कैलेंडर से पढ़ा जाता है। आपके सर्वर पर कभी नहीं भेजा जाता।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1367,6 +1481,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Afficher les événements du calendrier"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कैलेंडर इवेंट दिखाएँ"
           }
         },
         "it" : {
@@ -1440,6 +1560,12 @@
             "value" : "Jusqu’à %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ तक"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1510,6 +1636,12 @@
             "value" : "Événement sans titre"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बिना शीर्षक का इवेंट"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1578,6 +1710,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les événements de vos calendriers apparaissent au-dessus de vos tâches dans Aujourd’hui et À venir, en lecture seule. Dayline les lit sur cet appareil et ne les envoie jamais nulle part."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके कैलेंडर के इवेंट आज और आगामी में आपके कार्यों के ऊपर, केवल पढ़ने के लिए दिखाई देते हैं। Dayline उन्हें इसी डिवाइस पर पढ़ता है और उन्हें कहीं नहीं भेजता।"
           }
         },
         "it" : {

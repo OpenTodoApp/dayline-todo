@@ -33,6 +33,12 @@
             "value" : "Actualiser"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रीफ़्रेश करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",

@@ -34,6 +34,12 @@
             "value" : "Impossible d’ouvrir une nouvelle tâche. Ouvrez Dayline et ajoutez-la là-bas."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया कार्य नहीं खोला जा सका। Dayline खोलें और उसे वहाँ जोड़ें।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -104,6 +110,12 @@
             "value" : "Nouvelle tâche"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया कार्य"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -172,6 +184,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre Dayline avec une nouvelle tâche prête à être saisie."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline को टाइप करने के लिए तैयार नए कार्य के साथ खोलता है।"
           }
         },
         "it" : {

@@ -34,6 +34,12 @@
             "value" : "%@ · %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -103,6 +109,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ Définir Quand : %@ ?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ कब सेट करें: %@?"
           }
         },
         "it" : {
@@ -175,6 +187,12 @@
             "value" : "Ajouter"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जोड़ें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -243,6 +261,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter un commentaire"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टिप्पणी जोड़ें"
           }
         },
         "it" : {
@@ -315,6 +339,12 @@
             "value" : "Ajouter un rappel"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रिमाइंडर जोड़ें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -383,6 +413,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter une sous-tâche"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सबटास्क जोड़ें"
           }
         },
         "it" : {
@@ -455,6 +491,12 @@
             "value" : "Ajouter un lieu…"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लोकेशन जोड़ें…"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -523,6 +565,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajoutez d’abord un lieu avec un point sur la carte."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पहले मैप पर एक बिंदु के साथ लोकेशन जोड़ें।"
           }
         },
         "it" : {
@@ -595,6 +643,12 @@
             "value" : "Ajouter une sous-tâche"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सबटास्क जोड़ें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -663,6 +717,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La recherche d’adresses est désactivée pour votre compte ou votre serveur. Les noms, coordonnées et lieux enregistrés fonctionnent toujours."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके अकाउंट या सर्वर के लिए पता खोज बंद है। नाम, निर्देशांक और सहेजी गई लोकेशन फिर भी काम करती हैं।"
           }
         },
         "it" : {
@@ -735,6 +795,12 @@
             "value" : "La recherche d’adresses n’est pas disponible ici."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पता खोज यहाँ उपलब्ध नहीं है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -803,6 +869,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La recherche d’adresses nécessite une connexion à votre serveur."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पता खोज के लिए आपके सर्वर से कनेक्शन चाहिए।"
           }
         },
         "it" : {
@@ -875,6 +947,12 @@
             "value" : "La recherche d’adresses envoie ce que vous saisissez à votre serveur OpenTodo, qui le recherche avec son fournisseur de cartes. Rien n’est envoyé à Apple, et votre position n’est jamais envoyée."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पता खोज आपकी टाइप की गई चीज़ आपके OpenTodo सर्वर पर भेजती है, जो उसे अपने मैप प्रदाता से खोजता है। Apple को कुछ नहीं जाता, और आपकी लोकेशन कभी नहीं भेजी जाती।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -943,6 +1021,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajoute une date, une échéance, une règle de répétition, une priorité, une étiquette, un lieu ou un rappel"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तिथि, डेडलाइन, दोहराव नियम, प्राथमिकता, लेबल, लोकेशन या रिमाइंडर जोड़ता है"
           }
         },
         "it" : {
@@ -1015,6 +1099,12 @@
             "value" : "Ajoute une date, une échéance, une règle de répétition, une priorité, une étiquette, un lieu, un rappel ou un responsable"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तिथि, डेडलाइन, दोहराव नियम, प्राथमिकता, लेबल, लोकेशन, रिमाइंडर या असाइनी जोड़ता है"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1083,6 +1173,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajoute une sous-tâche à la fin de la liste"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चेकलिस्ट के अंत में एक सबटास्क जोड़ता है"
           }
         },
         "it" : {
@@ -1155,6 +1251,12 @@
             "value" : "Réactiver"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फिर से सक्रिय करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1223,6 +1325,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Actif"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सक्रिय"
           }
         },
         "it" : {
@@ -1295,6 +1403,12 @@
             "value" : "Dans un lieu"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी जगह पर"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1363,6 +1477,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Illisible sur cet appareil"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस डिवाइस पर पढ़ा नहीं जा सकता"
           }
         },
         "it" : {
@@ -1435,6 +1555,12 @@
             "value" : "Annuler"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रद्द करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1503,6 +1629,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Commentaire ajouté"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टिप्पणी जोड़ी गई"
           }
         },
         "it" : {
@@ -1575,6 +1707,12 @@
             "value" : "Commentaire supprimé"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टिप्पणी डिलीट की गई"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1643,6 +1781,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Créée : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ को बनाया गया"
           }
         },
         "it" : {
@@ -1715,6 +1859,12 @@
             "value" : "Date"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तिथि"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1783,6 +1933,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Échéance"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डेडलाइन"
           }
         },
         "it" : {
@@ -1855,6 +2011,12 @@
             "value" : "Modification de l’échéance"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डेडलाइन बदलाव"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1923,6 +2085,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Échéance modifiée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डेडलाइन बदली गई"
           }
         },
         "it" : {
@@ -1995,6 +2163,12 @@
             "value" : "Supprimer"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डिलीट करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2063,6 +2237,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprimer le commentaire"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टिप्पणी डिलीट करें"
           }
         },
         "it" : {
@@ -2135,6 +2315,12 @@
             "value" : "Ignorer la suggestion"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुझाव खारिज करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2203,6 +2389,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ignoré"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खारिज किया गया"
           }
         },
         "it" : {
@@ -2275,6 +2467,12 @@
             "value" : "Modifier le lieu…"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लोकेशन संपादित करें…"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2343,6 +2541,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modifier le rappel"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रिमाइंडर संपादित करें"
           }
         },
         "it" : {
@@ -2415,6 +2619,12 @@
             "value" : "Modifier…"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "संपादित करें…"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2483,6 +2693,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chiffré"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एन्क्रिप्टेड"
           }
         },
         "it" : {
@@ -2555,6 +2771,12 @@
             "value" : "Se déclenche sur cet appareil tant que Rappels de lieu est activé dans Réglages › Notifications."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेटिंग्ज़ › सूचनाएँ में लोकेशन रिमाइंडर चालू होने पर इस डिवाइस पर चलता है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2623,6 +2845,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se déclenche sur votre iPhone"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके iPhone पर चलता है"
           }
         },
         "it" : {
@@ -2695,6 +2923,12 @@
             "value" : "Boîte de réception"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इनबॉक्स"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2763,6 +2997,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Étiquettes"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेबल"
           }
         },
         "it" : {
@@ -2835,6 +3075,12 @@
             "value" : "Modification des étiquettes"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेबल बदलाव"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2903,6 +3149,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Étiquettes modifiées"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेबल बदले गए"
           }
         },
         "it" : {
@@ -2975,6 +3227,12 @@
             "value" : "Lieu"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लोकेशन"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3043,6 +3301,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modification du lieu"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लोकेशन बदलाव"
           }
         },
         "it" : {
@@ -3115,6 +3379,12 @@
             "value" : "Rappels de lieu"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लोकेशन रिमाइंडर"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3183,6 +3453,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lieu modifié"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लोकेशन बदली गई"
           }
         },
         "it" : {
@@ -3255,6 +3531,12 @@
             "value" : "Lieu retiré"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लोकेशन हटाई गई"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3323,6 +3605,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déplace la tâche vers un autre projet ou une autre section"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य को किसी दूसरे प्रोजेक्ट या सेक्शन में ले जाता है"
           }
         },
         "it" : {
@@ -3395,6 +3683,12 @@
             "value" : "Nom, adresse ou coordonnées"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नाम, पता या निर्देशांक"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3463,6 +3757,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nouveau rappel"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया रिमाइंडर"
           }
         },
         "it" : {
@@ -3535,6 +3835,12 @@
             "value" : "Semaine prochaine"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगला हफ़्ता"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3603,6 +3909,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sans date"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई तिथि नहीं"
           }
         },
         "it" : {
@@ -3675,6 +3987,12 @@
             "value" : "Sans échéance"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई डेडलाइन नहीं"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3743,6 +4061,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune priorité"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई प्राथमिकता नहीं"
           }
         },
         "it" : {
@@ -3815,6 +4139,12 @@
             "value" : "Sans section"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई सेक्शन नहीं"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3883,6 +4213,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune étiquette"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई लेबल नहीं"
           }
         },
         "it" : {
@@ -3955,6 +4291,12 @@
             "value" : "Aucun lieu trouvé"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई जगह नहीं मिली"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4023,6 +4365,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun projet"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई प्रोजेक्ट नहीं"
           }
         },
         "it" : {
@@ -4095,6 +4443,12 @@
             "value" : "Aucun"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई नहीं"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4163,6 +4517,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inactif"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सक्रिय नहीं"
           }
         },
         "it" : {
@@ -4235,6 +4595,12 @@
             "value" : "Inactif : le lieu n’a pas de point sur la carte"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सक्रिय नहीं: लोकेशन का मैप पर कोई बिंदु नहीं है"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4305,6 +4671,12 @@
             "value" : "Inactif : la tâche n’a pas de lieu"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सक्रिय नहीं: कार्य की कोई लोकेशन नहीं है"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4373,6 +4745,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inactif : la tâche est terminée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सक्रिय नहीं: कार्य पूरा हो चुका है"
           }
         },
         "it" : {
@@ -4446,6 +4824,12 @@
             "value" : "Ouvrir dans Plans"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मैप्स में खोलें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4514,6 +4898,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre le sélecteur Quand"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“कब” पिकर खोलता है"
           }
         },
         "it" : {
@@ -4586,6 +4976,12 @@
             "value" : "Ouvre le sélecteur d’échéance"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डेडलाइन पिकर खोलता है"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4654,6 +5050,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre l’éditeur de lieu"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लोकेशन एडिटर खोलता है"
           }
         },
         "it" : {
@@ -4726,6 +5128,12 @@
             "value" : "Ouvre les rappels de lieu"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लोकेशन रिमाइंडर खोलता है"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4794,6 +5202,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les autres rappels se modifient dans l’app web OpenTodo."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अन्य रिमाइंडर OpenTodo वेब ऐप में बदले जाते हैं।"
           }
         },
         "it" : {
@@ -4866,6 +5280,12 @@
             "value" : "Autres rappels : %lld"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अन्य रिमाइंडर: %lld"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4934,6 +5354,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Priorité"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्राथमिकता"
           }
         },
         "it" : {
@@ -5006,6 +5432,12 @@
             "value" : "Priorité %lld"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्राथमिकता %lld"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5074,6 +5506,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Projet"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट"
           }
         },
         "it" : {
@@ -5146,6 +5584,12 @@
             "value" : "Rayon"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "त्रिज्या"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5214,6 +5658,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rayons prédéfinis"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "त्रिज्या प्रीसेट"
           }
         },
         "it" : {
@@ -5286,6 +5736,12 @@
             "value" : "Me rappeler"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मुझे याद दिलाएँ"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5354,6 +5810,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rappel"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रिमाइंडर"
           }
         },
         "it" : {
@@ -5426,6 +5888,12 @@
             "value" : "Modification du rappel"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रिमाइंडर बदलाव"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5494,6 +5962,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rappel ajouté"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रिमाइंडर जोड़ा गया"
           }
         },
         "it" : {
@@ -5566,6 +6040,12 @@
             "value" : "Rappel réactivé"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रिमाइंडर फिर से सक्रिय किया गया"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5634,6 +6114,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rappel modifié"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रिमाइंडर बदला गया"
           }
         },
         "it" : {
@@ -5706,6 +6192,12 @@
             "value" : "Rappel retiré"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रिमाइंडर हटाया गया"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5774,6 +6266,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les rappels d’une tâche terminée ne se déclenchent pas."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरे हुए कार्य के रिमाइंडर नहीं चलते।"
           }
         },
         "it" : {
@@ -5846,6 +6344,12 @@
             "value" : "Retirer %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ हटाएँ"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5914,6 +6418,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retirer le lieu"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लोकेशन हटाएँ"
           }
         },
         "it" : {
@@ -5986,6 +6496,12 @@
             "value" : "Retirer le rappel"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रिमाइंडर हटाएँ"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6054,6 +6570,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enregistrer"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सहेजें"
           }
         },
         "it" : {
@@ -6126,6 +6648,12 @@
             "value" : "Lieux enregistrés"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सहेजी गई लोकेशन"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6194,6 +6722,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Résultats de recherche"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खोज परिणाम"
           }
         },
         "it" : {
@@ -6266,6 +6800,12 @@
             "value" : "Recherche…"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खोजा जा रहा है…"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6334,6 +6874,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Section"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेक्शन"
           }
         },
         "it" : {
@@ -6406,6 +6952,12 @@
             "value" : "Définir Quand : %@ ?"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कब सेट करें: %@?"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6474,6 +7026,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un jour"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी दिन"
           }
         },
         "it" : {
@@ -6546,6 +7104,12 @@
             "value" : "Commence : %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ से शुरू"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6614,6 +7178,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sous-tâche ajoutée : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सबटास्क जोड़ा गया: %@"
           }
         },
         "it" : {
@@ -6686,6 +7256,12 @@
             "value" : "Sous-tâches"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सबटास्क"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6754,6 +7330,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le lieu ne peut pas être lu sur cet appareil."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस डिवाइस पर लोकेशन पढ़ी नहीं जा सकती।"
           }
         },
         "it" : {
@@ -6826,6 +7408,12 @@
             "value" : "Le fournisseur de cartes n’a pas répondu. Réessayez plus tard."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मैप प्रदाता ने जवाब नहीं दिया। बाद में फिर से कोशिश करें।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6894,6 +7482,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce soir"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज शाम"
           }
         },
         "it" : {
@@ -6966,6 +7560,12 @@
             "value" : "Aujourd’hui"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7034,6 +7634,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Demain"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कल"
           }
         },
         "it" : {
@@ -7106,6 +7712,12 @@
             "value" : "Trop de recherches. Patientez une minute et réessayez."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बहुत ज़्यादा खोजें। एक मिनट रुकें और फिर से कोशिश करें।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7174,6 +7786,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Utiliser %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ का उपयोग करें"
           }
         },
         "it" : {
@@ -7246,6 +7864,12 @@
             "value" : "Utiliser « %@ »"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” का उपयोग करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7314,6 +7938,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Utilise la date du titre. Le titre reste tel quel."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शीर्षक में दी गई तिथि का उपयोग करता है। शीर्षक जैसा है वैसा रहता है।"
           }
         },
         "it" : {
@@ -7386,6 +8016,12 @@
             "value" : "Quand"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कब"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7454,6 +8090,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En arrivant"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जब मैं पहुँचूँ"
           }
         },
         "it" : {
@@ -7526,6 +8168,12 @@
             "value" : "En arrivant à %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जब मैं %@ पहुँचूँ"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7594,6 +8242,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En partant"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जब मैं निकलूँ"
           }
         },
         "it" : {
@@ -7666,6 +8320,12 @@
             "value" : "En quittant %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जब मैं %@ से निकलूँ"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7734,6 +8394,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Où"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कहाँ"
           }
         },
         "it" : {
@@ -7806,6 +8472,12 @@
             "value" : "Dans un rayon de %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ के भीतर"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7876,6 +8548,12 @@
             "value" : "Hier"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कल"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7944,6 +8622,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "le lieu de la tâche"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य की लोकेशन"
           }
         },
         "it" : {

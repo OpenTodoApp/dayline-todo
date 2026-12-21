@@ -33,6 +33,12 @@
             "value" : "Applique l’heure au jour sélectionné dans le calendrier"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कैलेंडर में चुने गए दिन पर समय लागू करता है"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -101,6 +107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annuler"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रद्द करें"
           }
         },
         "it" : {
@@ -173,6 +185,12 @@
             "value" : "Choisir une date…"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तिथि चुनें…"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -241,6 +259,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Date"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तिथि"
           }
         },
         "it" : {
@@ -313,6 +337,12 @@
             "value" : "OK"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हो गया"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -381,6 +411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Date retirée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नियत तिथि हटाई गई"
           }
         },
         "it" : {
@@ -454,6 +490,12 @@
             "value" : "Inclure l’heure"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "समय शामिल करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -522,6 +564,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tout déplacer vers Aujourd’hui"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सभी को आज पर ले जाएँ"
           }
         },
         "it" : {
@@ -595,6 +643,12 @@
             "value" : "Déplacer à une date"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तिथि पर ले जाएँ"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -663,6 +717,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déplacer à la semaine prochaine"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगले हफ़्ते पर ले जाएँ"
           }
         },
         "it" : {
@@ -735,6 +795,12 @@
             "value" : "Déplacer vers Un jour"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी दिन पर ले जाएँ"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -803,6 +869,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déplacer vers Ce soir"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज शाम पर ले जाएँ"
           }
         },
         "it" : {
@@ -875,6 +947,12 @@
             "value" : "Déplacer vers Aujourd’hui"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज पर ले जाएँ"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -945,6 +1023,12 @@
             "value" : "Déplacer à demain"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कल पर ले जाएँ"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1013,6 +1097,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déplacer au week-end"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सप्ताहांत पर ले जाएँ"
           }
         },
         "it" : {
@@ -1086,6 +1176,12 @@
             "value" : "Nouvelle date : %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ पर ले जाया गया"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1154,6 +1250,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pour la semaine prochaine"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगले हफ़्ते पर ले जाया गया"
           }
         },
         "it" : {
@@ -1226,6 +1328,12 @@
             "value" : "Destination : Un jour"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी दिन पर ले जाया गया"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1294,6 +1402,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pour ce soir"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज शाम पर ले जाया गया"
           }
         },
         "it" : {
@@ -1366,6 +1480,12 @@
             "value" : "Pour aujourd’hui"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज पर ले जाया गया"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1434,6 +1554,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pour demain"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कल पर ले जाया गया"
           }
         },
         "it" : {
@@ -1506,6 +1632,12 @@
             "value" : "Pour le week-end"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सप्ताहांत पर ले जाया गया"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1574,6 +1706,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Semaine prochaine"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगला हफ़्ता"
           }
         },
         "it" : {
@@ -1646,6 +1784,12 @@
             "value" : "Sans date"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई तिथि नहीं"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1714,6 +1858,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planifie toutes les tâches en retard en une fois"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "समय बीत चुके सभी कार्यों की योजना एक साथ बनाता है"
           }
         },
         "it" : {
@@ -1786,6 +1936,12 @@
             "value" : "Retirer la date"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नियत तिथि हटाएँ"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1854,6 +2010,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Replanifier"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फिर से शेड्यूल करें"
           }
         },
         "it" : {
@@ -1926,6 +2088,12 @@
             "value" : "Tout replanifier…"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सभी को फिर से शेड्यूल करें…"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1994,6 +2162,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fait défiler jusqu’au calendrier"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कैलेंडर तक स्क्रॉल करता है"
           }
         },
         "it" : {
@@ -2066,6 +2240,12 @@
             "value" : "Définir la date"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तिथि सेट करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2134,6 +2314,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un jour"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी दिन"
           }
         },
         "it" : {
@@ -2206,6 +2392,12 @@
             "value" : "Un jour met une tâche de côté : elle quitte Aujourd’hui et la boîte de réception jusqu’à ce que vous lui donniez une date."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“किसी दिन” कार्य को अलग रख देता है: यह आज और इनबॉक्स से तब तक हट जाता है जब तक आप इसे कोई तिथि नहीं देते।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2274,6 +2466,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce soir"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज शाम"
           }
         },
         "it" : {
@@ -2346,6 +2544,12 @@
             "value" : "Heure"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "समय"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2414,6 +2618,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aujourd’hui"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज"
           }
         },
         "it" : {
@@ -2486,6 +2696,12 @@
             "value" : "Demain"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कल"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2554,6 +2770,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Week-end"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सप्ताहांत"
           }
         },
         "it" : {
@@ -2626,6 +2848,12 @@
             "value" : "Quand"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कब"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2694,6 +2922,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quand…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कब…"
           }
         },
         "it" : {

@@ -117,6 +117,24 @@
             }
           }
         },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld कार्य"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld कार्य"
+                }
+              }
+            }
+          }
+        },
         "it" : {
           "variations" : {
             "plural" : {
@@ -235,6 +253,12 @@
             "value" : "%lld en attente"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld प्रतीक्षा में"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -303,6 +327,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter une tâche"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य जोड़ें"
           }
         },
         "it" : {
@@ -375,6 +405,12 @@
             "value" : "Ajouter une tâche le %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ को कार्य जोड़ें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -443,6 +479,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Liste les tâches mises de côté dans Un jour ou qui commencent plus tard."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी दिन में रखे गए या बाद में शुरू होने वाले कार्यों की सूची दिखाता है।"
           }
         },
         "it" : {
@@ -515,6 +557,12 @@
             "value" : "Liste les tâches sur lesquelles vous pouvez travailler maintenant."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "उन कार्यों की सूची दिखाता है जिन पर आप अभी काम कर सकते हैं।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -583,6 +631,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rien de prévu"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कुछ भी योजना में नहीं"
           }
         },
         "it" : {
@@ -655,6 +709,12 @@
             "value" : "Rien de prévu pour les prochains jours"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगले कुछ दिनों के लिए कुछ भी योजना में नहीं"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -723,6 +783,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Afficher les tâches disponibles"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "उपलब्ध कार्य दिखाएँ"
           }
         },
         "it" : {
@@ -795,6 +861,12 @@
             "value" : "Les tâches dont la date est postérieure à aujourd’hui, ou prévues pour une semaine, un mois ou un trimestre, apparaissent ici."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज के बाद की तिथि वाले, या किसी हफ़्ते, महीने या तिमाही के लिए नियोजित कार्य यहाँ दिखाई देते हैं।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -863,6 +935,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Périodes"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "समय खंड"
           }
         },
         "it" : {
@@ -935,6 +1013,12 @@
             "value" : "Demain"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कल"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1003,6 +1087,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "À venir"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आगामी"
           }
         },
         "it" : {

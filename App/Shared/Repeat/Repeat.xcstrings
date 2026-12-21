@@ -35,6 +35,12 @@
             "value" : "%@ après achèvement"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरा होने के बाद %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -105,6 +111,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ et %2$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ और %2$@"
           }
         },
         "it" : {
@@ -179,6 +191,12 @@
             "value" : "%1$@ jusqu’au %2$@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ तक %1$@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -249,6 +267,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$lld fois"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$lld बार"
           }
         },
         "it" : {
@@ -323,6 +347,12 @@
             "value" : "%@, 1 fois"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, 1 बार"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -391,6 +421,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annuler"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रद्द करें"
           }
         },
         "it" : {
@@ -465,6 +501,12 @@
             "value" : "Terminée : %1$@ (%2$@). Suivante : %3$@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरा हुआ: %1$@ (%2$@)। अगला: %3$@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -537,6 +579,12 @@
             "value" : "Terminée : %1$@ (%2$@). C’était la dernière."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरा हुआ: %1$@ (%2$@)। वह आख़िरी था।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -605,6 +653,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Répétition personnalisée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कस्टम दोहराव"
           }
         },
         "it" : {
@@ -677,6 +731,12 @@
             "value" : "Personnaliser…"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कस्टम…"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -745,6 +805,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हो गया"
           }
         },
         "it" : {
@@ -819,6 +885,12 @@
             "value" : "Tous les %lld jours"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर %lld दिन"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -889,6 +961,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les %lld mois"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर %lld महीने"
           }
         },
         "it" : {
@@ -963,6 +1041,12 @@
             "value" : "Toutes les %lld semaines"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर %lld हफ़्ते"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1033,6 +1117,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toutes les %1$lld semaines le %2$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर %1$lld हफ़्ते %2$@ को"
           }
         },
         "it" : {
@@ -1107,6 +1197,12 @@
             "value" : "Tous les %lld ans"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर %lld साल"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1177,6 +1273,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les jours"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर दिन"
           }
         },
         "it" : {
@@ -1251,6 +1353,12 @@
             "value" : "Tous les mois"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर महीने"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1321,6 +1429,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les mois le %lld"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर महीने की %lld तारीख़ को"
           }
         },
         "it" : {
@@ -1395,6 +1509,12 @@
             "value" : "Tous les mois le premier %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर महीने पहले %@ को"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1465,6 +1585,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les mois le premier jour ouvré"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर महीने पहले कार्यदिवस को"
           }
         },
         "it" : {
@@ -1539,6 +1665,12 @@
             "value" : "Tous les mois le quatrième %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर महीने चौथे %@ को"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1609,6 +1741,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les mois le quatrième jour ouvré"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर महीने चौथे कार्यदिवस को"
           }
         },
         "it" : {
@@ -1683,6 +1821,12 @@
             "value" : "Tous les mois le dernier %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर महीने आख़िरी %@ को"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1753,6 +1897,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les mois le dernier jour"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर महीने आख़िरी दिन को"
           }
         },
         "it" : {
@@ -1827,6 +1977,12 @@
             "value" : "Tous les mois le dernier jour ouvré"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर महीने आख़िरी कार्यदिवस को"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1897,6 +2053,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les mois le deuxième %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर महीने दूसरे %@ को"
           }
         },
         "it" : {
@@ -1971,6 +2133,12 @@
             "value" : "Tous les mois le deuxième jour ouvré"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर महीने दूसरे कार्यदिवस को"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2041,6 +2209,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les mois le troisième %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर महीने तीसरे %@ को"
           }
         },
         "it" : {
@@ -2115,6 +2289,12 @@
             "value" : "Tous les mois le troisième jour ouvré"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर महीने तीसरे कार्यदिवस को"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2185,6 +2365,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toutes les semaines"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर हफ़्ते"
           }
         },
         "it" : {
@@ -2259,6 +2445,12 @@
             "value" : "Toutes les semaines le %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर हफ़्ते %@ को"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2329,6 +2521,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les jours ouvrés"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर कार्यदिवस"
           }
         },
         "it" : {
@@ -2403,6 +2601,12 @@
             "value" : "Tous les ans"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर साल"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2473,6 +2677,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les ans le %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर साल %@ को"
           }
         },
         "it" : {
@@ -2547,6 +2757,12 @@
             "value" : "Tous les ans le premier %1$@ de %2$@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर साल %2$@ के पहले %1$@ को"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2617,6 +2833,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les ans le quatrième %1$@ de %2$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर साल %2$@ के चौथे %1$@ को"
           }
         },
         "it" : {
@@ -2691,6 +2913,12 @@
             "value" : "Tous les ans le dernier %1$@ de %2$@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर साल %2$@ के आख़िरी %1$@ को"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2761,6 +2989,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les ans le deuxième %1$@ de %2$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर साल %2$@ के दूसरे %1$@ को"
           }
         },
         "it" : {
@@ -2835,6 +3069,12 @@
             "value" : "Tous les ans le troisième %1$@ de %2$@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर साल %2$@ के तीसरे %1$@ को"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2903,6 +3143,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jamais"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कभी नहीं"
           }
         },
         "it" : {
@@ -2975,6 +3221,12 @@
             "value" : "Règle non comprise"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह नियम समझ में नहीं आया"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3043,6 +3295,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre les options de répétition"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दोहराव के विकल्प खोलता है"
           }
         },
         "it" : {
@@ -3115,6 +3373,12 @@
             "value" : "Retirer la répétition"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दोहराव हटाएँ"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3183,6 +3447,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Répéter"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दोहराएँ"
           }
         },
         "it" : {
@@ -3255,6 +3525,12 @@
             "value" : "Modification de la répétition"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दोहराव बदलाव"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3323,6 +3599,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Répétition modifiée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दोहराव बदला गया"
           }
         },
         "it" : {
@@ -3395,6 +3677,12 @@
             "value" : "Répétition arrêtée"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दोहराव रोका गया"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3463,6 +3751,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Répétition : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दोहराव: %@"
           }
         },
         "it" : {
@@ -3535,6 +3829,12 @@
             "value" : "Règle"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नियम"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3603,6 +3903,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les règles s’écrivent en anglais, comme dans l’app web : every day, every 2 weeks on monday, every 15th, every last friday, every 3 days after completion, every week for 10 times."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नियम अंग्रेज़ी में लिखे जाते हैं, जैसे वेब ऐप में: every day, every 2 weeks on monday, every 15th, every last friday, every 3 days after completion, every week for 10 times।"
           }
         },
         "it" : {
@@ -3675,6 +3981,12 @@
             "value" : "Arrêter la répétition"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दोहराना बंद करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3740,6 +4052,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "every 2 weeks on monday"
+          }
+        },
+        "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "every 2 weeks on monday"

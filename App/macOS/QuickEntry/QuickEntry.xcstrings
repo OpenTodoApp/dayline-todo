@@ -33,6 +33,12 @@
             "value" : "Fermer"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बंद करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -101,6 +107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saisie rapide Dayline"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline क्विक एंट्री"
           }
         },
         "it" : {
@@ -173,6 +185,12 @@
             "value" : "Masquer de la barre des menus"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मेनू बार से छिपाएँ"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -241,6 +259,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrir Dayline"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline खोलें"
           }
         },
         "it" : {
@@ -313,6 +337,12 @@
             "value" : "Ouvrez Dayline pour ajouter des tâches"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य जोड़ने के लिए Dayline खोलें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -381,6 +411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saisie rapide"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "क्विक एंट्री"
           }
         },
         "it" : {
@@ -453,6 +489,12 @@
             "value" : "La saisie rapide ajoute des tâches à votre compte OpenTodo."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "क्विक एंट्री आपके OpenTodo अकाउंट में कार्य जोड़ती है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -521,6 +563,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Afficher la saisie rapide dans la barre des menus"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मेनू बार में क्विक एंट्री दिखाएँ"
           }
         },
         "it" : {
@@ -593,6 +641,12 @@
             "value" : "Connectez-vous d’abord à Dayline"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पहले Dayline में साइन इन करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -661,6 +715,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vos tâches restent dans les fenêtres de Dayline jusqu’à ce que votre compte soit prêt."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपका अकाउंट तैयार होने तक आपके कार्य Dayline की विंडो में रहते हैं।"
           }
         },
         "it" : {

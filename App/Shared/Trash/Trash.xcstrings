@@ -33,6 +33,12 @@
             "value": "Actions pour %@"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ के लिए कार्रवाइयाँ"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -101,6 +107,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copie restaurée dans la boîte de réception"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कॉपी इनबॉक्स में रीस्टोर की गई"
           }
         },
         "it": {
@@ -173,6 +185,12 @@
             "value": "Impossible de restaurer l’élément"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आइटम रीस्टोर नहीं किया जा सका"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -241,6 +259,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ supprimé"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ डिलीट किया गया"
           }
         },
         "it": {
@@ -313,6 +337,12 @@
             "value": "Élément chiffré"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एन्क्रिप्टेड आइटम"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -381,6 +411,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Élément restauré"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आइटम रीस्टोर किया गया"
           }
         },
         "it": {
@@ -453,6 +489,12 @@
             "value": "Chargement de la corbeille…"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ट्रैश लोड हो रहा है…"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -521,6 +563,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "OK"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ठीक है"
           }
         },
         "it": {
@@ -593,6 +641,12 @@
             "value": "Projet"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "प्रोजेक्ट"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -661,6 +715,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Restaurer"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रीस्टोर करें"
           }
         },
         "it": {
@@ -733,6 +793,12 @@
             "value": "Restaurer une copie dans la boîte de réception"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एक कॉपी इनबॉक्स में रीस्टोर करें"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -801,6 +867,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tâche"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कार्य"
           }
         },
         "it": {
@@ -873,6 +945,12 @@
             "value": "Cet élément n’a plus pu être restauré. Vérifiez la corbeille et réessayez."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह आइटम अब रीस्टोर नहीं किया जा सकता। ट्रैश जाँचें और फिर से कोशिश करें।"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -941,6 +1019,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Corbeille"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ट्रैश"
           }
         },
         "it": {
@@ -1013,6 +1097,12 @@
             "value": "La corbeille est vide"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ट्रैश खाली है"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -1081,6 +1171,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "La corbeille n’est pas disponible"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ट्रैश उपलब्ध नहीं है"
           }
         },
         "it": {
@@ -1153,6 +1249,12 @@
             "value": "Élément sans titre"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बिना शीर्षक का आइटम"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -1221,6 +1323,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Votre rôle ne vous permet pas de restaurer cet élément."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपकी भूमिका आपको यह आइटम रीस्टोर करने की अनुमति नहीं देती।"
           }
         },
         "it": {

@@ -117,6 +117,24 @@
             }
           }
         },
+        "hi": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld बदलाव अभी आपके सर्वर पर नहीं भेजा गया है। अगर आप अभी साइन आउट करते हैं, तो वह खो जाएगा। सहेजे नहीं गए सभी नोट ड्राफ़्ट खो जाएँगे।"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld बदलाव अभी आपके सर्वर पर नहीं भेजे गए हैं। अगर आप अभी साइन आउट करते हैं, तो वे खो जाएँगे। सहेजे नहीं गए सभी नोट ड्राफ़्ट खो जाएँगे।"
+                }
+              }
+            }
+          }
+        },
         "it": {
           "variations": {
             "plural": {
@@ -235,6 +253,12 @@
             "value": "Vous êtes toujours connecté"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आप अभी भी साइन इन हैं"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -303,6 +327,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dayline n’a pas pu bloquer les nouveaux enregistrements depuis Partager et les widgets. Réessayez de vous déconnecter plus tard."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline शेयर और विजेट से होने वाले नए सेव रोक नहीं सका। बाद में फिर से साइन आउट करने की कोशिश करें।"
           }
         },
         "it": {
@@ -375,6 +405,12 @@
             "value": "Jeton d’API"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API टोकन"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -443,6 +479,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jeton d’API"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API टोकन"
           }
         },
         "it": {
@@ -515,6 +557,12 @@
             "value": "Compte : %@"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अकाउंट: %@"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -583,6 +631,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Retour"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "वापस"
           }
         },
         "it": {
@@ -655,6 +709,12 @@
             "value": "Retour aux choix de connexion"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "लॉगिन विकल्पों पर वापस जाएँ"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -723,6 +783,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Annuler"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रद्द करें"
           }
         },
         "it": {
@@ -795,6 +861,12 @@
             "value": "Vérification du jeton de service…"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सर्विस टोकन जाँचा जा रहा है…"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -863,6 +935,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vérification de votre serveur…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपका सर्वर जाँचा जा रहा है…"
           }
         },
         "it": {
@@ -935,6 +1013,12 @@
             "value": "Vérification de votre jeton…"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपका टोकन जाँचा जा रहा है…"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -1003,6 +1087,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Choisissez comment cet appareil le franchit."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "चुनें कि यह डिवाइस इसे कैसे पार करे।"
           }
         },
         "it": {
@@ -1075,6 +1165,12 @@
             "value": "ID client"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "क्लाइंट ID"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -1145,6 +1241,12 @@
             "value": "Secret client"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "क्लाइंट सीक्रेट"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -1210,6 +1312,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Access"
+          }
+        },
+        "hi": {
           "stringUnit": {
             "state": "translated",
             "value": "Cloudflare Access"
@@ -1285,6 +1393,12 @@
             "value": "Jeton de service Cloudflare Access"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Access सर्विस टोकन"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -1353,6 +1467,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connecté directement"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सीधे कनेक्टेड"
           }
         },
         "it": {
@@ -1425,6 +1545,12 @@
             "value": "Connecté via un jeton de service Cloudflare Access"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Access सर्विस टोकन के ज़रिए कनेक्टेड"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -1493,6 +1619,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connecté via votre connexion Cloudflare Access"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके Cloudflare Access लॉगिन के ज़रिए कनेक्टेड"
           }
         },
         "it": {
@@ -1565,6 +1697,12 @@
             "value": "Continuer"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जारी रखें"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -1633,6 +1771,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Continuer dans le navigateur"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ब्राउज़र में जारी रखें"
           }
         },
         "it": {
@@ -1705,6 +1849,12 @@
             "value": "Créez un jeton de service dans Cloudflare Zero Trust. Le propriétaire de votre serveur doit l’autoriser dans la politique Access. Le secret n’est plus affiché une fois que vous continuez."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Zero Trust में एक सर्विस टोकन बनाएँ। आपके सर्वर के मालिक को Access नीति में इसकी अनुमति देनी होगी। जारी रखने के बाद सीक्रेट फिर से नहीं दिखाया जाता।"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -1773,6 +1923,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dayline ne peut pas lire le texte chiffré. Le nouveau texte ne sera pas chiffré de bout en bout. Utilisez l’app web OpenTodo pour les tâches personnelles."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline एन्क्रिप्टेड टेक्स्ट नहीं पढ़ सकता। नया टेक्स्ट एंड-टू-एंड एन्क्रिप्टेड नहीं होगा। निजी कार्यों के लिए OpenTodo वेब ऐप का उपयोग करें।"
           }
         },
         "it": {
@@ -1845,6 +2001,12 @@
             "value": "Le chiffrement de bout en bout est activé"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एंड-टू-एंड एन्क्रिप्शन चालू है"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -1913,6 +2075,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Saisissez l’ID client et le secret client."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "क्लाइंट ID और क्लाइंट सीक्रेट दोनों दर्ज करें।"
           }
         },
         "it": {
@@ -1985,6 +2153,12 @@
             "value": "Saisissez l’adresse de votre serveur."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपने सर्वर का पता दर्ज करें।"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -2053,6 +2227,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Terminez la connexion dans votre navigateur. Dayline continue toute seule."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपने ब्राउज़र में साइन इन पूरा करें। Dayline अपने आप जारी रहेगा।"
           }
         },
         "it": {
@@ -2125,6 +2305,12 @@
             "value": "La page du navigateur est bloquée ? Rechargez-la avec ⇧⌘R, puis encore une fois après avoir approuvé la connexion."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ब्राउज़र पेज अटक गया है? ⇧⌘R से इसे रीलोड करें, और साइन-इन स्वीकृत करने के बाद एक बार और।"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -2193,6 +2379,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "La page du navigateur est bloquée ? Balayez vers le bas pour la recharger ou touchez le bouton de rechargement, puis encore une fois après avoir approuvé la connexion."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ब्राउज़र पेज अटक गया है? इसे रीलोड करने के लिए नीचे खींचें या रीलोड बटन पर टैप करें, और साइन-इन स्वीकृत करने के बाद एक बार और।"
           }
         },
         "it": {
@@ -2265,6 +2457,12 @@
             "value": "Ouverture de vos tâches…"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके कार्य खुल रहे हैं…"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -2333,6 +2531,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fonctionne avec toutes les méthodes de connexion de votre serveur, comme Google, GitHub, les clés d’identification ou votre propre fournisseur d’identité. Vous y êtes peut-être déjà connecté."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके सर्वर के हर साइन-इन तरीके के साथ काम करता है, जैसे Google, GitHub, पासकी या आपका अपना पहचान प्रदाता। हो सकता है आप वहाँ पहले से साइन इन हों।"
           }
         },
         "it": {
@@ -2405,6 +2609,12 @@
             "value": "Vous pouvez aussi annuler et choisir « Se connecter avec un code par e-mail » pour vous connecter dans l’app."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आप रद्द करके ऐप के अंदर साइन इन करने के लिए “ईमेल कोड से साइन इन करें” भी चुन सकते हैं।"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -2473,6 +2683,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Google n’autorise pas la connexion dans les apps. Choisissez un autre mode de connexion, par exemple un code PIN à usage unique envoyé par e-mail."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google ऐप्स के अंदर साइन इन की अनुमति नहीं देता। साइन इन का कोई दूसरा तरीका चुनें, उदाहरण के लिए ईमेल से भेजा गया एक बार का PIN।"
           }
         },
         "it": {
@@ -2545,6 +2761,12 @@
             "value": "Si cette connexion demande une clé d’identification, continuez dans votre navigateur."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अगर यह साइन-इन पासकी माँगता है, तो अपने ब्राउज़र में जारी रखें।"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -2613,6 +2835,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dans l’app web OpenTodo, ouvrez Settings › Integrations › API tokens et créez un nouveau jeton avec Full access. Copiez-le et collez-le ici."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo वेब ऐप में Settings › Integrations › API tokens खोलें और Full access वाला नया टोकन बनाएँ। उसे कॉपी करके यहाँ पेस्ट करें।"
           }
         },
         "it": {
@@ -2685,6 +2913,12 @@
             "value": "Chargement de la connexion Cloudflare…"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare लॉगिन लोड हो रहा है…"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -2753,6 +2987,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aucune tâche sur cet appareil pour l’instant"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस डिवाइस पर अभी कोई कार्य नहीं"
           }
         },
         "it": {
@@ -2825,6 +3065,12 @@
             "value": "Rouvrir le navigateur"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ब्राउज़र फिर से खोलें"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -2893,6 +3139,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jeton d’API OpenTodo"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo API टोकन"
           }
         },
         "it": {
@@ -2965,6 +3217,12 @@
             "value": "Ouvre la page de connexion dans l’app, pour un code PIN à usage unique par e-mail ou GitHub. Google et les clés d’identification fonctionnent uniquement dans le navigateur."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ऐप के अंदर लॉगिन पेज खोलता है, ईमेल से एक बार के PIN या GitHub के लिए। Google और पासकी केवल ब्राउज़र में काम करते हैं।"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -3033,6 +3291,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Collez un ID client et un secret client de Cloudflare Zero Trust ; idéal pour la synchronisation en arrière-plan, et le propriétaire de votre serveur doit l’autoriser."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Zero Trust से क्लाइंट ID और क्लाइंट सीक्रेट पेस्ट करें; बैकग्राउंड सिंक के लिए सबसे अच्छा, और आपके सर्वर के मालिक को इसकी अनुमति देनी होगी।"
           }
         },
         "it": {
@@ -3105,6 +3369,12 @@
             "value": "Collez votre jeton d’API OpenTodo."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपना OpenTodo API टोकन पेस्ट करें।"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -3173,6 +3443,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Collez votre jeton"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपना टोकन पेस्ट करें"
           }
         },
         "it": {
@@ -3245,6 +3521,12 @@
             "value": "Adresse du serveur"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सर्वर का पता"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -3313,6 +3595,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Serveur : %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सर्वर: %@"
           }
         },
         "it": {
@@ -3385,6 +3673,12 @@
             "value": "Se connecter"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "साइन इन करें"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -3453,6 +3747,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Se connecter avec un code par e-mail"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ईमेल कोड से साइन इन करें"
           }
         },
         "it": {
@@ -3525,6 +3825,12 @@
             "value": "Se déconnecter"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "साइन आउट करें"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -3593,6 +3899,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Se déconnecter et supprimer les modifications"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "साइन आउट करें और बदलाव हटाएँ"
           }
         },
         "it": {
@@ -3665,6 +3977,12 @@
             "value": "Se connecter avec Cloudflare"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare से साइन इन करें"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -3733,6 +4051,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Se connecter plutôt avec Cloudflare"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इसके बजाय Cloudflare से साइन इन करें"
           }
         },
         "it": {
@@ -3805,6 +4129,12 @@
             "value": "Connectez-vous avec le compte auquel le propriétaire de votre serveur a donné accès. Dayline ne lit jamais les données de votre navigateur."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "उस अकाउंट से साइन इन करें जिसे आपके सर्वर के मालिक ने ऐक्सेस दिया है। Dayline कभी आपके ब्राउज़र का डेटा नहीं पढ़ता।"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -3873,6 +4203,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connectez-vous avec le compte auquel le propriétaire de votre serveur a donné accès. La page de connexion s’ouvre dans l’app. Dayline ne lit jamais les données de votre navigateur et oublie cette connexion lorsque vous vous déconnectez."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "उस अकाउंट से साइन इन करें जिसे आपके सर्वर के मालिक ने ऐक्सेस दिया है। लॉगिन पेज ऐप के अंदर खुलता है। Dayline कभी आपके ब्राउज़र का डेटा नहीं पढ़ता, और साइन आउट करने पर यह लॉगिन भूल जाता है।"
           }
         },
         "it": {
@@ -3945,6 +4281,12 @@
             "value": "Connectez-vous avec votre propre compte, dans votre navigateur ou dans l’app ; vous vous reconnectez à la fin de la session."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपने अकाउंट से साइन इन करें, अपने ब्राउज़र में या ऐप के अंदर; सेशन खत्म होने पर आप फिर से साइन इन करते हैं।"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -4013,6 +4355,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Se déconnecter de Dayline ?"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline से साइन आउट करना है?"
           }
         },
         "it": {
@@ -4085,6 +4433,12 @@
             "value": "Connecté"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "साइन इन है"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -4153,6 +4507,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Commencer à utiliser Dayline"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline का उपयोग शुरू करें"
           }
         },
         "it": {
@@ -4225,6 +4585,12 @@
             "value": "Changer de compte"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अकाउंट बदलें"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -4293,6 +4659,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Changer et supprimer les modifications"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बदलें और बदलाव हटाएँ"
           }
         },
         "it": {
@@ -4365,6 +4737,12 @@
             "value": "Passer à un autre compte ?"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "किसी दूसरे अकाउंट पर जाना है?"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -4433,6 +4811,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "La synchronisation de vos tâches nécessite Full access : un jeton en lecture seule ne peut pas enregistrer vos modifications."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके कार्य सिंक करने के लिए Full access चाहिए: केवल पढ़ने वाला टोकन आपके बदलाव नहीं सहेज सकता।"
           }
         },
         "it": {
@@ -4505,6 +4889,12 @@
             "value": "L’adresse à laquelle vous ouvrez OpenTodo dans votre navigateur. HTTPS est la valeur par défaut."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "वह पता जिस पर आप अपने ब्राउज़र में OpenTodo खोलते हैं। HTTPS डिफ़ॉल्ट है।"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -4573,6 +4963,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Il n’y a pas encore de copie de vos tâches sur cet appareil. Elles apparaissent dès que votre serveur est joignable."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस डिवाइस पर अभी आपके कार्यों की कोई कॉपी नहीं है। आपके सर्वर तक पहुँचते ही वे दिखाई देंगे।"
           }
         },
         "it": {
@@ -4645,6 +5041,12 @@
             "value": "Cette connexion n’est pas chiffrée. Utilisez-la uniquement sur un réseau de confiance."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह कनेक्शन एन्क्रिप्टेड नहीं है। इसका उपयोग केवल उसी नेटवर्क में करें जिस पर आपको भरोसा हो।"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -4713,6 +5115,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "La copie de vos tâches sur cet appareil n’a pas pu être lue ; elle peut donc contenir des modifications qui n’ont pas encore été envoyées à votre serveur. Si vous vous déconnectez maintenant, elles seront perdues. Les brouillons de notes non enregistrés seront perdus."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस डिवाइस पर आपके कार्यों की कॉपी पढ़ी नहीं जा सकी, इसलिए इसमें ऐसे बदलाव हो सकते हैं जो अभी आपके सर्वर पर नहीं भेजे गए हैं। अगर आप अभी साइन आउट करते हैं, तो वे खो जाएँगे। सहेजे नहीं गए सभी नोट ड्राफ़्ट खो जाएँगे।"
           }
         },
         "it": {
@@ -4785,6 +5193,12 @@
             "value": "Ce n’est pas une adresse de serveur. Exemple : opentodo.example.com"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह सर्वर का पता नहीं है। उदाहरण: opentodo.example.com"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -4853,6 +5267,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ce serveur est protégé par Cloudflare Access"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह सर्वर Cloudflare Access से सुरक्षित है"
           }
         },
         "it": {
@@ -4925,6 +5345,12 @@
             "value": "Ce brouillon n’est disponible que dans cette fenêtre. Copiez-le avant de fermer la fenêtre ou de quitter l’app."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह ड्राफ़्ट केवल इस विंडो में उपलब्ध है। विंडो बंद करने या ऐप छोड़ने से पहले इसे कॉपी कर लें।"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -4993,6 +5419,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ce brouillon est conservé sur cet appareil jusqu’à votre décision. La déconnexion le supprime."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके निर्णय लेने तक यह ड्राफ़्ट इस डिवाइस पर रखा जाता है। साइन आउट करने से यह डिलीट हो जाता है।"
           }
         },
         "it": {
@@ -5065,6 +5497,12 @@
             "value": "Ce jeton appartient à un autre compte OpenTodo. La copie de vos tâches sur cet appareil n’a pas pu être lue. Changer supprime cette copie et toutes les modifications non envoyées. Les brouillons de notes non enregistrés seront perdus."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह टोकन किसी दूसरे OpenTodo अकाउंट का है। इस डिवाइस पर आपके कार्यों की कॉपी पढ़ी नहीं जा सकी। अकाउंट बदलने से वह कॉपी और भेजे नहीं गए सभी बदलाव डिलीट हो जाते हैं। सहेजे नहीं गए सभी नोट ड्राफ़्ट खो जाएँगे।"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -5133,6 +5571,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ce jeton appartient à un autre compte OpenTodo. Changer déconnecte cet appareil du compte actuel et supprime sa copie locale. Ses tâches restent sur votre serveur. Les brouillons de notes non enregistrés seront perdus."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह टोकन किसी दूसरे OpenTodo अकाउंट का है। अकाउंट बदलने से यह डिवाइस मौजूदा अकाउंट से साइन आउट हो जाता है और उसकी लोकल कॉपी डिलीट हो जाती है। उसके कार्य आपके सर्वर पर रहते हैं। सहेजे नहीं गए सभी नोट ड्राफ़्ट खो जाएँगे।"
           }
         },
         "it": {
@@ -5289,6 +5733,24 @@
             }
           }
         },
+        "hi": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "यह टोकन किसी दूसरे OpenTodo अकाउंट का है। अकाउंट बदलने से यह डिवाइस मौजूदा अकाउंट से साइन आउट हो जाता है। %lld बदलाव अभी आपके सर्वर पर नहीं भेजा गया है। अगर आप अभी अकाउंट बदलते हैं, तो वह खो जाएगा। सहेजे नहीं गए सभी नोट ड्राफ़्ट खो जाएँगे।"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "यह टोकन किसी दूसरे OpenTodo अकाउंट का है। अकाउंट बदलने से यह डिवाइस मौजूदा अकाउंट से साइन आउट हो जाता है। %lld बदलाव अभी आपके सर्वर पर नहीं भेजे गए हैं। अगर आप अभी अकाउंट बदलते हैं, तो वे खो जाएँगे। सहेजे नहीं गए सभी नोट ड्राफ़्ट खो जाएँगे।"
+                }
+              }
+            }
+          }
+        },
         "it": {
           "variations": {
             "plural": {
@@ -5407,6 +5869,12 @@
             "value": "Ce jeton ne peut pas synchroniser vos tâches. Créez un jeton avec Full access dans OpenTodo et collez-le ici."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह टोकन आपके कार्य सिंक नहीं कर सकता। OpenTodo में Full access वाला टोकन बनाएँ और उसे यहाँ पेस्ट करें।"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -5477,6 +5945,12 @@
             "value": "Ce jeton n’a pas pu être confirmé comme celui du compte connecté sur cet appareil. La copie de vos tâches sur cet appareil n’a pas pu être lue. Changer supprime cette copie et toutes les modifications non envoyées. Les brouillons de notes non enregistrés seront perdus."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस टोकन की पुष्टि इस डिवाइस पर साइन इन अकाउंट के रूप में नहीं हो सकी। इस डिवाइस पर आपके कार्यों की कॉपी पढ़ी नहीं जा सकी। अकाउंट बदलने से वह कॉपी और भेजे नहीं गए सभी बदलाव डिलीट हो जाते हैं। सहेजे नहीं गए सभी नोट ड्राफ़्ट खो जाएँगे।"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -5545,6 +6019,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ce jeton n’a pas pu être confirmé comme celui du compte connecté sur cet appareil. Changer déconnecte cet appareil du compte actuel et supprime sa copie locale. Ses tâches restent sur votre serveur. Les brouillons de notes non enregistrés seront perdus."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस टोकन की पुष्टि इस डिवाइस पर साइन इन अकाउंट के रूप में नहीं हो सकी। अकाउंट बदलने से यह डिवाइस मौजूदा अकाउंट से साइन आउट हो जाता है और उसकी लोकल कॉपी डिलीट हो जाती है। उसके कार्य आपके सर्वर पर रहते हैं। सहेजे नहीं गए सभी नोट ड्राफ़्ट खो जाएँगे।"
           }
         },
         "it": {
@@ -5701,6 +6181,24 @@
             }
           }
         },
+        "hi": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "इस टोकन की पुष्टि इस डिवाइस पर साइन इन अकाउंट के रूप में नहीं हो सकी। अकाउंट बदलने से यह डिवाइस मौजूदा अकाउंट से साइन आउट हो जाता है। %lld बदलाव अभी आपके सर्वर पर नहीं भेजा गया है। अगर आप अभी अकाउंट बदलते हैं, तो वह खो जाएगा। सहेजे नहीं गए सभी नोट ड्राफ़्ट खो जाएँगे।"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "इस टोकन की पुष्टि इस डिवाइस पर साइन इन अकाउंट के रूप में नहीं हो सकी। अकाउंट बदलने से यह डिवाइस मौजूदा अकाउंट से साइन आउट हो जाता है। %lld बदलाव अभी आपके सर्वर पर नहीं भेजे गए हैं। अगर आप अभी अकाउंट बदलते हैं, तो वे खो जाएँगे। सहेजे नहीं गए सभी नोट ड्राफ़्ट खो जाएँगे।"
+                }
+              }
+            }
+          }
+        },
         "it": {
           "variations": {
             "plural": {
@@ -5819,6 +6317,12 @@
             "value": "Utiliser plutôt un jeton de service"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इसके बजाय सर्विस टोकन का उपयोग करें"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -5887,6 +6391,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les adresses de serveurs publics nécessitent https://. Utilisez http:// uniquement pour un serveur de votre réseau local."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सार्वजनिक सर्वर पतों के लिए https:// ज़रूरी है। http:// का उपयोग केवल अपने लोकल नेटवर्क के सर्वर के लिए करें।"
           }
         },
         "it": {
@@ -5959,6 +6469,12 @@
             "value": "Utiliser un jeton de service"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सर्विस टोकन का उपयोग करें"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -6027,6 +6543,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "En attente de la connexion Cloudflare…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare साइन-इन की प्रतीक्षा…"
           }
         },
         "it": {
@@ -6099,6 +6621,12 @@
             "value": "En attente de la connexion dans votre navigateur…"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके ब्राउज़र में साइन-इन की प्रतीक्षा…"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -6167,6 +6695,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vous êtes connecté"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आप साइन इन हैं"
           }
         },
         "it": {
@@ -6239,6 +6773,12 @@
             "value": "Votre serveur OpenTodo"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपका OpenTodo सर्वर"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -6307,6 +6847,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vos tâches apparaîtront ici une fois reconnecté."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फिर से साइन इन करने के बाद आपके कार्य यहाँ दिखाई देंगे।"
           }
         },
         "it": {
@@ -6379,6 +6925,12 @@
             "value": "Vos tâches restent sur votre serveur. Cet appareil oublie votre connexion et sa copie locale. Les brouillons de notes non enregistrés seront perdus."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके कार्य आपके सर्वर पर रहते हैं। यह डिवाइस आपका साइन-इन और अपनी लोकल कॉपी भूल जाता है। सहेजे नहीं गए सभी नोट ड्राफ़्ट खो जाएँगे।"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -6449,6 +7001,12 @@
             "value": "Autoriser la connexion non chiffrée à %@"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ के साथ अनएन्क्रिप्टेड कनेक्शन की अनुमति दें"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -6517,6 +7075,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Autorisez la connexion non chiffrée pour vous connecter."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "साइन इन करने के लिए अनएन्क्रिप्टेड कनेक्शन की अनुमति दें।"
           }
         },
         "it": {

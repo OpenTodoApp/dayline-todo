@@ -34,6 +34,12 @@
             "value" : "Compte"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अकाउंट"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -103,6 +109,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Phrase secrète"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पासफ़्रेज़"
           }
         },
         "it" : {
@@ -176,6 +188,12 @@
             "value" : "Clé de secours"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रिकवरी की"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -245,6 +263,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déverrouiller avec"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इससे अनलॉक करें"
           }
         },
         "it" : {
@@ -318,6 +342,12 @@
             "value" : "Le chiffrement protège le contenu personnel. Les projets partagés restent non chiffrés. Saisissez la phrase secrète ou la clé de secours configurée dans l’app web. Dayline n’enregistre ni l’une ni l’autre."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एन्क्रिप्शन निजी सामग्री की सुरक्षा करता है। शेयर किए गए प्रोजेक्ट अनएन्क्रिप्टेड रहते हैं। वेब ऐप में सेट किया गया पासफ़्रेज़ या रिकवरी की दर्ज करें। Dayline इनमें से किसी को सहेजता नहीं है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -387,6 +417,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déverrouillage…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अनलॉक हो रहा है…"
           }
         },
         "it" : {
@@ -460,6 +496,12 @@
             "value" : "Déverrouiller"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अनलॉक करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -529,6 +571,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arrêter le déverrouillage"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अनलॉक करना रोकें"
           }
         },
         "it" : {
@@ -602,6 +650,12 @@
             "value" : "Déverrouiller le compte"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अकाउंट अनलॉक करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -671,6 +725,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annuler"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रद्द करें"
           }
         },
         "it" : {
@@ -744,6 +804,12 @@
             "value" : "Saisissez votre phrase secrète."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपना पासफ़्रेज़ दर्ज करें।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -813,6 +879,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saisissez votre clé de secours."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपनी रिकवरी की दर्ज करें।"
           }
         },
         "it" : {
@@ -886,6 +958,12 @@
             "value" : "Cette phrase secrète n’a pas déverrouillé ce compte."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "उस पासफ़्रेज़ से यह अकाउंट अनलॉक नहीं हुआ।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -955,6 +1033,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cette clé de secours n’a pas déverrouillé ce compte."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "उस रिकवरी की से यह अकाउंट अनलॉक नहीं हुआ।"
           }
         },
         "it" : {
@@ -1028,6 +1112,12 @@
             "value" : "Vérifiez-la et réessayez."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसे जाँचें और फिर से कोशिश करें।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1097,6 +1187,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le serveur a répondu pour un autre compte."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सर्वर ने किसी दूसरे अकाउंट के लिए जवाब दिया।"
           }
         },
         "it" : {
@@ -1170,6 +1266,12 @@
             "value" : "Reconnectez-vous à ce compte, puis déverrouillez-le."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस अकाउंट में फिर से साइन इन करें, फिर इसे अनलॉक करें।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1239,6 +1341,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce compte n’est pas disponible."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह अकाउंट उपलब्ध नहीं है।"
           }
         },
         "it" : {
@@ -1312,6 +1420,12 @@
             "value" : "Il a peut-être été déconnecté. Fermez cet écran et réessayez."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हो सकता है इससे साइन आउट हो गया हो। यह स्क्रीन बंद करें और फिर से कोशिश करें।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1381,6 +1495,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le chiffrement a changé sur le serveur pendant le déverrouillage."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अनलॉक करते समय सर्वर पर एन्क्रिप्शन बदल गया।"
           }
         },
         "it" : {
@@ -1454,6 +1574,12 @@
             "value" : "Réessayez."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फिर से कोशिश करें।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1523,6 +1649,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le déverrouillage a été interrompu."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अनलॉक करना बाधित हुआ।"
           }
         },
         "it" : {
@@ -1596,6 +1728,12 @@
             "value" : "Dayline n’a pas pu déverrouiller ce compte."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline यह अकाउंट अनलॉक नहीं कर सका।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1665,6 +1803,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compte verrouillé"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अकाउंट लॉक है"
           }
         },
         "it" : {
@@ -1738,6 +1882,12 @@
             "value" : "Déverrouillez ce compte pour voir vos tâches."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपने कार्य देखने के लिए यह अकाउंट अनलॉक करें।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1807,6 +1957,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le compte ou son chiffrement a changé. Vérifiez votre compte sur le serveur."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अकाउंट या उसका एन्क्रिप्शन बदल गया है। सर्वर पर अपना अकाउंट जाँचें।"
           }
         },
         "it" : {
@@ -1880,6 +2036,12 @@
             "value" : "Connectez-vous à votre serveur pour vérifier ce compte."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस अकाउंट को सत्यापित करने के लिए अपने सर्वर से कनेक्ट करें।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1949,6 +2111,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Réessayer"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फिर से कोशिश करें"
           }
         },
         "it" : {
@@ -2022,6 +2190,12 @@
             "value" : "Se déconnecter"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "साइन आउट करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2091,6 +2265,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Synchronisation chiffrée en pause"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एन्क्रिप्टेड सिंक रुका हुआ है"
           }
         },
         "it" : {
@@ -2164,6 +2344,12 @@
             "value" : "Vérifiez l’accès au projet avant de partager ces modifications."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ये बदलाव शेयर करने से पहले प्रोजेक्ट ऐक्सेस जाँचें।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2233,6 +2419,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La synchronisation chiffrée ne prend pas encore en charge cette modification."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एन्क्रिप्टेड सिंक अभी इस बदलाव का समर्थन नहीं करता।"
           }
         },
         "it" : {
@@ -2306,6 +2498,12 @@
             "value" : "Dayline n’a pas pu vérifier le contenu chiffré."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline एन्क्रिप्टेड सामग्री को सत्यापित नहीं कर सका।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2375,6 +2573,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Une modification est trop volumineuse pour être synchronisée après chiffrement."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एन्क्रिप्शन के बाद एक बदलाव सिंक करने के लिए बहुत बड़ा है।"
           }
         },
         "it" : {
@@ -2448,6 +2652,12 @@
             "value" : "Tâche"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2517,6 +2727,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Projet partagé"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शेयर किया गया प्रोजेक्ट"
           }
         },
         "it" : {
@@ -2590,6 +2806,12 @@
             "value" : "Tâches, sous-tâches comprises"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सबटास्क सहित कार्य"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2659,6 +2881,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les membres du projet et le serveur peuvent lire ces tâches et leurs notes sans chiffrement de bout en bout."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट के सदस्य और सर्वर इन कार्यों और उनके नोट्स को एंड-टू-एंड एन्क्रिप्शन के बिना पढ़ सकते हैं।"
           }
         },
         "it" : {
@@ -2732,6 +2960,12 @@
             "value" : "Déplacer et partager"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ले जाएँ और शेयर करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2801,6 +3035,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Partager les tâches ?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य शेयर करने हैं?"
           }
         },
         "it" : {

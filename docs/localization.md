@@ -11,8 +11,8 @@ the Mac); there is no language switch in the app.
 
 - The current build includes English, German, Simplified Chinese (`zh-Hans`, issue #80),
   Spanish (`es`), French (`fr`), Italian (`it`), Brazilian Portuguese (`pt-BR`), Japanese (`ja`),
-  Korean (`ko`), Traditional Chinese (`zh-Hant`) and Arabic (`ar`).
-- **Planned**: hi, ru, tr, nl, pl. None of them is in a
+  Korean (`ko`), Traditional Chinese (`zh-Hant`), Arabic (`ar`) and Hindi (`hi`).
+- **Planned**: ru, tr, nl, pl. None of them is in a
   catalog yet. A language moves to shipped only together with its complete translation:
   Xcode builds every language any catalog contains, and a half-translated one would show a
   mix of it and English.
@@ -153,6 +153,20 @@ Entry, الفترة الزمنية time sector. Every plural entry has all six f
 (`المكتملة: %lld`, `%lld من المهام`). A monthly weekday rule reads “كل شهر في %@ الأول”, the
 first such weekday of the month. The same web app terms and repeat-rule grammar as in Spanish
 stay in English.
+
+Conventions for Hindi: Devanagari with the English loanwords Apple's hi interface uses, आप
+and polite imperatives (जोड़ें, खोलें, रद्द करें), Apple's hi terms (सेटिंग्ज़ Settings, सिस्टम
+सेटिंग्ज़ and लॉगिन आइटम on the Mac, शॉर्टकट्स Shortcuts, Spotlight, कीचेन Keychain, बैज
+badges, कीबोर्ड शॉर्टकट, मैप्स / Apple मैप्स, स्मार्ट स्टैक Smart Stack, इंस्पेक्टर Inspector,
+पूर्ववत् करें / फिर से करें Undo / Redo, ऐक्शन बटन Action Button, सूचनाएँ notifications),
+साइन इन / साइन आउट, the danda (।) at the end of a sentence and “ ” quotes, and the feature
+names कार्य task (पूरा करें to complete, पूरा हुआ done, अधूरा मार्क करें to reopen), प्रोजेक्ट
+project, सेक्शन section, लेबल label, इनबॉक्स Inbox, आज Today, आगामी Upcoming, किसी दिन
+Someday, आज शाम This Evening, नियत तिथि due date, डेडलाइन deadline, कब When, कहाँ Where,
+क्विक ऐड Quick Add, क्विक एंट्री Quick Entry, समय खंड time sector. Hindi's `one` form also
+covers 0, so it keeps `%lld`. A monthly weekday rule reads “हर महीने पहले %@ को”, the first
+such weekday of the month. The same web app terms and repeat-rule grammar as in Spanish stay
+in English.
 
 ## Not localized
 

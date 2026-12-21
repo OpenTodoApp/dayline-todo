@@ -118,6 +118,24 @@
             }
           }
         },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "आज %lld खुला कार्य"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "आज %lld खुले कार्य"
+                }
+              }
+            }
+          }
+        },
         "it" : {
           "variations" : {
             "plural" : {
@@ -237,6 +255,12 @@
             "value" : "Impossible d’ouvrir une nouvelle tâche. Ouvrez Dayline et ajoutez-la là-bas."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया कार्य नहीं खोला जा सका। Dayline खोलें और उसे वहाँ जोड़ें।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -306,6 +330,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prévue à %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नियत %@"
           }
         },
         "it" : {
@@ -379,6 +409,12 @@
             "value" : "Nouvelle tâche"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया कार्य"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -448,6 +484,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune tâche ouverte aujourd’hui"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज कोई खुला कार्य नहीं"
           }
         },
         "it" : {
@@ -521,6 +563,12 @@
             "value" : "Rien d’ouvert"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कुछ भी खुला नहीं"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -590,6 +638,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrez Dayline sur l’iPhone"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone पर Dayline खोलें"
           }
         },
         "it" : {
@@ -663,6 +717,12 @@
             "value" : "Ouvre Dayline pour dicter une tâche."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य बोलकर लिखवाने के लिए Dayline खोलता है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -732,6 +792,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En retard : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "समय बीत चुका: %@"
           }
         },
         "it" : {
@@ -805,6 +871,12 @@
             "value" : "Connectez-vous sur l’iPhone"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone पर साइन इन करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -874,6 +946,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aujourd’hui"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज"
           }
         },
         "it" : {
@@ -1031,6 +1109,24 @@
             }
           }
         },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "आज: %lld खुला"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "आज: %lld खुले"
+                }
+              }
+            }
+          }
+        },
         "it" : {
           "variations" : {
             "plural" : {
@@ -1148,6 +1244,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aujourd’hui : rien d’ouvert"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज: कुछ भी खुला नहीं"
           }
         },
         "it" : {

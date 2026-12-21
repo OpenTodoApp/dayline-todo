@@ -34,6 +34,12 @@
             "value" : "%@ vous a attribué une tâche"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ने आपको एक कार्य असाइन किया"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -103,6 +109,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ a commenté"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ने टिप्पणी की"
           }
         },
         "it" : {
@@ -176,6 +188,12 @@
             "value" : "%@ a terminé une tâche"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ने एक कार्य पूरा किया"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -245,6 +263,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ a rouvert une tâche"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ने एक कार्य फिर से खोला"
           }
         },
         "it" : {
@@ -318,6 +342,12 @@
             "value" : "%@ : %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -387,6 +417,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Une tâche partagée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक शेयर किया गया कार्य"
           }
         },
         "it" : {
@@ -460,6 +496,12 @@
             "value" : "Attribuées à moi"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मुझे असाइन किए गए"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -529,6 +571,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Attribuée à vous"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपको असाइन किया गया"
           }
         },
         "it" : {
@@ -602,6 +650,12 @@
             "value" : "Commentaires sur mes tâches"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मेरे कार्यों पर टिप्पणियाँ"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -671,6 +725,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminée par un membre de l’équipe"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टीम के सदस्य ने पूरा किया"
           }
         },
         "it" : {
@@ -744,6 +804,12 @@
             "value" : "Terminées ou rouvertes"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरा हुआ या फिर से खोला गया"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -815,6 +881,12 @@
             "value" : "Nouveau commentaire"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नई टिप्पणी"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -883,6 +955,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les notifications de Dayline sont désactivées dans les Réglages du système."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सिस्टम सेटिंग्ज़ में Dayline के लिए सूचनाएँ बंद हैं।"
           }
         },
         "it" : {
@@ -956,6 +1034,12 @@
             "value" : "Rouverte par un membre de l’équipe"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टीम के सदस्य ने फिर से खोला"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1027,6 +1111,12 @@
             "value" : "Tâches partagées"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शेयर किए गए कार्य"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1096,6 +1186,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quand quelqu’un d’autre vous attribue une tâche, termine ou rouvre une tâche qui vous est attribuée, ou commente une tâche qui vous est attribuée ou que vous avez créée. Elles arrivent quand cet appareil se synchronise, au maximum une par tâche toutes les cinq minutes."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जब कोई और आपको कोई कार्य असाइन करे, आपको असाइन किए गए कार्य को पूरा करे या फिर से खोले, या आपको असाइन किए गए या आपके बनाए कार्य पर टिप्पणी करे। ये इस डिवाइस के सिंक होने पर आती हैं, हर कार्य के लिए हर पाँच मिनट में अधिकतम एक।"
           }
         },
         "it" : {

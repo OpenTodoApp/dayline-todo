@@ -33,6 +33,12 @@
             "value" : "Étiquettes : %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेबल: %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -101,6 +107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune étiquette ne correspond à « %@ »."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई लेबल “%@” से मेल नहीं खाता।"
           }
         },
         "it" : {
@@ -173,6 +185,12 @@
             "value" : "Retirer les étiquettes"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेबल हटाएँ"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -241,6 +259,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "« %1$@ » correspond à plusieurs étiquettes : %2$@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” कई लेबल से मेल खाता है: %2$@।"
           }
         },
         "it" : {
@@ -313,6 +337,12 @@
             "value" : "Projet indisponible"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट उपलब्ध नहीं है"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -381,6 +411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce projet est indisponible. Choisissez un autre projet ou la boîte de réception."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह प्रोजेक्ट उपलब्ध नहीं है। कोई दूसरा प्रोजेक्ट या इनबॉक्स चुनें।"
           }
         },
         "it" : {
@@ -453,6 +489,12 @@
             "value" : "Cette section est indisponible. Choisissez un autre projet ou la boîte de réception."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह सेक्शन उपलब्ध नहीं है। कोई दूसरा प्रोजेक्ट या इनबॉक्स चुनें।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -521,6 +563,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Réduit"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "संकुचित"
           }
         },
         "it" : {
@@ -593,6 +641,12 @@
             "value" : "Développé"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "विस्तारित"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -661,6 +715,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un brouillon terminé n’a pas pu être supprimé. Il peut réapparaître après un redémarrage."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक पूरा हो चुका ड्राफ़्ट हटाया नहीं जा सका। रीस्टार्ट के बाद यह फिर से दिखाई दे सकता है।"
           }
         },
         "it" : {
@@ -733,6 +793,12 @@
             "value" : "Une tâche ne peut appartenir qu’à un seul projet."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक कार्य केवल एक प्रोजेक्ट में हो सकता है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -801,6 +867,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जोड़ें"
           }
         },
         "it" : {
@@ -873,6 +945,12 @@
             "value" : "Ajouter une tâche"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य जोड़ें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -941,6 +1019,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter une tâche, %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य जोड़ें, %@"
           }
         },
         "it" : {
@@ -1013,6 +1097,12 @@
             "value" : "Ajouter à"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसमें जोड़ें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1081,6 +1171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter à : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसमें जोड़ें: %@"
           }
         },
         "it" : {
@@ -1153,6 +1249,12 @@
             "value" : "Ajoutée à %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ में जोड़ा गया"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1221,6 +1323,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajoutée à la boîte de réception"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इनबॉक्स में जोड़ा गया"
           }
         },
         "it" : {
@@ -1293,6 +1401,12 @@
             "value" : "« %1$@ » ajoutée à %2$@."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” को %2$@ में जोड़ा गया।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1361,6 +1475,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "« %1$@ » ajoutée à %2$@ pour %3$@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” को %3$@ के लिए %2$@ में जोड़ा गया।"
           }
         },
         "it" : {
@@ -1433,6 +1553,12 @@
             "value" : "« %@ » ajoutée à la boîte de réception."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” को इनबॉक्स में जोड़ा गया।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1501,6 +1627,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "« %@ » ajoutée."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” जोड़ा गया।"
           }
         },
         "it" : {
@@ -1573,6 +1705,12 @@
             "value" : "Ajoutée, prévue %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जोड़ा गया, नियत %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1641,6 +1779,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajoute une tâche à Dayline sans ouvrir l’app."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऐप खोले बिना Dayline में एक कार्य जोड़ता है।"
           }
         },
         "it" : {
@@ -1713,6 +1857,12 @@
             "value" : "Un brouillon précédent ne peut pas être lu. Il est conservé jusqu’à ce que vous le supprimiez."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पिछला ड्राफ़्ट पढ़ा नहीं जा सकता। जब तक आप इसे हटा नहीं देते, यह रखा जाता है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1781,6 +1931,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annuler"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रद्द करें"
           }
         },
         "it" : {
@@ -1853,6 +2009,12 @@
             "value" : "Fermer"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बंद करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1921,6 +2083,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible d’ajouter la tâche. Ouvrez Dayline et réessayez."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य नहीं जोड़ा जा सका। Dayline खोलें और फिर से कोशिश करें।"
           }
         },
         "it" : {
@@ -1993,6 +2161,12 @@
             "value" : "Impossible d’enregistrer la tâche"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य सहेजा नहीं जा सका"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2061,6 +2235,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible d’annuler"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूर्ववत् नहीं किया जा सका"
           }
         },
         "it" : {
@@ -2133,6 +2313,12 @@
             "value" : "Date"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तिथि"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2201,6 +2387,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprimer"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हटाएँ"
           }
         },
         "it" : {
@@ -2273,6 +2465,12 @@
             "value" : "Supprimer le brouillon précédent"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पिछला ड्राफ़्ट हटाएँ"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2341,6 +2539,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprimer le brouillon précédent ?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पिछला ड्राफ़्ट हटाना है?"
           }
         },
         "it" : {
@@ -2413,6 +2617,12 @@
             "value" : "Supprimer cette tâche ?"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह कार्य हटाना है?"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2481,6 +2691,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Date"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नियत तिथि"
           }
         },
         "it" : {
@@ -2553,6 +2769,12 @@
             "value" : "Date : %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नियत तिथि: %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2621,6 +2843,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Date : aucune"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नियत तिथि: कोई नहीं"
           }
         },
         "it" : {
@@ -2693,6 +2921,12 @@
             "value" : "Boîte de réception"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इनबॉक्स"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2761,6 +2995,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continuer la modification"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "संपादन जारी रखें"
           }
         },
         "it" : {
@@ -2833,6 +3073,12 @@
             "value" : "Garder « %@ » comme texte"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” को टेक्स्ट के रूप में रखें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2901,6 +3147,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nouvelle tâche"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया कार्य"
           }
         },
         "it" : {
@@ -2973,6 +3225,12 @@
             "value" : "Aucune priorité"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई प्राथमिकता नहीं"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3041,6 +3299,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun projet ne correspond à « %@ »."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई प्रोजेक्ट “%@” से मेल नहीं खाता।"
           }
         },
         "it" : {
@@ -3113,6 +3377,12 @@
             "value" : "Ouvre Dayline avec une nouvelle tâche prête à être saisie."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline को टाइप करने के लिए तैयार नए कार्य के साथ खोलता है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3181,6 +3451,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Priorité"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्राथमिकता"
           }
         },
         "it" : {
@@ -3253,6 +3529,12 @@
             "value" : "Priorité %lld"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्राथमिकता %lld"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3321,6 +3603,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Projet"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट"
           }
         },
         "it" : {
@@ -3393,6 +3681,12 @@
             "value" : "Projet : %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट: %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3458,6 +3752,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ramble"
+          }
+        },
+        "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ramble"
@@ -3533,6 +3833,12 @@
             "value" : "Ramble arrive bientôt"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ramble जल्द आ रहा है"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3601,6 +3907,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reconnu dans « %@ »"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” से पहचाना गया"
           }
         },
         "it" : {
@@ -3673,6 +3985,12 @@
             "value" : "Retirer la date"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नियत तिथि हटाएँ"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3741,6 +4059,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retirer la priorité"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्राथमिकता हटाएँ"
           }
         },
         "it" : {
@@ -3813,6 +4137,12 @@
             "value" : "Retirer le projet"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट हटाएँ"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3881,6 +4211,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Réessayer"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फिर से कोशिश करें"
           }
         },
         "it" : {
@@ -3953,6 +4289,12 @@
             "value" : "Dictez plusieurs tâches à la fois et vérifiez-les avant qu’elles soient enregistrées. Cet emplacement indique seulement où Ramble démarrera."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक साथ कई कार्य बोलें और सहेजे जाने से पहले उनकी समीक्षा करें। यह प्लेसहोल्डर केवल दिखाता है कि Ramble कहाँ शुरू होगा।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4021,6 +4363,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nom de la tâche"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य का नाम"
           }
         },
         "it" : {
@@ -4093,6 +4441,12 @@
             "value" : "Ce projet se trouve dans un autre compte ou a été choisi dans une version antérieure. Choisissez de nouveau le projet."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वह प्रोजेक्ट किसी दूसरे अकाउंट में है या पुराने वर्शन में चुना गया था। प्रोजेक्ट फिर से चुनें।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4161,6 +4515,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La tâche ne peut pas être enregistrée en l’état."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य को इस रूप में सहेजा नहीं जा सकता।"
           }
         },
         "it" : {
@@ -4233,6 +4593,12 @@
             "value" : "La tâche a besoin d’un titre."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य का एक शीर्षक होना चाहिए।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4301,6 +4667,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce brouillon n’a pas pu être stocké sur l’appareil. Votre texte reste ici tant que Dayline est ouverte."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह ड्राफ़्ट डिवाइस पर संग्रहित नहीं किया जा सका। जब तक Dayline खुला है, आपका टेक्स्ट यहीं रहता है।"
           }
         },
         "it" : {
@@ -4373,6 +4745,12 @@
             "value" : "Titre"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शीर्षक"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4441,6 +4819,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annuler"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूर्ववत् करें"
           }
         },
         "it" : {
@@ -4513,6 +4897,12 @@
             "value" : "Quelle est la tâche ?"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य क्या है?"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4581,6 +4971,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous pouvez seulement consulter « %@ », pas y ajouter de tâches."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आप “%@” को केवल देख सकते हैं, उसमें कार्य नहीं जोड़ सकते।"
           }
         },
         "it" : {
@@ -4653,6 +5049,12 @@
             "value" : "Votre brouillon précédent peut de nouveau être lu. Il s’ouvrira après cette tâche."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपका पिछला ड्राफ़्ट फिर से पढ़ा जा सकता है। यह इस कार्य के बाद खुलेगा।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4721,6 +5123,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Votre texte est conservé."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपका टेक्स्ट रखा गया है।"
           }
         },
         "it" : {
@@ -4793,6 +5201,12 @@
             "value" : "Votre texte est conservé. Ajouter réessaie."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपका टेक्स्ट रखा गया है। जोड़ें फिर से कोशिश करता है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4861,6 +5275,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "pour %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ के लिए"
           }
         },
         "it" : {
@@ -4933,6 +5353,12 @@
             "value" : "dans %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ में"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5001,6 +5427,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "dans la boîte de réception"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इनबॉक्स में"
           }
         },
         "it" : {
@@ -5073,6 +5505,12 @@
             "value" : "dans Aujourd’hui"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज में"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5141,6 +5579,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "« %1$@ » correspond à plusieurs projets : %2$@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” कई प्रोजेक्ट से मेल खाता है: %2$@।"
           }
         },
         "it" : {
@@ -5213,6 +5657,12 @@
             "value" : "Inclure l’heure"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "समय शामिल करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5281,6 +5731,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conserve l’heure de la date, même minuit. Désactivé, la tâche est ajoutée pour toute la journée."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नियत तिथि का समय रखें, आधी रात भी। बंद होने पर कार्य पूरे दिन के लिए जोड़ा जाता है।"
           }
         },
         "it" : {
@@ -5353,6 +5809,12 @@
             "value" : "« %1$@ » ajoutée pour %2$@."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” को %2$@ के लिए जोड़ा गया।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5421,6 +5883,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le texte sélectionné est ajouté aux notes de la tâche."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चुना गया टेक्स्ट कार्य के नोट्स में जाता है।"
           }
         },
         "it" : {
@@ -5493,6 +5961,12 @@
             "value" : "Le texte sélectionné est ajouté aux notes de la tâche, raccourci : une note contient au maximum 64 Ko."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चुना गया टेक्स्ट छोटा करके कार्य के नोट्स में जाता है: एक नोट में अधिकतम 64 KB आ सकते हैं।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5561,6 +6035,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retirer les notes"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नोट्स हटाएँ"
           }
         },
         "it" : {

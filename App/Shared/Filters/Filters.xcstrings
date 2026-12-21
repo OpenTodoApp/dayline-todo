@@ -141,6 +141,30 @@
             }
           }
         },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "कोई खुला कार्य नहीं"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld खुला कार्य"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld खुले कार्य"
+                }
+              }
+            }
+          }
+        },
         "it" : {
           "variations" : {
             "plural" : {
@@ -295,6 +319,12 @@
             "value" : "Actions pour %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ के लिए कार्रवाइयाँ"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -363,6 +393,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les projets archivés ne sont pas inclus."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आर्काइव किए गए प्रोजेक्ट शामिल नहीं हैं।"
           }
         },
         "it" : {
@@ -435,6 +471,12 @@
             "value" : "Retour à Filtres et étiquettes"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़िल्टर और लेबल पर वापस जाएँ"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -503,6 +545,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vérifiez l’orthographe ou essayez un autre mot."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वर्तनी जाँचें या कोई दूसरा शब्द आज़माएँ।"
           }
         },
         "it" : {
@@ -575,6 +623,12 @@
             "value" : "Effacer la recherche"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खोज साफ़ करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -643,6 +697,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminer"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरा करें"
           }
         },
         "it" : {
@@ -715,6 +775,12 @@
             "value" : "Les compteurs et la recherche utilisent la copie sur cet appareil, même hors ligne."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "गिनती और खोज इस डिवाइस की कॉपी का उपयोग करती हैं, ऑफ़लाइन भी।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -783,6 +849,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pour aujourd’hui"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज नियत"
           }
         },
         "it" : {
@@ -855,6 +927,12 @@
             "value" : "Filtres"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़िल्टर"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -923,6 +1001,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Filtres et étiquettes"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़िल्टर और लेबल"
           }
         },
         "it" : {
@@ -995,6 +1079,12 @@
             "value" : "Priorité élevée"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "उच्च प्राथमिकता"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1063,6 +1153,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elle a peut-être été supprimée sur un autre appareil."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हो सकता है इसे किसी दूसरे डिवाइस पर डिलीट कर दिया गया हो।"
           }
         },
         "it" : {
@@ -1135,6 +1231,12 @@
             "value" : "Étiquette indisponible"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेबल उपलब्ध नहीं है"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1203,6 +1305,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Étiquettes"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेबल"
           }
         },
         "it" : {
@@ -1275,6 +1383,12 @@
             "value" : "Aucune étiquette pour l’instant"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी कोई लेबल नहीं"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1343,6 +1457,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune tâche ouverte"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई खुला कार्य नहीं"
           }
         },
         "it" : {
@@ -1415,6 +1535,12 @@
             "value" : "Aucun résultat pour « %@ »"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” से कुछ मेल नहीं खाता"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1483,6 +1609,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrir"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खुले"
           }
         },
         "it" : {
@@ -1555,6 +1687,12 @@
             "value" : "Tâches ouvertes dans des projets partagés qui ne sont attribuées à personne."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शेयर किए गए प्रोजेक्ट के वे खुले कार्य जो किसी को असाइन नहीं किए गए हैं।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1623,6 +1761,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tâches ouvertes prévues aujourd’hui ou dont l’échéance est aujourd’hui."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वे खुले कार्य जो आज नियत हैं या जिनकी डेडलाइन आज है।"
           }
         },
         "it" : {
@@ -1695,6 +1839,12 @@
             "value" : "Tâches ouvertes dont la date ou l’échéance est antérieure à aujourd’hui."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वे खुले कार्य जिनकी नियत तिथि या डेडलाइन आज से पहले है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1763,6 +1913,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tâches ouvertes de priorité 1 ou 2. Les tâches Un jour ou qui commencent plus tard sans projet peuvent manquer."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्राथमिकता 1 या 2 वाले खुले कार्य। बिना प्रोजेक्ट वाले किसी दिन के या बाद में शुरू होने वाले कार्य छूट सकते हैं।"
           }
         },
         "it" : {
@@ -1835,6 +1991,12 @@
             "value" : "Tâches ouvertes avec cette étiquette, y compris celles attribuées à d’autres."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस लेबल वाले खुले कार्य, दूसरों को असाइन किए गए कार्यों सहित।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1903,6 +2065,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En retard"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "समय बीत चुका"
           }
         },
         "it" : {
@@ -1975,6 +2143,12 @@
             "value" : "Rechercher des filtres et étiquettes"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़िल्टर और लेबल खोजें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2043,6 +2217,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rechercher dans ces tâches"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इन कार्यों में खोजें"
           }
         },
         "it" : {
@@ -2115,6 +2295,12 @@
             "value" : "Les tâches attribuées à d’autres sont masquées, comme dans Aujourd’hui."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दूसरों को असाइन किए गए कार्य छिपे हैं, जैसे आज में।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2185,6 +2371,12 @@
             "value" : "Non attribuées"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "असाइन नहीं किए गए"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2253,6 +2445,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Espace de travail : %@. Les projets archivés ne sont pas inclus."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वर्कस्पेस: %@। आर्काइव किए गए प्रोजेक्ट शामिल नहीं हैं।"
           }
         },
         "it" : {

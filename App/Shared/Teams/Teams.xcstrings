@@ -34,6 +34,12 @@
             "value" : "%@ (%@)"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (%@)"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -103,6 +109,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Administrateur"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एडमिन"
           }
         },
         "it" : {
@@ -176,6 +188,12 @@
             "value" : "Attribution"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "असाइन करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -245,6 +263,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Attribuées à moi"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मुझे असाइन किए गए"
           }
         },
         "it" : {
@@ -318,6 +342,12 @@
             "value" : "Responsable"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "असाइनी"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -387,6 +417,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Responsable modifié"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "असाइनी बदला गया"
           }
         },
         "it" : {
@@ -460,6 +496,12 @@
             "value" : "Éditeur"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एडिटर"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -529,6 +571,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dans un projet personnel, vous seul pouvez être attribué."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "निजी प्रोजेक्ट में केवल आपको असाइन किया जा सकता है।"
           }
         },
         "it" : {
@@ -602,6 +650,12 @@
             "value" : "Rien ne vous est attribué."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपको कुछ भी असाइन नहीं किया गया है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -671,6 +725,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Propriétaire"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मालिक"
           }
         },
         "it" : {
@@ -744,6 +804,12 @@
             "value" : "Projet partagé"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शेयर किया गया प्रोजेक्ट"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -813,6 +879,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Afficher les tâches attribuées à d’autres"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दूसरों को असाइन किए गए कार्य दिखाएँ"
           }
         },
         "it" : {
@@ -886,6 +958,12 @@
             "value" : "Quelqu’un d’autre"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई और"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -954,6 +1032,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce projet est archivé. Restaurez-le pour le modifier."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह प्रोजेक्ट आर्काइव है। इसे बदलने के लिए रीस्टोर करें।"
           }
         },
         "it" : {
@@ -1027,6 +1111,12 @@
             "value" : "Non attribuée"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "असाइन नहीं किया गया"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1096,6 +1186,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lecteur"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "व्यूअर"
           }
         },
         "it" : {
@@ -1169,6 +1265,12 @@
             "value" : "Vous"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आप"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1240,6 +1342,12 @@
             "value" : "Vous pouvez seulement consulter ce projet, ses tâches ne peuvent donc pas être modifiées."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आप इस प्रोजेक्ट को केवल देख सकते हैं, इसलिए इसके कार्य बदले नहीं जा सकते।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1309,6 +1417,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous pouvez consulter ce projet"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आप यह प्रोजेक्ट देख सकते हैं"
           }
         },
         "it" : {

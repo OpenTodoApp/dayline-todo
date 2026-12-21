@@ -35,6 +35,12 @@
             "value" : "Dayline"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -102,6 +108,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline"
@@ -178,6 +190,12 @@
             "value" : "Dayline affiche les événements de vos calendriers au-dessus de vos tâches dans Aujourd’hui et À venir. Elle ne fait que les lire, sur cet appareil, et ne les envoie jamais nulle part."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline आज और आगामी में आपके कार्यों के ऊपर आपके कैलेंडर के इवेंट दिखाता है। यह उन्हें केवल इसी डिवाइस पर पढ़ता है और उन्हें कहीं नहीं भेजता।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -247,6 +265,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline se connecte au serveur OpenTodo que vous choisissez sur votre réseau local pour synchroniser vos tâches."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके कार्य सिंक करने के लिए Dayline आपके लोकल नेटवर्क पर आपके चुने हुए OpenTodo सर्वर से कनेक्ट होता है।"
           }
         },
         "it" : {
@@ -320,6 +344,12 @@
             "value" : "Les rappels de lieu ont besoin de « Toujours » pour se déclencher quand vous arrivez dans un lieu ou le quittez alors que Dayline est fermée. Votre position reste sur cet appareil et n’est jamais envoyée à votre serveur."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline बंद होने पर किसी जगह पहुँचने या वहाँ से निकलने पर लोकेशन रिमाइंडर चलाने के लिए “हमेशा” की अनुमति चाहिए। आपकी लोकेशन इसी डिवाइस पर रहती है और आपके सर्वर पर कभी नहीं भेजी जाती।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -389,6 +419,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline utilise votre position uniquement pour les rappels de lieu, afin de remarquer quand vous arrivez dans un lieu ou le quittez. Votre position reste sur cet appareil."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline आपकी लोकेशन का उपयोग केवल लोकेशन रिमाइंडर के लिए करता है, यह पता लगाने के लिए कि आप किसी जगह पहुँचे या वहाँ से निकले। आपकी लोकेशन इसी डिवाइस पर रहती है।"
           }
         },
         "it" : {

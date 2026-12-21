@@ -33,6 +33,12 @@
             "value" : "Ajouter une tâche dans ${applicationName}"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} में कार्य जोड़ें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -101,6 +107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter une tâche à ${applicationName}"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} में एक कार्य जोड़ें"
           }
         },
         "it" : {
@@ -173,6 +185,12 @@
             "value" : "Noter une tâche dans ${applicationName}"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} में कार्य दर्ज करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -241,6 +259,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nouvelle tâche dans ${applicationName}"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} में नया कार्य"
           }
         },
         "it" : {
@@ -313,6 +337,12 @@
             "value" : "Ouvrir Aujourd’hui dans ${applicationName}"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} में आज खोलें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -381,6 +411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrir la boîte de réception dans ${applicationName}"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} में इनबॉक्स खोलें"
           }
         },
         "it" : {
@@ -453,6 +489,12 @@
             "value" : "Afficher ma boîte de réception dans ${applicationName}"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} में मेरा इनबॉक्स दिखाएँ"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -521,6 +563,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Afficher les tâches du jour dans ${applicationName}"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} में आज के कार्य दिखाएँ"
           }
         },
         "it" : {

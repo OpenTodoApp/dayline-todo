@@ -35,6 +35,12 @@
             "value" : "Retour"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वापस"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -105,6 +111,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aide Dayline"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline सहायता"
           }
         },
         "it" : {
@@ -179,6 +191,12 @@
             "value" : "Guides et solutions, même hors ligne."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "गाइड और समाधान, ऑफ़लाइन भी।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -249,6 +267,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aide"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सहायता"
           }
         },
         "it" : {
@@ -323,6 +347,12 @@
             "value" : "L’aide n’est pas disponible"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सहायता उपलब्ध नहीं है"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -393,6 +423,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Important"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "महत्वपूर्ण"
           }
         },
         "it" : {
@@ -467,6 +503,12 @@
             "value" : "Réinstallez Dayline pour la restaurer."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसे वापस लाने के लिए Dayline को फिर से इंस्टॉल करें।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -537,6 +579,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Article suivant"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगला लेख"
           }
         },
         "it" : {
@@ -611,6 +659,12 @@
             "value" : "Remarque"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नोट"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -681,6 +735,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrir l’aide Dayline"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline सहायता खोलें"
           }
         },
         "it" : {
@@ -755,6 +815,12 @@
             "value" : "Rechercher dans l’aide"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सहायता में खोजें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -825,6 +891,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Astuce"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुझाव"
           }
         },
         "it" : {

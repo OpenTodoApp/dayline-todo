@@ -118,6 +118,24 @@
             }
           }
         },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld बदलाव सिंक नहीं हुआ"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld बदलाव सिंक नहीं हुए"
+                }
+              }
+            }
+          }
+        },
         "it" : {
           "variations" : {
             "plural" : {
@@ -321,6 +339,24 @@
             }
           }
         },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld लंबित बदलाव"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld लंबित बदलाव"
+                }
+              }
+            }
+          }
+        },
         "it" : {
           "variations" : {
             "plural" : {
@@ -440,6 +476,12 @@
             "value" : "Terminer ou ignorer une tâche récurrente nécessite une connexion à votre serveur. Rien n’a été modifié."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दोहराए जाने वाले कार्य को पूरा करने या छोड़ने के लिए आपके सर्वर से कनेक्शन चाहिए। कुछ भी नहीं बदला गया।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -509,6 +551,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible de rétablir la modification"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बदलाव फिर से नहीं किया जा सका"
           }
         },
         "it" : {
@@ -582,6 +630,12 @@
             "value" : "Impossible d’enregistrer la modification"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बदलाव सहेजा नहीं जा सका"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -651,6 +705,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible d’annuler la modification"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बदलाव पूर्ववत् नहीं किया जा सका"
           }
         },
         "it" : {
@@ -724,6 +784,12 @@
             "value" : "Ignorer"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खारिज करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -793,6 +859,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dernière synchronisation : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अंतिम सिंक %@"
           }
         },
         "it" : {
@@ -866,6 +938,12 @@
             "value" : "Chargement"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लोड हो रहा है"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -937,6 +1015,12 @@
             "value" : "La tâche a changé entre-temps."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस बीच कार्य बदल गया।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1006,6 +1090,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Votre rôle dans ce projet partagé ne permet pas cette modification."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस शेयर किए गए प्रोजेक्ट में आपकी भूमिका इस बदलाव की अनुमति नहीं देती।"
           }
         },
         "it" : {

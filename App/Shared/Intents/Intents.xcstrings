@@ -33,6 +33,12 @@
             "value" : "Compte"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अकाउंट"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -101,6 +107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminer la tâche"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य पूरा करें"
           }
         },
         "it" : {
@@ -173,6 +185,12 @@
             "value" : "« %@ » terminée, mais certaines sous-tâches n’ont pas pu être enregistrées. Elles restent ouvertes."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” पूरा हुआ, लेकिन सभी सबटास्क सहेजे नहीं जा सके। वे खुले रहेंगे।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -241,6 +259,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "« %@ » terminée."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” पूरा हुआ।"
           }
         },
         "it" : {
@@ -313,6 +337,12 @@
             "value" : "Terminer une tâche récurrente nécessite une connexion à votre serveur. Réessayez une fois en ligne."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दोहराए जाने वाले कार्य को पूरा करने के लिए आपके सर्वर से कनेक्शन चाहिए। ऑनलाइन होने पर फिर से कोशिश करें।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -381,6 +411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Achèvement"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरा होना"
           }
         },
         "it" : {
@@ -453,6 +489,12 @@
             "value" : "Impossible de terminer la tâche. Ouvrez Dayline et réessayez."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य पूरा नहीं किया जा सका। Dayline खोलें और फिर से कोशिश करें।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -521,6 +563,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible de rouvrir la tâche. Ouvrez Dayline et réessayez."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य फिर से नहीं खोला जा सका। Dayline खोलें और फिर से कोशिश करें।"
           }
         },
         "it" : {
@@ -593,6 +641,12 @@
             "value" : "Dayline ne peut pas ouvrir vos tâches pour le moment. Ouvrez Dayline et réessayez."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline अभी आपके कार्य नहीं खोल सकता। Dayline खोलें और फिर से कोशिश करें।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -661,6 +715,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Boîte de réception"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इनबॉक्स"
           }
         },
         "it" : {
@@ -733,6 +793,12 @@
             "value" : "Marque une tâche de Dayline comme terminée."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline में किसी कार्य को पूरा मार्क करता है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -801,6 +867,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrir la boîte de réception"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इनबॉक्स खोलें"
           }
         },
         "it" : {
@@ -873,6 +945,12 @@
             "value" : "Ouvrir Aujourd’hui"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज खोलें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -941,6 +1019,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre la liste Aujourd’hui dans Dayline."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline में आज की सूची खोलता है।"
           }
         },
         "it" : {
@@ -1013,6 +1097,12 @@
             "value" : "Ouvre la boîte de réception dans Dayline."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline में इनबॉक्स खोलता है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1081,6 +1171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rouvrir"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फिर से खोलें"
           }
         },
         "it" : {
@@ -1153,6 +1249,12 @@
             "value" : "Rouvrir la tâche"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य फिर से खोलें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1221,6 +1323,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "« %@ » rouverte."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” फिर से खोला गया।"
           }
         },
         "it" : {
@@ -1293,6 +1401,12 @@
             "value" : "Rouvre la tâche que Terminer la tâche vient de terminer."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "उस कार्य को फिर से खोलता है जिसे “कार्य पूरा करें” ने अभी पूरा किया।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1361,6 +1475,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tâche"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य"
           }
         },
         "it" : {
@@ -1433,6 +1553,12 @@
             "value" : "Tâche terminée, mais certaines sous-tâches n’ont pas pu être enregistrées. Elles restent ouvertes."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य पूरा हुआ, लेकिन सभी सबटास्क सहेजे नहीं जा सके। वे खुले रहेंगे।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1501,6 +1627,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tâche terminée."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य पूरा हुआ।"
           }
         },
         "it" : {
@@ -1573,6 +1705,12 @@
             "value" : "Tâche rouverte."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य फिर से खोला गया।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1641,6 +1779,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tâches"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य"
           }
         },
         "it" : {
@@ -1713,6 +1857,12 @@
             "value" : "Cette tâche est déjà terminée."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वह कार्य पहले ही पूरा हो चुका है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1781,6 +1931,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cette tâche est déjà rouverte."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वह कार्य पहले ही फिर से खुला है।"
           }
         },
         "it" : {
@@ -1853,6 +2009,12 @@
             "value" : "Cette tâche se trouve dans un autre compte ou a été choisie dans une version antérieure. Choisissez de nouveau la tâche."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वह कार्य किसी दूसरे अकाउंट में है या पुराने वर्शन में चुना गया था। कार्य फिर से चुनें।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1921,6 +2083,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cette tâche n’est plus dans Dayline."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वह कार्य अब Dayline में नहीं है।"
           }
         },
         "it" : {
@@ -1993,6 +2161,12 @@
             "value" : "Cette tâche récurrente n’a pas de date. Terminez-la dans l’app web OpenTodo."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस दोहराए जाने वाले कार्य की कोई तिथि नहीं है। इसे OpenTodo वेब ऐप में पूरा करें।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2061,6 +2235,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aujourd’hui"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज"
           }
         },
         "it" : {
@@ -2133,6 +2313,12 @@
             "value" : "Quelle tâche ?"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कौन-सा कार्य?"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2201,6 +2387,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous n’êtes pas connecté. Ouvrez Dayline et connectez-vous d’abord."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आप साइन इन नहीं हैं। पहले Dayline खोलें और साइन इन करें।"
           }
         },
         "it" : {
@@ -2273,6 +2465,12 @@
             "value" : "« %@ » est déjà terminée."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” पहले ही पूरा हो चुका है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2343,6 +2541,12 @@
             "value" : "« %@ » est déjà rouverte."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” पहले ही फिर से खुला है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2411,6 +2615,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "« Terminer la tâche » est une action de l’app Raccourcis : elle marque une tâche comme terminée sans ouvrir l’app, et son résultat propose Rouvrir. Vos tâches ouvertes apparaissent aussi dans Spotlight : recherchez un titre et touchez-le pour ouvrir la tâche."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“कार्य पूरा करें” शॉर्टकट्स ऐप की एक कार्रवाई है: यह ऐप खोले बिना किसी कार्य को पूरा मार्क करती है, और इसके परिणाम में “फिर से खोलें” का विकल्प मिलता है। आपके खुले कार्य Spotlight में भी दिखाई देते हैं: कोई शीर्षक खोजें और कार्य खोलने के लिए उस पर टैप करें।"
           }
         },
         "it" : {

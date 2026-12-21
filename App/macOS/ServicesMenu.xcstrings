@@ -35,6 +35,12 @@
             "value" : "Nouvelle tâche dans Dayline"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline में नया कार्य"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",

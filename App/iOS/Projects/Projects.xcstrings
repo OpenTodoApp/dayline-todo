@@ -34,6 +34,12 @@
             "value" : "%1$@, %2$@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -184,6 +190,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld autres sous-projets"
+                }
+              }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld और सब-प्रोजेक्ट"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld और सब-प्रोजेक्ट"
                 }
               }
             }
@@ -416,6 +440,30 @@
             }
           }
         },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "कोई खुला कार्य नहीं"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld खुला कार्य"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld खुले कार्य"
+                }
+              }
+            }
+          }
+        },
         "it" : {
           "variations" : {
             "plural" : {
@@ -570,6 +618,12 @@
             "value" : "Archivés"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आर्काइव किए गए"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -639,6 +693,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Date"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तिथि"
           }
         },
         "it" : {
@@ -711,6 +771,12 @@
             "value" : "Masquer les projets archivés"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आर्काइव किए गए प्रोजेक्ट छिपाएँ"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -781,6 +847,12 @@
             "value" : "Masquer les sous-projets de %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ के सब-प्रोजेक्ट छिपाएँ"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -849,6 +921,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elle a peut-être été supprimée sur un autre appareil."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हो सकता है इसे किसी दूसरे डिवाइस पर डिलीट कर दिया गया हो।"
           }
         },
         "it" : {
@@ -922,6 +1000,12 @@
             "value" : "Étiquette"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेबल"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -990,6 +1074,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Étiquette indisponible"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेबल उपलब्ध नहीं है"
           }
         },
         "it" : {
@@ -1063,6 +1153,12 @@
             "value" : "Étiquettes"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेबल"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1132,6 +1228,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Manuel"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मैन्युअल"
           }
         },
         "it" : {
@@ -1205,6 +1307,12 @@
             "value" : "Plus"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "और"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1274,6 +1382,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sans section"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई सेक्शन नहीं"
           }
         },
         "it" : {
@@ -1346,6 +1460,12 @@
             "value" : "Aucune tâche ouverte"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई खुला कार्य नहीं"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1414,6 +1534,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun projet"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई प्रोजेक्ट नहीं"
           }
         },
         "it" : {
@@ -1487,6 +1613,12 @@
             "value" : "Sans section"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई सेक्शन नहीं"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1557,6 +1689,12 @@
             "value" : "Les tâches ouvertes de ce projet apparaissent ici."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस प्रोजेक्ट के खुले कार्य यहाँ दिखाई देते हैं।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1625,6 +1763,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les tâches ouvertes avec cette étiquette apparaissent ici."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस लेबल वाले खुले कार्य यहाँ दिखाई देते हैं।"
           }
         },
         "it" : {
@@ -1698,6 +1842,12 @@
             "value" : "Priorité"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्राथमिकता"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1769,6 +1919,12 @@
             "value" : "Projet"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1837,6 +1993,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Projet indisponible"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट उपलब्ध नहीं है"
           }
         },
         "it" : {
@@ -1910,6 +2072,12 @@
             "value" : "Projets"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1978,6 +2146,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les projets et étiquettes que vous créez dans OpenTodo apparaissent ici."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आप OpenTodo में जो प्रोजेक्ट और लेबल बनाते हैं, वे यहाँ दिखाई देते हैं।"
           }
         },
         "it" : {
@@ -2050,6 +2224,12 @@
             "value" : "Les projets, sections et étiquettes proviennent de votre serveur OpenTodo."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट, सेक्शन और लेबल आपके OpenTodo सर्वर से आते हैं।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2118,6 +2298,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Afficher les projets archivés"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आर्काइव किए गए प्रोजेक्ट दिखाएँ"
           }
         },
         "it" : {
@@ -2190,6 +2376,12 @@
             "value" : "Afficher les sous-projets de %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ के सब-प्रोजेक्ट दिखाएँ"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2258,6 +2450,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trier par"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसके अनुसार क्रमबद्ध करें"
           }
         },
         "it" : {
@@ -2331,6 +2529,12 @@
             "value" : "Sous-projet de %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ का सब-प्रोजेक्ट"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2400,6 +2604,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sous-projets"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सब-प्रोजेक्ट"
           }
         },
         "it" : {

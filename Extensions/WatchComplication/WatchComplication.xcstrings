@@ -34,6 +34,12 @@
             "value" : "Une tâche bientôt due, dans la Pile intelligente."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जल्द नियत कार्य, स्मार्ट स्टैक में।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -103,6 +109,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Réserver le train"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ट्रेन बुक करें"
           }
         },
         "it" : {
@@ -176,6 +188,12 @@
             "value" : "Dictez une tâche pour votre boîte de réception."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपने इनबॉक्स के लिए कार्य बोलकर लिखवाएँ।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -245,6 +263,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dicter dans la boîte de réception"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इनबॉक्स में बोलकर लिखवाएँ"
           }
         },
         "it" : {
@@ -318,6 +342,12 @@
             "value" : "Échéance"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नियत"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -387,6 +417,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bientôt dues"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जल्द नियत"
           }
         },
         "it" : {
@@ -460,6 +496,12 @@
             "value" : "Nouvelle tâche"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया कार्य"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -529,6 +571,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tâche"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य"
           }
         },
         "it" : {
@@ -602,6 +650,12 @@
             "value" : "Aujourd’hui"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -673,6 +727,12 @@
             "value" : "Arroser les plantes"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पौधों को पानी दें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -742,6 +802,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vos tâches ouvertes du jour."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज के आपके खुले कार्य।"
           }
         },
         "it" : {

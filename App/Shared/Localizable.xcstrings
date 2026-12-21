@@ -33,6 +33,12 @@
             "value": "Origine"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्रोत"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -101,6 +107,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Origine chiffrée"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एन्क्रिप्ट किया गया स्रोत"
           }
         },
         "it": {
@@ -173,6 +185,12 @@
             "value": "E-mail"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ईमेल"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -241,6 +259,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Importation"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इंपोर्ट"
           }
         },
         "it": {
@@ -313,6 +337,12 @@
             "value": "Formulaire"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फ़ॉर्म"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -381,6 +411,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Note"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नोट"
           }
         },
         "it": {
@@ -453,6 +489,12 @@
             "value": "Ticket"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "समस्या"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -523,6 +565,12 @@
             "value": "Lien"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "लिंक"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -591,6 +639,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tout est fait pour aujourd’hui."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आज के सारे काम पूरे।"
           }
         },
         "it": {
@@ -747,6 +801,24 @@
             }
           }
         },
+        "hi": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "छाँटने के लिए %lld"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "छाँटने के लिए %lld"
+                }
+              }
+            }
+          }
+        },
         "it": {
           "variations": {
             "plural": {
@@ -865,6 +937,12 @@
             "value": "Compte"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अकाउंट"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -933,6 +1011,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Compte et réglages"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अकाउंट और सेटिंग्ज़"
           }
         },
         "it": {
@@ -1005,6 +1089,12 @@
             "value": "Terminée : %@"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पूरा हुआ: %@"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -1073,6 +1163,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connexion"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कनेक्शन"
           }
         },
         "it": {
@@ -1145,6 +1241,12 @@
             "value": "OK"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हो गया"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -1213,6 +1315,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Date modifiée"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नियत तिथि बदली गई"
           }
         },
         "it": {
@@ -1285,6 +1393,12 @@
             "value": "Boîte de réception"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इनबॉक्स"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -1353,6 +1467,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Elle a peut-être été supprimée sur un autre appareil."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हो सकता है इसे किसी दूसरे डिवाइस पर डिलीट कर दिया गया हो।"
           }
         },
         "it": {
@@ -1425,6 +1545,12 @@
             "value": "Dernière synchronisation"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अंतिम सिंक"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -1493,6 +1619,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Marquée comme non terminée : %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अधूरा मार्क किया गया: %@"
           }
         },
         "it": {
@@ -1565,6 +1697,12 @@
             "value": "Nouvel emplacement : %@"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ में ले जाया गया"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -1633,6 +1771,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pas encore"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अभी नहीं"
           }
         },
         "it": {
@@ -1705,6 +1849,12 @@
             "value": "Notes"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नोट्स"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -1773,6 +1923,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Notes modifiées"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नोट्स बदले गए"
           }
         },
         "it": {
@@ -1845,6 +2001,12 @@
             "value": "En retard"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "समय बीत चुका"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -1913,6 +2075,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Priorité supprimée"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "प्राथमिकता हटाई गई"
           }
         },
         "it": {
@@ -1985,6 +2153,12 @@
             "value": "Priorité définie sur %lld"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "प्राथमिकता %lld पर सेट की गई"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -2053,6 +2227,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Projets"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "प्रोजेक्ट"
           }
         },
         "it": {
@@ -2125,6 +2305,12 @@
             "value": "Supprimez la date de cette tâche récurrente dans l’app web OpenTodo."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस दोहराए जाने वाले कार्य की तिथि OpenTodo वेब ऐप में हटाएँ।"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -2193,6 +2379,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sans projet"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "प्रोजेक्ट से हटाया गया"
           }
         },
         "it": {
@@ -2265,6 +2457,12 @@
             "value": "Rechercher"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "खोजें"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -2333,6 +2531,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Serveur"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सर्वर"
           }
         },
         "it": {
@@ -2405,6 +2609,12 @@
             "value": "Version du serveur"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सर्वर वर्शन"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -2473,6 +2683,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Réglages"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सेटिंग्ज़"
           }
         },
         "it": {
@@ -2545,6 +2761,12 @@
             "value": "Se déconnecter…"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "साइन आउट करें…"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -2613,6 +2835,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ignorer l’occurrence"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह बार छोड़ें"
           }
         },
         "it": {
@@ -2685,6 +2913,12 @@
             "value": "Ignorée : %@"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "छोड़ा गया: %@"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -2753,6 +2987,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Synchronisation"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सिंक"
           }
         },
         "it": {
@@ -2825,6 +3065,12 @@
             "value": "Problème de synchronisation"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सिंक समस्या"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -2893,6 +3139,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tâche"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कार्य"
           }
         },
         "it": {
@@ -2965,6 +3217,12 @@
             "value": "Tâche indisponible"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कार्य उपलब्ध नहीं है"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -3033,6 +3291,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cette date a déjà une occurrence de cette tâche récurrente."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "उस तिथि पर इस दोहराए जाने वाले कार्य की एक बार पहले से मौजूद है।"
           }
         },
         "it": {
@@ -3105,6 +3369,12 @@
             "value": "Ce soir"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आज शाम"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -3173,6 +3443,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cette app ne peut pas encore effectuer cette modification."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह ऐप अभी यह बदलाव नहीं कर सकता।"
           }
         },
         "it": {
@@ -3245,6 +3521,12 @@
             "value": "Cette tâche récurrente n’a pas de date. Terminez-la dans l’app web OpenTodo."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस दोहराए जाने वाले कार्य की कोई तिथि नहीं है। इसे OpenTodo वेब ऐप में पूरा करें।"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -3313,6 +3595,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cette tâche récurrente a encore des occurrences ouvertes. Modifiez-la dans l’app web OpenTodo."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस दोहराए जाने वाले कार्य की अभी भी खुली बारियाँ हैं। इसे OpenTodo वेब ऐप में बदलें।"
           }
         },
         "it": {
@@ -3385,6 +3673,12 @@
             "value": "Titre"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "शीर्षक"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -3453,6 +3747,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Titre modifié"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "शीर्षक बदला गया"
           }
         },
         "it": {
@@ -3525,6 +3825,12 @@
             "value": "Aujourd’hui"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आज"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -3593,6 +3899,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Annuler"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पूर्ववत् करें"
           }
         },
         "it": {
@@ -3665,6 +3977,12 @@
             "value": "À venir"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आगामी"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -3733,6 +4051,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vos tâches restent sur votre serveur. Cet appareil oublie votre connexion et sa copie ; si des modifications n’ont pas encore été envoyées, la question vous est d’abord posée."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके कार्य आपके सर्वर पर रहते हैं। यह डिवाइस आपका साइन-इन और अपनी कॉपी भूल जाता है; अगर कुछ बदलाव अभी भेजे नहीं गए हैं, तो पहले आपसे पूछा जाता है।"
           }
         },
         "it": {

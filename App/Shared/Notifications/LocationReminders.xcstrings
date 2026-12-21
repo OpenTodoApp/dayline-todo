@@ -33,6 +33,12 @@
             "value" : "Autoriser l’accès à la position…"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लोकेशन ऐक्सेस की अनुमति दें…"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -101,6 +107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En arrivant à %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ पहुँचने पर"
           }
         },
         "it" : {
@@ -173,6 +185,12 @@
             "value" : "En arrivant dans un lieu"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी जगह पहुँचने पर"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -241,6 +259,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continuer"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जारी रखें"
           }
         },
         "it" : {
@@ -313,6 +337,12 @@
             "value" : "Dayline peut vous rappeler quelque chose quand vous arrivez dans un lieu ou le quittez, comme « Acheter des timbres » en arrivant à la poste."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline आपको किसी जगह पहुँचने या वहाँ से निकलने पर याद दिला सकता है, जैसे डाकघर पहुँचने पर “टिकट खरीदें”।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -381,6 +411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ignorer"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खारिज करें"
           }
         },
         "it" : {
@@ -453,6 +489,12 @@
             "value" : "Terminer"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरा करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -521,6 +563,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pour cela, cet appareil surveille les lieux de vos rappels de lieu : 19 au maximum à la fois, les plus proches de l’endroit où vous êtes. Lorsque la question est posée, choisissez « Autoriser lorsque l’app est active », puis « Toujours autoriser ». Avec seulement « Lorsque l’app est active », rien n’est surveillé."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसके लिए यह डिवाइस आपके लोकेशन रिमाइंडर की जगहों पर नज़र रखता है: एक बार में अधिकतम 19, जो आपके सबसे पास हों। पूछे जाने पर “ऐप का उपयोग करते समय अनुमति दें” चुनें, फिर “हमेशा अनुमति दें में बदलें”। केवल “ऐप का उपयोग करते समय” के साथ किसी पर नज़र नहीं रखी जाती।"
           }
         },
         "it" : {
@@ -593,6 +641,12 @@
             "value" : "En quittant %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ से निकलने पर"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -661,6 +715,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En quittant un lieu"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी जगह से निकलने पर"
           }
         },
         "it" : {
@@ -733,6 +793,12 @@
             "value" : "Rappels de lieu"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लोकेशन रिमाइंडर"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -801,6 +867,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plus tard"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी नहीं"
           }
         },
         "it" : {
@@ -873,6 +945,12 @@
             "value" : "Rien n’est surveillé : l’accès à la position pour Dayline est désactivé. Autorisez « Toujours » dans les Réglages du système."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी पर नज़र नहीं रखी जा रही: Dayline के लिए लोकेशन ऐक्सेस बंद है। सिस्टम सेटिंग्ज़ में “हमेशा” की अनुमति दें।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -941,6 +1019,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rien n’est surveillé : l’accès à la position n’est pas autorisé sur cet appareil."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी पर नज़र नहीं रखी जा रही: इस डिवाइस पर लोकेशन ऐक्सेस की अनुमति नहीं है।"
           }
         },
         "it" : {
@@ -1013,6 +1097,12 @@
             "value" : "Rien n’est surveillé : les rappels de lieu ont besoin de l’accès à la position « Toujours ». Avec « Lorsque l’app est active », ils ne peuvent pas se déclencher quand Dayline est fermée."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी पर नज़र नहीं रखी जा रही: लोकेशन रिमाइंडर को “हमेशा” लोकेशन ऐक्सेस चाहिए। “ऐप का उपयोग करते समय” के साथ वे Dayline बंद होने पर नहीं चल सकते।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1081,6 +1171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rien n’est surveillé : les notifications de Dayline sont désactivées dans les Réglages du système."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी पर नज़र नहीं रखी जा रही: सिस्टम सेटिंग्ज़ में Dayline के लिए सूचनाएँ बंद हैं।"
           }
         },
         "it" : {
@@ -1153,6 +1249,12 @@
             "value" : "Sur cet appareil"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस डिवाइस पर"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1221,6 +1323,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activés. Aucun rappel de lieu à surveiller pour l’instant."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चालू। नज़र रखने के लिए अभी कोई लोकेशन रिमाइंडर नहीं है।"
           }
         },
         "it" : {
@@ -1377,6 +1485,24 @@
             }
           }
         },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "चालू। %lld जगह पर नज़र रखी जा रही है।"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "चालू। %lld जगहों पर नज़र रखी जा रही है।"
+                }
+              }
+            }
+          }
+        },
         "it" : {
           "variations" : {
             "plural" : {
@@ -1495,6 +1621,12 @@
             "value" : "Activés. Surveillance des %1$lld lieux les plus proches sur %2$lld ; ils sont choisis de nouveau quand vous vous déplacez."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चालू। %2$lld जगहों में से सबसे पास की %1$lld पर नज़र रखी जा रही है; आपके यात्रा करने पर उन्हें फिर से चुना जाता है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1563,6 +1695,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uniquement sur cet appareil"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "केवल इस डिवाइस पर"
           }
         },
         "it" : {
@@ -1635,6 +1773,12 @@
             "value" : "Ouvrir Réglages"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेटिंग्ज़ खोलें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1703,6 +1847,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rappels dans un lieu"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी जगह पर रिमाइंडर"
           }
         },
         "it" : {
@@ -1775,6 +1925,12 @@
             "value" : "Les rappels à l’arrivée dans un lieu ou au départ se déclenchent sur cet appareil. Votre position reste sur cet appareil."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी जगह पहुँचने या वहाँ से निकलने पर रिमाइंडर इसी डिवाइस पर चलते हैं। आपकी लोकेशन इसी डिवाइस पर रहती है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1843,6 +1999,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Utilisée uniquement pour les rappels de lieu. Jamais envoyée à votre serveur, jamais journalisée, absente des diagnostics."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "केवल लोकेशन रिमाइंडर के लिए उपयोग की जाती है। आपके सर्वर पर कभी नहीं भेजी जाती, कभी लॉग नहीं की जाती, डायग्नोस्टिक्स में शामिल नहीं होती।"
           }
         },
         "it" : {
@@ -1915,6 +2077,12 @@
             "value" : "Votre position"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी लोकेशन"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1983,6 +2151,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Votre position reste sur cet appareil. Elle n’est jamais envoyée à votre serveur, jamais journalisée et ne fait jamais partie des diagnostics."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी लोकेशन इसी डिवाइस पर रहती है। यह आपके सर्वर पर कभी नहीं भेजी जाती, कभी लॉग नहीं की जाती और कभी डायग्नोस्टिक्स का हिस्सा नहीं होती।"
           }
         },
         "it" : {

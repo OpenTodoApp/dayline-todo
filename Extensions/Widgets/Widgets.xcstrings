@@ -33,6 +33,12 @@
             "value" : "%lld de plus"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld और"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -101,6 +107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compte"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अकाउंट"
           }
         },
         "it" : {
@@ -173,6 +185,12 @@
             "value" : "Ajouter une tâche"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य जोड़ें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -241,6 +259,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mise à jour : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ तक की स्थिति"
           }
         },
         "it" : {
@@ -314,6 +338,12 @@
             "value" : "Acheter du lait"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दूध खरीदें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -383,6 +413,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Appeler le plombier"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्लंबर को कॉल करें"
           }
         },
         "it" : {
@@ -455,6 +491,12 @@
             "value" : "Terminer la tâche"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य पूरा करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -523,6 +565,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rouvrir la tâche"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य फिर से खोलें"
           }
         },
         "it" : {
@@ -595,6 +643,12 @@
             "value" : "Terminer « %@ »"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” पूरा करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -663,6 +717,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरा हुआ"
           }
         },
         "it" : {
@@ -735,6 +795,12 @@
             "value" : "Marquer la tâche comme non terminée"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य को अधूरा मार्क करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -803,6 +869,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Marquer « %@ » comme non terminée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” को अधूरा मार्क करें"
           }
         },
         "it" : {
@@ -875,6 +947,12 @@
             "value" : "Nouvelle tâche"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया कार्य"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -943,6 +1021,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrez Dayline pour afficher Aujourd’hui ici."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज को यहाँ दिखाने के लिए Dayline खोलें।"
           }
         },
         "it" : {
@@ -1015,6 +1099,12 @@
             "value" : "Ouvrez l’app pour mettre à jour Aujourd’hui."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज को अपडेट करने के लिए ऐप खोलें।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1083,6 +1173,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre Dayline avec une nouvelle tâche prête à être saisie."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline को टाइप करने के लिए तैयार नए कार्य के साथ खोलता है।"
           }
         },
         "it" : {
@@ -1156,6 +1252,12 @@
             "value" : "Planifier la semaine"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हफ़्ते की योजना बनाएँ"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1224,6 +1326,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se répète"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दोहराता है"
           }
         },
         "it" : {
@@ -1296,6 +1404,12 @@
             "value" : "Affiche les tâches du jour et vous permet de les terminer."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज के कार्य दिखाता है और आपको उन्हें पूरा करने देता है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1364,6 +1478,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connectez-vous à Dayline pour voir Aujourd’hui."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज देखने के लिए Dayline में साइन इन करें।"
           }
         },
         "it" : {
@@ -1436,6 +1556,12 @@
             "value" : "Tâche"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1504,6 +1630,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aujourd’hui"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज"
           }
         },
         "it" : {
@@ -1575,6 +1707,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arroser les plantes"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पौधों को पानी दें"
           }
         },
         "it" : {

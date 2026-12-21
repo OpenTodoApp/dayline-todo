@@ -34,6 +34,12 @@
             "value" : "%1$lld dans la boîte de réception · %2$lld aujourd’hui"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इनबॉक्स में %1$lld · आज %2$lld"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -103,6 +109,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Créez et gérez les espaces de travail dans l’app web OpenTodo."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वर्कस्पेस OpenTodo वेब ऐप में बनाएँ और प्रबंधित करें।"
           }
         },
         "it" : {
@@ -176,6 +188,12 @@
             "value" : "Personnel"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "निजी"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -247,6 +265,12 @@
             "value" : "Affiche les listes, projets et étiquettes d’un autre espace de travail."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी दूसरे वर्कस्पेस की सूचियाँ, प्रोजेक्ट और लेबल दिखाता है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -316,6 +340,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Espace de travail"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वर्कस्पेस"
           }
         },
         "it" : {

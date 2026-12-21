@@ -117,6 +117,24 @@
             }
           }
         },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld बदलाव नहीं भेजा गया"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld बदलाव नहीं भेजे गए"
+                }
+              }
+            }
+          }
+        },
         "it" : {
           "variations" : {
             "plural" : {
@@ -319,6 +337,24 @@
             }
           }
         },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPhone पर %lld और"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPhone पर %lld और"
+                }
+              }
+            }
+          }
+        },
         "it" : {
           "variations" : {
             "plural" : {
@@ -437,6 +473,12 @@
             "value" : "Ajouter une tâche"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य जोड़ें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -505,6 +547,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter à la boîte de réception"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इनबॉक्स में जोड़ें"
           }
         },
         "it" : {
@@ -577,6 +625,12 @@
             "value" : "Ajoutée à la boîte de réception"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इनबॉक्स में जोड़ा गया"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -645,6 +699,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mise à jour : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ तक की स्थिति"
           }
         },
         "it" : {
@@ -717,6 +777,12 @@
             "value" : "Annuler"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रद्द करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -785,6 +851,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les modifications restent sur cette Watch d’ici là."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तब तक बदलाव इस वॉच पर रहते हैं।"
           }
         },
         "it" : {
@@ -857,6 +929,12 @@
             "value" : "Terminer"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरा करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -925,6 +1003,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरा हुआ"
           }
         },
         "it" : {
@@ -997,6 +1081,12 @@
             "value" : "Supprimer"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डिलीट करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1065,6 +1155,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modifier la tâche"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य संपादित करें"
           }
         },
         "it" : {
@@ -1137,6 +1233,12 @@
             "value" : "Pour un compte qui n’est plus connecté sur votre iPhone."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऐसे अकाउंट के लिए जो अब आपके iPhone पर साइन इन नहीं है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1205,6 +1307,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Boîte de réception"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इनबॉक्स"
           }
         },
         "it" : {
@@ -1277,6 +1385,12 @@
             "value" : "Ses mots restent dans le titre"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसके शब्द शीर्षक में रहते हैं"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1345,6 +1459,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Marquer comme non terminée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अधूरा मार्क करें"
           }
         },
         "it" : {
@@ -1417,6 +1537,12 @@
             "value" : "Nouvelle tâche"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया कार्य"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1485,6 +1611,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pas encore attribuée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी असाइन नहीं किया गया"
           }
         },
         "it" : {
@@ -1557,6 +1689,12 @@
             "value" : "Non enregistrée"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सहेजा नहीं गया"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1625,6 +1763,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non synchronisée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सिंक नहीं हुआ"
           }
         },
         "it" : {
@@ -1697,6 +1841,12 @@
             "value" : "Rien de prévu aujourd’hui"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज के लिए कुछ भी योजना में नहीं"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1765,6 +1915,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ठीक है"
           }
         },
         "it" : {
@@ -1837,6 +1993,12 @@
             "value" : "Ouvrez Dayline sur votre iPhone pour voir Aujourd’hui ici."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज को यहाँ देखने के लिए अपने iPhone पर Dayline खोलें।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1905,6 +2067,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En retard"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "समय बीत चुका"
           }
         },
         "it" : {
@@ -2061,6 +2229,24 @@
             }
           }
         },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld दिन से समय बीत चुका"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld दिन से समय बीत चुका"
+                }
+              }
+            }
+          }
+        },
         "it" : {
           "variations" : {
             "plural" : {
@@ -2179,6 +2365,12 @@
             "value" : "En retard depuis hier"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कल से समय बीत चुका"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2247,6 +2439,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prototype"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोटोटाइप"
           }
         },
         "it" : {
@@ -2319,6 +2517,12 @@
             "value" : "Retirer la date"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तिथि हटाएँ"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2387,6 +2591,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vérifier la tâche"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य की समीक्षा करें"
           }
         },
         "it" : {
@@ -2459,6 +2669,12 @@
             "value" : "Enregistrer sur la Watch"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वॉच पर सहेजें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2527,6 +2743,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les modifications enregistrées ne peuvent pas être lues"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सहेजे गए बदलाव पढ़े नहीं जा सकते"
           }
         },
         "it" : {
@@ -2599,6 +2821,12 @@
             "value" : "Enregistrée sur la Watch"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वॉच पर सहेजा गया"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2667,6 +2895,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enregistrées sur cette Watch uniquement. Vous pourrez les ajouter dès qu’un compte sera ouvert sur votre iPhone."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "केवल इस वॉच पर सहेजा गया। आपके iPhone पर कोई अकाउंट खुलने के बाद आप इन्हें जोड़ सकते हैं।"
           }
         },
         "it" : {
@@ -2739,6 +2973,12 @@
             "value" : "Enregistrées sur cette Watch, dans aucun compte pour l’instant. Les ajouter au compte ouvert sur votre iPhone ?"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस वॉच पर सहेजा गया, अभी किसी अकाउंट में नहीं। इन्हें उस अकाउंट में जोड़ना है जो आपके iPhone पर खुला है?"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2807,6 +3047,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Envoyée à l’iPhone"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone पर भेजा गया"
           }
         },
         "it" : {
@@ -2879,6 +3125,12 @@
             "value" : "Connectez-vous à Dayline sur votre iPhone pour voir Aujourd’hui ici."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज को यहाँ देखने के लिए अपने iPhone पर Dayline में साइन इन करें।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2947,6 +3199,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déconnecté sur l’iPhone"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone पर साइन आउट है"
           }
         },
         "it" : {
@@ -3019,6 +3277,12 @@
             "value" : "Certaines modifications de cette Watch n’ont peut-être pas été envoyées. Elles sont conservées et seront réessayées."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस वॉच के कुछ बदलाव शायद भेजे न जाएँ। उन्हें रखा जाता है और फिर से कोशिश की जाती है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3087,6 +3351,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Commencée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शुरू हुआ"
           }
         },
         "it" : {
@@ -3159,6 +3429,12 @@
             "value" : "Synchronisée"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सिंक हो गया"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3227,6 +3503,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tâche non ajoutée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य नहीं जोड़ा गया"
           }
         },
         "it" : {
@@ -3299,6 +3581,12 @@
             "value" : "Titre de la tâche"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य का शीर्षक"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3367,6 +3655,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Des tâches du jour peuvent manquer. Ouvrez Dayline sur votre iPhone pour mettre à jour."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज के कुछ कार्य छूट सकते हैं। अपडेट करने के लिए अपने iPhone पर Dayline खोलें।"
           }
         },
         "it" : {
@@ -3439,6 +3733,12 @@
             "value" : "Le texte est trop long pour un titre. Dictez-en un plus court."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टेक्स्ट शीर्षक के लिए बहुत लंबा है। छोटा शीर्षक बोलकर लिखवाएँ।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3507,6 +3807,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le titre est vide."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शीर्षक खाली है।"
           }
         },
         "it" : {
@@ -3579,6 +3885,12 @@
             "value" : "Ce soir"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज शाम"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3647,6 +3959,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Réessayez ou modifiez ce brouillon. Le fermer peut le faire perdre."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फिर से कोशिश करें या यह ड्राफ़्ट संपादित करें। बंद करने पर यह खो सकता है।"
           }
         },
         "it" : {
@@ -3719,6 +4037,12 @@
             "value" : "Cette tâche n’est plus dans Aujourd’hui"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह कार्य अब आज में नहीं है"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3787,6 +4111,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aujourd’hui"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज"
           }
         },
         "it" : {
@@ -3859,6 +4189,12 @@
             "value" : "Aujourd’hui à %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज %@ पर"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3927,6 +4263,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Réessayer"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फिर से कोशिश करें"
           }
         },
         "it" : {
@@ -3999,6 +4341,12 @@
             "value" : "Mettez à jour Dayline sur l’Apple Watch"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch पर Dayline अपडेट करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4067,6 +4415,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mettez à jour Dayline sur l’iPhone"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone पर Dayline अपडेट करें"
           }
         },
         "it" : {
@@ -4139,6 +4493,12 @@
             "value" : "Mis à jour %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ को अपडेट किया गया"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4207,6 +4567,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En attente de l’iPhone"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone की प्रतीक्षा"
           }
         },
         "it" : {
@@ -4279,6 +4645,12 @@
             "value" : "En attente de synchronisation"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सिंक की प्रतीक्षा"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4349,6 +4721,12 @@
             "value" : "iPhone injoignable"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone पहुँच से बाहर"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4417,6 +4795,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPhone joignable"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone पहुँच में"
           }
         },
         "it" : {

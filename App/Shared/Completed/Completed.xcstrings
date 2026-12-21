@@ -34,6 +34,12 @@
             "value" : "%lld terminées"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld पूरे हुए"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -103,6 +109,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminées"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरे हुए"
           }
         },
         "it" : {
@@ -176,6 +188,12 @@
             "value" : "Les tâches terminées proviennent de la copie sur cet appareil, cette liste fonctionne donc aussi hors ligne."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरे हुए कार्य इस डिवाइस की कॉपी से आते हैं, इसलिए यह सूची ऑफ़लाइन भी काम करती है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -245,6 +263,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminées, %lld"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरे हुए, %lld"
           }
         },
         "it" : {
@@ -318,6 +342,12 @@
             "value" : "Marquer comme non terminée"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अधूरा मार्क करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -387,6 +417,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune tâche terminée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई पूरा हुआ कार्य नहीं"
           }
         },
         "it" : {
@@ -460,6 +496,12 @@
             "value" : "Rien de terminé pour l’instant"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी तक कुछ पूरा नहीं हुआ"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -529,6 +571,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Afficher les tâches terminées"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरे हुए दिखाएँ"
           }
         },
         "it" : {
@@ -602,6 +650,12 @@
             "value" : "Afficher plus"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "और दिखाएँ"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -671,6 +725,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les tâches que vous terminez apparaissent ici, des plus récentes aux plus anciennes."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके पूरे किए गए कार्य यहाँ दिखाई देते हैं, सबसे नए पहले।"
           }
         },
         "it" : {
@@ -744,6 +804,12 @@
             "value" : "Cette tâche ne peut pas être rouverte ici."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस कार्य को यहाँ फिर से नहीं खोला जा सकता।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -815,6 +881,12 @@
             "value" : "Aujourd’hui"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -884,6 +956,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hier"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कल"
           }
         },
         "it" : {

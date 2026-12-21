@@ -33,6 +33,12 @@
             "value" : "%lld tâches sélectionnées"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld कार्य चुने गए"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -101,6 +107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choisissez une action dans le menu Tâche ou le menu contextuel pour l’appliquer à toutes."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सभी पर लागू करने के लिए कार्य मेनू या संदर्भ मेनू में कोई कार्रवाई चुनें।"
           }
         },
         "it" : {
@@ -173,6 +185,12 @@
             "value" : "%lld tâches terminées"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld कार्य पूरे किए गए"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -241,6 +259,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminer une tâche récurrente nécessite une connexion à votre serveur."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दोहराए जाने वाले कार्य को पूरा करने के लिए आपके सर्वर से कनेक्शन चाहिए।"
           }
         },
         "it" : {
@@ -313,6 +337,12 @@
             "value" : "Impossible d’enregistrer %lld modifications"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld बदलाव सहेजे नहीं जा सके"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -381,6 +411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld tâches supprimées"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld कार्य डिलीट किए गए"
           }
         },
         "it" : {
@@ -453,6 +489,12 @@
             "value" : "%lld tâches marquées comme non terminées"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld कार्य अधूरे मार्क किए गए"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -521,6 +563,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déplacer %lld tâches vers"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld कार्यों को यहाँ ले जाएँ"
           }
         },
         "it" : {

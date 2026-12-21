@@ -34,6 +34,12 @@
             "value" : "%lld non lues"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld अपठित"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -103,6 +109,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Une tâche au titre masqué"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "छिपे हुए शीर्षक वाला कार्य"
           }
         },
         "it" : {
@@ -176,6 +188,12 @@
             "value" : "Toutes"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सभी"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -244,6 +262,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fermer"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बंद करें"
           }
         },
         "it" : {
@@ -316,6 +340,12 @@
             "value" : "Tout marquer comme lu"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सभी को पढ़ा हुआ मार्क करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -384,6 +414,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Marquer comme lue"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पढ़ा हुआ मार्क करें"
           }
         },
         "it" : {
@@ -456,6 +492,12 @@
             "value" : "Aucune notification"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई सूचना नहीं"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -524,6 +566,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune notification non lue"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई अपठित सूचना नहीं"
           }
         },
         "it" : {
@@ -597,6 +645,12 @@
             "value" : "Notifications"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सूचनाएँ"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -666,6 +720,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre la tâche"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य खोलता है"
           }
         },
         "it" : {
@@ -739,6 +799,12 @@
             "value" : "Rappel"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रिमाइंडर"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -808,6 +874,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les rappels dont l’heure est passée et ce que font les autres dans les tâches partagées apparaissent ici."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जिन रिमाइंडर का समय बीत चुका है और शेयर किए गए कार्यों में दूसरे जो करते हैं, वह यहाँ दिखाई देता है।"
           }
         },
         "it" : {
@@ -881,6 +953,12 @@
             "value" : "Afficher"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दिखाएँ"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -950,6 +1028,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activez les rappels ou les notifications des tâches partagées dans Réglages › Notifications pour les voir ici."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "उन्हें यहाँ देखने के लिए सेटिंग्ज़ › सूचनाएँ में रिमाइंडर या शेयर किए गए कार्यों की सूचनाएँ चालू करें।"
           }
         },
         "it" : {
@@ -1023,6 +1107,12 @@
             "value" : "Non lue"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपठित"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1092,6 +1182,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non lues (%lld)"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपठित (%lld)"
           }
         },
         "it" : {

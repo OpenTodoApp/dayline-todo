@@ -33,6 +33,12 @@
             "value" : "Une étiquette nommée « %@ » existe déjà."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” नाम का लेबल पहले से मौजूद है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -101,6 +107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जोड़ें"
           }
         },
         "it" : {
@@ -173,6 +185,12 @@
             "value" : "Ajouter une étiquette"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेबल जोड़ें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -241,6 +259,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter un projet"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट जोड़ें"
           }
         },
         "it" : {
@@ -313,6 +337,12 @@
             "value" : "Ajouter une section"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेक्शन जोड़ें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -381,6 +411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter à la note"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नोट में जोड़ें"
           }
         },
         "it" : {
@@ -453,6 +489,12 @@
             "value" : "Ajouter à la note…"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नोट में जोड़ें…"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -521,6 +563,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Archiver le projet"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट आर्काइव करें"
           }
         },
         "it" : {
@@ -593,6 +641,12 @@
             "value" : "Archiver « %@ » ?"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” आर्काइव करना है?"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -661,6 +715,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Archiver…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आर्काइव करें…"
           }
         },
         "it" : {
@@ -733,6 +793,12 @@
             "value" : "Bleu"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नीला"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -801,6 +867,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annuler"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रद्द करें"
           }
         },
         "it" : {
@@ -873,6 +945,12 @@
             "value" : "Couleur"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रंग"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -941,6 +1019,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible d’effectuer la modification"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बदलाव नहीं किया जा सका"
           }
         },
         "it" : {
@@ -1013,6 +1097,12 @@
             "value" : "Cyan"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सियान"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1081,6 +1171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprimer"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डिलीट करें"
           }
         },
         "it" : {
@@ -1153,6 +1249,12 @@
             "value" : "Supprimer l’étiquette"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेबल डिलीट करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1221,6 +1323,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprimer le projet"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट डिलीट करें"
           }
         },
         "it" : {
@@ -1293,6 +1401,12 @@
             "value" : "Supprimer la section"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेक्शन डिलीट करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1361,6 +1475,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprimer l’étiquette « %@ » ?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेबल “%@” डिलीट करना है?"
           }
         },
         "it" : {
@@ -1433,6 +1553,12 @@
             "value" : "Supprimer la section « %@ » ?"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेक्शन “%@” डिलीट करना है?"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1501,6 +1627,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprimer « %@ » ?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” डिलीट करना है?"
           }
         },
         "it" : {
@@ -1573,6 +1705,12 @@
             "value" : "Supprimer…"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डिलीट करें…"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1641,6 +1779,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हो गया"
           }
         },
         "it" : {
@@ -1713,6 +1857,12 @@
             "value" : "Modifier l’étiquette"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेबल संपादित करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1781,6 +1931,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modifier le projet"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट संपादित करें"
           }
         },
         "it" : {
@@ -1853,6 +2009,12 @@
             "value" : "Modifier…"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "संपादित करें…"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1921,6 +2083,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saisissez un nom."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक नाम दर्ज करें।"
           }
         },
         "it" : {
@@ -1993,6 +2161,12 @@
             "value" : "Vert"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हरा"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2061,6 +2235,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Indigo"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इंडिगो"
           }
         },
         "it" : {
@@ -2133,6 +2313,12 @@
             "value" : "Dans « %@ »"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” के अंदर"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2201,6 +2387,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elle ne peut pas aller plus loin."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह और आगे नहीं जा सकता।"
           }
         },
         "it" : {
@@ -2273,6 +2465,12 @@
             "value" : "Le texte est ajouté à la fin de la note. La note elle-même se modifie dans l’app web OpenTodo."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह नोट के अंत में जुड़ता है। नोट को खुद OpenTodo वेब ऐप में संपादित किया जाता है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2341,6 +2539,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il est archivé pour tous les membres."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह सभी सदस्यों के लिए आर्काइव हो जाता है।"
           }
         },
         "it" : {
@@ -2413,6 +2617,12 @@
             "value" : "Il est supprimé pour tous les membres. Des copies de ses tâches ouvertes vont dans votre boîte de réception, et ses sous-projets remontent d’un niveau."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह सभी सदस्यों के लिए डिलीट हो जाता है। इसके खुले कार्यों की कॉपी आपके इनबॉक्स में जाती है, और इसके सब-प्रोजेक्ट एक स्तर ऊपर चले जाते हैं।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2481,6 +2691,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elle est retirée de toutes les tâches qui la portent."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसे उन सभी कार्यों से हटा दिया जाता है जिन पर यह लगा है।"
           }
         },
         "it" : {
@@ -2553,6 +2769,12 @@
             "value" : "Il passe dans Archivés. Ses tâches restent telles quelles et ne peuvent pas être modifiées tant que vous ne le restaurez pas."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह “आर्काइव किए गए” में चला जाता है। इसके कार्य जैसे हैं वैसे रहते हैं और आपके रीस्टोर करने तक बदले नहीं जा सकते।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2621,6 +2843,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il passe à la corbeille avec ses tâches, et ses sous-projets remontent d’un niveau. Vous pouvez le restaurer depuis la corbeille."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह अपने कार्यों के साथ ट्रैश में चला जाता है, और इसके सब-प्रोजेक्ट एक स्तर ऊपर चले जाते हैं। आप इसे ट्रैश से रीस्टोर कर सकते हैं।"
           }
         },
         "it" : {
@@ -2693,6 +2921,12 @@
             "value" : "Il n’est plus là. Il a peut-être été supprimé sur un autre appareil."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह अब मौजूद नहीं है। हो सकता है इसे किसी दूसरे डिवाइस पर डिलीट कर दिया गया हो।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2761,6 +2995,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ses tâches ouvertes restent dans le projet, sous Sans section."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसके खुले कार्य प्रोजेक्ट में “कोई सेक्शन नहीं” के अंतर्गत रहते हैं।"
           }
         },
         "it" : {
@@ -2833,6 +3073,12 @@
             "value" : "Ses sous-projets sont aussi archivés. Chaque projet se restaure séparément."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसके सब-प्रोजेक्ट भी आर्काइव हो जाते हैं। आप हर प्रोजेक्ट को अलग से रीस्टोर करते हैं।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2901,6 +3147,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Étiquette ajoutée : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेबल जोड़ा गया: %@"
           }
         },
         "it" : {
@@ -2973,6 +3225,12 @@
             "value" : "Étiquette modifiée : %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेबल बदला गया: %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3041,6 +3299,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Étiquette supprimée : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेबल डिलीट किया गया: %@"
           }
         },
         "it" : {
@@ -3113,6 +3377,12 @@
             "value" : "Étiquette déplacée : %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेबल ले जाया गया: %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3181,6 +3451,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Étiquettes"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेबल"
           }
         },
         "it" : {
@@ -3253,6 +3529,12 @@
             "value" : "Étiquettes…"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेबल…"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3321,6 +3603,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Citron vert"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लाइम"
           }
         },
         "it" : {
@@ -3393,6 +3681,12 @@
             "value" : "Descendre"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नीचे ले जाएँ"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3461,6 +3755,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déplacer l’étiquette"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेबल ले जाएँ"
           }
         },
         "it" : {
@@ -3533,6 +3833,12 @@
             "value" : "Déplacer le projet"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट ले जाएँ"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3601,6 +3907,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déplacer la section"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेक्शन ले जाएँ"
           }
         },
         "it" : {
@@ -3673,6 +3985,12 @@
             "value" : "Monter"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऊपर ले जाएँ"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3741,6 +4059,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nom"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नाम"
           }
         },
         "it" : {
@@ -3813,6 +4137,12 @@
             "value" : "Nouvelle étiquette"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया लेबल"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3881,6 +4211,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nouvelle étiquette…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया लेबल…"
           }
         },
         "it" : {
@@ -3953,6 +4289,12 @@
             "value" : "Nouveau projet"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया प्रोजेक्ट"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4021,6 +4363,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nouveau projet…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया प्रोजेक्ट…"
           }
         },
         "it" : {
@@ -4093,6 +4441,12 @@
             "value" : "Nouvelle section"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया सेक्शन"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4161,6 +4515,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nouveau sous-projet"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया सब-प्रोजेक्ट"
           }
         },
         "it" : {
@@ -4233,6 +4593,12 @@
             "value" : "Nouveau sous-projet…"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया सब-प्रोजेक्ट…"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4301,6 +4667,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune étiquette"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई लेबल नहीं"
           }
         },
         "it" : {
@@ -4373,6 +4745,12 @@
             "value" : "Pas encore synchronisé"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी सिंक नहीं हुआ"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4441,6 +4819,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ठीक है"
           }
         },
         "it" : {
@@ -4513,6 +4897,12 @@
             "value" : "Orange"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नारंगी"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4581,6 +4971,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rose"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "गुलाबी"
           }
         },
         "it" : {
@@ -4653,6 +5049,12 @@
             "value" : "Projet ajouté : %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट जोड़ा गया: %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4721,6 +5123,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Projet archivé : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट आर्काइव किया गया: %@"
           }
         },
         "it" : {
@@ -4793,6 +5201,12 @@
             "value" : "Projet modifié : %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट बदला गया: %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4861,6 +5275,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Projet supprimé"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट डिलीट किया गया"
           }
         },
         "it" : {
@@ -4933,6 +5353,12 @@
             "value" : "Projet supprimé : %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट डिलीट किया गया: %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5001,6 +5427,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Projet déplacé : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट ले जाया गया: %@"
           }
         },
         "it" : {
@@ -5073,6 +5505,12 @@
             "value" : "Projet restauré : %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट रीस्टोर किया गया: %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5141,6 +5579,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rouge"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लाल"
           }
         },
         "it" : {
@@ -5213,6 +5657,12 @@
             "value" : "Renommer"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नाम बदलें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5281,6 +5731,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Renommer la section"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेक्शन का नाम बदलें"
           }
         },
         "it" : {
@@ -5353,6 +5809,12 @@
             "value" : "Restaurer"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रीस्टोर करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5421,6 +5883,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Restaurer le projet"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट रीस्टोर करें"
           }
         },
         "it" : {
@@ -5493,6 +5961,12 @@
             "value" : "Enregistrer"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सहेजें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5561,6 +6035,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Section ajoutée : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेक्शन जोड़ा गया: %@"
           }
         },
         "it" : {
@@ -5633,6 +6113,12 @@
             "value" : "Section modifiée : %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेक्शन बदला गया: %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5701,6 +6187,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Section supprimée : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेक्शन डिलीट किया गया: %@"
           }
         },
         "it" : {
@@ -5773,6 +6265,12 @@
             "value" : "Section déplacée : %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेक्शन ले जाया गया: %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5841,6 +6339,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sections"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेक्शन"
           }
         },
         "it" : {
@@ -5913,6 +6417,12 @@
             "value" : "Sections…"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेक्शन…"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5981,6 +6491,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ardoise"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्लेटी"
           }
         },
         "it" : {
@@ -6053,6 +6569,12 @@
             "value" : "Bleu canard"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टील"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6121,6 +6643,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Texte à ajouter"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जोड़ने के लिए टेक्स्ट"
           }
         },
         "it" : {
@@ -6193,6 +6721,12 @@
             "value" : "La modification n’a pas pu être enregistrée sur cet appareil."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बदलाव इस डिवाइस पर सहेजा नहीं जा सका।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6261,6 +6795,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La tâche ne peut pas être déplacée à cet endroit."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य वहाँ नहीं ले जाया जा सकता।"
           }
         },
         "it" : {
@@ -6333,6 +6873,12 @@
             "value" : "Le texte est trop long pour être ajouté."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टेक्स्ट जोड़ने के लिए बहुत लंबा है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6401,6 +6947,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce nom commence comme un texte chiffré. Choisissez un autre début."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह नाम एन्क्रिप्टेड टेक्स्ट की तरह शुरू होता है। कोई दूसरी शुरुआत चुनें।"
           }
         },
         "it" : {
@@ -6473,6 +7025,12 @@
             "value" : "Cette note est chiffrée de bout en bout. Complétez-la dans l’app web OpenTodo."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह नोट एंड-टू-एंड एन्क्रिप्टेड है। इसमें OpenTodo वेब ऐप में जोड़ें।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6541,6 +7099,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce projet n’a pas encore de sections."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस प्रोजेक्ट में अभी कोई सेक्शन नहीं है।"
           }
         },
         "it" : {
@@ -6613,6 +7177,12 @@
             "value" : "Violet"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बैंगनी"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6681,6 +7251,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sans choix, l’étiquette reçoit la première couleur qu’aucune autre étiquette n’utilise."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई चुनाव न होने पर लेबल को पहला ऐसा रंग मिलता है जिसका उपयोग कोई दूसरा लेबल नहीं करता।"
           }
         },
         "it" : {
@@ -6753,6 +7329,12 @@
             "value" : "Jaune"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पीला"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6823,6 +7405,12 @@
             "value" : "Vous pouvez le restaurer depuis la corbeille."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आप इसे ट्रैश से रीस्टोर कर सकते हैं।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6891,6 +7479,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Votre rôle dans ce projet partagé ne permet pas cette modification."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस शेयर किए गए प्रोजेक्ट में आपकी भूमिका इस बदलाव की अनुमति नहीं देती।"
           }
         },
         "it" : {
