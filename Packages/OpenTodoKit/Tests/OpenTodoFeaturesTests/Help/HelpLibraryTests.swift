@@ -75,6 +75,8 @@ struct HelpLibraryTests {
             ("fr_FR", .french),
             ("fr_CA", .french),
             ("fr-BE", .french),
+            ("it_IT", .italian),
+            ("it_CH", .italian),
         ])
     func language(_ identifier: String, _ expected: HelpLanguage) {
         #expect(HelpLanguage(locale: Locale(identifier: identifier)) == expected)
@@ -104,6 +106,12 @@ struct HelpLibraryTests {
             (.french, "saisie rapide", "quick-entry"),
             (.french, "corbeille", "complete-and-undo"),
             (.french, "recurrent", "repeating-tasks"),
+            (.italian, "sezion", "sections"),
+            (.italian, "offline", "sync-and-offline"),
+            (.italian, "token", "connect-server"),
+            (.italian, "inserimento rapido", "quick-entry"),
+            (.italian, "cestino", "complete-and-undo"),
+            (.italian, "ricorrente", "repeating-tasks"),
         ])
     func search(_ language: HelpLanguage, _ query: String, _ expected: String) throws {
         let results = try HelpLibrary.bundled(language).search(query)

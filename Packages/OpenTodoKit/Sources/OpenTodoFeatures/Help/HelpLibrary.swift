@@ -152,6 +152,9 @@ public enum HelpKeys {
         case .french:
             ["Contrôle", "Option", "Maj", "Commande", "Retour", "Supprimer", "Flèche vers le haut",
              "Flèche vers le bas", "Virgule", "Point d’interrogation"]
+        case .italian:
+            ["Control", "Opzione", "Maiuscole", "Comando", "A capo", "Elimina", "Freccia su", "Freccia giù",
+             "Virgola", "Punto interrogativo"]
         }
     }
 
