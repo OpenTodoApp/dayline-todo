@@ -614,19 +614,61 @@ package struct EncryptedOutbox: Sendable {
                 }
             }
             guard refused.count == 1, let op = refused.first else { return nil }
-            return try OversizedTextDiscardCheck.inspect(OpID(op.id), account: account, exchange: exchange, in: tx)
+            return try OversizedTextDiscardCheck.inspect(
+                OpID(op.id), account: account, purpose: .oversized(exchange), in: tx)
+        }
+    }
+
+    /// Offers to drop the single shared title or description edit of `request` whose sharing
+    /// intent was revoked once a fresh observation showed this account's role could no longer
+    /// write it, while the project and its owner stayed the same (the role may since have
+    /// been granted again: a revoked intent never authorizes anew).
+    ///
+    /// Reads only. `nil` unless exactly one op of the request is refused as revoked
+    /// (``SharedScopeAuthorization/Refusal/projectRevoked``) with `observation`, it is a
+    /// title or description edit, and every condition of a revoked shared discard holds
+    /// (``OversizedTextDiscard``): `observation` is this user's, fresh and exactly what the
+    /// store applied, still listing the project with the intent's owner and a known role; the
+    /// ledger holds a matching revoked intent of origin ``SharingOrigin/shared`` for exactly
+    /// this op and nothing else for the task or command; the op is the sole queued edit of a
+    /// confirmed, live task in that project with a confirmed prior value. Nothing is sealed,
+    /// sent, approved or unrevoked. Throws like ``resolve(_:user:)`` when the request is not
+    /// exactly what the outbox holds.
+    ///
+    /// - Parameter exchange: the account's writer; a revoked edit is never sealed or measured.
+    package func prepareRevokedDiscard(
+        _ request: SyncRequest, user: String, observation: MembershipObservation, exchange: EncryptedExchange
+    ) async throws -> OversizedTextDiscard? {
+        let account = SharedIntentAccount(accountID: accountID, server: server, user: user)
+        return try await store.read { tx in
+            try Task.checkCancellation()
+            let verified = try Self.verify(request, user: user, in: tx)
+            let approval = try SharedIntentLedger.authorize(
+                request.ops, resolution: verified.resolution, pending: verified.pending, account: account,
+                observation: observation, now: Date(), in: tx)
+            let revoked = request.ops.filter { approval.refusal(for: $0) == .projectRevoked }
+            guard revoked.count == 1, let op = revoked.first, op.entity == "task",
+                op.field == "title" || op.field == "description"
+            else { return nil }
+            return try OversizedTextDiscardCheck.inspect(
+                OpID(op.id), account: account, purpose: .revokedShared(observation), in: tx)
         }
     }
 
     /// Drops the edit `ticket` names, after the user explicitly chose to, and shows the
-    /// server-confirmed value again. Never sends, acknowledges or advances the cursor.
+    /// server-confirmed value again. Never sends, acknowledges, approves, unrevokes or
+    /// advances the cursor.
     ///
-    /// In one write transaction: every condition of ``prepareDiscard(_:user:exchange:)`` is
-    /// checked anew and the ticket must match the store exactly (any change of the op,
-    /// register, row, outbox of the task, checkpoint, memberships, ledger, marker or
-    /// account makes it stale). Then only this op is removed, its command recorded cancelled
-    /// if nothing else of it waits, and the row (and search index) rebuilt from the confirmed
-    /// register. Cancellation and `isCurrent` are polled just before the commit.
+    /// In one write transaction: every condition of ``prepareDiscard(_:user:exchange:)``, or
+    /// for a revoked shared edit of
+    /// ``prepareRevokedDiscard(_:user:observation:exchange:)`` with the observation the ticket
+    /// was found with (no longer fresh makes it stale), is checked anew and the ticket must
+    /// match the store exactly (any change of the op, register, row, outbox of the task,
+    /// checkpoint, memberships, ledger, marker or account makes it stale). Then only this op
+    /// is removed, its command recorded cancelled if nothing else of it waits, the row (and
+    /// search index) rebuilt from the confirmed register and, for a revoked shared edit, its
+    /// intent alone dropped from the ledger. Cancellation and `isCurrent` are polled just
+    /// before the commit.
     ///
     /// - Returns: `false`, with nothing changed, when the ticket is stale, belongs to another
     ///   account or `isCurrent` turned `false`.
@@ -641,10 +683,10 @@ package struct EncryptedOutbox: Sendable {
                 try Task.checkCancellation()
                 guard isCurrent(),
                     let fresh = try OversizedTextDiscardCheck.inspect(
-                        ticket.opID, account: account, exchange: exchange, in: tx),
+                        ticket, account: account, exchange: exchange, in: tx),
                     fresh == ticket
                 else { return false }
-                try OversizedTextDiscardCheck.apply(ticket, in: tx)
+                try OversizedTextDiscardCheck.apply(ticket, account: account, in: tx)
                 guard isCurrent() else { throw DiscardSuperseded() }
                 try Task.checkCancellation()
                 return true
