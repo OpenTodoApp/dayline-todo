@@ -4,6 +4,7 @@ import OpenTodoFeatures
 import OpenTodoModel
 import OpenTodoRepository
 import SwiftUI
+import UIKit
 
 /// The **Deadline** sheet of the task detail (WP-37, issue #66): Today, Tomorrow and Next
 /// Week with their dates, a graphical calendar and, when the task has a deadline, No
@@ -28,7 +29,6 @@ struct TaskDetailDeadlineSheet: View {
     @State private var clock = Date()
     /// The snapshot tests' fixed time (issue #252); `nil` in the app.
     @Environment(\.fixedNow) private var fixedNow
-    @State private var selectedDate: Date?
 
     private var now: Date { fixedNow ?? clock }
 
@@ -46,7 +46,12 @@ struct TaskDetailDeadlineSheet: View {
                             tile(choice)
                         }
                     }
-                    calendarPicker
+                    DeadlineCalendar(
+                        calendar: calendar, locale: locale, deadline: deadline, today: planner.today,
+                        onPick: { onPick($0) }
+                    )
+                    .padding(.leading, 8)
+                    .accessibilityIdentifier("deadline-calendar")
                     if deadline != nil {
                         noDeadlineTile
                     }
@@ -109,27 +114,57 @@ struct TaskDetailDeadlineSheet: View {
         }
         .accessibilityIdentifier("deadline-choice-none")
     }
+}
 
-    /// A tap on a day other than the one shown applies it.
-    private var calendarPicker: some View {
-        let binding = Binding<Date> {
-            selectedDate ?? date(for: deadline ?? planner.today)
-        } set: { newValue in
-            let day = CalendarDay(newValue, in: calendar)
-            let changed = day != CalendarDay(selectedDate ?? date(for: deadline ?? planner.today), in: calendar)
-            selectedDate = newValue
-            if changed { onPick(day) }
-        }
-        return DatePicker(selection: binding, displayedComponents: .date) {
-            Text("Date", tableName: "TaskDetail")
-        }
-        .datePickerStyle(.graphical)
-        .accessibilityIdentifier("deadline-calendar")
+/// The graphical DatePicker also writes its binding while browsing months and years.
+/// Only an explicit day selection should save the deadline and dismiss the sheet (#112).
+private struct DeadlineCalendar: UIViewRepresentable {
+    let calendar: Calendar
+    let locale: Locale
+    let deadline: CalendarDay?
+    let today: CalendarDay
+    let onPick: (CalendarDay) -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeUIView(context: Context) -> UICalendarView {
+        let view = UICalendarView()
+        view.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        view.selectionBehavior = UICalendarSelectionSingleDate(delegate: context.coordinator)
+        return view
     }
 
-    /// Noon of `day`, so the calendar shows the same day in every zone change.
-    private func date(for day: CalendarDay) -> Date {
-        day.instant(in: calendar) ?? now
+    func updateUIView(_ view: UICalendarView, context: Context) {
+        let previous = context.coordinator.parent
+        context.coordinator.parent = self
+        // Keep the month being browsed across unrelated SwiftUI updates.
+        if let previous, previous.deadline == deadline, previous.calendar == calendar, previous.locale == locale {
+            return
+        }
+        view.locale = locale
+        view.calendar = calendar
+        view.timeZone = calendar.timeZone
+        guard let date = (deadline ?? today).instant(in: calendar) else { return }
+        let components = calendar.dateComponents([.era, .year, .month, .day], from: date)
+        view.visibleDateComponents = components
+        let selection = view.selectionBehavior as? UICalendarSelectionSingleDate
+        selection?.selectedDate = deadline == nil ? nil : components
+    }
+
+    final class Coordinator: NSObject, UICalendarSelectionSingleDateDelegate {
+        var parent: DeadlineCalendar?
+
+        // Clearing an existing deadline is the explicit No Deadline action.
+        func dateSelection(_ selection: UICalendarSelectionSingleDate, canSelectDate components: DateComponents?)
+            -> Bool
+        {
+            components != nil
+        }
+
+        func dateSelection(_ selection: UICalendarSelectionSingleDate, didSelectDate components: DateComponents?) {
+            guard let parent, let components, let date = parent.calendar.date(from: components) else { return }
+            parent.onPick(CalendarDay(date, in: parent.calendar))
+        }
     }
 }
 

@@ -189,6 +189,42 @@ final class TaskDetailTests: XCTestCase {
     }
 
     @MainActor
+    func testDeadlineCalendarWaitsForADayAfterChangingMonthAndYear() throws {
+        let app = openMilkInInbox()
+        add(["task-detail-add-deadline": "Deadline"], in: app)
+        let cancel = app.buttons["deadline-cancel"].firstMatch
+        XCTAssertTrue(cancel.waitForExistence(timeout: 5))
+        let show = app.buttons["DatePicker.Show"].firstMatch
+        XCTAssertTrue(show.waitForExistence(timeout: 5))
+        show.tap()
+        let month = app.pickerWheels.element(boundBy: 0)
+        XCTAssertTrue(month.waitForExistence(timeout: 5))
+        let targetMonth = (month.value as? String) == "May" ? "June" : "May"
+        let year = app.pickerWheels.element(boundBy: 1)
+        let currentYear = try XCTUnwrap(year.value as? String)
+        let nextYear = try XCTUnwrap(Int(currentYear)) + 1
+        month.adjust(toPickerWheelValue: targetMonth)
+        let hide = app.buttons["DatePicker.Hide"].firstMatch
+        XCTAssertTrue(wait(for: hide, valueContaining: targetMonth), "Browsing months keeps the sheet open")
+        year.adjust(toPickerWheelValue: String(nextYear))
+        XCTAssertTrue(wait(for: hide, valueContaining: String(nextYear)), "Browsing years keeps the sheet open")
+        hide.tap()
+        let day = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "\(targetMonth) 12")).firstMatch
+        XCTAssertTrue(scrollTo(day, in: app))
+        day.tap()
+        XCTAssertTrue(cancel.waitForNonExistence(timeout: 5))
+        let deadline = element("task-detail-deadline", in: app)
+        XCTAssertTrue(wait(for: deadline, valueContaining: "12"))
+        deadline.tap()
+        XCTAssertTrue(wait(for: show, valueContaining: "\(targetMonth) \(nextYear)"))
+        app.buttons["DatePicker.NextMonth"].firstMatch.tap()
+        cancel.tap()
+        XCTAssertTrue(cancel.waitForNonExistence(timeout: 5))
+        deadline.tap()
+        XCTAssertTrue(wait(for: show, valueContaining: "\(targetMonth) \(nextYear)"), "Cancel keeps the saved month")
+    }
+
+    @MainActor
     func testDeadlineUndoClearAndAddLabel() {
         let app = openMilkInInbox()
 

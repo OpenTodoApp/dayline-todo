@@ -41,6 +41,12 @@ class SnapshotScopeTests(unittest.TestCase):
         self.assertCountEqual(selected["methods"].split(), SCREENS["QuickAdd"].split())
         self.assertIn("quickAddSheetEmpty(_:)", selected["methods"])
 
+    def test_deadline_sheet_is_covered_by_its_editor_and_only_runs_once(self):
+        editor = "App/iOS/TaskDetail/TaskDetailEditors.swift"
+        for paths in [[editor], [editor, "App/iOS/When/WhenPicker.swift"]]:
+            jobs, _ = self.public(*paths)
+            self.assertEqual(jobs[1]["methods"].split().count("deadlineSheet(_:)"), 1)
+
     def test_mixed_areas_take_union_and_broad_edits_expand(self):
         files = ["App/iOS/Settings/SettingsSheet.swift", "App/Shared/QuickAdd/QuickAddView.swift"]
         jobs, watch = self.public(*files, "Watch/WatchTodayView.swift")

@@ -25,7 +25,7 @@ SCREENS = {
                  "settingsWithOwnPicture(_:) settingsWithInitial(_:) settingsOnDuo(_:_:) appearanceSettingsOnDuo(_:_:)"),
     "TaskDetail": ("taskDetail(_:) taskDetailOnDuo(_:_:) taskDetailNoteDocument(_:) taskDetailFormattedNotes(_:) "
                    "taskDetailEncrypted(_:) taskDetailWhenSuggestion(_:) taskDetailRefused(_:) taskDetailWithLocation(_:) "
-                   "taskDetailComments(_:) taskDetailAssignee(_:) addToNote(_:)"),
+                   "taskDetailComments(_:) taskDetailAssignee(_:) addToNote(_:) deadlineSheet(_:)"),
     "Upcoming": "upcoming(_:) upcomingWithCalendarEvents(_:) upcomingOnDuo(_:_:) settingsTodayUpcoming(_:)",
     "SignIn": "localHTTPWarning(_:) signInAfterSignOut(_:) browserLoginReloadHint(_:) signInAgain(_:) signInOnDuo(_:_:)",
     "Completed": "completed(_:)",

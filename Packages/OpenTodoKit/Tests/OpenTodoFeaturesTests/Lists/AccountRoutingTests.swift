@@ -261,6 +261,43 @@ struct AccountRoutingTests {
         #expect(await serverB.task("t")?.projectID == "p")
     }
 
+    @Test("A failed title edit stays with its window while the other account edits the same task ID")
+    func retryAfterSwitchingWindows() async throws {
+        let (serverA, serverB) = (server("A"), server("B"))
+        let (listsA, runA) = await lists(serverA, ownerA)
+        let (listsB, runB) = await lists(serverB, ownerB)
+        let detailA = listsA.detailModel("t")
+        let detailB = listsB.detailModel("t")
+        let watchA = Task { await detailA.run() }
+        let watchB = Task { await detailB.run() }
+        defer {
+            watchA.cancel()
+            watchB.cancel()
+            runA.cancel()
+            runB.cancel()
+        }
+        try #require(await eventually { detailA.titleDraft == "A task" && detailB.titleDraft == "B task" })
+        await serverA.setFailure(.storageFailingOnce)
+        detailA.titleDraft = "A revised"
+        await detailA.commitTitle()
+        try #require(listsA.undo.failure?.canRetry == true)
+
+        await listsB.undo.retry()
+        detailB.titleDraft = "B revised"
+        await detailB.commitTitle()
+        #expect(await serverA.task("t")?.title == "A task")
+        #expect(detailA.titleDraft == "A revised")
+        #expect(await serverB.task("t")?.title == "B revised")
+
+        await listsA.undo.retry()
+        #expect(listsA.undo.failure == nil)
+        #expect(await serverA.task("t")?.title == "A revised")
+        #expect(await serverB.task("t")?.title == "B revised")
+        await listsB.undo.undo()
+        #expect(await serverB.task("t")?.title == "B task")
+        #expect(await serverA.task("t")?.title == "A revised")
+    }
+
     @Test("Complete, move and undo in one window write only to its own server")
     func editsStayWithTheOwner() async throws {
         let (serverA, serverB) = (server("A"), server("B"))
