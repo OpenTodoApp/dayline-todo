@@ -9,10 +9,9 @@
 // - `SQLiteLocalStore` stores everything in SQLite through GRDB.
 //
 // Library decision (WP-22): GRDB (github.com/groue/GRDB.swift, MIT), pinned to
-// 7.x. Reasons:
+// 7.12.1 in Vendor/GRDB.swift.
 // - It builds and passes this module's tests on Linux (system libsqlite3, FTS5
-//   available) as well as on Apple platforms (system SQLite), so the SQLite store is
-//   tested in the same cloud sessions as the rest of the package; no `#if` is needed.
+//   available) and Apple platforms (SQLCipher, keyed only for encrypted accounts).
 // - Versioned migrations (`DatabaseMigrator`), WAL with concurrent reads
 //   (`DatabasePool`) and `ValueObservation`, which re-runs a query after every
 //   committed change that touches its tables and drops duplicate results. Those are

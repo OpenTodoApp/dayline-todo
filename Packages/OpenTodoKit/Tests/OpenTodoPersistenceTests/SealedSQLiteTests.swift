@@ -3,6 +3,7 @@ import CryptoKit
 import Foundation
 import GRDB
 import OpenTodoModel
+import SQLCipher
 import Testing
 @testable import OpenTodoPersistence
 
@@ -74,7 +75,7 @@ struct SealedSQLiteTests {
     }
     #endif
 
-    @Test("Only changes to sync metadata or a checkpoint replace the sealed file")
+    @Test("Unchanged sync metadata and checkpoints leave encrypted pages untouched")
     func unchangedSync() async throws {
         var fixture = try Fixture()
         defer { fixture.cleanUp() }
@@ -102,7 +103,7 @@ struct SealedSQLiteTests {
         #expect(try await reopened.read { try $0.syncMetadata("example") } == Data([1, 3]))
     }
 
-    @Test("A changed last chunk of the previous image blocks replacement")
+    @Test("External changes to the last encrypted page block further writes")
     func changedTail() async throws {
         var fixture = try Fixture()
         defer { fixture.cleanUp() }
@@ -115,8 +116,13 @@ struct SealedSQLiteTests {
         await #expect(throws: DatabaseUnavailable(.openFailed)) {
             try await store.write { try $0.setSyncMetadata(Data([1]), for: "small") }
         }
-        #expect(try await store.read { try $0.syncMetadata("small") } == nil)
         #expect(try Data(contentsOf: fixture.url) == bytes)
+        // The corrupted page must never be treated as valid data. Check the
+        // untouched state after restoring the original byte in this fixture.
+        bytes[bytes.count - 1] ^= 1
+        try bytes.write(to: fixture.url)
+        let reopened = try fixture.open()
+        #expect(try await reopened.read { try $0.syncMetadata("small") } == nil)
     }
 
     @Test("The encrypted image survives page growth and two reopens with no plaintext or journal")
@@ -164,7 +170,7 @@ struct SealedSQLiteTests {
         #expect(try Data(contentsOf: fixture.url) == bytes)
     }
 
-    @Test("A stale writer rolls back in memory and leaves the newer file untouched")
+    @Test("A stale writer leaves the newer commit untouched")
     func conflict() async throws {
         var fixture = try Fixture()
         defer { fixture.cleanUp() }
@@ -175,30 +181,92 @@ struct SealedSQLiteTests {
         await #expect(throws: DatabaseUnavailable(.openFailed)) {
             try await old.write { try $0.setSyncMetadata(Data([2]), for: "example") }
         }
-        #expect(try await old.read { try $0.syncMetadata("example") } == nil)
+        // The rejected writer still sees the current committed value through SQLite.
+        #expect(try await old.read { try $0.syncMetadata("example") } == Data([1]))
         #expect(try Data(contentsOf: fixture.url) == bytes)
     }
 
-    @Test("A write over the prototype limit rolls back and the next small write survives")
-    func oversized() async throws {
+    @Test("A large rolled-back write leaves the same encrypted connection usable")
+    func rollbackAfterPageSpill() async throws {
+        struct Stop: Error {}
         var fixture = try Fixture()
         defer { fixture.cleanUp() }
         let store = try fixture.open()
-        let bytes = try Data(contentsOf: fixture.url)
-        await #expect(throws: DatabaseUnavailable(.openFailed)) {
+        try await store.write { try $0.setSyncMetadata(Data([1]), for: "example") }
+        await #expect(throws: Stop.self) {
             try await store.write { tx in
-                try tx.setSyncMetadata(Data(repeating: 1, count: 32 * 1024 * 1024), for: "example")
+                try tx.setSyncMetadata(Data([2]), for: "example")
+                try tx.setSyncMetadata(Data(repeating: 3, count: 8 * 1024 * 1024), for: "large")
+                throw Stop()
             }
         }
-        #expect(try await store.read { try $0.syncMetadata("example") == nil })
-        #expect(try Data(contentsOf: fixture.url) == bytes)
+        #expect(try await store.read { try $0.syncMetadata("example") } == Data([1]))
+        try await store.write { try $0.setSyncMetadata(Data([4]), for: "example") }
+        let reopened = try fixture.open()
+        #expect(try await reopened.read { try $0.syncMetadata("large") } == nil)
+        #expect(try await reopened.read { try $0.syncMetadata("example") } == Data([4]))
+    }
+
+    @Test("A small edit changes only a few encrypted pages")
+    func incrementalWrite() async throws {
+        var fixture = try Fixture()
+        defer { fixture.cleanUp() }
+        let store = try fixture.open()
+        try await store.write { tx in
+            try tx.setSyncMetadata(Data(repeating: 1, count: 4 * 1024 * 1024), for: "large")
+            try tx.setSyncMetadata(Data([2]), for: "example")
+        }
+        let before = try Data(contentsOf: fixture.url)
         try await store.write { try $0.setSyncMetadata(Data([3]), for: "example") }
+        let after = try Data(contentsOf: fixture.url)
+        try #require(before.count == after.count && before.count.isMultiple(of: 4096))
+        let changed = stride(from: 0, to: before.count, by: 4096).filter { offset in
+            let page = offset..<(offset + 4096)
+            return before[page] != after[page]
+        }
+        #expect((1...12).contains(changed.count))
         let reopened = try fixture.open()
         #expect(try await reopened.read { try $0.syncMetadata("example") } == Data([3]))
     }
 
+    @Test("The previous AES-GCM database upgrades with its key, cursor and pending edit")
+    func upgradeSealedImage() async throws {
+        var fixture = try Fixture()
+        defer { fixture.cleanUp() }
+        // The old writer sealed sqlite3_serialize output from an in-memory pager.
+        let memory = try DatabaseQueue(configuration: SQLiteLocalStore.configuration(restricted: true))
+        try await seedLegacy(memory)
+        let plain = try await memory.read { db in
+            var count: Int64 = 0
+            let bytes = try #require(sqlite3_serialize(db.sqliteConnection, "main", &count, 0))
+            defer { sqlite3_free(bytes) }
+            return Data(bytes: bytes, count: Int(count))
+        }
+        try memory.close()
+        let context = try JSONEncoder().encode(["dayline.sqlite.v1", "alice", "https://one.example.invalid"])
+        let key = SymmetricKey(size: .bits256)
+        fixture.key = key.withUnsafeBytes { Data($0) }
+        let box = try AES.GCM.seal(plain, using: key, authenticating: context)
+        let old = try #require(box.combined)
+        try old.write(to: fixture.url)
+        #expect(throws: DatabaseUnavailable(.openFailed)) { try fixture.open("bob") }
+        #expect(try Data(contentsOf: fixture.url) == old)
+        let store = try fixture.open()
+        #expect(try await store.syncCheckpoint() == SyncCheckpoint(deviceID: "device", cursor: 9))
+        #expect(try await store.read { try $0.pendingOps(.all, limit: nil) }.map(\.id) == ["edit"])
+        let file = try Data(contentsOf: fixture.url)
+        #expect(file.count.isMultiple(of: 4096))
+        #expect(file.range(of: Data("unsent test title".utf8)) == nil)
+        #expect(try await fixture.open().syncCheckpoint().cursor == 9)
+    }
+
     private func writeLegacy(_ url: URL) async throws {
         let queue = try DatabaseQueue(path: url.path, configuration: SQLiteLocalStore.configuration(restricted: true))
+        try await seedLegacy(queue)
+        try queue.close()
+    }
+
+    private func seedLegacy(_ queue: DatabaseQueue) async throws {
         let store = try SQLiteLocalStore(writer: queue, faultInjector: nil)
         try await store.write { tx in
             try tx.setSyncMetadata(Data("u".utf8), for: "account_user_id")
@@ -209,7 +277,6 @@ struct SealedSQLiteTests {
                     id: "edit", entity: .task("t1"), field: "title", value: Data(#""unsent test title""#.utf8),
                     ts: 1, device: "device", createdAt: Date()))
         }
-        try queue.close()
     }
 
     private func fingerprint(_ bytes: Data) -> String {

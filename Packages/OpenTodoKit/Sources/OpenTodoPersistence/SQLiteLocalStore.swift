@@ -5,7 +5,7 @@ import OpenTodoModel
 /// The ``LocalStore`` on disk: SQLite through GRDB (see the module notes in
 /// OpenTodoPersistence.swift for why GRDB).
 ///
-/// - A file database uses a `DatabasePool` (WAL): the UI reads while the sync engine
+/// - An ordinary file database uses a `DatabasePool` (WAL): the UI reads while the sync engine
 ///   writes. Writes are serialized by GRDB and each ``write(_:)`` is one SQLite
 ///   transaction, so a crash at any point leaves either all or none of it.
 /// - The schema is migrated to the latest version when the store is opened
@@ -14,7 +14,8 @@ import OpenTodoModel
 /// - A database that cannot be used throws `DatabaseUnavailable` (issue #28) and is left
 ///   as it is: a file that does not open, a migration that fails (it is rolled back) and
 ///   a schema written by a newer version of the app (no migration runs and no table is
-///   written). The store never deletes, replaces or resets a database.
+///   written). An encrypted account uses a SQLCipher queue. Only a verified upgrade
+///   replaces an existing file.
 /// - Observable queries use GRDB's `ValueObservation`: the query runs again after
 ///   every committed transaction that touches its tables, and unchanged results are
 ///   not yielded twice. A query that fails is started again with a growing delay, and a
@@ -30,7 +31,7 @@ public final class SQLiteLocalStore: LocalStore {
     typealias ReadFaultInjector = @Sendable () throws -> Void
 
     private let writer: any DatabaseWriter
-    private let prepareCommit: (@Sendable (Database) throws -> Void)?
+    private let checkWriter: (@Sendable (Database) throws -> Void)?
     private let faultInjector: FaultInjector?
     private let reminderCache: ReminderSnapshotCache
     private let completedCounter: CompletedTaskCounter
@@ -80,11 +81,11 @@ public final class SQLiteLocalStore: LocalStore {
 
     init(
         writer: any DatabaseWriter, faultInjector: FaultInjector?, readFaultInjector: ReadFaultInjector? = nil,
-        prepareCommit: (@Sendable (Database) throws -> Void)? = nil,
+        checkWriter: (@Sendable (Database) throws -> Void)? = nil,
         retryDelay: @escaping @Sendable (Int) -> Duration = { SQLiteLocalStore.retryDelay(afterFailures: $0) }
     ) throws {
         self.writer = writer
-        self.prepareCommit = prepareCommit
+        self.checkWriter = checkWriter
         self.faultInjector = faultInjector
         self.readFaultInjector = readFaultInjector
         self.retryDelay = retryDelay
@@ -120,8 +121,8 @@ public final class SQLiteLocalStore: LocalStore {
         try self.init(fileURL: restrictedFileURL, faultInjector: nil, restricted: true)
     }
 
-    static func configuration(restricted: Bool = false) -> Configuration {
-        var configuration = Configuration()
+    static func configuration(restricted: Bool = false, initial: Configuration = Configuration()) -> Configuration {
+        var configuration = initial
         configuration.label = "OpenTodoLocalStore"
         if restricted {
             configuration.prepareDatabase { db in
@@ -152,7 +153,7 @@ public final class SQLiteLocalStore: LocalStore {
     /// - a migration fails: ``DatabaseProblem/migrationFailed``. Each migration runs in its
     ///   own transaction, so the failed one is rolled back and the earlier ones stay. The
     ///   unsent changes are then counted in the outbox, which every schema since `v1` has.
-    private static func migrate(_ writer: any DatabaseWriter) throws {
+    static func migrate(_ writer: any DatabaseWriter) throws {
         let migrator = SQLiteSchema.migrator(deviceID: { SyncCheckpoint.makeDeviceID() })
         let isNewer: Bool
         do {
@@ -193,13 +194,9 @@ public final class SQLiteLocalStore: LocalStore {
     public func write<R: Sendable>(_ body: @Sendable (any LocalStoreTransaction) throws -> R) async throws -> R {
         let faultInjector = faultInjector
         return try await writer.write { db in
-            let changes = db.totalChangesCount
-            let result = try body(
-                SQLiteTransaction(db: db, faultInjector: faultInjector, sealed: self.prepareCommit != nil))
-            if let prepareCommit = self.prepareCommit, db.totalChangesCount != changes {
-                try prepareCommit(db)
-            }
-            return result
+            try self.checkWriter?(db)
+            return try body(
+                SQLiteTransaction(db: db, faultInjector: faultInjector, sealed: self.checkWriter != nil))
         }
     }
 
@@ -980,9 +977,8 @@ final class SQLiteTransaction: LocalStoreTransaction, SendableOutboxPaging {
     }
 
     func setSyncCheckpoint(_ checkpoint: SyncCheckpoint) throws {
-        // Even an identical UPDATE increments totalChangesCount, which would
-        // re-encrypt and replace the entire image. Compare the stored values in
-        // SQLite to preserve byte identity and NULL semantics.
+        // Avoid needless writes to encrypted pages. Compare in SQLite to
+        // preserve byte identity and NULL semantics.
         let changed = """
             AND (device_id, cursor, generation, clock_last, clock_offset, last_synced_at)
                 IS NOT (?1, ?2, ?3, ?4, ?5, ?6)

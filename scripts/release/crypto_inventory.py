@@ -102,7 +102,7 @@ SYSTEM_CRYPTO = {
 DATABASE_ENCRYPTION = {
     "Packages/OpenTodoKit/Sources/OpenTodoPersistence/LegacySQLiteImport.swift": {"import SQLCipher"},
     "Packages/OpenTodoKit/Sources/OpenTodoPersistence/SealedSQLiteStore.swift": {
-        "import SQLCipher", "usePassphrase"},
+        "import SQLCipher", "usePassphrase", "cipher_version", "sqlcipher_export"},
 }
 
 # Every recorded marker per file: the system's APIs and SQLCipher's together.

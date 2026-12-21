@@ -59,13 +59,14 @@ struct SealedInitialKeyTests {
         return bytes.count == 88 && bytes.starts(with: Data("dayline.sqlite.create.v1".utf8))
     }
 
-    /// Opens the authenticated v1 image directly with CryptoKit and reads its device ID.
+    /// Reopen the already published file independently of key promotion.
     private func deviceID(in sealed: Data, key: Data, account: String = "alice") async throws -> String {
         let context = try JSONEncoder().encode(["dayline.sqlite.v1", account, "https://one.example.invalid"])
-        let box = try AES.GCM.SealedBox(combined: sealed)
-        let plain = try AES.GCM.open(box, using: SymmetricKey(data: key), authenticating: context)
-        let queue = try DatabaseQueue(configuration: SQLiteLocalStore.configuration(restricted: true))
-        try SQLiteLocalStore.loadReadOnlyImage(plain, into: queue)
+        let url = try TemporaryDatabase.makeURL()
+        defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+        try sealed.write(to: url)
+        let pageKey = SQLiteLocalStore.pageKey(key, context: context)
+        let queue = try DatabaseQueue(path: url.path, configuration: SQLiteLocalStore.pageConfiguration(pageKey))
         return try await queue.read { db in try SQLiteQueries.syncCheckpoint(db).deviceID }
     }
 

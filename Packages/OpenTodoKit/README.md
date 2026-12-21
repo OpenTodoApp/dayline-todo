@@ -4,7 +4,7 @@ The local Swift package with all non-UI logic of OpenTodo for Apple. Modules and
 
 ## Building the package
 
-Requires Swift 6.0 or later (Swift 6 language mode, strict concurrency). Third-party dependencies: [GRDB](https://github.com/groue/GRDB.swift) (SQLite, used only by `OpenTodoPersistence`; on Linux it needs the system SQLite headers, `libsqlite3-dev`) and, for tests only, [swift-snapshot-testing](https://github.com/pointfreeco/swift-snapshot-testing) (iOS snapshot tests of `OpenTodoDesignSystem`).
+Use Swift 6.1 or later with strict concurrency. [GRDB](Vendor/GRDB.swift/README.md) uses [SQLCipher](https://github.com/sqlcipher/SQLCipher.swift) on Apple platforms. Ordinary accounts keep standard SQLite files. Linux builds need system SQLite headers (`libsqlite3-dev`). The iOS snapshot tests use [swift-snapshot-testing](https://github.com/pointfreeco/swift-snapshot-testing).
 
 ```sh
 cd Packages/OpenTodoKit

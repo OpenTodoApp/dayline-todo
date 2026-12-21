@@ -3,7 +3,7 @@ import Foundation
 import GRDB
 import OpenTodoFixtures
 import OpenTodoModel
-import SQLite3
+import SQLCipher
 import Testing
 @testable import OpenTodoPersistence
 

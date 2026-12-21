@@ -21,10 +21,14 @@ struct LegalInformationTests {
 
     @Test("Every package that ships has its notice")
     func everyDependency() throws {
-        let manifest = try String(contentsOf: Self.package.appendingPathComponent("Package.swift"), encoding: .utf8)
-        let expression = try NSRegularExpression(pattern: #"\.package\(\s*url: "[^"]*/([^"/]+)""#)
-        let names = expression.matches(in: manifest, range: NSRange(manifest.startIndex..., in: manifest)).compactMap {
-            Range($0.range(at: 1), in: manifest).map { String(manifest[$0]).replacingOccurrences(of: ".git", with: "") }
+        let expression = try NSRegularExpression(pattern: #"\.package\(\s*(?:url|path): "[^"]*/([^"/]+)""#)
+        let names = try ["Package.swift", "Vendor/GRDB.swift/Package.swift"].flatMap { path in
+            let manifest = try String(contentsOf: Self.package.appendingPathComponent(path), encoding: .utf8)
+            return expression.matches(in: manifest, range: NSRange(manifest.startIndex..., in: manifest)).compactMap {
+                Range($0.range(at: 1), in: manifest).map {
+                    String(manifest[$0]).replacingOccurrences(of: ".git", with: "")
+                }
+            }
         }
         #expect(names.contains("swift-snapshot-testing"), "The manifest is read: \(names)")
         // Only the tests use it; it is in no app.
@@ -38,10 +42,24 @@ struct LegalInformationTests {
         #expect(notice.text.hasPrefix("Copyright (C) 2015-2025 Gwendal Roué\n\nPermission is hereby granted, free of charge"))
         #expect(notice.text.contains("The above copyright notice and this permission notice shall be included"))
         #expect(notice.text.contains("WITHOUT WARRANTY OF ANY KIND"))
-        // Word for word the pinned version's file, where `swift test` checked it out.
-        let file = Self.package.appendingPathComponent(".build/checkouts/GRDB.swift/LICENSE")
-        if let original = try? String(contentsOf: file, encoding: .utf8) {
-            #expect(notice.text == original.trimmingCharacters(in: .newlines))
+        let file = Self.package.appendingPathComponent("Vendor/GRDB.swift/LICENSE")
+        let original = try String(contentsOf: file, encoding: .utf8)
+        #expect(notice.text == original.trimmingCharacters(in: .newlines))
+    }
+
+    @Test("The app and the embedded library carry both notices")
+    func sqlCipher() throws {
+        let notice = ThirdPartyNotice.sqlCipher
+        let file = Self.package.appendingPathComponent("Vendor/GRDB.swift/GRDB/ThirdPartyNotices.txt")
+        let bundled = try String(contentsOf: file, encoding: .utf8)
+        #expect(bundled.contains(ThirdPartyNotice.grdb.text))
+        #expect(bundled.contains(notice.text))
+        #expect(notice.text.hasPrefix("Copyright (c) 2025, ZETETIC LLC"))
+        #expect(notice.text.contains("Redistributions in binary form"))
+        #expect(notice.text.hasSuffix("EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE."))
+        let checkout = Self.package.appendingPathComponent(".build/checkouts/SQLCipher.swift/LICENSE.md")
+        if let original = try? String(contentsOf: checkout, encoding: .utf8) {
+            #expect(original.contains(notice.text))
         }
     }
 }

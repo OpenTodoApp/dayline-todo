@@ -2,7 +2,7 @@
 import Foundation
 import GRDB
 import OpenTodoModel
-import SQLite3
+import SQLCipher
 
 /// Why ``SQLiteLocalStore/importLegacy(_:expectedUser:)`` refused an image. It names
 /// no path and carries no user data.
@@ -31,6 +31,20 @@ enum LegacySQLiteImportFailure: Error, Equatable {
 }
 
 extension SQLiteLocalStore {
+    /// A registered ordinary account can be larger than the old in-memory format.
+    /// Validate it in place before exporting into a separate encrypted database.
+    static func checkedOrdinaryStore(_ url: URL, user: String) throws -> DatabaseQueue {
+        var config = configuration(restricted: true)
+        config.prepareDatabase { db in try db.execute(sql: "PRAGMA trusted_schema = OFF") }
+        let source = try DatabaseQueue(path: url.path, configuration: config)
+        try source.read { db in
+            try LegacyImage.checkSchema(db)
+            try LegacyImage.checkIntegrity(db)
+            try LegacyImage.checkContents(db, expectedUser: user, upgradeAccount: true)
+        }
+        return source
+    }
+
     /// Common to authenticated images and explicit legacy imports. Only pass a
     /// fresh in-memory queue. The caller validates the input before loading it.
     static func loadReadOnlyImage(_ plain: Data, into queue: DatabaseQueue) throws {
@@ -53,7 +67,8 @@ extension SQLiteLocalStore {
         }
     }
 
-    /// The most bytes a legacy image may have (the sealed store's limit).
+    /// One-time bound for the old in-memory Debug import and whole-image AES-GCM reader.
+    /// Normal SQLite upgrades stream through SQLCipher and do not have this limit.
     static let legacyImportLimit = 32 * 1024 * 1024
 
     /// Convert a returning account or an explicitly selected Debug database.
