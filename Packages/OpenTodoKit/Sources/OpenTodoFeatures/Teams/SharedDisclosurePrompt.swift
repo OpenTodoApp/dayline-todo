@@ -6,7 +6,7 @@ import OpenTodoRepository
 /// Asks the user, one change at a time, whether a task of their encrypted account may go,
 /// unencrypted, to the members of a shared project (issue #81). Only the opt-in encrypted
 /// Debug session injects it into its repository
-/// (``LiveRepository/openAccountBound(databaseAt:loadKey:saveKey:accountID:client:userID:confirmDisclosure:transport:)``).
+/// (``LiveRepository/openAccountBound(databaseAt:legacySHA256:loadKey:saveKey:accountID:client:userID:confirmDisclosure:transport:)``).
 ///
 /// The screen shows ``pending`` and calls ``answer(_:)`` with the user's choice. Anything
 /// but an explicit confirmation of the shown request is a refusal: a second request while

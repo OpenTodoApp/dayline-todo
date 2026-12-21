@@ -62,6 +62,8 @@ def provision(base, setup):
     })
     project = owner("projects", {"name": "Synthetic shared project"})["id"]
     task = owner("tasks", {"title": "Shared original", "project_id": project})["id"]
+    tree = owner("tasks", {"title": "Shared parent", "project_id": project})["id"]
+    child = owner("tasks", {"title": "Shared child", "project_id": project, "parent_id": tree})["id"]
     invite = owner(f"projects/{project}/invites", {
         "role": "editor", "email": "dayline@example.test", "send": False,
     })
@@ -79,6 +81,8 @@ def provision(base, setup):
     return {
         "ownerToken": owner("tokens", {"name": "Dayline owner", "scope": "full"})["secret"],
         "sharedTask": task,
+        "tree": tree,
+        "child": child,
         "sharedProject": project,
         "user": registration["user"]["id"],
         "firstToken": token("Dayline first client"),

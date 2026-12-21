@@ -13,24 +13,43 @@ extension SQLiteLocalStore {
     /// Key management belongs to the account that owns this folder.
     package static func sealed(
         at url: URL, accountID: String, server: URL,
+        legacySHA256: String? = nil, expectedUser: String? = nil,
         loadKey: () throws -> Data?, saveKey: (Data) throws -> Void
     ) throws -> SQLiteLocalStore {
         do {
             return try SealedImage.exclusive(url) {
                 let previous = try SealedImage.read(url)
+                let context = try JSONEncoder().encode(["dayline.sqlite.v1", accountID, server.absoluteString])
+                let stored = try loadKey()
+                if let previous, previous.starts(with: Data("SQLite format 3\0".utf8)) {
+                    guard let legacySHA256, let expectedUser, !expectedUser.isEmpty,
+                        !accountID.isEmpty, !server.absoluteString.isEmpty
+                    else { throw SealedImage.failure }
+                    return try migrateLegacy(
+                        previous, at: url, user: expectedUser, digest: legacySHA256, context: context,
+                        stored: stored, loadKey: loadKey, saveKey: saveKey)
+                }
                 let key: SymmetricKey
-                if let bytes = try loadKey() {
-                    guard bytes.count == 32, previous != nil else { throw SealedImage.failure }
-                    key = SymmetricKey(data: bytes)
+                if let stored {
+                    guard previous != nil, stored.count == 32 || SealedImage.isPending(stored) else {
+                        throw SealedImage.failure
+                    }
+                    key = SymmetricKey(data: stored.suffix(32))
                 } else {
-                    guard previous == nil else { throw SealedImage.failure }
+                    guard previous == nil, legacySHA256 == nil else { throw SealedImage.failure }
                     key = SymmetricKey(size: .bits256)
                     try saveKey(key.withUnsafeBytes { Data($0) })
                 }
-                let context = try JSONEncoder().encode(["dayline.sqlite.v1", accountID, server.absoluteString])
                 let image = SealedImage(url: url, key: key, context: context, previous: previous)
                 let queue = try DatabaseQueue(configuration: configuration(restricted: true))
-                if let previous { try image.restore(previous, into: queue) }
+                if let previous {
+                    try image.restore(previous, into: queue)
+                    // A crash between rename and promotion leaves the key staged. Only an
+                    // authenticated, readable image can finish this step without the flag.
+                    if let stored, SealedImage.isPending(stored) {
+                        try saveKey(Data(stored.suffix(32)))
+                    }
+                }
                 let store = try SQLiteLocalStore(writer: queue, faultInjector: nil, prepareCommit: image.prepare)
                 // Include migrations and the original device ID before returning a new store.
                 try queue.read { db in try image.publish(image.seal(db)) }
@@ -42,12 +61,53 @@ extension SQLiteLocalStore {
             throw SealedImage.failure
         }
     }
+
+    /// Called only under the account directory lock, on an explicitly selected legacy
+    /// image. There is no plaintext fallback for an account with an established key.
+    private static func migrateLegacy(
+        _ bytes: Data, at url: URL, user: String, digest: String, context: Data,
+        stored: Data?, loadKey: () throws -> Data?, saveKey: (Data) throws -> Void
+    ) throws -> SQLiteLocalStore {
+        let hash = Data(CryptoKit.SHA256.hash(data: bytes))
+        guard hash.map({ String(format: "%02x", $0) }).joined() == digest else { throw SealedImage.failure }
+        let binding = try JSONEncoder().encode([context, Data(user.utf8), hash])
+        let prefix = SealedImage.pending + Data(CryptoKit.SHA256.hash(data: binding))
+        let key: SymmetricKey
+        if let stored {
+            guard SealedImage.isPending(stored), stored.starts(with: prefix) else { throw SealedImage.failure }
+            key = SymmetricKey(data: stored.suffix(32))
+        } else {
+            key = SymmetricKey(size: .bits256)
+        }
+        let queue = try importLegacy(bytes, expectedUser: user)
+        let image = SealedImage(url: url, key: key, context: context, previous: bytes)
+        let store = try SQLiteLocalStore(writer: queue, faultInjector: nil, prepareCommit: image.prepare)
+        let sealed = try queue.read { try image.seal($0) }
+        // Verify that the normal opener can authenticate and read the replacement before
+        // touching the source file. Never write a second plaintext copy.
+        try image.restore(sealed, into: DatabaseQueue(configuration: configuration(restricted: true)))
+        let raw = key.withUnsafeBytes { Data($0) }
+        let pending = prefix + raw
+        if stored == nil { try saveKey(pending) }
+        guard try loadKey() == pending else { throw SealedImage.failure }
+        try image.publish(sealed)
+        try saveKey(raw)
+        return store
+    }
 }
 
 private final class SealedImage: Sendable {
     static let failure = DatabaseUnavailable(.openFailed)
+    // Stored in the device-only database key item during conversion. Accept the
+    // old file only with its original account, server, user and exact fingerprint.
+    static let pending = Data("dayline.sqlite.import.v1".utf8)
+
+    static func isPending(_ bytes: Data) -> Bool {
+        bytes.count == pending.count + 64 && bytes.starts(with: pending)
+    }
+
     // Each write scales with the whole file. Bound transient allocations in this Debug path.
-    static let limit = 32 * 1024 * 1024
+    static let limit = SQLiteLocalStore.legacyImportLimit
     let url: URL
     let key: SymmetricKey
     let context: Data
@@ -71,7 +131,7 @@ private final class SealedImage: Sendable {
     }
 
     static func read(_ url: URL) throws -> Data? {
-        // Never reinterpret or replace a legacy plaintext database or abandoned journal.
+        // A live or abandoned journal may contain newer changes than the main file.
         for suffix in ["-wal", "-shm", "-journal"] {
             var info = stat()
             guard lstat(url.path + suffix, &info) == -1, errno == ENOENT else { throw failure }
@@ -84,7 +144,17 @@ private final class SealedImage: Sendable {
         guard info.st_mode & S_IFMT == S_IFREG, info.st_uid == geteuid(), info.st_nlink == 1,
             info.st_size > 28, info.st_size <= limit + 28
         else { throw failure }
-        return try Data(contentsOf: url)
+        let fd = open(url.path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK)
+        guard fd >= 0 else { throw failure }
+        defer { close(fd) }
+        var actual = stat()
+        guard fstat(fd, &actual) == 0, info.st_dev == actual.st_dev, info.st_ino == actual.st_ino,
+            info.st_size == actual.st_size, actual.st_nlink == 1
+        else { throw failure }
+        let file = FileHandle(fileDescriptor: fd, closeOnDealloc: false)
+        guard let bytes = try file.read(upToCount: Int(actual.st_size) + 1), bytes.count == actual.st_size
+        else { throw failure }
+        return bytes
     }
 
     func restore(_ bytes: Data, into destination: DatabaseQueue) throws {

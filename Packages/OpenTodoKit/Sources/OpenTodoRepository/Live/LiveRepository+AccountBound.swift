@@ -80,7 +80,7 @@ extension LiveRepository {
     /// server: no occurrence actions, no Quick Add parsing and no place search. The server's
     /// version, the account (`GET /api/v1/me`) and profile pictures still use `client`.
     package static func openAccountBound(
-        databaseAt fileURL: URL,
+        databaseAt fileURL: URL, legacySHA256: String? = nil,
         loadKey: () throws -> Data?, saveKey: (Data) throws -> Void,
         accountID: String,
         client: OpenTodoClient,
@@ -90,7 +90,8 @@ extension LiveRepository {
     ) throws -> LiveRepository {
         try accountBound(
             store: try SQLiteLocalStore.sealed(
-                at: fileURL, accountID: accountID, server: client.server.baseURL, loadKey: loadKey, saveKey: saveKey),
+                at: fileURL, accountID: accountID, server: client.server.baseURL,
+                legacySHA256: legacySHA256, expectedUser: userID?.rawValue, loadKey: loadKey, saveKey: saveKey),
             accountID: accountID, client: client, userID: userID,
             avatarFolder: nil, confirmDisclosure: confirmDisclosure,
             transport: makeTransport)

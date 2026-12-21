@@ -1,9 +1,11 @@
 #if DEBUG && canImport(CryptoKit) && canImport(CommonCrypto)
+import CryptoKit
 import Foundation
+import GRDB
 import OpenTodoAPI
 import OpenTodoCredentials
 import OpenTodoModel
-import OpenTodoPersistence
+@testable import OpenTodoPersistence
 import OpenTodoRepository
 import OpenTodoSync
 import Testing
@@ -68,6 +70,57 @@ struct EncryptedAccountSessionTests {
         #expect(throws: DatabaseUnavailable(.openFailed)) { try open() }
         #expect(try Data(contentsOf: url) == saved)
         #expect(try credentials.credential(.databaseKey, for: owner) == nil)
+    }
+
+    @Test("The account opener requires both opt-ins, the selected file and the bound user")
+    @MainActor
+    func legacySelection() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let folder = directory.appendingPathComponent(owner.rawValue)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = folder.appendingPathComponent("store.sqlite")
+        let title = "Synthetic offline edit " + UUID().uuidString
+        let task = TaskItem(id: .generate(), title: title, createdAt: Date())
+        func seed() async throws {
+            let queue = try DatabaseQueue(path: url.path)
+            let store = try SQLiteLocalStore(writer: queue, faultInjector: nil)
+            try await store.write { tx in
+                try tx.setSyncMetadata(Data("u".utf8), for: "account_user_id")
+                try tx.setSyncMetadata(Data([1]), for: "requires_encrypted_sync")
+            }
+            let (repository, _) = try openSession(store)
+            _ = try await repository.perform(.create(id: .generate(), task: task))
+            try queue.close()
+        }
+        try await seed()
+        let bytes = try Data(contentsOf: url)
+        let digest = CryptoKit.SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
+        let enabled = EncryptedSessionOptIn.argument
+        let flag = "--seal-legacy-test-database=home:" + digest
+        func open(_ args: [String], user: String? = "u") throws -> OpenedRepository {
+            try OpenedRepository.encrypted(
+                databaseAt: url, account: account(userID: user), client: client, credentials: credentials,
+                prompt: SharedDisclosurePrompt(), arguments: args)
+        }
+        for args in [
+            [enabled], [flag], [enabled, flag, flag], [enabled, flag + "a"],
+            [enabled, "--seal-legacy-test-database=other:" + digest],
+        ] {
+            #expect(throws: (any Error).self) { try open(args) }
+        }
+        #expect(throws: (any Error).self) { try open([enabled, flag], user: nil) }
+        #expect(throws: (any Error).self) { try open([enabled, flag], user: "other") }
+        #expect(try credentials.credential(.databaseKey, for: owner) == nil)
+        #expect(try Data(contentsOf: url) == bytes)
+        let converted = try open([enabled, flag])
+        await converted.close?()
+        #expect(try Data(contentsOf: url).range(of: Data(title.utf8)) == nil)
+        let reopened = try open([enabled])
+        var iterator = reopened.repository.task(task.id).makeAsyncIterator()
+        let result = await iterator.next()
+        #expect(result??.title == title)
+        await reopened.close?()
     }
 
     /// The account's repository and session transport on `store`, as the Debug opener makes them.

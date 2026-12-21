@@ -16,6 +16,19 @@ public enum EncryptedSessionOptIn {
     /// The launch argument that opens the signed-in account through an encrypted session.
     public static let argument = "--encrypted-account-sessions"
 
+    /// Select a single stopped Debug store by its local account and file fingerprint.
+    /// Neither a global switch nor the ordinary encrypted-session opt-in may convert it.
+    static func legacyDigest(arguments: [String], for id: AccountID) throws -> String? {
+        let prefix = "--seal-legacy-test-database="
+        let flags = arguments.filter { $0.hasPrefix(prefix) }
+        guard let flag = flags.first else { return nil }
+        let parts = flag.dropFirst(prefix.count).split(separator: ":", omittingEmptySubsequences: false)
+        guard isRequested(arguments: arguments), flags.count == 1, parts.count == 2, !parts[0].isEmpty,
+            parts[1].utf8.count == 64, parts[1].allSatisfy({ "0123456789abcdef".contains($0) })
+        else { throw AccountStorageError.registry }
+        return parts[0] == id.rawValue ? String(parts[1]) : nil
+    }
+
     /// Whether `arguments` (the process's launch arguments) ask for encrypted sessions.
     public static func isRequested(arguments: [String]) -> Bool { arguments.contains(argument) }
 }
@@ -263,18 +276,25 @@ private final class StatusChannel: Sendable {
 extension OpenedRepository {
     /// Opens the account's own database with an ``EncryptedSessionTransport`` (issue #81,
     /// ``EncryptedSessionOptIn``). The repository sends no content outside that transport
-    /// (``LiveRepository/openAccountBound(databaseAt:loadKey:saveKey:accountID:client:userID:confirmDisclosure:transport:)``),
+    /// (``LiveRepository/openAccountBound(databaseAt:legacySHA256:loadKey:saveKey:accountID:client:userID:confirmDisclosure:transport:)``),
     /// and closing the session ends the transport and removes its key.
     static func encrypted(
         databaseAt url: URL, account: StoredAccount, client: OpenTodoClient, credentials: any CredentialStore,
-        prompt: SharedDisclosurePrompt
+        prompt: SharedDisclosurePrompt, arguments: [String] = []
     ) throws -> OpenedRepository {
         guard !account.id.rawValue.isEmpty, account.account.server.url == client.server.baseURL else {
             throw EncryptedSessionTransport.Failure.blocked(.wrongAccount)
         }
         var made: EncryptedSessionTransport?
+        let digest = try EncryptedSessionOptIn.legacyDigest(arguments: arguments, for: account.id)
+        if digest != nil {
+            guard url.lastPathComponent == "store.sqlite",
+                url.deletingLastPathComponent().lastPathComponent == account.id.rawValue,
+                let user = account.account.userID, UserID(user).isWellFormed
+            else { throw AccountStorageError.registry }
+        }
         let repository = try LiveRepository.openAccountBound(
-            databaseAt: url,
+            databaseAt: url, legacySHA256: digest,
             loadKey: {
                 guard let item = try credentials.credential(.databaseKey, for: account.id) else { return nil }
                 guard let data = Data(base64Encoded: item.value) else { throw CredentialStoreError.unreadable }
@@ -324,7 +344,7 @@ extension LiveAccounts {
                         try AccountLaunchSteps.openingDatabase {
                             try OpenedRepository.encrypted(
                                 databaseAt: url, account: account, client: client, credentials: credentials,
-                                prompt: prompt)
+                                prompt: prompt, arguments: ProcessInfo.processInfo.arguments)
                         }
                     })
             }

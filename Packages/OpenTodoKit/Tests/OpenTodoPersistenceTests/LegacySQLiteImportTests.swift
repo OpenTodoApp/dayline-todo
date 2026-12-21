@@ -89,10 +89,11 @@ struct LegacySQLiteImportTests {
         let (bytes, deviceID) = try await Self.image()
         let queue = try SQLiteLocalStore.importLegacy(bytes, expectedUser: Self.user)
         #expect(queue.path == ":memory:")
-        try queue.read { db in
-            #expect(try Int.fetchOne(db, sql: "PRAGMA temp_store") == 2)
-            #expect(try Int.fetchOne(db, sql: "PRAGMA secure_delete") == 1)
+        let settings = try await queue.read { db in
+            try (Int.fetchOne(db, sql: "PRAGMA temp_store"), Int.fetchOne(db, sql: "PRAGMA secure_delete"))
         }
+        #expect(settings.0 == 2)
+        #expect(settings.1 == 1)
         let store = try SQLiteLocalStore(writer: queue, faultInjector: nil)
         #expect(try await store.syncCheckpoint().deviceID == deviceID)
         #expect(try await store.task("t1")?.title == "Invented zebra errand")
@@ -124,13 +125,13 @@ struct LegacySQLiteImportTests {
     func olderPrefix() async throws {
         let queue = try DatabaseQueue()
         try SQLiteSchema.migrator(deviceID: { "device-old" }).migrate(queue, upTo: "v10")
-        try queue.write { db in
+        try await queue.write { db in
             try db.execute(
                 sql: "INSERT INTO sync_meta (key, value) VALUES ('account_user_id', ?), ('requires_encrypted_sync', ?)",
                 arguments: [Data(Self.user.utf8), Data([1])])
         }
         let imported = try SQLiteLocalStore.importLegacy(Self.fileLike(queue), expectedUser: Self.user)
-        let applied = try imported.read { try String.fetchAll($0, sql: "SELECT identifier FROM grdb_migrations") }
+        let applied = try await imported.read { try String.fetchAll($0, sql: "SELECT identifier FROM grdb_migrations") }
         #expect(applied.count == 10)
         let store = try SQLiteLocalStore(writer: imported, faultInjector: nil)
         #expect(try await store.syncCheckpoint().deviceID == "device-old")

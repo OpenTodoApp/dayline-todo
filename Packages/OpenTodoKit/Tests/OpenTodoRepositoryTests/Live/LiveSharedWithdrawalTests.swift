@@ -412,6 +412,25 @@ struct LiveSharedWithdrawalTests {
         #expect(try await self.authorization(h).isAuthorized)
     }
 
+    @Test("An extra child under either side blocks the entire restore", arguments: [false, true])
+    func unexpectedChild(privateSide: Bool) async throws {
+        let requests = Requests()
+        let (h, repository) = try await session(requests)
+        let (moveID, copy, _) = try await moveTreeOutAndAttempt(h, repository)
+        let child = TaskItem(
+            id: "extra", title: "Later change", projectID: privateSide ? nil : "renovation",
+            parentID: privateSide ? copy : "theirs", createdAt: Fixtures.referenceDate)
+        try await h.store.write { try $0.upsertTask(child) }
+        let outbox = try await h.outbox()
+        let recorded = try await intents(h)
+        await #expect(throws: SharedDisclosureError.changed) { try await repository.undo(moveID) }
+        #expect(requests.all.isEmpty)
+        #expect(try await h.outbox() == outbox)
+        #expect(try await intents(h) == recorded)
+        #expect(try await h.task("theirs")?.isDeleted == true)
+        #expect(try await h.task(copy)?.isDeleted == false)
+    }
+
     @Test(
         "A sent subtree is refused before asking when a subtask's copy was edited or trashed",
         arguments: [true, false])

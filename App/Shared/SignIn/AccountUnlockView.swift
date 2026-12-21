@@ -470,7 +470,8 @@ private struct DisclosureHost: ViewModifier {
                                         Text("Date", tableName: "TaskDetail")
                                     }
                                 }
-                            } else {
+                            }
+                            if request.count > 1 || (!request.isTextEdit && !request.isCreation) {
                                 LabeledContent {
                                     Text(request.count, format: .number)
                                 } label: {
@@ -482,7 +483,11 @@ private struct DisclosureHost: ViewModifier {
                             Text(
                                 "Project members and the server can read these tasks and their notes without end-to-end encryption.",
                                 tableName: "AccountUnlock")
-                            if request.trashesPrivateCopy {
+                            if request.trashesPrivateCopy && request.count > 1 {
+                                Text(
+                                    "Restoring the shared task and its subtasks moves all their private copies to Trash.",
+                                    tableName: "AccountUnlock")
+                            } else if request.trashesPrivateCopy {
                                 Text(
                                     "Restoring the shared task moves your private copy to Trash.",
                                     tableName: "AccountUnlock")

@@ -21,6 +21,8 @@ struct EncryptedLoopbackTests {
         let ownerToken: String
         let sharedProject: String
         let sharedTask: String
+        let tree: String
+        let child: String
 
         var customMirror: Mirror { Mirror(self, children: [:]) }
     }
@@ -33,12 +35,21 @@ struct EncryptedLoopbackTests {
         let undoTask: TaskID
         let createdTask: TaskID
         let editedTask: TaskID
+        let tree: String
+        let child: String
         let titles: Set<String>
 
         func confirm(_ request: SharedDisclosureRequest) async -> Bool {
             guard request.user == user, request.destinationProjectID.rawValue == destination,
-                request.taskCount == 1, request.destinationName == "Synthetic shared project"
+                request.destinationName == "Synthetic shared project"
             else { return false }
+            if request.taskID.rawValue == tree {
+                return request.taskCount == 2 && request.title == "Shared parent"
+                    && request.sourceProjectID == nil && request.operation == .createSharedTask(notes: nil)
+                    && request.contentRevision.map(\.field) == ["deleted_at", "deleted_at"]
+                    && Set(request.contentRevision.map(\.id)) == [tree, child]
+            }
+            guard request.taskCount == 1 else { return false }
             if request.taskID == undoTask {
                 return request.operation == .createSharedTask(notes: "Temporary note") && request.title == "Temporary"
             }
@@ -117,7 +128,7 @@ struct EncryptedLoopbackTests {
             task: id, destination: fixture.sharedProject, user: fixture.user,
             undoTask: TaskID(UUID().uuidString.lowercased()),
             createdTask: TaskID(UUID().uuidString.lowercased()), editedTask: TaskID(fixture.sharedTask),
-            titles: [shared, offline])
+            tree: fixture.tree, child: fixture.child, titles: [shared, offline])
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -232,6 +243,7 @@ struct EncryptedLoopbackTests {
         }
         try await checkSharedUndo(confirmation, owner: owner, member: first)
         try await checkPrivateMove(confirmation, owner: owner, member: first, second: second, rawClient: secondClient)
+        try await checkTree(fixture, owner: owner, member: first, second: second)
         try await checkSharing(fixture, owner: owner, member: first, shared: shared, offline: offline)
         await first.session.close()
         await second.session.close()
@@ -359,6 +371,40 @@ struct EncryptedLoopbackTests {
 
     /// Go through the same repository as the editor, including confirmation and recording.
     /// Revoke access while the next change is queued. Only the first edit may reach the owner.
+    private func checkTree(_ fixture: Fixture, owner: OpenTodoClient, member: Device, second: Device) async throws {
+        let root = try #require(try await member.database.task(TaskID(fixture.tree)))
+        let child = try #require(try await member.database.task(TaskID(fixture.child)))
+        try #require(child.parentID == root.id)
+        let move = try await member.repository.perform(
+            .move(id: .generate(), taskID: root.id, from: root.placement, to: TaskPlacement()))
+        let copy = try #require(await member.repository.replacement(of: root.id))
+        let moved = await member.engine.sync()
+        try #require(moved.outcome == .completed)
+        let pulled = await second.engine.sync()
+        try #require(pulled.outcome == .completed)
+        let copies = try await second.database.subtasksSnapshot(of: copy)
+        try #require(copies.count == 1 && copies[0].title == child.title)
+        let privateIDs = [copy.rawValue, copies[0].id.rawValue]
+        let originals = [fixture.tree, fixture.child]
+        let device = UUID().uuidString
+        let before = try await owner.sync(SyncRequest(device: device, cursor: 0, ops: []))
+        try #require(!before.hasMore && !before.ops.contains { privateIDs.contains($0.entityId) })
+        for id in originals {
+            try #require(before.ops.contains { $0.entityId == id && $0.field == "deleted_at" && $0.value != .null })
+        }
+        _ = try await member.repository.undo(move)
+        let restored = await member.engine.sync()
+        try #require(restored.outcome == .completed && restored.opsSent == 4)
+        let after = try await owner.sync(SyncRequest(device: device, cursor: before.cursor, ops: []))
+        try #require(!after.hasMore && !after.ops.contains { privateIDs.contains($0.entityId) })
+        for id in originals {
+            let changes = after.ops.filter { $0.entityId == id }
+            try #require(changes.count == 1 && changes[0].field == "deleted_at" && changes[0].value == .null)
+        }
+        try #require(try await owner.task(id: child.id).parentID == root.id)
+        for id in privateIDs { try #require(try await member.database.task(TaskID(id))?.isDeleted == true) }
+    }
+
     private func checkSharing(
         _ fixture: Fixture, owner: OpenTodoClient, member: Device, shared: String, offline: String
     ) async throws {

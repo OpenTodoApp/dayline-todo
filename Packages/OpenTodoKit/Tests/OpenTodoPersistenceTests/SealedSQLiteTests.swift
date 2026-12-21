@@ -1,5 +1,7 @@
 #if DEBUG && canImport(CryptoKit) && canImport(Darwin)
+import CryptoKit
 import Foundation
+import GRDB
 import OpenTodoModel
 import Testing
 @testable import OpenTodoPersistence
@@ -98,6 +100,92 @@ struct SealedSQLiteTests {
         try await store.write { try $0.setSyncMetadata(Data([3]), for: "example") }
         let reopened = try fixture.open()
         #expect(try await reopened.read { try $0.syncMetadata("example") } == Data([3]))
+    }
+
+    private func writeLegacy(_ url: URL) async throws {
+        let queue = try DatabaseQueue(path: url.path, configuration: SQLiteLocalStore.configuration(restricted: true))
+        let store = try SQLiteLocalStore(writer: queue, faultInjector: nil)
+        try await store.write { tx in
+            try tx.setSyncMetadata(Data("u".utf8), for: "account_user_id")
+            try tx.setSyncMetadata(Data([1]), for: "requires_encrypted_sync")
+            try tx.setSyncCheckpoint(SyncCheckpoint(deviceID: "device", cursor: 9))
+            _ = try tx.insertPendingOp(
+                PendingOp(
+                    id: "edit", entity: .task("t1"), field: "title", value: Data(#""unsent test title""#.utf8),
+                    ts: 1, device: "device", createdAt: Date()))
+        }
+        try queue.close()
+    }
+
+    private func fingerprint(_ bytes: Data) -> String {
+        CryptoKit.SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
+    }
+
+    @Test("Conversion resumes on either side of replacement and preserves pending edits", arguments: [1, 2])
+    func interruptedConversion(_ interruption: Int) async throws {
+        let fixture = try Fixture()
+        defer { fixture.cleanUp() }
+        try await writeLegacy(fixture.url)
+        let old = try Data(contentsOf: fixture.url)
+        let digest = fingerprint(old)
+        var item: Data?
+        var writes = 0
+        func open(_ optIn: String?, account: String = "alice") throws -> SQLiteLocalStore {
+            try SQLiteLocalStore.sealed(
+                at: fixture.url, accountID: account, server: URL(string: "https://one.example.invalid")!,
+                legacySHA256: optIn, expectedUser: "u", loadKey: { item },
+                saveKey: { bytes in
+                    writes += 1
+                    if writes == interruption {
+                        if writes == 1 { item = bytes }
+                        throw DatabaseUnavailable(.openFailed)
+                    }
+                    item = bytes
+                })
+        }
+        let failure = DatabaseUnavailable(.openFailed)
+        #expect(throws: failure) { try open(nil) }
+        #expect(throws: failure) { try open(String(repeating: "0", count: 64)) }
+        #expect(item == nil)
+        #expect(throws: failure) { try open(digest) }
+        #expect(writes == interruption)
+        let interrupted = try Data(contentsOf: fixture.url)
+        #expect((interrupted == old) == (interruption == 1))
+        if interruption == 1 { #expect(throws: failure) { try open(nil) } }
+        #expect(throws: failure) { try open(digest, account: "bob") }
+        #expect(try Data(contentsOf: fixture.url) == interrupted)
+        _ = try open(interruption == 1 ? digest : nil)
+        #expect(item?.count == 32)
+        let reopened = try open(nil)
+        let checkpoint = try await reopened.syncCheckpoint()
+        #expect(checkpoint.deviceID == "device" && checkpoint.cursor == 9)
+        let ops = try await reopened.read { try $0.pendingOps(.all, limit: nil) }
+        #expect(ops.map(\.id) == ["edit"])
+        #expect(ops.first?.value == Data(#""unsent test title""#.utf8))
+        #expect(try Data(contentsOf: fixture.url).range(of: Data("unsent test title".utf8)) == nil)
+        // Replacing an established store with its old plaintext cannot trigger another conversion.
+        try old.write(to: fixture.url)
+        #expect(throws: failure) { try open(digest) }
+        #expect(try Data(contentsOf: fixture.url) == old)
+    }
+
+    @Test("Even an exact import request refuses SQLite sidecars", arguments: ["-wal", "-shm", "-journal"])
+    func sidecar(_ suffix: String) async throws {
+        let fixture = try Fixture()
+        defer { fixture.cleanUp() }
+        try await writeLegacy(fixture.url)
+        let old = try Data(contentsOf: fixture.url)
+        let sidecar = URL(fileURLWithPath: fixture.url.path + suffix)
+        let journal = Data("Synthetic uncheckpointed data".utf8)
+        try journal.write(to: sidecar)
+        #expect(throws: DatabaseUnavailable(.openFailed)) {
+            try SQLiteLocalStore.sealed(
+                at: fixture.url, accountID: "alice", server: URL(string: "https://one.example.invalid")!,
+                legacySHA256: fingerprint(old), expectedUser: "u", loadKey: { nil },
+                saveKey: { _ in Issue.record("Unexpected key write") })
+        }
+        #expect(try Data(contentsOf: fixture.url) == old)
+        #expect(try Data(contentsOf: sidecar) == journal)
     }
 
     @Test("Old databases and sidecars are left alone")

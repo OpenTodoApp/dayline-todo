@@ -75,7 +75,6 @@ extension SQLiteLocalStore {
     /// - SQLite cannot back up into an in-memory database of another page size, so an
     ///   image whose page size is not SQLite's default (4096, what the app writes) fails
     ///   with ``LegacySQLiteImportFailure/copyFailed``.
-    /// - Not type-checked or run by the author's environment; the package tests decide.
     /// - The caller's `bytes` are not zeroed. The header-checked copy is zeroed after
     ///   loading; SQLite's read-only buffer is freed, not zeroed.
     static func importLegacy(_ bytes: Data, expectedUser: String) throws -> DatabaseQueue {

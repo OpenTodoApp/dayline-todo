@@ -74,6 +74,7 @@ struct SharedDisclosurePromptTests {
         prompt.attach(window)
         var restore = request()
         restore.sourceProjectID = fromPrivate ? nil : restore.destinationProjectID
+        restore.taskCount = fromPrivate ? 3 : 1
         restore.operation = .createSharedTask(notes: "Previously shared")
         restore.contentRevision = [
             FieldWrite(.task, "own", "deleted_at", .json(Data("null".utf8)), previous: .json(Data("1234".utf8)))
@@ -83,6 +84,7 @@ struct SharedDisclosurePromptTests {
         let shown = try #require(prompt.presentation(in: window))
         #expect(shown.isRestoration && shown.isCreation)
         #expect(shown.trashesPrivateCopy == fromPrivate)
+        #expect(shown.count == restore.taskCount)
         #expect(shown.editedNotes == "Previously shared")
         prompt.answer(shown, confirmed: false)
         #expect(await !answer.value)

@@ -1,6 +1,107 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Restoring the shared task and its subtasks moves all their private copies to Trash." : {
+      "comment" : "Undo a move out of a shared project including subtasks after sync.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عند استعادة المهمة المشتركة ومهامها الفرعية، ستُنقل جميع نسخك الخاصة منها إلى سلة المهملات."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim Wiederherstellen der geteilten Aufgabe und ihrer Unteraufgaben werden alle deine privaten Kopien in den Papierkorb verschoben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restoring the shared task and its subtasks moves all their private copies to Trash."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al restaurar la tarea compartida y sus subtareas, todas tus copias privadas se moverán a la papelera."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si vous restaurez la tâche partagée et ses sous-tâches, toutes vos copies privées seront placées dans la corbeille."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शेयर किए गए कार्य और उसके उपकार्यों को बहाल करने पर उनकी सभी निजी कॉपियाँ ट्रैश में चली जाएँगी।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ripristini l’attività condivisa e le sue sottoattività, tutte le tue copie private verranno spostate nel cestino."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共有タスクとそのサブタスクを復元すると、それらの個人用コピーがすべてゴミ箱に移動します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유 작업과 하위 작업을 복원하면 해당 작업의 모든 개인 사본이 휴지통으로 이동합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als je de gedeelde taak en de subtaken herstelt, gaan al je privékopieën ervan naar de prullenmand."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po przywróceniu udostępnionego zadania i jego podzadań wszystkie ich prywatne kopie trafią do kosza."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ao restaurar a tarefa compartilhada e suas subtarefas, todas as suas cópias privadas serão movidas para o lixo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При восстановлении общей задачи и её подзадач все ваши личные копии этих задач переместятся в корзину."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paylaşılan görev ve alt görevleri geri yüklendiğinde bunların tüm özel kopyaları Çöp Sepeti’ne taşınır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复共享任务及其子任务后，这些任务的所有私人副本都将移到废纸篓。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回復共享任務及其子任務後，這些任務的所有私人副本都會移到垃圾桶。"
+          }
+        }
+      }
+    },
     "Restoring the shared task moves your private copy to Trash." : {
       "comment" : "Undo a move out of a shared project after sync.",
       "localizations" : {
