@@ -266,7 +266,15 @@ struct EncryptedLoopbackTests {
         let changes = after.ops.filter { $0.entityId == task.id.rawValue }
         try #require(!after.hasMore && changes.count == 1)
         try #require(changes[0].field == "deleted_at" && changes[0].value != .null)
-        await #expect(throws: SharedDisclosureError.inverseUnsupported) { try await member.repository.undo(deletion) }
+        let restored = try await member.repository.undo(deletion)
+        let retry = await member.engine.sync()
+        try #require(retry.outcome == .completed && retry.opsSent == 1)
+        let resumed = try await owner.sync(SyncRequest(device: device, cursor: after.cursor, ops: []))
+        let restoreOps = resumed.ops.filter { $0.entityId == task.id.rawValue }
+        try #require(!resumed.hasMore && restoreOps.count == 1)
+        try #require(restoreOps[0].field == "deleted_at" && restoreOps[0].value == .null)
+        try #require(try await owner.task(id: task.id).notes == task.notes)
+        await #expect(throws: SharedDisclosureError.inverseUnsupported) { try await member.repository.undo(restored) }
         try #require(try await member.database.pendingOps(.all, limit: nil).isEmpty)
     }
 

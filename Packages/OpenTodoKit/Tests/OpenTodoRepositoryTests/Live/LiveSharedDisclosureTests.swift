@@ -625,7 +625,7 @@ extension LiveSharedDisclosureTests {
     @Test(
         "Redo of an attempted shared creation fails before asking when the task, account or queue changed",
         arguments: [
-            "title", "notes", "priority", "project", "restored", "user", "owner", "encryption", "unrelated",
+            "title", "notes", "priority", "project", "restored", "deletedAgain", "user", "owner", "encryption", "unrelated",
             "reminder",
         ])
     func staleRedoAttemptedCreation(change: String) async throws {
@@ -640,6 +640,7 @@ extension LiveSharedDisclosureTests {
             case "priority": task.priority = 1
             case "project": task.projectID = "garden"
             case "restored": task.deletedAt = nil
+            case "deletedAgain": task.deletedAt = task.deletedAt?.addingTimeInterval(60)
             default: break
             }
             try tx.upsertTask(task)

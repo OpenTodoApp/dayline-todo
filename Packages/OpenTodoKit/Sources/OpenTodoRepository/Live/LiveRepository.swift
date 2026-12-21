@@ -151,8 +151,8 @@ public actor LiveRepository: Repository {
         var refusesUndo = false
         /// For the deletion that took back an attempted confirmed shared creation: the
         /// creation's command. Its undo (the redo of the creation) is performed only after a
-        /// fresh confirmation (``redoSharedCreation(_:entry:creation:)``), never silently.
-        var confirmsRedoOf: CommandID?
+        /// fresh confirmation (``redoSharedCreation(_:entry:original:)``), never silently.
+        var confirmsRedoOf: (creation: CommandID, deletedAt: Data)?
     }
 
     /// How ``plan(_:now:calendar:carry:in:)`` writes a series' open occurrence records.
@@ -1323,8 +1323,8 @@ public actor LiveRepository: Repository {
         guard let entry = log[commandID] else { throw CommandError.unknownCommand(commandID) }
         guard !entry.isUndone else { throw CommandError.alreadyUndone(commandID) }
         #if canImport(CryptoKit)
-        if let creation = entry.confirmsRedoOf {
-            return try await redoSharedCreation(commandID, entry: entry, creation: creation)
+        if let original = entry.confirmsRedoOf {
+            return try await redoSharedCreation(commandID, entry: entry, original: original)
         }
         #endif
         guard !entry.refusesUndo else { throw SharedDisclosureError.inverseUnsupported }
@@ -1334,7 +1334,7 @@ public actor LiveRepository: Repository {
         let inverse = original.inverse.withID(.generate())
         let calendar = calendar
         var carried: [Command] = []
-        var refusesUndo = false
+        var restore: (creation: CommandID, deletedAt: Data)?
         do {
             #if canImport(CryptoKit)
             let approval: SharedTextApproval?
@@ -1365,7 +1365,7 @@ public actor LiveRepository: Repository {
             }
             #endif
             let now = clock.now()
-            carried = try await store.write { tx in
+            let result = try await store.write { tx -> ([Command], Data?) in
                 #if canImport(CryptoKit)
                 if deletesAttemptedCreation, let destination = entry.textDestination {
                     guard let gate = self.disclosureGate else { throw SharedDisclosureError.changed }
@@ -1423,18 +1423,22 @@ public actor LiveRepository: Repository {
                     #endif
                     try WriteSafety.refreshReminderRows(touchedBy: plan.ops, except: inverse.reminderID, in: tx)
                 }
-                return plan.carried
+                #if canImport(CryptoKit)
+                if deletesAttemptedCreation {
+                    return (plan.carried, TaskField.deletedAt.value(of: plan.updated))
+                }
+                #endif
+                return (plan.carried, nil)
             }
-            #if canImport(CryptoKit)
-            refusesUndo = deletesAttemptedCreation
-            #endif
+            carried = result.0
+            if let deletedAt = result.1 { restore = (original.id, deletedAt) }
         } catch {
             log[commandID]?.isUndone = false
             throw error
         }
         log[inverse.id] = LogEntry(
             command: keepingLoggedNotes(inverse), carried: carried, textDestination: entry.textDestination,
-            refusesUndo: refusesUndo, confirmsRedoOf: refusesUndo ? original.id : nil)
+            refusesUndo: restore != nil, confirmsRedoOf: restore)
         await syncEngine.trigger(.localChange)
         return inverse.id
     }

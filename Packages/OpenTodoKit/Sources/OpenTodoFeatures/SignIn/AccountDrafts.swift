@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 
 /// The drafts of one open account: the Quick Add draft, the Mac's Quick Entry draft and the
 /// unsaved task edits (titles, notes, subtasks and comments). ``AccountSession`` opens them
@@ -32,9 +33,21 @@ struct AccountDrafts {
                 taskEdits: TaskEditDraftStore(file: folder?.taskEditDrafts))
         case .restricted:
             return AccountDrafts(
-                quickAdd: AccountQuickAddDraftStore(InMemoryQuickAddDraftStore()),
-                quickEntry: AccountQuickAddDraftStore(InMemoryQuickAddDraftStore()),
+                quickAdd: AccountQuickAddDraftStore(SessionQuickAddDraftStore()),
+                quickEntry: AccountQuickAddDraftStore(SessionQuickAddDraftStore()),
                 taskEdits: .sessionOnly())
         }
     }
+}
+
+/// Make the lifetime visible as soon as the user has unsaved text. There is
+/// no file to retry and no older draft to discard.
+@MainActor
+@Observable
+private final class SessionQuickAddDraftStore: QuickAddDraftStore {
+    private var draft: QuickAddDraft?
+    var problem: QuickAddDraftProblem? { draft == nil ? nil : .sessionOnly }
+
+    func load() -> QuickAddDraft? { draft }
+    func save(_ draft: QuickAddDraft?) { self.draft = draft }
 }

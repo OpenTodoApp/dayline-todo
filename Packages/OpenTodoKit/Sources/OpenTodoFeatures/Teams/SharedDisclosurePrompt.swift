@@ -27,6 +27,7 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         public let count: Int
         public let isTextEdit: Bool
         public let isCreation: Bool
+        public let isRestoration: Bool
         public let editedNotes: String?
         public let clearsNotes: Bool
         public let completion: Bool?
@@ -94,7 +95,10 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         let due = date.flatMap { try? JSONDecoder().decode(Due.self, from: $0) }
         let shown = Presentation(
             title: request.title, project: request.destinationName, count: request.taskCount,
-            isTextEdit: isTextEdit, isCreation: isCreation, editedNotes: editedNotes,
+            isTextEdit: isTextEdit, isCreation: isCreation,
+            isRestoration: isCreation
+                && request.contentRevision.contains { $0.field == "deleted_at" && $0.previous != nil },
+            editedNotes: editedNotes,
             clearsNotes: isTextEdit && value("description") != nil && (editedNotes ?? "").isEmpty,
             completion: isTextEdit ? value("completed_at").map { $0 != Data("null".utf8) } : nil,
             priority: value("priority").flatMap { try? JSONDecoder().decode(Int.self, from: $0) },

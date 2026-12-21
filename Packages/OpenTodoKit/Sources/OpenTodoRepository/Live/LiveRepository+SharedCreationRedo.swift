@@ -17,14 +17,17 @@ extension LiveRepository {
     /// project, other pending commands of the task, reminders, comments or any op beyond the
     /// task's own fields rolls the whole redo back. Its own undo is refused
     /// (``SharedDisclosureError/inverseUnsupported``).
-    func redoSharedCreation(_ commandID: CommandID, entry: LogEntry, creation: CommandID) async throws -> CommandID {
+    func redoSharedCreation(_ commandID: CommandID, entry: LogEntry, original: (creation: CommandID, deletedAt: Data))
+        async throws -> CommandID
+    {
         guard let gate = disclosureGate, let destination = entry.textDestination,
             case let .delete(_, created) = entry.command
         else { throw SharedDisclosureError.inverseUnsupported }
         let redo = entry.command.inverse.withID(.generate())
         guard case .create = redo, redo.taskID == created.id else { throw SharedDisclosureError.inverseUnsupported }
         let binding = SharedCreationRedo(
-            redo: redo, created: created, creation: creation, deletion: commandID, destination: destination, gate: gate)
+            redo: redo, created: created, creation: original.creation, deletion: commandID,
+            deletedAt: original.deletedAt, destination: destination, gate: gate)
         let calendar = calendar
         log[commandID]?.isUndone = true
         do {
@@ -61,6 +64,7 @@ struct SharedCreationRedo: Sendable {
     let created: TaskItem
     let creation: CommandID
     let deletion: CommandID
+    let deletedAt: Data
     let destination: (project: ProjectID, owner: String)
     let gate: SharedDisclosureGate
 
@@ -77,7 +81,7 @@ struct SharedCreationRedo: Sendable {
             try tx.syncMetadata(AccountBoundDatabase.encryptionMarker) != nil,
             try tx.syncMetadata(AccountIdentity.key) == Data(gate.user.utf8),
             let current = try WriteSafety.current(id, in: tx),
-            current.isDeleted, current.parentID == nil,
+            current.isDeleted, current.parentID == nil, TaskField.deletedAt.value(of: current) == deletedAt,
             current.projectID == project, created.projectID == project, created.parentID == nil,
             current.serverFacts == created.serverFacts,
             TaskField.allCases.allSatisfy({ $0 == .deletedAt || $0.value(of: current) == $0.value(of: created) }),

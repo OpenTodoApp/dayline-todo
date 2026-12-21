@@ -828,7 +828,7 @@ struct QuickAddView: View {
     @ViewBuilder
     private func draftProblemActions(_ problem: QuickAddDraftProblem) -> some View {
         // A draft that only waits for its turn needs no retry.
-        if problem != .earlierWaiting {
+        if problem != .earlierWaiting && problem != .sessionOnly {
             Button {
                 model.retryDraft()
             } label: {
@@ -860,6 +860,8 @@ struct QuickAddView: View {
             String(
                 localized: "Your earlier draft can be read again. It opens after this task.", table: "QuickAdd",
                 locale: locale)
+        case .sessionOnly:
+            String(localized: "This draft will be lost when your session ends.", table: "QuickAdd", locale: locale)
         case .notStored:
             String(
                 localized: "This draft couldn't be stored on the device. Your text stays here while Dayline is open.",

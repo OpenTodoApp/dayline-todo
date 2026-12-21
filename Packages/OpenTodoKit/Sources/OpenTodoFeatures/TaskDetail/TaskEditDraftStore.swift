@@ -156,7 +156,7 @@ public final class TaskEditDraftStore {
     /// - Parameters:
     ///   - file: The account's file; `nil` for memory only.
     ///   - files: The file operations (tests make them fail).
-    public init(file: URL? = nil, files: QuickAddDraftFiles = QuickAddDraftFiles()) {
+    public convenience init(file: URL? = nil, files: QuickAddDraftFiles = QuickAddDraftFiles()) {
         self.init(file: file, files: files, isSessionOnly: false)
     }
 

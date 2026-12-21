@@ -485,7 +485,9 @@ private struct DisclosureHost: ViewModifier {
                             Button(role: .destructive) {
                                 prompt.answer(request, confirmed: true)
                             } label: {
-                                if request.isCreation {
+                                if request.isRestoration {
+                                    Text("Restore", tableName: "Trash")
+                                } else if request.isCreation {
                                     Text("Create and Share", tableName: "AccountUnlock")
                                 } else if request.isTextEdit {
                                     Text("Share Changes", tableName: "AccountUnlock")

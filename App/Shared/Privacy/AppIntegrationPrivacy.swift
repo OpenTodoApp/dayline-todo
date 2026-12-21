@@ -26,6 +26,7 @@ enum AppIntegrationPrivacy {
         AppIntentBridge.shared.applyPrivacy(privacy)
         QuickAddIntentBridge.shared.applyPrivacy(privacy)
         #if os(iOS)
+        AppQuickActions.shared.update()
         PhoneWatchLink.shared.applyPrivacy(privacy)
         #endif
     }

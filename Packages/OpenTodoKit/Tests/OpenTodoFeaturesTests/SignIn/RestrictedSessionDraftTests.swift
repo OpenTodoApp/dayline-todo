@@ -66,6 +66,7 @@ struct RestrictedSessionDraftTests {
 
         let drafts = AccountDrafts.open(in: folder, exposure: .restricted)
         #expect(drafts.quickAdd.load() == nil)
+        #expect(drafts.quickAdd.problem == nil)
         #expect(drafts.quickEntry.load() == nil)
         #expect(drafts.taskEdits.isSessionOnly)
         #expect(drafts.taskEdits.unsavedEditCount == 0)
@@ -83,6 +84,11 @@ struct RestrictedSessionDraftTests {
         // Held for this session …
         #expect(drafts.quickAdd.load()?.title == "Secret plan")
         #expect(drafts.quickEntry.load()?.title == "Secret entry")
+        #expect(drafts.quickAdd.problem == .sessionOnly)
+        #expect(drafts.quickEntry.problem == .sessionOnly)
+        drafts.quickAdd.save(nil)
+        #expect(drafts.quickAdd.problem == nil)
+        #expect(drafts.quickEntry.problem == .sessionOnly)
         #expect(drafts.taskEdits.unsavedEditCount == 1)
         // … and the earlier files are exactly as they were: not read, not overwritten, kept.
         #expect(contents(of: folder) == before)

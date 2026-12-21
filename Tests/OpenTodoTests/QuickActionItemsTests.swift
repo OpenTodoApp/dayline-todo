@@ -1,6 +1,7 @@
 #if os(iOS)
 import Foundation
 import OpenTodoFeatures
+import OpenTodoModel
 import Testing
 import UIKit
 @testable import OpenTodo
@@ -11,6 +12,33 @@ import UIKit
 @MainActor
 @Suite("Home Screen quick action items")
 struct QuickActionItemsTests {
+    @Test("An unattributed cached count never leaves a restricted session")
+    func cachedCount() {
+        #expect(AppQuickActions.canShowCount(.legacy))
+        #expect(!AppQuickActions.canShowCount(.unknown))
+        #expect(!AppQuickActions.canShowCount(.locked("example")))
+        #expect(!AppQuickActions.canShowCount(.unlocked("example")))
+        #expect(!AppQuickActions.canShowCount(.unencrypted("other")))
+    }
+
+    #if DEBUG
+    @Test("The app switcher cover stays above sheets without taking keyboard focus")
+    func privacyCover() throws {
+        let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let cover = ScenePrivacyCover()
+        defer { cover.hide() }
+        cover.show(in: scene)
+        let window = try #require(cover.window)
+        #expect(window.windowScene === scene)
+        #expect(window.isOpaque && !window.isHidden && !window.isKeyWindow)
+        #expect(window.windowLevel > .alert)
+        cover.show(in: scene)
+        #expect(cover.window === window)
+        cover.hide()
+        #expect(cover.window == nil && window.isHidden)
+    }
+    #endif
+
     /// One language's texts of the built app.
     private static func bundle(_ language: String) throws -> Bundle {
         let path = try #require(Bundle.main.path(forResource: language, ofType: "lproj"), "\(language).lproj")

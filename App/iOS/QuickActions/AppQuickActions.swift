@@ -1,6 +1,7 @@
 #if os(iOS)
 import OpenTodoExtensionBridge
 import OpenTodoFeatures
+import OpenTodoModel
 import StoreKit
 import UIKit
 
@@ -72,6 +73,11 @@ final class AppQuickActions {
     /// (audit R7); of several updates under way, only the latest writes.
     func update() {
         updates += 1
+        // Replace a cached subtitle immediately, even while widget cleanup is pending.
+        guard Self.canShowCount(AppIntegrationPrivacy.current) else {
+            publish(count: nil)
+            return
+        }
         let update = updates
         Task {
             var count = await AppExtensionLink.shared.todayCount()
@@ -79,14 +85,23 @@ final class AppQuickActions {
             #if DEBUG
             count = count ?? fixtureCount
             #endif
-            let items = HomeScreenQuickAction.items(
-                todayCount: count,
-                showsFeedback: HomeScreenQuickAction.showsFeedback(
-                    environment: environment, isDebugBuild: Self.isDebugBuild))
-            guard items != written else { return }
-            written = items
-            UIApplication.shared.shortcutItems = items.map { Self.shortcutItem($0) }
+            publish(count: Self.canShowCount(AppIntegrationPrivacy.current) ? count : nil)
         }
+    }
+
+    static func canShowCount(_ privacy: IntegrationPrivacy) -> Bool {
+        // A cached Home Screen count carries no account identifier.
+        privacy.showsLists(for: nil)
+    }
+
+    private func publish(count: Int?) {
+        let items = HomeScreenQuickAction.items(
+            todayCount: count,
+            showsFeedback: HomeScreenQuickAction.showsFeedback(
+                environment: environment, isDebugBuild: Self.isDebugBuild))
+        guard items != written else { return }
+        written = items
+        UIApplication.shared.shortcutItems = items.map { Self.shortcutItem($0) }
     }
 
     /// Follows a tapped item; `false` for an item the app didn't write.

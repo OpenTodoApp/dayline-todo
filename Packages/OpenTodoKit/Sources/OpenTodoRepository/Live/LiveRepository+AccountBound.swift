@@ -87,8 +87,8 @@ extension LiveRepository {
         transport makeTransport: (AccountBoundDatabase) throws -> any SyncTransport
     ) throws -> LiveRepository {
         try accountBound(
-            store: try openStore(at: fileURL), accountID: accountID, client: client, userID: userID,
-            avatarFolder: avatarFolder(forDatabaseAt: fileURL), confirmDisclosure: confirmDisclosure,
+            store: try SQLiteLocalStore(restrictedFileURL: fileURL), accountID: accountID, client: client, userID: userID,
+            avatarFolder: nil, confirmDisclosure: confirmDisclosure,
             transport: makeTransport)
     }
 

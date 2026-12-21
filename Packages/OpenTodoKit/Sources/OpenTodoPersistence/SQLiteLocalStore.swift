@@ -54,10 +54,10 @@ public final class SQLiteLocalStore: LocalStore {
 
     /// For tests: `faultInjector` is called at every ``WriteStep`` and may throw to
     /// simulate a crash at that point.
-    convenience init(fileURL: URL, faultInjector: FaultInjector?) throws {
+    convenience init(fileURL: URL, faultInjector: FaultInjector?, restricted: Bool = false) throws {
         let pool: DatabasePool
         do {
-            pool = try DatabasePool(path: fileURL.path, configuration: Self.configuration())
+            pool = try DatabasePool(path: fileURL.path, configuration: Self.configuration(restricted: restricted))
         } catch {
             // The file is kept as it is; the underlying failure names a path and is not passed on.
             throw DatabaseUnavailable(.openFailed)
@@ -104,9 +104,30 @@ public final class SQLiteLocalStore: LocalStore {
         .milliseconds(min(500 << min(max(failures, 1) - 1, 6), 30_000))
     }
 
-    private static func configuration() -> Configuration {
+    /// For an account-bound store only. The caller has already checked and protected
+    /// the account directory. This limits residual data, it does not encrypt the file.
+    package convenience init(restrictedFileURL: URL) throws {
+        try self.init(fileURL: restrictedFileURL, faultInjector: nil, restricted: true)
+    }
+
+    static func configuration(restricted: Bool = false) -> Configuration {
         var configuration = Configuration()
         configuration.label = "OpenTodoLocalStore"
+        if restricted {
+            configuration.prepareDatabase { db in
+                // Apply on every reader too, before any temporary table exists.
+                try db.execute(sql: "PRAGMA temp_store = MEMORY")
+                guard try Int.fetchOne(db, sql: "PRAGMA temp_store") == 2 else {
+                    throw DatabaseUnavailable(.openFailed)
+                }
+                guard !db.configuration.readonly else { return }
+                // Overwrite deleted table cells and shrink a reusable WAL on reset.
+                // Neither guarantees removal from FTS segments or an active WAL.
+                guard try Int.fetchOne(db, sql: "PRAGMA secure_delete = ON") == 1,
+                    try Int.fetchOne(db, sql: "PRAGMA journal_size_limit = 0") == 0
+                else { throw DatabaseUnavailable(.openFailed) }
+            }
+        }
         return configuration
     }
 

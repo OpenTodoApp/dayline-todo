@@ -56,6 +56,7 @@ struct SharedDisclosurePromptTests {
         let shown = try #require(prompt.presentation(in: window))
         #expect(shown.isTextEdit != creating)
         #expect(shown.isCreation == creating)
+        #expect(!shown.isRestoration)
         #expect(shown.priority == 2)
         #expect(shown.changesDate)
         #expect(shown.due == Due.allDay(year: 2026, month: 12, day: 1))
@@ -64,6 +65,25 @@ struct SharedDisclosurePromptTests {
         #expect(shown.editedNotes == "New note")
         prompt.answer(shown, confirmed: true)
         #expect(await answer.value)
+    }
+
+    @Test("Restoring a shared task identifies the deletion and shows the notes again")
+    func restore() async throws {
+        let prompt = SharedDisclosurePrompt()
+        let window = UUID()
+        prompt.attach(window)
+        var restore = request()
+        restore.operation = .createSharedTask(notes: "Previously shared")
+        restore.contentRevision = [
+            FieldWrite(.task, "own", "deleted_at", .json(Data("null".utf8)), previous: .json(Data("1234".utf8)))
+        ]
+        let answer = Task { await prompt.confirm(restore) }
+        _ = try #require(await pending(prompt))
+        let shown = try #require(prompt.presentation(in: window))
+        #expect(shown.isRestoration && shown.isCreation)
+        #expect(shown.editedNotes == "Previously shared")
+        prompt.answer(shown, confirmed: false)
+        #expect(await !answer.value)
     }
 
     @Test("The sheet distinguishes completion from reopening", arguments: [false, true])
