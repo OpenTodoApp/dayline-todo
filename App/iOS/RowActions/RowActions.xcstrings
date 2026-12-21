@@ -3,6 +3,12 @@
   "strings" : {
     "Cancel" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إلغاء"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -67,6 +73,12 @@
     },
     "Complete" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إكمال"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -131,6 +143,12 @@
     },
     "Do Today" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إنجاز اليوم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -195,6 +213,12 @@
     },
     "Mark as Not Done" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وضع علامة كغير مكتملة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -259,6 +283,12 @@
     },
     "Move" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نقل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -323,6 +353,12 @@
     },
     "Move to Project" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نقل إلى مشروع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -387,6 +423,12 @@
     },
     "No Priority" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بلا أولوية"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -451,6 +493,12 @@
     },
     "No Project" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بلا مشروع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -515,6 +563,12 @@
     },
     "Pick Date…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختيار تاريخ…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -579,6 +633,12 @@
     },
     "Priority" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأولوية"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -643,6 +703,12 @@
     },
     "Priority %lld" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأولوية %lld"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -707,6 +773,12 @@
     },
     "Schedule" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الجدولة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -771,6 +843,12 @@
     },
     "Skip" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تخطي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -835,6 +913,12 @@
     },
     "Undo Skip" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التراجع عن التخطي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",

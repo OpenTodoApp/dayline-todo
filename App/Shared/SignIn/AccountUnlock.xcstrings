@@ -4,6 +4,12 @@
     "Account" : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحساب"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -69,6 +75,12 @@
     "Passphrase" : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عبارة المرور"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -134,6 +146,12 @@
     "Recovery Key" : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مفتاح الاسترداد"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -199,6 +217,12 @@
     "Unlock With" : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح القفل باستخدام"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -264,6 +288,12 @@
     "Encryption protects personal content. Shared projects stay unencrypted. Enter the passphrase or the recovery key you set up in the web app. Dayline doesn’t save either one." : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحمي التشفير المحتوى الشخصي. تبقى المشاريع المشتركة غير مشفّرة. أدخل عبارة المرور أو مفتاح الاسترداد الذي أعددته في تطبيق الويب. لا يحفظ Dayline أيًا منهما."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -329,6 +359,12 @@
     "Unlocking…" : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ فتح القفل…"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -394,6 +430,12 @@
     "Unlock" : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح القفل"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -459,6 +501,12 @@
     "Stop Unlocking" : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إيقاف فتح القفل"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -524,6 +572,12 @@
     "Unlock Account" : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح قفل الحساب"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -589,6 +643,12 @@
     "Cancel" : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إلغاء"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -654,6 +714,12 @@
     "Enter your passphrase." : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أدخل عبارة المرور."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -719,6 +785,12 @@
     "Enter your recovery key." : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أدخل مفتاح الاسترداد."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -784,6 +856,12 @@
     "That passphrase didn’t unlock this account." : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم تفتح عبارة المرور هذه قفل هذا الحساب."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -849,6 +927,12 @@
     "That recovery key didn’t unlock this account." : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يفتح مفتاح الاسترداد هذا قفل هذا الحساب."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -914,6 +998,12 @@
     "Check it and try again." : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحقق منه وحاول مرة أخرى."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -979,6 +1069,12 @@
     "The server answered for another account." : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استجاب الخادم لحساب آخر."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1044,6 +1140,12 @@
     "Sign in to this account again, then unlock it." : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سجّل الدخول إلى هذا الحساب مرة أخرى، ثم افتح قفله."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1109,6 +1211,12 @@
     "This account isn’t available." : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا الحساب غير متوفر."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1174,6 +1282,12 @@
     "It may have been signed out. Close this screen and try again." : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ربما تم تسجيل الخروج منه. أغلق هذه الشاشة وحاول مرة أخرى."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1239,6 +1353,12 @@
     "Encryption changed on the server while unlocking." : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تغيّر التشفير على الخادم أثناء فتح القفل."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1304,6 +1424,12 @@
     "Try again." : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حاول مرة أخرى."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1369,6 +1495,12 @@
     "Unlocking was interrupted." : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمت مقاطعة فتح القفل."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1434,6 +1566,12 @@
     "Dayline couldn’t unlock this account." : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر على Dayline فتح قفل هذا الحساب."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1499,6 +1637,12 @@
     "Account Locked" : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحساب مقفل"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1564,6 +1708,12 @@
     "Unlock this account to see your tasks." : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افتح قفل هذا الحساب لرؤية مهامك."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1629,6 +1779,12 @@
     "The account or its encryption has changed. Check your account on the server." : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تغيّر الحساب أو تشفيره. تحقق من حسابك على الخادم."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1694,6 +1850,12 @@
     "Connect to your server to verify this account." : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اتصل بخادمك للتحقق من هذا الحساب."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1759,6 +1921,12 @@
     "Try Again" : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعادة المحاولة"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1824,6 +1992,12 @@
     "Sign Out" : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تسجيل الخروج"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1889,6 +2063,12 @@
     "Encrypted sync paused" : {
       "comment" : "Encrypted sync and sharing in Debug sessions.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم إيقاف المزامنة المشفّرة مؤقتًا"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1954,6 +2134,12 @@
     "Check project access before sharing these changes." : {
       "comment" : "Encrypted sync and sharing in Debug sessions.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحقق من الوصول إلى المشروع قبل مشاركة هذه التغييرات."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2019,6 +2205,12 @@
     "Encrypted sync does not support this change yet." : {
       "comment" : "Encrypted sync and sharing in Debug sessions.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا تدعم المزامنة المشفّرة هذا التغيير بعد."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2084,6 +2276,12 @@
     "Dayline could not verify the encrypted content." : {
       "comment" : "Encrypted sync and sharing in Debug sessions.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر على Dayline التحقق من المحتوى المشفّر."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2149,6 +2347,12 @@
     "A change is too large to sync after encryption." : {
       "comment" : "Encrypted sync and sharing in Debug sessions.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أحد التغييرات كبير جدًا للمزامنة بعد التشفير."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2214,6 +2418,12 @@
     "Task" : {
       "comment" : "Encrypted sync and sharing in Debug sessions.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المهمة"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2279,6 +2489,12 @@
     "Shared project" : {
       "comment" : "Encrypted sync and sharing in Debug sessions.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مشروع مشترك"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2344,6 +2560,12 @@
     "Tasks including subtasks" : {
       "comment" : "Encrypted sync and sharing in Debug sessions.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المهام بما فيها المهام الفرعية"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2409,6 +2631,12 @@
     "Project members and the server can read these tasks and their notes without end-to-end encryption." : {
       "comment" : "Encrypted sync and sharing in Debug sessions.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكن لأعضاء المشروع والخادم قراءة هذه المهام وملاحظاتها دون تشفير تام بين الطرفين."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2474,6 +2702,12 @@
     "Move and Share" : {
       "comment" : "Encrypted sync and sharing in Debug sessions.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نقل ومشاركة"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2539,6 +2773,12 @@
     "Share tasks?" : {
       "comment" : "Encrypted sync and sharing in Debug sessions.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هل تريد مشاركة المهام؟"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",

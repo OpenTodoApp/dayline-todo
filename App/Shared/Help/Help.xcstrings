@@ -5,6 +5,12 @@
       "comment" : "Mac help window: goes back to the article shown before.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رجوع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -71,6 +77,12 @@
       "comment" : "Help menu command and title of the help window.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مساعدة Dayline"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -137,6 +149,12 @@
       "comment" : "Settings › About on the Mac, below Open Dayline Help.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أدلة وحلول، حتى دون اتصال."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -203,6 +221,12 @@
       "comment" : "Settings row on iPhone and its screen's title.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المساعدة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -269,6 +293,12 @@
       "comment" : "Shown if the bundled help can't be read.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المساعدة غير متوفرة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -335,6 +365,12 @@
       "comment" : "Label of a highlighted note in a help article.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مهم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -401,6 +437,12 @@
       "comment" : "Below “Help isn't available”.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ثبّت Dayline مرة أخرى لاستعادتها."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -467,6 +509,12 @@
       "comment" : "Above the title of the following help article.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المقال التالي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -533,6 +581,12 @@
       "comment" : "Label of a highlighted note in a help article.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ملاحظة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -599,6 +653,12 @@
       "comment" : "Settings › About on the Mac.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح مساعدة Dayline"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -665,6 +725,12 @@
       "comment" : "Prompt of the search field.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البحث في المساعدة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -731,6 +797,12 @@
       "comment" : "Label of a highlighted note in a help article.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تلميح"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",

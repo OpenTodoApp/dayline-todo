@@ -4,6 +4,12 @@
     "%lld unread" : {
       "comment" : "The bell's value for VoiceOver.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير المقروءة: %lld"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -69,6 +75,12 @@
     "A task with a hidden title" : {
       "comment" : "In place of a task title that can't be shown (encrypted).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مهمة بعنوان مخفي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -134,6 +146,12 @@
     "All" : {
       "comment" : "Filter: every notification.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الكل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -198,6 +216,12 @@
     },
     "Close" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إغلاق"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -262,6 +286,12 @@
     },
     "Mark All as Read" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وضع علامة على الكل كمقروء"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -326,6 +356,12 @@
     },
     "Mark as Read" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وضع علامة كمقروء"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -390,6 +426,12 @@
     },
     "No notifications" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد إشعارات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -454,6 +496,12 @@
     },
     "No unread notifications" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد إشعارات غير مقروءة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -519,6 +567,12 @@
     "Notifications" : {
       "comment" : "The bell and its list.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإشعارات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -584,6 +638,12 @@
     "Opens the task" : {
       "comment" : "VoiceOver hint of an entry.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يفتح المهمة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -649,6 +709,12 @@
     "Reminder" : {
       "comment" : "An entry: a reminder whose time has passed.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تذكير"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -714,6 +780,12 @@
     "Reminders whose time has passed and what others do in shared tasks appear here." : {
       "comment" : "The empty list.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تظهر هنا التذكيرات التي حان وقتها وما يفعله الآخرون في المهام المشتركة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -779,6 +851,12 @@
     "Show" : {
       "comment" : "The label of the All and Unread choice.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عرض"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -844,6 +922,12 @@
     "Turn on reminders or shared task notifications in Settings › Notifications to see them here." : {
       "comment" : "The empty list while every notification switch is off.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شغّل التذكيرات أو إشعارات المهام المشتركة في الإعدادات › الإشعارات لرؤيتها هنا."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -909,6 +993,12 @@
     "Unread" : {
       "comment" : "An entry's value for VoiceOver.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير مقروء"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -974,6 +1064,12 @@
     "Unread (%lld)" : {
       "comment" : "Filter: unread notifications, with their number.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير المقروءة (%lld)"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",

@@ -4,6 +4,12 @@
     "A task due soon, in the Smart Stack." : {
       "comment" : "Description of the Smart Stack card of a task due at a time.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مهمة مستحقة قريبًا، في المكدس الذكي."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -69,6 +75,12 @@
     "Book the train" : {
       "comment" : "An example task in the complication's preview in the face gallery.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حجز القطار"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -134,6 +146,12 @@
     "Dictate a task for your Inbox." : {
       "comment" : "Description of the Watch complication in the face editor.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أملِ مهمة إلى صندوق الوارد."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -199,6 +217,12 @@
     "Dictate to Inbox" : {
       "comment" : "Second line of the rectangular complication.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إملاء إلى صندوق الوارد"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -264,6 +288,12 @@
     "Due" : {
       "comment" : "Parameter of the Smart Stack card: when its task is due. Not shown in the app.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الاستحقاق"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -329,6 +359,12 @@
     "Due Soon" : {
       "comment" : "Name of the Smart Stack card of a task due at a time.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مستحقة قريبًا"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -394,6 +430,12 @@
     "New Task" : {
       "comment" : "Name of the Watch complication and its label.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مهمة جديدة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -459,6 +501,12 @@
     "Task" : {
       "comment" : "Parameter of the Smart Stack card: which task it shows. Not shown in the app.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المهمة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -524,6 +572,12 @@
     "Today" : {
       "comment" : "Name of the Today complication in the face editor.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اليوم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -589,6 +643,12 @@
     "Water the plants" : {
       "comment" : "An example task in the complication's preview in the face gallery.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سقي النباتات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -654,6 +714,12 @@
     "Your open tasks for today." : {
       "comment" : "Description of the Today complication in the face editor.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مهامك المفتوحة لليوم."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",

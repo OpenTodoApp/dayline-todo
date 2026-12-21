@@ -3,6 +3,48 @@
   "strings": {
     "%lld changes haven't been sent to your server yet. If you sign out now, they're lost. Any unsaved note drafts will be lost.": {
       "localizations": {
+        "ar": {
+          "variations": {
+            "plural": {
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "عدد التغييرات التي لم تُرسل إلى خادمك بعد: %lld. إذا سجّلت الخروج الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "لم يُرسل تغيير واحد إلى خادمك بعد. إذا سجّلت الخروج الآن، فسيُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "لم يُرسل تغييران إلى خادمك بعد. إذا سجّلت الخروج الآن، فسيُفقدان. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "لم تُرسل %lld تغييرات إلى خادمك بعد. إذا سجّلت الخروج الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "لم يُرسل %lld تغييرًا إلى خادمك بعد. إذا سجّلت الخروج الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "عدد التغييرات التي لم تُرسل إلى خادمك بعد: %lld. إذا سجّلت الخروج الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                }
+              }
+            }
+          }
+        },
         "de": {
           "variations": {
             "plural": {
@@ -163,6 +205,12 @@
     },
     "You’re still signed in": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا تزال مسجّل الدخول"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -227,6 +275,12 @@
     },
     "Dayline couldn’t stop new saves from Share and widgets. Try signing out again later.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر على Dayline إيقاف عمليات الحفظ الجديدة من المشاركة والأدوات. حاول تسجيل الخروج مرة أخرى لاحقًا."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -291,6 +345,12 @@
     },
     "API Token": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رمز API"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -355,6 +415,12 @@
     },
     "API token": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رمز API"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -419,6 +485,12 @@
     },
     "Account: %@": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الحساب: %@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -483,6 +555,12 @@
     },
     "Back": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رجوع"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -547,6 +625,12 @@
     },
     "Back to the Login Choices": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العودة إلى خيارات تسجيل الدخول"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -611,6 +695,12 @@
     },
     "Cancel": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إلغاء"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -675,6 +765,12 @@
     },
     "Checking the service token…": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ التحقق من رمز الخدمة…"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -739,6 +835,12 @@
     },
     "Checking your server…": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ التحقق من خادمك…"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -803,6 +905,12 @@
     },
     "Checking your token…": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ التحقق من رمزك…"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -867,6 +975,12 @@
     },
     "Choose how this device gets past it.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر كيف يتجاوزه هذا الجهاز."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -931,6 +1045,12 @@
     },
     "Client ID": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "معرّف العميل"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -995,6 +1115,12 @@
     },
     "Client Secret": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سر العميل"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1059,6 +1185,12 @@
     },
     "Cloudflare Access": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Access"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1123,6 +1255,12 @@
     },
     "Cloudflare Access service token": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رمز خدمة Cloudflare Access"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1187,6 +1325,12 @@
     },
     "Connected directly": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متصل مباشرةً"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1251,6 +1395,12 @@
     },
     "Connected through a Cloudflare Access service token": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متصل عبر رمز خدمة Cloudflare Access"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1315,6 +1465,12 @@
     },
     "Connected through your Cloudflare Access login": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متصل عبر تسجيل دخولك إلى Cloudflare Access"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1379,6 +1535,12 @@
     },
     "Continue": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متابعة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1443,6 +1605,12 @@
     },
     "Continue in Browser": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المتابعة في المتصفح"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1507,6 +1675,12 @@
     },
     "Create a service token in Cloudflare Zero Trust. Your server's owner must allow it in the Access policy. The secret isn't shown again after you continue.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنشئ رمز خدمة في Cloudflare Zero Trust. يجب أن يسمح به مالك خادمك في سياسة Access. لن يُعرض السر مرة أخرى بعد المتابعة."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1571,6 +1745,12 @@
     },
     "Dayline can’t read encrypted text. New text won’t be end-to-end encrypted. Use the OpenTodo web app for personal tasks.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يمكن لـ Dayline قراءة النص المشفّر. لن يكون النص الجديد مشفّرًا تشفيرًا تامًا بين الطرفين. استخدم تطبيق الويب OpenTodo للمهام الشخصية."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1635,6 +1815,12 @@
     },
     "End-to-end encryption is on": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التشفير التام بين الطرفين قيد التشغيل"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1699,6 +1885,12 @@
     },
     "Enter both the Client ID and the Client Secret.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أدخل معرّف العميل وسر العميل كليهما."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1763,6 +1955,12 @@
     },
     "Enter your server's address.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أدخل عنوان خادمك."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1827,6 +2025,12 @@
     },
     "Finish signing in in your browser. Dayline continues on its own.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أكمل تسجيل الدخول في متصفحك. سيتابع Dayline من تلقاء نفسه."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1891,6 +2095,12 @@
     },
     "Is the browser page stuck? Reload it with ⇧⌘R, and once more after you approve the sign-in.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل صفحة المتصفح عالقة؟ أعد تحميلها باستخدام ⇧⌘R، ومرة أخرى بعد الموافقة على تسجيل الدخول."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1955,6 +2165,12 @@
     },
     "Is the browser page stuck? Pull down to reload it or tap the reload button, and once more after you approve the sign-in.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل صفحة المتصفح عالقة؟ اسحب لأسفل لإعادة تحميلها أو اضغط على زر إعادة التحميل، ومرة أخرى بعد الموافقة على تسجيل الدخول."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2019,6 +2235,12 @@
     },
     "Opening your tasks…": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ فتح مهامك…"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2083,6 +2305,12 @@
     },
     "Works with every sign-in method of your server, such as Google, GitHub, passkeys or your own identity provider. You may already be signed in there.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يعمل مع كل طرق تسجيل الدخول في خادمك، مثل Google أو GitHub أو مفاتيح المرور أو مزوّد الهوية الخاص بك. ربما تكون مسجّل الدخول هناك بالفعل."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2147,6 +2375,12 @@
     },
     "You can also cancel and choose “Sign In with Email Code” to sign in inside the app.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكنك أيضًا الإلغاء واختيار «تسجيل الدخول برمز البريد الإلكتروني» لتسجيل الدخول داخل التطبيق."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2211,6 +2445,12 @@
     },
     "Google doesn't allow signing in inside apps. Choose another way to sign in, for example a one-time PIN sent by email.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا تسمح Google بتسجيل الدخول داخل التطبيقات. اختر طريقة أخرى لتسجيل الدخول، مثل رمز PIN لمرة واحدة يُرسل عبر البريد الإلكتروني."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2275,6 +2515,12 @@
     },
     "If this sign-in asks for a passkey, continue in your browser.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إذا طلب تسجيل الدخول هذا مفتاح مرور، فتابع في متصفحك."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2339,6 +2585,12 @@
     },
     "In the OpenTodo web app, open Settings › Integrations › API tokens and create a new token with Full access. Copy it and paste it here.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في تطبيق الويب OpenTodo، افتح Settings › Integrations › API tokens وأنشئ رمزًا جديدًا مع Full access. انسخه والصقه هنا."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2403,6 +2655,12 @@
     },
     "Loading the Cloudflare login…": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ تحميل تسجيل الدخول إلى Cloudflare…"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2467,6 +2725,12 @@
     },
     "No tasks on this device yet": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا توجد مهام على هذا الجهاز بعد"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2531,6 +2795,12 @@
     },
     "Open Browser Again": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فتح المتصفح مرة أخرى"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2595,6 +2865,12 @@
     },
     "OpenTodo API token": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رمز API لـ OpenTodo"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2659,6 +2935,12 @@
     },
     "Opens the login page inside the app, for a one-time PIN by email or GitHub. Google and passkeys work only in the browser.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يفتح صفحة تسجيل الدخول داخل التطبيق، لرمز PIN لمرة واحدة عبر البريد الإلكتروني أو GitHub. تعمل Google ومفاتيح المرور في المتصفح فقط."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2723,6 +3005,12 @@
     },
     "Paste a Client ID and Client Secret from Cloudflare Zero Trust; best for background sync, and your server's owner must allow it.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصق معرّف العميل وسر العميل من Cloudflare Zero Trust؛ الأفضل للمزامنة في الخلفية، ويجب أن يسمح بذلك مالك خادمك."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2787,6 +3075,12 @@
     },
     "Paste your OpenTodo API token.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصق رمز API الخاص بـ OpenTodo."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2851,6 +3145,12 @@
     },
     "Paste your token": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصق رمزك"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2915,6 +3215,12 @@
     },
     "Server address": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عنوان الخادم"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2979,6 +3285,12 @@
     },
     "Server: %@": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخادم: %@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3043,6 +3355,12 @@
     },
     "Sign In": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسجيل الدخول"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3107,6 +3425,12 @@
     },
     "Sign In with Email Code": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسجيل الدخول برمز البريد الإلكتروني"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3171,6 +3495,12 @@
     },
     "Sign Out": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسجيل الخروج"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3235,6 +3565,12 @@
     },
     "Sign Out and Discard Changes": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسجيل الخروج وتجاهل التغييرات"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3299,6 +3635,12 @@
     },
     "Sign In with Cloudflare": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسجيل الدخول باستخدام Cloudflare"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3363,6 +3705,12 @@
     },
     "Sign In with Cloudflare Instead": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسجيل الدخول باستخدام Cloudflare بدلًا من ذلك"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3427,6 +3775,12 @@
     },
     "Sign in with the account your server's owner gave access to. Dayline never reads your browser's data.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجّل الدخول بالحساب الذي منحه مالك خادمك حق الوصول. لا يقرأ Dayline بيانات متصفحك أبدًا."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3491,6 +3845,12 @@
     },
     "Sign in with the account your server's owner gave access to. The login page opens inside the app. Dayline never reads your browser's data, and forgets this login when you sign out.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجّل الدخول بالحساب الذي منحه مالك خادمك حق الوصول. تُفتح صفحة تسجيل الدخول داخل التطبيق. لا يقرأ Dayline بيانات متصفحك أبدًا، وينسى تسجيل الدخول هذا عند تسجيل الخروج."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3555,6 +3915,12 @@
     },
     "Sign in with your own account, in your browser or inside the app; you sign in again when the session ends.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجّل الدخول بحسابك الخاص، في متصفحك أو داخل التطبيق؛ ستسجّل الدخول مرة أخرى عند انتهاء الجلسة."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3619,6 +3985,12 @@
     },
     "Sign out of OpenTodo?": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل تريد تسجيل الخروج من Dayline؟"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3683,6 +4055,12 @@
     },
     "Signed In": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم تسجيل الدخول"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3747,6 +4125,12 @@
     },
     "Start Using Dayline": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بدء استخدام Dayline"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3811,6 +4195,12 @@
     },
     "Switch Account": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تبديل الحساب"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3875,6 +4265,12 @@
     },
     "Switch and Discard Changes": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التبديل وتجاهل التغييرات"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3939,6 +4335,12 @@
     },
     "Switch to another account?": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل تريد التبديل إلى حساب آخر؟"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4003,6 +4405,12 @@
     },
     "Syncing your tasks needs Full access: a read-only token can't save your changes.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحتاج مزامنة مهامك إلى Full access: لا يمكن لرمز القراءة فقط حفظ تغييراتك."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4067,6 +4475,12 @@
     },
     "The address you open OpenTodo at in your browser. HTTPS is the default.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العنوان الذي تفتح به OpenTodo في متصفحك. HTTPS هو الافتراضي."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4131,6 +4545,12 @@
     },
     "There's no copy of your tasks on this device yet. They appear as soon as your server can be reached.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا توجد نسخة من مهامك على هذا الجهاز بعد. ستظهر بمجرد إمكانية الوصول إلى خادمك."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4195,6 +4615,12 @@
     },
     "This connection is not encrypted. Use it only in a network you trust.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا الاتصال غير مشفّر. استخدمه فقط في شبكة تثق بها."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4259,6 +4685,12 @@
     },
     "This device's copy of your tasks couldn't be read, so it may hold changes that haven't been sent to your server yet. If you sign out now, they're lost. Any unsaved note drafts will be lost.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّرت قراءة نسخة مهامك على هذا الجهاز، لذلك قد تحتوي على تغييرات لم تُرسل إلى خادمك بعد. إذا سجّلت الخروج الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4323,6 +4755,12 @@
     },
     "This isn't a server address. Example: opentodo.example.com": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا ليس عنوان خادم. مثال: opentodo.example.com"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4387,6 +4825,12 @@
     },
     "This server is protected by Cloudflare Access": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا الخادم محمي بواسطة Cloudflare Access"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4451,6 +4895,12 @@
     },
     "This draft is only available in this window. Copy it before closing the window or quitting the app.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذه المسودة متوفرة في هذه النافذة فقط. انسخها قبل إغلاق النافذة أو إنهاء التطبيق."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4515,6 +4965,12 @@
     },
     "This draft is kept on this device until you decide. Signing out deletes it.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتم الاحتفاظ بهذه المسودة على هذا الجهاز حتى تقرر. يؤدي تسجيل الخروج إلى حذفها."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4579,6 +5035,12 @@
     },
     "This token belongs to another OpenTodo account. This device’s copy of your tasks couldn’t be read. Switching deletes that copy and any unsent changes. Any unsaved note drafts will be lost.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ينتمي هذا الرمز إلى حساب OpenTodo آخر. تعذّرت قراءة نسخة مهامك على هذا الجهاز. يؤدي التبديل إلى حذف تلك النسخة وأي تغييرات غير مرسلة. ستُفقد أي مسودات ملاحظات غير محفوظة."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4643,6 +5105,12 @@
     },
     "This token belongs to another OpenTodo account. Switching signs this device out of the current account and deletes its local copy. Its tasks stay on your server. Any unsaved note drafts will be lost.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ينتمي هذا الرمز إلى حساب OpenTodo آخر. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي وحذف نسخته المحلية. تبقى مهامه على خادمك. ستُفقد أي مسودات ملاحظات غير محفوظة."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4707,6 +5175,48 @@
     },
     "This token belongs to another OpenTodo account. Switching signs this device out of the current account. %lld changes haven't been sent to your server yet. If you switch now, they're lost. Any unsaved note drafts will be lost.": {
       "localizations": {
+        "ar": {
+          "variations": {
+            "plural": {
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "ينتمي هذا الرمز إلى حساب OpenTodo آخر. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. عدد التغييرات التي لم تُرسل إلى خادمك بعد: %lld. إذا بدّلت الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "ينتمي هذا الرمز إلى حساب OpenTodo آخر. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. لم يُرسل تغيير واحد إلى خادمك بعد. إذا بدّلت الآن، فسيُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "ينتمي هذا الرمز إلى حساب OpenTodo آخر. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. لم يُرسل تغييران إلى خادمك بعد. إذا بدّلت الآن، فسيُفقدان. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "ينتمي هذا الرمز إلى حساب OpenTodo آخر. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. لم تُرسل %lld تغييرات إلى خادمك بعد. إذا بدّلت الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "ينتمي هذا الرمز إلى حساب OpenTodo آخر. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. لم يُرسل %lld تغييرًا إلى خادمك بعد. إذا بدّلت الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "ينتمي هذا الرمز إلى حساب OpenTodo آخر. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. عدد التغييرات التي لم تُرسل إلى خادمك بعد: %lld. إذا بدّلت الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                }
+              }
+            }
+          }
+        },
         "de": {
           "variations": {
             "plural": {
@@ -4867,6 +5377,12 @@
     },
     "This token can't sync your tasks. Create a token with Full access in OpenTodo and paste it here.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يمكن لهذا الرمز مزامنة مهامك. أنشئ رمزًا مع Full access في OpenTodo والصقه هنا."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4931,6 +5447,12 @@
     },
     "This token couldn't be confirmed as the account signed in on this device. This device’s copy of your tasks couldn’t be read. Switching deletes that copy and any unsent changes. Any unsaved note drafts will be lost.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر التأكد من أن هذا الرمز يخص الحساب المسجّل دخوله على هذا الجهاز. تعذّرت قراءة نسخة مهامك على هذا الجهاز. يؤدي التبديل إلى حذف تلك النسخة وأي تغييرات غير مرسلة. ستُفقد أي مسودات ملاحظات غير محفوظة."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4995,6 +5517,12 @@
     },
     "This token couldn't be confirmed as the account signed in on this device. Switching signs this device out of the current account and deletes its local copy. Its tasks stay on your server. Any unsaved note drafts will be lost.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر التأكد من أن هذا الرمز يخص الحساب المسجّل دخوله على هذا الجهاز. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي وحذف نسخته المحلية. تبقى مهامه على خادمك. ستُفقد أي مسودات ملاحظات غير محفوظة."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5059,6 +5587,48 @@
     },
     "This token couldn't be confirmed as the account signed in on this device. Switching signs this device out of the current account. %lld changes haven't been sent to your server yet. If you switch now, they're lost. Any unsaved note drafts will be lost.": {
       "localizations": {
+        "ar": {
+          "variations": {
+            "plural": {
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "تعذّر التأكد من أن هذا الرمز يخص الحساب المسجّل دخوله على هذا الجهاز. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. عدد التغييرات التي لم تُرسل إلى خادمك بعد: %lld. إذا بدّلت الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "تعذّر التأكد من أن هذا الرمز يخص الحساب المسجّل دخوله على هذا الجهاز. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. لم يُرسل تغيير واحد إلى خادمك بعد. إذا بدّلت الآن، فسيُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "تعذّر التأكد من أن هذا الرمز يخص الحساب المسجّل دخوله على هذا الجهاز. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. لم يُرسل تغييران إلى خادمك بعد. إذا بدّلت الآن، فسيُفقدان. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "تعذّر التأكد من أن هذا الرمز يخص الحساب المسجّل دخوله على هذا الجهاز. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. لم تُرسل %lld تغييرات إلى خادمك بعد. إذا بدّلت الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "تعذّر التأكد من أن هذا الرمز يخص الحساب المسجّل دخوله على هذا الجهاز. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. لم يُرسل %lld تغييرًا إلى خادمك بعد. إذا بدّلت الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "تعذّر التأكد من أن هذا الرمز يخص الحساب المسجّل دخوله على هذا الجهاز. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. عدد التغييرات التي لم تُرسل إلى خادمك بعد: %lld. إذا بدّلت الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                }
+              }
+            }
+          }
+        },
         "de": {
           "variations": {
             "plural": {
@@ -5219,6 +5789,12 @@
     },
     "Use a Service Token Instead": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استخدام رمز خدمة بدلًا من ذلك"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5283,6 +5859,12 @@
     },
     "Public server addresses need https://. Use http:// only for a server in your local network.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحتاج عناوين الخوادم العامة إلى https://. استخدم http:// فقط لخادم في شبكتك المحلية."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5347,6 +5929,12 @@
     },
     "Use Service Token": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استخدام رمز الخدمة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5411,6 +5999,12 @@
     },
     "Waiting for Cloudflare sign-in…": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في انتظار تسجيل الدخول إلى Cloudflare…"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5475,6 +6069,12 @@
     },
     "Waiting for the sign-in in your browser…": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في انتظار تسجيل الدخول في متصفحك…"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5539,6 +6139,12 @@
     },
     "You're signed in": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لقد سجّلت الدخول"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5603,6 +6209,12 @@
     },
     "Your OpenTodo server": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خادم OpenTodo الخاص بك"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5667,6 +6279,12 @@
     },
     "Your tasks appear here once you've signed in again.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ستظهر مهامك هنا بعد تسجيل الدخول مرة أخرى."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5731,6 +6349,12 @@
     },
     "Your tasks stay on your server. This device forgets your sign-in and its local copy. Any unsaved note drafts will be lost.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تبقى مهامك على خادمك. ينسى هذا الجهاز تسجيل دخولك ونسخته المحلية. ستُفقد أي مسودات ملاحظات غير محفوظة."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5795,6 +6419,12 @@
     },
     "Allow Unencrypted Connection to %@": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السماح بالاتصال غير المشفّر بـ %@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5859,6 +6489,12 @@
     },
     "Allow the unencrypted connection to sign in.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسمح بالاتصال غير المشفّر لتسجيل الدخول."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",

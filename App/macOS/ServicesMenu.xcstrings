@@ -5,6 +5,12 @@
       "comment" : "The Services menu item other Mac apps show for selected text: it opens Quick Entry with the text as the task's title (NSServices in Config/OpenTodo-Info.plist, audit F-20). AppKit reads it from ServicesMenu.strings; the key is NSMenuItem's default.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مهمة جديدة في Dayline"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",

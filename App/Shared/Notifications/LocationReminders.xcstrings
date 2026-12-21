@@ -3,6 +3,12 @@
   "strings" : {
     "Allow Location Access…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "السماح بالوصول إلى الموقع…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -67,6 +73,12 @@
     },
     "Arriving at %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عند الوصول إلى %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -131,6 +143,12 @@
     },
     "Arriving at a place" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عند الوصول إلى مكان"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -195,6 +213,12 @@
     },
     "Continue" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متابعة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -259,6 +283,12 @@
     },
     "Dayline can remind you when you arrive at a place or leave it, like “Buy stamps” when you get to the post office." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكن لـ Dayline تذكيرك عند وصولك إلى مكان أو مغادرته، مثل «شراء طوابع» عندما تصل إلى مكتب البريد."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -323,6 +353,12 @@
     },
     "Dismiss" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إغلاق"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -387,6 +423,12 @@
     },
     "Done" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إكمال"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -451,6 +493,12 @@
     },
     "For that, this iPhone watches the places of your location reminders: at most 19 at a time, the nearest to where you are. When iOS asks, choose “Allow While Using App”, then “Change to Always Allow”. With “While Using the App” only, nothing is watched." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لذلك، يراقب هذا الجهاز أماكن تذكيرات موقعك: 19 مكانًا كحد أقصى في المرة الواحدة، وهي الأقرب إلى مكانك. عند السؤال، اختر «السماح أثناء استخدام التطبيق»، ثم «التغيير إلى السماح دائمًا». مع «أثناء استخدام التطبيق» فقط، لا تتم مراقبة أي شيء."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -515,6 +563,12 @@
     },
     "Leaving %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عند مغادرة %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -579,6 +633,12 @@
     },
     "Leaving a place" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عند مغادرة مكان"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -643,6 +703,12 @@
     },
     "Location Reminders" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تذكيرات الموقع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -707,6 +773,12 @@
     },
     "Not Now" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ليس الآن"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -771,6 +843,12 @@
     },
     "Nothing is watched: location access for Dayline is off. Allow “Always” in the system Settings." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا تتم مراقبة أي شيء: الوصول إلى الموقع متوقف لـ Dayline. اسمح بـ «دائمًا» في «الإعدادات» بالنظام."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -835,6 +913,12 @@
     },
     "Nothing is watched: location access is not allowed on this iPhone." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا تتم مراقبة أي شيء: الوصول إلى الموقع غير مسموح به على هذا الجهاز."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -899,6 +983,12 @@
     },
     "Nothing is watched: location reminders need location access “Always”. With “While Using the App” they can't fire while Dayline is closed." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا تتم مراقبة أي شيء: تحتاج تذكيرات الموقع إلى إذن الوصول إلى الموقع «دائمًا». مع «أثناء استخدام التطبيق» لا يمكنها التنبيه بينما Dayline مغلق."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -963,6 +1053,12 @@
     },
     "Nothing is watched: notifications for Dayline are off in the system Settings." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا تتم مراقبة أي شيء: الإشعارات متوقفة لـ Dayline في «الإعدادات» بالنظام."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1027,6 +1123,12 @@
     },
     "On this phone" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "على هذا الجهاز"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1091,6 +1193,12 @@
     },
     "On. No location reminder to watch yet." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قيد التشغيل. لا يوجد تذكير موقع لمراقبته بعد."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1155,6 +1263,48 @@
     },
     "On. Watching %lld places." : {
       "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "قيد التشغيل. لا تتم مراقبة أي مكان."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "قيد التشغيل. تتم مراقبة مكان واحد."
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "قيد التشغيل. تتم مراقبة مكانين."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "قيد التشغيل. تتم مراقبة %lld أماكن."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "قيد التشغيل. تتم مراقبة %lld مكانًا."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "قيد التشغيل. تتم مراقبة %lld مكان."
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "variations" : {
             "plural" : {
@@ -1315,6 +1465,12 @@
     },
     "On. Watching the %lld nearest of %lld places; they are picked again when you travel." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قيد التشغيل. تتم مراقبة الأماكن الأقرب (%1$lld من أصل %2$lld)؛ ويُعاد اختيارها عند تنقلك."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1379,6 +1535,12 @@
     },
     "Only on this iPhone" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "على هذا الجهاز فقط"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1443,6 +1605,12 @@
     },
     "Open Settings" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح الإعدادات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1507,6 +1675,12 @@
     },
     "Reminders at a place" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التذكيرات في مكان"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1571,6 +1745,12 @@
     },
     "Reminders when you arrive at a place or leave it fire on this iPhone. Your position stays on this iPhone." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تُنبّهك التذكيرات عند وصولك إلى مكان أو مغادرته على هذا الجهاز. يبقى موقعك على هذا الجهاز."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1635,6 +1815,12 @@
     },
     "Used for location reminders only. Never sent to your server, never logged, not in diagnostics." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يُستخدم لتذكيرات الموقع فقط. لا يُرسل أبدًا إلى خادمك، ولا يُسجَّل أبدًا، وليس ضمن بيانات التشخيص."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1699,6 +1885,12 @@
     },
     "Your location" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "موقعك"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1763,6 +1955,12 @@
     },
     "Your position stays on this iPhone. It is never sent to your server, never logged and never part of diagnostics." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يبقى موقعك على هذا الجهاز. لا يُرسل أبدًا إلى خادمك، ولا يُسجَّل أبدًا، ولا يكون أبدًا جزءًا من بيانات التشخيص."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",

@@ -3,6 +3,12 @@
   "strings" : {
     "Labels: %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التصنيفات: %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -67,6 +73,12 @@
     },
     "No label matches “%@”." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يوجد تصنيف يطابق «%@»."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -131,6 +143,12 @@
     },
     "Remove labels" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إزالة التصنيفات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -195,6 +213,12 @@
     },
     "“%@” matches several labels: %@." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%1$@» يطابق عدة تصنيفات: %2$@."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -259,6 +283,12 @@
     },
     "Project unavailable" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المشروع غير متوفر"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -323,6 +353,12 @@
     },
     "This project is unavailable. Choose another project or Inbox." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا المشروع غير متوفر. اختر مشروعًا آخر أو صندوق الوارد."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -387,6 +423,12 @@
     },
     "This section is unavailable. Choose another project or Inbox." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا القسم غير متوفر. اختر مشروعًا آخر أو صندوق الوارد."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -451,6 +493,12 @@
     },
     "Collapsed" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مطوي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -515,6 +563,12 @@
     },
     "Expanded" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "موسَّع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -579,6 +633,12 @@
     },
     "A finished draft couldn't be removed. It may appear again after a restart." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّرت إزالة مسودة منتهية. قد تظهر مرة أخرى بعد إعادة التشغيل."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -643,6 +703,12 @@
     },
     "A task can be in one project only." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكن أن تكون المهمة في مشروع واحد فقط."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -707,6 +773,12 @@
     },
     "Add" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -771,6 +843,12 @@
     },
     "Add Task" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة مهمة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -835,6 +913,12 @@
     },
     "Add Task, %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة مهمة، %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -899,6 +983,12 @@
     },
     "Add to" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة إلى"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -963,6 +1053,12 @@
     },
     "Add to: %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة إلى: %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1027,6 +1123,12 @@
     },
     "Added to %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمت الإضافة إلى %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1091,6 +1193,12 @@
     },
     "Added to Inbox" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمت الإضافة إلى صندوق الوارد"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1155,6 +1263,12 @@
     },
     "Added “%@” to %@." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمت إضافة «%1$@» إلى %2$@."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1219,6 +1333,12 @@
     },
     "Added “%@” to %@ for %@." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمت إضافة «%1$@» إلى %2$@ في %3$@."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1283,6 +1403,12 @@
     },
     "Added “%@” to the Inbox." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمت إضافة «%@» إلى صندوق الوارد."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1347,6 +1473,12 @@
     },
     "Added “%@”." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمت إضافة «%@»."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1411,6 +1543,12 @@
     },
     "Added, due %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمت الإضافة، مستحقة %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1475,6 +1613,12 @@
     },
     "Adds a task to Dayline without opening the app." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يضيف مهمة إلى Dayline دون فتح التطبيق."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1539,6 +1683,12 @@
     },
     "An earlier draft can't be read. It's kept until you discard it." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن قراءة مسودة سابقة. سيتم الاحتفاظ بها حتى تتجاهلها."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1603,6 +1753,12 @@
     },
     "Cancel" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إلغاء"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1667,6 +1823,12 @@
     },
     "Close" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إغلاق"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1731,6 +1893,12 @@
     },
     "Couldn't add the task. Open Dayline and try again." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّرت إضافة المهمة. افتح Dayline وحاول مرة أخرى."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1795,6 +1963,12 @@
     },
     "Couldn't save the task" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر حفظ المهمة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1859,6 +2033,12 @@
     },
     "Couldn't undo" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر التراجع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1923,6 +2103,12 @@
     },
     "Date" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التاريخ"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1987,6 +2173,12 @@
     },
     "Discard" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تجاهل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2051,6 +2243,12 @@
     },
     "Discard Earlier Draft" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تجاهل المسودة السابقة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2115,6 +2313,12 @@
     },
     "Discard the earlier draft?" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هل تريد تجاهل المسودة السابقة؟"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2179,6 +2383,12 @@
     },
     "Discard this task?" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هل تريد تجاهل هذه المهمة؟"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2243,6 +2453,12 @@
     },
     "Due Date" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تاريخ الاستحقاق"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2307,6 +2523,12 @@
     },
     "Due date: %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تاريخ الاستحقاق: %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2371,6 +2593,12 @@
     },
     "Due date: none" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تاريخ الاستحقاق: لا يوجد"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2435,6 +2663,12 @@
     },
     "Inbox" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صندوق الوارد"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2499,6 +2733,12 @@
     },
     "Keep Editing" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متابعة التحرير"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2563,6 +2803,12 @@
     },
     "Keep “%@” as text" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الاحتفاظ بـ «%@» كنص"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2627,6 +2873,12 @@
     },
     "New Task" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مهمة جديدة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2691,6 +2943,12 @@
     },
     "No Priority" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بلا أولوية"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2755,6 +3013,12 @@
     },
     "No project matches “%@”." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يوجد مشروع يطابق «%@»."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2819,6 +3083,12 @@
     },
     "Opens Dayline with a new task ready to type." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يفتح Dayline بمهمة جديدة جاهزة للكتابة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2883,6 +3153,12 @@
     },
     "Priority" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأولوية"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2947,6 +3223,12 @@
     },
     "Priority %lld" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأولوية %lld"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3011,6 +3293,12 @@
     },
     "Project" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المشروع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3075,6 +3363,12 @@
     },
     "Project: %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المشروع: %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3139,6 +3433,12 @@
     },
     "Ramble" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ramble"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3203,6 +3503,12 @@
     },
     "Ramble is coming" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ramble قادم قريبًا"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3267,6 +3573,12 @@
     },
     "Recognised from “%@”" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم التعرف عليه من «%@»"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3331,6 +3643,12 @@
     },
     "Remove due date" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إزالة تاريخ الاستحقاق"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3395,6 +3713,12 @@
     },
     "Remove priority" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إزالة الأولوية"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3459,6 +3783,12 @@
     },
     "Remove project" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إزالة المشروع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3523,6 +3853,12 @@
     },
     "Retry" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعادة المحاولة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3587,6 +3923,12 @@
     },
     "Speak several tasks at once and review them before they're saved. This placeholder only shows where Ramble will start." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انطق عدة مهام دفعة واحدة وراجعها قبل حفظها. يوضح هذا العنصر النائب فقط المكان الذي سيبدأ منه Ramble."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3651,6 +3993,12 @@
     },
     "Task name" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اسم المهمة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3715,6 +4063,12 @@
     },
     "That project is in another account or was picked in an older version. Pick the project again." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا المشروع في حساب آخر أو تم اختياره في إصدار أقدم. اختر المشروع مرة أخرى."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3779,6 +4133,12 @@
     },
     "The task can't be saved as it is." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن حفظ المهمة بوضعها الحالي."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3843,6 +4203,12 @@
     },
     "The task needs a title." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحتاج المهمة إلى عنوان."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3907,6 +4273,12 @@
     },
     "This draft couldn't be stored on the device. Your text stays here while Dayline is open." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر تخزين هذه المسودة على الجهاز. يبقى نصك هنا ما دام Dayline مفتوحًا."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3971,6 +4343,12 @@
     },
     "Title" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "العنوان"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4035,6 +4413,12 @@
     },
     "Undo" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تراجع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4099,6 +4483,12 @@
     },
     "What's the task?" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ما المهمة؟"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4163,6 +4553,12 @@
     },
     "You can only view “%@”, not add tasks to it." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكنك عرض «%@» فقط، وليس إضافة مهام إليه."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4227,6 +4623,12 @@
     },
     "Your earlier draft can be read again. It opens after this task." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكن قراءة مسودتك السابقة مرة أخرى. ستُفتح بعد هذه المهمة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4291,6 +4693,12 @@
     },
     "Your text is kept." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم الاحتفاظ بنصك."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4355,6 +4763,12 @@
     },
     "Your text is kept. Add tries again." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم الاحتفاظ بنصك. تعيد «إضافة» المحاولة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4419,6 +4833,12 @@
     },
     "for %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4483,6 +4903,12 @@
     },
     "to %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إلى %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4547,6 +4973,12 @@
     },
     "to Inbox" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إلى صندوق الوارد"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4611,6 +5043,12 @@
     },
     "to Today" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إلى «اليوم»"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4675,6 +5113,12 @@
     },
     "“%@” matches several projects: %@." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%1$@» يطابق عدة مشاريع: %2$@."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4739,6 +5183,12 @@
     },
     "Include Time" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تضمين الوقت"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4803,6 +5253,12 @@
     },
     "Keep the due date's time, also midnight. Off adds the task for the whole day." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الاحتفاظ بوقت تاريخ الاستحقاق، حتى منتصف الليل. عند الإيقاف تُضاف المهمة لليوم بأكمله."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4867,6 +5323,12 @@
     },
     "Added “%@” for %@." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمت إضافة «%1$@» في %2$@."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4931,6 +5393,12 @@
     },
     "The selected text goes into the task's notes." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يُضاف النص المحدد إلى ملاحظات المهمة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4995,6 +5463,12 @@
     },
     "The selected text goes into the task's notes, shortened: a note holds at most 64 KB." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يُضاف النص المحدد إلى ملاحظات المهمة بعد اختصاره: تتسع الملاحظة لـ 64 كيلوبايت كحد أقصى."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5059,6 +5533,12 @@
     },
     "Remove notes" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إزالة الملاحظات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",

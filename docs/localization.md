@@ -11,8 +11,8 @@ the Mac); there is no language switch in the app.
 
 - The current build includes English, German, Simplified Chinese (`zh-Hans`, issue #80),
   Spanish (`es`), French (`fr`), Italian (`it`), Brazilian Portuguese (`pt-BR`), Japanese (`ja`),
-  Korean (`ko`) and Traditional Chinese (`zh-Hant`).
-- **Planned**: ar, hi, ru, tr, nl, pl. None of them is in a
+  Korean (`ko`), Traditional Chinese (`zh-Hant`) and Arabic (`ar`).
+- **Planned**: hi, ru, tr, nl, pl. None of them is in a
   catalog yet. A language moves to shipped only together with its complete translation:
   Xcode builds every language any catalog contains, and a half-translated one would show a
   mix of it and English.
@@ -136,6 +136,23 @@ reopen), 專案 project, 區段 section, 標籤 label, 收件匣 Inbox, 今天 T
 某天 Someday, 今晚 This Evening, 到期日 due date, 截止日期 deadline, 時間 When, 地點 Where,
 快速新增 Quick Add, 快速輸入 Quick Entry, 時段 time sector. Chinese has only the `other`
 plural form. The same web app terms and repeat-rule grammar as in Spanish stay in English.
+
+Conventions for Arabic: Modern Standard Arabic, written right to left, with verbal nouns for
+buttons and commands (إضافة مهمة, فتح الإعدادات, إلغاء) and imperatives in App Shortcut
+phrases, Apple's ar terms (الإعدادات Settings, إعدادات النظام and عناصر تسجيل الدخول on the
+Mac, الاختصارات Shortcuts, Spotlight, سلسلة المفاتيح Keychain, الشارات badges, اختصار لوحة
+المفاتيح, الخرائط / خرائط Apple, المكدس الذكي Smart Stack, المفتش Inspector, تراجع / إعادة
+Undo / Redo, زر الإجراء Action Button), تسجيل الدخول / تسجيل الخروج, Arabic punctuation
+(، ؛ ؟) and «» quotes, Latin product names and placeholders left as they are inside the
+Arabic text, and the feature names مهمة task (إكمال to complete, مكتملة done, وضع علامة
+كغير مكتملة to reopen), مشروع project, قسم section, تصنيف label, صندوق الوارد Inbox, اليوم
+Today, القادمة Upcoming, يومًا ما Someday, هذا المساء This Evening, تاريخ الاستحقاق due date,
+الموعد النهائي deadline, متى When, أين Where, الإضافة السريعة Quick Add, الإدخال السريع Quick
+Entry, الفترة الزمنية time sector. Every plural entry has all six forms (`zero`, `one`, `two`,
+`few`, `many`, `other`); a count outside a plural entry is written so it needs no agreement
+(`المكتملة: %lld`, `%lld من المهام`). A monthly weekday rule reads “كل شهر في %@ الأول”, the
+first such weekday of the month. The same web app terms and repeat-rule grammar as in Spanish
+stay in English.
 
 ## Not localized
 

@@ -4,6 +4,12 @@
     "Close Task" : {
       "comment" : "Closes the task that is open beside its list.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إغلاق المهمة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -69,6 +75,12 @@
     "Open in New Window" : {
       "comment" : "Opens the task in a window of its own on iPad.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح في نافذة جديدة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",

@@ -3,6 +3,48 @@
   "strings" : {
     "%lld open tasks" : {
       "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "لا توجد مهام مفتوحة"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "مهمة مفتوحة واحدة"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "مهمتان مفتوحتان"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld مهام مفتوحة"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld مهمة مفتوحة"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld مهمة مفتوحة"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -223,6 +265,12 @@
     },
     "Actions for %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إجراءات لـ %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -287,6 +335,12 @@
     },
     "Archived projects are not included." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا تُضمَّن المشاريع المؤرشفة."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -351,6 +405,12 @@
     },
     "Back to Filters & Labels" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "العودة إلى عوامل التصفية والتصنيفات"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -415,6 +475,12 @@
     },
     "Check the spelling or try another word." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحقق من الإملاء أو جرّب كلمة أخرى."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -479,6 +545,12 @@
     },
     "Clear Search" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مسح البحث"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -543,6 +615,12 @@
     },
     "Complete" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إكمال"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -607,6 +685,12 @@
     },
     "Counts and search use the copy on this device, even offline." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم العدد والبحث النسخة الموجودة على هذا الجهاز، حتى دون اتصال."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -671,6 +755,12 @@
     },
     "Due today" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مستحقة اليوم"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -735,6 +825,12 @@
     },
     "Filters" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عوامل التصفية"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -799,6 +895,12 @@
     },
     "Filters & Labels" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عوامل التصفية والتصنيفات"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -863,6 +965,12 @@
     },
     "High priority" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أولوية عالية"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -927,6 +1035,12 @@
     },
     "It may have been deleted on another device." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ربما تم حذفه على جهاز آخر."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -991,6 +1105,12 @@
     },
     "Label not available" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التصنيف غير متوفر"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1055,6 +1175,12 @@
     },
     "Labels" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التصنيفات"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1119,6 +1245,12 @@
     },
     "No labels yet" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد تصنيفات بعد"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1183,6 +1315,12 @@
     },
     "No open tasks" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد مهام مفتوحة"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1247,6 +1385,12 @@
     },
     "Nothing matches “%@”" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا شيء يطابق «%@»"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1311,6 +1455,12 @@
     },
     "Open" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مفتوحة"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1375,6 +1525,12 @@
     },
     "Open tasks in shared projects that nobody is assigned to." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المهام المفتوحة في المشاريع المشتركة التي لم يُكلَّف بها أحد."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1439,6 +1595,12 @@
     },
     "Open tasks that are due today or whose deadline is today." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المهام المفتوحة المستحقة اليوم أو التي يحل موعدها النهائي اليوم."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1503,6 +1665,12 @@
     },
     "Open tasks with a due date or deadline before today." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المهام المفتوحة التي يسبق تاريخ استحقاقها أو موعدها النهائي اليوم."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1567,6 +1735,12 @@
     },
     "Open tasks with priority 1 or 2. Someday or later-starting tasks without a project may be missing." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المهام المفتوحة ذات الأولوية 1 أو 2. قد لا تظهر مهام «يومًا ما» أو المهام التي تبدأ لاحقًا والتي ليس لها مشروع."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1631,6 +1805,12 @@
     },
     "Open tasks with this label, including those assigned to others." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المهام المفتوحة التي تحمل هذا التصنيف، بما في ذلك المكلَّف بها آخرون."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1695,6 +1875,12 @@
     },
     "Overdue" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متأخرة"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1759,6 +1945,12 @@
     },
     "Search filters and labels" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البحث في عوامل التصفية والتصنيفات"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1823,6 +2015,12 @@
     },
     "Search these tasks" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البحث في هذه المهام"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1887,6 +2085,12 @@
     },
     "Tasks assigned to others are hidden, as in Today." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المهام المكلَّف بها آخرون مخفية، كما في «اليوم»."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1951,6 +2155,12 @@
     },
     "Unassigned" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير مكلَّفة"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2015,6 +2225,12 @@
     },
     "Workspace: %@. Archived projects are not included." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مساحة العمل: %@. لا تُضمَّن المشاريع المؤرشفة."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",

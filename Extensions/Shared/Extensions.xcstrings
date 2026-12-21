@@ -4,6 +4,12 @@
     "Couldn't open a new task. Open Dayline and add it there." : {
       "comment" : "Error of the New Task control when its request could not reach the app (no App Group, or the shared folder could not be written).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر فتح مهمة جديدة. افتح Dayline وأضفها هناك."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -68,6 +74,12 @@
     },
     "New Task" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مهمة جديدة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -132,6 +144,12 @@
     },
     "Opens OpenTodo with a new task ready to type." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يفتح Dayline بمهمة جديدة جاهزة للكتابة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",

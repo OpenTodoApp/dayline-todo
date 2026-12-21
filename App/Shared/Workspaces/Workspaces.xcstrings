@@ -4,6 +4,12 @@
     "%lld in Inbox · %lld today" : {
       "comment" : "Workspace switcher menu, under a workspace's name: its open tasks in the Inbox and in Today. Wording of the OpenTodo web app.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صندوق الوارد: %1$lld · اليوم: %2$lld"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -69,6 +75,12 @@
     "Create and manage workspaces in the OpenTodo web app." : {
       "comment" : "Workspace switcher menu, last line: the app only switches workspaces; creating, renaming and sharing them happens in the web app.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أنشئ مساحات العمل وأدِرها في تطبيق الويب OpenTodo."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -134,6 +146,12 @@
     "Personal" : {
       "comment" : "Name of the account's default workspace while it has its original name (the web app calls it “Personal”).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شخصي"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -199,6 +217,12 @@
     "Shows the lists, projects and labels of another workspace." : {
       "comment" : "Accessibility hint of the workspace switcher at the top of the Mac sidebar and the iPhone's Projects tab.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يعرض قوائم مساحة عمل أخرى ومشاريعها وتصنيفاتها."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -264,6 +288,12 @@
     "Workspace" : {
       "comment" : "Accessibility label of the workspace switcher; its value is the current workspace's name.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مساحة العمل"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",

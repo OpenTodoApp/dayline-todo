@@ -4,6 +4,12 @@
     "%lld of %lld" : {
       "comment" : "Settings: how many of the device's calendars are shown, e.g. 3 of 4.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld من %2$lld"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -68,6 +74,12 @@
     },
     "All day" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "طوال اليوم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -133,6 +145,12 @@
     "All day · Day %lld of %lld" : {
       "comment" : "An event over several days, on one of its days: the day's number and the number of days.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "طوال اليوم · اليوم %1$lld من %2$lld"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -197,6 +215,12 @@
     },
     "Allow Calendar Access…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "السماح بالوصول إلى التقويم…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -262,6 +286,12 @@
     "Calendar Events" : {
       "comment" : "Settings › Today & Upcoming: the section's title.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أحداث التقويم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -326,6 +356,12 @@
     },
     "Calendar access isn't allowed on this device." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الوصول إلى التقويم غير مسموح به على هذا الجهاز."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -391,6 +427,12 @@
     "Calendar event: %@, %@, calendar %@" : {
       "comment" : "VoiceOver: the event's title, its time, and the calendar's name.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حدث تقويم: %1$@، %2$@، التقويم %3$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -456,6 +498,12 @@
     "Calendar events" : {
       "comment" : "Settings › Privacy: the row's title.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أحداث التقويم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -520,6 +568,12 @@
     },
     "Calendars" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التقاويم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -584,6 +638,12 @@
     },
     "Choose the calendars whose events appear in Today and Upcoming." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر التقاويم التي تظهر أحداثها في «اليوم» و«القادمة»."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -648,6 +708,12 @@
     },
     "Dayline can only add events, not read them. Allow full access in the system Settings." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكن لـ Dayline إضافة الأحداث فقط، وليس قراءتها. اسمح بالوصول الكامل في «الإعدادات» بالنظام."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -712,6 +778,12 @@
     },
     "Dayline can't read your calendars: calendar access is off. Allow full access in the system Settings." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن لـ Dayline قراءة تقاويمك: الوصول إلى التقويم متوقف. اسمح بالوصول الكامل في «الإعدادات» بالنظام."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -776,6 +848,12 @@
     },
     "Dayline needs access to your calendars to show their events." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحتاج Dayline إلى الوصول إلى تقاويمك لعرض أحداثها."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -841,6 +919,12 @@
     "From %@" : {
       "comment" : "An event that starts on this day and ends on a later one: its start time.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -905,6 +989,12 @@
     },
     "No calendar is chosen, so no events are shown." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يتم اختيار أي تقويم، لذلك لا تظهر أي أحداث."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -969,6 +1059,12 @@
     },
     "Only on this device" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "على هذا الجهاز فقط"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1033,6 +1129,12 @@
     },
     "Open Settings" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح الإعدادات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1097,6 +1199,12 @@
     },
     "Opens the event in Calendar" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يفتح الحدث في التقويم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1161,6 +1269,12 @@
     },
     "Read from this device's calendars to show them in Today and Upcoming. Never sent to your server." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تُقرأ من تقاويم هذا الجهاز لعرضها في «اليوم» و«القادمة». لا تُرسل أبدًا إلى خادمك."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1225,6 +1339,12 @@
     },
     "Show Calendar Events" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عرض أحداث التقويم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1290,6 +1410,12 @@
     "Until %@" : {
       "comment" : "An event that started on an earlier day and ends on this one: its end time.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حتى %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1354,6 +1480,12 @@
     },
     "Untitled event" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حدث بلا عنوان"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1418,6 +1550,12 @@
     },
     "Your calendars' events appear above your tasks in Today and Upcoming, read-only. Dayline reads them on this device and never sends them anywhere." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تظهر أحداث تقاويمك فوق مهامك في «اليوم» و«القادمة»، للقراءة فقط. يقرأها Dayline على هذا الجهاز ولا يرسلها إلى أي مكان أبدًا."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",

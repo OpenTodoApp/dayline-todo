@@ -3,6 +3,12 @@
   "strings": {
     "Actions for %@": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إجراءات لـ %@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -67,6 +73,12 @@
     },
     "Copy restored to Inbox": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمت استعادة نسخة إلى صندوق الوارد"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -131,6 +143,12 @@
     },
     "Couldn’t restore item": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّرت استعادة العنصر"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -195,6 +213,12 @@
     },
     "Deleted %@": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم حذف %@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -259,6 +283,12 @@
     },
     "Encrypted item": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عنصر مشفّر"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -323,6 +353,12 @@
     },
     "Item restored": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمت استعادة العنصر"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -387,6 +423,12 @@
     },
     "Loading Trash…": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ تحميل سلة المهملات…"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -451,6 +493,12 @@
     },
     "OK": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حسنًا"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -515,6 +563,12 @@
     },
     "Project": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المشروع"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -579,6 +633,12 @@
     },
     "Restore": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استعادة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -643,6 +703,12 @@
     },
     "Restore a copy to Inbox": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استعادة نسخة إلى صندوق الوارد"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -707,6 +773,12 @@
     },
     "Task": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المهمة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -771,6 +843,12 @@
     },
     "This item could no longer be restored. Check Trash and try again.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يعد من الممكن استعادة هذا العنصر. تحقق من سلة المهملات وحاول مرة أخرى."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -835,6 +913,12 @@
     },
     "Trash": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سلة المهملات"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -899,6 +983,12 @@
     },
     "Trash is empty": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سلة المهملات فارغة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -963,6 +1053,12 @@
     },
     "Trash is unavailable": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سلة المهملات غير متوفرة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1027,6 +1123,12 @@
     },
     "Untitled item": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عنصر بلا عنوان"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1091,6 +1193,12 @@
     },
     "Your role doesn’t allow you to restore this item.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يسمح لك دورك باستعادة هذا العنصر."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",

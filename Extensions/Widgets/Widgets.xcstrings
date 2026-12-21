@@ -3,6 +3,12 @@
   "strings" : {
     "%lld more" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المزيد: %lld"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -67,6 +73,12 @@
     },
     "Account" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحساب"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -131,6 +143,12 @@
     },
     "Add Task" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة مهمة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -195,6 +213,12 @@
     },
     "As of %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اعتبارًا من %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -260,6 +284,12 @@
     "Buy milk" : {
       "comment" : "An invented task in the widget gallery.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شراء الحليب"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -325,6 +355,12 @@
     "Call the plumber" : {
       "comment" : "An invented task in the widget gallery.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الاتصال بالسبّاك"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -389,6 +425,12 @@
     },
     "Complete Task" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إكمال المهمة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -453,6 +495,12 @@
     },
     "Reopen Task" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعادة فتح المهمة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -517,6 +565,12 @@
     },
     "Complete “%@”" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إكمال «%@»"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -581,6 +635,12 @@
     },
     "Completed" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المكتملة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -645,6 +705,12 @@
     },
     "Mark Task as Not Done" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وضع علامة على المهمة كغير مكتملة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -709,6 +775,12 @@
     },
     "Mark “%@” as not done" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وضع علامة على «%@» كغير مكتملة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -773,6 +845,12 @@
     },
     "New Task" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مهمة جديدة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -837,6 +915,12 @@
     },
     "Open OpenTodo to show Today here." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افتح Dayline لعرض «اليوم» هنا."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -901,6 +985,12 @@
     },
     "Open the app to update Today." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افتح التطبيق لتحديث «اليوم»."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -965,6 +1055,12 @@
     },
     "Opens OpenTodo with a new task ready to type." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يفتح Dayline بمهمة جديدة جاهزة للكتابة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1030,6 +1126,12 @@
     "Plan the week" : {
       "comment" : "An invented task in the widget gallery.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تخطيط الأسبوع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1094,6 +1196,12 @@
     },
     "Repeats" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتكرر"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1158,6 +1266,12 @@
     },
     "Shows today's tasks and lets you complete them." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يعرض مهام اليوم ويتيح لك إكمالها."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1222,6 +1336,12 @@
     },
     "Sign in to OpenTodo to see Today." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سجّل الدخول إلى Dayline لرؤية «اليوم»."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1286,6 +1406,12 @@
     },
     "Task" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المهمة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1350,6 +1476,12 @@
     },
     "Today" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اليوم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1415,6 +1547,12 @@
     "Water the plants" : {
       "comment" : "An invented task in the widget gallery.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سقي النباتات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",

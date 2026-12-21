@@ -4,6 +4,12 @@
     "All done for today.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتهى كل شيء لهذا اليوم."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -69,6 +75,12 @@
     "Can't connect to your server securely": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتعذّر الاتصال بخادمك بشكل آمن"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -134,6 +146,12 @@
     "Its certificate couldn't be verified. Check the certificate on the server and the date on this device. A public Wi-Fi sign-in page can also cause this.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر التحقق من شهادته. تحقق من الشهادة على الخادم ومن التاريخ على هذا الجهاز. يمكن أن تتسبب صفحة تسجيل الدخول لشبكة Wi-Fi عامة في ذلك أيضًا."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -199,6 +217,12 @@
     "Notes: %@": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الملاحظات: %@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -264,6 +288,12 @@
     "Encrypted note": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملاحظة مشفّرة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -329,6 +359,12 @@
     "Encrypted title": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عنوان مشفّر"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -394,6 +430,12 @@
     "Edit Notes": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحرير الملاحظات"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -459,6 +501,12 @@
     "Checked": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "محدَّد"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -524,6 +572,12 @@
     "Not checked": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غير محدَّد"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -588,6 +642,12 @@
     },
     "Since %@": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "منذ %@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -653,6 +713,12 @@
     "%@ complete": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ مكتملة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -718,6 +784,12 @@
     "%lld of %lld done": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم %lld من %lld"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -782,6 +854,12 @@
     },
     "%lld days ago": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "منذ %lld يوم"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -847,6 +925,12 @@
     "%1$@ in %2$@": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ في %2$@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -912,6 +996,12 @@
     "%lld days overdue": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متأخرة %lld يوم"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -977,6 +1067,12 @@
     "1 day overdue": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متأخرة يومًا واحدًا"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1042,6 +1138,12 @@
     "A native app for the tasks on your own OpenTodo server, on iPhone, iPad, Mac and Apple Watch.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تطبيق أصلي للمهام على خادم OpenTodo الخاص بك، على iPhone وiPad وMac وApple Watch."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1107,6 +1209,12 @@
     "Add a task in a few words. Project, date and details can come later.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضف مهمة ببضع كلمات. يمكن أن يأتي المشروع والتاريخ والتفاصيل لاحقًا."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1172,6 +1280,12 @@
     "Add Task": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إضافة مهمة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1237,6 +1351,12 @@
     "Capture in one step": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التسجيل بخطوة واحدة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1302,6 +1422,12 @@
     "Carried over": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مُرحَّلة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1367,6 +1493,12 @@
     "Change refused": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم رفض التغيير"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1432,6 +1564,12 @@
     "Close": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إغلاق"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1497,6 +1635,12 @@
     "Cloudflare Ray ID: %@": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "معرّف Cloudflare Ray: %@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1562,6 +1706,12 @@
     "Cloudflare is blocking the app": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحظر Cloudflare التطبيق"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1627,6 +1777,12 @@
     "Complete": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إكمال"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1692,6 +1848,12 @@
     "Completed": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المكتملة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1757,6 +1919,12 @@
     "Connect a Server": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاتصال بخادم"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1822,6 +1990,12 @@
     "Connect to the internet to reach your server.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اتصل بالإنترنت للوصول إلى خادمك."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1887,6 +2061,12 @@
     "Connect your own server any time in Settings.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اتصل بخادمك الخاص في أي وقت من الإعدادات."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1952,6 +2132,12 @@
     "Continue": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متابعة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2017,6 +2203,12 @@
     "Copy the API token from the OpenTodo web app and paste it again.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انسخ رمز API من تطبيق الويب OpenTodo والصقه مرة أخرى."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2082,6 +2274,12 @@
     "Create a token with Full access for all workspaces in OpenTodo and paste it here. Unsent changes are kept.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنشئ رمزًا مع Full access لكل مساحات العمل في OpenTodo والصقه هنا. يتم الاحتفاظ بالتغييرات غير المرسلة."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2147,6 +2345,12 @@
     "Dayline has no service of its own. It connects to an OpenTodo server that you, or someone you trust, runs.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليس لدى Dayline خدمة خاصة به. إنه يتصل بخادم OpenTodo تشغّله أنت أو شخص تثق به."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2212,6 +2416,12 @@
     "Dayline shows sample tasks and projects. They stay on this device, and changes to them aren't kept when Dayline quits.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يعرض Dayline مهامًا ومشاريع نموذجية. تبقى على هذا الجهاز، ولا يتم الاحتفاظ بالتغييرات عليها عند إنهاء Dayline."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2277,6 +2487,12 @@
     "Dayline talks only to your own OpenTodo server. No account with us, no tracking.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتواصل Dayline مع خادم OpenTodo الخاص بك فقط. لا حساب لدينا، ولا تتبّع."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2342,6 +2558,12 @@
     "Deadline": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الموعد النهائي"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2407,6 +2629,12 @@
     "Deadline %@": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الموعد النهائي %@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2472,6 +2700,12 @@
     "Deadline in %lld days": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الموعد النهائي بعد %lld يوم"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2537,6 +2771,12 @@
     "Deadline passed %lld days ago": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انقضى الموعد النهائي منذ %lld يوم"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2602,6 +2842,12 @@
     "Deadline passed yesterday": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انقضى الموعد النهائي أمس"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2667,6 +2913,12 @@
     "Deadline today": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الموعد النهائي اليوم"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2732,6 +2984,12 @@
     "Deadline tomorrow": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الموعد النهائي غدًا"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2797,6 +3055,12 @@
     "Deadline yesterday": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الموعد النهائي أمس"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2862,6 +3126,12 @@
     "Done": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2927,6 +3197,12 @@
     "Due: %@": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاستحقاق: %@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2992,6 +3268,12 @@
     "From %@": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من %@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3057,6 +3339,12 @@
     "From week %lld": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من الأسبوع %lld"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3122,6 +3410,12 @@
     "Get Started": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البدء"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3187,6 +3481,12 @@
     "HTTP status %lld": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حالة HTTP %lld"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3252,6 +3552,12 @@
     "In %lld days": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بعد %lld يوم"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3317,6 +3623,12 @@
     "Inbox zero": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صندوق الوارد فارغ"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3382,6 +3694,12 @@
     "Sample tasks on this device only. Nothing is sent anywhere.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مهام نموذجية على هذا الجهاز فقط. لا يُرسل أي شيء إلى أي مكان."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3447,6 +3765,12 @@
     "Labels: %@": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التصنيفات: %@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3512,6 +3836,12 @@
     "Later": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لاحقًا"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3577,6 +3907,12 @@
     "Mark as Not Done": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وضع علامة كغير مكتملة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3642,6 +3978,12 @@
     "Minimum version: %@": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الحد الأدنى للإصدار: %@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3707,6 +4049,12 @@
     "New task": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مهمة جديدة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3772,6 +4120,12 @@
     "Next month": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الشهر القادم"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3837,6 +4191,12 @@
     "Next quarter": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الربع القادم"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3902,6 +4262,12 @@
     "Next week": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأسبوع القادم"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3967,6 +4333,12 @@
     "Not synced": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غير متزامن"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4032,6 +4404,12 @@
     "Note for the server owner: add a WAF skip rule for the OpenTodo API paths.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملاحظة لمالك الخادم: أضف قاعدة تخطٍّ في WAF لمسارات OpenTodo API."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4097,6 +4475,12 @@
     "Nothing planned for today": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا شيء مخطط له لليوم"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4162,6 +4546,12 @@
     "Dayline needs a newer server version.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحتاج Dayline إلى إصدار أحدث من الخادم."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4227,6 +4617,12 @@
     "Dayline tries again shortly. Your changes are kept.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سيحاول Dayline مرة أخرى قريبًا. يتم الاحتفاظ بتغييراتك."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4292,6 +4688,12 @@
     "Overdue for %lld days": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متأخرة منذ %lld يوم"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4357,6 +4759,12 @@
     "Overdue since yesterday": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متأخرة منذ أمس"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4422,6 +4830,12 @@
     "P%lld": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "P%lld"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4487,6 +4901,12 @@
     "Passed %lld days ago": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انقضى منذ %lld يوم"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4552,6 +4972,12 @@
     "Passed yesterday": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انقضى أمس"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4617,6 +5043,12 @@
     "Paste Token Again": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لصق الرمز مرة أخرى"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4682,6 +5114,12 @@
     "Priority %lld": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأولوية %lld"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4747,6 +5185,12 @@
     "Privacy Policy": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سياسة الخصوصية"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4812,6 +5256,12 @@
     "Project: %@": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المشروع: %@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4877,6 +5327,12 @@
     "Encrypted project": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مشروع مشفّر"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4942,6 +5398,12 @@
     "Encrypted section": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قسم مشفّر"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5007,6 +5469,12 @@
     "Encrypted label": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تصنيف مشفّر"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5072,6 +5540,12 @@
     "This name is end-to-end encrypted, so it can't be shown or changed here. Rename it in the OpenTodo web app.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا الاسم مشفّر تشفيرًا تامًا بين الطرفين، لذلك لا يمكن عرضه أو تغييره هنا. أعد تسميته في تطبيق الويب OpenTodo."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5137,6 +5611,12 @@
     "Can't Rename": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تتعذّر إعادة التسمية"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5202,6 +5682,12 @@
     "OK": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حسنًا"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5267,6 +5753,12 @@
     "Q%1$lld %2$@": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الربع %1$lld %2$@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5332,6 +5824,12 @@
     "Retry": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعادة المحاولة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5397,6 +5895,12 @@
     "Saved on Watch": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "محفوظة على الساعة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5462,6 +5966,12 @@
     "Sent to iPhone": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُرسلت إلى iPhone"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5527,6 +6037,12 @@
     "Server version: %@": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إصدار الخادم: %@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5592,6 +6108,12 @@
     "Sign In": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسجيل الدخول"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5657,6 +6179,12 @@
     "Sign in again": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجّل الدخول مرة أخرى"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5722,6 +6250,12 @@
     "Sign in with Cloudflare Access, or use a service token if you have one.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجّل الدخول باستخدام Cloudflare Access، أو استخدم رمز خدمة إذا كان لديك واحد."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5787,6 +6321,12 @@
     "Sign In with Another Account": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسجيل الدخول بحساب آخر"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5852,6 +6392,12 @@
     "Synced": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متزامن"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5917,6 +6463,12 @@
     "Tasks due today show up here.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تظهر هنا المهام المستحقة اليوم."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5982,6 +6534,12 @@
     "Tasks without a project land here.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تصل هنا المهام التي ليس لها مشروع."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -6047,6 +6605,12 @@
     "The Demo Data Is Ready": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البيانات التجريبية جاهزة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -6112,6 +6676,12 @@
     "The server didn't accept this value.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يقبل الخادم هذه القيمة."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -6177,6 +6747,12 @@
     "The server refused this change.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رفض الخادم هذا التغيير."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -6242,6 +6818,12 @@
     "The server's response couldn't be read": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّرت قراءة استجابة الخادم"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -6307,6 +6889,12 @@
     "This month": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا الشهر"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -6372,6 +6960,12 @@
     "This quarter": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا الربع"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -6437,6 +7031,12 @@
     "This server is protected by Cloudflare Access": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا الخادم محمي بواسطة Cloudflare Access"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -6502,6 +7102,12 @@
     "This server version isn't supported": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إصدار الخادم هذا غير مدعوم"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -6567,6 +7173,12 @@
     "This token can't sync": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يمكن لهذا الرمز المزامنة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -6632,6 +7244,12 @@
     "This token isn't valid": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا الرمز غير صالح"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -6697,6 +7315,12 @@
     "This week": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا الأسبوع"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -6762,6 +7386,12 @@
     "Time sector: %1$@ (%2$@)": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفترة الزمنية: %1$@ (%2$@)"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -6827,6 +7457,12 @@
     "Time sector: %1$@ (%2$@), carried over": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفترة الزمنية: %1$@ (%2$@)، مُرحَّلة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -6892,6 +7528,12 @@
     "To sign in, you need the server's address and an API token from the OpenTodo web app.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لتسجيل الدخول، تحتاج إلى عنوان الخادم ورمز API من تطبيق الويب OpenTodo."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -6957,6 +7599,12 @@
     "Today": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليوم"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -7022,6 +7670,12 @@
     "Today, %@": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليوم، %@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -7087,6 +7741,12 @@
     "Tomorrow": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غدًا"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -7152,6 +7812,12 @@
     "Tomorrow, %@": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غدًا، %@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -7217,6 +7883,12 @@
     "Too many requests right now": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طلبات كثيرة جدًا الآن"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -7282,6 +7954,12 @@
     "Try the Demo Data": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تجربة البيانات التجريبية"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -7347,6 +8025,12 @@
     "Use Service Token": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استخدام رمز الخدمة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -7412,6 +8096,12 @@
     "Waiting to sync": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في انتظار المزامنة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -7477,6 +8167,12 @@
     "Week %1$lld, %2$@": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأسبوع %1$lld، %2$@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -7542,6 +8238,12 @@
     "Week %lld": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأسبوع %lld"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -7607,6 +8309,12 @@
     "Welcome to Dayline": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مرحبًا بك في Dayline"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -7672,6 +8380,12 @@
     "Works offline": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يعمل دون اتصال"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -7737,6 +8451,12 @@
     "Yesterday": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أمس"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -7802,6 +8522,12 @@
     "Yesterday, %@": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أمس، %@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -7867,6 +8593,12 @@
     "You don't have permission to make this change.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليس لديك إذن لإجراء هذا التغيير."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -7932,6 +8664,12 @@
     "You're offline": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنت غير متصل"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -7997,6 +8735,12 @@
     "Your Cloudflare Access session has expired. Drafts and unsent changes are kept.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتهت صلاحية جلسة Cloudflare Access. يتم الاحتفاظ بالمسودات والتغييرات غير المرسلة."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -8062,6 +8806,12 @@
     "Your OpenTodo Server": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خادم OpenTodo الخاص بك"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -8127,6 +8877,12 @@
     "Your OpenTodo token is no longer valid. Drafts and unsent changes are kept.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يعد رمز OpenTodo الخاص بك صالحًا. يتم الاحتفاظ بالمسودات والتغييرات غير المرسلة."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -8192,6 +8948,12 @@
     "Your account doesn't have access to this server": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليس لحسابك وصول إلى هذا الخادم"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -8257,6 +9019,12 @@
     "Your changes are kept and will be sent again.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتم الاحتفاظ بتغييراتك وسيتم إرسالها مرة أخرى."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -8322,6 +9090,12 @@
     "Your changes are kept. The server may need an update.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتم الاحتفاظ بتغييراتك. قد يحتاج الخادم إلى تحديث."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -8387,6 +9161,12 @@
     "Your changes stay on this device and sync when you're back online.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تبقى تغييراتك على هذا الجهاز وتتم مزامنتها عندما تعود متصلًا."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -8452,6 +9232,12 @@
     "Your local data stays on this device.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تبقى بياناتك المحلية على هذا الجهاز."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -8517,6 +9303,12 @@
     "Your server is taking too long to respond": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستغرق خادمك وقتًا طويلًا جدًا للاستجابة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -8582,6 +9374,12 @@
     "Your server isn't reachable right now": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتعذّر الوصول إلى خادمك الآن"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -8647,6 +9445,12 @@
     "Your server ran into a problem": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "واجه خادمك مشكلة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -8712,6 +9516,12 @@
     "Your server, your data": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خادمك، بياناتك"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -8777,6 +9587,12 @@
     "Your tasks stay on this device and sync when your server is reachable.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تبقى مهامك على هذا الجهاز وتتم مزامنتها عندما يمكن الوصول إلى خادمك."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -8842,6 +9658,12 @@
     "due.dateAtTime": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@، %2$@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -8907,6 +9729,12 @@
     "labels.overflow": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -8972,6 +9800,12 @@
     "This person isn't a member of the project.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا الشخص ليس عضوًا في المشروع."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -9037,6 +9871,12 @@
     "A task can't move into or out of a shared project.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يمكن نقل مهمة إلى مشروع مشترك أو منه."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -9102,6 +9942,12 @@
     "Assigned to %@": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مكلَّفة لـ %@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -9167,6 +10013,12 @@
     "Assigned to you": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مكلَّفة لك"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -9232,6 +10084,12 @@
     "Comments": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التعليقات"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -9297,6 +10155,12 @@
     "You": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنت"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -9362,6 +10226,12 @@
     "Team member": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عضو في الفريق"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -9427,6 +10297,12 @@
     "%@ (guest)": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (ضيف)"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -9492,6 +10368,12 @@
     "Comment deleted": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم حذف التعليق"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -9557,6 +10439,12 @@
     "Encrypted comment": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعليق مشفّر"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -9622,6 +10510,12 @@
     "edited": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم التحرير"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -9687,6 +10581,12 @@
     "Reply": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رد"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -9752,6 +10652,12 @@
     "No comments yet": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا توجد تعليقات بعد"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -9817,6 +10723,12 @@
     "Add a comment": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إضافة تعليق"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -9882,6 +10794,12 @@
     "Send": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إرسال"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -9947,6 +10865,12 @@
     "Delete Comment": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف التعليق"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -10012,6 +10936,12 @@
     "Open Link: %@": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فتح الرابط: %@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -10077,6 +11007,12 @@
     "This comment is too long to send.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا التعليق طويل جدًا لإرساله."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -10142,6 +11078,12 @@
     "Sending…": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ الإرسال…"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -10207,6 +11149,12 @@
     "Not sent yet": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يُرسل بعد"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -10272,6 +11220,12 @@
     "Your comment wasn't accepted by the server.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يقبل الخادم تعليقك."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -10337,6 +11291,12 @@
     "Comments can't be written on an encrypted task here.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يمكن كتابة تعليقات على مهمة مشفّرة هنا."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -10402,6 +11362,12 @@
     "Sign in again to write comments.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجّل الدخول مرة أخرى لكتابة التعليقات."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -10467,6 +11433,12 @@
     "Keep Server's Version…": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاحتفاظ بنسخة الخادم…"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -10532,6 +11504,12 @@
     "refusedChange.keep": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاحتفاظ بنسخة الخادم"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -10597,6 +11575,12 @@
     "Refused Change": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التغيير المرفوض"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -10662,6 +11646,12 @@
     "The server kept its version of this task. What you changed stays on this device until you keep the server's version.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احتفظ الخادم بنسخته من هذه المهمة. يبقى ما غيّرته على هذا الجهاز حتى تحتفظ بنسخة الخادم."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -10727,6 +11717,12 @@
     "Your Change": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغييرك"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -10792,6 +11788,12 @@
     "Your values are removed from this device. Sent again, they would be refused the same way.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمت إزالة قيمك من هذا الجهاز. إذا أُرسلت مرة أخرى، فسيتم رفضها بالطريقة نفسها."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -10857,6 +11859,12 @@
     "What you changed can't be shown here.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يمكن عرض ما غيّرته هنا."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -10922,6 +11930,12 @@
     "Your change couldn't be removed. Try again.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّرت إزالة تغييرك. حاول مرة أخرى."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -10987,6 +12001,12 @@
     "Cancel": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إلغاء"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -11052,6 +12072,12 @@
     "refusedChange.field.newTask": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مهمة جديدة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -11117,6 +12143,12 @@
     "Title": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العنوان"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -11182,6 +12214,12 @@
     "Notes": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الملاحظات"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -11247,6 +12285,12 @@
     "When": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متى"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -11312,6 +12356,12 @@
     "Priority": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأولوية"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -11377,6 +12427,12 @@
     "Project": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المشروع"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -11442,6 +12498,12 @@
     "Section": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "القسم"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -11507,6 +12569,12 @@
     "Labels": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التصنيفات"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -11572,6 +12640,12 @@
     "Where": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أين"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -11637,6 +12711,12 @@
     "Part of Day": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جزء اليوم"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -11702,6 +12782,12 @@
     "Time Sector": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفترة الزمنية"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -11767,6 +12853,12 @@
     "Status": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الحالة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -11832,6 +12924,12 @@
     "Place in the List": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الموضع في القائمة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -11897,6 +12995,12 @@
     "Reminder": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التذكير"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -11962,6 +13066,12 @@
     "None": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا شيء"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -12027,6 +13137,12 @@
     "No Date": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بلا تاريخ"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -12092,6 +13208,12 @@
     "Someday": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يومًا ما"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -12157,6 +13279,12 @@
     "This Evening": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا المساء"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -12222,6 +13350,12 @@
     "Starts %@": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تبدأ %@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -12287,6 +13421,12 @@
     "Morning": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصباح"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -12352,6 +13492,12 @@
     "Afternoon": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بعد الظهر"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -12417,6 +13563,12 @@
     "No priority": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بلا أولوية"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -12482,6 +13634,12 @@
     "Open": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مفتوحة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -12547,6 +13705,12 @@
     "Deleted": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المحذوفة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -12612,6 +13776,12 @@
     "Restored": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمت الاستعادة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -12677,6 +13847,12 @@
     "Changed": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم التغيير"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -12742,6 +13918,12 @@
     "When I arrive": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عند وصولي"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -12807,6 +13989,12 @@
     "When I leave": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عند مغادرتي"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -12872,6 +14060,12 @@
     "Within %@": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ضمن %@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -12937,6 +14131,12 @@
     "Removed": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمت الإزالة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -13002,6 +14202,12 @@
     "Dismissed": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم التجاهل"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -13067,6 +14273,12 @@
     "Armed": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مفعَّل"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -13132,6 +14344,12 @@
     "A task with changes that weren't sent yet was deleted on the server.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم حذف مهمة على الخادم تحتوي على تغييرات لم تُرسل بعد."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -13197,6 +14415,12 @@
     "Couldn't read your tasks": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّرت قراءة مهامك"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -13262,6 +14486,12 @@
     "The copy on this device can't be read right now. The lists may be out of date.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يمكن قراءة النسخة الموجودة على هذا الجهاز الآن. قد تكون القوائم غير محدَّثة."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -13327,6 +14557,12 @@
     "A task can't be shown": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يمكن عرض مهمة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -13392,6 +14628,12 @@
     "%lld tasks can't be shown": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر عرض %lld من المهام"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -13457,6 +14699,12 @@
     "The data stored for this on this device is damaged. Everything else is shown.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البيانات المخزنة لهذا العنصر على هذا الجهاز تالفة. يتم عرض كل ما عدا ذلك."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -13522,6 +14770,12 @@
     "The storage on this device couldn't be read or written. Check the free space, then try again.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّرت قراءة التخزين على هذا الجهاز أو الكتابة فيه. تحقق من المساحة الفارغة، ثم حاول مرة أخرى."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -13587,6 +14841,12 @@
     "%lld tasks with changes that weren't sent yet were deleted on the server.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم حذف %lld من المهام على الخادم تحتوي على تغييرات لم تُرسل بعد."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -13652,6 +14912,12 @@
     "It was removed for good, or its shared project is no longer in your account, so its changes couldn't be kept.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُزيلت نهائيًا، أو لم يعد مشروعها المشترك في حسابك، لذلك تعذّر الاحتفاظ بتغييراتها."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -13717,6 +14983,12 @@
     "They were removed for good, or their shared project is no longer in your account, so their changes couldn't be kept.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُزيلت نهائيًا، أو لم يعد مشروعها المشترك في حسابك، لذلك تعذّر الاحتفاظ بتغييراتها."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -13782,6 +15054,12 @@
     "Dismiss": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إغلاق"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -13847,6 +15125,12 @@
     "Name change not synced": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تتم مزامنة تغيير الاسم"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -13912,6 +15196,12 @@
     "The name was encrypted on the server. You can copy your change here.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كان الاسم مشفّرًا على الخادم. يمكنك نسخ تغييرك هنا."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -13977,6 +15267,12 @@
     "Your change to the project “%@” was refused.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم رفض تغييرك على المشروع «%@»."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -14042,6 +15338,12 @@
     "Your change to the section “%@” was refused.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم رفض تغييرك على القسم «%@»."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -14107,6 +15409,12 @@
     "Your change to the label “%@” was refused.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم رفض تغييرك على التصنيف «%@»."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -14172,6 +15480,12 @@
     "Show…": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عرض…"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -14237,6 +15551,12 @@
     "The lists show the server's version again. What you entered stays on this device until you discard it.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعرض القوائم نسخة الخادم مرة أخرى. يبقى ما أدخلته على هذا الجهاز حتى تتجاهله."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -14302,6 +15622,12 @@
     "The server didn't save it. It is on this device only.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يحفظه الخادم. إنه على هذا الجهاز فقط."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -14367,6 +15693,12 @@
     "Name": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاسم"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -14432,6 +15764,12 @@
     "Colour": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اللون"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -14497,6 +15835,12 @@
     "Copy Name": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسخ الاسم"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -14562,6 +15906,12 @@
     "Enter It Again": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إدخاله مرة أخرى"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -14627,6 +15977,12 @@
     "Saving sends it as a new change.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يرسله الحفظ كتغيير جديد."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -14692,6 +16048,12 @@
     "Save": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حفظ"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -14757,6 +16119,12 @@
     "Your role in this project doesn't allow this change, so it can't be entered again here.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يسمح دورك في هذا المشروع بهذا التغيير، لذلك لا يمكن إدخاله مرة أخرى هنا."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -14822,6 +16190,12 @@
     "Discard My Change": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تجاهل تغييري"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -14887,6 +16261,12 @@
     "The change couldn't be saved on Apple Watch.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر حفظ التغيير على Apple Watch."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -14952,6 +16332,12 @@
     "Redid: %@": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمت الإعادة: %@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -15017,6 +16403,12 @@
     "Undid: %@": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم التراجع: %@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -15082,6 +16474,12 @@
     "Restored %lld tasks": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمت استعادة %lld من المهام"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -15147,6 +16545,12 @@
     "Restored: %@": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمت الاستعادة: %@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -15212,6 +16616,12 @@
     "Marked as not done: %@": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم وضع علامة كغير مكتملة: %@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -15277,6 +16687,12 @@
     "Completed: %@": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم الإكمال: %@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -15342,6 +16758,12 @@
     "Your sign-in couldn't be loaded": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر تحميل تسجيل دخولك"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -15407,6 +16829,12 @@
     "This device's storage isn't available right now. Nothing was deleted. Try again, or quit the app and open it again.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تخزين هذا الجهاز غير متوفر الآن. لم يُحذف أي شيء. حاول مرة أخرى، أو أنهِ التطبيق وافتحه مرة أخرى."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -15472,6 +16900,12 @@
     "Your sign-in couldn't be read": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّرت قراءة تسجيل دخولك"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -15537,6 +16971,12 @@
     "This device's Keychain can't be read right now, so nothing is synced. You're still signed in and nothing was deleted. Unlock the device and try again.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يمكن قراءة سلسلة المفاتيح على هذا الجهاز الآن، لذلك لا تتم مزامنة أي شيء. لا تزال مسجّل الدخول ولم يُحذف أي شيء. افتح قفل الجهاز وحاول مرة أخرى."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -15602,6 +17042,12 @@
     "Sign-out isn't finished": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يكتمل تسجيل الخروج"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -15667,6 +17113,12 @@
     "Some data of the signed-out account couldn't be deleted from this device yet. It's deleted as soon as that's possible.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر حذف بعض بيانات الحساب الذي تم تسجيل الخروج منه من هذا الجهاز بعد. ستُحذف بمجرد أن يصبح ذلك ممكنًا."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -15732,6 +17184,12 @@
     "This version can't save your sign-in": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يمكن لهذا الإصدار حفظ تسجيل دخولك"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -15797,6 +17255,12 @@
     "It was built without access to the Keychain. You stay signed in until you quit the app. Install a current version to stay signed in.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم إنشاؤه دون وصول إلى سلسلة المفاتيح. تبقى مسجّل الدخول حتى تنهي التطبيق. ثبّت إصدارًا حاليًا لتبقى مسجّل الدخول."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -15862,6 +17326,12 @@
     "Your sign-in couldn't be saved": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر حفظ تسجيل دخولك"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -15927,6 +17397,12 @@
     "You stay signed in until you quit the app. After that, you need to sign in again.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تبقى مسجّل الدخول حتى تنهي التطبيق. بعد ذلك، ستحتاج إلى تسجيل الدخول مرة أخرى."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -15992,6 +17468,12 @@
     "Your tasks on this device can't be opened": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يمكن فتح مهامك على هذا الجهاز"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -16057,6 +17539,12 @@
     "Dayline can't read its copy of your tasks right now. You're still signed in and nothing was deleted. Unlock the device, free up some storage and try again.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يمكن لـ Dayline قراءة نسخته من مهامك الآن. لا تزال مسجّل الدخول ولم يُحذف أي شيء. افتح قفل الجهاز، وحرّر بعض مساحة التخزين، وحاول مرة أخرى."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -16122,6 +17610,12 @@
     "Your tasks couldn't be prepared for this version": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر تجهيز مهامك لهذا الإصدار"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -16187,6 +17681,12 @@
     "The copy on this device is unchanged and nothing was deleted. You're still signed in. Try again, or quit Dayline and open it again.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تتغير النسخة الموجودة على هذا الجهاز ولم يُحذف أي شيء. لا تزال مسجّل الدخول. حاول مرة أخرى، أو أنهِ Dayline وافتحه مرة أخرى."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -16252,6 +17752,12 @@
     "Your tasks were saved by a newer version of Dayline": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم حفظ مهامك بواسطة إصدار أحدث من Dayline"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -16317,6 +17823,12 @@
     "This version can't read them and leaves them unchanged. Nothing was deleted. Update Dayline on this device, then try again.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يمكن لهذا الإصدار قراءتها ويتركها دون تغيير. لم يُحذف أي شيء. حدّث Dayline على هذا الجهاز، ثم حاول مرة أخرى."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -16382,6 +17894,12 @@
     "1 change on this device hasn't been sent to your server yet. It's kept.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يُرسل تغيير واحد على هذا الجهاز إلى خادمك بعد. سيتم الاحتفاظ به."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -16447,6 +17965,12 @@
     "%lld changes on this device haven't been sent to your server yet. They're kept.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تُرسل %lld من التغييرات على هذا الجهاز إلى خادمك بعد. سيتم الاحتفاظ بها."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -16512,6 +18036,12 @@
     "Skipped": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم التخطي"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -16577,6 +18107,12 @@
     "Undo Skip": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التراجع عن التخطي"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -16642,6 +18178,12 @@
     "This note changed while you were editing it.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغيّرت هذه الملاحظة أثناء تحريرك لها."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -16707,6 +18249,12 @@
     "Your draft is not saved. Choose which version to keep.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يتم حفظ مسودتك. اختر النسخة التي تريد الاحتفاظ بها."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -16772,6 +18320,12 @@
     "Compare Versions…": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مقارنة النسخ…"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -16837,6 +18391,12 @@
     "Note Changed": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغيّرت الملاحظة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -16902,6 +18462,12 @@
     "The saved note is no longer the one your draft started from, for example because another device edited it. Both versions are kept until you choose one.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تعد الملاحظة المحفوظة هي التي بدأت منها مسودتك، مثلًا لأن جهازًا آخر حرّرها. يتم الاحتفاظ بالنسختين حتى تختار إحداهما."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -16967,6 +18533,12 @@
     "Your Draft": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مسودتك"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -17032,6 +18604,12 @@
     "Saved Version": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النسخة المحفوظة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -17097,6 +18675,12 @@
     "No notes": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا توجد ملاحظات"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -17162,6 +18746,12 @@
     "Keep My Draft": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاحتفاظ بمسودتي"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -17227,6 +18817,12 @@
     "Your draft replaces the saved version. Undo brings it back.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحل مسودتك محل النسخة المحفوظة. يعيدها التراجع."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -17292,6 +18888,12 @@
     "Keep Saved Version": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاحتفاظ بالنسخة المحفوظة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -17357,6 +18959,12 @@
     "Your draft is discarded. Copy it first if you still need it.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سيتم تجاهل مسودتك. انسخها أولًا إذا كنت لا تزال تحتاج إليها."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -17422,6 +19030,12 @@
     "Copy Draft": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسخ المسودة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -17487,6 +19101,12 @@
     "Copy Saved Version": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسخ النسخة المحفوظة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -17552,6 +19172,12 @@
     "Copied": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم النسخ"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -17617,6 +19243,12 @@
     "Your draft was not saved.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يتم حفظ مسودتك."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -17682,6 +19314,12 @@
     "This note can no longer be edited here. Copy your draft to keep it.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يعد من الممكن تحرير هذه الملاحظة هنا. انسخ مسودتك للاحتفاظ بها."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -17747,6 +19385,12 @@
     "Discard Draft": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تجاهل المسودة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -17812,6 +19456,12 @@
     "Also not archived: %@.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تتم أرشفة هذه أيضًا: %@."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -17877,6 +19527,12 @@
     "The server didn't archive this project.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يؤرشف الخادم هذا المشروع."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -17942,6 +19598,12 @@
     "The server didn't restore this project.": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يستعد الخادم هذا المشروع."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",

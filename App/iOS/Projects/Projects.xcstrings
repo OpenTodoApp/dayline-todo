@@ -4,6 +4,12 @@
     "%@, %@" : {
       "comment" : "VoiceOver: a project, label or section heading with its count, e.g. \"Work, 10 open tasks\".",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@، %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -69,6 +75,48 @@
     "%lld more sub-projects" : {
       "comment" : "Under a sub-project in the Projects list: deeper sub-projects, listed on its own screen.",
       "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "لا توجد مشاريع فرعية أخرى"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "مشروع فرعي آخر"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "مشروعان فرعيان آخران"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld مشاريع فرعية أخرى"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld مشروعًا فرعيًا آخر"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld مشروع فرعي آخر"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -230,6 +278,48 @@
     "%lld open tasks" : {
       "comment" : "A project's, label's or section's open tasks, read by VoiceOver after its name (so the zero form is lowercase).",
       "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "لا توجد مهام مفتوحة"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "مهمة مفتوحة واحدة"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "مهمتان مفتوحتان"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld مهام مفتوحة"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld مهمة مفتوحة"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld مهمة مفتوحة"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -450,6 +540,12 @@
     },
     "Archived" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المؤرشفة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -515,6 +611,12 @@
     "Date" : {
       "comment" : "Sort order: earliest due date first.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التاريخ"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -579,6 +681,12 @@
     },
     "Hide Archived Projects" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إخفاء المشاريع المؤرشفة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -643,6 +751,12 @@
     },
     "Hide Sub-projects of %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إخفاء المشاريع الفرعية لـ %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -707,6 +821,12 @@
     },
     "It may have been deleted on another device." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ربما تم حذفه على جهاز آخر."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -772,6 +892,12 @@
     "Label" : {
       "comment" : "Title of a label's screen while its name is unknown.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التصنيف"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -836,6 +962,12 @@
     },
     "Label not available" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التصنيف غير متوفر"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -901,6 +1033,12 @@
     "Labels" : {
       "comment" : "Section of the Projects tab.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التصنيفات"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -966,6 +1104,12 @@
     "Manual" : {
       "comment" : "Sort order: the order from the server.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يدوي"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1031,6 +1175,12 @@
     "More" : {
       "comment" : "The \"…\" menu of a project's screen.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المزيد"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1096,6 +1246,12 @@
     "No Section" : {
       "comment" : "Move to… menu item: the project's tasks that are in no section.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بلا قسم"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1160,6 +1316,12 @@
     },
     "No open tasks" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد مهام مفتوحة"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1224,6 +1386,12 @@
     },
     "No projects" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد مشاريع"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1289,6 +1457,12 @@
     "No section" : {
       "comment" : "Heading of a project's tasks that are in no section.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بلا قسم"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1353,6 +1527,12 @@
     },
     "Open tasks in this project show up here." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تظهر هنا المهام المفتوحة في هذا المشروع."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1417,6 +1597,12 @@
     },
     "Open tasks with this label show up here." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تظهر هنا المهام المفتوحة التي تحمل هذا التصنيف."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1482,6 +1668,12 @@
     "Priority" : {
       "comment" : "Sort order: priority 1 first.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأولوية"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1547,6 +1739,12 @@
     "Project" : {
       "comment" : "Title of a project's screen while its name is unknown.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المشروع"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1611,6 +1809,12 @@
     },
     "Project not available" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المشروع غير متوفر"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1676,6 +1880,12 @@
     "Projects" : {
       "comment" : "Title of the Projects tab and its project section.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المشاريع"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1740,6 +1950,12 @@
     },
     "Projects and labels you create in OpenTodo show up here." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تظهر هنا المشاريع والتصنيفات التي تنشئها في OpenTodo."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1804,6 +2020,12 @@
     },
     "Projects, sections and labels come from your OpenTodo server." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تأتي المشاريع والأقسام والتصنيفات من خادم OpenTodo الخاص بك."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1868,6 +2090,12 @@
     },
     "Show Archived Projects" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عرض المشاريع المؤرشفة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1932,6 +2160,12 @@
     },
     "Show Sub-projects of %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عرض المشاريع الفرعية لـ %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1996,6 +2230,12 @@
     },
     "Sort by" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الفرز حسب"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2061,6 +2301,12 @@
     "Sub-project of %@" : {
       "comment" : "VoiceOver hint of a sub-project; %@ is the parent project's name.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مشروع فرعي من %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2126,6 +2372,12 @@
     "Sub-projects" : {
       "comment" : "Heading of the sub-projects on a project's screen.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المشاريع الفرعية"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",

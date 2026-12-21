@@ -3,6 +3,12 @@
   "strings" : {
     "Cancel" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إلغاء"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -68,6 +74,12 @@
     "Copied" : {
       "comment" : "Copy Text after it was tapped: the title and notes are on the clipboard.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم النسخ"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -133,6 +145,12 @@
     "Copy Text" : {
       "comment" : "Button: copies the title and notes of a task that could not be saved.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نسخ النص"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -197,6 +215,12 @@
     },
     "Inbox" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صندوق الوارد"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -262,6 +286,12 @@
     "Not Saved" : {
       "comment" : "Section header: the task was not saved because the account changed.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يتم الحفظ"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -326,6 +356,12 @@
     },
     "Not Signed In" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يتم تسجيل الدخول"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -391,6 +427,12 @@
     "Notes" : {
       "comment" : "Placeholder of the task notes field.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الملاحظات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -455,6 +497,12 @@
     },
     "Nothing to Save" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا شيء للحفظ"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -519,6 +567,12 @@
     },
     "Open OpenTodo First" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افتح Dayline أولًا"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -583,6 +637,12 @@
     },
     "Open OpenTodo and sign in to save tasks from other apps." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افتح Dayline وسجّل الدخول لحفظ المهام من التطبيقات الأخرى."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -647,6 +707,12 @@
     },
     "OpenTodo adds it to your Inbox and syncs it when it next runs." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يضيفها Dayline إلى صندوق الوارد ويزامنها عند تشغيله في المرة القادمة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -711,6 +777,12 @@
     },
     "OpenTodo can save text and web pages as tasks." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكن لـ Dayline حفظ النصوص وصفحات الويب كمهام."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -775,6 +847,12 @@
     },
     "OpenTodo was updated. Open it once, then share again." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم تحديث Dayline. افتحه مرة واحدة، ثم شارك مرة أخرى."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -840,6 +918,12 @@
     "Save" : {
       "comment" : "Saves the shared item as a new Inbox task.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حفظ"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -905,6 +989,12 @@
     "Save as Task" : {
       "comment" : "Title of the Share extension's sheet.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حفظ كمهمة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -970,6 +1060,12 @@
     "Save to" : {
       "comment" : "Label of the destination row; the value is Inbox.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحفظ في"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1035,6 +1131,12 @@
     "Shorten to Fit" : {
       "comment" : "Button: shortens the title or notes that are too long to sync, so the task can be saved. The result stays editable.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختصار ليتناسب"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1100,6 +1202,12 @@
     "Shortening keeps the beginning of the text. Copy it first to keep all of it." : {
       "comment" : "Footer under Shorten to Fit and Copy Text when the task's text is too long to sync.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحتفظ الاختصار ببداية النص. انسخه أولًا للاحتفاظ به كاملًا."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1165,6 +1273,12 @@
     "The notes are too long to sync." : {
       "comment" : "Under the task's title and notes in the share sheet, and announced by VoiceOver: the notes are longer than the server takes, so Save is off.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الملاحظات طويلة جدًا للمزامنة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1230,6 +1344,12 @@
     "The signed-in account changed while this was open, so nothing was saved. Copy the text, then share again." : {
       "comment" : "Footer under Copy Text: the account that was signed in when the share sheet opened signed out, or another one signed in.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تغيّر الحساب المسجّل دخوله أثناء فتح هذا، لذلك لم يتم حفظ أي شيء. انسخ النص، ثم شارك مرة أخرى."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1294,6 +1414,12 @@
     },
     "The task could not be saved. Try again." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر حفظ المهمة. حاول مرة أخرى."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1359,6 +1485,12 @@
     "The text was shortened." : {
       "comment" : "VoiceOver announcement after Shorten to Fit.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم اختصار النص."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1424,6 +1556,12 @@
     "The title and notes are too long to sync." : {
       "comment" : "Under the task's title and notes in the share sheet, and announced by VoiceOver: both are longer than the server takes, so Save is off.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "العنوان والملاحظات طويلة جدًا للمزامنة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1489,6 +1627,12 @@
     "The title is too long to sync." : {
       "comment" : "Under the task's title and notes in the share sheet, and announced by VoiceOver: the title is longer than the server takes, so Save is off.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "العنوان طويل جدًا للمزامنة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1554,6 +1698,12 @@
     "Title" : {
       "comment" : "Placeholder of the task title field.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "العنوان"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",

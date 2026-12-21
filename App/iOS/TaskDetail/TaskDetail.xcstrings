@@ -4,6 +4,12 @@
     "%@ · %@" : {
       "comment" : "A chip on a wide layout: the property, then its value (\"When · Wed 18:00\").",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -69,6 +75,12 @@
     "%@ Set When: %@?" : {
       "comment" : "The When suggestion chip at accessibility text sizes: the calendar symbol as the first character, then the date (\"Set When: Fri, 14:00?\").",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ تعيين «متى»: %@؟"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -133,6 +145,12 @@
     },
     "Add" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -197,6 +215,12 @@
     },
     "Add Comment" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة تعليق"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -261,6 +285,12 @@
     },
     "Add Reminder" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة تذكير"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -325,6 +355,12 @@
     },
     "Add Subtask" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة مهمة فرعية"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -389,6 +425,12 @@
     },
     "Add a Location…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة موقع…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -453,6 +495,12 @@
     },
     "Add a location with a point on the map first." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أضف موقعًا بنقطة على الخريطة أولًا."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -517,6 +565,12 @@
     },
     "Add subtask" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة مهمة فرعية"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -581,6 +635,12 @@
     },
     "Address search is off for your account or server. Names, coordinates and saved locations still work." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البحث عن العناوين متوقف لحسابك أو خادمك. لا تزال الأسماء والإحداثيات والمواقع المحفوظة تعمل."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -645,6 +705,12 @@
     },
     "Address search isn't available here." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البحث عن العناوين غير متوفر هنا."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -709,6 +775,12 @@
     },
     "Address search needs a connection to your server." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحتاج البحث عن العناوين إلى اتصال بخادمك."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -773,6 +845,12 @@
     },
     "Address search sends what you type to your OpenTodo server, which looks it up with its map provider. Nothing goes to Apple, and your position is never sent." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يرسل البحث عن العناوين ما تكتبه إلى خادم OpenTodo الخاص بك، الذي يبحث عنه لدى مزوّد الخرائط الخاص به. لا يذهب أي شيء إلى Apple، ولا يُرسل موقعك أبدًا."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -837,6 +915,12 @@
     },
     "Adds a date, deadline, repeat rule, priority, label, location or reminder" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يضيف تاريخًا أو موعدًا نهائيًا أو قاعدة تكرار أو أولوية أو تصنيفًا أو موقعًا أو تذكيرًا"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -901,6 +985,12 @@
     },
     "Adds a date, deadline, repeat rule, priority, label, location, reminder or assignee" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يضيف تاريخًا أو موعدًا نهائيًا أو قاعدة تكرار أو أولوية أو تصنيفًا أو موقعًا أو تذكيرًا أو مكلَّفًا"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -965,6 +1055,12 @@
     },
     "Adds a subtask to the end of the checklist" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يضيف مهمة فرعية إلى نهاية قائمة التحقق"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1029,6 +1125,12 @@
     },
     "Arm Again" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التفعيل مرة أخرى"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1093,6 +1195,12 @@
     },
     "Armed" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مفعَّل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1157,6 +1265,12 @@
     },
     "At a Place" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في مكان"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1221,6 +1335,12 @@
     },
     "Can't be read on this device" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن قراءته على هذا الجهاز"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1285,6 +1405,12 @@
     },
     "Cancel" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إلغاء"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1349,6 +1475,12 @@
     },
     "Comment added" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمت إضافة تعليق"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1413,6 +1545,12 @@
     },
     "Comment deleted" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم حذف تعليق"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1477,6 +1615,12 @@
     },
     "Created %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أُنشئت في %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1541,6 +1685,12 @@
     },
     "Date" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التاريخ"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1605,6 +1755,12 @@
     },
     "Deadline" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الموعد النهائي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1669,6 +1825,12 @@
     },
     "Deadline Change" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تغيير الموعد النهائي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1733,6 +1895,12 @@
     },
     "Deadline changed" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم تغيير الموعد النهائي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1797,6 +1965,12 @@
     },
     "Delete" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1861,6 +2035,12 @@
     },
     "Delete Comment" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف التعليق"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1925,6 +2105,12 @@
     },
     "Dismiss suggestion" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تجاهل الاقتراح"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1989,6 +2175,12 @@
     },
     "Dismissed" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم التجاهل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2053,6 +2245,12 @@
     },
     "Edit Location…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحرير الموقع…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2117,6 +2315,12 @@
     },
     "Edit Reminder" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحرير التذكير"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2181,6 +2385,12 @@
     },
     "Edit…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحرير…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2245,6 +2455,12 @@
     },
     "Encrypted" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مشفّر"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2309,6 +2525,12 @@
     },
     "Fires on this iPhone while Location Reminders is on in Settings › Notifications." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يُنبّه على هذا الجهاز ما دامت «تذكيرات الموقع» قيد التشغيل في الإعدادات › الإشعارات."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2373,6 +2595,12 @@
     },
     "Fires on your iPhone" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يُنبّه على iPhone"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2437,6 +2665,12 @@
     },
     "Inbox" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صندوق الوارد"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2501,6 +2735,12 @@
     },
     "Labels" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التصنيفات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2565,6 +2805,12 @@
     },
     "Labels Change" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تغيير التصنيفات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2629,6 +2875,12 @@
     },
     "Labels changed" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم تغيير التصنيفات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2693,6 +2945,12 @@
     },
     "Location" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الموقع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2757,6 +3015,12 @@
     },
     "Location Change" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تغيير الموقع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2821,6 +3085,12 @@
     },
     "Location Reminders" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تذكيرات الموقع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2885,6 +3155,12 @@
     },
     "Location changed" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم تغيير الموقع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2949,6 +3225,12 @@
     },
     "Location removed" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمت إزالة الموقع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3013,6 +3295,12 @@
     },
     "Moves the task to another project or section" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ينقل المهمة إلى مشروع أو قسم آخر"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3077,6 +3365,12 @@
     },
     "Name, address or coordinates" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الاسم أو العنوان أو الإحداثيات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3141,6 +3435,12 @@
     },
     "New Reminder" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تذكير جديد"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3205,6 +3505,12 @@
     },
     "Next Week" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأسبوع القادم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3269,6 +3575,12 @@
     },
     "No Date" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بلا تاريخ"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3333,6 +3645,12 @@
     },
     "No Deadline" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بلا موعد نهائي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3397,6 +3715,12 @@
     },
     "No Priority" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بلا أولوية"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3461,6 +3785,12 @@
     },
     "No Section" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بلا قسم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3525,6 +3855,12 @@
     },
     "No labels" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بلا تصنيفات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3589,6 +3925,12 @@
     },
     "No places found" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يتم العثور على أماكن"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3653,6 +3995,12 @@
     },
     "No project" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بلا مشروع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3717,6 +4065,12 @@
     },
     "None" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا شيء"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3781,6 +4135,12 @@
     },
     "Not armed" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير مفعَّل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3845,6 +4205,12 @@
     },
     "Not armed: the location has no point on the map" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير مفعَّل: ليس للموقع نقطة على الخريطة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3909,6 +4275,12 @@
     },
     "Not armed: the task has no location" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير مفعَّل: ليس للمهمة موقع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3973,6 +4345,12 @@
     },
     "Not armed: the task is done" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير مفعَّل: المهمة مكتملة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4038,6 +4416,12 @@
     "Open in Maps" : {
       "comment" : "Opens Apple Maps at the location’s point (iPhone task detail, Mac inspector). Apple Maps is called Karten in German.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح في الخرائط"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4102,6 +4486,12 @@
     },
     "Opens the When picker" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يفتح منتقي «متى»"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4166,6 +4556,12 @@
     },
     "Opens the deadline picker" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يفتح منتقي الموعد النهائي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4230,6 +4626,12 @@
     },
     "Opens the location editor" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يفتح محرر الموقع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4294,6 +4696,12 @@
     },
     "Opens the location reminders" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يفتح تذكيرات الموقع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4358,6 +4766,12 @@
     },
     "Other reminders are changed in the OpenTodo web app." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تُغيَّر التذكيرات الأخرى في تطبيق الويب OpenTodo."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4422,6 +4836,12 @@
     },
     "Other reminders: %lld" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تذكيرات أخرى: %lld"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4486,6 +4906,12 @@
     },
     "Priority" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأولوية"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4550,6 +4976,12 @@
     },
     "Priority %lld" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأولوية %lld"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4614,6 +5046,12 @@
     },
     "Project" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المشروع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4678,6 +5116,12 @@
     },
     "Radius" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نصف القطر"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4742,6 +5186,12 @@
     },
     "Radius Presets" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعدادات نصف القطر المسبقة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4806,6 +5256,12 @@
     },
     "Remind Me" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ذكّرني"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4870,6 +5326,12 @@
     },
     "Reminder" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التذكير"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4934,6 +5396,12 @@
     },
     "Reminder Change" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تغيير التذكير"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4998,6 +5466,12 @@
     },
     "Reminder added" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمت إضافة التذكير"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5062,6 +5536,12 @@
     },
     "Reminder armed again" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم تفعيل التذكير مرة أخرى"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5126,6 +5606,12 @@
     },
     "Reminder changed" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم تغيير التذكير"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5190,6 +5676,12 @@
     },
     "Reminder removed" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمت إزالة التذكير"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5254,6 +5746,12 @@
     },
     "Reminders of a completed task don't fire." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا تُنبّه تذكيرات المهمة المكتملة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5318,6 +5816,12 @@
     },
     "Remove %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إزالة %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5382,6 +5886,12 @@
     },
     "Remove Location" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إزالة الموقع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5446,6 +5956,12 @@
     },
     "Remove Reminder" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إزالة التذكير"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5510,6 +6026,12 @@
     },
     "Save" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حفظ"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5574,6 +6096,12 @@
     },
     "Saved Locations" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المواقع المحفوظة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5638,6 +6166,12 @@
     },
     "Search Results" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نتائج البحث"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5702,6 +6236,12 @@
     },
     "Searching…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ البحث…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5766,6 +6306,12 @@
     },
     "Section" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "القسم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5830,6 +6376,12 @@
     },
     "Set When: %@?" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعيين «متى»: %@؟"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5894,6 +6446,12 @@
     },
     "Someday" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يومًا ما"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5958,6 +6516,12 @@
     },
     "Starts %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تبدأ %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6022,6 +6586,12 @@
     },
     "Subtask added: %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمت إضافة مهمة فرعية: %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6086,6 +6656,12 @@
     },
     "Subtasks" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المهام الفرعية"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6150,6 +6726,12 @@
     },
     "The location can't be read on this device." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن قراءة الموقع على هذا الجهاز."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6214,6 +6796,12 @@
     },
     "The map provider didn't answer. Try again later." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يستجب مزوّد الخرائط. حاول مرة أخرى لاحقًا."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6278,6 +6866,12 @@
     },
     "This Evening" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا المساء"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6342,6 +6936,12 @@
     },
     "Today" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اليوم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6406,6 +7006,12 @@
     },
     "Tomorrow" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غدًا"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6470,6 +7076,12 @@
     },
     "Too many searches. Wait a minute and try again." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عمليات بحث كثيرة جدًا. انتظر دقيقة وحاول مرة أخرى."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6534,6 +7146,12 @@
     },
     "Use %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استخدام %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6598,6 +7216,12 @@
     },
     "Use “%@”" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استخدام «%@»"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6662,6 +7286,12 @@
     },
     "Uses the date in the title. The title stays as it is." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم التاريخ الموجود في العنوان. يبقى العنوان كما هو."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6726,6 +7356,12 @@
     },
     "When" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متى"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6790,6 +7426,12 @@
     },
     "When I arrive" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عند وصولي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6854,6 +7496,12 @@
     },
     "When I arrive at %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عند وصولي إلى %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6918,6 +7566,12 @@
     },
     "When I leave" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عند مغادرتي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6982,6 +7636,12 @@
     },
     "When I leave %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عند مغادرتي %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7046,6 +7706,12 @@
     },
     "Where" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أين"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7110,6 +7776,12 @@
     },
     "Within %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ضمن %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7174,6 +7846,12 @@
     },
     "Yesterday" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أمس"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7238,6 +7916,12 @@
     },
     "the task’s location" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "موقع المهمة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",

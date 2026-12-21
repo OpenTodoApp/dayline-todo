@@ -5,6 +5,12 @@
       "comment" : "The app's name on the home screen, in the Dock and in Siri (issue #170). The app target and Swift module stay OpenTodo.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -71,6 +77,12 @@
       "comment" : "The app's name in the Mac's app menu (About, Hide, Quit) and About window (issue #170). Keep this in sync with PRODUCT_NAME for Finder and the Dock.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -136,6 +148,12 @@
     "NSCalendarsFullAccessUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يعرض Dayline أحداث تقاويمك فوق مهامك في «اليوم» و«القادمة». إنه يقرأها فقط، على هذا الجهاز، ولا يرسلها إلى أي مكان أبدًا."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -201,6 +219,12 @@
     "NSLocalNetworkUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتصل Dayline بخادم OpenTodo الذي تختاره على شبكتك المحلية لمزامنة مهامك."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -266,6 +290,12 @@
     "NSLocationAlwaysAndWhenInUseUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحتاج تذكيرات الموقع إلى إذن «دائمًا» لتنبيهك عند وصولك إلى مكان أو مغادرته بينما Dayline مغلق. يبقى موقعك على هذا الجهاز ولا يُرسل أبدًا إلى خادمك."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -331,6 +361,12 @@
     "NSLocationWhenInUseUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم Dayline موقعك لتذكيرات الموقع فقط، لملاحظة وصولك إلى مكان أو مغادرته. يبقى موقعك على هذا الجهاز."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",

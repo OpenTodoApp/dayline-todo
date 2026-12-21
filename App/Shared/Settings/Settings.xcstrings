@@ -3,6 +3,12 @@
   "strings" : {
     "Start page": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صفحة البدء"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -67,6 +73,12 @@
     },
     "Applies to new windows on this device. Existing windows reopen where you left off.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ينطبق على النوافذ الجديدة على هذا الجهاز. تُعاد فتح النوافذ الحالية حيث توقفت."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -131,6 +143,12 @@
     },
     "Test purchase complete. You haven’t been charged.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اكتمل الشراء التجريبي. لم يتم تحصيل أي مبلغ منك."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -195,6 +213,12 @@
     },
     "Support Dayline": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ادعم Dayline"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -259,6 +283,12 @@
     },
     "Dayline is free and open source. A one-time tip helps fund development. All features stay free.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline مجاني ومفتوح المصدر. يساعد الدعم لمرة واحدة في تمويل التطوير. تبقى جميع الميزات مجانية."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -323,6 +353,12 @@
     },
     "Thank you for supporting Dayline!": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شكرًا لدعمك Dayline!"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -387,6 +423,12 @@
     },
     "Your purchase is awaiting approval.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عملية الشراء في انتظار الموافقة."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -451,6 +493,12 @@
     },
     "The purchase couldn’t be verified. Check your App Store purchase history.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر التحقق من عملية الشراء. تحقق من سجل مشترياتك في App Store."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -515,6 +563,12 @@
     },
     "Processing purchase…": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ معالجة عملية الشراء…"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -579,6 +633,12 @@
     },
     "The purchase couldn’t be completed.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر إتمام عملية الشراء."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -643,6 +703,12 @@
     },
     "In-app purchases are disabled on this device.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عمليات الشراء داخل التطبيق معطّلة على هذا الجهاز."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -707,6 +773,12 @@
     },
     "Tips are currently unavailable.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الدعم غير متوفر حاليًا."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -771,6 +843,12 @@
     },
     "Try Again": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعادة المحاولة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -835,6 +913,12 @@
     },
     "This shared task is waiting on this device. Edit it to fit before saving.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذه المهمة المشتركة في الانتظار على هذا الجهاز. حرّرها لتتناسب مع الحدود قبل الحفظ."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -899,6 +983,12 @@
     },
     "Task title": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عنوان المهمة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -963,6 +1053,12 @@
     },
     "Task notes": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملاحظات المهمة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1027,6 +1123,12 @@
     },
     "The title is too long to sync.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العنوان طويل جدًا للمزامنة."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1091,6 +1193,12 @@
     },
     "The notes are too long to sync.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الملاحظات طويلة جدًا للمزامنة."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1155,6 +1263,12 @@
     },
     "Copy Text": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسخ النص"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1219,6 +1333,12 @@
     },
     "Save to Inbox": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حفظ في صندوق الوارد"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1283,6 +1403,12 @@
     },
     "Review Shared Task": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مراجعة المهمة المشتركة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1347,6 +1473,12 @@
     },
     "Couldn’t update the shared task. Copy your edits before leaving.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر تحديث المهمة المشتركة. انسخ تعديلاتك قبل المغادرة."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1411,6 +1543,12 @@
     },
     "App sounds": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أصوات التطبيق"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1475,6 +1613,12 @@
     },
     "Cork": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فلين"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1539,6 +1683,12 @@
     },
     "Pearl": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لؤلؤ"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1603,6 +1753,12 @@
     },
     "Completion sound": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صوت الإكمال"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1667,6 +1823,12 @@
     },
     "Haptic feedback": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ردود الفعل اللمسية"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1732,6 +1894,12 @@
     "%@ %@" : {
       "comment" : "A sync line: its symbol inline before its title, e.g. \"Last synced\".",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1796,6 +1964,12 @@
     },
     "1. In the Shortcuts app, make a shortcut with Dayline's “New Task” action." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. في تطبيق الاختصارات، أنشئ اختصارًا باستخدام إجراء «مهمة جديدة» من Dayline."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1860,6 +2034,12 @@
     },
     "2. Open the shortcut's details and choose Add Keyboard Shortcut." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. افتح تفاصيل الاختصار واختر «إضافة اختصار لوحة مفاتيح»."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1924,6 +2104,12 @@
     },
     "3. Press the keys you want, for example ⌃⌥⌘N." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. اضغط على المفاتيح التي تريدها، مثل ⌃⌥⌘N."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1988,6 +2174,12 @@
     },
     "A Dayline menu command uses this shortcut." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم أمر قائمة في Dayline هذا الاختصار."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2052,6 +2244,12 @@
     },
     "About" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حول"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2116,6 +2314,12 @@
     },
     "Accent colour" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لون التمييز"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2180,6 +2384,12 @@
     },
     "Account" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحساب"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2244,6 +2454,12 @@
     },
     "Account & Server" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحساب والخادم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2308,6 +2524,12 @@
     },
     "Account and Settings" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحساب والإعدادات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2372,6 +2594,12 @@
     },
     "Address search" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البحث عن العناوين"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2436,6 +2664,12 @@
     },
     "Dayline is a client for OpenTodo servers and part of the OpenTodo organisation on GitHub. Some of its logic is adapted from OpenTodo." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline هو عميل لخوادم OpenTodo وجزء من مؤسسة OpenTodo على GitHub. بعض منطقه مقتبس من OpenTodo."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2500,6 +2734,12 @@
     },
     "Another app already uses this shortcut. Choose another one." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم تطبيق آخر هذا الاختصار بالفعل. اختر اختصارًا آخر."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2564,6 +2804,12 @@
     },
     "App Icon" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أيقونة التطبيق"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2628,6 +2874,12 @@
     },
     "App Shortcuts" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختصارات التطبيق"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2692,6 +2944,12 @@
     },
     "Appearance" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المظهر"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2757,6 +3015,12 @@
     "Apple Maps" : {
       "comment" : "Settings › Privacy: where Open in Maps sends a place.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خرائط Apple"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2821,6 +3085,12 @@
     },
     "Apple Watch" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2885,6 +3155,12 @@
     },
     "Apps use this shortcut for full screen." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تستخدم التطبيقات هذا الاختصار لملء الشاشة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2949,6 +3225,12 @@
     },
     "Apps use this shortcut to hide other apps." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تستخدم التطبيقات هذا الاختصار لإخفاء التطبيقات الأخرى."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3013,6 +3295,12 @@
     },
     "Changes to the demo data aren't kept when Dayline quits. Signing in to your server replaces it." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يتم الاحتفاظ بالتغييرات على البيانات التجريبية عند إنهاء Dayline. يؤدي تسجيل الدخول إلى خادمك إلى استبدالها."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3077,6 +3365,12 @@
     },
     "Clear" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مسح"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3141,6 +3435,12 @@
     },
     "Cloudflare sign-in needed" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يلزم تسجيل الدخول إلى Cloudflare"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3205,6 +3505,12 @@
     },
     "Colour" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اللون"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3269,6 +3575,12 @@
     },
     "Coming later" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قريبًا"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3333,6 +3645,12 @@
     },
     "Compact" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مضغوط"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3398,6 +3716,12 @@
     "Complete subtasks with parent" : {
       "comment" : "The switch for the account's choice what completing a parent does to its open subtasks (synced to every device); wording of the web app.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إكمال المهام الفرعية مع المهمة الرئيسية"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3462,6 +3786,12 @@
     },
     "Connect a Server…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الاتصال بخادم…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3526,6 +3856,12 @@
     },
     "Connected" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متصل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3590,6 +3926,12 @@
     },
     "Connecting…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ الاتصال…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3654,6 +3996,12 @@
     },
     "Connection" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الاتصال"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3718,6 +4066,12 @@
     },
     "Copied" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم النسخ"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3782,6 +4136,12 @@
     },
     "Copy Diagnostics" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نسخ بيانات التشخيص"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3846,6 +4206,12 @@
     },
     "Day starts at" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يبدأ اليوم في"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3910,6 +4276,12 @@
     },
     "Demo data" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البيانات التجريبية"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3974,6 +4346,12 @@
     },
     "Diagnostics" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التشخيص"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4038,6 +4416,12 @@
     },
     "Diagnostics copied" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم نسخ بيانات التشخيص"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4102,6 +4486,12 @@
     },
     "Done" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4166,6 +4556,12 @@
     },
     "Every colour stays readable in light and dark mode and with Increase Contrast. Red, orange and green are kept for priorities, deadlines and sync status." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يبقى كل لون مقروءًا في الوضعين الفاتح والداكن ومع «زيادة التباين». الأحمر والبرتقالي والأخضر محجوزة للأولويات والمواعيد النهائية وحالة المزامنة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4230,6 +4626,12 @@
     },
     "Feedback" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الملاحظات والاقتراحات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4294,6 +4696,12 @@
     },
     "Grape" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عنبي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4358,6 +4766,12 @@
     },
     "Graphite" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جرافيت"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4422,6 +4836,12 @@
     },
     "Install OpenTodo on your Apple Watch in the Watch app on this iPhone." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ثبّت Dayline على Apple Watch من تطبيق Watch على هذا الـ iPhone."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4486,6 +4906,12 @@
     },
     "Sample tasks on this device" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مهام نموذجية على هذا الجهاز"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4550,6 +4976,12 @@
     },
     "Iris" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سوسني"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4614,6 +5046,12 @@
     },
     "Keyboard shortcut" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختصار لوحة المفاتيح"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4678,6 +5116,12 @@
     },
     "Keyboard shortcut: %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختصار لوحة المفاتيح: %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4742,6 +5186,12 @@
     },
     "Last problem" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آخر مشكلة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4806,6 +5256,12 @@
     },
     "Last sent" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آخر إرسال"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4870,6 +5326,12 @@
     },
     "Last synced" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آخر مزامنة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4934,6 +5396,12 @@
     },
     "Licences" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التراخيص"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4998,6 +5466,12 @@
     },
     "Live updates" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التحديثات المباشرة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5062,6 +5536,12 @@
     },
     "Loading…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ التحميل…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5126,6 +5606,12 @@
     },
     "Location Reminders" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تذكيرات الموقع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5190,6 +5676,12 @@
     },
     "New API token needed" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يلزم رمز API جديد"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5254,6 +5746,12 @@
     },
     "New tasks go to" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تذهب المهام الجديدة إلى"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5318,6 +5816,12 @@
     },
     "No Apple Watch paired" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد Apple Watch مقترنة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5382,6 +5886,12 @@
     },
     "Not connected" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير متصل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5446,6 +5956,12 @@
     },
     "Not reachable" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتعذّر الوصول إليه"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5510,6 +6026,12 @@
     },
     "Not signed in" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يتم تسجيل الدخول"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5574,6 +6096,12 @@
     },
     "Not synced" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير متزامن"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5638,6 +6166,12 @@
     },
     "Not yet" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ليس بعد"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5702,6 +6236,12 @@
     },
     "Notifications" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإشعارات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5766,6 +6306,12 @@
     },
     "Ocean" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "محيطي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5830,6 +6376,12 @@
     },
     "Offline" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير متصل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5894,6 +6446,12 @@
     },
     "On this device" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "على هذا الجهاز"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5958,6 +6516,12 @@
     },
     "On this device until you save" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "على هذا الجهاز حتى تحفظ"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6022,6 +6586,12 @@
     },
     "Only when you copy them" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فقط عند نسخها"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6087,6 +6657,12 @@
     "Only when you tap “Open in Maps” is that one place handed to Apple Maps. Address search still never uses Apple." : {
       "comment" : "Settings › Privacy: what Open in Maps hands to Apple Maps (owner decision 2026-12-10).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يُسلَّم ذلك المكان الواحد إلى خرائط Apple إلا عند الضغط على «فتح في الخرائط». ولا يستخدم البحث عن العناوين Apple أبدًا."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6151,6 +6727,12 @@
     },
     "Open Quick Entry" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح الإدخال السريع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6215,6 +6797,12 @@
     },
     "Open Shortcuts" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح الاختصارات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6280,6 +6868,12 @@
     "Open in Maps" : {
       "comment" : "Settings › Privacy: the row for the task detail's Open in Maps (Apple Maps is called Karten in German).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح في الخرائط"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6344,6 +6938,12 @@
     },
     "Opens dayline-todo.app in your browser." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يفتح dayline-todo.app في متصفحك."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6408,6 +7008,12 @@
     },
     "Opens the public feedback tracker on GitHub in your browser. Only the app version, the kind of device and the system version are filled in." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يفتح أداة تتبّع الملاحظات العامة على GitHub في متصفحك. تُملأ فقط نسخة التطبيق ونوع الجهاز وإصدار النظام."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6472,6 +7078,12 @@
     },
     "OpenTodo isn't installed" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline غير مثبّت"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6536,6 +7148,12 @@
     },
     "Or with the Shortcuts app" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أو باستخدام تطبيق الاختصارات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6600,6 +7218,12 @@
     },
     "Pick up groceries" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إحضار البقالة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6664,6 +7288,12 @@
     },
     "Press the shortcut in any app to open Quick Entry. While recording, Esc stops and Delete removes the shortcut." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اضغط على الاختصار في أي تطبيق لفتح الإدخال السريع. أثناء التسجيل، يوقف Esc التسجيل ويزيل Delete الاختصار."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6728,6 +7358,12 @@
     },
     "Privacy" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الخصوصية"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6792,6 +7428,12 @@
     },
     "Privacy Policy" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سياسة الخصوصية"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6856,6 +7498,12 @@
     },
     "Quick Add" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإضافة السريعة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6920,6 +7568,12 @@
     },
     "Quick Add starts in the list you're in: a project adds to it, Today and Upcoming set the day, everything else goes to the Inbox." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تبدأ الإضافة السريعة في القائمة التي أنت فيها: يضيف المشروع إليه، ويحدد «اليوم» و«القادمة» اليوم، وكل ما عدا ذلك يذهب إلى صندوق الوارد."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6984,6 +7638,12 @@
     },
     "Ramble" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ramble"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7048,6 +7708,12 @@
     },
     "Recognise dates, priorities and #projects" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التعرف على التواريخ والأولويات و#المشاريع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7112,6 +7778,12 @@
     },
     "Record Shortcut" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تسجيل اختصار"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7176,6 +7848,12 @@
     },
     "Reminders when you arrive or leave a place aren't built yet." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التذكيرات عند الوصول إلى مكان أو مغادرته لم تُنجز بعد."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7240,6 +7918,12 @@
     },
     "Remove Local Copy…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إزالة النسخة المحلية…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7304,6 +7988,12 @@
     },
     "Report a Problem" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإبلاغ عن مشكلة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7368,6 +8058,12 @@
     },
     "Restore Default" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استعادة الافتراضي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7432,6 +8128,12 @@
     },
     "Retry Failed Changes" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعادة محاولة التغييرات الفاشلة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7496,6 +8198,12 @@
     },
     "Search" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البحث"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7560,6 +8268,12 @@
     },
     "Send Today Now" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إرسال «اليوم» الآن"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7624,6 +8338,12 @@
     },
     "Server" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الخادم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7688,6 +8408,12 @@
     },
     "Server unreachable" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتعذّر الوصول إلى الخادم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7752,6 +8478,12 @@
     },
     "Server version" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إصدار الخادم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7816,6 +8548,12 @@
     },
     "Settings" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإعدادات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7880,6 +8618,12 @@
     },
     "Shortcuts & Siri" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الاختصارات وSiri"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7944,6 +8688,12 @@
     },
     "Show Licence…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عرض الترخيص…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8008,6 +8758,12 @@
     },
     "Show Welcome" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عرض الترحيب"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8072,6 +8828,12 @@
     },
     "SidebarStyle.clear" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مسح"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8136,6 +8898,12 @@
     },
     "Sidebar icons" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أيقونات الشريط الجانبي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8200,6 +8968,12 @@
     },
     "Sign Out…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تسجيل الخروج…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8264,6 +9038,12 @@
     },
     "Signed in" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم تسجيل الدخول"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8328,6 +9108,12 @@
     },
     "Signed in as" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم تسجيل الدخول باسم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8392,6 +9178,12 @@
     },
     "Status" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحالة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8456,6 +9248,12 @@
     },
     "Suggest a Feature" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اقتراح ميزة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8520,6 +9318,12 @@
     },
     "Sync" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المزامنة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8584,6 +9388,12 @@
     },
     "Sync Now" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المزامنة الآن"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8648,6 +9458,12 @@
     },
     "Sync problem" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مشكلة في المزامنة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8712,6 +9528,12 @@
     },
     "Syncing…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ المزامنة…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8777,6 +9599,12 @@
     "Tasks" : {
       "comment" : "Header of the section with the Complete subtasks with parent switch on the iPhone.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المهام"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8841,6 +9669,12 @@
     },
     "Teal" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أزرق مخضر"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8905,6 +9739,12 @@
     },
     "Task text size" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حجم نص المهام"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8969,6 +9809,12 @@
     },
     "Tasks sync with your server, through Cloudflare if configured. Apple handles optional tips. No analytics or tracking." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تتم مزامنة المهام مع خادمك، عبر Cloudflare إذا تم إعداده. تتولى Apple الدعم الاختياري. لا تحليلات ولا تتبّع."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9033,6 +9879,12 @@
     },
     "The key then opens Quick Add over any app." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بعد ذلك يفتح المفتاح الإضافة السريعة فوق أي تطبيق."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9097,6 +9949,12 @@
     },
     "The list you're in" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "القائمة التي أنت فيها"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9161,6 +10019,12 @@
     },
     "The screens Dayline showed when you first opened it." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الشاشات التي عرضها Dayline عند فتحه لأول مرة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9225,6 +10089,12 @@
     },
     "This is sample data; it doesn't sync with a server." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذه بيانات نموذجية؛ ولا تتم مزامنتها مع أي خادم."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9289,6 +10159,12 @@
     },
     "Today & Upcoming" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اليوم والقادمة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9353,6 +10229,12 @@
     },
     "Today goes to your Watch whenever it changes. Send it now if your Watch shows an older list." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يُرسل «اليوم» إلى ساعتك كلما تغيّر. أرسله الآن إذا كانت ساعتك تعرض قائمة أقدم."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9417,6 +10299,12 @@
     },
     "Today on Apple Watch" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«اليوم» على Apple Watch"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9481,6 +10369,12 @@
     },
     "Today sent to Apple Watch" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم إرسال «اليوم» إلى Apple Watch"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9545,6 +10439,12 @@
     },
     "Type the shortcut" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اكتب الاختصار"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9609,6 +10509,12 @@
     },
     "Typing in Quick Add" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الكتابة في الإضافة السريعة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9673,6 +10579,12 @@
     },
     "Unencrypted connection" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اتصال غير مشفّر"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9737,6 +10649,12 @@
     },
     "Unknown" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير معروف"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9801,6 +10719,12 @@
     },
     "Up to date" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "محدَّث"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9865,6 +10789,12 @@
     },
     "Use at least two of ⌃, ⌥ and ⌘, so the shortcut doesn't type a character or start a menu command." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استخدم اثنين على الأقل من ⌃ و⌥ و⌘، حتى لا يكتب الاختصار حرفًا أو يبدأ أمر قائمة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9929,6 +10859,12 @@
     },
     "Version" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإصدار"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9993,6 +10929,12 @@
     },
     "Versions, sync state and recent error codes, for a bug report. Never tokens, cookies, your server's address or task text." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإصدارات وحالة المزامنة ورموز الأخطاء الأخيرة، لتقرير الأخطاء. لا تتضمن أبدًا الرموز المميزة أو ملفات تعريف الارتباط أو عنوان خادمك أو نص المهام."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10057,6 +10999,12 @@
     },
     "Waiting for sign-in" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في انتظار تسجيل الدخول"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10121,6 +11069,12 @@
     },
     "Waiting to send" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في انتظار الإرسال"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10185,6 +11139,12 @@
     },
     "Weekend" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عطلة نهاية الأسبوع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10249,6 +11209,12 @@
     },
     "What leaves this device" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ما يغادر هذا الجهاز"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10313,6 +11279,12 @@
     },
     "What you type in Where. Never Apple, never your position." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ما تكتبه في «أين». لا يذهب أبدًا إلى Apple، ولا يتضمن موقعك أبدًا."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10377,6 +11349,12 @@
     },
     "With recognition on, your server reads your Quick Add text when you're online. Offline, this device reads it." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عند تشغيل التعرف، يقرأ خادمك نص الإضافة السريعة عندما تكون متصلًا. دون اتصال، يقرأه هذا الجهاز."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10441,6 +11419,12 @@
     },
     "You're signed out. Your Watch says so and keeps no changes until you sign in." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لقد سجّلت الخروج. تعرض ساعتك ذلك ولا تحتفظ بأي تغييرات حتى تسجّل الدخول."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10505,6 +11489,12 @@
     },
     "Your Watch shows Today from this iPhone and sends its changes here. When it's out of range, both wait until it's back." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعرض ساعتك «اليوم» من هذا الـ iPhone وترسل تغييراتها إليه. عندما تكون خارج النطاق، ينتظر كلاهما حتى تعود."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10569,6 +11559,12 @@
     },
     "Your server and its map provider" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خادمك ومزوّد الخرائط الخاص به"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10633,6 +11629,12 @@
     },
     "Your server and this device" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خادمك وهذا الجهاز"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10697,6 +11699,12 @@
     },
     "Your tasks" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مهامك"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10761,6 +11769,12 @@
     },
     "Your tasks stay on your server. This device forgets your sign-in and its copy; if changes haven't been sent yet, you're asked first." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تبقى مهامك على خادمك. ينسى هذا الجهاز تسجيل دخولك ونسخته؛ وإذا كانت هناك تغييرات لم تُرسل بعد، فسيُطلب منك التأكيد أولًا."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10825,6 +11839,12 @@
     },
     "Your tasks stay on your server. This iPhone forgets your sign-in and its copy; if changes haven't been sent yet, you're asked first." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تبقى مهامك على خادمك. ينسى هذا الجهاز تسجيل دخولك ونسخته؛ وإذا كانت هناك تغييرات لم تُرسل بعد، فسيُطلب منك التأكيد أولًا."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10889,6 +11909,12 @@
     },
     "macOS uses this shortcut for Emoji & Symbols." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم macOS هذا الاختصار للرموز التعبيرية والرموز."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10953,6 +11979,12 @@
     },
     "macOS uses this shortcut for an accessibility feature." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم macOS هذا الاختصار لميزة من ميزات تسهيلات الاستخدام."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11017,6 +12049,12 @@
     },
     "macOS uses this shortcut for screenshots." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم macOS هذا الاختصار للقطات الشاشة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11081,6 +12119,12 @@
     },
     "macOS uses this shortcut to force quit apps." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم macOS هذا الاختصار لفرض إنهاء التطبيقات."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11145,6 +12189,12 @@
     },
     "macOS uses this shortcut to lock the screen." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم macOS هذا الاختصار لقفل الشاشة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11209,6 +12259,12 @@
     },
     "macOS uses this shortcut to open a Finder search window." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم macOS هذا الاختصار لفتح نافذة بحث في Finder."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11273,6 +12329,12 @@
     },
     "macOS uses this shortcut to show and hide the Dock." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم macOS هذا الاختصار لإظهار Dock وإخفائه."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11337,6 +12399,12 @@
     },
     "macOS uses this shortcut to switch input sources." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم macOS هذا الاختصار للتبديل بين مصادر الإدخال."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11401,6 +12469,12 @@
     },
     "“Add Task” adds a task without opening the app; “New Task” opens Quick Add. Ask Siri, search in Spotlight or put one on the Action Button." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يضيف «إضافة مهمة» مهمة دون فتح التطبيق؛ ويفتح «مهمة جديدة» الإضافة السريعة. اطلب من Siri، أو ابحث في Spotlight، أو ضع أحدهما على زر الإجراء."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11465,6 +12539,12 @@
     },
     "“Add Task” adds a task without opening the app; “New Task” opens Quick Add. Find them in Spotlight and the Shortcuts app." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يضيف «إضافة مهمة» مهمة دون فتح التطبيق؛ ويفتح «مهمة جديدة» الإضافة السريعة. تجدهما في Spotlight وتطبيق الاختصارات."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11529,6 +12609,12 @@
     },
     "“Weekend” in the When picker moves a task to this day." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ينقل «عطلة نهاية الأسبوع» في منتقي «متى» المهمة إلى هذا اليوم."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",

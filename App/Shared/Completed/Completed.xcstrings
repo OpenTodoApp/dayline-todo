@@ -4,6 +4,12 @@
     "%lld completed" : {
       "comment" : "Mac window subtitle on the Completed list: how many completed tasks it shows.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المكتملة: %lld"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -69,6 +75,12 @@
     "Completed" : {
       "comment" : "Title of the Completed list (completed tasks, newest first), its row under Projects, its Mac sidebar item and a project's Completed heading.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المكتملة"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -134,6 +146,12 @@
     "Completed tasks come from the copy on this device, so this list also works offline." : {
       "comment" : "Footer under the Completed list: where the rows come from.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تأتي المهام المكتملة من النسخة الموجودة على هذا الجهاز، لذلك تعمل هذه القائمة أيضًا دون اتصال."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -199,6 +217,12 @@
     "Completed, %lld" : {
       "comment" : "VoiceOver: the Completed heading under a project's open tasks, with the number of completed tasks, e.g. \"Completed, 3\".",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المكتملة، %lld"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -264,6 +288,12 @@
     "Mark as Not Done" : {
       "comment" : "Swipe action on a completed task: reopen it.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وضع علامة كغير مكتملة"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -329,6 +359,12 @@
     "No completed tasks" : {
       "comment" : "Under a project's open tasks while Show Completed is on and the project has no completed task.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد مهام مكتملة"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -394,6 +430,12 @@
     "Nothing completed yet" : {
       "comment" : "Empty Completed list: title.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يكتمل شيء بعد"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -459,6 +501,12 @@
     "Show Completed" : {
       "comment" : "Switch in a project's … menu: also show the project's completed tasks below the open ones.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عرض المكتملة"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -524,6 +572,12 @@
     "Show More" : {
       "comment" : "Button at the end of the Completed list (and a project's completed tasks) that loads the next page of older completed tasks.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عرض المزيد"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -589,6 +643,12 @@
     "Tasks you complete show up here, newest first." : {
       "comment" : "Empty Completed list: description.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تظهر هنا المهام التي تكملها، الأحدث أولًا."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -654,6 +714,12 @@
     "This task can't be reopened here." : {
       "comment" : "Under a completed task in the Completed list whose circle is off because this app would refuse to reopen it.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن إعادة فتح هذه المهمة هنا."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -719,6 +785,12 @@
     "Today" : {
       "comment" : "Day heading in the Completed list: tasks completed today.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اليوم"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -784,6 +856,12 @@
     "Yesterday" : {
       "comment" : "Day heading in the Completed list: tasks completed yesterday.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أمس"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",

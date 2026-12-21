@@ -4,6 +4,48 @@
     "%lld open tasks today" : {
       "comment" : "VoiceOver label of the Today complication: how many tasks are open today.",
       "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "لا توجد مهام مفتوحة اليوم"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "مهمة مفتوحة واحدة اليوم"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "مهمتان مفتوحتان اليوم"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld مهام مفتوحة اليوم"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld مهمة مفتوحة اليوم"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld مهمة مفتوحة اليوم"
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "variations" : {
             "plural" : {
@@ -165,6 +207,12 @@
     "Couldn't open a new task. Open Dayline and add it there." : {
       "comment" : "Error of the Watch's New Task control when its request could not reach the Watch app (no App Group, or the shared folder could not be written).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر فتح مهمة جديدة. افتح Dayline وأضفها هناك."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -230,6 +278,12 @@
     "Due %@" : {
       "comment" : "Smart Stack card of a task due at a time; the placeholder is the time, e.g. 15:00.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مستحقة %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -295,6 +349,12 @@
     "New Task" : {
       "comment" : "Name of the Watch's New Task control's action.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مهمة جديدة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -360,6 +420,12 @@
     "No open tasks today" : {
       "comment" : "VoiceOver label of the Today complication when nothing is left today.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد مهام مفتوحة اليوم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -425,6 +491,12 @@
     "Nothing open" : {
       "comment" : "Rectangular complication, under the header Today, when nothing is left today.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا شيء مفتوح"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -490,6 +562,12 @@
     "Open Dayline on iPhone" : {
       "comment" : "Complication before the iPhone sent Today, or when the Today it sent is too old.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افتح Dayline على iPhone"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -555,6 +633,12 @@
     "Opens Dayline to dictate a task." : {
       "comment" : "Description of the Watch's New Task control's action.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يفتح Dayline لإملاء مهمة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -620,6 +704,12 @@
     "Overdue: %@" : {
       "comment" : "VoiceOver label of an overdue task in the rectangular complication; the placeholder is its title.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متأخرة: %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -685,6 +775,12 @@
     "Sign in on iPhone" : {
       "comment" : "Complication while the iPhone app is signed out or shows its sample data.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سجّل الدخول على iPhone"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -750,6 +846,12 @@
     "Today" : {
       "comment" : "Header of the rectangular complication and label of the corner complication.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اليوم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -815,6 +917,48 @@
     "Today: %lld open" : {
       "comment" : "Inline complication: how many tasks are open today. No noun, so both forms read the same.",
       "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "اليوم: %lld مفتوحة"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "اليوم: %lld مفتوحة"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "اليوم: %lld مفتوحة"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "اليوم: %lld مفتوحة"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "اليوم: %lld مفتوحة"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "اليوم: %lld مفتوحة"
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "variations" : {
             "plural" : {
@@ -976,6 +1120,12 @@
     "Today: nothing open" : {
       "comment" : "Inline complication when nothing is left today.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اليوم: لا شيء مفتوح"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",

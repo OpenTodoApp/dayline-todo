@@ -3,6 +3,12 @@
   "strings" : {
     "Refresh" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحديث"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",

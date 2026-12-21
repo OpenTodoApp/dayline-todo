@@ -4,6 +4,12 @@
     "Archived projects only" : {
       "comment" : "Switch in the project overview.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المشاريع المؤرشفة فقط"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -69,6 +75,12 @@
     "Manage %@" : {
       "comment" : "VoiceOver: the “…” button of a project in the overview. The value is the project's name.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إدارة %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -134,6 +146,12 @@
     "No archived projects" : {
       "comment" : "The project overview with “Archived projects only” on and none archived.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد مشاريع مؤرشفة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -199,6 +217,12 @@
     "No tasks" : {
       "comment" : "VoiceOver: a project's progress, shown as a dash, when it has no tasks.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد مهام"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -264,6 +288,12 @@
     "Progress unknown" : {
       "comment" : "VoiceOver: a project's progress, shown as a dash, while its completed tasks have not loaded.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التقدم غير معروف"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -329,6 +359,12 @@
     "Project Overview" : {
       "comment" : "Title of the page that lists every project with its progress, and the iPhone's button that opens it.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نظرة عامة على المشاريع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",

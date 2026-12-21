@@ -5,6 +5,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ بعد الإكمال"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -71,6 +77,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ و%2$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -137,6 +149,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ حتى %2$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -203,6 +221,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@، عدد المرات: %2$lld"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -269,6 +293,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@، مرة واحدة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -333,6 +363,12 @@
     },
     "Cancel" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إلغاء"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -399,6 +435,12 @@
       "comment" : "The undo status after completing one occurrence of a repeating task (UndoActionText in OpenTodoFeatures, issue #410): the title, the occurrence's day and the next day; looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم الإكمال: %1$@ (%2$@). التالي: %3$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -465,6 +507,12 @@
       "comment" : "The undo status after completing one occurrence of a repeating task (UndoActionText in OpenTodoFeatures, issue #410): the title, the occurrence's day and the next day; looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم الإكمال: %1$@ (%2$@). كان هذا الأخير."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -529,6 +577,12 @@
     },
     "Custom Repeat" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تكرار مخصص"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -593,6 +647,12 @@
     },
     "Custom…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مخصص…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -657,6 +717,12 @@
     },
     "Done" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -723,6 +789,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل %lld يوم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -789,6 +861,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل %lld شهر"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -855,6 +933,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل %lld أسبوع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -921,6 +1005,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل %1$lld أسبوع، %2$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -987,6 +1077,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل %lld سنة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1053,6 +1149,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل يوم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1119,6 +1221,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل شهر"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1185,6 +1293,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل شهر في اليوم %lld"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1251,6 +1365,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل شهر في %@ الأول"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1317,6 +1437,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل شهر في أول يوم عمل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1383,6 +1509,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل شهر في %@ الرابع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1449,6 +1581,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل شهر في رابع يوم عمل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1515,6 +1653,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل شهر في %@ الأخير"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1581,6 +1725,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل شهر في آخر يوم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1647,6 +1797,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل شهر في آخر يوم عمل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1713,6 +1869,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل شهر في %@ الثاني"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1779,6 +1941,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل شهر في ثاني يوم عمل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1845,6 +2013,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل شهر في %@ الثالث"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1911,6 +2085,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل شهر في ثالث يوم عمل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1977,6 +2157,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل أسبوع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2043,6 +2229,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل أسبوع، %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2109,6 +2301,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل يوم عمل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2175,6 +2373,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل سنة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2241,6 +2445,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل سنة في %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2307,6 +2517,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل سنة في %1$@ الأول من %2$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2373,6 +2589,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل سنة في %1$@ الرابع من %2$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2439,6 +2661,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل سنة في %1$@ الأخير من %2$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2505,6 +2733,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل سنة في %1$@ الثاني من %2$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2571,6 +2805,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل سنة في %1$@ الثالث من %2$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2635,6 +2875,12 @@
     },
     "Never" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أبدًا"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2699,6 +2945,12 @@
     },
     "Not a rule I understand" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قاعدة غير مفهومة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2763,6 +3015,12 @@
     },
     "Opens the repeat choices" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يفتح خيارات التكرار"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2827,6 +3085,12 @@
     },
     "Remove repetition" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إزالة التكرار"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2891,6 +3155,12 @@
     },
     "Repeat" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التكرار"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2955,6 +3225,12 @@
     },
     "Repeat Change" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تغيير التكرار"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3019,6 +3295,12 @@
     },
     "Repeat changed" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم تغيير التكرار"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3083,6 +3365,12 @@
     },
     "Repeat stopped" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم إيقاف التكرار"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3147,6 +3435,12 @@
     },
     "Repeat: %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التكرار: %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3211,6 +3505,12 @@
     },
     "Rule" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "القاعدة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3275,6 +3575,12 @@
     },
     "Rules are written in English, as in the web app: every day, every 2 weeks on monday, every 15th, every last friday, every 3 days after completion, every week for 10 times." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تُكتب القواعد بالإنجليزية، كما في تطبيق الويب: every day، every 2 weeks on monday، every 15th، every last friday، every 3 days after completion، every week for 10 times."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3339,6 +3645,12 @@
     },
     "Stop Repeating" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إيقاف التكرار"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3403,6 +3715,12 @@
     },
     "every 2 weeks on monday" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "every 2 weeks on monday"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",

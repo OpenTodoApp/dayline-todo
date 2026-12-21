@@ -4,6 +4,12 @@
     "%@ assigned you a task" : {
       "comment" : "A notification title: the member named (issue #334) assigned the user a task.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كلّفك %@ بمهمة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -69,6 +75,12 @@
     "%@ commented" : {
       "comment" : "A notification title: the member named commented on the user's task.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "علّق %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -134,6 +146,12 @@
     "%@ completed a task" : {
       "comment" : "A notification title: the member named completed a task assigned to the user.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أكمل %@ مهمة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -199,6 +217,12 @@
     "%@ reopened a task" : {
       "comment" : "A notification title: the member named reopened a task assigned to the user.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أعاد %@ فتح مهمة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -264,6 +288,12 @@
     "%@: %@" : {
       "comment" : "A comment notification's text: the task's title, then the start of the comment.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -329,6 +359,12 @@
     "A shared task" : {
       "comment" : "A notification's text in place of a task title that can't be shown (encrypted).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مهمة مشتركة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -394,6 +430,12 @@
     "Assigned to me" : {
       "comment" : "Settings › Notifications › Shared Tasks: a switch.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المكلَّفة لي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -459,6 +501,12 @@
     "Assigned to you" : {
       "comment" : "A notification's title: someone else assigned the user a task.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مكلَّفة لك"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -524,6 +572,12 @@
     "Comments on my tasks" : {
       "comment" : "Settings › Notifications › Shared Tasks: a switch.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التعليقات على مهامي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -589,6 +643,12 @@
     "Completed by a team member" : {
       "comment" : "A notification's title: someone else completed a task assigned to the user.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أكملها عضو في الفريق"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -654,6 +714,12 @@
     "Completed or reopened" : {
       "comment" : "Settings › Notifications › Shared Tasks: a switch.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مكتملة أو أعيد فتحها"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -719,6 +785,12 @@
     "New comment" : {
       "comment" : "A notification's title: someone else commented on the user's task.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعليق جديد"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -783,6 +855,12 @@
     },
     "Notifications for Dayline are off in the system Settings." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإشعارات متوقفة لـ Dayline في «الإعدادات» بالنظام."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -848,6 +926,12 @@
     "Reopened by a team member" : {
       "comment" : "A notification's title: someone else reopened a task assigned to the user.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أعاد فتحها عضو في الفريق"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -913,6 +997,12 @@
     "Shared Tasks" : {
       "comment" : "Settings › Notifications: the section of the team notifications.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المهام المشتركة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -978,6 +1068,12 @@
     "When someone else assigns you a task, completes or reopens a task assigned to you, or comments on a task assigned to you or created by you. They arrive when this device syncs, at most one per task every five minutes." : {
       "comment" : "Settings › Notifications › Shared Tasks: the footer.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عندما يكلّفك شخص آخر بمهمة، أو يكمل أو يعيد فتح مهمة مكلَّفة لك، أو يعلّق على مهمة مكلَّفة لك أو أنشأتها أنت. تصل عند مزامنة هذا الجهاز، بحد أقصى إشعار واحد لكل مهمة كل خمس دقائق."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",

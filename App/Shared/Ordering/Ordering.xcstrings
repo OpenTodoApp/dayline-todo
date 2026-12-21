@@ -4,6 +4,12 @@
     "Cancel" : {
       "comment" : "Closes the Move to… choices without moving the task.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إلغاء"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -69,6 +75,12 @@
     "Move Down" : {
       "comment" : "A VoiceOver action on a task row: moves the task one place down in its list.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نقل لأسفل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -134,6 +146,12 @@
     "Move Up" : {
       "comment" : "A VoiceOver action on a task row: moves the task one place up in its list.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نقل لأعلى"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -199,6 +217,12 @@
     "Move to…" : {
       "comment" : "A VoiceOver action on a task row: offers the other sections, the Inbox or the days to move the task to.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نقل إلى…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -264,6 +288,12 @@
     "Move “%@” to" : {
       "comment" : "The title of the Move to… choices; %@ is the task's title.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نقل «%@» إلى"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -329,6 +359,12 @@
     "Order changed" : {
       "comment" : "Undo: a task moved within its list.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم تغيير الترتيب"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -394,6 +430,12 @@
     "Reorder" : {
       "comment" : "The Mac's Edit menu: Undo Reorder, after a task moved within its list.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعادة الترتيب"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",

@@ -3,6 +3,12 @@
   "strings": {
     "%@ (guest)": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (ضيف)"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -67,6 +73,12 @@
     },
     "%@ tracked": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم تتبّع %@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -131,6 +143,48 @@
     },
     "%lld added": {
       "localizations": {
+        "ar": {
+          "variations": {
+            "plural": {
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "المُضافة: %lld"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "المُضافة: %lld"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "المُضافة: %lld"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "المُضافة: %lld"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "المُضافة: %lld"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "المُضافة: %lld"
+                }
+              }
+            }
+          }
+        },
         "de": {
           "variations": {
             "plural": {
@@ -291,6 +345,48 @@
     },
     "%lld changes": {
       "localizations": {
+        "ar": {
+          "variations": {
+            "plural": {
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "لا توجد تغييرات"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "تغيير واحد"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "تغييران"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld تغييرات"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld تغييرًا"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld تغيير"
+                }
+              }
+            }
+          }
+        },
         "de": {
           "variations": {
             "plural": {
@@ -451,6 +547,48 @@
     },
     "%lld comments": {
       "localizations": {
+        "ar": {
+          "variations": {
+            "plural": {
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "لا توجد تعليقات"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "تعليق واحد"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "تعليقان"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld تعليقات"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld تعليقًا"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld تعليق"
+                }
+              }
+            }
+          }
+        },
         "de": {
           "variations": {
             "plural": {
@@ -611,6 +749,12 @@
     },
     "%lld completed": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المكتملة: %lld"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -675,6 +819,12 @@
     },
     "%lld selected": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المحددة: %lld"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -739,6 +889,12 @@
     },
     "Activity is not available for this workspace": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النشاط غير متوفر لمساحة العمل هذه"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -803,6 +959,12 @@
     },
     "Activity needs a new sign-in": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحتاج النشاط إلى تسجيل دخول جديد"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -867,6 +1029,12 @@
     },
     "Added": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المُضافة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -931,6 +1099,12 @@
     },
     "All Projects": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل المشاريع"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -995,6 +1169,12 @@
     },
     "All Types": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل الأنواع"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1059,6 +1239,12 @@
     },
     "All changes": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل التغييرات"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1123,6 +1309,12 @@
     },
     "Archived": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المؤرشفة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1187,6 +1379,12 @@
     },
     "Assigned": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التكليف"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1251,6 +1449,12 @@
     },
     "Assigned to %@": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مكلَّفة لـ %@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1315,6 +1519,12 @@
     },
     "Assigned to you": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مكلَّفة لك"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1379,6 +1589,12 @@
     },
     "Assignment removed": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمت إزالة التكليف"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1443,6 +1659,12 @@
     },
     "Assignments": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التكليفات"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1507,6 +1729,12 @@
     },
     "Automation": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأتمتة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1571,6 +1799,12 @@
     },
     "Changed": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم التغيير"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1635,6 +1869,12 @@
     },
     "Comment added": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمت إضافة تعليق"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1699,6 +1939,12 @@
     },
     "Comment deleted": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم حذف تعليق"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1763,6 +2009,12 @@
     },
     "Comment edited": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم تحرير تعليق"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1827,6 +2079,12 @@
     },
     "Comments": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التعليقات"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1891,6 +2149,12 @@
     },
     "Completed": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المكتملة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1955,6 +2219,12 @@
     },
     "Couldn’t load the server’s activity": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر تحميل نشاط الخادم"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2019,6 +2289,12 @@
     },
     "Custom": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مخصص"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2083,6 +2359,12 @@
     },
     "Deleted": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المحذوفة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2147,6 +2429,12 @@
     },
     "Dependencies changed": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم تغيير التبعيات"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2211,6 +2499,12 @@
     },
     "Edited": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم التحرير"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2275,6 +2569,12 @@
     },
     "Encrypted": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مشفّر"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2339,6 +2639,12 @@
     },
     "Encrypted project": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مشروع مشفّر"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2403,6 +2709,12 @@
     },
     "Everyone": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الجميع"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2467,6 +2779,12 @@
     },
     "From": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2531,6 +2849,12 @@
     },
     "Guest": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ضيف"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2595,6 +2919,12 @@
     },
     "Inbox": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صندوق الوارد"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2659,6 +2989,12 @@
     },
     "It was deleted, or you no longer have access to its project.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم حذفها، أو لم يعد لديك وصول إلى مشروعها."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2723,6 +3059,12 @@
     },
     "Last 30 Days": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آخر 30 يومًا"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2787,6 +3129,12 @@
     },
     "Last 7 Days": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آخر 7 أيام"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2851,6 +3199,12 @@
     },
     "Load Older Activity": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحميل النشاط الأقدم"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2915,6 +3269,12 @@
     },
     "Loading activity…": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ تحميل النشاط…"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2979,6 +3339,12 @@
     },
     "Marked as not done": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم وضع علامة كغير مكتملة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3043,6 +3409,12 @@
     },
     "Moved": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم النقل"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3107,6 +3479,12 @@
     },
     "No activity": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يوجد نشاط"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3171,6 +3549,12 @@
     },
     "No server activity here": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يوجد نشاط للخادم هنا"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3235,6 +3619,12 @@
     },
     "Nothing in this period matches the filters.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا شيء في هذه الفترة يطابق عوامل التصفية."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3299,6 +3689,12 @@
     },
     "OK": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حسنًا"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3363,6 +3759,12 @@
     },
     "Offline": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غير متصل"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3427,6 +3829,12 @@
     },
     "Older activity couldn’t be loaded.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر تحميل النشاط الأقدم."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3491,6 +3899,12 @@
     },
     "Only the activity loaded so far is counted.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُحتسب فقط النشاط الذي تم تحميله حتى الآن."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3555,6 +3969,12 @@
     },
     "Opens the task": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يفتح المهمة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3619,6 +4039,12 @@
     },
     "Other changes": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغييرات أخرى"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3683,6 +4109,12 @@
     },
     "Period": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفترة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3747,6 +4179,12 @@
     },
     "Person": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الشخص"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3811,6 +4249,12 @@
     },
     "Person not recorded": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الشخص غير مسجَّل"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3875,6 +4319,12 @@
     },
     "Project": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المشروع"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3939,6 +4389,12 @@
     },
     "Project added": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمت إضافة المشروع"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4003,6 +4459,12 @@
     },
     "Project deleted": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم حذف المشروع"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4067,6 +4529,12 @@
     },
     "Public link": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رابط عام"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4131,6 +4599,12 @@
     },
     "Reporting": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التقارير"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4195,6 +4669,12 @@
     },
     "Rescheduled": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمت إعادة الجدولة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4259,6 +4739,12 @@
     },
     "Restored": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمت الاستعادة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4323,6 +4809,12 @@
     },
     "Someone else": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شخص آخر"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4387,6 +4879,12 @@
     },
     "Summary": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الملخص"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4451,6 +4949,12 @@
     },
     "Task not on this device": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المهمة ليست على هذا الجهاز"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4515,6 +5019,12 @@
     },
     "Team": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفريق"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4579,6 +5089,12 @@
     },
     "These changes were loaded earlier. Newer ones are missing until the server answers.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم تحميل هذه التغييرات سابقًا. التغييرات الأحدث مفقودة حتى يستجيب الخادم."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4643,6 +5159,12 @@
     },
     "This list is incomplete. It shows only what this device stores: tasks and projects added or deleted, tasks completed, and comments. Other changes and some names are missing.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذه القائمة غير مكتملة. تعرض فقط ما يخزنه هذا الجهاز: المهام والمشاريع المضافة أو المحذوفة، والمهام المكتملة، والتعليقات. التغييرات الأخرى وبعض الأسماء مفقودة."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4707,6 +5229,12 @@
     },
     "Time tracked": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الوقت المتتبَّع"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4771,6 +5299,12 @@
     },
     "To": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إلى"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4835,6 +5369,12 @@
     },
     "Today": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليوم"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4899,6 +5439,12 @@
     },
     "Tracked %@": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم تتبّع %@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4963,6 +5509,12 @@
     },
     "Tracked time changed": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم تغيير الوقت المتتبَّع"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5027,6 +5579,12 @@
     },
     "Try Again": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعادة المحاولة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5091,6 +5649,12 @@
     },
     "Type": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النوع"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5155,6 +5719,12 @@
     },
     "Unarchived": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم إلغاء الأرشفة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5219,6 +5789,12 @@
     },
     "Untitled": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بلا عنوان"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5283,6 +5859,12 @@
     },
     "Without a person": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بدون شخص"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5347,6 +5929,12 @@
     },
     "Yesterday": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أمس"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5411,6 +5999,12 @@
     },
     "You": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنت"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
