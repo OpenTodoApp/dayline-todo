@@ -12,8 +12,9 @@ import Testing
 /// Issue #81: a move of a shared task out to a personal destination in an encrypted Debug
 /// session. Upstream does it as a personal copy plus a tombstone of the shared original:
 /// only the tombstones are recorded, as ``SharingOrigin/removedFromShared`` under the source
-/// project and owner. The copies stay personal. Undo is local only; once the move may have
-/// been sent it is refused whole.
+/// project and owner. The copies stay personal. Undo before sync is local only; once the
+/// move may have been sent, a single task is restored only after a fresh confirmation, and
+/// only the original's restore is recorded.
 @Suite("LiveRepository: moving a task out of a shared project")
 struct LiveSharedWithdrawalTests {
     private static let me: UserID = "u-me"
@@ -29,11 +30,17 @@ struct LiveSharedWithdrawalTests {
         ])
     ]
 
-    /// Records every request; a move out must never ask.
+    /// Records every request; a move out must never ask. ``answer`` decides each one
+    /// (confirmed by default) and may change the store while the user is asked.
     final class Requests: @unchecked Sendable {
         private let lock = NSLock()
         private var _all: [SharedDisclosureRequest] = []
+        private var _answer: @Sendable (SharedDisclosureRequest) async -> Bool = { _ in true }
         var all: [SharedDisclosureRequest] { lock.withLock { _all } }
+        var answer: @Sendable (SharedDisclosureRequest) async -> Bool {
+            get { lock.withLock { _answer } }
+            set { lock.withLock { _answer = newValue } }
+        }
         fileprivate func add(_ request: SharedDisclosureRequest) { lock.withLock { _all.append(request) } }
     }
 
@@ -42,7 +49,7 @@ struct LiveSharedWithdrawalTests {
 
         func confirm(_ request: SharedDisclosureRequest) async -> Bool {
             requests.add(request)
-            return true
+            return await requests.answer(request)
         }
     }
 
@@ -161,24 +168,174 @@ struct LiveSharedWithdrawalTests {
         #expect(try await intents(h).isEmpty)
     }
 
-    @Test("Undo after sync claimed the move is refused whole and stays available")
-    func undoAfterAttemptRefused() async throws {
+    /// Marks every op of `command` as handed to the network.
+    private func attempt(_ command: CommandID, _ h: Harness) async throws {
+        try await h.store.write { tx in
+            let ops = try tx.pendingOps(.command(command), limit: nil)
+            try tx.incrementAttempts(ofOps: ops.map(\.id))
+        }
+    }
+
+    /// Replaces the cached memberships' owner of the renovation project.
+    private static func setOwner(_ owner: String, in tx: any LocalStoreTransaction) throws {
+        var list = memberships
+        list[0] = .object([
+            "projectId": .string("renovation"), "role": .string("editor"), "ownerId": .string(owner),
+            "members": .array([]),
+        ])
+        try tx.setSyncMetadata(JSONEncoder().encode(list), for: "memberships")
+    }
+
+    @Test("Undo after sync claimed the move restores the original only after a fresh confirmation")
+    func undoAfterAttemptRestoresWithConfirmation() async throws {
         let requests = Requests()
         let (h, repository) = try await session(requests)
         let (moveID, copy) = try await moveOut(h, repository)
-        try await h.store.write { tx in
-            let ops = try tx.pendingOps(.command(moveID), limit: nil)
-            try tx.incrementAttempts(ofOps: ops.map(\.id))
+        try await attempt(moveID, h)
+        let before = try await intents(h)
+
+        let restoreID = try await repository.undo(moveID)
+
+        let request = try #require(requests.all.first)
+        #expect(requests.all.count == 1)
+        #expect(request.operation == .createSharedTask(notes: nil))
+        #expect(request.commandID == restoreID)
+        #expect(request.taskID == "theirs")
+        #expect(request.destinationProjectID == "renovation")
+        #expect(request.ownerID == "u-alex")
+        #expect(request.title == "Paint")
+        #expect(request.taskCount == 1)
+        #expect(request.destinationName == "Renovation")
+        // Only the original's restore: nothing of the personal copy is shown or sent.
+        let restore = try #require(request.contentRevision.first)
+        #expect(request.contentRevision.count == 1)
+        #expect(restore.id == "theirs" && restore.field == "deleted_at" && restore.value == .null)
+        #expect(restore.previous != nil)
+
+        #expect(try await h.task("theirs")?.isDeleted == false)
+        #expect(try await h.task(copy)?.isDeleted == true)
+        let restoreOps = try await h.store.pendingOps(.command(restoreID), limit: nil)
+        let restoreOp = try #require(restoreOps.first)
+        #expect(restoreOps.count == 1)
+        #expect(restoreOp.entity == .task("theirs") && restoreOp.field == "deleted_at")
+        let recorded = try await intents(h)
+        let added = recorded.filter { !before.contains($0) }
+        #expect(added.map(\.opID) == [restoreOp.id.rawValue])
+        #expect(added.first?.origin == .shared)
+        #expect(added.first?.projectID == "renovation")
+        #expect(added.first?.ownerID == "u-alex")
+        #expect(!recorded.contains { $0.entity.id == copy.rawValue })
+        let authorization = try await authorization(h)
+        #expect(authorization.isAuthorized)
+        let device = try await h.store.read { tx in try tx.syncCheckpoint().deviceID }
+        let copyOps = try await h.store.pendingOps(.entity(.task(copy)), limit: nil)
+        #expect(copyOps.contains { $0.commandID != moveID && $0.field == "deleted_at" })
+        for op in copyOps {
+            let wire = try #require(OutboxBatchPlanner.wireOp(op, deviceID: device))
+            #expect(authorization.exchangeScope(for: wire) == .personal)
         }
+
+        // Redo moves out afresh, without asking: a move out discloses nothing.
+        try await repository.undo(restoreID)
+        let next = try #require(await repository.replacement(of: "theirs"))
+        #expect(next != copy)
+        #expect(requests.all.count == 1)
+        #expect(try await h.task("theirs")?.isDeleted == true)
+        #expect(try await h.task(next)?.projectID == "garden")
+        #expect(try await authorization(h).isAuthorized)
+    }
+
+    @Test("A declined restore writes nothing and stays available")
+    func restoreDeclined() async throws {
+        let requests = Requests()
+        let (h, repository) = try await session(requests)
+        let (moveID, copy) = try await moveOut(h, repository)
+        try await attempt(moveID, h)
         let outbox = try await h.outbox()
         let recorded = try await intents(h)
+        requests.answer = { _ in false }
 
-        await #expect(throws: SharedDisclosureError.inverseUnsupported) { try await repository.undo(moveID) }
+        await #expect(throws: SharedDisclosureError.declined) { try await repository.undo(moveID) }
         #expect(try await h.outbox() == outbox)
         #expect(try await intents(h) == recorded)
         #expect(try await h.task("theirs")?.isDeleted == true)
         #expect(try await h.task(copy)?.isDeleted == false)
+
+        requests.answer = { _ in true }
+        try await repository.undo(moveID)
+        #expect(requests.all.count == 2)
+        #expect(try await h.task("theirs")?.isDeleted == false)
+    }
+
+    @Test("A restore is refused, writing nothing, when the owner changes while the user is asked")
+    func restoreChangedDuringPrompt() async throws {
+        let requests = Requests()
+        let (h, repository) = try await session(requests)
+        let (moveID, copy) = try await moveOut(h, repository)
+        try await attempt(moveID, h)
+        let outbox = try await h.outbox()
+        let recorded = try await intents(h)
+        let store = h.store
+        requests.answer = { _ in
+            (try? await store.write { tx in try Self.setOwner("u-sam", in: tx) }) != nil
+        }
+
+        await #expect(throws: SharedDisclosureError.changed) { try await repository.undo(moveID) }
+        #expect(requests.all.count == 1)
+        #expect(try await h.outbox() == outbox)
+        #expect(try await intents(h) == recorded)
+        #expect(try await h.task("theirs")?.isDeleted == true)
+        #expect(try await h.task(copy)?.isDeleted == false)
+    }
+
+    @Test(
+        "A restore is refused before asking when the copy was edited or the owner changed",
+        arguments: [true, false])
+    func restoreRefusedBeforePrompt(editCopy: Bool) async throws {
+        let requests = Requests()
+        let (h, repository) = try await session(requests)
+        let (moveID, copy) = try await moveOut(h, repository)
+        try await attempt(moveID, h)
+        let now = h.clock.now
+        try await h.store.write { tx in
+            if editCopy {
+                try LocalStructure.apply(
+                    [
+                        FieldWrite(
+                            .task, copy.rawValue, "title", .string("Paint, privately"), previous: .string("Paint"))
+                    ],
+                    commandID: .generate(), now: now, in: tx)
+            } else {
+                try Self.setOwner("u-sam", in: tx)
+            }
+        }
+        let outbox = try await h.outbox()
+        let recorded = try await intents(h)
+
+        await #expect(throws: SharedDisclosureError.changed) { try await repository.undo(moveID) }
+        #expect(requests.all.isEmpty)
+        #expect(try await h.outbox() == outbox)
+        #expect(try await intents(h) == recorded)
+        #expect(try await h.task("theirs")?.isDeleted == true)
+    }
+
+    @Test("A sent move of a task with subtasks is refused whole without asking")
+    func subtreeAfterAttemptRefused() async throws {
+        let requests = Requests()
+        let (h, repository) = try await session(requests)
+        h.server.seed(
+            TaskItem(
+                id: "child", title: "Sand", projectID: "renovation", parentID: "theirs",
+                createdAt: Fixtures.referenceDate))
+        await h.repository.refresh()
+        let (moveID, _) = try await moveOut(h, repository)
+        try await attempt(moveID, h)
+        let outbox = try await h.outbox()
+
         await #expect(throws: SharedDisclosureError.inverseUnsupported) { try await repository.undo(moveID) }
+        #expect(requests.all.isEmpty)
+        #expect(try await h.outbox() == outbox)
+        #expect(try await h.task("theirs")?.isDeleted == true)
     }
 
     @Test("A redo is refused, writing nothing, once the destination has become shared")
