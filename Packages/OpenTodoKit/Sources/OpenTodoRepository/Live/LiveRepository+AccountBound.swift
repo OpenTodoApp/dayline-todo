@@ -28,9 +28,7 @@ package struct AccountBoundDatabase: Sendable {
         self.store = store
     }
 
-    // The device key may be gone at the next launch. Pending edits still belong
-    // to the encrypted account. The marker contains no user data or key material.
-    static let encryptionMarker = "requires_encrypted_sync"
+    static let encryptionMarker = AccountIdentity.encryptionMarker
 
     package func requireEncryption() async throws {
         try await store.write { tx in

@@ -1149,7 +1149,7 @@ public actor LiveRepository: Repository {
             case let .create(_, task):
                 // The encrypted shared outbox cannot authorize a parent relationship.
                 // Refuse the entire write before a child can block the rest of the queue.
-                if let parentID = task.parentID, try tx.syncMetadata(AccountBoundDatabase.encryptionMarker) != nil {
+                if let parentID = task.parentID, try tx.syncMetadata(AccountIdentity.encryptionMarker) != nil {
                     let memberships = try TeamDirectory.read(tx)
                     var next: TaskID? = parentID
                     var seen: Set<TaskID> = [task.id]

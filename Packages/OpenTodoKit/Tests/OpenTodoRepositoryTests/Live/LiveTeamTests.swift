@@ -49,6 +49,24 @@ struct LiveTeamTests {
         return h
     }
 
+    @Test("The stored encryption marker protects shared subtasks even without CryptoKit", arguments: StoreKind.allCases)
+    func sharedSubtaskMarker(kind: StoreKind) async throws {
+        let parent = task("parent", project: "renovation")
+        let child = TaskItem(id: "child", title: "Sand", parentID: parent.id, createdAt: Fixtures.referenceDate)
+        let marked = try await pulled(kind, [parent])
+        try await marked.store.write { try $0.setSyncMetadata(Data([1]), for: "requires_encrypted_sync") }
+        await #expect(throws: CommandError.unsupported(child.id, .readOnlyProject)) {
+            try await marked.repository.perform(.create(id: .generate(), task: child))
+        }
+        #expect(try await marked.task(child.id) == nil)
+        #expect(try await marked.outbox().isEmpty)
+
+        let ordinary = try await pulled(kind, [parent])
+        try await ordinary.repository.perform(.create(id: .generate(), task: child))
+        #expect(try await ordinary.task(child.id)?.parentID == parent.id)
+        #expect(try await !ordinary.outbox().isEmpty)
+    }
+
     @Test("team() carries the account ID and the stored memberships", arguments: StoreKind.allCases)
     func team(kind: StoreKind) async throws {
         let h = try await pulled(kind, [])
