@@ -7,6 +7,7 @@ import Synchronization
 /// The transport rejected the complete encoded body before submitting any operations.
 package enum SyncPreflightError: Error {
     case bodyTooLarge
+    case refreshMemberships
 }
 
 /// Sends one exchange (`POST /api/v1/sync`). ``OpenTodoClient`` is the real one.

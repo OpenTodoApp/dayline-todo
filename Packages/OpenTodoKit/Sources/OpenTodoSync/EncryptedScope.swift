@@ -4,7 +4,7 @@ import OpenTodoPersistence
 
 // Encrypted accounts only (issue #81). The staged transport checks the planned request
 // against the same account's outbox on every exchange. Memberships are a local snapshot,
-// not consent to disclose a queued edit. Shared uploads stay blocked in that transport.
+// not consent to disclose a queued edit. The transport requires separate intent evidence.
 
 /// One entity as the wire names it: `entity` and `entityId` of a ``SyncOp``. Kinds stay
 /// strings, so an entity this client does not model is still named (and refused).
@@ -468,8 +468,7 @@ package struct EncryptedOutbox: Sendable {
     /// ``resolve(_:user:)`` and, in the same read transaction, the recorded sharing intent of
     /// every shared op (``SharedIntentLedger/authorize(_:resolution:pending:account:observation:now:maximumAge:in:)``).
     ///
-    /// Nothing here changes what the staged transport sends: it still refuses every request
-    /// that is not fully personal. A caller that adopts this passes
+    /// The encrypted account transport passes
     /// ``SharedScopeAuthorization/exchangeScope(for:)`` to ``EncryptedExchange/sending(_:scope:)``
     /// and sends nothing unless ``SharedScopeAuthorization/isAuthorized``.
     ///

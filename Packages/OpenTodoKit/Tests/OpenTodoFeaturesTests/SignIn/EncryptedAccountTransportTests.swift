@@ -291,6 +291,64 @@ struct EncryptedAccountTransportTests {
         #expect(wire.requests(to: "/api/v1/sync").isEmpty)
     }
 
+    @Test(
+        "SQLite refreshes sharing before sending and refuses missing or changed permissions",
+        arguments: ["editor", "viewer", "future-role", "missing", "transferred", "restored"])
+    func sharedRefresh(_ scenario: String) async throws {
+        let database = try SQLiteLocalStore.inMemory()
+        let transport = try session(owner, database: database)
+        let account = transport.intentAccount
+        let title = "Written for the shared project"
+        try await database.write { tx in
+            try tx.setSyncCheckpoint(SyncCheckpoint(deviceID: "d", cursor: 9, generation: "original"))
+            try tx.setSyncMetadata(Data("u".utf8), for: "account_user_id")
+            try tx.setSyncMetadata(JSONCoding.encode(["s"]), for: "shared_projects")
+            let member = ProjectMembership(projectID: "s", role: .editor, ownerID: "creator")
+            try tx.setSyncMetadata(JSONCoding.encode([member]), for: "memberships")
+            try tx.writeFieldRegister(
+                FieldRegister(
+                    entity: .task("t1"), field: "project_id", value: JSONCoding.encode("s"), ts: 1, device: "d"))
+            let date = Date()
+            let ops = try tx.enqueue(
+                [LocalOp(entity: .task("t1"), field: "title", value: JSONCoding.encode(title))],
+                commandID: nil, now: date)
+            try SharedIntentLedger.record(ops.map(\.id), in: "s", origin: .shared, account: account, at: date, tx: tx)
+        }
+        try await transport.unlock(recovery)
+        let role = ["viewer", "future-role"].contains(scenario) ? scenario : "editor"
+        let ownerID = scenario == "transferred" ? "replacement" : "creator"
+        let generation = scenario == "restored" ? "replacement" : "original"
+        var refresh: [String: Any] = [
+            "applied": 0, "cursor": 10, "serverTime": 100, "ops": [], "generation": generation,
+        ]
+        if scenario != "missing" {
+            refresh["memberships"] = [["projectId": "s", "role": role, "ownerId": ownerID]]
+        }
+        let json = String(decoding: try JSONSerialization.data(withJSONObject: refresh), as: UTF8.self)
+        wire.on(
+            "/api/v1/sync", Answer.json(200, json),
+            Answer.json(200, #"{"applied":1,"cursor":11,"serverTime":100,"ops":[],"generation":"original"}"#))
+        let engine = SyncEngine(store: database, transport: transport, configuration: .init(automaticSync: false))
+        let report = await engine.sync()
+        let sent = wire.requests(to: "/api/v1/sync")
+        let first = try #require(sent.first?.body)
+        let initial = try #require(JSONSerialization.jsonObject(with: first) as? [String: Any])
+        #expect((initial["ops"] as? [Any])?.isEmpty == true)
+        #expect(!String(decoding: first, as: UTF8.self).contains(title))
+        if scenario == "editor" {
+            #expect(report.outcome == .completed)
+            #expect(report.opsSent == 1)
+            #expect(sent.count == 2)
+            let body = try #require(sent.last?.body)
+            #expect(String(decoding: body, as: UTF8.self).contains(title))
+            #expect(try await database.pendingOps(.all, limit: nil).isEmpty)
+            #expect(try await database.read { try $0.syncMetadata(SharedIntentLedger.key) } == nil)
+        } else {
+            #expect(sent.count == 1)
+            #expect(try await database.pendingOps(.all, limit: nil).contains { $0.field == "title" })
+        }
+    }
+
     @Test("A private change stays pending while locked, then syncs once after unlock")
     func retryFromEngine() async throws {
         var original = request

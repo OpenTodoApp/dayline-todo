@@ -37,7 +37,8 @@ struct ExchangePlan: Sendable {
     /// undo) before it leaves (docs/build-a-client.md, "Retry without losing or
     /// duplicating": "Remove an entry only after the answer is in").
     static func prepare(
-        in tx: any LocalStoreTransaction, opLimit: Int, byteLimit: Int, timeZone: TimeZone, now: Date
+        in tx: any LocalStoreTransaction, opLimit: Int, byteLimit: Int, timeZone: TimeZone, now: Date,
+        pullOnly: Bool = false
     ) throws -> ExchangePlan {
         let caughtUp = try ExchangeApplier.catchUpRows(in: tx)
         let checkpoint = try tx.syncCheckpoint()
@@ -46,7 +47,7 @@ struct ExchangePlan: Sendable {
         var batch: [PendingOp] = []
         var wire: [SyncOp] = []
         let held = try heldEntities(in: tx)
-        while wire.isEmpty {
+        while !pullOnly && wire.isEmpty {
             batch = try OutboxBatchPlanner.nextBatch(in: tx, limit: opLimit, byteLimit: byteLimit, excluding: held)
             if batch.isEmpty { break }
             try LocalStructure.protectQueuedNames(&batch, in: tx)

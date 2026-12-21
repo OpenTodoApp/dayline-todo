@@ -8,7 +8,7 @@ import OpenTodoSync
 /// One encrypted account, never the foreground selection. This transport is kept
 /// separate from normal sync until project scope and the remaining entry points
 /// (extensions, capture, moves) can all use the same policy.
-actor EncryptedAccountTransport: SyncTransport {
+actor EncryptedAccountTransport: EncryptedSessionTransport {
     enum Failure: Error, Equatable {
         case wrongAccount
         case locked
@@ -28,6 +28,8 @@ actor EncryptedAccountTransport: SyncTransport {
     private let credentials: any CredentialStore
     private let outbox: EncryptedOutbox
     private var generation = UUID()
+    var sessionID: UUID { generation }
+    nonisolated let intentAccount: SharedIntentAccount
     private var closed = false
     // A failed Keychain deletion must still prevent this session from resuming.
     private var explicitlyLocked = false
@@ -41,6 +43,7 @@ actor EncryptedAccountTransport: SyncTransport {
             let user = account.account.userID, !user.isEmpty, !account.id.rawValue.isEmpty
         else { throw Failure.wrongAccount }
         owner = account.id
+        intentAccount = SharedIntentAccount(accountID: account.id.rawValue, server: client.server.baseURL, user: user)
         self.user = user
         self.client = client
         self.credentials = credentials
@@ -123,21 +126,28 @@ actor EncryptedAccountTransport: SyncTransport {
     }
 
     func exchange(_ request: SyncRequest) async throws -> SyncResponse {
-        let ticket = generation
+        try await exchange(request, observation: nil, session: generation)
+    }
+
+    func exchange(_ request: SyncRequest, observation: MembershipObservation?, session ticket: UUID) async throws
+        -> SyncResponse
+    {
         try check(ticket)
         let saved = try storedKey()
         guard try await version(ticket) == saved.version else { throw Failure.profileChanged }
-        let resolution = try await outbox.resolve(request, user: user)
+        let authorization = try await outbox.authorizeShared(request, user: user, observation: observation)
         try check(ticket)
-        // The last applied memberships cannot prove that a private edit was intended
-        // for sharing. Until we record that intent, do not send any shared batch.
-        guard resolution.isResolved, request.ops.allSatisfy({ resolution.decision(for: $0) == .personal }) else {
+        guard authorization.isAuthorized else {
+            if authorization.refused == [.membershipsStale] || authorization.resolution.blocked == [.membershipsUnknown]
+            {
+                throw SyncPreflightError.refreshMemberships
+            }
             throw EncryptedExchange.Failure.unresolvedScope
         }
         let current = try storedKey()
         guard current.version == saved.version, current.key == saved.key else { throw Failure.profileChanged }
         let exchange = EncryptedExchange(cipher: try EncryptedContent(key: SymmetricKey(data: current.key)))
-        let encrypted = try exchange.sending(request, scope: resolution.exchangeScope(for:))
+        let encrypted = try exchange.sending(request, scope: authorization.exchangeScope(for:))
         try check(ticket)
         // The planner estimates growth. Check the complete envelope too, without
         // splitting the batch behind the engine's back or acknowledging a prefix.

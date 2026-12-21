@@ -66,6 +66,7 @@ The decision above covers the 1.0 release. The 1.1 source tree adds encryption o
 | Read and write protected fields | `EncryptedContent.swift`, called by `EncryptedExchange.swift` | Apple CryptoKit AES-256-GCM with authenticated register context |
 | Unlock an existing account | `UnlockEncryption.swift` | Apple CommonCrypto PBKDF2-HMAC-SHA256 for a passphrase, CryptoKit SHA-256 and HKDF-SHA256 for recovery, CryptoKit AES Key Wrap for unwrapping |
 | Load the device key for sync | `EncryptedAccountTransport.swift`, `KeychainCredentialStore.swift` | CryptoKit SymmetricKey and the system Keychain with `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` |
+| Match an offline change to the original sharing decision | `EncryptedSharedIntent.swift` | Apple CryptoKit SHA-256 digest of the queued value for local comparison |
 
 Before distributing 1.1, review the actual archive and the complete inventory against [Apple's encryption documentation table](https://developer.apple.com/help/app-store-connect/reference/app-information/export-compliance-documentation-for-encryption/) and [export compliance overview](https://developer.apple.com/help/app-store-connect/manage-app-information/overview-of-export-compliance/). Confirm the answers for every distribution territory, including France, and record the owner's decision here. The inventory tests check the source changes. They cannot establish an exemption. The existing declaration remains unchanged pending that review.
 

@@ -10,7 +10,14 @@ import OpenTodoPersistence
 // plaintext. The resolver can say that an entity now lies in a shared project, but not that
 // the user meant the content for that audience when they wrote it. This file records that
 // intent per op at edit time and checks it again, with fresh memberships, on every attempt.
-// Nothing here is wired into ordinary sync, the repository or the staged transport.
+// Only an encrypted session can use the current run's applied membership snapshot.
+
+package protocol EncryptedSessionTransport: SyncTransport {
+    var intentAccount: SharedIntentAccount { get }
+    var sessionID: UUID { get async }
+    func exchange(_ request: SyncRequest, observation: MembershipObservation?, session: UUID) async throws
+        -> SyncResponse
+}
 
 /// The account a sharing intent belongs to: the local account, its server and the server
 /// user that account's own sign-in proved. Never the foreground selection.
@@ -89,7 +96,7 @@ package struct SharedIntent: Codable, Hashable, Sendable {
     }
 
     static func digest(_ value: Data) -> String {
-        SHA256.hash(data: value).map { String(format: "%02x", $0) }.joined()
+        CryptoKit.SHA256.hash(data: value).map { String(format: "%02x", $0) }.joined()
     }
 
     fileprivate func sameRecord(as other: SharedIntent) -> Bool {
@@ -517,8 +524,14 @@ package enum SharedIntentLedger {
                 guard let entry = projects[intent.projectID] else { return .projectRevoked }
                 guard let owner = entry.ownerID, owner == intent.ownerID else { return .ownerChanged }
                 guard let role = entry.role.map({ ProjectRole($0) }) else { return .roleInsufficient }
-                if role == .viewer && intent.entity.kind != "comment" { return .roleInsufficient }
-                return nil
+                switch role {
+                case .owner: return nil
+                case .admin:
+                    return intent.entity.kind == "project" && intent.field == "deleted_at" ? .roleInsufficient : nil
+                case .editor: return intent.entity.kind == "project" ? .roleInsufficient : nil
+                case .viewer: return intent.entity.kind == "comment" ? nil : .roleInsufficient
+                default: return .roleInsufficient
+                }
             }
         }
     }

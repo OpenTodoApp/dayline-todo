@@ -43,7 +43,7 @@ KINDS: dict[str, re.Pattern[str]] = {
         r"\b(NaClBox|Salsa20|hsalsa20|xsalsa20\w*|Poly1305|Curve25519|EphemeralKeyPair)\b"),
     "own-hash": re.compile(r"\benum SHA256\b|(?<!CryptoKit\.)\bSHA256\.hash\b"),
     # A cryptographic library or a system cryptography API beyond TLS, the Keychain and
-    # data protection. Check the exact APIs in the three E2EE files below.
+    # data protection. Check the exact APIs in the E2EE files below.
     "crypto-library": re.compile(
         r"^\s*(?:@\w+(?:\([^)]*\))?\s+)*import\s+(?:CryptoKit|CommonCrypto|Crypto|_CryptoExtras|CryptoSwift|"
         r"Sodium|Clibsodium|OpenSSL|BoringSSL|CNIOBoringSSL|SwiftASN1|X509)\b"
@@ -74,6 +74,8 @@ SYSTEM_CRYPTO = {
         "AES.KeyWrap", "CryptoKit.SHA256.hash", "HKDF"},
     "Packages/OpenTodoKit/Sources/OpenTodoFeatures/SignIn/EncryptedAccountTransport.swift": {
         "import CryptoKit", "SymmetricKey"},
+    "Packages/OpenTodoKit/Sources/OpenTodoSync/EncryptedSharedIntent.swift": {
+        "import CryptoKit", "CryptoKit.SHA256.hash"},
 }
 
 # What the sources contain, as recorded in docs/release.md through 2026-12-21. Path → kinds.
@@ -202,6 +204,9 @@ def main() -> int:
     for path, kinds in found.items():
         print(f"{path}: {', '.join(sorted(kinds))}")
     problems = differences(found, RECORDED)
+    for path, markers in SYSTEM_CRYPTO.items():
+        if path in found and crypto_apis(REPO_ROOT / path) != markers:
+            problems.append(f"{path}: system cryptography APIs changed")
     if problems:
         print("\nDiffers from the record (docs/release.md, \"Export compliance\"):", file=sys.stderr)
         for line in problems:
