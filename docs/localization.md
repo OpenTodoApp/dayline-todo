@@ -240,10 +240,13 @@ terms and repeat-rule grammar as in Spanish stay in English.
 ## Help and demo data
 
 The [27 offline articles](help/README.md) and onboarding demo follow the interface
-language in English, German, Simplified Chinese, Spanish, French, Italian, Brazilian
-Portuguese, Japanese and Korean. All Portuguese locales use Brazilian Portuguese.
-Other languages fall back to English. Chinese selection respects the script, so a
-Traditional Chinese interface currently gets English articles and demo data.
+language in English, German, Simplified Chinese, Traditional Chinese, Spanish, French,
+Italian, Brazilian Portuguese, Japanese, Korean, Arabic and Hindi. Other languages
+fall back to English.
+
+An explicit Chinese script takes priority. When only a region is available, Taiwan,
+Hong Kong and Macao use Traditional Chinese. Mainland China and Singapore use
+Simplified Chinese. All Portuguese locales use Brazilian Portuguese.
 
 The demo keeps the same dates, task relationships and links in every language. Linked
 blog posts are in German. Automated sample fixtures remain in English and German.

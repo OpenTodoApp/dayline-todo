@@ -2138,7 +2138,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لم يتم التكليف بعد"
+            "value" : "غير مرتبطة بحساب"
           }
         },
         "de" : {
@@ -2168,7 +2168,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "अभी असाइन नहीं किया गया"
+            "value" : "कोई अकाउंट नहीं जुड़ा"
           }
         },
         "it" : {
@@ -2222,13 +2222,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "尚未分配"
+            "value" : "尚未关联账户"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "尚未指派"
+            "value" : "尚未連結帳號"
           }
         }
       }
