@@ -35,7 +35,7 @@ settings:
     DEAD_CODE_STRIPPING: YES
     # The version is kept here. The build number stays 1 in the repository: release builds
     # get theirs at archive time (scripts/release/archive.sh, docs/release.md).
-    MARKETING_VERSION: "1.0.0"
+    MARKETING_VERSION: "1.1.0"
     CURRENT_PROJECT_VERSION: "1"
 
 packages:
