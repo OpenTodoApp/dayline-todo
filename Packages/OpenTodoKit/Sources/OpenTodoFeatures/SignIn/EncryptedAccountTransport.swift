@@ -8,7 +8,7 @@ import OpenTodoSync
 /// One encrypted account, never the foreground selection. This transport is kept
 /// separate from normal sync until project scope and the remaining entry points
 /// (extensions, capture, moves) can all use the same policy.
-actor EncryptedAccountTransport: EncryptedSessionTransport {
+actor EncryptedAccountTransport: MembershipAwareTransport {
     enum Failure: Error, Equatable {
         case wrongAccount
         case locked

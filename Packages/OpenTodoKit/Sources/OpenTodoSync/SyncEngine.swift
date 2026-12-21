@@ -840,7 +840,7 @@ public actor SyncEngine {
         var pullOnly = false
         var refreshed = false
         #if canImport(CryptoKit)
-        let encrypted = transport as? any EncryptedSessionTransport
+        let encrypted = transport as? any MembershipAwareTransport
         let session = await encrypted?.sessionID
         var observation: MembershipObservation?
         #endif

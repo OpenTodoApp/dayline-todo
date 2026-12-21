@@ -174,6 +174,9 @@ final class AppAccounts {
     /// Watch command): App Intents, Quick Add's draft and the Watch link follow the account
     /// (issue #123), and the network path reaches the sync triggers.
     func connect() {
+        // The opt-in database may contain decrypted registers, even before its first
+        // exchange. Withhold all integration reads and writes for the whole session.
+        AppIntegrationPrivacy.apply(session?.contentExposure == .restricted ? .unknown : .legacy)
         // Reminder notifications and the background refresh (issue #156). The signposts in
         // here say where the launch's time goes (issue #414, `LaunchSignpost`).
         LaunchSignpost.interval("LaunchReminders") { AppReminders.shared.connect(session: session) }
@@ -310,7 +313,7 @@ final class AppAccounts {
     /// account: they go to the open account, or away while signed out. Once per launch, and
     /// not before it is known which of the two it is (``AccountSession/isAccountDataPending``).
     private func adoptUnscopedFiles() {
-        guard let session, !hasAdoptedUnscopedFiles else { return }
+        guard let session, session.contentExposure == .allowed, !hasAdoptedUnscopedFiles else { return }
         hasAdoptedUnscopedFiles = true
         AccountDataFolder.adoptUnscopedFile(
             at: AppQuickAddDraft.unscopedFile, as: session.dataFolder?.quickAddDraft)
@@ -448,7 +451,7 @@ final class AppAccounts {
             #endif
             // The sign-out and account-switch questions count what the Share extension and
             // the widgets saved for the account and the app has not taken in (audit 1).
-            session.extensionContainer = AppGroup.container
+            if session.contentExposure == .allowed { session.extensionContainer = AppGroup.container }
             // Shown only while the live repository is not open (it never holds data).
             let empty = FixtureRepository(projects: [], tasks: [])
             let onboarding = OnboardingLaunchOptions.current.makeModel(

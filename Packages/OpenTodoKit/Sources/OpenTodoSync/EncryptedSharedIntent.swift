@@ -12,7 +12,7 @@ import OpenTodoPersistence
 // intent per op at edit time and checks it again, with fresh memberships, on every attempt.
 // Only an encrypted session can use the current run's applied membership snapshot.
 
-package protocol EncryptedSessionTransport: SyncTransport {
+package protocol MembershipAwareTransport: SyncTransport {
     var intentAccount: SharedIntentAccount { get }
     var sessionID: UUID { get async }
     func exchange(_ request: SyncRequest, observation: MembershipObservation?, session: UUID) async throws

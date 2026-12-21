@@ -391,6 +391,108 @@
           }
         }
       }
+    },
+    "Account Locked" : {
+      "comment" : "Unlock an encrypted account (development only, issue #81).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account Locked"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konto gesperrt"
+          }
+        }
+      }
+    },
+    "Unlock this account to see your tasks." : {
+      "comment" : "Unlock an encrypted account (development only, issue #81).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlock this account to see your tasks."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entsperre dieses Konto, um deine Aufgaben zu sehen."
+          }
+        }
+      }
+    },
+    "The account or its encryption has changed. Check your account on the server." : {
+      "comment" : "Unlock an encrypted account (development only, issue #81).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The account or its encryption has changed. Check your account on the server."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Konto oder seine Verschlüsselung hat sich geändert. Prüfe dein Konto auf dem Server."
+          }
+        }
+      }
+    },
+    "Connect to your server to verify this account." : {
+      "comment" : "Unlock an encrypted account (development only, issue #81).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect to your server to verify this account."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinde dich mit deinem Server, um dieses Konto zu überprüfen."
+          }
+        }
+      }
+    },
+    "Try Again" : {
+      "comment" : "Unlock an encrypted account (development only, issue #81).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try Again"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erneut versuchen"
+          }
+        }
+      }
+    },
+    "Sign Out" : {
+      "comment" : "Unlock an encrypted account (development only, issue #81).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign Out"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abmelden"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

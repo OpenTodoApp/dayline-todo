@@ -76,19 +76,39 @@ public enum LiveAccounts {
         presenter: any AccessLoginPresenter, browserLogin: BrowserAccessLogin?, defaultServer: String,
         bundle: Bundle, opensEncryptedSessions: Bool
     ) -> AccountSession {
-        let directory = try? defaultDirectory()
+        var directory = try? defaultDirectory()
+        #if DEBUG && canImport(CryptoKit) && canImport(CommonCrypto)
+        if opensEncryptedSessions {
+            // A subsequent ordinary launch must never pick up decrypted registers or
+            // upload this outbox without the account-bound transport.
+            directory = directory?.appendingPathComponent("EncryptedSessions", isDirectory: true)
+        }
+        #endif
         let network = URLSessionTransport()
         let browserPresenter = browserLogin?.presenter
         #if canImport(Security)
         // What Labs left in the Keychain on devices that ran an earlier TestFlight build;
         // once per device, Release builds only (audit I-10).
         RetiredLabsCredentials.removeInReleaseBuild()
-        let credentials: any CredentialStore = KeychainCredentialStore.app(bundle: bundle)
+        let credentials: any CredentialStore
+        #if DEBUG && canImport(CryptoKit) && canImport(CommonCrypto)
+        if opensEncryptedSessions {
+            // Orphan cleanup enumerates a whole service. Keep that namespace separate too.
+            credentials = KeychainCredentialStore(
+                accessGroup: bundle.object(forInfoDictionaryKey: "OpenTodoKeychainAccessGroup") as? String,
+                service: "Dayline encrypted sessions (Debug)")
+        } else {
+            credentials = KeychainCredentialStore.app(bundle: bundle)
+        }
+        #else
+        credentials = KeychainCredentialStore.app(bundle: bundle)
+        #endif
         #else
         let credentials: any CredentialStore = InMemoryCredentialStore()
         #endif
         let manager = AccountManager(
-            registry: registry(inAvailable: directory), credentials: credentials, presenter: presenter, browserPresenter: browserPresenter,
+            registry: registry(inAvailable: directory), credentials: credentials, presenter: presenter,
+            browserPresenter: browserPresenter,
             transport: network,
             dataDirectory: directory?.appendingPathComponent("Accounts", isDirectory: true))
         return AccountSession.openingInBackground(

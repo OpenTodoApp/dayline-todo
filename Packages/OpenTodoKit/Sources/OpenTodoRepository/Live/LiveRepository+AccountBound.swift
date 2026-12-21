@@ -28,6 +28,20 @@ package struct AccountBoundDatabase: Sendable {
         self.store = store
     }
 
+    // The device key may be gone at the next launch. Pending edits still belong
+    // to the encrypted account. The marker contains no user data or key material.
+    private static let encryptionMarker = "requires_encrypted_sync"
+
+    package func requireEncryption() async throws {
+        try await store.write { tx in
+            try tx.setSyncMetadata(Data([1]), for: Self.encryptionMarker)
+        }
+    }
+
+    package func requiresEncryption() async throws -> Bool {
+        try await store.read { tx in try tx.syncMetadata(Self.encryptionMarker) != nil }
+    }
+
     /// Records `user` as the store's server user (`sync_meta` under ``AccountIdentity/key``,
     /// the value the encrypted outbox checks) when none is recorded. Never replaces another
     /// user's ID: a store that names someone else stays as it is and the caller must stop.

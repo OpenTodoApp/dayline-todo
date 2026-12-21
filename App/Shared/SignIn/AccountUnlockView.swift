@@ -252,8 +252,8 @@ private struct AccountUnlockFailureText {
 /// (issue #81): only in Debug sessions launched with ``EncryptedSessionOptIn``, the only
 /// ones with an ``AccountSession/encryptedSessionStatus``. The model unlocks through the
 /// account's own session (``AccountSession/makeEncryptedUnlock()``), the transport its sync
-/// uses. Cancel leaves the account locked, so nothing syncs; the screen comes back when the
-/// account is locked again after another status, or opens again. A sign-out, another
+/// uses. Cancel leaves the account locked. The user can retry or sign out without
+/// revealing any cached rows. A sign-out, another
 /// account or a blocked session closes it and forgets the typed text.
 struct EncryptedSessionUnlockHost: ViewModifier {
     let session: AccountSession?
@@ -265,23 +265,78 @@ struct EncryptedSessionUnlockHost: ViewModifier {
     @State private var claim = UUID()
 
     func body(content: Content) -> some View {
-        content
-            .sheet(isPresented: Binding(get: { model != nil }, set: { if !$0 { close(declining: true) } })) {
-                if let model {
-                    AccountUnlockView(
-                        model: model, accountName: session?.account?.account.server.signInText ?? "",
-                        onCancel: { close(declining: true) }, onUnlocked: { close(declining: false) })
+        Group {
+            if let session, session.gate.account != nil,
+                !session.contentExposure.showsAccountContent(at: session.encryptedSessionStatus)
+            {
+                lockedContent(session)
+            } else {
+                content
+            }
+        }
+        .sheet(isPresented: Binding(get: { model != nil }, set: { if !$0 { close(declining: true) } })) {
+            if let model {
+                AccountUnlockView(
+                    model: model, accountName: session?.account?.account.server.signInText ?? "",
+                    onCancel: { close(declining: true) }, onUnlocked: { close(declining: false) })
+            }
+        }
+        .onChange(of: session?.encryptedSessionStatus, initial: true) { _, status in
+            update(status)
+        }
+        .onChange(of: session?.account?.id) { _, _ in
+            close(declining: false)
+            declined = nil
+            update(session?.encryptedSessionStatus)
+        }
+        .onDisappear { close(declining: false) }
+    }
+
+    private func lockedContent(_ session: AccountSession) -> some View {
+        VStack {
+            SignInAgainBanners()
+            ContentUnavailableView {
+                Label {
+                    Text("Account Locked", tableName: "AccountUnlock")
+                } icon: {
+                    Image(systemName: "lock")
+                }
+            } description: {
+                switch session.encryptedSessionStatus {
+                case .locked:
+                    Text("Unlock this account to see your tasks.", tableName: "AccountUnlock")
+                case .blocked:
+                    Text(
+                        "The account or its encryption has changed. Check your account on the server.",
+                        tableName: "AccountUnlock")
+                default:
+                    Text("Connect to your server to verify this account.", tableName: "AccountUnlock")
+                }
+            } actions: {
+                if session.encryptedSessionStatus == .locked {
+                    Button {
+                        declined = nil
+                        update(session.encryptedSessionStatus)
+                    } label: {
+                        Text("Unlock", tableName: "AccountUnlock")
+                    }
+                    .accessibilityIdentifier("accountUnlock.retry")
+                } else if session.encryptedSessionStatus == .verifying {
+                    Button {
+                        Task { await session.sync.refresh() }
+                    } label: {
+                        Text("Try Again", tableName: "AccountUnlock")
+                    }
+                }
+                Button {
+                    let gate = session.gate
+                    Task { await gate.requestSignOut(counting: { await gate.unsentChangeCount?() }) }
+                } label: {
+                    Text("Sign Out", tableName: "AccountUnlock")
                 }
             }
-            .onChange(of: session?.encryptedSessionStatus, initial: true) { _, status in
-                update(status)
-            }
-            .onChange(of: session?.account?.id) { _, _ in
-                close(declining: false)
-                declined = nil
-                update(session?.encryptedSessionStatus)
-            }
-            .onDisappear { close(declining: false) }
+        }
+        .accessibilityIdentifier("accountUnlock.cover")
     }
 
     private func update(_ status: EncryptedSessionStatus?) {

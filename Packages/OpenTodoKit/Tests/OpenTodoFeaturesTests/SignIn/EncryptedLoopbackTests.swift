@@ -1,9 +1,10 @@
-#if os(macOS) && canImport(CommonCrypto)
+#if DEBUG && os(macOS) && canImport(CommonCrypto)
 import Foundation
 import OpenTodoAPI
 import OpenTodoCredentials
 import OpenTodoModel
 import OpenTodoPersistence
+import OpenTodoRepository
 import OpenTodoSync
 import Testing
 @testable import OpenTodoFeatures
@@ -24,22 +25,28 @@ struct EncryptedLoopbackTests {
     private struct Device {
         let database: SQLiteLocalStore
         let transport: EncryptedAccountTransport
-        let engine: SyncEngine
+        let session: EncryptedSessionTransport
+        let repository: LiveRepository
+        var engine: SyncEngine { repository.syncEngine }
 
         init(server: ServerAddress, client: OpenTodoClient, user: String) async throws {
             let store = try SQLiteLocalStore.inMemory()
-            try await store.write { tx in
-                try tx.setSyncMetadata(Data(user.utf8), for: "account_user_id")
-            }
             let owner = AccountID(rawValue: UUID().uuidString)
             let account = SignedInAccount(server: server, connectionMode: .tunnelOnly, userID: user)
-            let transport = try EncryptedAccountTransport(
-                account: StoredAccount(id: owner, account: account, signedInAt: Date()), client: client,
-                credentials: InMemoryCredentialStore(),
-                outbox: EncryptedOutbox(accountID: owner.rawValue, server: server.url, store: store))
+            var opened: EncryptedSessionTransport?
+            repository = try LiveRepository.accountBound(
+                store: store, accountID: owner.rawValue, client: client,
+                userID: UserID(user), options: .init(autoSync: false)
+            ) { database in
+                let session = try EncryptedSessionTransport(
+                    account: StoredAccount(id: owner, account: account, signedInAt: Date()), client: client,
+                    credentials: InMemoryCredentialStore(), database: database)
+                opened = session
+                return session
+            }
             self.database = store
-            self.transport = transport
-            self.engine = SyncEngine(store: store, transport: transport, configuration: .init(automaticSync: false))
+            self.session = try #require(opened)
+            self.transport = try #require(opened?.unlocking)
         }
     }
 
@@ -62,24 +69,19 @@ struct EncryptedLoopbackTests {
         let id = TaskID(UUID().uuidString.lowercased())
         let title = "Synthetic private trip " + UUID().uuidString
         let note = "Synthetic private note " + UUID().uuidString
-        let now = Date()
-        let ops = try await first.database.write { tx in
-            try tx.enqueue(
-                [
-                    LocalOp(
-                        entity: .task(id), field: "created_at", value: JSONCoding.encode(JSONCoding.milliseconds(now))),
-                    LocalOp(entity: .task(id), field: "project_id", value: JSONCoding.encode(JSONValue.null)),
-                    LocalOp(entity: .task(id), field: "title", value: JSONCoding.encode(title)),
-                    LocalOp(entity: .task(id), field: "description", value: JSONCoding.encode(note)),
-                ], commandID: nil, now: now)
-        }
+        let task = TaskItem(id: id, title: title, notes: note, createdAt: Date())
+        _ = try await first.repository.perform(.create(id: .generate(), task: task))
+        let ops = try await first.database.pendingOps(.sendable, limit: nil)
+        try #require(!ops.isEmpty)
         let locked = await first.engine.sync()
         try #require(locked.outcome == .credentialsUnavailable)
+        try #require(first.session.currentStatus == .locked)
         let pending = try await first.database.pendingOps(.sendable, limit: nil)
         try #require(pending.map(\.id) == ops.map(\.id))
         try await first.transport.unlock(.passphrase("Dayline cafe\u{301} 🔏"))
         let uploaded = await first.engine.sync()
         try #require(uploaded.outcome == .completed)
+        try #require(first.session.currentStatus == .unlocked)
         try #require(try await first.database.pendingOps(.all, limit: nil).isEmpty)
         // Inspect the real server's raw sync reply without the decrypting transport.
         let raw = try await secondClient.sync(SyncRequest(device: UUID().uuidString, cursor: 0, ops: []))
@@ -106,11 +108,8 @@ struct EncryptedLoopbackTests {
         // Reverse the direction and check an edit to a server-confirmed task after relocking.
         try await first.transport.lock()
         let revised = "Second client edit " + UUID().uuidString
-        _ = try await second.database.write { tx in
-            try tx.enqueue(
-                [LocalOp(entity: .task(id), field: "title", value: JSONCoding.encode(revised))],
-                commandID: nil, now: Date())
-        }
+        let changes = TaskChanges(title: .init(old: title, new: revised))
+        _ = try await second.repository.perform(.update(id: .generate(), taskID: id, changes: changes))
         let edited = await second.engine.sync()
         try #require(edited.outcome == .completed)
         try #require(try await second.database.pendingOps(.all, limit: nil).isEmpty)
@@ -125,8 +124,10 @@ struct EncryptedLoopbackTests {
         let updated = try await first.database.fieldRegisters().first { $0.entity == .task(id) && $0.field == "title" }
         let data = try #require(updated?.value)
         try #require(try JSONDecoder().decode(String.self, from: data) == revised)
-        try await first.transport.close()
-        try await second.transport.close()
+        await first.session.close()
+        await second.session.close()
+        try #require(first.session.currentStatus == .blocked(.closed))
+        try #require(second.session.currentStatus == .blocked(.closed))
         // The launcher distinguishes success from a skipped suite or a filter matching no tests.
         try Data("passed".utf8).write(to: file.appendingPathExtension("result"))
     }

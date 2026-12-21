@@ -200,7 +200,63 @@ struct EncryptedAccountSessionTests {
         #expect(wire.requests(to: "/api/v1/sync").count == 1)
     }
 
+    @Test(
+        "The account session refreshes sharing before a queued edit and reports changes lost to revocation",
+        arguments: [false, true])
+    func revokedWhileOffline(_ revoked: Bool) async throws {
+        let database = try SQLiteLocalStore.inMemory()
+        let (repository, session) = try openSession(database)
+        let account = session.intentAccount
+        let title = "Offline title"
+        try await database.write { tx in
+            try tx.setSyncCheckpoint(SyncCheckpoint(deviceID: "d", cursor: 9))
+            try tx.setSyncMetadata(Data("u".utf8), for: "account_user_id")
+            try tx.setSyncMetadata(JSONCoding.encode(["s"]), for: "shared_projects")
+            let membership = ProjectMembership(projectID: "s", role: .editor, ownerID: "creator")
+            try tx.setSyncMetadata(JSONCoding.encode([membership]), for: "memberships")
+            try tx.writeFieldRegister(
+                FieldRegister(
+                    entity: .task("t1"), field: "project_id", value: JSONCoding.encode("s"), ts: 1, device: "d"))
+            let date = Date()
+            let edits = try tx.enqueue(
+                [LocalOp(entity: .task("t1"), field: "title", value: JSONCoding.encode(title))],
+                commandID: "shared-edit", now: date)
+            try SharedIntentLedger.record(edits.map(\.id), in: "s", origin: .shared, account: account, at: date, tx: tx)
+        }
+        try await #require(session.unlocking).unlock(recovery)
+        let memberships = revoked ? "[]" : #"[{"projectId":"s","role":"editor","ownerId":"creator"}]"#
+        wire.on(
+            "/api/v1/sync",
+            Answer.json(200, #"{"applied":0,"cursor":10,"serverTime":100,"ops":[],"memberships":\#(memberships)}"#),
+            Answer.json(200, #"{"applied":1,"cursor":11,"serverTime":100,"ops":[]}"#))
+        let report = await repository.syncEngine.sync()
+        let sent = wire.requests(to: "/api/v1/sync")
+        let first = try #require(sent.first?.body)
+        let initial = try #require(JSONSerialization.jsonObject(with: first) as? [String: Any])
+        #expect((initial["ops"] as? [Any])?.isEmpty == true)
+        #expect(!String(decoding: first, as: UTF8.self).contains(title))
+        #expect(report.opsSent == (revoked ? 0 : 1))
+        #expect(sent.count == (revoked ? 1 : 2))
+        #expect(try await database.read { try PurgedUnsentChanges.count($0) } == (revoked ? 1 : 0))
+        #expect(try await database.pendingOps(.all, limit: nil).isEmpty)
+        #expect(try await database.read { try $0.syncMetadata(SharedIntentLedger.key) } == nil)
+    }
+
     // MARK: - No fallback to plaintext
+
+    @Test("The account screen stays covered until a verified session can show content")
+    func hiddenBeforeUnlock() {
+        let hidden: [EncryptedSessionStatus?] = [
+            nil, .verifying, .locked, .blocked(.closed), .blocked(.wrongAccount),
+            .blocked(.identityConflict), .blocked(.encryptionChanged), .blocked(.unknownUser),
+        ]
+        for state in hidden {
+            #expect(!AccountContentExposure.restricted.showsAccountContent(at: state))
+            #expect(AccountContentExposure.allowed.showsAccountContent(at: state))
+        }
+        #expect(AccountContentExposure.restricted.showsAccountContent(at: .ordinary))
+        #expect(AccountContentExposure.restricted.showsAccountContent(at: .unlocked))
+    }
 
     @Test("Once the session saw encryption, a profile without it never syncs in plaintext")
     func noFallbackAfterEncryption() async throws {
@@ -223,6 +279,20 @@ struct EncryptedAccountSessionTests {
         #expect(try await store.syncCheckpoint().cursor == 9)
     }
 
+    @Test("A new session cannot send queued personal edits in plaintext after losing the device key")
+    func noFallbackAfterReopening() async throws {
+        let (store, request) = try await plannedStore()
+        let (_, gate) = try openSession(store)
+        await #expect(throws: EncryptedAccountTransport.Failure.locked) { _ = try await gate.exchange(request) }
+        await gate.close()
+        let (_, reopened) = try openSession(store, profile: Self.ordinary)
+        await #expect(throws: EncryptedSessionTransport.Failure.blocked(.encryptionChanged)) {
+            _ = try await reopened.exchange(request)
+        }
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+        #expect(try await store.pendingOps(.all, limit: nil).count == 1)
+    }
+
     @Test("A key stored on this device blocks plaintext sync even if this session never saw encryption")
     func noFallbackWithStoredKey() async throws {
         let (store, request) = try await plannedStore()
@@ -243,6 +313,9 @@ struct EncryptedAccountSessionTests {
         try await #require(gate.unlocking).unlock(recovery)
         let before = try await store.pendingOps(.all, limit: nil)
 
+        wire.on("/api/v1/me", Answer.json(200, #"{"user":{"id":"u"}}"#))
+        await #expect(throws: EncryptedSessionTransport.Failure.unverified) { _ = try await gate.exchange(request) }
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
         wire.on("/api/v1/me", Answer.json(200, #"{"user":{"name":"No ID"}}"#))
         await #expect(throws: EncryptedSessionTransport.Failure.unverified) { _ = try await gate.exchange(request) }
         wire.on("/api/v1/me", Answer.json(200, #"{"user":{"id":"u"},"encryption":{"enabled":true}}"#))

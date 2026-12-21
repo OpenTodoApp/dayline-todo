@@ -74,15 +74,16 @@ extension View {
     /// model is available to the content through the environment, so Settings can call
     /// `requestSignOut(unsentChangeCount:)`.
     func signInGate(_ accounts: AppAccounts) -> some View {
-        modifier(
-            SignInGate(
-                model: accounts.gate, accessLogin: accounts.accessLogin, browserLogin: accounts.browserLogin,
-                onboarding: accounts.onboarding)
-        )
-        #if DEBUG
-        // Issue #81: only sessions launched with `--encrypted-account-sessions` lock.
+        self
+            #if DEBUG
+        // Keep sign-out confirmation and credential renewal outside the locked content.
         .modifier(EncryptedSessionUnlockHost(session: accounts.session))
-        #endif
+            #endif
+            .modifier(
+                SignInGate(
+                    model: accounts.gate, accessLogin: accounts.accessLogin, browserLogin: accounts.browserLogin,
+                    onboarding: accounts.onboarding)
+            )
     }
 }
 

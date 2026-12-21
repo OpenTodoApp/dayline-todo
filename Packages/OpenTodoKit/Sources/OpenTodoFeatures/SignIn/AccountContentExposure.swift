@@ -8,6 +8,12 @@ public enum AccountContentExposure: Hashable, Sendable {
     /// outside the app's windows may read, index, show or export any of the account's
     /// content, whether or not the account turns out to be encrypted or is unlocked.
     case restricted
+
+    /// An opt-in session may already have decrypted rows on disk while the
+    /// database opens. Require a verified state before mounting the task views.
+    public func showsAccountContent(at status: EncryptedSessionStatus?) -> Bool {
+        self == .allowed || status == .ordinary || status == .unlocked
+    }
 }
 
 /// Where the open account's encrypted session stands (issue #81). Only Debug builds open

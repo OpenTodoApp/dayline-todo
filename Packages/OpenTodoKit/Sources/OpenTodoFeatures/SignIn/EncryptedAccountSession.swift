@@ -28,7 +28,7 @@ public enum EncryptedSessionOptIn {
 /// - **Unknown profile** (no answer, no user): nothing is sent and the pending changes and
 ///   the cursor stay as they are.
 /// - **Another user** than the stored account's: blocked until the account opens again.
-/// - **Encrypted** (``EncryptedSessionStatus/locked``): nothing is written, sent or pulled
+/// - **Encrypted** (``EncryptedSessionStatus/locked``): no content is written, sent or pulled
 ///   before this device holds a key for the account. Then the database is bound to the
 ///   verified user, unless it records another one (blocked, never overwritten), and the
 ///   exchange goes through the session's single ``EncryptedAccountTransport``, which
@@ -41,7 +41,7 @@ public enum EncryptedSessionOptIn {
 /// ``SyncEngine`` as credentials that are unavailable, which keeps every change pending.
 /// Only a rejected token is passed on as such (`AppError.unauthorized`), so the account
 /// asks for a sign-in as an ordinary session would.
-actor EncryptedSessionTransport: SyncTransport {
+actor EncryptedSessionTransport: MembershipAwareTransport {
     enum Failure: Error, Equatable {
         /// The profile could not be checked. Nothing was sent; the next run asks again.
         case unverified
@@ -50,6 +50,11 @@ actor EncryptedSessionTransport: SyncTransport {
     }
 
     nonisolated let owner: AccountID
+    nonisolated let intentAccount: SharedIntentAccount
+    private let ordinarySession = UUID()
+    var sessionID: UUID {
+        get async { await unlocking?.sessionID ?? ordinarySession }
+    }
     /// The one transport that unlocks and exchanges for this session; `nil` for an account
     /// stored without its server user ID, which can sync only while it is not encrypted.
     nonisolated let unlocking: EncryptedAccountTransport?
@@ -71,6 +76,8 @@ actor EncryptedSessionTransport: SyncTransport {
         else { throw Failure.blocked(.wrongAccount) }
         let user = account.account.userID.flatMap { $0.isEmpty ? nil : $0 }
         owner = account.id
+        intentAccount = SharedIntentAccount(
+            accountID: account.id.rawValue, server: client.server.baseURL, user: user ?? "")
         self.user = user
         self.client = client
         self.credentials = credentials
@@ -87,12 +94,26 @@ actor EncryptedSessionTransport: SyncTransport {
     nonisolated var currentStatus: EncryptedSessionStatus { channel.current }
 
     func exchange(_ request: SyncRequest) async throws -> SyncResponse {
+        try await exchange(request, observation: nil, session: sessionID)
+    }
+
+    func exchange(_ request: SyncRequest, observation: MembershipObservation?, session: UUID) async throws
+        -> SyncResponse
+    {
         try ensureOpen()
         let profile = try await verifiedProfile()
         try ensureOpen()
-        guard profile.encryptionEnabled == true else { return try await ordinaryExchange(request) }
-        knownEncrypted = true
-        return try await encryptedExchange(request, keyVersion: profile.encryptionKeyVersion)
+        guard profile.encryptionEnabled == true else {
+            guard profile.encryptionEnabled == false || knownEncrypted else { throw Failure.unverified }
+            return try await ordinaryExchange(request)
+        }
+        if !knownEncrypted {
+            try await database.requireEncryption()
+            knownEncrypted = true
+            try ensureOpen()
+        }
+        return try await encryptedExchange(
+            request, keyVersion: profile.encryptionKeyVersion, observation: observation, session: session)
     }
 
     /// A key was saved through ``unlocking``: the next exchange decides again.
@@ -144,6 +165,8 @@ actor EncryptedSessionTransport: SyncTransport {
     private func ordinaryExchange(_ request: SyncRequest) async throws -> SyncResponse {
         // Once this session or this device knew the account as encrypted, never plaintext.
         if !knownEncrypted, try credentials.credential(.contentKey, for: owner) != nil { knownEncrypted = true }
+        if !knownEncrypted, try await database.requiresEncryption() { knownEncrypted = true }
+        try ensureOpen()
         if knownEncrypted { try stop(.encryptionChanged) }
         channel.publish(.ordinary)
         let response = try await client.sync(request)
@@ -151,7 +174,9 @@ actor EncryptedSessionTransport: SyncTransport {
         return response
     }
 
-    private func encryptedExchange(_ request: SyncRequest, keyVersion: Int?) async throws -> SyncResponse {
+    private func encryptedExchange(
+        _ request: SyncRequest, keyVersion: Int?, observation: MembershipObservation?, session: UUID
+    ) async throws -> SyncResponse {
         guard let user, let unlocking else { try stop(.unknownUser) }
         // An enabled flag without a key version leaves nothing to check a key against.
         guard keyVersion != nil else { throw Failure.unverified }
@@ -166,7 +191,7 @@ actor EncryptedSessionTransport: SyncTransport {
         }
         try ensureOpen()
         do {
-            let response = try await unlocking.exchange(request)
+            let response = try await unlocking.exchange(request, observation: observation, session: session)
             try ensureOpen()
             channel.publish(.unlocked)
             return response
@@ -228,7 +253,7 @@ extension OpenedRepository {
     /// ``EncryptedSessionOptIn``). The repository sends no content outside that transport
     /// (``LiveRepository/openAccountBound(databaseAt:accountID:client:userID:transport:)``),
     /// and closing the session ends the transport and removes its key.
-    package static func encrypted(
+    static func encrypted(
         databaseAt url: URL, account: StoredAccount, client: OpenTodoClient, credentials: any CredentialStore
     ) throws -> OpenedRepository {
         var made: EncryptedSessionTransport?
@@ -246,7 +271,7 @@ extension OpenedRepository {
     }
 
     /// The session around a repository whose exchanges go through `gate`.
-    package static func encrypted(
+    static func encrypted(
         _ repository: LiveRepository, gate: EncryptedSessionTransport, client: OpenTodoClient
     ) -> OpenedRepository {
         var opened = OpenedRepository(

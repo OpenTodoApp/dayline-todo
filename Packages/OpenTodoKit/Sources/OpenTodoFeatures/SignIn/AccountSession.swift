@@ -29,7 +29,7 @@ package struct OpenedRepository: Sendable {
     package var close: (@Sendable () async -> Void)?
     #if DEBUG && canImport(CryptoKit) && canImport(CommonCrypto)
     /// The account's encrypted session (``EncryptedSessionOptIn``); `nil` for ordinary ones.
-    package var encryptedSession: EncryptedSessionTransport?
+    var encryptedSession: EncryptedSessionTransport?
     #endif
 
     package init(
