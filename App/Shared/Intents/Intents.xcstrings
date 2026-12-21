@@ -56,6 +56,12 @@
             "state" : "translated",
             "value" : "账户"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帳號"
+          }
         }
       }
     },
@@ -113,6 +119,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "完成任务"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成任務"
           }
         }
       }
@@ -172,6 +184,12 @@
             "state" : "translated",
             "value" : "已完成“%@”，但并非所有子任务都能存储。这些子任务仍保持未完成。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成「%@」，但並非所有子任務都能儲存。那些子任務會保持未完成。"
+          }
         }
       }
     },
@@ -229,6 +247,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已完成“%@”。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成「%@」。"
           }
         }
       }
@@ -288,6 +312,12 @@
             "state" : "translated",
             "value" : "完成重复任务需要连接到你的服务器。请在联网后重试。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成重複任務需要連線到你的伺服器。請在連線後再試一次。"
+          }
         }
       }
     },
@@ -345,6 +375,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "完成情况"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
           }
         }
       }
@@ -404,6 +440,12 @@
             "state" : "translated",
             "value" : "无法完成任务。请打开 Dayline 后重试。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法完成任務。請打開 Dayline 再試一次。"
+          }
         }
       }
     },
@@ -461,6 +503,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法重新打开任务。请打开 Dayline 后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法重新打開任務。請打開 Dayline 再試一次。"
           }
         }
       }
@@ -520,6 +568,12 @@
             "state" : "translated",
             "value" : "Dayline 当前无法打开你的任务。请打开 Dayline 后重试。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 目前無法打開你的任務。請打開 Dayline 再試一次。"
+          }
         }
       }
     },
@@ -577,6 +631,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "收件箱"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收件匣"
           }
         }
       }
@@ -636,6 +696,12 @@
             "state" : "translated",
             "value" : "将 Dayline 中的任务标记为已完成。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將 Dayline 中的任務標示為完成。"
+          }
         }
       }
     },
@@ -693,6 +759,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "打开收件箱"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開收件匣"
           }
         }
       }
@@ -752,6 +824,12 @@
             "state" : "translated",
             "value" : "打开今天"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開「今天」"
+          }
         }
       }
     },
@@ -809,6 +887,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在 Dayline 中打开“今天”列表。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Dayline 中打開「今天」列表。"
           }
         }
       }
@@ -868,6 +952,12 @@
             "state" : "translated",
             "value" : "在 Dayline 中打开收件箱。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Dayline 中打開收件匣。"
+          }
         }
       }
     },
@@ -925,6 +1015,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重新打开"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新打開"
           }
         }
       }
@@ -984,6 +1080,12 @@
             "state" : "translated",
             "value" : "重新打开任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新打開任務"
+          }
         }
       }
     },
@@ -1041,6 +1143,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已重新打开“%@”。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已重新打開「%@」。"
           }
         }
       }
@@ -1100,6 +1208,12 @@
             "state" : "translated",
             "value" : "重新打开“完成任务”刚刚完成的任务。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新打開「完成任務」剛完成的任務。"
+          }
         }
       }
     },
@@ -1157,6 +1271,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "任务"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任務"
           }
         }
       }
@@ -1216,6 +1336,12 @@
             "state" : "translated",
             "value" : "任务已完成，但并非所有子任务都能存储。这些子任务仍保持未完成。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任務已完成，但並非所有子任務都能儲存。那些子任務會保持未完成。"
+          }
         }
       }
     },
@@ -1273,6 +1399,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "任务已完成。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任務已完成。"
           }
         }
       }
@@ -1332,6 +1464,12 @@
             "state" : "translated",
             "value" : "任务已重新打开。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任務已重新打開。"
+          }
         }
       }
     },
@@ -1389,6 +1527,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "任务"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任務"
           }
         }
       }
@@ -1448,6 +1592,12 @@
             "state" : "translated",
             "value" : "该任务已完成。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "該任務已完成。"
+          }
         }
       }
     },
@@ -1505,6 +1655,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "该任务已重新打开。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "該任務已重新打開。"
           }
         }
       }
@@ -1564,6 +1720,12 @@
             "state" : "translated",
             "value" : "该任务属于另一个账户，或是在旧版本中选取的。请重新选取任务。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "該任務屬於其他帳號，或是在較舊的版本中選取的。請重新選擇任務。"
+          }
         }
       }
     },
@@ -1621,6 +1783,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "该任务已不在 Dayline 中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "該任務已不在 Dayline 中。"
           }
         }
       }
@@ -1680,6 +1848,12 @@
             "state" : "translated",
             "value" : "此重复任务没有日期。请在 OpenTodo 网页版中完成它。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此重複任務沒有日期。請在 OpenTodo 網頁 App 中完成它。"
+          }
         }
       }
     },
@@ -1734,6 +1908,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "今天"
@@ -1796,6 +1976,12 @@
             "state" : "translated",
             "value" : "哪个任务？"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "哪個任務？"
+          }
         }
       }
     },
@@ -1853,6 +2039,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你尚未登录。请先打开 Dayline 并登录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你尚未登入。請先打開 Dayline 並登入。"
           }
         }
       }
@@ -1912,6 +2104,12 @@
             "state" : "translated",
             "value" : "“%@”已完成。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」已完成。"
+          }
         }
       }
     },
@@ -1970,6 +2168,12 @@
             "state" : "translated",
             "value" : "“%@”已重新打开。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」已重新打開。"
+          }
         }
       }
     },
@@ -2027,6 +2231,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“完成任务”是“快捷指令” App 中的一个操作：它无需打开应用即可将任务标记为已完成，其结果还提供“重新打开”。你的未完成任务也会出现在聚焦搜索中：搜索标题并轻点即可打开该任务。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「完成任務」是「捷徑」App 中的動作：它會在不打開 App 的情況下將任務標示為完成，其結果提供「重新打開」。你的未完成任務也會出現在 Spotlight 中：搜尋標題並點一下即可打開任務。"
           }
         }
       }

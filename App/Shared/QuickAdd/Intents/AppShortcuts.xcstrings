@@ -56,6 +56,12 @@
             "state" : "translated",
             "value" : "在 ${applicationName} 中添加任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 ${applicationName} 中新增任務"
+          }
         }
       }
     },
@@ -113,6 +119,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "向 ${applicationName} 添加任务"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增任務到 ${applicationName}"
           }
         }
       }
@@ -172,6 +184,12 @@
             "state" : "translated",
             "value" : "用 ${applicationName} 记下任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 ${applicationName} 中記下任務"
+          }
         }
       }
     },
@@ -229,6 +247,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在 ${applicationName} 中新建任务"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 ${applicationName} 中建立新任務"
           }
         }
       }
@@ -288,6 +312,12 @@
             "state" : "translated",
             "value" : "在 ${applicationName} 中打开今天"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 ${applicationName} 中打開「今天」"
+          }
         }
       }
     },
@@ -345,6 +375,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在 ${applicationName} 中打开收件箱"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 ${applicationName} 中打開收件匣"
           }
         }
       }
@@ -404,6 +440,12 @@
             "state" : "translated",
             "value" : "显示我在 ${applicationName} 中的收件箱"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 ${applicationName} 中顯示我的收件匣"
+          }
         }
       }
     },
@@ -461,6 +503,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "显示 ${applicationName} 中今天的任务"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 ${applicationName} 中顯示今天的任務"
           }
         }
       }

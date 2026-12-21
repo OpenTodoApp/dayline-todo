@@ -57,6 +57,12 @@
             "state" : "translated",
             "value" : "%1$lld/%2$lld"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld／%2$lld"
+          }
         }
       }
     },
@@ -114,6 +120,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "全天"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "整天"
           }
         }
       }
@@ -174,6 +186,12 @@
             "state" : "translated",
             "value" : "全天 · 第 %1$lld 天，共 %2$lld 天"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "整天・第 %1$lld 天，共 %2$lld 天"
+          }
         }
       }
     },
@@ -231,6 +249,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "允许访问日历…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許取用行事曆⋯"
           }
         }
       }
@@ -291,6 +315,12 @@
             "state" : "translated",
             "value" : "日历日程"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "行事曆活動"
+          }
         }
       }
     },
@@ -348,6 +378,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此设备不允许访问日历。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此裝置不允許取用行事曆。"
           }
         }
       }
@@ -408,6 +444,12 @@
             "state" : "translated",
             "value" : "日历日程：%1$@，%2$@，日历“%3$@”"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "行事曆活動：%1$@，%2$@，行事曆 %3$@"
+          }
         }
       }
     },
@@ -467,6 +509,12 @@
             "state" : "translated",
             "value" : "日历日程"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "行事曆活動"
+          }
         }
       }
     },
@@ -524,6 +572,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "日历"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "行事曆"
           }
         }
       }
@@ -583,6 +637,12 @@
             "state" : "translated",
             "value" : "选择要在“今天”和“即将到来”中显示其日程的日历。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇要在「今天」和「即將到來」中顯示其活動的行事曆。"
+          }
         }
       }
     },
@@ -640,6 +700,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline 只能添加日程，无法读取日程。请在系统“设置”中允许完全访问。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 只能新增活動，無法讀取活動。請在系統「設定」中允許完整取用權限。"
           }
         }
       }
@@ -699,6 +765,12 @@
             "state" : "translated",
             "value" : "Dayline 无法读取你的日历：日历访问已关闭。请在系统“设置”中允许完全访问。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 無法讀取你的行事曆：行事曆取用權限已關閉。請在系統「設定」中允許完整取用權限。"
+          }
         }
       }
     },
@@ -756,6 +828,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline 需要访问你的日历才能显示其中的日程。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 需要取用你的行事曆才能顯示其中的活動。"
           }
         }
       }
@@ -816,6 +894,12 @@
             "state" : "translated",
             "value" : "%@ 开始"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 起"
+          }
         }
       }
     },
@@ -873,6 +957,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未选择日历，因此不显示任何日程。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未選擇任何行事曆，因此不會顯示活動。"
           }
         }
       }
@@ -932,6 +1022,12 @@
             "state" : "translated",
             "value" : "仅在此设备上"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅限此裝置"
+          }
         }
       }
     },
@@ -989,6 +1085,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "打开设置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開「設定」"
           }
         }
       }
@@ -1048,6 +1150,12 @@
             "state" : "translated",
             "value" : "在“日历”中打开此日程"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「行事曆」中打開活動"
+          }
         }
       }
     },
@@ -1105,6 +1213,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "从此设备的日历中读取，以显示在“今天”和“即将到来”中。绝不会发送到你的服务器。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從此裝置的行事曆讀取，以在「今天」和「即將到來」中顯示。絕不會傳送到你的伺服器。"
           }
         }
       }
@@ -1164,6 +1278,12 @@
             "state" : "translated",
             "value" : "显示日历日程"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示行事曆活動"
+          }
         }
       }
     },
@@ -1219,6 +1339,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "至 %@"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "至 %@"
@@ -1281,6 +1407,12 @@
             "state" : "translated",
             "value" : "未命名日程"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未命名活動"
+          }
         }
       }
     },
@@ -1338,6 +1470,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你日历中的日程会以只读方式显示在“今天”和“即将到来”中的任务上方。Dayline 只在此设备上读取它们，绝不会将其发送到任何地方。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的行事曆活動會以唯讀方式顯示在「今天」和「即將到來」的任務上方。Dayline 只在此裝置上讀取，絕不會傳送到任何地方。"
           }
         }
       }

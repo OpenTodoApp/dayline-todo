@@ -57,6 +57,12 @@
             "state" : "translated",
             "value" : "在智能叠放中显示即将到期的任务。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "即將到期的任務，顯示在智慧型堆疊中。"
+          }
         }
       }
     },
@@ -115,6 +121,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "预订火车票"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "訂火車票"
           }
         }
       }
@@ -175,6 +187,12 @@
             "state" : "translated",
             "value" : "口述一个任务放入收件箱。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "口述一個任務到你的收件匣。"
+          }
         }
       }
     },
@@ -234,6 +252,12 @@
             "state" : "translated",
             "value" : "口述到收件箱"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "口述到收件匣"
+          }
         }
       }
     },
@@ -289,6 +313,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到期"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "到期"
@@ -352,6 +382,12 @@
             "state" : "translated",
             "value" : "即将到期"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "即將到期"
+          }
         }
       }
     },
@@ -410,6 +446,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新任务"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新任務"
           }
         }
       }
@@ -470,6 +512,12 @@
             "state" : "translated",
             "value" : "任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任務"
+          }
         }
       }
     },
@@ -525,6 +573,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "今天"
@@ -588,6 +642,12 @@
             "state" : "translated",
             "value" : "给植物浇水"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "幫植物澆水"
+          }
         }
       }
     },
@@ -646,6 +706,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你今天未完成的任务。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你今天的未完成任務。"
           }
         }
       }

@@ -147,6 +147,18 @@
               }
             }
           }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "今天有 %lld 個未完成的任務"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -206,6 +218,12 @@
             "state" : "translated",
             "value" : "无法打开新任务。请打开 Dayline 并在其中添加。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法打開新任務。請打開 Dayline 並在其中新增。"
+          }
         }
       }
     },
@@ -261,6 +279,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 到期"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 到期"
@@ -324,6 +348,12 @@
             "state" : "translated",
             "value" : "新任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新任務"
+          }
         }
       }
     },
@@ -382,6 +412,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今天没有未完成的任务"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天沒有未完成的任務"
           }
         }
       }
@@ -442,6 +478,12 @@
             "state" : "translated",
             "value" : "没有未完成的任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有未完成的任務"
+          }
         }
       }
     },
@@ -500,6 +542,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在 iPhone 上打开 Dayline"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 iPhone 上打開 Dayline"
           }
         }
       }
@@ -560,6 +608,12 @@
             "state" : "translated",
             "value" : "打开 Dayline 以口述任务。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開 Dayline 以口述任務。"
+          }
         }
       }
     },
@@ -615,6 +669,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已逾期：%@"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "已逾期：%@"
@@ -678,6 +738,12 @@
             "state" : "translated",
             "value" : "在 iPhone 上登录"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 iPhone 上登入"
+          }
         }
       }
     },
@@ -733,6 +799,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "今天"
@@ -886,6 +958,18 @@
               }
             }
           }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "今天：%lld 個未完成"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -944,6 +1028,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今天：没有未完成的任务"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天：沒有未完成的任務"
           }
         }
       }

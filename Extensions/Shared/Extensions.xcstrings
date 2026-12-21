@@ -57,6 +57,12 @@
             "state" : "translated",
             "value" : "无法打开新任务。请打开 Dayline 并在其中添加。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法打開新任務。請打開 Dayline 並在其中新增。"
+          }
         }
       }
     },
@@ -115,6 +121,12 @@
             "state" : "translated",
             "value" : "新任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新任務"
+          }
         }
       }
     },
@@ -172,6 +184,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "打开 Dayline 并准备好输入新任务。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開 Dayline 並準備好輸入新任務。"
           }
         }
       }

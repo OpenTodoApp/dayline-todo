@@ -57,6 +57,12 @@
             "state" : "translated",
             "value" : "%lld 条未读"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 則未讀"
+          }
         }
       }
     },
@@ -116,6 +122,12 @@
             "state" : "translated",
             "value" : "一个标题已隐藏的任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標題已隱藏的任務"
+          }
         }
       }
     },
@@ -171,6 +183,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "全部"
@@ -233,6 +251,12 @@
             "state" : "translated",
             "value" : "关闭"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉"
+          }
         }
       }
     },
@@ -290,6 +314,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "全部标记为已读"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部標示為已讀"
           }
         }
       }
@@ -349,6 +379,12 @@
             "state" : "translated",
             "value" : "标记为已读"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標示為已讀"
+          }
         }
       }
     },
@@ -406,6 +442,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有通知"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有通知"
           }
         }
       }
@@ -465,6 +507,12 @@
             "state" : "translated",
             "value" : "没有未读通知"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有未讀通知"
+          }
         }
       }
     },
@@ -520,6 +568,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "通知"
@@ -583,6 +637,12 @@
             "state" : "translated",
             "value" : "打开任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開任務"
+          }
         }
       }
     },
@@ -638,6 +698,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提醒"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "提醒"
@@ -701,6 +767,12 @@
             "state" : "translated",
             "value" : "已到时间的提醒以及其他人在共享任务中的动态会显示在这里。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "時間已過的提醒以及他人在共享任務中的動作會顯示在這裡。"
+          }
         }
       }
     },
@@ -759,6 +831,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "显示"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示"
           }
         }
       }
@@ -819,6 +897,12 @@
             "state" : "translated",
             "value" : "请在“设置 › 通知”中打开提醒或共享任务通知，以便在这里查看。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「設定」›「通知」中開啟提醒或共享任務通知，即可在這裡看到它們。"
+          }
         }
       }
     },
@@ -878,6 +962,12 @@
             "state" : "translated",
             "value" : "未读"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未讀"
+          }
         }
       }
     },
@@ -936,6 +1026,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未读（%lld）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未讀（%lld）"
           }
         }
       }

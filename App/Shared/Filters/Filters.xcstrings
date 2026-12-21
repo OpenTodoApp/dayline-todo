@@ -200,6 +200,24 @@
               }
             }
           }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "沒有未完成的任務"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 個未完成的任務"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -257,6 +275,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@的操作"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」的動作"
           }
         }
       }
@@ -316,6 +340,12 @@
             "state" : "translated",
             "value" : "不包括已归档的项目。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不包含已封存的專案。"
+          }
         }
       }
     },
@@ -373,6 +403,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "返回过滤器与标签"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "返回「過濾條件與標籤」"
           }
         }
       }
@@ -432,6 +468,12 @@
             "state" : "translated",
             "value" : "请检查拼写或尝试其他字词。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請檢查拼字或嘗試其他字詞。"
+          }
         }
       }
     },
@@ -490,6 +532,12 @@
             "state" : "translated",
             "value" : "清除搜索"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除搜尋"
+          }
         }
       }
     },
@@ -544,6 +592,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "完成"
@@ -606,6 +660,12 @@
             "state" : "translated",
             "value" : "计数和搜索使用此设备上的副本，离线时也可使用。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "計數和搜尋會使用此裝置上的副本，離線時也可使用。"
+          }
         }
       }
     },
@@ -660,6 +720,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天到期"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "今天到期"
@@ -722,6 +788,12 @@
             "state" : "translated",
             "value" : "过滤器"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "過濾條件"
+          }
         }
       }
     },
@@ -779,6 +851,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "过滤器与标签"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "過濾條件與標籤"
           }
         }
       }
@@ -838,6 +916,12 @@
             "state" : "translated",
             "value" : "高优先级"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高優先順序"
+          }
         }
       }
     },
@@ -895,6 +979,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "它可能已在另一台设备上被删除。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它可能已在其他裝置上被刪除。"
           }
         }
       }
@@ -954,6 +1044,12 @@
             "state" : "translated",
             "value" : "标签不可用"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法使用標籤"
+          }
         }
       }
     },
@@ -1011,6 +1107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "标签"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標籤"
           }
         }
       }
@@ -1070,6 +1172,12 @@
             "state" : "translated",
             "value" : "还没有标签"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚無標籤"
+          }
         }
       }
     },
@@ -1127,6 +1235,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有未完成的任务"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有未完成的任務"
           }
         }
       }
@@ -1186,6 +1300,12 @@
             "state" : "translated",
             "value" : "没有与“%@”匹配的内容"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有符合「%@」的項目"
+          }
         }
       }
     },
@@ -1240,6 +1360,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未完成"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "未完成"
@@ -1302,6 +1428,12 @@
             "state" : "translated",
             "value" : "共享项目中尚未指派给任何人的未完成任务。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共享專案中尚未指派給任何人的未完成任務。"
+          }
         }
       }
     },
@@ -1359,6 +1491,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今天到期或截止日期为今天的未完成任务。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天到期或截止日期為今天的未完成任務。"
           }
         }
       }
@@ -1418,6 +1556,12 @@
             "state" : "translated",
             "value" : "到期日期或截止日期早于今天的未完成任务。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到期日或截止日期早於今天的未完成任務。"
+          }
         }
       }
     },
@@ -1475,6 +1619,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "优先级为 1 或 2 的未完成任务。没有项目且放在“某天”或稍后开始的任务可能不会显示。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "優先順序為 1 或 2 的未完成任務。不屬於任何專案的「某天」任務或較晚開始的任務可能不會列出。"
           }
         }
       }
@@ -1534,6 +1684,12 @@
             "state" : "translated",
             "value" : "带有此标签的未完成任务，包括指派给他人的任务。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帶有此標籤的未完成任務，包括指派給他人的任務。"
+          }
         }
       }
     },
@@ -1588,6 +1744,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已逾期"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "已逾期"
@@ -1650,6 +1812,12 @@
             "state" : "translated",
             "value" : "搜索过滤器和标签"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋過濾條件和標籤"
+          }
         }
       }
     },
@@ -1707,6 +1875,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "搜索这些任务"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋這些任務"
           }
         }
       }
@@ -1766,6 +1940,12 @@
             "state" : "translated",
             "value" : "与“今天”中一样，指派给他人的任务会被隐藏。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "指派給他人的任務會隱藏，與「今天」相同。"
+          }
         }
       }
     },
@@ -1820,6 +2000,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未指派"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "未指派"
@@ -1881,6 +2067,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "工作区：%@。不包括已归档的项目。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "工作空間：%@。不包含已封存的專案。"
           }
         }
       }

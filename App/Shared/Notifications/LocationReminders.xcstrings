@@ -56,6 +56,12 @@
             "state" : "translated",
             "value" : "允许访问位置…"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許取用位置⋯"
+          }
         }
       }
     },
@@ -113,6 +119,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "到达%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "抵達 %@ 時"
           }
         }
       }
@@ -172,6 +184,12 @@
             "state" : "translated",
             "value" : "到达某地"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "抵達某地點時"
+          }
         }
       }
     },
@@ -229,6 +247,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "继续"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "繼續"
           }
         }
       }
@@ -288,6 +312,12 @@
             "state" : "translated",
             "value" : "Dayline 可以在你到达或离开某地时提醒你，例如在你到达邮局时提醒“买邮票”。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 可以在你抵達或離開某地點時提醒你，例如到郵局時提醒「買郵票」。"
+          }
         }
       }
     },
@@ -346,6 +376,12 @@
             "state" : "translated",
             "value" : "关闭"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉"
+          }
         }
       }
     },
@@ -400,6 +436,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "完成"
@@ -462,6 +504,12 @@
             "state" : "translated",
             "value" : "为此，此设备会监测你位置提醒中的地点：一次最多 19 个，即离你最近的那些。系统询问时，请选择“使用 App 时允许”，然后选择“更改为始终允许”。如果只允许“使用 App 期间”，则不会监测任何地点。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為此，此裝置會監看你位置提醒中的地點：一次最多 19 個，以距離你最近的為主。系統詢問時，請選擇「使用 App 期間允許」，然後選擇「更改為永遠允許」。若只選擇「使用 App 期間」，就不會監看任何地點。"
+          }
         }
       }
     },
@@ -519,6 +567,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "离开%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "離開 %@ 時"
           }
         }
       }
@@ -578,6 +632,12 @@
             "state" : "translated",
             "value" : "离开某地"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "離開某地點時"
+          }
         }
       }
     },
@@ -632,6 +692,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置提醒"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "位置提醒"
@@ -694,6 +760,12 @@
             "state" : "translated",
             "value" : "以后"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "稍後再說"
+          }
         }
       }
     },
@@ -751,6 +823,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未监测任何地点：Dayline 的位置访问已关闭。请在系统“设置”中允许“始终”。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未監看任何地點：Dayline 的位置取用權限已關閉。請在系統「設定」中允許「永遠」。"
           }
         }
       }
@@ -810,6 +888,12 @@
             "state" : "translated",
             "value" : "未监测任何地点：此设备不允许访问位置。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未監看任何地點：此裝置不允許取用位置。"
+          }
         }
       }
     },
@@ -867,6 +951,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未监测任何地点：位置提醒需要“始终”位置访问权限。若为“使用 App 期间”，则在 Dayline 关闭时无法触发。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未監看任何地點：位置提醒需要「永遠」位置取用權限。若只選擇「使用 App 期間」，Dayline 關閉時就無法觸發提醒。"
           }
         }
       }
@@ -926,6 +1016,12 @@
             "state" : "translated",
             "value" : "未监测任何地点：Dayline 的通知已在系统“设置”中关闭。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未監看任何地點：系統「設定」中已關閉 Dayline 的通知。"
+          }
         }
       }
     },
@@ -984,6 +1080,12 @@
             "state" : "translated",
             "value" : "在此设备上"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此裝置上"
+          }
         }
       }
     },
@@ -1041,6 +1143,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已开启。暂无需要监测的位置提醒。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已開啟。尚無要監看的位置提醒。"
           }
         }
       }
@@ -1190,6 +1298,18 @@
               }
             }
           }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "已開啟。正在監看 %lld 個地點。"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -1247,6 +1367,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已开启。正在监测 %2$lld 个地点中最近的 %1$lld 个；你移动时会重新选择。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已開啟。正在監看 %2$lld 個地點中最近的 %1$lld 個；你移動時會重新選擇。"
           }
         }
       }
@@ -1306,6 +1432,12 @@
             "state" : "translated",
             "value" : "仅在此设备上"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅限此裝置"
+          }
         }
       }
     },
@@ -1363,6 +1495,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "打开设置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開「設定」"
           }
         }
       }
@@ -1422,6 +1560,12 @@
             "state" : "translated",
             "value" : "地点提醒"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在某地點提醒"
+          }
         }
       }
     },
@@ -1479,6 +1623,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "到达或离开某地时的提醒会在此设备上触发。你的位置会保留在此设备上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你抵達或離開某地點時的提醒會在此裝置上觸發。你的位置會保留在此裝置上。"
           }
         }
       }
@@ -1538,6 +1688,12 @@
             "state" : "translated",
             "value" : "仅用于位置提醒。绝不会发送到你的服务器，绝不会被记录，也不会包含在诊断信息中。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅用於位置提醒。絕不會傳送到你的伺服器、絕不記錄，也不包含在診斷資料中。"
+          }
         }
       }
     },
@@ -1592,6 +1748,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的位置"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的位置"
@@ -1653,6 +1815,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的位置会保留在此设备上。它绝不会发送到你的服务器，绝不会被记录，也绝不会包含在诊断信息中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的位置會保留在此裝置上。它絕不會傳送到你的伺服器、絕不記錄，也絕不會成為診斷資料的一部分。"
           }
         }
       }

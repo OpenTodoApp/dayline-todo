@@ -57,6 +57,12 @@
             "state" : "translated",
             "value" : "账户"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帳號"
+          }
         }
       }
     },
@@ -115,6 +121,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "密码短语"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密語"
           }
         }
       }
@@ -175,6 +187,12 @@
             "state" : "translated",
             "value" : "恢复密钥"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "復原密鑰"
+          }
         }
       }
     },
@@ -233,6 +251,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "解锁方式"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解鎖方式"
           }
         }
       }
@@ -293,6 +317,12 @@
             "state" : "translated",
             "value" : "加密可保护个人内容。共享项目保持不加密。请输入你在网页版中设置的密码短语或恢复密钥。Dayline 不会存储其中任何一个。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加密會保護個人內容。共享專案會保持未加密。請輸入你在網頁 App 中設定的密語或復原密鑰。Dayline 不會儲存其中任何一個。"
+          }
         }
       }
     },
@@ -351,6 +381,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在解锁…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在解鎖⋯"
           }
         }
       }
@@ -411,6 +447,12 @@
             "state" : "translated",
             "value" : "解锁"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解鎖"
+          }
         }
       }
     },
@@ -469,6 +511,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "停止解锁"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止解鎖"
           }
         }
       }
@@ -529,6 +577,12 @@
             "state" : "translated",
             "value" : "解锁账户"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解鎖帳號"
+          }
         }
       }
     },
@@ -584,6 +638,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "取消"
@@ -647,6 +707,12 @@
             "state" : "translated",
             "value" : "请输入你的密码短语。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輸入你的密語。"
+          }
         }
       }
     },
@@ -705,6 +771,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "请输入你的恢复密钥。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輸入你的復原密鑰。"
           }
         }
       }
@@ -765,6 +837,12 @@
             "state" : "translated",
             "value" : "该密码短语无法解锁此账户。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "該密語無法解鎖此帳號。"
+          }
         }
       }
     },
@@ -823,6 +901,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "该恢复密钥无法解锁此账户。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "該復原密鑰無法解鎖此帳號。"
           }
         }
       }
@@ -883,6 +967,12 @@
             "state" : "translated",
             "value" : "请检查后重试。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請檢查後再試一次。"
+          }
         }
       }
     },
@@ -941,6 +1031,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "服务器返回了另一个账户的响应。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伺服器回應的是另一個帳號。"
           }
         }
       }
@@ -1001,6 +1097,12 @@
             "state" : "translated",
             "value" : "请重新登录此账户，然后再解锁。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請重新登入此帳號，然後將其解鎖。"
+          }
         }
       }
     },
@@ -1059,6 +1161,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此账户不可用。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法使用此帳號。"
           }
         }
       }
@@ -1119,6 +1227,12 @@
             "state" : "translated",
             "value" : "它可能已退出登录。请关闭此页面后重试。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它可能已被登出。請關閉此畫面並再試一次。"
+          }
         }
       }
     },
@@ -1177,6 +1291,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "解锁期间服务器上的加密设置发生了变化。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解鎖期間伺服器上的加密已更改。"
           }
         }
       }
@@ -1237,6 +1357,12 @@
             "state" : "translated",
             "value" : "请重试。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再試一次。"
+          }
         }
       }
     },
@@ -1295,6 +1421,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "解锁已中断。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解鎖已中斷。"
           }
         }
       }
@@ -1355,6 +1487,12 @@
             "state" : "translated",
             "value" : "Dayline 无法解锁此账户。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 無法解鎖此帳號。"
+          }
         }
       }
     },
@@ -1413,6 +1551,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "账户已锁定"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帳號已鎖定"
           }
         }
       }
@@ -1473,6 +1617,12 @@
             "state" : "translated",
             "value" : "解锁此账户以查看你的任务。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解鎖此帳號以查看你的任務。"
+          }
         }
       }
     },
@@ -1531,6 +1681,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此账户或其加密设置已更改。请在服务器上检查你的账户。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帳號或其加密已更改。請在伺服器上檢查你的帳號。"
           }
         }
       }
@@ -1591,6 +1747,12 @@
             "state" : "translated",
             "value" : "请连接到你的服务器以验证此账户。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連線到你的伺服器以驗證此帳號。"
+          }
         }
       }
     },
@@ -1649,6 +1811,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重试"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再試一次"
           }
         }
       }
@@ -1709,6 +1877,12 @@
             "state" : "translated",
             "value" : "退出登录"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登出"
+          }
         }
       }
     },
@@ -1767,6 +1941,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "加密同步已暂停"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加密同步已暫停"
           }
         }
       }
@@ -1827,6 +2007,12 @@
             "state" : "translated",
             "value" : "共享这些更改前，请检查项目的访问权限。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分享這些更改前，請先檢查專案取用權限。"
+          }
         }
       }
     },
@@ -1885,6 +2071,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "加密同步暂不支持此更改。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加密同步尚不支援這項更改。"
           }
         }
       }
@@ -1945,6 +2137,12 @@
             "state" : "translated",
             "value" : "Dayline 无法验证加密内容。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 無法驗證加密內容。"
+          }
         }
       }
     },
@@ -2003,6 +2201,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "有一项更改加密后过大，无法同步。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "某項更改在加密後太大，無法同步。"
           }
         }
       }
@@ -2063,6 +2267,12 @@
             "state" : "translated",
             "value" : "任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任務"
+          }
         }
       }
     },
@@ -2121,6 +2331,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "共享项目"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共享專案"
           }
         }
       }
@@ -2181,6 +2397,12 @@
             "state" : "translated",
             "value" : "任务总数（含子任务）"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任務（含子任務）"
+          }
         }
       }
     },
@@ -2239,6 +2461,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "这些任务及其备注将不再受端到端加密保护，项目成员和服务器均可读取。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "專案成員和伺服器可以在沒有端對端加密的情況下讀取這些任務及其附註。"
           }
         }
       }
@@ -2299,6 +2527,12 @@
             "state" : "translated",
             "value" : "移动并共享"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移動並分享"
+          }
         }
       }
     },
@@ -2357,6 +2591,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "共享任务？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要分享任務嗎？"
           }
         }
       }

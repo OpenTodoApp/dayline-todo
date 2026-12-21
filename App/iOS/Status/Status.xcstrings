@@ -147,6 +147,18 @@
               }
             }
           }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 項更改未同步"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -296,6 +308,18 @@
               }
             }
           }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 項待處理的更改"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -354,6 +378,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "完成或跳过重复任务需要连接到你的服务器。没有进行任何更改。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成或略過重複任務需要連線到你的伺服器。未進行任何更改。"
           }
         }
       }
@@ -414,6 +444,12 @@
             "state" : "translated",
             "value" : "无法重做更改"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法重做此更改"
+          }
         }
       }
     },
@@ -472,6 +508,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法存储更改"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法儲存此更改"
           }
         }
       }
@@ -532,6 +574,12 @@
             "state" : "translated",
             "value" : "无法撤销更改"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法還原此更改"
+          }
         }
       }
     },
@@ -590,6 +638,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "关闭"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉"
           }
         }
       }
@@ -650,6 +704,12 @@
             "state" : "translated",
             "value" : "上次同步：%@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次同步 %@"
+          }
         }
       }
     },
@@ -708,6 +768,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在载入"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在載入"
           }
         }
       }
@@ -768,6 +834,12 @@
             "state" : "translated",
             "value" : "此任务在此期间已发生更改。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任務在此期間已更改。"
+          }
         }
       }
     },
@@ -826,6 +898,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你在此共享项目中的角色不允许进行此更改。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你在此共享專案中的角色不允許這項更改。"
           }
         }
       }

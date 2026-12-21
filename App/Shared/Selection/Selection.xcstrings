@@ -56,6 +56,12 @@
             "state" : "translated",
             "value" : "已选择 %lld 个任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已選取 %lld 個任務"
+          }
         }
       }
     },
@@ -113,6 +119,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在“任务”菜单或快捷菜单中选择一个操作，即可将其应用到所有选中的任务。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「任務」選單或快速選單中選擇動作，即可套用到所有任務。"
           }
         }
       }
@@ -172,6 +184,12 @@
             "state" : "translated",
             "value" : "已完成 %lld 个任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成 %lld 個任務"
+          }
         }
       }
     },
@@ -229,6 +247,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "完成重复任务需要连接到你的服务器。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成重複任務需要連線到你的伺服器。"
           }
         }
       }
@@ -288,6 +312,12 @@
             "state" : "translated",
             "value" : "无法存储 %lld 项更改"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法儲存 %lld 項更改"
+          }
         }
       }
     },
@@ -345,6 +375,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已删除 %lld 个任务"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已刪除 %lld 個任務"
           }
         }
       }
@@ -404,6 +440,12 @@
             "state" : "translated",
             "value" : "已将 %lld 个任务标记为未完成"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已將 %lld 個任務標示為未完成"
+          }
         }
       }
     },
@@ -461,6 +503,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "将 %lld 个任务移到"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將 %lld 個任務移至"
           }
         }
       }

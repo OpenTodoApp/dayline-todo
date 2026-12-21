@@ -146,6 +146,18 @@
               }
             }
           }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 項更改未傳送"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -294,6 +306,18 @@
               }
             }
           }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPhone 上還有 %lld 個"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -351,6 +375,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加任务"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增任務"
           }
         }
       }
@@ -410,6 +440,12 @@
             "state" : "translated",
             "value" : "添加到收件箱"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增到收件匣"
+          }
         }
       }
     },
@@ -467,6 +503,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已添加到收件箱"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已新增到收件匣"
           }
         }
       }
@@ -526,6 +568,12 @@
             "state" : "translated",
             "value" : "截至%@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "截至 %@"
+          }
         }
       }
     },
@@ -580,6 +628,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "取消"
@@ -642,6 +696,12 @@
             "state" : "translated",
             "value" : "在此之前，更改会保留在这块手表上。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在那之前，更改會保留在此手錶上。"
+          }
         }
       }
     },
@@ -696,6 +756,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "完成"
@@ -758,6 +824,12 @@
             "state" : "translated",
             "value" : "已完成"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成"
+          }
         }
       }
     },
@@ -815,6 +887,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "删除"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除"
           }
         }
       }
@@ -874,6 +952,12 @@
             "state" : "translated",
             "value" : "编辑任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編輯任務"
+          }
         }
       }
     },
@@ -931,6 +1015,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "属于一个已不在 iPhone 上登录的账户。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "適用於已不在你的 iPhone 上登入的帳號。"
           }
         }
       }
@@ -990,6 +1080,12 @@
             "state" : "translated",
             "value" : "收件箱"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收件匣"
+          }
         }
       }
     },
@@ -1047,6 +1143,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "其中的文字会保留在标题中"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其字詞會保留在標題中"
           }
         }
       }
@@ -1106,6 +1208,12 @@
             "state" : "translated",
             "value" : "标记为未完成"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標示為未完成"
+          }
         }
       }
     },
@@ -1163,6 +1271,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新任务"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新任務"
           }
         }
       }
@@ -1222,6 +1336,12 @@
             "state" : "translated",
             "value" : "尚未分配"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未指派"
+          }
         }
       }
     },
@@ -1280,6 +1400,12 @@
             "state" : "translated",
             "value" : "未存储"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未儲存"
+          }
         }
       }
     },
@@ -1334,6 +1460,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未同步"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "未同步"
@@ -1396,6 +1528,12 @@
             "state" : "translated",
             "value" : "今天没有计划"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天沒有規劃"
+          }
         }
       }
     },
@@ -1450,6 +1588,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "好"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "好"
@@ -1512,6 +1656,12 @@
             "state" : "translated",
             "value" : "在 iPhone 上打开 Dayline，即可在这里查看“今天”。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你的 iPhone 上打開 Dayline，即可在這裡查看「今天」。"
+          }
         }
       }
     },
@@ -1566,6 +1716,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已逾期"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "已逾期"
@@ -1718,6 +1874,18 @@
               }
             }
           }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "已逾期 %lld 天"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -1772,6 +1940,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自昨天起逾期"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "自昨天起逾期"
@@ -1834,6 +2008,12 @@
             "state" : "translated",
             "value" : "原型"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原型"
+          }
         }
       }
     },
@@ -1888,6 +2068,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除日期"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "移除日期"
@@ -1950,6 +2136,12 @@
             "state" : "translated",
             "value" : "检查任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檢閱任務"
+          }
         }
       }
     },
@@ -2007,6 +2199,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "存储在手表上"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儲存在手錶上"
           }
         }
       }
@@ -2066,6 +2264,12 @@
             "state" : "translated",
             "value" : "无法读取已存储的更改"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法讀取已儲存的更改"
+          }
         }
       }
     },
@@ -2123,6 +2327,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已存储在手表上"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已儲存在手錶上"
           }
         }
       }
@@ -2182,6 +2392,12 @@
             "state" : "translated",
             "value" : "仅存储在这块手表上。在 iPhone 上打开账户后即可添加。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只儲存在此手錶上。當你的 iPhone 上開啟帳號後，就可以加入它們。"
+          }
         }
       }
     },
@@ -2239,6 +2455,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已存储在这块手表上，但尚未属于任何账户。要将它们添加到 iPhone 上当前打开的账户吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已儲存在此手錶上，尚未加入任何帳號。要將它們加入你的 iPhone 上開啟的帳號嗎？"
           }
         }
       }
@@ -2298,6 +2520,12 @@
             "state" : "translated",
             "value" : "已发送到 iPhone"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已傳送到 iPhone"
+          }
         }
       }
     },
@@ -2355,6 +2583,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在 iPhone 上登录 Dayline，即可在这里查看“今天”。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你的 iPhone 上登入 Dayline，即可在這裡查看「今天」。"
           }
         }
       }
@@ -2414,6 +2648,12 @@
             "state" : "translated",
             "value" : "已在 iPhone 上退出登录"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已在 iPhone 上登出"
+          }
         }
       }
     },
@@ -2471,6 +2711,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "这块手表上的部分更改可能未发送。它们会被保留并重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此手錶上的部分更改可能未傳送。它們會被保留並重試。"
           }
         }
       }
@@ -2530,6 +2776,12 @@
             "state" : "translated",
             "value" : "已开始"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已開始"
+          }
         }
       }
     },
@@ -2584,6 +2836,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已同步"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "已同步"
@@ -2646,6 +2904,12 @@
             "state" : "translated",
             "value" : "未添加任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未新增任務"
+          }
         }
       }
     },
@@ -2703,6 +2967,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "任务标题"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任務標題"
           }
         }
       }
@@ -2762,6 +3032,12 @@
             "state" : "translated",
             "value" : "今天的任务可能不完整。请在 iPhone 上打开 Dayline 进行更新。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天的任務可能不完整。請在你的 iPhone 上打開 Dayline 以更新。"
+          }
         }
       }
     },
@@ -2819,6 +3095,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "文字太长，无法作为标题。请口述一个更短的标题。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文字太長，無法作為標題。請口述較短的標題。"
           }
         }
       }
@@ -2878,6 +3160,12 @@
             "state" : "translated",
             "value" : "标题为空。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標題是空的。"
+          }
         }
       }
     },
@@ -2932,6 +3220,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今晚"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "今晚"
@@ -2994,6 +3288,12 @@
             "state" : "translated",
             "value" : "请重试或编辑此草稿。关闭可能会丢失它。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請再試一次或編輯此草稿。關閉可能會遺失草稿。"
+          }
         }
       }
     },
@@ -3052,6 +3352,12 @@
             "state" : "translated",
             "value" : "此任务已不在“今天”中"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此任務已不在「今天」中"
+          }
         }
       }
     },
@@ -3106,6 +3412,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "今天"
@@ -3168,6 +3480,12 @@
             "state" : "translated",
             "value" : "今天 %@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天 %@"
+          }
         }
       }
     },
@@ -3225,6 +3543,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重试"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再試一次"
           }
         }
       }
@@ -3284,6 +3608,12 @@
             "state" : "translated",
             "value" : "更新 Apple Watch 上的 Dayline"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Apple Watch 上更新 Dayline"
+          }
         }
       }
     },
@@ -3341,6 +3671,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更新 iPhone 上的 Dayline"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 iPhone 上更新 Dayline"
           }
         }
       }
@@ -3400,6 +3736,12 @@
             "state" : "translated",
             "value" : "更新于%@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已更新 %@"
+          }
         }
       }
     },
@@ -3454,6 +3796,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待 iPhone"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在等待 iPhone"
@@ -3516,6 +3864,12 @@
             "state" : "translated",
             "value" : "等待同步"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待同步"
+          }
         }
       }
     },
@@ -3574,6 +3928,12 @@
             "state" : "translated",
             "value" : "无法连接 iPhone"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法連線到 iPhone"
+          }
         }
       }
     },
@@ -3631,6 +3991,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已连接 iPhone"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可以連線到 iPhone"
           }
         }
       }

@@ -146,6 +146,18 @@
               }
             }
           }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 個任務"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -203,6 +215,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld 项等待中"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 個等待中"
           }
         }
       }
@@ -262,6 +280,12 @@
             "state" : "translated",
             "value" : "添加任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增任務"
+          }
         }
       }
     },
@@ -319,6 +343,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在%@添加任务"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 %@ 新增任務"
           }
         }
       }
@@ -378,6 +408,12 @@
             "state" : "translated",
             "value" : "列出放在“某天”或稍后开始的任务。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "列出暫放在「某天」或較晚開始的任務。"
+          }
         }
       }
     },
@@ -435,6 +471,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "列出你现在就可以处理的任务。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "列出你現在可以處理的任務。"
           }
         }
       }
@@ -494,6 +536,12 @@
             "state" : "translated",
             "value" : "没有计划"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有規劃"
+          }
         }
       }
     },
@@ -551,6 +599,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "接下来几天没有计划"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接下來幾天沒有規劃"
           }
         }
       }
@@ -610,6 +664,12 @@
             "state" : "translated",
             "value" : "显示可用的任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示可處理的任務"
+          }
         }
       }
     },
@@ -667,6 +727,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "日期在今天之后，或计划在某周、某月或某季度完成的任务会显示在这里。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日期在今天之後，或規劃在某一週、某個月或某一季的任務會顯示在這裡。"
           }
         }
       }
@@ -726,6 +792,12 @@
             "state" : "translated",
             "value" : "时间区段"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "時段"
+          }
         }
       }
     },
@@ -780,6 +852,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明天"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "明天"
@@ -841,6 +919,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "即将到来"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "即將到來"
           }
         }
       }

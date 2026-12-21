@@ -57,6 +57,12 @@
             "state" : "translated",
             "value" : "%1$@，%2$@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，%2$@"
+          }
         }
       }
     },
@@ -202,6 +208,18 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "还有 %lld 个子项目"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "還有 %lld 個子專案"
                 }
               }
             }
@@ -409,6 +427,24 @@
               }
             }
           }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "沒有未完成的任務"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 個未完成的任務"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -467,6 +503,12 @@
             "state" : "translated",
             "value" : "已归档"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已封存"
+          }
         }
       }
     },
@@ -522,6 +564,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日期"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "日期"
@@ -584,6 +632,12 @@
             "state" : "translated",
             "value" : "隐藏已归档的项目"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隱藏已封存的專案"
+          }
         }
       }
     },
@@ -642,6 +696,12 @@
             "state" : "translated",
             "value" : "隐藏%@的子项目"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隱藏「%@」的子專案"
+          }
         }
       }
     },
@@ -699,6 +759,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "它可能已在另一台设备上被删除。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它可能已在其他裝置上被刪除。"
           }
         }
       }
@@ -759,6 +825,12 @@
             "state" : "translated",
             "value" : "标签"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標籤"
+          }
         }
       }
     },
@@ -816,6 +888,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "标签不可用"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法使用標籤"
           }
         }
       }
@@ -876,6 +954,12 @@
             "state" : "translated",
             "value" : "标签"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標籤"
+          }
         }
       }
     },
@@ -935,6 +1019,12 @@
             "state" : "translated",
             "value" : "手动"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手動"
+          }
         }
       }
     },
@@ -990,6 +1080,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更多"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "更多"
@@ -1053,6 +1149,12 @@
             "state" : "translated",
             "value" : "无分区"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無區段"
+          }
         }
       }
     },
@@ -1111,6 +1213,12 @@
             "state" : "translated",
             "value" : "没有未完成的任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有未完成的任務"
+          }
         }
       }
     },
@@ -1168,6 +1276,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有项目"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有專案"
           }
         }
       }
@@ -1228,6 +1342,12 @@
             "state" : "translated",
             "value" : "无分区"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無區段"
+          }
         }
       }
     },
@@ -1286,6 +1406,12 @@
             "state" : "translated",
             "value" : "此项目中未完成的任务会显示在这里。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此專案中的未完成任務會顯示在這裡。"
+          }
         }
       }
     },
@@ -1343,6 +1469,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "带有此标签的未完成任务会显示在这里。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帶有此標籤的未完成任務會顯示在這裡。"
           }
         }
       }
@@ -1403,6 +1535,12 @@
             "state" : "translated",
             "value" : "优先级"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "優先順序"
+          }
         }
       }
     },
@@ -1462,6 +1600,12 @@
             "state" : "translated",
             "value" : "项目"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "專案"
+          }
         }
       }
     },
@@ -1519,6 +1663,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "项目不可用"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法使用專案"
           }
         }
       }
@@ -1579,6 +1729,12 @@
             "state" : "translated",
             "value" : "项目"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "專案"
+          }
         }
       }
     },
@@ -1636,6 +1792,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你在 OpenTodo 中创建的项目和标签会显示在这里。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你在 OpenTodo 中建立的專案和標籤會顯示在這裡。"
           }
         }
       }
@@ -1695,6 +1857,12 @@
             "state" : "translated",
             "value" : "项目、分区和标签来自你的 OpenTodo 服务器。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "專案、區段和標籤來自你的 OpenTodo 伺服器。"
+          }
         }
       }
     },
@@ -1752,6 +1920,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "显示已归档的项目"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示已封存的專案"
           }
         }
       }
@@ -1811,6 +1985,12 @@
             "state" : "translated",
             "value" : "显示%@的子项目"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示「%@」的子專案"
+          }
         }
       }
     },
@@ -1865,6 +2045,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "排序方式"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "排序方式"
@@ -1928,6 +2114,12 @@
             "state" : "translated",
             "value" : "%@ 的子项目"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」的子專案"
+          }
         }
       }
     },
@@ -1986,6 +2178,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "子项目"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "子專案"
           }
         }
       }

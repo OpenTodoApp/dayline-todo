@@ -58,6 +58,12 @@
             "state" : "translated",
             "value" : "在 Dayline 中新建任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Dayline 中建立新任務"
+          }
         }
       }
     }

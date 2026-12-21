@@ -146,6 +146,18 @@
               }
             }
           }
+        },
+        "zh-Hant": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld 項更改尚未傳送到你的伺服器。如果你現在登出，這些更改將會遺失。任何未儲存的附註草稿都將遺失。"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -203,6 +215,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "你仍处于登录状态"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你仍在登入狀態"
           }
         }
       }
@@ -262,6 +280,12 @@
             "state": "translated",
             "value": "Dayline 无法阻止来自共享和小组件的新存储。请稍后再次尝试退出登录。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline 無法停止來自分享和小工具的新儲存。請稍後再嘗試登出。"
+          }
         }
       }
     },
@@ -319,6 +343,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "API 令牌"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API 權杖"
           }
         }
       }
@@ -378,6 +408,12 @@
             "state": "translated",
             "value": "API 令牌"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API 權杖"
+          }
         }
       }
     },
@@ -436,6 +472,12 @@
             "state": "translated",
             "value": "账户：%@"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帳號：%@"
+          }
         }
       }
     },
@@ -490,6 +532,12 @@
           }
         },
         "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "返回"
@@ -552,6 +600,12 @@
             "state": "translated",
             "value": "返回登录方式选择"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回登入選項"
+          }
         }
       }
     },
@@ -606,6 +660,12 @@
           }
         },
         "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "取消"
@@ -668,6 +728,12 @@
             "state": "translated",
             "value": "正在检查服务令牌…"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在檢查服務權杖⋯"
+          }
         }
       }
     },
@@ -725,6 +791,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在检查你的服务器…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在檢查你的伺服器⋯"
           }
         }
       }
@@ -784,6 +856,12 @@
             "state": "translated",
             "value": "正在检查你的令牌…"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在檢查你的權杖⋯"
+          }
         }
       }
     },
@@ -841,6 +919,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "请选择此设备的通过方式。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇此裝置要如何通過它。"
           }
         }
       }
@@ -900,6 +984,12 @@
             "state": "translated",
             "value": "客户端 ID"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用戶端 ID"
+          }
         }
       }
     },
@@ -958,6 +1048,12 @@
             "state": "translated",
             "value": "客户端密钥"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用戶端密鑰"
+          }
         }
       }
     },
@@ -1012,6 +1108,12 @@
           }
         },
         "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Access"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "Cloudflare Access"
@@ -1074,6 +1176,12 @@
             "state": "translated",
             "value": "Cloudflare Access 服务令牌"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Access 服務權杖"
+          }
         }
       }
     },
@@ -1131,6 +1239,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "直接连接"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已直接連線"
           }
         }
       }
@@ -1190,6 +1304,12 @@
             "state": "translated",
             "value": "通过 Cloudflare Access 服务令牌连接"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已透過 Cloudflare Access 服務權杖連線"
+          }
         }
       }
     },
@@ -1247,6 +1367,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "通过你的 Cloudflare Access 登录连接"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已透過你的 Cloudflare Access 登入連線"
           }
         }
       }
@@ -1306,6 +1432,12 @@
             "state": "translated",
             "value": "继续"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "繼續"
+          }
         }
       }
     },
@@ -1363,6 +1495,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "在浏览器中继续"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在瀏覽器中繼續"
           }
         }
       }
@@ -1422,6 +1560,12 @@
             "state": "translated",
             "value": "请在 Cloudflare Zero Trust 中创建服务令牌。服务器所有者必须在 Access 策略中允许它。继续之后，密钥将不会再次显示。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Cloudflare Zero Trust 中建立服務權杖。你的伺服器擁有者必須在 Access 政策中允許它。你繼續後將不會再顯示密鑰。"
+          }
         }
       }
     },
@@ -1479,6 +1623,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dayline 无法读取加密的文本。新文本不会进行端到端加密。个人任务请使用 OpenTodo 网页版。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline 無法讀取加密的文字。新的文字不會經過端對端加密。個人任務請使用 OpenTodo 網頁 App。"
           }
         }
       }
@@ -1538,6 +1688,12 @@
             "state": "translated",
             "value": "端到端加密已开启"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已開啟端對端加密"
+          }
         }
       }
     },
@@ -1595,6 +1751,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "请同时输入客户端 ID 和客户端密钥。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請輸入用戶端 ID 和用戶端密鑰。"
           }
         }
       }
@@ -1654,6 +1816,12 @@
             "state": "translated",
             "value": "请输入服务器地址。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "輸入你的伺服器位址。"
+          }
         }
       }
     },
@@ -1711,6 +1879,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "请在浏览器中完成登录。Dayline 会自动继续。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請在瀏覽器中完成登入。Dayline 會自動繼續。"
           }
         }
       }
@@ -1770,6 +1944,12 @@
             "state": "translated",
             "value": "浏览器页面卡住了？请按 ⇧⌘R 重新载入，并在批准登录后再重新载入一次。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "瀏覽器頁面卡住了嗎？請按 ⇧⌘R 重新載入，並在你批准登入後再重新載入一次。"
+          }
         }
       }
     },
@@ -1827,6 +2007,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "浏览器页面卡住了？请下拉或轻点重新载入按钮来重新载入，并在批准登录后再重新载入一次。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "瀏覽器頁面卡住了嗎？請向下拉以重新載入或點一下重新載入按鈕，並在你批准登入後再重新載入一次。"
           }
         }
       }
@@ -1886,6 +2072,12 @@
             "state": "translated",
             "value": "正在打开你的任务…"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在打開你的任務⋯"
+          }
         }
       }
     },
@@ -1943,6 +2135,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "支持服务器的所有登录方式，例如 Google、GitHub、通行密钥或你自己的身份提供商。你可能已经在那里登录。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "適用於你伺服器的所有登入方式，例如 Google、GitHub、通行密鑰或你自己的身分提供者。你可能已經在那裡登入。"
           }
         }
       }
@@ -2002,6 +2200,12 @@
             "state": "translated",
             "value": "你也可以取消，然后选择“使用电子邮件验证码登录”，在应用内登录。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你也可以取消並選擇「使用電子郵件代碼登入」，在 App 內登入。"
+          }
         }
       }
     },
@@ -2059,6 +2263,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Google 不允许在应用内登录。请选择其他登录方式，例如通过电子邮件发送的一次性 PIN 码。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google 不允許在 App 內登入。請選擇其他登入方式，例如透過電子郵件傳送的一次性 PIN 碼。"
           }
         }
       }
@@ -2118,6 +2328,12 @@
             "state": "translated",
             "value": "如果此登录要求使用通行密钥，请在浏览器中继续。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果此登入要求使用通行密鑰，請在瀏覽器中繼續。"
+          }
         }
       }
     },
@@ -2175,6 +2391,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "在 OpenTodo 网页版中，打开“设置 › 集成 › API 令牌”，创建一个拥有“完全访问”权限的新令牌。拷贝后粘贴到这里。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 OpenTodo 網頁 App 中，打開 Settings › Integrations › API tokens，並建立一個具有 Full access 的新權杖。拷貝後貼到這裡。"
           }
         }
       }
@@ -2234,6 +2456,12 @@
             "state": "translated",
             "value": "正在载入 Cloudflare 登录…"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在載入 Cloudflare 登入⋯"
+          }
         }
       }
     },
@@ -2291,6 +2519,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "此设备上还没有任务"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此裝置上尚無任務"
           }
         }
       }
@@ -2350,6 +2584,12 @@
             "state": "translated",
             "value": "再次打开浏览器"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再次打開瀏覽器"
+          }
         }
       }
     },
@@ -2407,6 +2647,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "OpenTodo API 令牌"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo API 權杖"
           }
         }
       }
@@ -2466,6 +2712,12 @@
             "state": "translated",
             "value": "在应用内打开登录页面，可使用电子邮件一次性 PIN 码或 GitHub 登录。Google 和通行密钥只能在浏览器中使用。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 App 內打開登入頁面，用於透過電子郵件取得一次性 PIN 碼或使用 GitHub。Google 和通行密鑰只能在瀏覽器中使用。"
+          }
         }
       }
     },
@@ -2523,6 +2775,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "粘贴来自 Cloudflare Zero Trust 的客户端 ID 和客户端密钥；最适合后台同步，并且需要服务器所有者允许。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "貼上 Cloudflare Zero Trust 的用戶端 ID 和用戶端密鑰；最適合背景同步，且需要你的伺服器擁有者允許。"
           }
         }
       }
@@ -2582,6 +2840,12 @@
             "state": "translated",
             "value": "请粘贴你的 OpenTodo API 令牌。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "貼上你的 OpenTodo API 權杖。"
+          }
         }
       }
     },
@@ -2639,6 +2903,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "粘贴你的令牌"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "貼上你的權杖"
           }
         }
       }
@@ -2698,6 +2968,12 @@
             "state": "translated",
             "value": "服务器地址"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "伺服器位址"
+          }
         }
       }
     },
@@ -2755,6 +3031,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "服务器：%@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "伺服器：%@"
           }
         }
       }
@@ -2814,6 +3096,12 @@
             "state": "translated",
             "value": "登录"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登入"
+          }
         }
       }
     },
@@ -2871,6 +3159,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "使用电子邮件验证码登录"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用電子郵件代碼登入"
           }
         }
       }
@@ -2930,6 +3224,12 @@
             "state": "translated",
             "value": "退出登录"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登出"
+          }
         }
       }
     },
@@ -2987,6 +3287,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "退出登录并丢弃更改"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登出並捨棄更改"
           }
         }
       }
@@ -3046,6 +3352,12 @@
             "state": "translated",
             "value": "使用 Cloudflare 登录"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用 Cloudflare 登入"
+          }
         }
       }
     },
@@ -3103,6 +3415,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "改用 Cloudflare 登录"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改用 Cloudflare 登入"
           }
         }
       }
@@ -3162,6 +3480,12 @@
             "state": "translated",
             "value": "请使用服务器所有者授予访问权限的账户登录。Dayline 绝不会读取你浏览器中的数据。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用你的伺服器擁有者授予取用權限的帳號登入。Dayline 絕不會讀取你瀏覽器的資料。"
+          }
         }
       }
     },
@@ -3219,6 +3543,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "请使用服务器所有者授予访问权限的账户登录。登录页面会在应用内打开。Dayline 绝不会读取你浏览器中的数据，并会在你退出登录时清除此次登录信息。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用你的伺服器擁有者授予取用權限的帳號登入。登入頁面會在 App 內打開。Dayline 絕不會讀取你瀏覽器的資料，並會在你登出時忘記此登入。"
           }
         }
       }
@@ -3278,6 +3608,12 @@
             "state": "translated",
             "value": "在浏览器或应用内使用你自己的账户登录；会话结束后需要重新登录。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在瀏覽器或 App 內使用你自己的帳號登入；工作階段結束時需要重新登入。"
+          }
         }
       }
     },
@@ -3335,6 +3671,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "要退出 Dayline 的登录吗？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要登出 Dayline 嗎？"
           }
         }
       }
@@ -3394,6 +3736,12 @@
             "state": "translated",
             "value": "已登录"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已登入"
+          }
         }
       }
     },
@@ -3451,6 +3799,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "开始使用 Dayline"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始使用 Dayline"
           }
         }
       }
@@ -3510,6 +3864,12 @@
             "state": "translated",
             "value": "切换账户"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切換帳號"
+          }
         }
       }
     },
@@ -3567,6 +3927,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "切换并丢弃更改"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切換並捨棄更改"
           }
         }
       }
@@ -3626,6 +3992,12 @@
             "state": "translated",
             "value": "要切换到另一个账户吗？"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要切換到另一個帳號嗎？"
+          }
         }
       }
     },
@@ -3683,6 +4055,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "同步任务需要“完全访问”权限：只读令牌无法存储你的更改。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同步你的任務需要 Full access：唯讀權杖無法儲存你的更改。"
           }
         }
       }
@@ -3742,6 +4120,12 @@
             "state": "translated",
             "value": "你在浏览器中打开 OpenTodo 时使用的地址。默认使用 HTTPS。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你在瀏覽器中打開 OpenTodo 時使用的位址。預設為 HTTPS。"
+          }
         }
       }
     },
@@ -3799,6 +4183,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "此设备上还没有你任务的副本。一旦可以访问服务器，任务就会显示出来。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此裝置上尚無你的任務副本。只要能連線到你的伺服器，任務就會出現。"
           }
         }
       }
@@ -3858,6 +4248,12 @@
             "state": "translated",
             "value": "此连接未加密。请仅在你信任的网络中使用。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此連線未加密。請只在你信任的網路中使用。"
+          }
         }
       }
     },
@@ -3915,6 +4311,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "无法读取此设备上你任务的副本，因此其中可能包含尚未发送到服务器的更改。如果现在退出登录，这些更改将会丢失。所有未存储的备注草稿也将丢失。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法讀取此裝置上的任務副本，因此其中可能有尚未傳送到你伺服器的更改。如果你現在登出，這些更改將會遺失。任何未儲存的附註草稿都將遺失。"
           }
         }
       }
@@ -3974,6 +4376,12 @@
             "state": "translated",
             "value": "这不是服务器地址。示例：opentodo.example.com"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這不是伺服器位址。範例：opentodo.example.com"
+          }
         }
       }
     },
@@ -4031,6 +4439,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "此服务器受 Cloudflare Access 保护"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此伺服器受 Cloudflare Access 保護"
           }
         }
       }
@@ -4090,6 +4504,12 @@
             "state": "translated",
             "value": "此草稿仅在此窗口中可用。请在关闭窗口或退出应用前拷贝它。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此草稿只能在此視窗中使用。關閉視窗或結束 App 前請先拷貝。"
+          }
         }
       }
     },
@@ -4147,6 +4567,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "在你做出决定之前，此草稿会保留在此设备上。退出登录会将其删除。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此草稿會保留在此裝置上，直到你決定為止。登出會將其刪除。"
           }
         }
       }
@@ -4206,6 +4632,12 @@
             "state": "translated",
             "value": "此令牌属于另一个 OpenTodo 账户。无法读取此设备上你任务的副本。切换将删除该副本以及所有未发送的更改。所有未存储的备注草稿也将丢失。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此權杖屬於另一個 OpenTodo 帳號。無法讀取此裝置上的任務副本。切換會刪除該副本及任何未傳送的更改。任何未儲存的附註草稿都將遺失。"
+          }
         }
       }
     },
@@ -4263,6 +4695,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "此令牌属于另一个 OpenTodo 账户。切换会使此设备退出当前账户并删除其本地副本。该账户的任务会保留在服务器上。所有未存储的备注草稿也将丢失。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此權杖屬於另一個 OpenTodo 帳號。切換會將此裝置登出目前的帳號，並刪除其本機副本。其任務會保留在你的伺服器上。任何未儲存的附註草稿都將遺失。"
           }
         }
       }
@@ -4412,6 +4850,18 @@
               }
             }
           }
+        },
+        "zh-Hant": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "此權杖屬於另一個 OpenTodo 帳號。切換會將此裝置登出目前的帳號。%lld 項更改尚未傳送到你的伺服器。如果你現在切換，這些更改將會遺失。任何未儲存的附註草稿都將遺失。"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -4469,6 +4919,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "此令牌无法同步你的任务。请在 OpenTodo 中创建一个拥有“完全访问”权限的令牌，并粘贴到这里。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此權杖無法同步你的任務。請在 OpenTodo 中建立具有 Full access 的權杖並貼到這裡。"
           }
         }
       }
@@ -4528,6 +4984,12 @@
             "state": "translated",
             "value": "无法确认此令牌属于此设备上已登录的账户。无法读取此设备上你任务的副本。切换将删除该副本以及所有未发送的更改。所有未存储的备注草稿也将丢失。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法確認此權杖屬於此裝置上登入的帳號。無法讀取此裝置上的任務副本。切換會刪除該副本及任何未傳送的更改。任何未儲存的附註草稿都將遺失。"
+          }
         }
       }
     },
@@ -4585,6 +5047,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "无法确认此令牌属于此设备上已登录的账户。切换会使此设备退出当前账户并删除其本地副本。该账户的任务会保留在服务器上。所有未存储的备注草稿也将丢失。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法確認此權杖屬於此裝置上登入的帳號。切換會將此裝置登出目前的帳號，並刪除其本機副本。其任務會保留在你的伺服器上。任何未儲存的附註草稿都將遺失。"
           }
         }
       }
@@ -4734,6 +5202,18 @@
               }
             }
           }
+        },
+        "zh-Hant": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "無法確認此權杖屬於此裝置上登入的帳號。切換會將此裝置登出目前的帳號。%lld 項更改尚未傳送到你的伺服器。如果你現在切換，這些更改將會遺失。任何未儲存的附註草稿都將遺失。"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -4791,6 +5271,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "改用服务令牌"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改用服務權杖"
           }
         }
       }
@@ -4850,6 +5336,12 @@
             "state": "translated",
             "value": "公共服务器地址需要使用 https://。仅对本地网络中的服务器使用 http://。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "公開的伺服器位址需要 https://。http:// 只能用於你區域網路中的伺服器。"
+          }
         }
       }
     },
@@ -4907,6 +5399,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "使用服务令牌"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用服務權杖"
           }
         }
       }
@@ -4966,6 +5464,12 @@
             "state": "translated",
             "value": "正在等待 Cloudflare 登录…"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在等待 Cloudflare 登入⋯"
+          }
         }
       }
     },
@@ -5023,6 +5527,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在等待你在浏览器中登录…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在等待你在瀏覽器中登入⋯"
           }
         }
       }
@@ -5082,6 +5592,12 @@
             "state": "translated",
             "value": "你已登录"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你已登入"
+          }
         }
       }
     },
@@ -5139,6 +5655,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "你的 OpenTodo 服务器"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的 OpenTodo 伺服器"
           }
         }
       }
@@ -5198,6 +5720,12 @@
             "state": "translated",
             "value": "重新登录后，你的任务会显示在这里。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新登入後，你的任務就會顯示在這裡。"
+          }
         }
       }
     },
@@ -5255,6 +5783,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "你的任务会保留在服务器上。此设备会清除你的登录信息及其本地副本。所有未存储的备注草稿也将丢失。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的任務會保留在你的伺服器上。此裝置會忘記你的登入資訊及其本機副本。任何未儲存的附註草稿都將遺失。"
           }
         }
       }
@@ -5314,6 +5848,12 @@
             "state": "translated",
             "value": "允许与 %@ 建立未加密连接"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允許與 %@ 的未加密連線"
+          }
         }
       }
     },
@@ -5371,6 +5911,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "请允许未加密连接以登录。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允許未加密的連線以登入。"
           }
         }
       }

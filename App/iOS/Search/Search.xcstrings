@@ -56,6 +56,12 @@
             "state" : "translated",
             "value" : "将“%@”添加为任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將「%@」新增為任務"
+          }
         }
       }
     },
@@ -114,6 +120,12 @@
             "state" : "translated",
             "value" : "已归档"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已封存"
+          }
         }
       }
     },
@@ -168,6 +180,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前往"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "前往"
@@ -230,6 +248,12 @@
             "state" : "translated",
             "value" : "项目"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "專案"
+          }
         }
       }
     },
@@ -287,6 +311,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "搜索"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋"
           }
         }
       }
@@ -346,6 +376,12 @@
             "state" : "translated",
             "value" : "搜索会查找此设备上的标题和备注，离线时也可使用。你输入的内容不会被发送。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋會查看此裝置上的標題和附註，離線時也可使用。你輸入的內容不會被傳送。"
+          }
         }
       }
     },
@@ -403,6 +439,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "搜索任务"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋你的任務"
           }
         }
       }
@@ -462,6 +504,12 @@
             "state" : "translated",
             "value" : "%@ 的子项目"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」的子專案"
+          }
         }
       }
     },
@@ -519,6 +567,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "任务"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任務"
           }
         }
       }
@@ -578,6 +632,12 @@
             "state" : "translated",
             "value" : "任务和项目"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任務和專案"
+          }
         }
       }
     },
@@ -635,6 +695,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你已离线。结果来自此设备上的副本。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你目前離線。結果來自此裝置上的副本。"
           }
         }
       }

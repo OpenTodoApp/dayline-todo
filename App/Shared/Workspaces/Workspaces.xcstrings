@@ -57,6 +57,12 @@
             "state" : "translated",
             "value" : "收件箱 %1$lld 个 · 今天 %2$lld 个"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收件匣 %1$lld 個・今天 %2$lld 個"
+          }
         }
       }
     },
@@ -115,6 +121,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "请在 OpenTodo 网页版中创建和管理工作区。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請在 OpenTodo 網頁 App 中建立和管理工作空間。"
           }
         }
       }
@@ -175,6 +187,12 @@
             "state" : "translated",
             "value" : "个人"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "個人"
+          }
         }
       }
     },
@@ -234,6 +252,12 @@
             "state" : "translated",
             "value" : "显示另一个工作区的列表、项目和标签。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示另一個工作空間的列表、專案和標籤。"
+          }
         }
       }
     },
@@ -292,6 +316,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "工作区"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "工作空間"
           }
         }
       }

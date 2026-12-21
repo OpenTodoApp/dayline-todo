@@ -56,6 +56,12 @@
             "state": "translated",
             "value": "%@的操作"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」的動作"
+          }
         }
       }
     },
@@ -113,6 +119,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "副本已恢复到收件箱"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已將副本回復到收件匣"
           }
         }
       }
@@ -172,6 +184,12 @@
             "state": "translated",
             "value": "无法恢复此项"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法回復項目"
+          }
         }
       }
     },
@@ -229,6 +247,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "删除于%@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已刪除 %@"
           }
         }
       }
@@ -288,6 +312,12 @@
             "state": "translated",
             "value": "已加密的项"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加密的項目"
+          }
         }
       }
     },
@@ -345,6 +375,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "已恢复此项"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已回復項目"
           }
         }
       }
@@ -404,6 +440,12 @@
             "state": "translated",
             "value": "正在载入废纸篓…"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在載入垃圾桶⋯"
+          }
         }
       }
     },
@@ -458,6 +500,12 @@
           }
         },
         "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "好"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "好"
@@ -520,6 +568,12 @@
             "state": "translated",
             "value": "项目"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "專案"
+          }
         }
       }
     },
@@ -577,6 +631,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "恢复"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回復"
           }
         }
       }
@@ -636,6 +696,12 @@
             "state": "translated",
             "value": "将副本恢复到收件箱"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將副本回復到收件匣"
+          }
         }
       }
     },
@@ -693,6 +759,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "任务"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任務"
           }
         }
       }
@@ -752,6 +824,12 @@
             "state": "translated",
             "value": "此项已无法恢复。请检查废纸篓后重试。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此項目已無法回復。請檢查垃圾桶並再試一次。"
+          }
         }
       }
     },
@@ -809,6 +887,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "废纸篓"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "垃圾桶"
           }
         }
       }
@@ -868,6 +952,12 @@
             "state": "translated",
             "value": "废纸篓为空"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "垃圾桶是空的"
+          }
         }
       }
     },
@@ -925,6 +1015,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "废纸篓不可用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法使用垃圾桶"
           }
         }
       }
@@ -984,6 +1080,12 @@
             "state": "translated",
             "value": "未命名项"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未命名項目"
+          }
         }
       }
     },
@@ -1041,6 +1143,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "你的角色不允许恢复此项。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的角色不允許你回復此項目。"
           }
         }
       }

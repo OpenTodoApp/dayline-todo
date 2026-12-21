@@ -56,6 +56,12 @@
             "state" : "translated",
             "value" : "取消"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
         }
       }
     },
@@ -114,6 +120,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已拷贝"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已拷貝"
           }
         }
       }
@@ -174,6 +186,12 @@
             "state" : "translated",
             "value" : "拷贝文本"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拷貝文字"
+          }
         }
       }
     },
@@ -231,6 +249,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "收件箱"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收件匣"
           }
         }
       }
@@ -291,6 +315,12 @@
             "state" : "translated",
             "value" : "未存储"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未儲存"
+          }
         }
       }
     },
@@ -348,6 +378,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未登录"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未登入"
           }
         }
       }
@@ -408,6 +444,12 @@
             "state" : "translated",
             "value" : "备注"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "附註"
+          }
         }
       }
     },
@@ -465,6 +507,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有可存储的内容"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有可儲存的內容"
           }
         }
       }
@@ -524,6 +572,12 @@
             "state" : "translated",
             "value" : "请先打开 Dayline"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請先打開 Dayline"
+          }
         }
       }
     },
@@ -581,6 +635,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "请打开 Dayline 并登录，以便从其他应用存储任务。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開 Dayline 並登入，即可從其他 App 儲存任務。"
           }
         }
       }
@@ -640,6 +700,12 @@
             "state" : "translated",
             "value" : "Dayline 会将其添加到收件箱，并在下次运行时同步。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 會將它加入你的收件匣，並在下次執行時同步。"
+          }
         }
       }
     },
@@ -698,6 +764,12 @@
             "state" : "translated",
             "value" : "Dayline 可以将文本和网页存储为任务。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 可以將文字和網頁儲存為任務。"
+          }
         }
       }
     },
@@ -755,6 +827,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline 已更新。请先打开一次，然后再次共享。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 已更新。請先打開它一次，然後再分享一次。"
           }
         }
       }
@@ -815,6 +893,12 @@
             "state" : "translated",
             "value" : "存储"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儲存"
+          }
         }
       }
     },
@@ -873,6 +957,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "存储为任务"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儲存為任務"
           }
         }
       }
@@ -933,6 +1023,12 @@
             "state" : "translated",
             "value" : "存储到"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儲存到"
+          }
         }
       }
     },
@@ -991,6 +1087,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "缩短以适应"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "縮短以符合限制"
           }
         }
       }
@@ -1051,6 +1153,12 @@
             "state" : "translated",
             "value" : "缩短会保留文本的开头部分。若要保留全部内容，请先拷贝。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "縮短會保留文字的開頭。若要保留全部內容，請先拷貝。"
+          }
         }
       }
     },
@@ -1109,6 +1217,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "备注过长，无法同步。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "附註太長，無法同步。"
           }
         }
       }
@@ -1169,6 +1283,12 @@
             "state" : "translated",
             "value" : "此页面打开期间登录的账户发生了变化，因此没有存储任何内容。请拷贝文本，然后再次共享。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此畫面開啟期間登入的帳號已變更，因此未儲存任何內容。請拷貝文字，然後再分享一次。"
+          }
         }
       }
     },
@@ -1226,6 +1346,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法存储任务。请重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法儲存任務。請再試一次。"
           }
         }
       }
@@ -1286,6 +1412,12 @@
             "state" : "translated",
             "value" : "文本已缩短。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文字已縮短。"
+          }
         }
       }
     },
@@ -1344,6 +1476,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "标题和备注过长，无法同步。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標題和附註太長，無法同步。"
           }
         }
       }
@@ -1404,6 +1542,12 @@
             "state" : "translated",
             "value" : "标题过长，无法同步。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標題太長，無法同步。"
+          }
         }
       }
     },
@@ -1462,6 +1606,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "标题"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標題"
           }
         }
       }
