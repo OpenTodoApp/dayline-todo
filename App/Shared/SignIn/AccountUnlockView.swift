@@ -313,6 +313,7 @@ struct EncryptedSessionUnlockHost: ViewModifier {
                 Text("Dayline could not verify the encrypted content.", tableName: "AccountUnlock")
             case .valueTooLarge:
                 Text("A change is too large to sync after encryption.", tableName: "AccountUnlock")
+                Text("If you edited a task, shorten its title or notes and try again.", tableName: "AccountUnlock")
             }
             Button {
                 Task { await session.sync.refresh() }
@@ -434,7 +435,7 @@ private struct DisclosureHost: ViewModifier {
                             } label: {
                                 Text("Shared project", tableName: "AccountUnlock")
                             }
-                            if request.isTextEdit {
+                            if request.isTextEdit || request.isCreation {
                                 if let notes = request.editedNotes, !notes.isEmpty {
                                     Text(verbatim: notes).privacySensitive()
                                 }
@@ -453,7 +454,9 @@ private struct DisclosureHost: ViewModifier {
                             Button(role: .destructive) {
                                 prompt.answer(request, confirmed: true)
                             } label: {
-                                if request.isTextEdit {
+                                if request.isCreation {
+                                    Text("Create and Share", tableName: "AccountUnlock")
+                                } else if request.isTextEdit {
                                     Text("Share Changes", tableName: "AccountUnlock")
                                 } else {
                                     Text("Move and Share", tableName: "AccountUnlock")

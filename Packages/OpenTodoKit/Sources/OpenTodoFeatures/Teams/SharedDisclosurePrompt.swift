@@ -25,6 +25,7 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         public let project: String
         public let count: Int
         public let isTextEdit: Bool
+        public let isCreation: Bool
         public let editedNotes: String?
     }
 
@@ -65,16 +66,18 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         else { return false }
         let editedNotes: String?
         let isTextEdit: Bool
-        if case .editTaskText(let notes) = request.operation {
-            editedNotes = notes
-            isTextEdit = true
-        } else {
-            editedNotes = nil
-            isTextEdit = false
+        let isCreation: Bool
+        switch request.operation {
+        case .editTaskText(let notes):
+            (editedNotes, isTextEdit, isCreation) = (notes, true, false)
+        case .createSharedTask(let notes):
+            (editedNotes, isTextEdit, isCreation) = (notes, false, true)
+        case .moveTaskAcrossScopes, .redoMoveTaskAcrossScopes:
+            (editedNotes, isTextEdit, isCreation) = (nil, false, false)
         }
         let shown = Presentation(
             title: request.title, project: request.destinationName, count: request.taskCount,
-            isTextEdit: isTextEdit, editedNotes: editedNotes)
+            isTextEdit: isTextEdit, isCreation: isCreation, editedNotes: editedNotes)
         return await withTaskCancellationHandler {
             await withCheckedContinuation { continuation in
                 presentingWindow = window

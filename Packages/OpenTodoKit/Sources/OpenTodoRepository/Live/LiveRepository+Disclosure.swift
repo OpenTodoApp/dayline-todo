@@ -16,6 +16,7 @@ package struct SharedDisclosureRequest: Hashable, Sendable {
         case moveTaskAcrossScopes
         case redoMoveTaskAcrossScopes
         case editTaskText(notes: String?)
+        case createSharedTask(notes: String?)
     }
 
     package var operation: Operation
