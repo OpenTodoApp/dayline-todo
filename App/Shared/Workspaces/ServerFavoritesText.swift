@@ -1,6 +1,6 @@
 import Foundation
 
-/// The texts of ``ServerFavoritesSection``, from Servers.xcstrings.
+/// The texts of ``ServerFavoritesSection`` and ``SidebarEditor``, from Servers.xcstrings.
 enum ServerFavoritesText {
     static var favorites: String { String(localized: "Favorites", table: "Servers") }
     /// The accessibility label of the menu beside the section's title.
@@ -26,4 +26,28 @@ enum ServerFavoritesText {
 
     static var expanded: String { String(localized: "Expanded", table: "Servers") }
     static var collapsed: String { String(localized: "Collapsed", table: "Servers") }
+
+    // MARK: Edit Sidebar
+
+    /// The button that opens the sheet; the sheet's title is without the ellipsis.
+    static var editSidebarAction: String { String(localized: "Edit Sidebar…", table: "Servers") }
+    static var editSidebar: String { String(localized: "Edit Sidebar", table: "Servers") }
+    static var showInSidebar: String { String(localized: "Show in Sidebar", table: "Servers") }
+    static var alwaysShown: String {
+        String(localized: "Inbox, Settings and the server switcher are always available.", table: "Servers")
+    }
+    static var groupFavorites: String { String(localized: "Group Favorites", table: "Servers") }
+    static var groupFavoritesNote: String {
+        String(localized: "When this is off, favorites are one list. Your groups are kept.", table: "Servers")
+    }
+    static var showFavoritesFrom: String { String(localized: "Show Favorites From", table: "Servers") }
+    static var hiddenFavoritesNote: String {
+        String(localized: "Hidden favorites are not removed.", table: "Servers")
+    }
+    static var resetSidebar: String { String(localized: "Reset Sidebar", table: "Servers") }
+    static var resetNote: String {
+        String(
+            localized: "Applies only to this device. Favorites and groups are kept.", table: "Servers")
+    }
+    static var done: String { String(localized: "Done", table: "Servers") }
 }

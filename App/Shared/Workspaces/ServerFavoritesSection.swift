@@ -9,10 +9,14 @@ import SwiftUI
 /// Every row names its account. The rows come from ``ServerFavorites`` on this device, so
 /// they also show offline and for accounts that are not open. `open` gets a project that may
 /// have gone since: the caller switches the account and checks the project there.
+///
+/// ``SidebarPreferences`` can hide an account's rows or show all rows as one list without
+/// the groups. Both only change what is drawn here.
 struct ServerFavoritesSection: View {
     private let accounts: [StoredAccount]
     private let open: (ProjectRef, WorkspaceID?) -> Void
     private let favorites = ServerFavorites.shared
+    private let preferences: SidebarPreferences
 
     @Environment(\.layoutDirection) private var layoutDirection
     @State private var naming: Naming?
@@ -31,22 +35,32 @@ struct ServerFavoritesSection: View {
         case rename(UUID)
     }
 
-    init(accounts: [StoredAccount], open: @escaping (ProjectRef, WorkspaceID?) -> Void) {
+    /// - Parameter accounts: Every signed-in account, also those whose favorites are hidden.
+    init(
+        accounts: [StoredAccount], preferences: SidebarPreferences = .shared,
+        open: @escaping (ProjectRef, WorkspaceID?) -> Void
+    ) {
         self.accounts = accounts
+        self.preferences = preferences
         self.open = open
     }
 
     var body: some View {
-        let rows = favorites.rows(for: accounts)
-        let allowsFavorites = accounts.contains(where: favorites.allowsFavorites)
-        if !rows.isEmpty || (allowsFavorites && !favorites.groups.isEmpty) {
+        let shownAccounts = preferences.favoriteAccounts(in: accounts)
+        let rows = favorites.rows(for: shownAccounts)
+        let allowsFavorites = shownAccounts.contains(where: favorites.allowsFavorites)
+        if !rows.isEmpty || (isGrouped && allowsFavorites && !favorites.groups.isEmpty) {
             Section {
-                favoriteRows(rows.filter { $0.groupID == nil })
-                ForEach(favorites.groups) { group in
-                    groupRow(group)
-                    if !group.isCollapsed {
-                        favoriteRows(rows.filter { $0.groupID == group.id })
+                if isGrouped {
+                    favoriteRows(rows.filter { $0.groupID == nil })
+                    ForEach(favorites.groups) { group in
+                        groupRow(group)
+                        if !group.isCollapsed {
+                            favoriteRows(rows.filter { $0.groupID == group.id })
+                        }
                     }
+                } else {
+                    favoriteRows(rows)
                 }
             } header: {
                 header
@@ -54,19 +68,24 @@ struct ServerFavoritesSection: View {
         }
     }
 
+    /// The flat list shows no groups, so it offers none of their commands.
+    private var isGrouped: Bool { preferences.groupsFavorites(for: accounts) }
+
     private var header: some View {
         HStack {
             Text(ServerFavoritesText.favorites)
             Spacer(minLength: 0)
-            Menu {
-                newGroupButton(for: nil)
-            } label: {
-                menuLabel(ServerFavoritesText.options)
+            if isGrouped {
+                Menu {
+                    newGroupButton(for: nil)
+                } label: {
+                    menuLabel(ServerFavoritesText.options)
+                }
+                .menuIndicator(.hidden)
+                .buttonStyle(.borderless)
+                .fixedSize()
+                .accessibilityIdentifier("server-favorites-options")
             }
-            .menuIndicator(.hidden)
-            .buttonStyle(.borderless)
-            .fixedSize()
-            .accessibilityIdentifier("server-favorites-options")
         }
         // On the header, a single view: a modifier of the section applies to every row.
         .alert(
@@ -192,22 +211,26 @@ struct ServerFavoritesSection: View {
             moveButtons(isFirst: row.ref == shown.first, isLast: row.ref == shown.last) { up in
                 favorites.move(row.ref, up: up, shown: shown)
             }
-            Menu(ServerFavoritesText.moveToGroup, systemImage: "folder") {
-                if row.groupID != nil {
-                    Button(ServerFavoritesText.noGroup) { favorites.setGroup(nil, for: row.ref) }
-                }
-                ForEach(favorites.groups.filter { $0.id != row.groupID }) { group in
-                    Button {
-                        favorites.setGroup(group.id, for: row.ref)
-                    } label: {
-                        Text(verbatim: group.name)
-                    }
-                }
-                Divider()
-                newGroupButton(for: row.ref)
-            }
+            if isGrouped { groupMenu(row) }
             Divider()
             removeButton(row)
+        }
+    }
+
+    private func groupMenu(_ row: ServerFavorites.Row) -> some View {
+        Menu(ServerFavoritesText.moveToGroup, systemImage: "folder") {
+            if row.groupID != nil {
+                Button(ServerFavoritesText.noGroup) { favorites.setGroup(nil, for: row.ref) }
+            }
+            ForEach(favorites.groups.filter { $0.id != row.groupID }) { group in
+                Button {
+                    favorites.setGroup(group.id, for: row.ref)
+                } label: {
+                    Text(verbatim: group.name)
+                }
+            }
+            Divider()
+            newGroupButton(for: row.ref)
         }
     }
 
