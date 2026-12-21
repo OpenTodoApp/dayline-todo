@@ -27,7 +27,7 @@ struct EncryptedSessionStorageTests {
     }
 
     private func isExcludedFromBackup(_ url: URL) throws -> Bool {
-        try #require(url.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup)
+        try url.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true
     }
 
     private func write(_ url: URL, permissions: Int = 0o644) throws {
@@ -109,6 +109,20 @@ struct EncryptedSessionStorageTests {
             try EncryptedSessionStorage.prepare(root: root)
         }
         #expect(try permissions(elsewhere) == 0o755)
+    }
+
+    @Test("A hard link to an external file cannot change its permissions")
+    func hardLinkFails() throws {
+        defer { try? fileManager.removeItem(at: base) }
+        try EncryptedSessionStorage.prepare(root: root)
+        let target = base.appendingPathComponent("outside.json")
+        try write(target)
+        let registry = root.appendingPathComponent("accounts.json")
+        try fileManager.linkItem(at: target, to: registry)
+        #expect(throws: EncryptedSessionStorage.Failure.unexpectedType(registry.path)) {
+            try EncryptedSessionStorage.prepare(root: root)
+        }
+        #expect(try permissions(target) == 0o644)
     }
 
     @Test("A linked sidecar fails the reopen and its target stays untouched")

@@ -99,12 +99,18 @@ enum EncryptedSessionStorage {
         {
             return nil
         }
-        if let owner = attributes[.ownerAccountID] as? NSNumber, owner.uint32Value != getuid() {
+        guard let owner = attributes[.ownerAccountID] as? NSNumber, owner.uint32Value == getuid() else {
             throw Failure.foreignOwner(url.path)
         }
         switch attributes[.type] as? FileAttributeType {
         case .typeDirectory?: return .folder
-        case .typeRegular?: return .file
+        case .typeRegular?:
+            // Tightening a hard-linked file would also change its other names,
+            // which may be outside the isolated session directory.
+            guard (attributes[.referenceCount] as? NSNumber)?.intValue == 1 else {
+                throw Failure.unexpectedType(url.path)
+            }
+            return .file
         case .typeSymbolicLink?: throw Failure.symbolicLink(url.path)
         default: throw Failure.unexpectedType(url.path)
         }
