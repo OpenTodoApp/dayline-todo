@@ -535,12 +535,13 @@ The plus button opens capture. Tap Task title to dictate, use Scribble or type o
 
 | Direction | Mechanism | Content |
 |---|---|---|
-| iPhone → Watch | `updateApplicationContext` | Latest `TodaySnapshot` (small, latest wins) |
+| iPhone → Watch | `updateApplicationContext` | Latest `TodaySnapshot`, including optional [workspace lists](watch-lists.md) |
 | Watch → iPhone | `transferUserInfo` (guaranteed, queued), plus `sendMessage` for an immediate send when the iPhone is reachable | Every unconfirmed `WatchCommand`, oldest first, each with a stable ID |
 | iPhone → Watch | `transferUserInfo`, plus `sendMessage` when reachable | `Ack(id, .received)`, later `Ack(id, .synced)` (or `.failed`, `.rejected`) |
 | Watch → iPhone | `sendMessage` when reachable | `WatchSnapshotRequest`: send the latest snapshot again |
 
 - The iPhone feeds every Watch command into the normal Repository, so there is no second sync path. Duplicate deliveries are ignored by command ID.
+- Inbox, Next 7 Days and up to three pinned projects use the same commands as Today. The iPhone limits these extra lists to 24 KiB and drops them before sacrificing Today rows. A change of workspace or account closes stale routes. Always On hides the names.
 - The Watch keeps its own small queue and the last snapshot on disk (`WatchTodayStore`: `watch-outbox.json` and `watch-snapshot.json` in Application Support), so the "Saved on Watch" state and the last Today survive a restart.
 - The Today row action and detail button both announce completion or reopening through `WatchTodayModel`. The announcement adds “Saved on Watch” after the queue is written to disk. A queue write failure has its own announcement. A later phone acknowledgement updates the visible sync state.
 - **Background delivery** (issue #149): the Watch app's scene handles `.backgroundTask(.watchConnectivity)`. When the system wakes the app for WatchConnectivity content, the task waits until the session is active, has handed over everything pending (`hasContentPending`) and the model has taken in (and saved) every message handed over, at most 20 s (`WatchConnectivityLink.finishPendingContent`). So acks and snapshots are applied while the app is in the background, not at its next launch.
@@ -688,7 +689,7 @@ On iPhone and iPad its files are written with `completeUntilFirstUserAuthenticat
 - Location reminders (modelled and synced since WP-45) fire on the iPhone from region monitoring, as local notifications with **Done** and **Dismiss**, or **Open** and **Dismiss** for a repeating task without a date (see [Location reminders](#location-reminders-wp-46-issue-93)). The Mac never watches places.
 - Permission is requested only when the user turns reminders on, or asks for the app icon's count (issue #308: turning its switch on, or Allow Notifications under it); one question covers alerts, sounds and badges. Lock-screen content is discreet by default.
 - **Team notifications** (issue #159; owner decision Q7, option b) are local notifications derived from the ops this device pulls when it syncs: assigned to me, completed or reopened, comments on my tasks; no push and no other route (see [Comments and team notifications](#comments-and-team-notifications-issue-159)). Permission is requested when the user turns one on.
-- A reminder notification has the buttons **Complete**, **Snooze 10 Min**, **Snooze 1 Hour**, **Tomorrow Morning** (issue #336) and **Open**, and a tap opens the task (issue #27; see [Reminders](#reminders-issue-156) › Opening a notification and its buttons). When Complete, or a location notification's Done, could not complete a repeating task (offline, or its occurrence moved on), a short local follow-up notification says why (issue #239; Follow-up row there). What needs push (a notification for a change made elsewhere while this device has not synced, a reminder that arrives while the app cannot run) stays blocked with WP-40 (issue #26).
+- Time reminders offer **Complete** where supported, **Snooze 1 Hour**, [**Move to Tomorrow**](reminder-actions-1.1.md) when eligible, **Snooze 10 Min**, **Tomorrow Morning** and **Open**. A tap opens the task (issue #27; see [Reminders](#reminders-issue-156) › Opening a notification and its buttons). When Complete, or a location notification's Done, could not complete a repeating task (offline, or its occurrence moved on), a short local follow-up notification says why (issue #239; Follow-up row there). What needs push (a notification for a change made elsewhere while this device has not synced, a reminder that arrives while the app cannot run) stays blocked with WP-40 (issue #26).
 
 ## Reminders (issue #156)
 

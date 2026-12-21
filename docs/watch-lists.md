@@ -64,5 +64,13 @@ Notes, labels, assignees and server addresses are not sent.
 
 ## Tests and previews
 
+The [Watch screen tests](../Tests/OpenTodoWatchSnapshotTests/WatchScreenSnapshotTests.swift) render the list chooser, pinned projects and next seven days in English and German at 40 and 46 mm. The three variants check normal text, accessibility size AX3 and Always On. The images use the production sections and sample data. They cover the visible portion of a scrollable list. They do not simulate device lock or physical pairing.
+
+| 40 mm | Normal | Large text | Always On |
+|---|---|---|---|
+| Lists | [English](../Tests/__Snapshots__/WatchScreenSnapshotTests/lists.40mm-default-en.png) | [German](../Tests/__Snapshots__/WatchScreenSnapshotTests/lists.40mm-ax3-de.png) | [English](../Tests/__Snapshots__/WatchScreenSnapshotTests/lists.40mm-alwaysOn-en.png) |
+| Projects | [English](../Tests/__Snapshots__/WatchScreenSnapshotTests/favoriteProjects.40mm-default-en.png) | [German](../Tests/__Snapshots__/WatchScreenSnapshotTests/favoriteProjects.40mm-ax3-de.png) | [English](../Tests/__Snapshots__/WatchScreenSnapshotTests/favoriteProjects.40mm-alwaysOn-en.png) |
+| Next 7 Days | [English](../Tests/__Snapshots__/WatchScreenSnapshotTests/nextSevenDays.40mm-default-en.png) | [German](../Tests/__Snapshots__/WatchScreenSnapshotTests/nextSevenDays.40mm-ax3-de.png) | [English](../Tests/__Snapshots__/WatchScreenSnapshotTests/nextSevenDays.40mm-alwaysOn-en.png) |
+
 - `WatchListsTests` in `OpenTodoWatchBridgeTests`: wire format, limits, privacy, queue, bridge. `WatchListsFeedTests` in `OpenTodoFeaturesTests`: workspace, favorites, live changes. `WatchListsTests` in `OpenTodoWatchTests`: navigation, model, complications.
 - Previews in `Watch/Lists/WatchListsView.swift` use the fictional fixtures: 40 mm, German at AX3, Always On, an old snapshot, empty. The Debug prototype (`--prototype`) has the lists too.
