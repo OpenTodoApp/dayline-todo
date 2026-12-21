@@ -146,8 +146,11 @@ struct LiveSharedDisclosureTests {
         let (h, repository) = try await session(confirmer)
         try await repository.perform(try await move(h, "theirs", to: nil))
         #expect(await confirmer.requests.isEmpty)
-        #expect(try await !h.outbox().isEmpty)
-        #expect(try await intents(h).isEmpty)
+        let ops = try await h.outbox()
+        let removed = try #require(ops.first { $0.entity == .task("theirs") && $0.field == "deleted_at" })
+        let records = try await intents(h)
+        #expect(records.map(\.opID) == [removed.id.rawValue])
+        #expect(records.first?.origin == .removedFromShared)
     }
 }
 
@@ -350,6 +353,25 @@ extension LiveSharedDisclosureTests {
         #expect(Set(try await intents(h).map(\.opID)) == Set(ops.map(\.id.rawValue)))
     }
 
+    @Test("Undo of a shared creation only removes an unsent change", arguments: [false, true])
+    func undoCreation(attempted: Bool) async throws {
+        let (h, repository) = try await session(Confirmer { _ in true })
+        try await enableEncryption(h)
+        let task = TaskItem(id: "new", title: "Test", projectID: "renovation", createdAt: Fixtures.referenceDate)
+        let id = try await repository.perform(.create(id: .generate(), task: task))
+        let ops = try await h.outbox().map(\.id)
+        if attempted {
+            try await h.store.write { tx in try tx.incrementAttempts(ofOps: ops) }
+            await #expect(throws: SharedDisclosureError.inverseUnsupported) { try await repository.undo(id) }
+            #expect(try await h.outbox().map(\.id) == ops)
+            #expect(try await h.task(task.id)?.isDeleted == false)
+        } else {
+            _ = try await repository.undo(id)
+            #expect(try await h.outbox().isEmpty)
+            #expect(try await intents(h).isEmpty)
+        }
+    }
+
     @Test("Declining a shared creation writes nothing")
     func declinedCreation() async throws {
         let (h, repository) = try await session(Confirmer { _ in false })
@@ -389,8 +411,9 @@ extension LiveSharedDisclosureTests {
             .complete(id: .generate(), taskID: "theirs", completedAt: Fixtures.referenceDate))
         var requests = await confirmer.requests
         try #require(requests.count == 1)
-        #expect(requests[0].contentRevision.map(\.field) == ["completed_at"])
-        #expect(try await intents(h).count == 1)
+        #expect(requests[0].contentRevision.map(\.field) == ["completed_at", "completed_by"])
+        #expect(requests[0].contentRevision.last?.value == .json(Data("null".utf8)))
+        #expect(try await intents(h).count == 2)
         try await h.store.write { tx in
             try tx.incrementAttempts(ofOps: tx.pendingOps(.command(id), limit: nil).map(\.id))
         }
@@ -398,7 +421,7 @@ extension LiveSharedDisclosureTests {
         requests = await confirmer.requests
         #expect(requests.count == 2)
         #expect(requests.last?.commandID == undo)
-        #expect(try await intents(h).count == 2)
+        #expect(try await intents(h).count == 4)
         #expect(try await h.task("theirs")?.completedAt == nil)
     }
 

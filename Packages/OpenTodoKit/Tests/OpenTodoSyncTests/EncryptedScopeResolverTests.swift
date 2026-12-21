@@ -421,7 +421,7 @@ struct EncryptedScopeResolverTests {
     // MARK: - Encrypted exchange
 
     #if canImport(CryptoKit)
-    @Test("Copy metadata requires a shared destination, expected types and known fields")
+    @Test("Only typed scheduling defaults can cross back into a personal copy")
     func copyMetadata() throws {
         let exchange = EncryptedExchange(cipher: try EncryptedContent(key: SymmetricKey(size: .bits256)))
         let metadata = [
@@ -431,7 +431,12 @@ struct EncryptedScopeResolverTests {
         ]
         let request = SyncRequest(device: "test", cursor: 0, ops: metadata)
         #expect(try exchange.sending(request) { _ in .shared }.ops == metadata)
-        for field in metadata {
+        let defaults =
+            metadata.filter { !["recurrence", "energy"].contains($0.field) }
+            + [op("task", "copy", "recurrence", .null)]
+        let personal = SyncRequest(device: "test", cursor: 0, ops: defaults)
+        #expect(try exchange.sending(personal) { _ in .personal }.ops == defaults)
+        for field in metadata where ["recurrence", "energy"].contains(field.field) {
             let single = SyncRequest(device: "test", cursor: 0, ops: [field])
             #expect(throws: EncryptedExchange.Failure.unsupportedWrite) {
                 try exchange.sending(single) { _ in .personal }

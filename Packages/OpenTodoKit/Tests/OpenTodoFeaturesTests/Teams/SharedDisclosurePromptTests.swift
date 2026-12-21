@@ -40,22 +40,51 @@ struct SharedDisclosurePromptTests {
         #expect(prompt.pending == nil)
     }
 
-    @Test("A shared text edit presents exactly the note and destination being approved")
-    func editing() async throws {
+    @Test("The sheet identifies creation and previews approved fields", arguments: [false, true])
+    func editing(creating: Bool) async throws {
         let prompt = SharedDisclosurePrompt()
         let window = UUID()
         prompt.attach(window)
         var edit = request("Garden")
-        edit.operation = .editTaskText(notes: "New note")
+        edit.operation = creating ? .createSharedTask(notes: "New note") : .editTaskText(notes: "New note")
+        edit.contentRevision = [
+            FieldWrite(.task, "own", "priority", .json(Data("2".utf8)), previous: nil),
+            FieldWrite(.task, "own", "due", .json(Data(#"{"date":"2026-12-01"}"#.utf8)), previous: nil),
+        ]
         let answer = Task { await prompt.confirm(edit) }
         _ = try #require(await pending(prompt))
         let shown = try #require(prompt.presentation(in: window))
-        #expect(shown.isTextEdit)
+        #expect(shown.isTextEdit != creating)
+        #expect(shown.isCreation == creating)
+        #expect(shown.priority == 2)
+        #expect(shown.changesDate)
+        #expect(shown.due == Due.allDay(year: 2026, month: 12, day: 1))
         #expect(shown.title == edit.title)
         #expect(shown.project == "Garden")
         #expect(shown.editedNotes == "New note")
         prompt.answer(shown, confirmed: true)
         #expect(await answer.value)
+    }
+
+    @Test("The sheet distinguishes completion from reopening", arguments: [false, true])
+    func completion(_ completed: Bool) async throws {
+        let prompt = SharedDisclosurePrompt()
+        let window = UUID()
+        prompt.attach(window)
+        var edit = request()
+        edit.operation = .editTaskText(notes: nil)
+        let data = Data((completed ? "1234" : "null").utf8)
+        edit.contentRevision = [
+            FieldWrite(.task, "own", "completed_at", .json(data), previous: nil),
+            FieldWrite(.task, "own", "completed_by", .json(Data("null".utf8)), previous: nil),
+        ]
+        let answer = Task { await prompt.confirm(edit) }
+        _ = try #require(await pending(prompt))
+        let shown = try #require(prompt.presentation(in: window))
+        #expect(shown.completion == completed)
+        #expect(!shown.clearsNotes && !shown.changesDate)
+        prompt.answer(shown, confirmed: false)
+        #expect(await !answer.value)
     }
 
     @Test("Closing the presenting window revokes only its own prompt, even on an identical retry")

@@ -147,10 +147,16 @@ struct SharedTextApproval: Sendable {
         }
         let fields = CommandOps.fields(of: command)
         guard !fields.isEmpty, Set(fields).count == fields.count else { throw SharedDisclosureError.changed }
-        let writes = fields.map { field in
+        var writes = fields.map { field in
             FieldWrite(
                 .task, id.rawValue, field.rawValue, .json(field.value(of: updated)),
                 previous: previous.map { .json(field.value(of: $0)) })
+        }
+        // A completion also clears the server's attribution. Only the exact null
+        // companion emitted by CommandOps is covered by this approval.
+        if command.kind == .complete || command.kind == .uncomplete {
+            writes.append(
+                FieldWrite(.task, id.rawValue, "completed_by", .json(JSONCoding.encode(String?.none)), previous: nil))
         }
         return SharedDisclosureRequest(
             operation: operation, accountID: gate.accountID, server: gate.server, user: gate.user,
@@ -170,11 +176,11 @@ struct SharedTextApproval: Sendable {
             try Self.request(command, previous: previous, updated: updated, gate: gate, in: tx) == confirmed,
             queued.count == confirmed.contentRevision.count
         else { throw SharedDisclosureError.changed }
-        let writes = Dictionary(confirmed.contentRevision.map { ($0.field, $0) }, uniquingKeysWith: { a, _ in a })
+        var writes = Dictionary(confirmed.contentRevision.map { ($0.field, $0) }, uniquingKeysWith: { a, _ in a })
         guard writes.count == queued.count else { throw SharedDisclosureError.changed }
         for op in queued {
             guard op.commandID == command.id, op.entity == .task(confirmed.taskID),
-                let write = writes[op.field], write.value == .json(op.value)
+                let write = writes.removeValue(forKey: op.field), write.value == .json(op.value)
             else { throw SharedDisclosureError.changed }
         }
         let account = SharedIntentAccount(accountID: gate.accountID, server: gate.server, user: gate.user)

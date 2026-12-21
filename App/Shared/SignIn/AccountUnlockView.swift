@@ -438,6 +438,37 @@ private struct DisclosureHost: ViewModifier {
                             if request.isTextEdit || request.isCreation {
                                 if let notes = request.editedNotes, !notes.isEmpty {
                                     Text(verbatim: notes).privacySensitive()
+                                } else if request.clearsNotes {
+                                    LabeledContent {
+                                        Text("None", tableName: "TaskDetail")
+                                    } label: {
+                                        Text("Notes")
+                                    }
+                                }
+                                if let completed = request.completion {
+                                    if completed {
+                                        Text("Complete Task", tableName: "Intents")
+                                    } else {
+                                        Text("Reopen", tableName: "Intents")
+                                    }
+                                }
+                                if let priority = request.priority {
+                                    TaskDetailPriorityText.name(priority).privacySensitive()
+                                }
+                                if request.changesDate {
+                                    LabeledContent {
+                                        if let due = request.due {
+                                            let parts = [
+                                                due.date.description, due.time?.description, due.timeZoneIdentifier,
+                                            ]
+                                            Text(verbatim: parts.compactMap { $0 }.joined(separator: " "))
+                                                .privacySensitive()
+                                        } else {
+                                            Text("No Date", tableName: "TaskDetail")
+                                        }
+                                    } label: {
+                                        Text("Date", tableName: "TaskDetail")
+                                    }
                                 }
                             } else {
                                 LabeledContent {

@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import OpenTodoModel
 import OpenTodoRepository
 
 /// Asks the user, one change at a time, whether a task of their encrypted account may go,
@@ -27,6 +28,11 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         public let isTextEdit: Bool
         public let isCreation: Bool
         public let editedNotes: String?
+        public let clearsNotes: Bool
+        public let completion: Bool?
+        public let priority: Int?
+        public let changesDate: Bool
+        public let due: Due?
     }
 
     private var presentation: Presentation?
@@ -75,9 +81,24 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         case .moveTaskAcrossScopes, .redoMoveTaskAcrossScopes:
             (editedNotes, isTextEdit, isCreation) = (nil, false, false)
         }
+        // Preview only fields bound to this approval. A move can contain many
+        // different tasks and has a separate summary.
+        func value(_ field: String) -> Data? {
+            guard isTextEdit || isCreation,
+                let write = request.contentRevision.first(where: { $0.field == field }),
+                case .json(let data) = write.value
+            else { return nil }
+            return data
+        }
+        let date = value("due")
+        let due = date.flatMap { try? JSONDecoder().decode(Due.self, from: $0) }
         let shown = Presentation(
             title: request.title, project: request.destinationName, count: request.taskCount,
-            isTextEdit: isTextEdit, isCreation: isCreation, editedNotes: editedNotes)
+            isTextEdit: isTextEdit, isCreation: isCreation, editedNotes: editedNotes,
+            clearsNotes: isTextEdit && value("description") != nil && (editedNotes ?? "").isEmpty,
+            completion: isTextEdit ? value("completed_at").map { $0 != Data("null".utf8) } : nil,
+            priority: value("priority").flatMap { try? JSONDecoder().decode(Int.self, from: $0) },
+            changesDate: date != nil && (isTextEdit || due != nil), due: due)
         return await withTaskCancellationHandler {
             await withCheckedContinuation { continuation in
                 presentingWindow = window

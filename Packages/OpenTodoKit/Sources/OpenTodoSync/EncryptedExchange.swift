@@ -69,9 +69,11 @@ package struct EncryptedExchange: Sendable {
             let destination = scope(op)
             guard destination != .unresolved else { throw Failure.unresolvedScope }
             if field == .unsupported {
-                // ScopeCopy includes scheduling defaults even on a plain Inbox task.
-                // Accept them only on the authorized shared side of the copy.
-                guard destination == .shared, Self.isSharedCopyField(op) else { throw Failure.unsupportedWrite }
+                // Copies into the Inbox also contain scheduling defaults. Only typed
+                // scalar metadata may pass here. Arbitrary strings stay unsupported.
+                guard Self.isCopyMetadata(op, shared: destination == .shared) else {
+                    throw Failure.unsupportedWrite
+                }
                 return op
             }
             if field == .metadata || op.value == .null || op.value == .string("") { return op }
@@ -103,7 +105,7 @@ package struct EncryptedExchange: Sendable {
         return copy
     }
 
-    private static func isSharedCopyField(_ op: SyncOp) -> Bool {
+    private static func isCopyMetadata(_ op: SyncOp, shared: Bool) -> Bool {
         guard op.entity == "task" else { return false }
         switch (op.field, op.value) {
         case ("estimate_minutes", .number), ("estimate_minutes", .null), ("span", .bool):
@@ -112,7 +114,7 @@ package struct EncryptedExchange: Sendable {
             return true
         case ("recurrence", .string(let text)), ("series_id", .string(let text)),
             ("completed_by", .string(let text)), ("energy", .string(let text)):
-            return !text.hasPrefix("enc:")
+            return shared && !text.hasPrefix("enc:")
         default:
             return false
         }
