@@ -189,4 +189,50 @@ struct SharedTextApproval: Sendable {
             account: account, at: date, tx: tx)
     }
 }
+
+/// The one inverse an attempted confirmed shared creation may queue without a new prompt
+/// (issue #81): a deletion timestamp on the same task, for the same user, in the same
+/// shared project with the same owner. It discloses no content. Restoring the task (a
+/// redo) is never covered and stays refused.
+enum SharedCreationUndo {
+    /// Whether `original` and `inverse` are the creation and its deletion this covers.
+    static func covers(_ original: Command, inverse: Command) -> Bool {
+        guard case let .create(_, created) = original, case let .delete(_, deleted) = inverse else { return false }
+        return created.id == deleted.id && inverse.taskID == original.taskID
+    }
+
+    /// Checks before the deletion is planned, in the transaction that writes it: the task
+    /// still stands, unchanged in place and title, in the confirmed project and owner, and
+    /// the store still belongs to the confirmed user.
+    static func check(
+        _ original: Command, destination: (project: ProjectID, owner: String), gate: SharedDisclosureGate,
+        in tx: any LocalStoreTransaction
+    ) throws {
+        guard case let .create(_, created) = original,
+            try tx.syncMetadata(AccountBoundDatabase.encryptionMarker) != nil,
+            try tx.syncMetadata(AccountIdentity.key) == Data(gate.user.utf8),
+            let current = try WriteSafety.current(original.taskID, in: tx),
+            !current.isDeleted, current.parentID == nil,
+            current.projectID == destination.project, created.projectID == destination.project,
+            current.title.utf8.elementsEqual(created.title.utf8),
+            let membership = try TeamDirectory.read(tx).first(where: { $0.projectID == destination.project }),
+            membership.ownerID?.rawValue == destination.owner
+        else { throw SharedDisclosureError.changed }
+    }
+
+    /// Records the queued deletion in the ledger after checking it is exactly one
+    /// `deleted_at` op of the task; anything else rolls the whole undo back.
+    static func record(
+        _ inverse: Command, queued: [PendingOp], destination: (project: ProjectID, owner: String),
+        gate: SharedDisclosureGate, at date: Date, in tx: any LocalStoreTransaction
+    ) throws {
+        guard queued.count == 1, let op = queued.first, op.commandID == inverse.id,
+            op.entity == .task(inverse.taskID), op.field == TaskField.deletedAt.rawValue,
+            CommandOps.fields(of: inverse) == [.deletedAt]
+        else { throw SharedDisclosureError.changed }
+        let account = SharedIntentAccount(accountID: gate.accountID, server: gate.server, user: gate.user)
+        try SharedIntentLedger.record(
+            [op.id], in: destination.project.rawValue, origin: .shared, account: account, at: date, tx: tx)
+    }
+}
 #endif

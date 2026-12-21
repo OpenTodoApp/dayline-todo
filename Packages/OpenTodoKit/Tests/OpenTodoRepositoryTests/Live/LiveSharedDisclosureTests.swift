@@ -353,23 +353,94 @@ extension LiveSharedDisclosureTests {
         #expect(Set(try await intents(h).map(\.opID)) == Set(ops.map(\.id.rawValue)))
     }
 
-    @Test("Undo of a shared creation only removes an unsent change", arguments: [false, true])
-    func undoCreation(attempted: Bool) async throws {
+    @Test("Undo of an unsent shared creation removes it locally")
+    func undoCreation() async throws {
         let (h, repository) = try await session(Confirmer { _ in true })
         try await enableEncryption(h)
         let task = TaskItem(id: "new", title: "Test", projectID: "renovation", createdAt: Fixtures.referenceDate)
         let id = try await repository.perform(.create(id: .generate(), task: task))
-        let ops = try await h.outbox().map(\.id)
-        if attempted {
-            try await h.store.write { tx in try tx.incrementAttempts(ofOps: ops) }
-            await #expect(throws: SharedDisclosureError.inverseUnsupported) { try await repository.undo(id) }
-            #expect(try await h.outbox().map(\.id) == ops)
-            #expect(try await h.task(task.id)?.isDeleted == false)
-        } else {
-            _ = try await repository.undo(id)
-            #expect(try await h.outbox().isEmpty)
-            #expect(try await intents(h).isEmpty)
+        _ = try await repository.undo(id)
+        #expect(try await h.outbox().isEmpty)
+        #expect(try await intents(h).isEmpty)
+    }
+
+    /// A confirmed shared creation whose ops were handed to the network, with its ops.
+    private func attemptedCreation(
+        _ h: Harness, _ repository: LiveRepository
+    ) async throws -> (CommandID, [PendingOp]) {
+        try await enableEncryption(h)
+        let task = TaskItem(id: "new", title: "Test", projectID: "renovation", createdAt: Fixtures.referenceDate)
+        let id = try await repository.perform(.create(id: .generate(), task: task))
+        try await h.store.write { tx in
+            try tx.incrementAttempts(ofOps: tx.pendingOps(.command(id), limit: nil).map(\.id))
         }
+        return (id, try await h.outbox())
+    }
+
+    @Test("Undo of an attempted shared creation queues only a recorded deletion and never asks")
+    func undoAttemptedCreation() async throws {
+        let confirmer = Confirmer { _ in true }
+        let (h, repository) = try await session(confirmer)
+        let (id, created) = try await attemptedCreation(h, repository)
+        let before = try await intents(h)
+
+        let undo = try await repository.undo(id)
+        #expect(await confirmer.requests.count == 1)
+        let ops = try await h.outbox()
+        let added = ops.filter { !created.map(\.id).contains($0.id) }
+        try #require(added.count == 1)
+        #expect(added[0].commandID == undo)
+        #expect(added[0].entity == .task("new"))
+        #expect(added[0].field == "deleted_at")
+        let recorded = try await intents(h)
+        #expect(recorded.count == before.count + 1)
+        let intent = try #require(recorded.first { $0.opID == added[0].id.rawValue })
+        #expect(intent.projectID == "renovation")
+        #expect(intent.ownerID == "u-alex")
+        #expect(intent.origin == .shared)
+        #expect(try await h.task("new")?.isDeleted == true)
+
+        // Restoring the task is never silent: the redo is refused whole.
+        await #expect(throws: SharedDisclosureError.inverseUnsupported) { try await repository.undo(undo) }
+        #expect(try await h.outbox() == ops)
+        #expect(try await intents(h) == recorded)
+        #expect(try await h.task("new")?.isDeleted == true)
+        #expect(await confirmer.requests.count == 1)
+    }
+
+    @Test(
+        "Undo of an attempted shared creation fails atomically when the task or account changed",
+        arguments: ["title", "project", "deleted", "user", "owner"])
+    func staleAttemptedCreation(change: String) async throws {
+        let confirmer = Confirmer { _ in true }
+        let (h, repository) = try await session(confirmer)
+        let (id, _) = try await attemptedCreation(h, repository)
+        try await h.store.write { tx in
+            var task = try #require(try tx.task("new"))
+            switch change {
+            case "title": task.title = "Renamed elsewhere"
+            case "project": task.projectID = "garden"
+            case "deleted": task.deletedAt = Fixtures.referenceDate
+            default: break
+            }
+            try tx.upsertTask(task)
+            if change == "user" { try tx.setSyncMetadata(Data("u-other".utf8), for: AccountIdentity.key) }
+            if change == "owner" {
+                var memberships = try TeamDirectory.read(tx)
+                try #require(memberships.first?.projectID == "renovation")
+                memberships[0].ownerID = "u-sam"
+                try tx.setSyncMetadata(JSONCoding.encode(memberships), for: "memberships")
+            }
+        }
+        let ops = try await h.outbox()
+        let recorded = try await intents(h)
+        let task = try await h.task("new")
+
+        await #expect(throws: SharedDisclosureError.changed) { try await repository.undo(id) }
+        #expect(try await h.outbox() == ops)
+        #expect(try await intents(h) == recorded)
+        #expect(try await h.task("new") == task)
+        #expect(await confirmer.requests.count == 1)
     }
 
     @Test("Declining a shared creation writes nothing")
