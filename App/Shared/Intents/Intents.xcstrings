@@ -63,6 +63,12 @@
             "value" : "Account"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konto"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -155,6 +161,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voltooi taak"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukończ zadanie"
           }
         },
         "pt-BR" : {
@@ -251,6 +263,12 @@
             "value" : "“%@” voltooid, maar niet alle subtaken konden worden bewaard. Die blijven open."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukończono „%@”, ale nie wszystkie podzadania udało się zachować. Pozostają otwarte."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -343,6 +361,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@” voltooid."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukończono „%@”."
           }
         },
         "pt-BR" : {
@@ -439,6 +463,12 @@
             "value" : "Een herhalende taak voltooien vereist een verbinding met je server. Probeer het opnieuw wanneer je online bent."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukończenie powtarzanego zadania wymaga połączenia z serwerem. Spróbuj ponownie, gdy będziesz online."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -531,6 +561,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voltooiing"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukończenie"
           }
         },
         "pt-BR" : {
@@ -627,6 +663,12 @@
             "value" : "Kan de taak niet voltooien. Open Dayline en probeer het opnieuw."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można ukończyć zadania. Otwórz Dayline i spróbuj ponownie."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -719,6 +761,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kan de taak niet heropenen. Open Dayline en probeer het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można ponownie otworzyć zadania. Otwórz Dayline i spróbuj ponownie."
           }
         },
         "pt-BR" : {
@@ -815,6 +863,12 @@
             "value" : "Dayline kan je taken nu niet openen. Open Dayline en probeer het opnieuw."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline nie może teraz otworzyć Twoich zadań. Otwórz Dayline i spróbuj ponownie."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -907,6 +961,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inbox"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrzynka odbiorcza"
           }
         },
         "pt-BR" : {
@@ -1003,6 +1063,12 @@
             "value" : "Markeert een taak in Dayline als voltooid."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oznacza zadanie w Dayline jako ukończone."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1095,6 +1161,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Inbox"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Skrzynkę odbiorczą"
           }
         },
         "pt-BR" : {
@@ -1191,6 +1263,12 @@
             "value" : "Open Vandaag"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Dzisiaj"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1283,6 +1361,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opent de lijst Vandaag in Dayline."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera listę Dzisiaj w Dayline."
           }
         },
         "pt-BR" : {
@@ -1379,6 +1463,12 @@
             "value" : "Opent de Inbox in Dayline."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera Skrzynkę odbiorczą w Dayline."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1471,6 +1561,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Heropen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz ponownie"
           }
         },
         "pt-BR" : {
@@ -1567,6 +1663,12 @@
             "value" : "Heropen taak"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz ponownie zadanie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1659,6 +1761,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@” heropend."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponownie otwarto „%@”."
           }
         },
         "pt-BR" : {
@@ -1755,6 +1863,12 @@
             "value" : "Heropent de taak die Voltooi taak zojuist heeft voltooid."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponownie otwiera zadanie, które właśnie ukończyła czynność Ukończ zadanie."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1847,6 +1961,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Taak"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadanie"
           }
         },
         "pt-BR" : {
@@ -1943,6 +2063,12 @@
             "value" : "Taak voltooid, maar niet alle subtaken konden worden bewaard. Die blijven open."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadanie ukończone, ale nie wszystkie podzadania udało się zachować. Pozostają otwarte."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2035,6 +2161,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Taak voltooid."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadanie ukończone."
           }
         },
         "pt-BR" : {
@@ -2131,6 +2263,12 @@
             "value" : "Taak heropend."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadanie ponownie otwarte."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2223,6 +2361,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Taken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadania"
           }
         },
         "pt-BR" : {
@@ -2319,6 +2463,12 @@
             "value" : "Die taak is al voltooid."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To zadanie jest już ukończone."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2411,6 +2561,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die taak is al heropend."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To zadanie jest już ponownie otwarte."
           }
         },
         "pt-BR" : {
@@ -2507,6 +2663,12 @@
             "value" : "Die taak staat in een ander account of is in een oudere versie gekozen. Kies de taak opnieuw."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To zadanie należy do innego konta lub zostało wybrane w starszej wersji. Wybierz zadanie ponownie."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2599,6 +2761,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die taak staat niet meer in Dayline."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tego zadania nie ma już w Dayline."
           }
         },
         "pt-BR" : {
@@ -2695,6 +2863,12 @@
             "value" : "Deze herhalende taak heeft geen datum. Voltooi hem in de OpenTodo-webapp."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To powtarzane zadanie nie ma daty. Ukończ je w aplikacji internetowej OpenTodo."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2787,6 +2961,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vandaag"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzisiaj"
           }
         },
         "pt-BR" : {
@@ -2883,6 +3063,12 @@
             "value" : "Welke taak?"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Które zadanie?"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2975,6 +3161,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Je bent niet ingelogd. Open Dayline en log eerst in."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie zalogowano. Najpierw otwórz Dayline i zaloguj się."
           }
         },
         "pt-BR" : {
@@ -3071,6 +3263,12 @@
             "value" : "“%@” is al voltooid."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@” jest już ukończone."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3165,6 +3363,12 @@
             "value" : "“%@” is al heropend."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@” jest już ponownie otwarte."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3257,6 +3461,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“Voltooi taak” is een actie in de Opdrachten-app: het markeert een taak als voltooid zonder de app te openen, en het resultaat biedt Heropen aan. Je open taken verschijnen ook in Spotlight: zoek een titel en tik erop om de taak te openen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Ukończ zadanie” to czynność w aplikacji Skróty: oznacza zadanie jako ukończone bez otwierania aplikacji, a jej wynik oferuje opcję Otwórz ponownie. Otwarte zadania pojawiają się też w Spotlight: wyszukaj tytuł i stuknij go, aby otworzyć zadanie."
           }
         },
         "pt-BR" : {

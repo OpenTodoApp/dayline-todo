@@ -195,6 +195,36 @@
             }
           }
         },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld zmiana niewysłana"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld zmiany niewysłane"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld zmian niewysłanych"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld zmiany niewysłanej"
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -481,6 +511,36 @@
             }
           }
         },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Jeszcze %lld na iPhonie"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Jeszcze %lld na iPhonie"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Jeszcze %lld na iPhonie"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Jeszcze %lld na iPhonie"
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -635,6 +695,12 @@
             "value" : "Voeg taak toe"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj zadanie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -727,6 +793,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voeg toe aan Inbox"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj do Skrzynki odbiorczej"
           }
         },
         "pt-BR" : {
@@ -823,6 +895,12 @@
             "value" : "Toegevoegd aan Inbox"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodano do Skrzynki odbiorczej"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -915,6 +993,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stand van %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stan na %@"
           }
         },
         "pt-BR" : {
@@ -1011,6 +1095,12 @@
             "value" : "Annuleer"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anuluj"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1103,6 +1193,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wijzigingen blijven tot dan op deze Watch."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do tego czasu zmiany pozostają na tym zegarku."
           }
         },
         "pt-BR" : {
@@ -1199,6 +1295,12 @@
             "value" : "Voltooi"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukończ"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1291,6 +1393,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voltooid"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukończone"
           }
         },
         "pt-BR" : {
@@ -1387,6 +1495,12 @@
             "value" : "Verwijder"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1479,6 +1593,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wijzig taak"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edytuj zadanie"
           }
         },
         "pt-BR" : {
@@ -1575,6 +1695,12 @@
             "value" : "Voor een account dat niet meer is ingelogd op je iPhone."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dla konta, które nie jest już zalogowane na Twoim iPhonie."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1667,6 +1793,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inbox"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrzynka odbiorcza"
           }
         },
         "pt-BR" : {
@@ -1763,6 +1895,12 @@
             "value" : "De woorden blijven in de titel"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Słowa pozostają w tytule"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1855,6 +1993,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Markeer als niet voltooid"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oznacz jako nieukończone"
           }
         },
         "pt-BR" : {
@@ -1951,6 +2095,12 @@
             "value" : "Nieuwe taak"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowe zadanie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2043,6 +2193,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nog niet toegewezen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeszcze nieprzypisane"
           }
         },
         "pt-BR" : {
@@ -2139,6 +2295,12 @@
             "value" : "Niet bewaard"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie zachowano"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2231,6 +2393,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Niet gesynchroniseerd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niezsynchronizowane"
           }
         },
         "pt-BR" : {
@@ -2327,6 +2495,12 @@
             "value" : "Niets gepland voor vandaag"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic nie zaplanowano na dzisiaj"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2416,6 +2590,12 @@
           }
         },
         "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
@@ -2515,6 +2695,12 @@
             "value" : "Open Dayline op je iPhone om Vandaag hier te zien."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Dayline na iPhonie, aby zobaczyć tutaj Dzisiaj."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2607,6 +2793,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Achterstallig"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaległe"
           }
         },
         "pt-BR" : {
@@ -2835,6 +3027,36 @@
             }
           }
         },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Zaległe od %lld dnia"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Zaległe od %lld dni"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Zaległe od %lld dni"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Zaległe od %lld dnia"
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -2989,6 +3211,12 @@
             "value" : "Te laat sinds gisteren"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaległe od wczoraj"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3081,6 +3309,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prototype"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prototyp"
           }
         },
         "pt-BR" : {
@@ -3177,6 +3411,12 @@
             "value" : "Verwijder datum"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń datę"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3269,6 +3509,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Controleer taak"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przejrzyj zadanie"
           }
         },
         "pt-BR" : {
@@ -3365,6 +3611,12 @@
             "value" : "Bewaar op Watch"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zachowaj na zegarku"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3457,6 +3709,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bewaarde wijzigingen kunnen niet worden gelezen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można odczytać zachowanych zmian"
           }
         },
         "pt-BR" : {
@@ -3553,6 +3811,12 @@
             "value" : "Bewaard op Watch"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zachowano na zegarku"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3645,6 +3909,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alleen op deze Watch bewaard. Je kunt ze toevoegen zodra er een account open is op je iPhone."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zachowano tylko na tym zegarku. Możesz je dodać, gdy na iPhonie będzie otwarte konto."
           }
         },
         "pt-BR" : {
@@ -3741,6 +4011,12 @@
             "value" : "Op deze Watch bewaard, nog niet in een account. Toevoegen aan het account dat open is op je iPhone?"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zachowano na tym zegarku, jeszcze nie na żadnym koncie. Dodać je do konta otwartego na Twoim iPhonie?"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3833,6 +4109,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verstuurd naar iPhone"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wysłano na iPhone’a"
           }
         },
         "pt-BR" : {
@@ -3929,6 +4211,12 @@
             "value" : "Log in bij Dayline op je iPhone om Vandaag hier te zien."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaloguj się w Dayline na iPhonie, aby zobaczyć tutaj Dzisiaj."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4021,6 +4309,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uitgelogd op iPhone"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wylogowano na iPhonie"
           }
         },
         "pt-BR" : {
@@ -4117,6 +4411,12 @@
             "value" : "Sommige wijzigingen op deze Watch zijn mogelijk niet verstuurd. Ze blijven bewaard en worden opnieuw geprobeerd."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niektóre zmiany na tym zegarku mogły nie zostać wysłane. Są zachowane i zostaną ponowione."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4209,6 +4509,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Begonnen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozpoczęte"
           }
         },
         "pt-BR" : {
@@ -4305,6 +4611,12 @@
             "value" : "Gesynchroniseerd"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zsynchronizowano"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4397,6 +4709,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Taak niet toegevoegd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie dodano zadania"
           }
         },
         "pt-BR" : {
@@ -4493,6 +4811,12 @@
             "value" : "Taaktitel"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tytuł zadania"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4585,6 +4909,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Taken voor vandaag kunnen ontbreken. Open Dayline op je iPhone om bij te werken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Może brakować zadań na dzisiaj. Otwórz Dayline na iPhonie, aby uaktualnić."
           }
         },
         "pt-BR" : {
@@ -4681,6 +5011,12 @@
             "value" : "De tekst is te lang voor een titel. Dicteer een kortere."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekst jest za długi na tytuł. Podyktuj krótszy."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4773,6 +5109,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De titel is leeg."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tytuł jest pusty."
           }
         },
         "pt-BR" : {
@@ -4869,6 +5211,12 @@
             "value" : "Vanavond"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dziś wieczorem"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4961,6 +5309,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Probeer het opnieuw of bewerk dit concept. Sluiten kan het verloren laten gaan."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spróbuj ponownie lub edytuj tę wersję roboczą. Zamknięcie może spowodować jej utratę."
           }
         },
         "pt-BR" : {
@@ -5057,6 +5411,12 @@
             "value" : "Deze taak staat niet meer in Vandaag"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tego zadania nie ma już w widoku Dzisiaj"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5149,6 +5509,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vandaag"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzisiaj"
           }
         },
         "pt-BR" : {
@@ -5245,6 +5611,12 @@
             "value" : "Vandaag om %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzisiaj o %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5337,6 +5709,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Probeer opnieuw"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spróbuj ponownie"
           }
         },
         "pt-BR" : {
@@ -5433,6 +5811,12 @@
             "value" : "Werk Dayline bij op Apple Watch"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uaktualnij Dayline na Apple Watch"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5525,6 +5909,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Werk Dayline bij op iPhone"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uaktualnij Dayline na iPhonie"
           }
         },
         "pt-BR" : {
@@ -5621,6 +6011,12 @@
             "value" : "Bijgewerkt %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uaktualniono %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5713,6 +6109,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wachten op iPhone"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oczekiwanie na iPhone’a"
           }
         },
         "pt-BR" : {
@@ -5809,6 +6211,12 @@
             "value" : "Wacht op synchronisatie"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czeka na synchronizację"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5903,6 +6311,12 @@
             "value" : "iPhone niet bereikbaar"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone nieosiągalny"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5995,6 +6409,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPhone bereikbaar"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone osiągalny"
           }
         },
         "pt-BR" : {

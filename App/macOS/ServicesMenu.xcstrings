@@ -65,6 +65,12 @@
             "value" : "Nieuwe taak in Dayline"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowe zadanie w Dayline"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",

@@ -64,6 +64,12 @@
             "value" : "Kan geen nieuwe taak openen. Open Dayline en voeg hem daar toe."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można otworzyć nowego zadania. Otwórz Dayline i dodaj je tam."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -158,6 +164,12 @@
             "value" : "Nieuwe taak"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowe zadanie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -250,6 +262,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opent Dayline met een nieuwe taak, klaar om te typen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera Dayline z nowym zadaniem gotowym do wpisania."
           }
         },
         "pt-BR" : {

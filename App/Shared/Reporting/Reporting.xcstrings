@@ -63,6 +63,12 @@
             "value": "%@ (gast)"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (gość)"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -155,6 +161,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ geregistreerd"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zarejestrowano: %@"
           }
         },
         "pt-BR": {
@@ -378,6 +390,36 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld toegevoegd"
+                }
+              }
+            }
+          }
+        },
+        "pl": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Dodano: %lld"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Dodano: %lld"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Dodano: %lld"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Dodano: %lld"
                 }
               }
             }
@@ -669,6 +711,36 @@
             }
           }
         },
+        "pl": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld zmiana"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld zmiany"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld zmian"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld zmiany"
+                }
+              }
+            }
+          }
+        },
         "pt-BR": {
           "variations": {
             "plural": {
@@ -955,6 +1027,36 @@
             }
           }
         },
+        "pl": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld komentarz"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld komentarze"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld komentarzy"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld komentarza"
+                }
+              }
+            }
+          }
+        },
         "pt-BR": {
           "variations": {
             "plural": {
@@ -1109,6 +1211,12 @@
             "value": "%lld voltooid"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ukończone: %lld"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1201,6 +1309,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld geselecteerd"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaznaczone: %lld"
           }
         },
         "pt-BR": {
@@ -1297,6 +1411,12 @@
             "value": "Activiteit is niet beschikbaar voor deze werkruimte"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktywność nie jest dostępna dla tego obszaru roboczego"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1389,6 +1509,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Activiteit vereist dat je opnieuw inlogt"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktywność wymaga ponownego zalogowania"
           }
         },
         "pt-BR": {
@@ -1485,6 +1611,12 @@
             "value": "Toegevoegd"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodano"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1577,6 +1709,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Alle projecten"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wszystkie projekty"
           }
         },
         "pt-BR": {
@@ -1673,6 +1811,12 @@
             "value": "Alle soorten"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wszystkie typy"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1765,6 +1909,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Alle wijzigingen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wszystkie zmiany"
           }
         },
         "pt-BR": {
@@ -1861,6 +2011,12 @@
             "value": "Gearchiveerd"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zarchiwizowano"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1953,6 +2109,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Toegewezen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przypisano"
           }
         },
         "pt-BR": {
@@ -2049,6 +2211,12 @@
             "value": "Toegewezen aan %@"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przypisane do: %@"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2141,6 +2309,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aan jou toegewezen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przypisane do Ciebie"
           }
         },
         "pt-BR": {
@@ -2237,6 +2411,12 @@
             "value": "Toewijzing verwijderd"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usunięto przypisanie"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2329,6 +2509,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Toewijzingen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przypisania"
           }
         },
         "pt-BR": {
@@ -2425,6 +2611,12 @@
             "value": "Automatisering"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatyzacja"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2517,6 +2709,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gewijzigd"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmieniono"
           }
         },
         "pt-BR": {
@@ -2613,6 +2811,12 @@
             "value": "Reactie toegevoegd"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodano komentarz"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2705,6 +2909,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reactie verwijderd"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usunięto komentarz"
           }
         },
         "pt-BR": {
@@ -2801,6 +3011,12 @@
             "value": "Reactie bewerkt"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edytowano komentarz"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2893,6 +3109,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reacties"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komentarze"
           }
         },
         "pt-BR": {
@@ -2989,6 +3211,12 @@
             "value": "Voltooid"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ukończono"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -3081,6 +3309,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kan de activiteit van de server niet laden"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie można wczytać aktywności serwera"
           }
         },
         "pt-BR": {
@@ -3177,6 +3411,12 @@
             "value": "Aangepast"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Własny"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -3269,6 +3509,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Verwijderd"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usunięto"
           }
         },
         "pt-BR": {
@@ -3365,6 +3611,12 @@
             "value": "Afhankelijkheden gewijzigd"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmieniono zależności"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -3457,6 +3709,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bewerkt"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edytowano"
           }
         },
         "pt-BR": {
@@ -3553,6 +3811,12 @@
             "value": "Versleuteld"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaszyfrowane"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -3645,6 +3909,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Versleuteld project"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaszyfrowany projekt"
           }
         },
         "pt-BR": {
@@ -3741,6 +4011,12 @@
             "value": "Iedereen"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wszyscy"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -3833,6 +4109,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Van"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Od"
           }
         },
         "pt-BR": {
@@ -3929,6 +4211,12 @@
             "value": "Gast"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gość"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -4021,6 +4309,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Inbox"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skrzynka odbiorcza"
           }
         },
         "pt-BR": {
@@ -4117,6 +4411,12 @@
             "value": "Het is verwijderd, of je hebt geen toegang meer tot het project ervan."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zostało usunięte albo nie masz już dostępu do jego projektu."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -4209,6 +4509,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Afgelopen 30 dagen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ostatnie 30 dni"
           }
         },
         "pt-BR": {
@@ -4305,6 +4611,12 @@
             "value": "Afgelopen 7 dagen"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ostatnie 7 dni"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -4397,6 +4709,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Laad oudere activiteit"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wczytaj starszą aktywność"
           }
         },
         "pt-BR": {
@@ -4493,6 +4811,12 @@
             "value": "Activiteit laden…"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wczytywanie aktywności…"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -4585,6 +4909,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gemarkeerd als niet voltooid"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oznaczono jako nieukończone"
           }
         },
         "pt-BR": {
@@ -4681,6 +5011,12 @@
             "value": "Verplaatst"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przeniesiono"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -4773,6 +5109,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Geen activiteit"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brak aktywności"
           }
         },
         "pt-BR": {
@@ -4869,6 +5211,12 @@
             "value": "Geen serveractiviteit hier"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brak tutaj aktywności serwera"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -4963,6 +5311,12 @@
             "value": "Niets in deze periode komt overeen met de filters."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nic w tym okresie nie pasuje do filtrów."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -5052,6 +5406,12 @@
           }
         },
         "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "pl": {
           "stringUnit": {
             "state": "translated",
             "value": "OK"
@@ -5151,6 +5511,12 @@
             "value": "Offline"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -5243,6 +5609,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Oudere activiteit kon niet worden geladen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie można wczytać starszej aktywności."
           }
         },
         "pt-BR": {
@@ -5339,6 +5711,12 @@
             "value": "Alleen de tot nu toe geladen activiteit wordt meegeteld."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liczona jest tylko aktywność wczytana do tej pory."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -5431,6 +5809,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Opent de taak"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwiera zadanie"
           }
         },
         "pt-BR": {
@@ -5527,6 +5911,12 @@
             "value": "Andere wijzigingen"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inne zmiany"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -5619,6 +6009,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Periode"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Okres"
           }
         },
         "pt-BR": {
@@ -5715,6 +6111,12 @@
             "value": "Persoon"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Osoba"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -5807,6 +6209,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Persoon niet vastgelegd"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie zapisano osoby"
           }
         },
         "pt-BR": {
@@ -5903,6 +6311,12 @@
             "value": "Project"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projekt"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -5995,6 +6409,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Project toegevoegd"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodano projekt"
           }
         },
         "pt-BR": {
@@ -6091,6 +6511,12 @@
             "value": "Project verwijderd"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usunięto projekt"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -6183,6 +6609,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Openbare link"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Link publiczny"
           }
         },
         "pt-BR": {
@@ -6279,6 +6711,12 @@
             "value": "Rapportage"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raporty"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -6371,6 +6809,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Opnieuw gepland"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmieniono termin"
           }
         },
         "pt-BR": {
@@ -6467,6 +6911,12 @@
             "value": "Hersteld"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przywrócono"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -6559,6 +7009,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Iemand anders"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ktoś inny"
           }
         },
         "pt-BR": {
@@ -6655,6 +7111,12 @@
             "value": "Overzicht"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podsumowanie"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -6747,6 +7209,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Taak niet op dit apparaat"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadania nie ma na tym urządzeniu"
           }
         },
         "pt-BR": {
@@ -6843,6 +7311,12 @@
             "value": "Team"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zespół"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -6935,6 +7409,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deze wijzigingen zijn eerder geladen. Nieuwere ontbreken tot de server antwoordt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te zmiany zostały wczytane wcześniej. Nowszych brakuje, dopóki serwer nie odpowie."
           }
         },
         "pt-BR": {
@@ -7031,6 +7511,12 @@
             "value": "Deze lijst is onvolledig. Ze toont alleen wat dit apparaat bewaart: toegevoegde of verwijderde taken en projecten, voltooide taken en reacties. Andere wijzigingen en sommige namen ontbreken."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta lista jest niepełna. Pokazuje tylko to, co przechowuje to urządzenie: dodane lub usunięte zadania i projekty, ukończone zadania oraz komentarze. Brakuje innych zmian i niektórych nazw."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -7123,6 +7609,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Geregistreerde tijd"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zarejestrowany czas"
           }
         },
         "pt-BR": {
@@ -7219,6 +7711,12 @@
             "value": "Tot"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -7311,6 +7809,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vandaag"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dzisiaj"
           }
         },
         "pt-BR": {
@@ -7407,6 +7911,12 @@
             "value": "%@ geregistreerd"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zarejestrowano: %@"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -7499,6 +8009,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Geregistreerde tijd gewijzigd"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmieniono zarejestrowany czas"
           }
         },
         "pt-BR": {
@@ -7595,6 +8111,12 @@
             "value": "Probeer opnieuw"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spróbuj ponownie"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -7687,6 +8209,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Soort"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Typ"
           }
         },
         "pt-BR": {
@@ -7783,6 +8311,12 @@
             "value": "Uit archief gehaald"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przywrócono z archiwum"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -7875,6 +8409,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Naamloos"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bez tytułu"
           }
         },
         "pt-BR": {
@@ -7971,6 +8511,12 @@
             "value": "Zonder persoon"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bez osoby"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -8065,6 +8611,12 @@
             "value": "Gisteren"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wczoraj"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -8157,6 +8709,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jij"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ty"
           }
         },
         "pt-BR": {

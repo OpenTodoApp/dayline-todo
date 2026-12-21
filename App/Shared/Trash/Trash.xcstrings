@@ -63,6 +63,12 @@
             "value": "Acties voor %@"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Czynności dla „%@”"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -155,6 +161,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kopie hersteld naar Inbox"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przywrócono kopię do Skrzynki odbiorczej"
           }
         },
         "pt-BR": {
@@ -251,6 +263,12 @@
             "value": "Kan onderdeel niet herstellen"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie można przywrócić elementu"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -343,6 +361,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ verwijderd"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usunięto %@"
           }
         },
         "pt-BR": {
@@ -439,6 +463,12 @@
             "value": "Versleuteld onderdeel"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaszyfrowany element"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -531,6 +561,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Onderdeel hersteld"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przywrócono element"
           }
         },
         "pt-BR": {
@@ -627,6 +663,12 @@
             "value": "Prullenmand laden…"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wczytywanie Kosza…"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -716,6 +758,12 @@
           }
         },
         "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "pl": {
           "stringUnit": {
             "state": "translated",
             "value": "OK"
@@ -815,6 +863,12 @@
             "value": "Project"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projekt"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -907,6 +961,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Herstel"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przywróć"
           }
         },
         "pt-BR": {
@@ -1003,6 +1063,12 @@
             "value": "Herstel een kopie naar Inbox"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przywróć kopię do Skrzynki odbiorczej"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1095,6 +1161,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Taak"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadanie"
           }
         },
         "pt-BR": {
@@ -1191,6 +1263,12 @@
             "value": "Dit onderdeel kon niet meer worden hersteld. Controleer de prullenmand en probeer het opnieuw."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie można już przywrócić tego elementu. Sprawdź Kosz i spróbuj ponownie."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1283,6 +1361,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prullenmand"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kosz"
           }
         },
         "pt-BR": {
@@ -1379,6 +1463,12 @@
             "value": "Prullenmand is leeg"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kosz jest pusty"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1471,6 +1561,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prullenmand is niet beschikbaar"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kosz jest niedostępny"
           }
         },
         "pt-BR": {
@@ -1567,6 +1663,12 @@
             "value": "Naamloos onderdeel"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Element bez tytułu"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1659,6 +1761,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Je rol staat niet toe dat je dit onderdeel herstelt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoja rola nie pozwala przywrócić tego elementu."
           }
         },
         "pt-BR": {

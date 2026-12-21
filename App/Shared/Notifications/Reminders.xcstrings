@@ -63,6 +63,12 @@
             "value" : "Voltooi"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukończ"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -155,6 +161,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Meldingen voor Dayline staan uit in de systeeminstellingen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powiadomienia dla Dayline są wyłączone w ustawieniach systemowych."
           }
         },
         "pt-BR" : {
@@ -251,6 +263,12 @@
             "value" : "Open"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -343,6 +361,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline-herinnering"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przypomnienie Dayline"
           }
         },
         "pt-BR" : {
@@ -439,6 +463,12 @@
             "value" : "Herinneringen"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przypomnienia"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -531,6 +561,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Herinneringen voor de komende 7 dagen komen binnen als meldingen zodra dit apparaat is gesynchroniseerd. Zonder titels tonen ze alleen “Dayline-herinnering” en het tijdstip, en meldingen over gedeelde taken alleen “Een gedeelde taak”."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przypomnienia z najbliższych 7 dni przychodzą jako powiadomienia, gdy to urządzenie się zsynchronizuje. Bez tytułów zawierają tylko „Przypomnienie Dayline” i godzinę terminu, a powiadomienia o wspólnych zadaniach tylko „Wspólne zadanie”."
           }
         },
         "pt-BR" : {
@@ -627,6 +663,12 @@
             "value" : "Toon taaktitels"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokazuj tytuły zadań"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -719,6 +761,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kan “%@” niet voltooien"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można ukończyć „%@”"
           }
         },
         "pt-BR" : {
@@ -815,6 +863,12 @@
             "value" : "Kan de taak niet voltooien"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można ukończyć zadania"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -907,6 +961,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Een herhalende taak voltooien vereist een verbinding met je server. Open Dayline om het opnieuw te proberen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukończenie powtarzanego zadania wymaga połączenia z serwerem. Otwórz Dayline, aby spróbować ponownie."
           }
         },
         "pt-BR" : {
@@ -1003,6 +1063,12 @@
             "value" : "De herhaling waarvoor deze herinnering bedoeld was, is al voltooid, overgeslagen of verplaatst. Er is niets voltooid."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wystąpienie, którego dotyczyło to przypomnienie, zostało już ukończone, pominięte lub przeniesione. Nic nie zostało ukończone."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1095,6 +1161,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aantal voor Vandaag in het Dock"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licznik Dzisiaj w Docku"
           }
         },
         "pt-BR" : {
@@ -1191,6 +1263,12 @@
             "value" : "Aantal voor Vandaag op appsymbool"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licznik Dzisiaj na ikonie aplikacji"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1283,6 +1361,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sta meldingen toe"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zezwól na powiadomienia"
           }
         },
         "pt-BR" : {
@@ -1379,6 +1463,12 @@
             "value" : "Badges voor Dayline staan uit in de systeeminstellingen."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plakietki dla Dayline są wyłączone w ustawieniach systemowych."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1473,6 +1563,12 @@
             "value" : "Het aantal vereist toestemming voor meldingen. Dayline vraagt in één keer om meldingen, geluiden en badges."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licznik wymaga zgody na powiadomienia. Dayline pyta o alerty, dźwięki i plakietki w jednym pytaniu."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1565,6 +1661,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toont hoeveel taken Vandaag bevat, achterstallige meegerekend. Het verandert na elke wijziging en synchronisatie en wanneer een nieuwe dag begint."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokazuje, ile zadań zawiera lista Dzisiaj, wliczając zaległe. Zmienia się po każdej zmianie i synchronizacji oraz gdy zaczyna się nowy dzień."
           }
         },
         "pt-BR" : {
@@ -1662,6 +1764,12 @@
             "value" : "Snooze 10 min"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drzemka 10 min"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1755,6 +1863,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Snooze 1 uur"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drzemka 1 godz."
           }
         },
         "pt-BR" : {
@@ -1852,6 +1966,12 @@
             "value" : "Morgenochtend"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jutro rano"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1944,6 +2064,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vandaag"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzisiaj"
           }
         },
         "pt-BR" : {
@@ -2040,6 +2166,12 @@
             "value" : "Morgen"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jutro"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2132,6 +2264,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inbox"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrzynka odbiorcza"
           }
         },
         "pt-BR" : {

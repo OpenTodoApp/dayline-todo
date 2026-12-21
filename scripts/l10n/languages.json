@@ -16,11 +16,10 @@
     "hi",
     "ru",
     "tr",
-    "nl"
-  ],
-  "planned": [
+    "nl",
     "pl"
   ],
+  "planned": [],
   "internalCatalogs": [
     "DesignLab/DesignLab.xcstrings",
     "App/Shared/Labs/Labs.xcstrings",

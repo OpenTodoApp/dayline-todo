@@ -196,6 +196,36 @@
             }
           }
         },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld zmiana niezsynchronizowana"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld zmiany niezsynchronizowane"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld zmian niezsynchronizowanych"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld zmiany niezsynchronizowanej"
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -483,6 +513,36 @@
             }
           }
         },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld oczekująca zmiana"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld oczekujące zmiany"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld oczekujących zmian"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld oczekującej zmiany"
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -638,6 +698,12 @@
             "value" : "Een herhalende taak voltooien of overslaan vereist een verbinding met je server. Er is niets gewijzigd."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukończenie lub pominięcie powtarzanego zadania wymaga połączenia z serwerem. Nic nie zostało zmienione."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -731,6 +797,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kan de wijziging niet opnieuw uitvoeren"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można przywrócić zmiany"
           }
         },
         "pt-BR" : {
@@ -828,6 +900,12 @@
             "value" : "Kan de wijziging niet bewaren"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można zachować zmiany"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -921,6 +999,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kan de wijziging niet herstellen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można cofnąć zmiany"
           }
         },
         "pt-BR" : {
@@ -1018,6 +1102,12 @@
             "value" : "Sluit"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamknij"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1111,6 +1201,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Laatst gesynchroniseerd %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostatnia synchronizacja: %@"
           }
         },
         "pt-BR" : {
@@ -1208,6 +1304,12 @@
             "value" : "Laden"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wczytywanie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1303,6 +1405,12 @@
             "value" : "De taak is intussen gewijzigd."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadanie zmieniło się w międzyczasie."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1396,6 +1504,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Je rol in dit gedeelde project staat deze wijziging niet toe."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja rola w tym wspólnym projekcie nie pozwala na tę zmianę."
           }
         },
         "pt-BR" : {

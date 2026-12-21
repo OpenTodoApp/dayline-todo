@@ -249,6 +249,42 @@
             }
           }
         },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "brak otwartych zadań"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld otwarte zadanie"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld otwarte zadania"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld otwartych zadań"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld otwartego zadania"
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -433,6 +469,12 @@
             "value" : "Acties voor %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czynności dla „%@”"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -525,6 +567,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gearchiveerde projecten zijn niet meegerekend."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zarchiwizowane projekty nie są uwzględniane."
           }
         },
         "pt-BR" : {
@@ -621,6 +669,12 @@
             "value" : "Terug naar Filters en labels"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wróć do filtrów i etykiet"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -713,6 +767,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Controleer de spelling of probeer een ander woord."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdź pisownię lub spróbuj innego słowa."
           }
         },
         "pt-BR" : {
@@ -809,6 +869,12 @@
             "value" : "Wis zoekopdracht"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyczyść wyszukiwanie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -901,6 +967,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voltooi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukończ"
           }
         },
         "pt-BR" : {
@@ -997,6 +1069,12 @@
             "value" : "Aantallen en zoeken gebruiken de kopie op dit apparaat, ook offline."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liczniki i wyszukiwanie korzystają z kopii na tym urządzeniu, nawet offline."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1089,6 +1167,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vandaag te doen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termin dzisiaj"
           }
         },
         "pt-BR" : {
@@ -1185,6 +1269,12 @@
             "value" : "Filters"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtry"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1277,6 +1367,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Filters en labels"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtry i etykiety"
           }
         },
         "pt-BR" : {
@@ -1373,6 +1469,12 @@
             "value" : "Hoge prioriteit"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wysoki priorytet"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1465,6 +1567,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mogelijk is dit op een ander apparaat verwijderd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mogło to zostać usunięte na innym urządzeniu."
           }
         },
         "pt-BR" : {
@@ -1561,6 +1669,12 @@
             "value" : "Label niet beschikbaar"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etykieta niedostępna"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1653,6 +1767,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Labels"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etykiety"
           }
         },
         "pt-BR" : {
@@ -1749,6 +1869,12 @@
             "value" : "Nog geen labels"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak etykiet"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1841,6 +1967,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geen open taken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak otwartych zadań"
           }
         },
         "pt-BR" : {
@@ -1937,6 +2069,12 @@
             "value" : "Niets komt overeen met “%@”"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic nie pasuje do „%@”"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2029,6 +2167,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwarte"
           }
         },
         "pt-BR" : {
@@ -2125,6 +2269,12 @@
             "value" : "Open taken in gedeelde projecten die aan niemand zijn toegewezen."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwarte zadania we wspólnych projektach, które nie są nikomu przypisane."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2217,6 +2367,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open taken met een vervaldatum of deadline vandaag."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwarte zadania z terminem lub ostatecznym terminem na dzisiaj."
           }
         },
         "pt-BR" : {
@@ -2313,6 +2469,12 @@
             "value" : "Open taken met een vervaldatum of deadline vóór vandaag."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwarte zadania z terminem lub ostatecznym terminem przed dzisiejszym dniem."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2405,6 +2567,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open taken met prioriteit 1 of 2. Taken in Ooit en later beginnende taken zonder project kunnen ontbreken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwarte zadania z priorytetem 1 lub 2. Może brakować zadań z widoku Kiedyś oraz zadań bez projektu, które zaczynają się później."
           }
         },
         "pt-BR" : {
@@ -2501,6 +2669,12 @@
             "value" : "Open taken met dit label, ook die aan anderen zijn toegewezen."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwarte zadania z tą etykietą, także przypisane innym osobom."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2593,6 +2767,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Achterstallig"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaległe"
           }
         },
         "pt-BR" : {
@@ -2689,6 +2869,12 @@
             "value" : "Zoek in filters en labels"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szukaj filtrów i etykiet"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2781,6 +2967,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zoek in deze taken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szukaj w tych zadaniach"
           }
         },
         "pt-BR" : {
@@ -2877,6 +3069,12 @@
             "value" : "Taken die aan anderen zijn toegewezen, zijn verborgen, net als in Vandaag."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadania przypisane innym osobom są ukryte, tak jak w widoku Dzisiaj."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2971,6 +3169,12 @@
             "value" : "Niet toegewezen"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieprzypisane"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3063,6 +3267,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Werkruimte: %@. Gearchiveerde projecten zijn niet meegerekend."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obszar roboczy: %@. Zarchiwizowane projekty nie są uwzględniane."
           }
         },
         "pt-BR" : {

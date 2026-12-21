@@ -64,6 +64,12 @@
             "value" : "%1$lld van %2$lld"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld z %2$lld"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -156,6 +162,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hele dag"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cały dzień"
           }
         },
         "pt-BR" : {
@@ -253,6 +265,12 @@
             "value" : "Hele dag · Dag %1$lld van %2$lld"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cały dzień · Dzień %1$lld z %2$lld"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -345,6 +363,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sta toegang tot agenda toe…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zezwól na dostęp do kalendarza…"
           }
         },
         "pt-BR" : {
@@ -442,6 +466,12 @@
             "value" : "Agenda-activiteiten"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wydarzenia z kalendarza"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -534,6 +564,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toegang tot agenda's is niet toegestaan op dit apparaat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dostęp do kalendarza jest niedozwolony na tym urządzeniu."
           }
         },
         "pt-BR" : {
@@ -631,6 +667,12 @@
             "value" : "Agenda-activiteit: %1$@, %2$@, agenda %3$@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wydarzenie z kalendarza: %1$@, %2$@, kalendarz %3$@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -724,6 +766,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agenda-activiteiten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wydarzenia z kalendarza"
           }
         },
         "pt-BR" : {
@@ -820,6 +868,12 @@
             "value" : "Agenda's"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalendarze"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -912,6 +966,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kies de agenda's waarvan de activiteiten in Vandaag en Binnenkort verschijnen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz kalendarze, których wydarzenia pojawiają się w widokach Dzisiaj i Nadchodzące."
           }
         },
         "pt-BR" : {
@@ -1008,6 +1068,12 @@
             "value" : "Dayline kan alleen activiteiten toevoegen, niet lezen. Sta volledige toegang toe in de systeeminstellingen."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline może tylko dodawać wydarzenia, a nie je odczytywać. Zezwól na pełny dostęp w ustawieniach systemowych."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1102,6 +1168,12 @@
             "value" : "Dayline kan je agenda's niet lezen: toegang tot agenda's staat uit. Sta volledige toegang toe in de systeeminstellingen."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline nie może odczytać Twoich kalendarzy: dostęp do kalendarza jest wyłączony. Zezwól na pełny dostęp w ustawieniach systemowych."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1194,6 +1266,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline heeft toegang tot je agenda's nodig om hun activiteiten te tonen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline potrzebuje dostępu do Twoich kalendarzy, aby pokazywać ich wydarzenia."
           }
         },
         "pt-BR" : {
@@ -1291,6 +1369,12 @@
             "value" : "Vanaf %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Od %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1383,6 +1467,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Er is geen agenda gekozen, dus er worden geen activiteiten getoond."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie wybrano żadnego kalendarza, więc nie są pokazywane żadne wydarzenia."
           }
         },
         "pt-BR" : {
@@ -1479,6 +1569,12 @@
             "value" : "Alleen op dit apparaat"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tylko na tym urządzeniu"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1571,6 +1667,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Instellingen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Ustawienia"
           }
         },
         "pt-BR" : {
@@ -1667,6 +1769,12 @@
             "value" : "Opent de activiteit in Agenda"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera wydarzenie w Kalendarzu"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1761,6 +1869,12 @@
             "value" : "Wordt gelezen uit de agenda's van dit apparaat om ze in Vandaag en Binnenkort te tonen. Wordt nooit naar je server gestuurd."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odczytywane z kalendarzy tego urządzenia, aby pokazać je w widokach Dzisiaj i Nadchodzące. Nigdy nie są wysyłane na Twój serwer."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1853,6 +1967,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toon agenda-activiteiten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokazuj wydarzenia z kalendarza"
           }
         },
         "pt-BR" : {
@@ -1950,6 +2070,12 @@
             "value" : "Tot %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2044,6 +2170,12 @@
             "value" : "Naamloze activiteit"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wydarzenie bez tytułu"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2136,6 +2268,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De activiteiten in je agenda's verschijnen boven je taken in Vandaag en Binnenkort, alleen-lezen. Dayline leest ze op dit apparaat en stuurt ze nergens naartoe."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wydarzenia z Twoich kalendarzy pojawiają się nad zadaniami w widokach Dzisiaj i Nadchodzące, tylko do odczytu. Dayline odczytuje je na tym urządzeniu i nigdzie ich nie wysyła."
           }
         },
         "pt-BR" : {

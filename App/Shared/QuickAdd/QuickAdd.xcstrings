@@ -63,6 +63,12 @@
             "value" : "Labels: %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etykiety: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -155,6 +161,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geen label komt overeen met “%@”."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Żadna etykieta nie pasuje do „%@”."
           }
         },
         "pt-BR" : {
@@ -251,6 +263,12 @@
             "value" : "Verwijder labels"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń etykiety"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -343,6 +361,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%1$@” komt overeen met meerdere labels: %2$@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@” pasuje do kilku etykiet: %2$@."
           }
         },
         "pt-BR" : {
@@ -439,6 +463,12 @@
             "value" : "Project niet beschikbaar"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt niedostępny"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -531,6 +561,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dit project is niet beschikbaar. Kies een ander project of de Inbox."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten projekt jest niedostępny. Wybierz inny projekt lub Skrzynkę odbiorczą."
           }
         },
         "pt-BR" : {
@@ -627,6 +663,12 @@
             "value" : "Deze sectie is niet beschikbaar. Kies een ander project of de Inbox."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta sekcja jest niedostępna. Wybierz inny projekt lub Skrzynkę odbiorczą."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -719,6 +761,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Samengevouwen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwinięte"
           }
         },
         "pt-BR" : {
@@ -815,6 +863,12 @@
             "value" : "Uitgevouwen"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozwinięte"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -907,6 +961,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Een afgerond concept kon niet worden verwijderd. Het kan na een herstart opnieuw verschijnen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można usunąć gotowej wersji roboczej. Może pojawić się ponownie po ponownym uruchomieniu."
           }
         },
         "pt-BR" : {
@@ -1003,6 +1063,12 @@
             "value" : "Een taak kan maar in één project staan."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadanie może należeć tylko do jednego projektu."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1095,6 +1161,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voeg toe"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj"
           }
         },
         "pt-BR" : {
@@ -1191,6 +1263,12 @@
             "value" : "Voeg taak toe"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj zadanie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1283,6 +1361,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voeg taak toe, %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj zadanie, %@"
           }
         },
         "pt-BR" : {
@@ -1379,6 +1463,12 @@
             "value" : "Voeg toe aan"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj do"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1471,6 +1561,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voeg toe aan: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj do: %@"
           }
         },
         "pt-BR" : {
@@ -1567,6 +1663,12 @@
             "value" : "Toegevoegd aan %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodano do: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1659,6 +1761,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toegevoegd aan Inbox"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodano do Skrzynki odbiorczej"
           }
         },
         "pt-BR" : {
@@ -1755,6 +1863,12 @@
             "value" : "“%1$@” toegevoegd aan %2$@."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodano „%1$@” do: %2$@."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1847,6 +1961,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%1$@” toegevoegd aan %2$@ voor %3$@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodano „%1$@” do: %2$@, na %3$@."
           }
         },
         "pt-BR" : {
@@ -1943,6 +2063,12 @@
             "value" : "“%@” toegevoegd aan de Inbox."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodano „%@” do Skrzynki odbiorczej."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2035,6 +2161,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@” toegevoegd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodano „%@”."
           }
         },
         "pt-BR" : {
@@ -2131,6 +2263,12 @@
             "value" : "Toegevoegd, vervalt %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodano, termin: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2223,6 +2361,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voegt een taak toe aan Dayline zonder de app te openen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaje zadanie do Dayline bez otwierania aplikacji."
           }
         },
         "pt-BR" : {
@@ -2319,6 +2463,12 @@
             "value" : "Een eerder concept kan niet worden gelezen. Het wordt bewaard tot je het weggooit."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można odczytać wcześniejszej wersji roboczej. Jest przechowywana, dopóki jej nie odrzucisz."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2411,6 +2561,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annuleer"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anuluj"
           }
         },
         "pt-BR" : {
@@ -2507,6 +2663,12 @@
             "value" : "Sluit"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamknij"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2599,6 +2761,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kan de taak niet toevoegen. Open Dayline en probeer het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można dodać zadania. Otwórz Dayline i spróbuj ponownie."
           }
         },
         "pt-BR" : {
@@ -2695,6 +2863,12 @@
             "value" : "Kan de taak niet bewaren"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można zachować zadania"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2787,6 +2961,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kan niet herstellen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można cofnąć"
           }
         },
         "pt-BR" : {
@@ -2883,6 +3063,12 @@
             "value" : "Datum"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2975,6 +3161,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gooi weg"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odrzuć"
           }
         },
         "pt-BR" : {
@@ -3071,6 +3263,12 @@
             "value" : "Gooi eerder concept weg"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odrzuć wcześniejszą wersję roboczą"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3163,6 +3361,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eerder concept weggooien?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odrzucić wcześniejszą wersję roboczą?"
           }
         },
         "pt-BR" : {
@@ -3259,6 +3463,12 @@
             "value" : "Deze taak weggooien?"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odrzucić to zadanie?"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3351,6 +3561,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vervaldatum"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termin"
           }
         },
         "pt-BR" : {
@@ -3447,6 +3663,12 @@
             "value" : "Vervaldatum: %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termin: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3539,6 +3761,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vervaldatum: geen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termin: brak"
           }
         },
         "pt-BR" : {
@@ -3635,6 +3863,12 @@
             "value" : "Inbox"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrzynka odbiorcza"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3727,6 +3961,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ga door met bewerken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontynuuj edycję"
           }
         },
         "pt-BR" : {
@@ -3823,6 +4063,12 @@
             "value" : "Behoud “%@” als tekst"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zachowaj „%@” jako tekst"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3915,6 +4161,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nieuwe taak"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowe zadanie"
           }
         },
         "pt-BR" : {
@@ -4011,6 +4263,12 @@
             "value" : "Geen prioriteit"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez priorytetu"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4103,6 +4361,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geen project komt overeen met “%@”."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Żaden projekt nie pasuje do „%@”."
           }
         },
         "pt-BR" : {
@@ -4199,6 +4463,12 @@
             "value" : "Opent Dayline met een nieuwe taak, klaar om te typen."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera Dayline z nowym zadaniem gotowym do wpisania."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4291,6 +4561,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prioriteit"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Priorytet"
           }
         },
         "pt-BR" : {
@@ -4387,6 +4663,12 @@
             "value" : "Prioriteit %lld"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Priorytet %lld"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4479,6 +4761,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Project"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt"
           }
         },
         "pt-BR" : {
@@ -4575,6 +4863,12 @@
             "value" : "Project: %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4664,6 +4958,12 @@
           }
         },
         "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ramble"
+          }
+        },
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ramble"
@@ -4763,6 +5063,12 @@
             "value" : "Ramble komt eraan"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ramble wkrótce"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4855,6 +5161,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Herkend uit “%@”"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozpoznano z „%@”"
           }
         },
         "pt-BR" : {
@@ -4951,6 +5263,12 @@
             "value" : "Verwijder vervaldatum"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń termin"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5043,6 +5361,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verwijder prioriteit"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń priorytet"
           }
         },
         "pt-BR" : {
@@ -5139,6 +5463,12 @@
             "value" : "Verwijder project"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń projekt"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5231,6 +5561,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Probeer opnieuw"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponów"
           }
         },
         "pt-BR" : {
@@ -5327,6 +5663,12 @@
             "value" : "Spreek meerdere taken tegelijk in en controleer ze voordat ze worden bewaard. Deze tijdelijke weergave laat alleen zien waar Ramble zal beginnen."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wypowiedz kilka zadań naraz i przejrzyj je przed zachowaniem. Ten element zastępczy pokazuje tylko, gdzie będzie uruchamiany Ramble."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5419,6 +5761,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Taaknaam"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nazwa zadania"
           }
         },
         "pt-BR" : {
@@ -5515,6 +5863,12 @@
             "value" : "Dat project staat in een ander account of is in een oudere versie gekozen. Kies het project opnieuw."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten projekt należy do innego konta lub został wybrany w starszej wersji. Wybierz projekt ponownie."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5607,6 +5961,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De taak kan zo niet worden bewaard."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można zachować zadania w tej postaci."
           }
         },
         "pt-BR" : {
@@ -5703,6 +6063,12 @@
             "value" : "De taak heeft een titel nodig."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadanie potrzebuje tytułu."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5795,6 +6161,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dit concept kon niet op het apparaat worden bewaard. Je tekst blijft hier zolang Dayline open is."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można zapisać tej wersji roboczej na urządzeniu. Twój tekst pozostaje tutaj, dopóki Dayline jest otwarty."
           }
         },
         "pt-BR" : {
@@ -5891,6 +6263,12 @@
             "value" : "Titel"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tytuł"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5983,6 +6361,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Herstel"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cofnij"
           }
         },
         "pt-BR" : {
@@ -6079,6 +6463,12 @@
             "value" : "Wat is de taak?"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jakie zadanie?"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6171,6 +6561,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Je kunt “%@” alleen bekijken en er geen taken aan toevoegen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@” można tylko wyświetlać, nie można dodawać do niego zadań."
           }
         },
         "pt-BR" : {
@@ -6267,6 +6663,12 @@
             "value" : "Je eerdere concept kan weer worden gelezen. Het wordt na deze taak geopend."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wcześniejszą wersję roboczą można znowu odczytać. Otworzy się po tym zadaniu."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6359,6 +6761,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Je tekst blijft bewaard."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój tekst został zachowany."
           }
         },
         "pt-BR" : {
@@ -6455,6 +6863,12 @@
             "value" : "Je tekst blijft bewaard. Voeg toe probeert het opnieuw."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój tekst został zachowany. Dodaj spróbuje ponownie."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6547,6 +6961,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "voor %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "na %@"
           }
         },
         "pt-BR" : {
@@ -6643,6 +7063,12 @@
             "value" : "naar %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "do: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6735,6 +7161,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "naar Inbox"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "do Skrzynki odbiorczej"
           }
         },
         "pt-BR" : {
@@ -6831,6 +7263,12 @@
             "value" : "naar Vandaag"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "na Dzisiaj"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6923,6 +7361,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%1$@” komt overeen met meerdere projecten: %2$@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@” pasuje do kilku projektów: %2$@."
           }
         },
         "pt-BR" : {
@@ -7019,6 +7463,12 @@
             "value" : "Neem tijd op"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uwzględnij godzinę"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7111,6 +7561,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Behoud de tijd van de vervaldatum, ook middernacht. Uit voegt de taak toe voor de hele dag."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zachowuje godzinę terminu, także północ. Po wyłączeniu zadanie jest dodawane na cały dzień."
           }
         },
         "pt-BR" : {
@@ -7207,6 +7663,12 @@
             "value" : "“%1$@” toegevoegd voor %2$@."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodano „%1$@” na %2$@."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7299,6 +7761,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De geselecteerde tekst komt in de notities van de taak."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaznaczony tekst trafia do notatek zadania."
           }
         },
         "pt-BR" : {
@@ -7395,6 +7863,12 @@
             "value" : "De geselecteerde tekst komt ingekort in de notities van de taak: een notitie bevat maximaal 64 KB."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaznaczony tekst trafia do notatek zadania w skróconej formie: notatka mieści najwyżej 64 KB."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7487,6 +7961,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verwijder notities"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń notatki"
           }
         },
         "pt-BR" : {

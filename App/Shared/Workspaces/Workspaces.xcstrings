@@ -64,6 +64,12 @@
             "value" : "%1$lld in Inbox · %2$lld vandaag"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W Skrzynce odbiorczej: %1$lld · dzisiaj: %2$lld"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -157,6 +163,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Maak en beheer werkruimtes in de OpenTodo-webapp."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twórz obszary robocze i zarządzaj nimi w aplikacji internetowej OpenTodo."
           }
         },
         "pt-BR" : {
@@ -254,6 +266,12 @@
             "value" : "Persoonlijk"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Osobisty"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -349,6 +367,12 @@
             "value" : "Toont de lijsten, projecten en labels van een andere werkruimte."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokazuje listy, projekty i etykiety innego obszaru roboczego."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -442,6 +466,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Werkruimte"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obszar roboczy"
           }
         },
         "pt-BR" : {

@@ -64,6 +64,12 @@
             "value" : "Een taak die binnenkort vervalt, in de slimme stapel."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadanie z bliskim terminem w Inteligentnym stosie."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -157,6 +163,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Treinkaartje boeken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kupić bilet na pociąg"
           }
         },
         "pt-BR" : {
@@ -254,6 +266,12 @@
             "value" : "Dicteer een taak voor je Inbox."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podyktuj zadanie do Skrzynki odbiorczej."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -347,6 +365,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dicteer naar Inbox"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dyktuj do Skrzynki odbiorczej"
           }
         },
         "pt-BR" : {
@@ -444,6 +468,12 @@
             "value" : "Vervalt"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termin"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -537,6 +567,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vervalt binnenkort"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bliski termin"
           }
         },
         "pt-BR" : {
@@ -634,6 +670,12 @@
             "value" : "Nieuwe taak"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowe zadanie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -727,6 +769,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Taak"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadanie"
           }
         },
         "pt-BR" : {
@@ -824,6 +872,12 @@
             "value" : "Vandaag"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzisiaj"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -919,6 +973,12 @@
             "value" : "Planten water geven"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podlać kwiaty"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1012,6 +1072,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Je open taken voor vandaag."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje otwarte zadania na dzisiaj."
           }
         },
         "pt-BR" : {

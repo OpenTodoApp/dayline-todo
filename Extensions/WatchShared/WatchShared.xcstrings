@@ -196,6 +196,36 @@
             }
           }
         },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dzisiaj %lld otwarte zadanie"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dzisiaj %lld otwarte zadania"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dzisiaj %lld otwartych zadań"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dzisiaj %lld otwartego zadania"
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -351,6 +381,12 @@
             "value" : "Kan geen nieuwe taak openen. Open Dayline en voeg hem daar toe."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można otworzyć nowego zadania. Otwórz Dayline i dodaj je tam."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -444,6 +480,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vervalt %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termin: %@"
           }
         },
         "pt-BR" : {
@@ -541,6 +583,12 @@
             "value" : "Nieuwe taak"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowe zadanie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -634,6 +682,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geen open taken vandaag"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak otwartych zadań na dzisiaj"
           }
         },
         "pt-BR" : {
@@ -731,6 +785,12 @@
             "value" : "Niets open"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic otwartego"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -824,6 +884,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Dayline op iPhone"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Dayline na iPhonie"
           }
         },
         "pt-BR" : {
@@ -921,6 +987,12 @@
             "value" : "Opent Dayline om een taak te dicteren."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera Dayline, aby podyktować zadanie."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1014,6 +1086,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Achterstallig: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaległe: %@"
           }
         },
         "pt-BR" : {
@@ -1111,6 +1189,12 @@
             "value" : "Log in op iPhone"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaloguj się na iPhonie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1204,6 +1288,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vandaag"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzisiaj"
           }
         },
         "pt-BR" : {
@@ -1433,6 +1523,36 @@
             }
           }
         },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dzisiaj otwarte: %lld"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dzisiaj otwarte: %lld"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dzisiaj otwarte: %lld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dzisiaj otwarte: %lld"
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -1586,6 +1706,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vandaag: niets open"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzisiaj: nic otwartego"
           }
         },
         "pt-BR" : {

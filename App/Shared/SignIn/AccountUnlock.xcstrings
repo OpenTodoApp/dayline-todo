@@ -64,6 +64,12 @@
             "value" : "Account"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konto"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -157,6 +163,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wachtwoordzin"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fraza hasła"
           }
         },
         "pt-BR" : {
@@ -254,6 +266,12 @@
             "value" : "Herstelsleutel"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klucz odzyskiwania"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -347,6 +365,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ontgrendel met"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odblokuj za pomocą"
           }
         },
         "pt-BR" : {
@@ -444,6 +468,12 @@
             "value" : "Versleuteling beschermt persoonlijke inhoud. Gedeelde projecten blijven onversleuteld. Voer de wachtwoordzin of de herstelsleutel in die je in de webapp hebt ingesteld. Dayline bewaart geen van beide."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szyfrowanie chroni treści osobiste. Wspólne projekty pozostają nieszyfrowane. Wprowadź frazę hasła lub klucz odzyskiwania ustawiony w aplikacji internetowej. Dayline nie zachowuje żadnego z nich."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -537,6 +567,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ontgrendelen…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odblokowywanie…"
           }
         },
         "pt-BR" : {
@@ -634,6 +670,12 @@
             "value" : "Ontgrendel"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odblokuj"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -727,6 +769,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stop ontgrendelen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przerwij odblokowywanie"
           }
         },
         "pt-BR" : {
@@ -824,6 +872,12 @@
             "value" : "Ontgrendel account"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odblokuj konto"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -917,6 +971,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annuleer"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anuluj"
           }
         },
         "pt-BR" : {
@@ -1014,6 +1074,12 @@
             "value" : "Voer je wachtwoordzin in."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wprowadź frazę hasła."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1107,6 +1173,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voer je herstelsleutel in."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wprowadź klucz odzyskiwania."
           }
         },
         "pt-BR" : {
@@ -1204,6 +1276,12 @@
             "value" : "Die wachtwoordzin heeft dit account niet ontgrendeld."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta fraza hasła nie odblokowała tego konta."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1297,6 +1375,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die herstelsleutel heeft dit account niet ontgrendeld."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten klucz odzyskiwania nie odblokował tego konta."
           }
         },
         "pt-BR" : {
@@ -1394,6 +1478,12 @@
             "value" : "Controleer de invoer en probeer het opnieuw."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdź wprowadzone dane i spróbuj ponownie."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1487,6 +1577,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De server antwoordde voor een ander account."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serwer odpowiedział dla innego konta."
           }
         },
         "pt-BR" : {
@@ -1584,6 +1680,12 @@
             "value" : "Log opnieuw in bij dit account en ontgrendel het daarna."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaloguj się ponownie na to konto, a potem je odblokuj."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1677,6 +1779,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dit account is niet beschikbaar."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To konto jest niedostępne."
           }
         },
         "pt-BR" : {
@@ -1774,6 +1882,12 @@
             "value" : "Misschien is het uitgelogd. Sluit dit scherm en probeer het opnieuw."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mogło zostać wylogowane. Zamknij ten ekran i spróbuj ponownie."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1867,6 +1981,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De versleuteling op de server is tijdens het ontgrendelen gewijzigd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podczas odblokowywania zmieniło się szyfrowanie na serwerze."
           }
         },
         "pt-BR" : {
@@ -1964,6 +2084,12 @@
             "value" : "Probeer het opnieuw."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spróbuj ponownie."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2057,6 +2183,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ontgrendelen is onderbroken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przerwano odblokowywanie."
           }
         },
         "pt-BR" : {
@@ -2154,6 +2286,12 @@
             "value" : "Dayline kon dit account niet ontgrendelen."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline nie może odblokować tego konta."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2247,6 +2385,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Account vergrendeld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konto zablokowane"
           }
         },
         "pt-BR" : {
@@ -2344,6 +2488,12 @@
             "value" : "Ontgrendel dit account om je taken te zien."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odblokuj to konto, aby zobaczyć swoje zadania."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2437,6 +2587,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Het account of de versleuteling ervan is gewijzigd. Controleer je account op de server."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konto lub jego szyfrowanie zostało zmienione. Sprawdź swoje konto na serwerze."
           }
         },
         "pt-BR" : {
@@ -2534,6 +2690,12 @@
             "value" : "Maak verbinding met je server om dit account te verifiëren."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Połącz się z serwerem, aby zweryfikować to konto."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2627,6 +2789,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Probeer opnieuw"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spróbuj ponownie"
           }
         },
         "pt-BR" : {
@@ -2724,6 +2892,12 @@
             "value" : "Log uit"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyloguj się"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2817,6 +2991,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Versleutelde synchronisatie gepauzeerd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wstrzymano szyfrowaną synchronizację"
           }
         },
         "pt-BR" : {
@@ -2914,6 +3094,12 @@
             "value" : "Controleer de toegang tot het project voordat je deze wijzigingen deelt."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przed udostępnieniem tych zmian sprawdź dostęp do projektu."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3007,6 +3193,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Versleutelde synchronisatie ondersteunt deze wijziging nog niet."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szyfrowana synchronizacja nie obsługuje jeszcze tej zmiany."
           }
         },
         "pt-BR" : {
@@ -3104,6 +3296,12 @@
             "value" : "Dayline kon de versleutelde inhoud niet verifiëren."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline nie może zweryfikować zaszyfrowanej treści."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3197,6 +3395,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Een wijziging is na versleuteling te groot om te synchroniseren."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmiana jest po zaszyfrowaniu za duża, aby ją zsynchronizować."
           }
         },
         "pt-BR" : {
@@ -3294,6 +3498,12 @@
             "value" : "Taak"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadanie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3387,6 +3597,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gedeeld project"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wspólny projekt"
           }
         },
         "pt-BR" : {
@@ -3484,6 +3700,12 @@
             "value" : "Taken inclusief subtaken"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadania razem z podzadaniami"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3577,6 +3799,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Projectleden en de server kunnen deze taken en hun notities lezen zonder end-to-end-versleuteling."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Członkowie projektu i serwer mogą czytać te zadania i ich notatki bez szyfrowania end-to-end."
           }
         },
         "pt-BR" : {
@@ -3674,6 +3902,12 @@
             "value" : "Verplaats en deel"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przenieś i udostępnij"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3767,6 +4001,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Taken delen?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Udostępnić zadania?"
           }
         },
         "pt-BR" : {

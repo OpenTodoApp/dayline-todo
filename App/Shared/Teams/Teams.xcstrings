@@ -64,6 +64,12 @@
             "value" : "%@ (%@)"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (%@)"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -157,6 +163,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Beheerder"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Administrator"
           }
         },
         "pt-BR" : {
@@ -254,6 +266,12 @@
             "value" : "Wijs toe"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przypisz"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -347,6 +365,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aan mij toegewezen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przypisane do mnie"
           }
         },
         "pt-BR" : {
@@ -444,6 +468,12 @@
             "value" : "Toegewezen aan"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Osoba przypisana"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -537,6 +567,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toewijzing gewijzigd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmieniono osobę przypisaną"
           }
         },
         "pt-BR" : {
@@ -634,6 +670,12 @@
             "value" : "Bewerker"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edytor"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -727,6 +769,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In een persoonlijk project kun alleen jij worden toegewezen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W projekcie osobistym można przypisać tylko Ciebie."
           }
         },
         "pt-BR" : {
@@ -824,6 +872,12 @@
             "value" : "Er is niets aan jou toegewezen."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic nie jest przypisane do Ciebie."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -917,6 +971,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eigenaar"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Właściciel"
           }
         },
         "pt-BR" : {
@@ -1014,6 +1074,12 @@
             "value" : "Gedeeld project"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wspólny projekt"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1107,6 +1173,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toon taken die aan anderen zijn toegewezen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokazuj zadania przypisane innym osobom"
           }
         },
         "pt-BR" : {
@@ -1204,6 +1276,12 @@
             "value" : "Iemand anders"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ktoś inny"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1296,6 +1374,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dit project is gearchiveerd. Herstel het om het te wijzigen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten projekt jest zarchiwizowany. Przywróć go, aby go zmienić."
           }
         },
         "pt-BR" : {
@@ -1393,6 +1477,12 @@
             "value" : "Niet toegewezen"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieprzypisane"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1486,6 +1576,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kijker"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obserwator"
           }
         },
         "pt-BR" : {
@@ -1583,6 +1679,12 @@
             "value" : "Jij"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ty"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1678,6 +1780,12 @@
             "value" : "Je kunt dit project alleen bekijken, dus de taken kunnen niet worden gewijzigd."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Możesz tylko wyświetlać ten projekt, więc jego zadań nie można zmieniać."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1771,6 +1879,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Je kunt dit project bekijken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Możesz wyświetlać ten projekt"
           }
         },
         "pt-BR" : {

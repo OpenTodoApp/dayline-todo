@@ -64,6 +64,12 @@
             "value" : "%@ heeft je een taak toegewezen"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: przypisano Ci zadanie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -157,6 +163,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ heeft gereageerd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: nowy komentarz"
           }
         },
         "pt-BR" : {
@@ -254,6 +266,12 @@
             "value" : "%@ heeft een taak voltooid"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: zadanie ukończone"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -349,6 +367,12 @@
             "value" : "%@ heeft een taak heropend"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: zadanie ponownie otwarte"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -439,6 +463,12 @@
           }
         },
         "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@"
+          }
+        },
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@: %@"
@@ -539,6 +569,12 @@
             "value" : "Een gedeelde taak"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wspólne zadanie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -632,6 +668,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aan mij toegewezen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przypisane do mnie"
           }
         },
         "pt-BR" : {
@@ -729,6 +771,12 @@
             "value" : "Aan jou toegewezen"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przypisane do Ciebie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -822,6 +870,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reacties op mijn taken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komentarze do moich zadań"
           }
         },
         "pt-BR" : {
@@ -919,6 +973,12 @@
             "value" : "Voltooid door een teamlid"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukończone przez członka zespołu"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1012,6 +1072,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voltooid of heropend"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukończone lub ponownie otwarte"
           }
         },
         "pt-BR" : {
@@ -1109,6 +1175,12 @@
             "value" : "Nieuwe reactie"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowy komentarz"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1201,6 +1273,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Meldingen voor Dayline staan uit in de systeeminstellingen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powiadomienia dla Dayline są wyłączone w ustawieniach systemowych."
           }
         },
         "pt-BR" : {
@@ -1298,6 +1376,12 @@
             "value" : "Heropend door een teamlid"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponownie otwarte przez członka zespołu"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1393,6 +1477,12 @@
             "value" : "Gedeelde taken"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wspólne zadania"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1486,6 +1576,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wanneer iemand anders je een taak toewijst, een aan jou toegewezen taak voltooit of heropent, of reageert op een taak die aan jou is toegewezen of door jou is gemaakt. Ze komen binnen wanneer dit apparaat synchroniseert, maximaal één per taak per vijf minuten."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy ktoś inny przypisze Ci zadanie, ukończy lub ponownie otworzy zadanie przypisane do Ciebie albo skomentuje zadanie przypisane do Ciebie lub przez Ciebie utworzone. Powiadomienia przychodzą, gdy to urządzenie się synchronizuje, najwyżej jedno na zadanie co pięć minut."
           }
         },
         "pt-BR" : {

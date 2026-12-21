@@ -63,6 +63,12 @@
             "value" : "Past de tijd toe op de dag die in de kalender is geselecteerd"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stosuje godzinę do dnia wybranego w kalendarzu"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -155,6 +161,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annuleer"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anuluj"
           }
         },
         "pt-BR" : {
@@ -251,6 +263,12 @@
             "value" : "Kies een datum…"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz datę…"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -343,6 +361,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Datum"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data"
           }
         },
         "pt-BR" : {
@@ -439,6 +463,12 @@
             "value" : "Gereed"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gotowe"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -531,6 +561,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vervaldatum verwijderd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usunięto termin"
           }
         },
         "pt-BR" : {
@@ -628,6 +664,12 @@
             "value" : "Neem tijd op"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uwzględnij godzinę"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -720,6 +762,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verplaats alles naar Vandaag"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przenieś wszystkie na Dzisiaj"
           }
         },
         "pt-BR" : {
@@ -817,6 +865,12 @@
             "value" : "Verplaats naar datum"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przeniesienie na datę"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -909,6 +963,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verplaats naar volgende week"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przenieś na następny tydzień"
           }
         },
         "pt-BR" : {
@@ -1005,6 +1065,12 @@
             "value" : "Verplaats naar Ooit"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przenieś do Kiedyś"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1097,6 +1163,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verplaats naar Vanavond"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przenieś na Dziś wieczorem"
           }
         },
         "pt-BR" : {
@@ -1193,6 +1265,12 @@
             "value" : "Verplaats naar Vandaag"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przenieś na Dzisiaj"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1287,6 +1365,12 @@
             "value" : "Verplaats naar Morgen"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przenieś na Jutro"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1379,6 +1463,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verplaats naar het weekend"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przenieś na weekend"
           }
         },
         "pt-BR" : {
@@ -1476,6 +1566,12 @@
             "value" : "Verplaatst naar %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przeniesiono na %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1568,6 +1664,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verplaatst naar volgende week"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przeniesiono na następny tydzień"
           }
         },
         "pt-BR" : {
@@ -1664,6 +1766,12 @@
             "value" : "Verplaatst naar Ooit"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przeniesiono do Kiedyś"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1756,6 +1864,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verplaatst naar Vanavond"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przeniesiono na Dziś wieczorem"
           }
         },
         "pt-BR" : {
@@ -1852,6 +1966,12 @@
             "value" : "Verplaatst naar Vandaag"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przeniesiono na Dzisiaj"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1944,6 +2064,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verplaatst naar Morgen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przeniesiono na Jutro"
           }
         },
         "pt-BR" : {
@@ -2040,6 +2166,12 @@
             "value" : "Verplaatst naar het weekend"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przeniesiono na weekend"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2132,6 +2264,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Volgende week"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Następny tydzień"
           }
         },
         "pt-BR" : {
@@ -2228,6 +2366,12 @@
             "value" : "Geen datum"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez daty"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2320,6 +2464,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plant alle achterstallige taken in één keer"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planuje wszystkie zaległe zadania naraz"
           }
         },
         "pt-BR" : {
@@ -2416,6 +2566,12 @@
             "value" : "Verwijder vervaldatum"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń termin"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2508,6 +2664,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plan opnieuw"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmień termin"
           }
         },
         "pt-BR" : {
@@ -2604,6 +2766,12 @@
             "value" : "Plan alles opnieuw…"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmień termin wszystkich…"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2696,6 +2864,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scrolt naar de kalender"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przewija do kalendarza"
           }
         },
         "pt-BR" : {
@@ -2792,6 +2966,12 @@
             "value" : "Stel datum in"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustaw datę"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2884,6 +3064,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ooit"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiedyś"
           }
         },
         "pt-BR" : {
@@ -2980,6 +3166,12 @@
             "value" : "Ooit zet een taak opzij: hij verdwijnt uit Vandaag en de Inbox tot je hem een datum geeft."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiedyś odkłada zadanie: znika ono z widoków Dzisiaj i Skrzynka odbiorcza, dopóki nie nadasz mu daty."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3072,6 +3264,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vanavond"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dziś wieczorem"
           }
         },
         "pt-BR" : {
@@ -3168,6 +3366,12 @@
             "value" : "Tijd"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Godzina"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3260,6 +3464,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vandaag"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzisiaj"
           }
         },
         "pt-BR" : {
@@ -3356,6 +3566,12 @@
             "value" : "Morgen"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jutro"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3445,6 +3661,12 @@
           }
         },
         "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekend"
+          }
+        },
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weekend"
@@ -3544,6 +3766,12 @@
             "value" : "Wanneer"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiedy"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3636,6 +3864,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wanneer…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiedy…"
           }
         },
         "pt-BR" : {

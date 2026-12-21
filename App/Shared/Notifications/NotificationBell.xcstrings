@@ -64,6 +64,12 @@
             "value" : "%lld ongelezen"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieprzeczytane: %lld"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -157,6 +163,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Een taak met een verborgen titel"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadanie z ukrytym tytułem"
           }
         },
         "pt-BR" : {
@@ -254,6 +266,12 @@
             "value" : "Alle"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystkie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -346,6 +364,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sluit"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamknij"
           }
         },
         "pt-BR" : {
@@ -442,6 +466,12 @@
             "value" : "Markeer alles als gelezen"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oznacz wszystkie jako przeczytane"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -534,6 +564,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Markeer als gelezen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oznacz jako przeczytane"
           }
         },
         "pt-BR" : {
@@ -630,6 +666,12 @@
             "value" : "Geen meldingen"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak powiadomień"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -722,6 +764,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geen ongelezen meldingen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak nieprzeczytanych powiadomień"
           }
         },
         "pt-BR" : {
@@ -819,6 +867,12 @@
             "value" : "Meldingen"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powiadomienia"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -912,6 +966,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opent de taak"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera zadanie"
           }
         },
         "pt-BR" : {
@@ -1009,6 +1069,12 @@
             "value" : "Herinnering"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przypomnienie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1102,6 +1168,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Herinneringen waarvan de tijd voorbij is en wat anderen in gedeelde taken doen, verschijnen hier."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutaj pojawiają się przypomnienia, których czas minął, oraz działania innych osób we wspólnych zadaniach."
           }
         },
         "pt-BR" : {
@@ -1199,6 +1271,12 @@
             "value" : "Toon"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1292,6 +1370,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zet herinneringen of meldingen over gedeelde taken aan in Instellingen › Meldingen om ze hier te zien."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz przypomnienia lub powiadomienia o wspólnych zadaniach w Ustawienia › Powiadomienia, aby widzieć je tutaj."
           }
         },
         "pt-BR" : {
@@ -1389,6 +1473,12 @@
             "value" : "Ongelezen"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieprzeczytane"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1482,6 +1572,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ongelezen (%lld)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieprzeczytane (%lld)"
           }
         },
         "pt-BR" : {

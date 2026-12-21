@@ -63,6 +63,12 @@
             "value": "Startpagina"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strona startowa"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -155,6 +161,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Geldt voor nieuwe vensters op dit apparaat. Bestaande vensters openen weer waar je was gebleven."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dotyczy nowych okien na tym urządzeniu. Istniejące okna otwierają się tam, gdzie je zostawiono."
           }
         },
         "pt-BR": {
@@ -251,6 +263,12 @@
             "value": "Testaankoop voltooid. Er is niets in rekening gebracht."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zakup testowy zakończony. Nie pobrano opłaty."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -343,6 +361,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Steun Dayline"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wesprzyj Dayline"
           }
         },
         "pt-BR": {
@@ -439,6 +463,12 @@
             "value": "Dayline is gratis en open source. Een eenmalige fooi helpt de ontwikkeling te financieren. Alle functies blijven gratis."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline jest bezpłatny i ma otwarte źródło. Jednorazowy napiwek pomaga finansować rozwój. Wszystkie funkcje pozostają bezpłatne."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -531,6 +561,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bedankt voor je steun aan Dayline!"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dziękujemy za wsparcie Dayline!"
           }
         },
         "pt-BR": {
@@ -627,6 +663,12 @@
             "value": "Je aankoop wacht op goedkeuring."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twój zakup czeka na zatwierdzenie."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -719,6 +761,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "De aankoop kon niet worden geverifieerd. Controleer je aankoopgeschiedenis in de App Store."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie można zweryfikować zakupu. Sprawdź historię zakupów w App Store."
           }
         },
         "pt-BR": {
@@ -815,6 +863,12 @@
             "value": "Aankoop verwerken…"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przetwarzanie zakupu…"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -907,6 +961,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "De aankoop kon niet worden voltooid."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie można dokończyć zakupu."
           }
         },
         "pt-BR": {
@@ -1003,6 +1063,12 @@
             "value": "In-app-aankopen zijn uitgeschakeld op dit apparaat."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zakupy w aplikacji są wyłączone na tym urządzeniu."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1095,6 +1161,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fooien zijn momenteel niet beschikbaar."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Napiwki są obecnie niedostępne."
           }
         },
         "pt-BR": {
@@ -1191,6 +1263,12 @@
             "value": "Probeer opnieuw"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spróbuj ponownie"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1283,6 +1361,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deze gedeelde taak wacht op dit apparaat. Pas hem aan zodat hij past voordat je bewaart."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To wspólne zadanie czeka na tym urządzeniu. Przed zachowaniem skróć je tak, aby się zmieściło."
           }
         },
         "pt-BR": {
@@ -1379,6 +1463,12 @@
             "value": "Taaktitel"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tytuł zadania"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1471,6 +1561,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Taaknotities"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notatki zadania"
           }
         },
         "pt-BR": {
@@ -1567,6 +1663,12 @@
             "value": "De titel is te lang om te synchroniseren."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tytuł jest za długi, aby go zsynchronizować."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1659,6 +1761,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "De notities zijn te lang om te synchroniseren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notatki są za długie, aby je zsynchronizować."
           }
         },
         "pt-BR": {
@@ -1755,6 +1863,12 @@
             "value": "Kopieer tekst"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiuj tekst"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1847,6 +1961,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bewaar in Inbox"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zachowaj w Skrzynce odbiorczej"
           }
         },
         "pt-BR": {
@@ -1943,6 +2063,12 @@
             "value": "Controleer gedeelde taak"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przejrzyj wspólne zadanie"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2035,6 +2161,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kan de gedeelde taak niet bijwerken. Kopieer je wijzigingen voordat je weggaat."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie można uaktualnić wspólnego zadania. Skopiuj swoje zmiany przed wyjściem."
           }
         },
         "pt-BR": {
@@ -2131,6 +2263,12 @@
             "value": "App-geluiden"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dźwięki aplikacji"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2223,6 +2361,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kurk"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Korek"
           }
         },
         "pt-BR": {
@@ -2319,6 +2463,12 @@
             "value": "Parel"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perła"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2411,6 +2561,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Geluid bij voltooien"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dźwięk ukończenia"
           }
         },
         "pt-BR": {
@@ -2507,6 +2663,12 @@
             "value": "Haptische feedback"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reakcja haptyczna"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2597,6 +2759,12 @@
           }
         },
         "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ %2$@"
@@ -2696,6 +2864,12 @@
             "value" : "1. Maak in de Opdrachten-app een opdracht met de Dayline-actie “Nieuwe taak”."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. W aplikacji Skróty utwórz skrót z czynnością Dayline „Nowe zadanie”."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2788,6 +2962,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "2. Open de details van de opdracht en kies ‘Voeg toetscombinatie toe’."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Otwórz szczegóły skrótu i wybierz Dodaj skrót klawiszowy."
           }
         },
         "pt-BR" : {
@@ -2884,6 +3064,12 @@
             "value" : "3. Druk op de gewenste toetsen, bijvoorbeeld ⌃⌥⌘N."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Naciśnij wybrane klawisze, na przykład ⌃⌥⌘N."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2976,6 +3162,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Een menucommando van Dayline gebruikt deze toetscombinatie."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten skrót jest używany przez polecenie menu Dayline."
           }
         },
         "pt-BR" : {
@@ -3072,6 +3264,12 @@
             "value" : "Info"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To oprogramowanie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3164,6 +3362,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Accentkleur"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kolor akcentu"
           }
         },
         "pt-BR" : {
@@ -3260,6 +3464,12 @@
             "value" : "Account"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konto"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3352,6 +3562,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Account en server"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konto i serwer"
           }
         },
         "pt-BR" : {
@@ -3448,6 +3664,12 @@
             "value" : "Account en instellingen"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konto i ustawienia"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3540,6 +3762,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adressen zoeken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyszukiwanie adresów"
           }
         },
         "pt-BR" : {
@@ -3636,6 +3864,12 @@
             "value" : "Dayline is een client voor OpenTodo-servers en onderdeel van de OpenTodo-organisatie op GitHub. Een deel van de logica is overgenomen van OpenTodo."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline jest klientem serwerów OpenTodo i częścią organizacji OpenTodo w serwisie GitHub. Część jego logiki została zaadaptowana z OpenTodo."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3728,6 +3962,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Een andere app gebruikt deze toetscombinatie al. Kies een andere."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inna aplikacja już używa tego skrótu. Wybierz inny."
           }
         },
         "pt-BR" : {
@@ -3824,6 +4064,12 @@
             "value" : "Appsymbool"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikona aplikacji"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3918,6 +4164,12 @@
             "value" : "App-opdrachten"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skróty aplikacji"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4010,6 +4262,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weergave"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wygląd"
           }
         },
         "pt-BR" : {
@@ -4107,6 +4365,12 @@
             "value" : "Apple Kaarten"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mapy Apple"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4196,6 +4460,12 @@
           }
         },
         "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch"
+          }
+        },
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Watch"
@@ -4295,6 +4565,12 @@
             "value" : "Apps gebruiken deze toetscombinatie voor schermvullende weergave."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacje używają tego skrótu do trybu pełnoekranowego."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4387,6 +4663,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apps gebruiken deze toetscombinatie om andere apps te verbergen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacje używają tego skrótu do ukrywania innych aplikacji."
           }
         },
         "pt-BR" : {
@@ -4483,6 +4765,12 @@
             "value" : "Wijzigingen in de demogegevens worden niet bewaard wanneer Dayline stopt. Inloggen op je server vervangt ze."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmiany w danych demonstracyjnych nie są zachowywane po zamknięciu Dayline. Zalogowanie się na serwerze je zastępuje."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4575,6 +4863,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wis"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyczyść"
           }
         },
         "pt-BR" : {
@@ -4671,6 +4965,12 @@
             "value" : "Inloggen bij Cloudflare nodig"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wymagane logowanie w Cloudflare"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4763,6 +5063,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kleur"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kolor"
           }
         },
         "pt-BR" : {
@@ -4859,6 +5165,12 @@
             "value" : "Komt later"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dostępne później"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4951,6 +5263,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compact"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kompaktowy"
           }
         },
         "pt-BR" : {
@@ -5048,6 +5366,12 @@
             "value" : "Voltooi subtaken met hoofdtaak"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukończ podzadania z zadaniem nadrzędnym"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5140,6 +5464,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Maak verbinding met server…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Połącz z serwerem…"
           }
         },
         "pt-BR" : {
@@ -5236,6 +5566,12 @@
             "value" : "Verbonden"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Połączono"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5328,6 +5664,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verbinden…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Łączenie…"
           }
         },
         "pt-BR" : {
@@ -5424,6 +5766,12 @@
             "value" : "Verbinding"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Połączenie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5516,6 +5864,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gekopieerd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skopiowano"
           }
         },
         "pt-BR" : {
@@ -5612,6 +5966,12 @@
             "value" : "Kopieer diagnostiek"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopiuj diagnostykę"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5704,6 +6064,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dag begint om"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzień zaczyna się o"
           }
         },
         "pt-BR" : {
@@ -5800,6 +6166,12 @@
             "value" : "Demogegevens"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dane demonstracyjne"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5892,6 +6264,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diagnostiek"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagnostyka"
           }
         },
         "pt-BR" : {
@@ -5988,6 +6366,12 @@
             "value" : "Diagnostiek gekopieerd"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skopiowano diagnostykę"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6080,6 +6464,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gereed"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gotowe"
           }
         },
         "pt-BR" : {
@@ -6176,6 +6566,12 @@
             "value" : "Elke kleur blijft leesbaar in de lichte en donkere modus en met Verhoog contrast. Rood, oranje en groen zijn gereserveerd voor prioriteiten, deadlines en synchronisatiestatus."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Każdy kolor pozostaje czytelny w trybie jasnym i ciemnym oraz przy włączonym Zwiększonym kontraście. Czerwony, pomarańczowy i zielony są zarezerwowane dla priorytetów, ostatecznych terminów i stanu synchronizacji."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6268,6 +6664,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Feedback"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opinie"
           }
         },
         "pt-BR" : {
@@ -6364,6 +6766,12 @@
             "value" : "Druif"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Winogrono"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6456,6 +6864,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Grafiet"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grafit"
           }
         },
         "pt-BR" : {
@@ -6552,6 +6966,12 @@
             "value" : "Installeer Dayline op je Apple Watch via de Watch-app op deze iPhone."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zainstaluj Dayline na Apple Watch w aplikacji Watch na tym iPhonie."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6644,6 +7064,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voorbeeldtaken op dit apparaat"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przykładowe zadania na tym urządzeniu"
           }
         },
         "pt-BR" : {
@@ -6740,6 +7166,12 @@
             "value" : "Iris"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Irys"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6832,6 +7264,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toetscombinatie"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrót klawiszowy"
           }
         },
         "pt-BR" : {
@@ -6928,6 +7366,12 @@
             "value" : "Toetscombinatie: %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrót klawiszowy: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7020,6 +7464,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Laatste probleem"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostatni problem"
           }
         },
         "pt-BR" : {
@@ -7116,6 +7566,12 @@
             "value" : "Laatst verstuurd"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostatnio wysłano"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7208,6 +7664,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Laatst gesynchroniseerd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostatnia synchronizacja"
           }
         },
         "pt-BR" : {
@@ -7304,6 +7766,12 @@
             "value" : "Licenties"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licencje"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7396,6 +7864,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Live-updates"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualizacje na żywo"
           }
         },
         "pt-BR" : {
@@ -7492,6 +7966,12 @@
             "value" : "Laden…"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wczytywanie…"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7584,6 +8064,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Locatieherinneringen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przypomnienia o miejscu"
           }
         },
         "pt-BR" : {
@@ -7680,6 +8166,12 @@
             "value" : "Nieuw API-token nodig"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wymagany nowy token API"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7772,6 +8264,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nieuwe taken gaan naar"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowe zadania trafiają do"
           }
         },
         "pt-BR" : {
@@ -7868,6 +8366,12 @@
             "value" : "Geen Apple Watch gekoppeld"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak sparowanego Apple Watch"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7960,6 +8464,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Niet verbonden"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak połączenia"
           }
         },
         "pt-BR" : {
@@ -8056,6 +8566,12 @@
             "value" : "Niet bereikbaar"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieosiągalny"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8148,6 +8664,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Niet ingelogd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie zalogowano"
           }
         },
         "pt-BR" : {
@@ -8244,6 +8766,12 @@
             "value" : "Niet gesynchroniseerd"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niezsynchronizowane"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8336,6 +8864,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nog niet"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeszcze nie"
           }
         },
         "pt-BR" : {
@@ -8432,6 +8966,12 @@
             "value" : "Meldingen"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powiadomienia"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8526,6 +9066,12 @@
             "value" : "Oceaan"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocean"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8615,6 +9161,12 @@
           }
         },
         "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offline"
+          }
+        },
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Offline"
@@ -8714,6 +9266,12 @@
             "value" : "Op dit apparaat"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na tym urządzeniu"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8808,6 +9366,12 @@
             "value" : "Op dit apparaat tot je bewaart"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na tym urządzeniu do zachowania"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8900,6 +9464,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alleen als je ze kopieert"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tylko gdy je skopiujesz"
           }
         },
         "pt-BR" : {
@@ -8997,6 +9567,12 @@
             "value" : "Alleen als je op “Open in Kaarten” tikt, wordt die ene plek doorgegeven aan Apple Kaarten. Adressen zoeken gebruikt nog steeds nooit Apple."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tylko gdy stukniesz „Otwórz w Mapach”, to jedno miejsce zostanie przekazane do Map Apple. Wyszukiwanie adresów nadal nigdy nie korzysta z Apple."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9091,6 +9667,12 @@
             "value" : "Open Snelle invoer"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Szybki wpis"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9183,6 +9765,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Opdrachten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Skróty"
           }
         },
         "pt-BR" : {
@@ -9280,6 +9868,12 @@
             "value" : "Open in Kaarten"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz w Mapach"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9372,6 +9966,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opent dayline-todo.app in je browser."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera dayline-todo.app w przeglądarce."
           }
         },
         "pt-BR" : {
@@ -9468,6 +10068,12 @@
             "value" : "Opent de openbare feedbacktracker op GitHub in je browser. Alleen de appversie, het soort apparaat en de systeemversie worden ingevuld."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera publiczny system zgłoszeń na GitHubie w przeglądarce. Wypełniane są tylko wersja aplikacji, rodzaj urządzenia i wersja systemu."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9560,6 +10166,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline is niet geïnstalleerd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline nie jest zainstalowany"
           }
         },
         "pt-BR" : {
@@ -9656,6 +10268,12 @@
             "value" : "Of met de Opdrachten-app"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lub za pomocą aplikacji Skróty"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9748,6 +10366,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Boodschappen doen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zrobić zakupy spożywcze"
           }
         },
         "pt-BR" : {
@@ -9844,6 +10468,12 @@
             "value" : "Druk in een willekeurige app op de toetscombinatie om Snelle invoer te openen. Tijdens het opnemen stopt Esc de opname en verwijdert Delete de toetscombinatie."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naciśnij skrót w dowolnej aplikacji, aby otworzyć Szybki wpis. Podczas nagrywania Esc zatrzymuje nagrywanie, a Delete usuwa skrót."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9936,6 +10566,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privacy"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prywatność"
           }
         },
         "pt-BR" : {
@@ -10032,6 +10668,12 @@
             "value" : "Privacybeleid"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polityka prywatności"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10124,6 +10766,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Snel toevoegen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szybkie dodawanie"
           }
         },
         "pt-BR" : {
@@ -10220,6 +10868,12 @@
             "value" : "Snel toevoegen begint in de lijst waarin je bent: een project voegt eraan toe, Vandaag en Binnenkort stellen de dag in, al het andere gaat naar de Inbox."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szybkie dodawanie zaczyna w bieżącej liście: projekt dodaje do siebie, Dzisiaj i Nadchodzące ustawiają dzień, a wszystko inne trafia do Skrzynki odbiorczej."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10309,6 +10963,12 @@
           }
         },
         "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ramble"
+          }
+        },
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ramble"
@@ -10408,6 +11068,12 @@
             "value" : "Herken datums, prioriteiten en #projecten"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozpoznawaj daty, priorytety i #projekty"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10500,6 +11166,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Neem toetscombinatie op"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nagraj skrót"
           }
         },
         "pt-BR" : {
@@ -10596,6 +11268,12 @@
             "value" : "Herinneringen bij aankomst op of vertrek van een plek zijn nog niet gebouwd."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przypomnienia przy przybyciu do miejsca lub jego opuszczeniu nie są jeszcze gotowe."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10688,6 +11366,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verwijder lokale kopie…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń kopię lokalną…"
           }
         },
         "pt-BR" : {
@@ -10784,6 +11468,12 @@
             "value" : "Meld een probleem"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zgłoś problem"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10876,6 +11566,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Herstel standaard"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywróć domyślne"
           }
         },
         "pt-BR" : {
@@ -10972,6 +11668,12 @@
             "value" : "Probeer mislukte wijzigingen opnieuw"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponów nieudane zmiany"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11064,6 +11766,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zoek"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szukaj"
           }
         },
         "pt-BR" : {
@@ -11160,6 +11868,12 @@
             "value" : "Stuur Vandaag nu"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyślij Dzisiaj teraz"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11252,6 +11966,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Server"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serwer"
           }
         },
         "pt-BR" : {
@@ -11348,6 +12068,12 @@
             "value" : "Server niet bereikbaar"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serwer nieosiągalny"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11440,6 +12166,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Serverversie"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wersja serwera"
           }
         },
         "pt-BR" : {
@@ -11536,6 +12268,12 @@
             "value" : "Instellingen"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustawienia"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11628,6 +12366,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opdrachten en Siri"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skróty i Siri"
           }
         },
         "pt-BR" : {
@@ -11724,6 +12468,12 @@
             "value" : "Toon licentie…"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż licencję…"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11816,6 +12566,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toon welkomstscherm"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż powitanie"
           }
         },
         "pt-BR" : {
@@ -11912,6 +12668,12 @@
             "value" : "Wis"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyczyść"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12004,6 +12766,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Navigatiekolomsymbolen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikony paska bocznego"
           }
         },
         "pt-BR" : {
@@ -12100,6 +12868,12 @@
             "value" : "Log uit…"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyloguj się…"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12192,6 +12966,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ingelogd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zalogowano"
           }
         },
         "pt-BR" : {
@@ -12288,6 +13068,12 @@
             "value" : "Ingelogd als"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zalogowano jako"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12380,6 +13166,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Status"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stan"
           }
         },
         "pt-BR" : {
@@ -12476,6 +13268,12 @@
             "value" : "Stel een functie voor"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaproponuj funkcję"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12568,6 +13366,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Synchronisatie"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronizacja"
           }
         },
         "pt-BR" : {
@@ -12664,6 +13468,12 @@
             "value" : "Synchroniseer nu"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronizuj teraz"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12758,6 +13568,12 @@
             "value" : "Synchronisatieprobleem"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Problem z synchronizacją"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12850,6 +13666,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Synchroniseren…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronizowanie…"
           }
         },
         "pt-BR" : {
@@ -12947,6 +13769,12 @@
             "value" : "Taken"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadania"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13039,6 +13867,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Groenblauw"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morski"
           }
         },
         "pt-BR" : {
@@ -13135,6 +13969,12 @@
             "value" : "Tekstgrootte van taken"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozmiar tekstu zadań"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13227,6 +14067,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Taken synchroniseren met je server, via Cloudflare indien ingesteld. Apple verwerkt optionele fooien. Geen analyse of tracking."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadania synchronizują się z Twoim serwerem, przez Cloudflare, jeśli to skonfigurowano. Opcjonalne napiwki obsługuje Apple. Bez analityki i śledzenia."
           }
         },
         "pt-BR" : {
@@ -13323,6 +14169,12 @@
             "value" : "De toetscombinatie opent dan Snel toevoegen boven elke app."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten klawisz otwiera wtedy Szybkie dodawanie nad dowolną aplikacją."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13415,6 +14267,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De lijst waarin je bent"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bieżąca lista"
           }
         },
         "pt-BR" : {
@@ -13511,6 +14369,12 @@
             "value" : "De schermen die Dayline toonde toen je het voor het eerst opende."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekrany, które Dayline pokazał przy pierwszym otwarciu."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13603,6 +14467,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dit zijn voorbeeldgegevens; ze synchroniseren niet met een server."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To są dane przykładowe; nie synchronizują się z serwerem."
           }
         },
         "pt-BR" : {
@@ -13699,6 +14569,12 @@
             "value" : "Vandaag en Binnenkort"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzisiaj i Nadchodzące"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13791,6 +14667,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vandaag gaat naar je Watch wanneer het verandert. Stuur het nu als je Watch een oudere lijst toont."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzisiaj trafia na zegarek przy każdej zmianie. Wyślij teraz, jeśli zegarek pokazuje starszą listę."
           }
         },
         "pt-BR" : {
@@ -13887,6 +14769,12 @@
             "value" : "Vandaag op Apple Watch"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzisiaj na Apple Watch"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13979,6 +14867,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vandaag naar Apple Watch gestuurd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wysłano Dzisiaj na Apple Watch"
           }
         },
         "pt-BR" : {
@@ -14075,6 +14969,12 @@
             "value" : "Typ de toetscombinatie"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wpisz skrót"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14167,6 +15067,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Typen in Snel toevoegen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pisanie w Szybkim dodawaniu"
           }
         },
         "pt-BR" : {
@@ -14263,6 +15169,12 @@
             "value" : "Onversleutelde verbinding"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieszyfrowane połączenie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14355,6 +15267,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Onbekend"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieznany"
           }
         },
         "pt-BR" : {
@@ -14451,6 +15369,12 @@
             "value" : "Bijgewerkt"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualne"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14543,6 +15467,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gebruik ten minste twee van ⌃, ⌥ en ⌘, zodat de toetscombinatie geen teken typt of een menucommando start."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Użyj co najmniej dwóch z klawiszy ⌃, ⌥ i ⌘, aby skrót nie wpisywał znaku ani nie uruchamiał polecenia menu."
           }
         },
         "pt-BR" : {
@@ -14639,6 +15569,12 @@
             "value" : "Versie"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wersja"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14731,6 +15667,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Versies, synchronisatiestatus en recente foutcodes, voor een foutrapport. Nooit tokens, cookies, het adres van je server of tekst van taken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wersje, stan synchronizacji i ostatnie kody błędów do zgłoszenia błędu. Nigdy tokeny, pliki cookie, adres Twojego serwera ani tekst zadań."
           }
         },
         "pt-BR" : {
@@ -14827,6 +15769,12 @@
             "value" : "Wachten op inloggen"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oczekiwanie na zalogowanie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14921,6 +15869,12 @@
             "value" : "Wacht op versturen"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czeka na wysłanie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15010,6 +15964,12 @@
           }
         },
         "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekend"
+          }
+        },
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weekend"
@@ -15109,6 +16069,12 @@
             "value" : "Wat dit apparaat verlaat"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co opuszcza to urządzenie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15201,6 +16167,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wat je typt in Waar. Nooit Apple, nooit je positie."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To, co wpisujesz w polu Gdzie. Nigdy Apple, nigdy Twoje położenie."
           }
         },
         "pt-BR" : {
@@ -15297,6 +16269,12 @@
             "value" : "Met herkenning aan leest je server je tekst in Snel toevoegen wanneer je online bent. Offline leest dit apparaat hem."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przy włączonym rozpoznawaniu Twój serwer odczytuje tekst Szybkiego dodawania, gdy jesteś online. Offline odczytuje go to urządzenie."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15389,6 +16367,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Je bent uitgelogd. Je Watch meldt dat en bewaart geen wijzigingen tot je inlogt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wylogowano. Zegarek to pokazuje i nie przechowuje zmian, dopóki się nie zalogujesz."
           }
         },
         "pt-BR" : {
@@ -15485,6 +16469,12 @@
             "value" : "Je Watch toont Vandaag van deze iPhone en stuurt zijn wijzigingen hierheen. Wanneer hij buiten bereik is, wachten beide tot hij terug is."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zegarek pokazuje Dzisiaj z tego iPhone’a i wysyła tutaj swoje zmiany. Gdy jest poza zasięgiem, oba czekają, aż wróci."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15577,6 +16567,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Je server en zijn kaartaanbieder"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój serwer i jego dostawca map"
           }
         },
         "pt-BR" : {
@@ -15673,6 +16669,12 @@
             "value" : "Je server en dit apparaat"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój serwer i to urządzenie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15765,6 +16767,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Je taken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje zadania"
           }
         },
         "pt-BR" : {
@@ -15861,6 +16869,12 @@
             "value" : "Je taken blijven op je server. Dit apparaat vergeet je inloggegevens en zijn kopie; als er nog wijzigingen niet zijn verstuurd, wordt het je eerst gevraagd."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje zadania pozostają na Twoim serwerze. To urządzenie zapomni Twoje logowanie i swoją kopię; jeśli zmiany nie zostały jeszcze wysłane, najpierw pojawi się pytanie."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15953,6 +16967,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Je taken blijven op je server. Dit apparaat vergeet je inloggegevens en zijn kopie; als er nog wijzigingen niet zijn verstuurd, wordt het je eerst gevraagd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje zadania pozostają na Twoim serwerze. To urządzenie zapomni Twoje logowanie i swoją kopię; jeśli zmiany nie zostały jeszcze wysłane, najpierw pojawi się pytanie."
           }
         },
         "pt-BR" : {
@@ -16049,6 +17069,12 @@
             "value" : "macOS gebruikt deze toetscombinatie voor Emoji en symbolen."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS używa tego skrótu do panelu Emoji i symbole."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16141,6 +17167,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS gebruikt deze toetscombinatie voor een toegankelijkheidsvoorziening."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS używa tego skrótu do funkcji dostępności."
           }
         },
         "pt-BR" : {
@@ -16237,6 +17269,12 @@
             "value" : "macOS gebruikt deze toetscombinatie voor schermafbeeldingen."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS używa tego skrótu do zrzutów ekranu."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16329,6 +17367,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS gebruikt deze toetscombinatie om apps geforceerd te stoppen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS używa tego skrótu do wymuszania zakończenia aplikacji."
           }
         },
         "pt-BR" : {
@@ -16425,6 +17469,12 @@
             "value" : "macOS gebruikt deze toetscombinatie om het scherm te vergrendelen."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS używa tego skrótu do blokowania ekranu."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16517,6 +17567,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS gebruikt deze toetscombinatie om een Finder-zoekvenster te openen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS używa tego skrótu do otwierania okna wyszukiwania Findera."
           }
         },
         "pt-BR" : {
@@ -16613,6 +17669,12 @@
             "value" : "macOS gebruikt deze toetscombinatie om het Dock te tonen en te verbergen."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS używa tego skrótu do pokazywania i ukrywania Docka."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16705,6 +17767,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS gebruikt deze toetscombinatie om van invoerbron te wisselen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS używa tego skrótu do przełączania źródeł wprowadzania."
           }
         },
         "pt-BR" : {
@@ -16801,6 +17869,12 @@
             "value" : "“Voeg taak toe” voegt een taak toe zonder de app te openen; “Nieuwe taak” opent Snel toevoegen. Vraag het Siri, zoek in Spotlight of zet er een op de actieknop."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Dodaj zadanie” dodaje zadanie bez otwierania aplikacji; „Nowe zadanie” otwiera Szybkie dodawanie. Poproś Siri, wyszukaj w Spotlight lub przypisz jedno z nich do przycisku czynności."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16895,6 +17969,12 @@
             "value" : "“Voeg taak toe” voegt een taak toe zonder de app te openen; “Nieuwe taak” opent Snel toevoegen. Je vindt ze in Spotlight en de Opdrachten-app."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Dodaj zadanie” dodaje zadanie bez otwierania aplikacji; „Nowe zadanie” otwiera Szybkie dodawanie. Znajdziesz je w Spotlight i w aplikacji Skróty."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16987,6 +18067,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“Weekend” in de Wanneer-kiezer verplaatst een taak naar deze dag."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Weekend” w wyborze Kiedy przenosi zadanie na ten dzień."
           }
         },
         "pt-BR" : {

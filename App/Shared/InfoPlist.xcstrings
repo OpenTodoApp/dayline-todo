@@ -65,6 +65,12 @@
             "value" : "Dayline"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -156,6 +162,12 @@
           }
         },
         "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline"
@@ -256,6 +268,12 @@
             "value" : "Dayline toont de activiteiten in je agenda's boven je taken in Vandaag en Binnenkort. Het leest ze alleen, op dit apparaat, en stuurt ze nergens naartoe."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline pokazuje wydarzenia z Twoich kalendarzy nad zadaniami w widokach Dzisiaj i Nadchodzące. Tylko je odczytuje, na tym urządzeniu, i nigdzie ich nie wysyła."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -349,6 +367,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline maakt verbinding met de OpenTodo-server die je kiest in je lokale netwerk om je taken te synchroniseren."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline łączy się z wybranym serwerem OpenTodo w Twojej sieci lokalnej, aby synchronizować zadania."
           }
         },
         "pt-BR" : {
@@ -446,6 +470,12 @@
             "value" : "Locatieherinneringen hebben “Altijd” nodig om af te gaan wanneer je op een plek aankomt of er vertrekt terwijl Dayline gesloten is. Je positie blijft op dit apparaat en wordt nooit naar je server gestuurd."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przypomnienia o miejscu wymagają dostępu „Zawsze”, aby działać, gdy docierasz do miejsca lub je opuszczasz, kiedy Dayline jest zamknięty. Twoje położenie pozostaje na tym urządzeniu i nigdy nie jest wysyłane na Twój serwer."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -539,6 +569,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline gebruikt je locatie alleen voor locatieherinneringen, om te merken wanneer je op een plek aankomt of er vertrekt. Je positie blijft op dit apparaat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline używa Twojej lokalizacji tylko do przypomnień o miejscu, aby zauważyć, kiedy docierasz do miejsca lub je opuszczasz. Twoje położenie pozostaje na tym urządzeniu."
           }
         },
         "pt-BR" : {

@@ -195,6 +195,36 @@
             }
           }
         },
+        "pl": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld zmiana nie została jeszcze wysłana na Twój serwer. Jeśli wylogujesz się teraz, zostanie utracona. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld zmiany nie zostały jeszcze wysłane na Twój serwer. Jeśli wylogujesz się teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld zmian nie zostało jeszcze wysłanych na Twój serwer. Jeśli wylogujesz się teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld zmiany nie zostało jeszcze wysłane na Twój serwer. Jeśli wylogujesz się teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+                }
+              }
+            }
+          }
+        },
         "pt-BR": {
           "variations": {
             "plural": {
@@ -349,6 +379,12 @@
             "value": "Je bent nog steeds ingelogd"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logowanie jest nadal aktywne"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -441,6 +477,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dayline kon nieuwe bewaaracties vanuit Deel en widgets niet stoppen. Probeer later opnieuw uit te loggen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline nie może zatrzymać nowych zapisów z menu Udostępnij i widżetów. Spróbuj wylogować się ponownie później."
           }
         },
         "pt-BR": {
@@ -537,6 +579,12 @@
             "value": "API-token"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token API"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -629,6 +677,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "API-token"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token API"
           }
         },
         "pt-BR": {
@@ -725,6 +779,12 @@
             "value": "Account: %@"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konto: %@"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -817,6 +877,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Terug"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wstecz"
           }
         },
         "pt-BR": {
@@ -913,6 +979,12 @@
             "value": "Terug naar de inlogopties"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wróć do sposobów logowania"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1005,6 +1077,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Annuleer"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anuluj"
           }
         },
         "pt-BR": {
@@ -1101,6 +1179,12 @@
             "value": "Servicetoken controleren…"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprawdzanie tokenu usługi…"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1193,6 +1277,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Je server controleren…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprawdzanie serwera…"
           }
         },
         "pt-BR": {
@@ -1289,6 +1379,12 @@
             "value": "Je token controleren…"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprawdzanie tokenu…"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1383,6 +1479,12 @@
             "value": "Kies hoe dit apparaat erlangs komt."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wybierz, jak to urządzenie ma przejść to zabezpieczenie."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1472,6 +1574,12 @@
           }
         },
         "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Client ID"
+          }
+        },
+        "pl": {
           "stringUnit": {
             "state": "translated",
             "value": "Client ID"
@@ -1571,6 +1679,12 @@
             "value": "Client Secret"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Client Secret"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1660,6 +1774,12 @@
           }
         },
         "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Access"
+          }
+        },
+        "pl": {
           "stringUnit": {
             "state": "translated",
             "value": "Cloudflare Access"
@@ -1759,6 +1879,12 @@
             "value": "Cloudflare Access-servicetoken"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token usługi Cloudflare Access"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1851,6 +1977,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rechtstreeks verbonden"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Połączono bezpośrednio"
           }
         },
         "pt-BR": {
@@ -1947,6 +2079,12 @@
             "value": "Verbonden via een Cloudflare Access-servicetoken"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Połączono przez token usługi Cloudflare Access"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2039,6 +2177,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Verbonden via je Cloudflare Access-login"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Połączono przez Twoje logowanie w Cloudflare Access"
           }
         },
         "pt-BR": {
@@ -2135,6 +2279,12 @@
             "value": "Ga door"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dalej"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2227,6 +2377,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ga door in browser"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontynuuj w przeglądarce"
           }
         },
         "pt-BR": {
@@ -2323,6 +2479,12 @@
             "value": "Maak een servicetoken aan in Cloudflare Zero Trust. De eigenaar van je server moet het toestaan in het Access-beleid. Het geheim wordt niet meer getoond nadat je doorgaat."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utwórz token usługi w Cloudflare Zero Trust. Właściciel serwera musi zezwolić na niego w zasadach Access. Po przejściu dalej sekret nie zostanie ponownie pokazany."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2415,6 +2577,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dayline kan versleutelde tekst niet lezen. Nieuwe tekst wordt niet end-to-end versleuteld. Gebruik de OpenTodo-webapp voor persoonlijke taken."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline nie może odczytać zaszyfrowanego tekstu. Nowy tekst nie będzie szyfrowany end-to-end. Do zadań osobistych używaj aplikacji internetowej OpenTodo."
           }
         },
         "pt-BR": {
@@ -2511,6 +2679,12 @@
             "value": "End-to-end-versleuteling staat aan"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Szyfrowanie end-to-end jest włączone"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2603,6 +2777,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Voer zowel de Client ID als de Client Secret in."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wprowadź zarówno Client ID, jak i Client Secret."
           }
         },
         "pt-BR": {
@@ -2699,6 +2879,12 @@
             "value": "Voer het adres van je server in."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wprowadź adres serwera."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2791,6 +2977,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rond het inloggen af in je browser. Dayline gaat vanzelf verder."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dokończ logowanie w przeglądarce. Dayline będzie kontynuować samodzielnie."
           }
         },
         "pt-BR": {
@@ -2887,6 +3079,12 @@
             "value": "Blijft de browserpagina hangen? Laad hem opnieuw met ⇧⌘R, en nog een keer nadat je het inloggen hebt goedgekeurd."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strona w przeglądarce się zawiesiła? Wczytaj ją ponownie skrótem ⇧⌘R, a potem jeszcze raz po zatwierdzeniu logowania."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2979,6 +3177,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Blijft de browserpagina hangen? Trek omlaag om hem opnieuw te laden of tik op de herlaadknop, en nog een keer nadat je het inloggen hebt goedgekeurd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strona w przeglądarce się zawiesiła? Przeciągnij w dół, aby wczytać ją ponownie, lub stuknij przycisk odświeżania, a potem jeszcze raz po zatwierdzeniu logowania."
           }
         },
         "pt-BR": {
@@ -3075,6 +3279,12 @@
             "value": "Je taken openen…"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwieranie zadań…"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -3167,6 +3377,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Werkt met elke inlogmethode van je server, zoals Google, GitHub, toegangssleutels of je eigen identiteitsprovider. Misschien ben je daar al ingelogd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Działa z każdą metodą logowania Twojego serwera, np. Google, GitHub, kluczami dostępu lub własnym dostawcą tożsamości. Być może sesja jest tam już aktywna."
           }
         },
         "pt-BR": {
@@ -3263,6 +3479,12 @@
             "value": "Je kunt ook annuleren en “Log in met e-mailcode” kiezen om in de app in te loggen."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Możesz też anulować i wybrać „Zaloguj się kodem z e-maila”, aby zalogować się w aplikacji."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -3355,6 +3577,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Google staat inloggen binnen apps niet toe. Kies een andere manier om in te loggen, bijvoorbeeld een eenmalige pincode per e-mail."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google nie pozwala logować się wewnątrz aplikacji. Wybierz inny sposób logowania, na przykład jednorazowy kod PIN wysyłany e-mailem."
           }
         },
         "pt-BR": {
@@ -3451,6 +3679,12 @@
             "value": "Als dit inloggen om een toegangssleutel vraagt, ga dan door in je browser."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeśli to logowanie wymaga klucza dostępu, kontynuuj w przeglądarce."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -3543,6 +3777,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Open in de OpenTodo-webapp Settings › Integrations › API tokens en maak een nieuw token aan met Full access. Kopieer het en plak het hier."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W aplikacji internetowej OpenTodo otwórz Settings › Integrations › API tokens i utwórz nowy token z uprawnieniem Full access. Skopiuj go i wklej tutaj."
           }
         },
         "pt-BR": {
@@ -3639,6 +3879,12 @@
             "value": "Cloudflare-login laden…"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wczytywanie logowania Cloudflare…"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -3731,6 +3977,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nog geen taken op dit apparaat"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brak zadań na tym urządzeniu"
           }
         },
         "pt-BR": {
@@ -3827,6 +4079,12 @@
             "value": "Open browser opnieuw"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwórz przeglądarkę ponownie"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -3919,6 +4177,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "OpenTodo-API-token"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token API OpenTodo"
           }
         },
         "pt-BR": {
@@ -4015,6 +4279,12 @@
             "value": "Opent de inlogpagina in de app, voor een eenmalige pincode per e-mail of GitHub. Google en toegangssleutels werken alleen in de browser."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwiera stronę logowania w aplikacji, dla jednorazowego kodu PIN przez e-mail lub GitHub. Google i klucze dostępu działają tylko w przeglądarce."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -4107,6 +4377,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plak een Client ID en Client Secret uit Cloudflare Zero Trust; het beste voor synchronisatie op de achtergrond, en de eigenaar van je server moet het toestaan."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wklej Client ID i Client Secret z Cloudflare Zero Trust; najlepsze do synchronizacji w tle, a właściciel serwera musi na to zezwolić."
           }
         },
         "pt-BR": {
@@ -4203,6 +4479,12 @@
             "value": "Plak je OpenTodo-API-token."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wklej swój token API OpenTodo."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -4295,6 +4577,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plak je token"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wklej token"
           }
         },
         "pt-BR": {
@@ -4391,6 +4679,12 @@
             "value": "Serveradres"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adres serwera"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -4483,6 +4777,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Server: %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serwer: %@"
           }
         },
         "pt-BR": {
@@ -4579,6 +4879,12 @@
             "value": "Log in"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaloguj się"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -4671,6 +4977,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Log in met e-mailcode"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaloguj się kodem z e-maila"
           }
         },
         "pt-BR": {
@@ -4767,6 +5079,12 @@
             "value": "Log uit"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wyloguj się"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -4859,6 +5177,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Log uit en gooi wijzigingen weg"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wyloguj się i odrzuć zmiany"
           }
         },
         "pt-BR": {
@@ -4955,6 +5279,12 @@
             "value": "Log in met Cloudflare"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaloguj się przez Cloudflare"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -5047,6 +5377,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Log in plaats daarvan in met Cloudflare"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaloguj się zamiast tego przez Cloudflare"
           }
         },
         "pt-BR": {
@@ -5143,6 +5479,12 @@
             "value": "Log in met het account waaraan de eigenaar van je server toegang heeft gegeven. Dayline leest nooit de gegevens van je browser."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaloguj się na konto, któremu właściciel serwera dał dostęp. Dayline nigdy nie odczytuje danych Twojej przeglądarki."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -5235,6 +5577,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Log in met het account waaraan de eigenaar van je server toegang heeft gegeven. De inlogpagina opent in de app. Dayline leest nooit de gegevens van je browser en vergeet deze login wanneer je uitlogt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaloguj się na konto, któremu właściciel serwera dał dostęp. Strona logowania otworzy się w aplikacji. Dayline nigdy nie odczytuje danych Twojej przeglądarki i zapomina to logowanie po wylogowaniu."
           }
         },
         "pt-BR": {
@@ -5331,6 +5679,12 @@
             "value": "Log in met je eigen account, in je browser of in de app; je logt opnieuw in wanneer de sessie afloopt."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaloguj się własnym kontem, w przeglądarce lub w aplikacji; gdy sesja się zakończy, zalogujesz się ponownie."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -5423,6 +5777,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Uitloggen bij Dayline?"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wylogować się z Dayline?"
           }
         },
         "pt-BR": {
@@ -5519,6 +5879,12 @@
             "value": "Ingelogd"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zalogowano"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -5611,6 +5977,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Begin met Dayline"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zacznij korzystać z Dayline"
           }
         },
         "pt-BR": {
@@ -5707,6 +6079,12 @@
             "value": "Wissel van account"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmień konto"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -5799,6 +6177,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wissel en gooi wijzigingen weg"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmień i odrzuć zmiany"
           }
         },
         "pt-BR": {
@@ -5895,6 +6279,12 @@
             "value": "Naar een ander account wisselen?"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przełączyć na inne konto?"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -5987,6 +6377,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Je taken synchroniseren vereist Full access: een token met alleen leestoegang kan je wijzigingen niet bewaren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synchronizacja zadań wymaga uprawnienia Full access: token tylko do odczytu nie może zachować Twoich zmian."
           }
         },
         "pt-BR": {
@@ -6083,6 +6479,12 @@
             "value": "Het adres waarop je OpenTodo in je browser opent. HTTPS is de standaard."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adres, pod którym otwierasz OpenTodo w przeglądarce. Domyślnie używany jest HTTPS."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -6175,6 +6577,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Er staat nog geen kopie van je taken op dit apparaat. Ze verschijnen zodra je server bereikbaar is."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na tym urządzeniu nie ma jeszcze kopii Twoich zadań. Pojawią się, gdy tylko serwer będzie osiągalny."
           }
         },
         "pt-BR": {
@@ -6271,6 +6679,12 @@
             "value": "Deze verbinding is niet versleuteld. Gebruik haar alleen in een netwerk dat je vertrouwt."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To połączenie nie jest szyfrowane. Używaj go tylko w sieci, której ufasz."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -6363,6 +6777,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "De kopie van je taken op dit apparaat kon niet worden gelezen, dus er kunnen wijzigingen in staan die nog niet naar je server zijn gestuurd. Als je nu uitlogt, gaan ze verloren. Niet-bewaarde conceptnotities gaan verloren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie można odczytać kopii Twoich zadań na tym urządzeniu, więc mogą w niej być zmiany jeszcze niewysłane na Twój serwer. Jeśli wylogujesz się teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
           }
         },
         "pt-BR": {
@@ -6459,6 +6879,12 @@
             "value": "Dit is geen serveradres. Voorbeeld: opentodo.example.com"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To nie jest adres serwera. Przykład: opentodo.example.com"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -6551,6 +6977,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deze server wordt beschermd door Cloudflare Access"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten serwer jest chroniony przez Cloudflare Access"
           }
         },
         "pt-BR": {
@@ -6647,6 +7079,12 @@
             "value": "Dit concept is alleen in dit venster beschikbaar. Kopieer het voordat je het venster sluit of de app stopt."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta wersja robocza jest dostępna tylko w tym oknie. Skopiuj ją przed zamknięciem okna lub zakończeniem aplikacji."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -6739,6 +7177,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dit concept blijft op dit apparaat tot je beslist. Uitloggen verwijdert het."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta wersja robocza jest przechowywana na tym urządzeniu, dopóki nie zdecydujesz. Wylogowanie ją usuwa."
           }
         },
         "pt-BR": {
@@ -6835,6 +7279,12 @@
             "value": "Dit token hoort bij een ander OpenTodo-account. De kopie van je taken op dit apparaat kon niet worden gelezen. Wisselen verwijdert die kopie en alle niet-verstuurde wijzigingen. Niet-bewaarde conceptnotities gaan verloren."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten token należy do innego konta OpenTodo. Nie można odczytać kopii Twoich zadań na tym urządzeniu. Zmiana konta usunie tę kopię i wszystkie niewysłane zmiany. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -6927,6 +7377,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dit token hoort bij een ander OpenTodo-account. Wisselen logt dit apparaat uit bij het huidige account en verwijdert de lokale kopie. De taken blijven op je server. Niet-bewaarde conceptnotities gaan verloren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten token należy do innego konta OpenTodo. Zmiana konta wyloguje to urządzenie z bieżącego konta i usunie jego kopię lokalną. Jego zadania pozostaną na Twoim serwerze. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
           }
         },
         "pt-BR": {
@@ -7155,6 +7611,36 @@
             }
           }
         },
+        "pl": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ten token należy do innego konta OpenTodo. Zmiana konta wyloguje to urządzenie z bieżącego konta. %lld zmiana nie została jeszcze wysłana na Twój serwer. Jeśli zmienisz konto teraz, zostanie utracona. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ten token należy do innego konta OpenTodo. Zmiana konta wyloguje to urządzenie z bieżącego konta. %lld zmiany nie zostały jeszcze wysłane na Twój serwer. Jeśli zmienisz konto teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ten token należy do innego konta OpenTodo. Zmiana konta wyloguje to urządzenie z bieżącego konta. %lld zmian nie zostało jeszcze wysłanych na Twój serwer. Jeśli zmienisz konto teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ten token należy do innego konta OpenTodo. Zmiana konta wyloguje to urządzenie z bieżącego konta. %lld zmiany nie zostało jeszcze wysłane na Twój serwer. Jeśli zmienisz konto teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+                }
+              }
+            }
+          }
+        },
         "pt-BR": {
           "variations": {
             "plural": {
@@ -7309,6 +7795,12 @@
             "value": "Dit token kan je taken niet synchroniseren. Maak in OpenTodo een token aan met Full access en plak het hier."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten token nie może synchronizować Twoich zadań. Utwórz w OpenTodo token z uprawnieniem Full access i wklej go tutaj."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -7403,6 +7895,12 @@
             "value": "Dit token kon niet worden bevestigd als het account dat op dit apparaat is ingelogd. De kopie van je taken op dit apparaat kon niet worden gelezen. Wisselen verwijdert die kopie en alle niet-verstuurde wijzigingen. Niet-bewaarde conceptnotities gaan verloren."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie można potwierdzić, że ten token należy do konta zalogowanego na tym urządzeniu. Nie można odczytać kopii Twoich zadań na tym urządzeniu. Zmiana konta usunie tę kopię i wszystkie niewysłane zmiany. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -7495,6 +7993,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dit token kon niet worden bevestigd als het account dat op dit apparaat is ingelogd. Wisselen logt dit apparaat uit bij het huidige account en verwijdert de lokale kopie. De taken blijven op je server. Niet-bewaarde conceptnotities gaan verloren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie można potwierdzić, że ten token należy do konta zalogowanego na tym urządzeniu. Zmiana konta wyloguje to urządzenie z bieżącego konta i usunie jego kopię lokalną. Jego zadania pozostaną na Twoim serwerze. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
           }
         },
         "pt-BR": {
@@ -7723,6 +8227,36 @@
             }
           }
         },
+        "pl": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Nie można potwierdzić, że ten token należy do konta zalogowanego na tym urządzeniu. Zmiana konta wyloguje to urządzenie z bieżącego konta. %lld zmiana nie została jeszcze wysłana na Twój serwer. Jeśli zmienisz konto teraz, zostanie utracona. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Nie można potwierdzić, że ten token należy do konta zalogowanego na tym urządzeniu. Zmiana konta wyloguje to urządzenie z bieżącego konta. %lld zmiany nie zostały jeszcze wysłane na Twój serwer. Jeśli zmienisz konto teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Nie można potwierdzić, że ten token należy do konta zalogowanego na tym urządzeniu. Zmiana konta wyloguje to urządzenie z bieżącego konta. %lld zmian nie zostało jeszcze wysłanych na Twój serwer. Jeśli zmienisz konto teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Nie można potwierdzić, że ten token należy do konta zalogowanego na tym urządzeniu. Zmiana konta wyloguje to urządzenie z bieżącego konta. %lld zmiany nie zostało jeszcze wysłane na Twój serwer. Jeśli zmienisz konto teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+                }
+              }
+            }
+          }
+        },
         "pt-BR": {
           "variations": {
             "plural": {
@@ -7877,6 +8411,12 @@
             "value": "Gebruik in plaats daarvan een servicetoken"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Użyj zamiast tego tokenu usługi"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -7969,6 +8509,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Openbare serveradressen hebben https:// nodig. Gebruik http:// alleen voor een server in je lokale netwerk."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Publiczne adresy serwerów wymagają https://. Używaj http:// tylko dla serwera w sieci lokalnej."
           }
         },
         "pt-BR": {
@@ -8065,6 +8611,12 @@
             "value": "Gebruik servicetoken"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Użyj tokenu usługi"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -8157,6 +8709,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wachten op inloggen bij Cloudflare…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oczekiwanie na logowanie w Cloudflare…"
           }
         },
         "pt-BR": {
@@ -8253,6 +8811,12 @@
             "value": "Wachten op inloggen in je browser…"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oczekiwanie na logowanie w przeglądarce…"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -8345,6 +8909,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Je bent ingelogd"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zalogowano"
           }
         },
         "pt-BR": {
@@ -8441,6 +9011,12 @@
             "value": "Je OpenTodo-server"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twój serwer OpenTodo"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -8533,6 +9109,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Je taken verschijnen hier zodra je opnieuw bent ingelogd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoje zadania pojawią się tutaj po ponownym zalogowaniu."
           }
         },
         "pt-BR": {
@@ -8629,6 +9211,12 @@
             "value": "Je taken blijven op je server. Dit apparaat vergeet je inloggegevens en zijn lokale kopie. Niet-bewaarde conceptnotities gaan verloren."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoje zadania pozostają na Twoim serwerze. To urządzenie zapomni Twoje logowanie i swoją kopię lokalną. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -8723,6 +9311,12 @@
             "value": "Sta onversleutelde verbinding met %@ toe"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zezwól na nieszyfrowane połączenie z %@"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -8815,6 +9409,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sta de onversleutelde verbinding toe om in te loggen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zezwól na nieszyfrowane połączenie, aby się zalogować."
           }
         },
         "pt-BR": {

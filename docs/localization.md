@@ -12,11 +12,10 @@ the Mac); there is no language switch in the app.
 - The current build includes English, German, Simplified Chinese (`zh-Hans`, issue #80),
   Spanish (`es`), French (`fr`), Italian (`it`), Brazilian Portuguese (`pt-BR`), Japanese (`ja`),
   Korean (`ko`), Traditional Chinese (`zh-Hant`), Arabic (`ar`), Hindi (`hi`), Russian
-  (`ru`), Turkish (`tr`) and Dutch (`nl`).
-- **Planned**: pl. None of them is in a
-  catalog yet. A language moves to shipped only together with its complete translation:
-  Xcode builds every language any catalog contains, and a half-translated one would show a
-  mix of it and English.
+  (`ru`), Turkish (`tr`), Dutch (`nl`) and Polish (`pl`).
+- **Planned**: none at the moment. A planned language is never in a catalog. A language
+  moves to shipped only together with its complete translation: Xcode builds every language
+  any catalog contains, and a half-translated one would show a mix of it and English.
 - **pendingCatalogs**: while a shipped language is added slice by slice, the catalogs it is
   not in yet. Those screens show English. A catalog is translated whole, never in part.
 - **internalCatalogs** (DesignLab, Labs) are not in the Release app and are not required.
@@ -218,6 +217,25 @@ Wanneer When, Waar Where, Snel toevoegen Quick Add, Snelle invoer Quick Entry, t
 sector. “It may have been deleted on another device” stays neutral (“Mogelijk is dit …”),
 since the item can be a task (de) or a label (het). The same web app terms and repeat-rule
 grammar as in Spanish stay in English.
+
+Conventions for Polish: ty forms with Twój / Ciebie capitalised, imperatives for buttons and
+commands (Dodaj zadanie, Otwórz Ustawienia, Anuluj, Zachowaj), Apple's pl terms (Ustawienia
+Settings, Ustawienia systemowe and Rzeczy otwierane podczas logowania on the Mac, Skróty
+Shortcuts, Spotlight, pęk kluczy Keychain, plakietki badges, skrót klawiszowy, Mapy / Mapy
+Apple, Inteligentny stos Smart Stack, inspektor Inspector, Cofnij / Przywróć Undo / Redo,
+przycisk czynności Action Button, zachowaj to save, uaktualnij to update), zaloguj się /
+wyloguj się, „” quotes, and the feature names zadanie task (Ukończ to complete, ukończone
+done, Oznacz jako nieukończone to reopen), projekt project, sekcja section, etykieta label,
+Skrzynka odbiorcza Inbox, Dzisiaj Today, Nadchodzące Upcoming, Kiedyś Someday, Dziś wieczorem
+This Evening, termin due date, ostateczny termin deadline, Kiedy When, Gdzie Where, Szybkie
+dodawanie Quick Add, Szybki wpis Quick Entry, przedział czasu time sector, wystąpienie
+occurrence. Plural entries have `one`, `few`, `many` and `other`. A count outside a plural
+entry is written so it needs no agreement (`Ukończone: %lld`, `Co %lld tyg.`). Text about the
+user avoids gendered past forms and participles (`Nie zalogowano`, `Logowanie jest nadal
+aktywne`, `%@: zadanie ukończone`). Weekday names come in the nominative and month names in
+the genitive, so an ordinal weekday rule names the occurrence: “Co miesiąc: %@, pierwsze
+wystąpienie w miesiącu”, “Co roku: %1$@, pierwsze wystąpienie w ciągu %2$@”. The same web app
+terms and repeat-rule grammar as in Spanish stay in English.
 
 ## Not localized
 

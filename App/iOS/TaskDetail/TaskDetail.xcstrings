@@ -64,6 +64,12 @@
             "value" : "%@ · %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -157,6 +163,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ Wanneer instellen: %@?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Ustawić Kiedy: %@?"
           }
         },
         "pt-BR" : {
@@ -253,6 +265,12 @@
             "value" : "Voeg toe"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -345,6 +363,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voeg reactie toe"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj komentarz"
           }
         },
         "pt-BR" : {
@@ -441,6 +465,12 @@
             "value" : "Voeg herinnering toe"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj przypomnienie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -533,6 +563,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voeg subtaak toe"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj podzadanie"
           }
         },
         "pt-BR" : {
@@ -629,6 +665,12 @@
             "value" : "Voeg een locatie toe…"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj miejsce…"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -721,6 +763,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voeg eerst een locatie met een punt op de kaart toe."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najpierw dodaj miejsce z punktem na mapie."
           }
         },
         "pt-BR" : {
@@ -817,6 +865,12 @@
             "value" : "Voeg subtaak toe"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj podzadanie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -909,6 +963,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adressen zoeken staat uit voor je account of server. Namen, coördinaten en bewaarde locaties werken nog wel."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyszukiwanie adresów jest wyłączone dla Twojego konta lub serwera. Nazwy, współrzędne i zachowane miejsca nadal działają."
           }
         },
         "pt-BR" : {
@@ -1005,6 +1065,12 @@
             "value" : "Adressen zoeken is hier niet beschikbaar."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyszukiwanie adresów jest tutaj niedostępne."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1097,6 +1163,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adressen zoeken vereist een verbinding met je server."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyszukiwanie adresów wymaga połączenia z serwerem."
           }
         },
         "pt-BR" : {
@@ -1193,6 +1265,12 @@
             "value" : "Adressen zoeken stuurt wat je typt naar je OpenTodo-server, die het opzoekt bij zijn kaartaanbieder. Er gaat niets naar Apple en je positie wordt nooit verstuurd."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyszukiwanie adresów wysyła wpisany tekst na Twój serwer OpenTodo, który wyszukuje go u swojego dostawcy map. Nic nie trafia do Apple, a Twoje położenie nigdy nie jest wysyłane."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1285,6 +1363,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voegt een datum, deadline, herhaalregel, prioriteit, label, locatie of herinnering toe"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaje datę, ostateczny termin, regułę powtarzania, priorytet, etykietę, miejsce lub przypomnienie"
           }
         },
         "pt-BR" : {
@@ -1381,6 +1465,12 @@
             "value" : "Voegt een datum, deadline, herhaalregel, prioriteit, label, locatie, herinnering of toegewezen persoon toe"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaje datę, ostateczny termin, regułę powtarzania, priorytet, etykietę, miejsce, przypomnienie lub osobę przypisaną"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1473,6 +1563,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voegt een subtaak toe aan het einde van de checklist"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaje podzadanie na końcu listy kontrolnej"
           }
         },
         "pt-BR" : {
@@ -1569,6 +1665,12 @@
             "value" : "Activeer opnieuw"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktywuj ponownie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1661,6 +1763,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Actief"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktywne"
           }
         },
         "pt-BR" : {
@@ -1757,6 +1865,12 @@
             "value" : "Op een plek"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W miejscu"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1849,6 +1963,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kan niet worden gelezen op dit apparaat"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można odczytać na tym urządzeniu"
           }
         },
         "pt-BR" : {
@@ -1945,6 +2065,12 @@
             "value" : "Annuleer"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anuluj"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2037,6 +2163,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reactie toegevoegd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodano komentarz"
           }
         },
         "pt-BR" : {
@@ -2133,6 +2265,12 @@
             "value" : "Reactie verwijderd"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usunięto komentarz"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2225,6 +2363,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gemaakt %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utworzono %@"
           }
         },
         "pt-BR" : {
@@ -2321,6 +2465,12 @@
             "value" : "Datum"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2413,6 +2563,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deadline"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostateczny termin"
           }
         },
         "pt-BR" : {
@@ -2509,6 +2665,12 @@
             "value" : "Deadlinewijziging"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmiana ostatecznego terminu"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2601,6 +2763,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deadline gewijzigd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmieniono ostateczny termin"
           }
         },
         "pt-BR" : {
@@ -2697,6 +2865,12 @@
             "value" : "Verwijder"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2789,6 +2963,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verwijder reactie"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń komentarz"
           }
         },
         "pt-BR" : {
@@ -2885,6 +3065,12 @@
             "value" : "Negeer suggestie"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odrzuć sugestię"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2977,6 +3163,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Genegeerd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odrzucono"
           }
         },
         "pt-BR" : {
@@ -3073,6 +3265,12 @@
             "value" : "Wijzig locatie…"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edytuj miejsce…"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3165,6 +3363,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wijzig herinnering"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edytuj przypomnienie"
           }
         },
         "pt-BR" : {
@@ -3261,6 +3465,12 @@
             "value" : "Wijzig…"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edytuj…"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3353,6 +3563,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Versleuteld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaszyfrowane"
           }
         },
         "pt-BR" : {
@@ -3449,6 +3665,12 @@
             "value" : "Gaat af op dit apparaat zolang Locatieherinneringen aanstaat in Instellingen › Meldingen."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Działa na tym urządzeniu, gdy w Ustawienia › Powiadomienia są włączone Przypomnienia o miejscu."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3541,6 +3763,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gaat af op je iPhone"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Działa na Twoim iPhonie"
           }
         },
         "pt-BR" : {
@@ -3637,6 +3865,12 @@
             "value" : "Inbox"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrzynka odbiorcza"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3729,6 +3963,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Labels"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etykiety"
           }
         },
         "pt-BR" : {
@@ -3825,6 +4065,12 @@
             "value" : "Labelwijziging"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmiana etykiet"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3917,6 +4163,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Labels gewijzigd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmieniono etykiety"
           }
         },
         "pt-BR" : {
@@ -4013,6 +4265,12 @@
             "value" : "Locatie"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miejsce"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4105,6 +4363,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Locatiewijziging"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmiana miejsca"
           }
         },
         "pt-BR" : {
@@ -4201,6 +4465,12 @@
             "value" : "Locatieherinneringen"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przypomnienia o miejscu"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4293,6 +4563,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Locatie gewijzigd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmieniono miejsce"
           }
         },
         "pt-BR" : {
@@ -4389,6 +4665,12 @@
             "value" : "Locatie verwijderd"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usunięto miejsce"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4481,6 +4763,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verplaatst de taak naar een ander project of een andere sectie"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przenosi zadanie do innego projektu lub innej sekcji"
           }
         },
         "pt-BR" : {
@@ -4577,6 +4865,12 @@
             "value" : "Naam, adres of coördinaten"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nazwa, adres lub współrzędne"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4669,6 +4963,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nieuwe herinnering"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowe przypomnienie"
           }
         },
         "pt-BR" : {
@@ -4765,6 +5065,12 @@
             "value" : "Volgende week"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Następny tydzień"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4857,6 +5163,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geen datum"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez daty"
           }
         },
         "pt-BR" : {
@@ -4953,6 +5265,12 @@
             "value" : "Geen deadline"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez ostatecznego terminu"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5045,6 +5363,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geen prioriteit"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez priorytetu"
           }
         },
         "pt-BR" : {
@@ -5141,6 +5465,12 @@
             "value" : "Geen sectie"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez sekcji"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5233,6 +5563,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geen labels"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak etykiet"
           }
         },
         "pt-BR" : {
@@ -5329,6 +5665,12 @@
             "value" : "Geen plekken gevonden"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie znaleziono miejsc"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5421,6 +5763,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geen project"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez projektu"
           }
         },
         "pt-BR" : {
@@ -5517,6 +5865,12 @@
             "value" : "Geen"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5609,6 +5963,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Niet actief"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieaktywne"
           }
         },
         "pt-BR" : {
@@ -5705,6 +6065,12 @@
             "value" : "Niet actief: de locatie heeft geen punt op de kaart"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieaktywne: miejsce nie ma punktu na mapie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5799,6 +6165,12 @@
             "value" : "Niet actief: de taak heeft geen locatie"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieaktywne: zadanie nie ma miejsca"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5891,6 +6263,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Niet actief: de taak is voltooid"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieaktywne: zadanie jest ukończone"
           }
         },
         "pt-BR" : {
@@ -5988,6 +6366,12 @@
             "value" : "Open in Kaarten"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz w Mapach"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6080,6 +6464,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opent de Wanneer-kiezer"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera wybór Kiedy"
           }
         },
         "pt-BR" : {
@@ -6176,6 +6566,12 @@
             "value" : "Opent de deadlinekiezer"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera wybór ostatecznego terminu"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6268,6 +6664,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opent de locatie-editor"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera edytor miejsca"
           }
         },
         "pt-BR" : {
@@ -6364,6 +6766,12 @@
             "value" : "Opent de locatieherinneringen"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera przypomnienia o miejscu"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6456,6 +6864,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Andere herinneringen worden gewijzigd in de OpenTodo-webapp."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inne przypomnienia zmienia się w aplikacji internetowej OpenTodo."
           }
         },
         "pt-BR" : {
@@ -6552,6 +6966,12 @@
             "value" : "Andere herinneringen: %lld"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inne przypomnienia: %lld"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6644,6 +7064,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prioriteit"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Priorytet"
           }
         },
         "pt-BR" : {
@@ -6740,6 +7166,12 @@
             "value" : "Prioriteit %lld"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Priorytet %lld"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6832,6 +7264,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Project"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt"
           }
         },
         "pt-BR" : {
@@ -6928,6 +7366,12 @@
             "value" : "Straal"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Promień"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7020,6 +7464,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Standaardstralen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gotowe promienie"
           }
         },
         "pt-BR" : {
@@ -7116,6 +7566,12 @@
             "value" : "Herinner me"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przypomnij mi"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7208,6 +7664,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Herinnering"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przypomnienie"
           }
         },
         "pt-BR" : {
@@ -7304,6 +7766,12 @@
             "value" : "Herinneringswijziging"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmiana przypomnienia"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7396,6 +7864,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Herinnering toegevoegd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodano przypomnienie"
           }
         },
         "pt-BR" : {
@@ -7492,6 +7966,12 @@
             "value" : "Herinnering opnieuw geactiveerd"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponownie aktywowano przypomnienie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7584,6 +8064,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Herinnering gewijzigd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmieniono przypomnienie"
           }
         },
         "pt-BR" : {
@@ -7680,6 +8166,12 @@
             "value" : "Herinnering verwijderd"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usunięto przypomnienie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7772,6 +8264,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Herinneringen van een voltooide taak gaan niet af."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przypomnienia ukończonego zadania nie działają."
           }
         },
         "pt-BR" : {
@@ -7868,6 +8366,12 @@
             "value" : "Verwijder %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7960,6 +8464,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verwijder locatie"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń miejsce"
           }
         },
         "pt-BR" : {
@@ -8056,6 +8566,12 @@
             "value" : "Verwijder herinnering"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń przypomnienie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8148,6 +8664,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bewaar"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zachowaj"
           }
         },
         "pt-BR" : {
@@ -8244,6 +8766,12 @@
             "value" : "Bewaarde locaties"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zachowane miejsca"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8336,6 +8864,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zoekresultaten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyniki wyszukiwania"
           }
         },
         "pt-BR" : {
@@ -8432,6 +8966,12 @@
             "value" : "Zoeken…"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyszukiwanie…"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8524,6 +9064,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sectie"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sekcja"
           }
         },
         "pt-BR" : {
@@ -8620,6 +9166,12 @@
             "value" : "Wanneer instellen: %@?"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustawić Kiedy: %@?"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8712,6 +9264,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ooit"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiedyś"
           }
         },
         "pt-BR" : {
@@ -8808,6 +9366,12 @@
             "value" : "Begint %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Początek: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8900,6 +9464,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Subtaak toegevoegd: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodano podzadanie: %@"
           }
         },
         "pt-BR" : {
@@ -8996,6 +9566,12 @@
             "value" : "Subtaken"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podzadania"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9088,6 +9664,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De locatie kan niet worden gelezen op dit apparaat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można odczytać miejsca na tym urządzeniu."
           }
         },
         "pt-BR" : {
@@ -9184,6 +9766,12 @@
             "value" : "De kaartaanbieder antwoordde niet. Probeer het later opnieuw."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dostawca map nie odpowiedział. Spróbuj ponownie później."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9276,6 +9864,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vanavond"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dziś wieczorem"
           }
         },
         "pt-BR" : {
@@ -9372,6 +9966,12 @@
             "value" : "Vandaag"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzisiaj"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9464,6 +10064,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Morgen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jutro"
           }
         },
         "pt-BR" : {
@@ -9560,6 +10166,12 @@
             "value" : "Te veel zoekopdrachten. Wacht een minuut en probeer het opnieuw."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zbyt wiele wyszukiwań. Poczekaj minutę i spróbuj ponownie."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9652,6 +10264,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gebruik %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Użyj: %@"
           }
         },
         "pt-BR" : {
@@ -9748,6 +10366,12 @@
             "value" : "Gebruik “%@”"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Użyj „%@”"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9840,6 +10464,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gebruikt de datum in de titel. De titel blijft zoals hij is."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Używa daty z tytułu. Tytuł pozostaje bez zmian."
           }
         },
         "pt-BR" : {
@@ -9936,6 +10566,12 @@
             "value" : "Wanneer"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiedy"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10028,6 +10664,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wanneer ik aankom"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy dotrę"
           }
         },
         "pt-BR" : {
@@ -10124,6 +10766,12 @@
             "value" : "Wanneer ik aankom bij %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy dotrę do: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10216,6 +10864,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wanneer ik vertrek"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy wyjdę"
           }
         },
         "pt-BR" : {
@@ -10312,6 +10966,12 @@
             "value" : "Wanneer ik vertrek van %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy opuszczę: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10404,6 +11064,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Waar"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdzie"
           }
         },
         "pt-BR" : {
@@ -10500,6 +11166,12 @@
             "value" : "Binnen %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W promieniu %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10594,6 +11266,12 @@
             "value" : "Gisteren"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wczoraj"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10686,6 +11364,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "de locatie van de taak"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "miejsce zadania"
           }
         },
         "pt-BR" : {

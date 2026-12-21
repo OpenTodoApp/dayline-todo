@@ -195,6 +195,36 @@
             }
           }
         },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld zadanie"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld zadania"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld zadań"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld zadania"
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -349,6 +379,12 @@
             "value" : "%lld wachtend"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oczekujące: %lld"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -441,6 +477,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voeg taak toe"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj zadanie"
           }
         },
         "pt-BR" : {
@@ -537,6 +579,12 @@
             "value" : "Voeg taak toe op %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj zadanie na %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -629,6 +677,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toont de taken die in Ooit zijn gezet of later beginnen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokazuje zadania odłożone do Kiedyś lub zaczynające się później."
           }
         },
         "pt-BR" : {
@@ -725,6 +779,12 @@
             "value" : "Toont de taken waaraan je nu kunt werken."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokazuje zadania, nad którymi możesz teraz pracować."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -817,6 +877,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Niets gepland"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic nie zaplanowano"
           }
         },
         "pt-BR" : {
@@ -913,6 +979,12 @@
             "value" : "Niets gepland voor de komende dagen"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic nie zaplanowano na najbliższe dni"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1005,6 +1077,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toon de beschikbare taken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż dostępne zadania"
           }
         },
         "pt-BR" : {
@@ -1101,6 +1179,12 @@
             "value" : "Taken met een datum na vandaag, of gepland voor een week, maand of kwartaal, verschijnen hier."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutaj pojawiają się zadania z datą po dzisiejszym dniu lub zaplanowane na tydzień, miesiąc albo kwartał."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1193,6 +1277,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tijdvakken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przedziały czasu"
           }
         },
         "pt-BR" : {
@@ -1289,6 +1379,12 @@
             "value" : "Morgen"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jutro"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1381,6 +1477,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Binnenkort"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadchodzące"
           }
         },
         "pt-BR" : {

@@ -63,6 +63,12 @@
             "value" : "Annuleer"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anuluj"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -156,6 +162,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gekopieerd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skopiowano"
           }
         },
         "pt-BR" : {
@@ -253,6 +265,12 @@
             "value" : "Kopieer tekst"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopiuj tekst"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -345,6 +363,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inbox"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrzynka odbiorcza"
           }
         },
         "pt-BR" : {
@@ -442,6 +466,12 @@
             "value" : "Niet bewaard"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie zachowano"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -534,6 +564,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Niet ingelogd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie zalogowano"
           }
         },
         "pt-BR" : {
@@ -631,6 +667,12 @@
             "value" : "Notities"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notatki"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -723,6 +765,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Niets om te bewaren"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic do zachowania"
           }
         },
         "pt-BR" : {
@@ -819,6 +867,12 @@
             "value" : "Open eerst Dayline"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najpierw otwórz Dayline"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -911,6 +965,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Dayline en log in om taken uit andere apps te bewaren."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Dayline i zaloguj się, aby zachowywać zadania z innych aplikacji."
           }
         },
         "pt-BR" : {
@@ -1007,6 +1067,12 @@
             "value" : "Dayline voegt het toe aan je Inbox en synchroniseert het wanneer het weer actief is."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline doda je do Skrzynki odbiorczej i zsynchronizuje przy następnym uruchomieniu."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1101,6 +1167,12 @@
             "value" : "Dayline kan tekst en webpagina's als taken bewaren."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline może zachowywać tekst i strony internetowe jako zadania."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1193,6 +1265,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline is bijgewerkt. Open het één keer en deel daarna opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline został uaktualniony. Otwórz go raz, a potem udostępnij ponownie."
           }
         },
         "pt-BR" : {
@@ -1290,6 +1368,12 @@
             "value" : "Bewaar"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zachowaj"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1383,6 +1467,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bewaar als taak"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zachowaj jako zadanie"
           }
         },
         "pt-BR" : {
@@ -1480,6 +1570,12 @@
             "value" : "Bewaar in"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zachowaj w"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1573,6 +1669,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kort in zodat het past"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skróć, aby zmieścić"
           }
         },
         "pt-BR" : {
@@ -1670,6 +1772,12 @@
             "value" : "Inkorten behoudt het begin van de tekst. Kopieer hem eerst om alles te behouden."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skracanie zachowuje początek tekstu. Najpierw go skopiuj, aby zachować całość."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1763,6 +1871,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De notities zijn te lang om te synchroniseren."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notatki są za długie, aby je zsynchronizować."
           }
         },
         "pt-BR" : {
@@ -1860,6 +1974,12 @@
             "value" : "Het ingelogde account is gewijzigd terwijl dit open was, dus er is niets bewaard. Kopieer de tekst en deel daarna opnieuw."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zalogowane konto zmieniło się, gdy to okno było otwarte, więc nic nie zostało zachowane. Skopiuj tekst, a potem udostępnij ponownie."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1952,6 +2072,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De taak kon niet worden bewaard. Probeer het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można zachować zadania. Spróbuj ponownie."
           }
         },
         "pt-BR" : {
@@ -2049,6 +2175,12 @@
             "value" : "De tekst is ingekort."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekst został skrócony."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2142,6 +2274,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De titel en notities zijn te lang om te synchroniseren."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tytuł i notatki są za długie, aby je zsynchronizować."
           }
         },
         "pt-BR" : {
@@ -2239,6 +2377,12 @@
             "value" : "De titel is te lang om te synchroniseren."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tytuł jest za długi, aby go zsynchronizować."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2332,6 +2476,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Titel"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tytuł"
           }
         },
         "pt-BR" : {

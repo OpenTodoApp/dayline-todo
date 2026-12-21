@@ -63,6 +63,12 @@
             "value" : "Vernieuw"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odśwież"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",

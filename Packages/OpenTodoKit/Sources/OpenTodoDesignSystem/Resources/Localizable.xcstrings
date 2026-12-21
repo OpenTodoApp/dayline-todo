@@ -64,6 +64,12 @@
             "value": "Alles gedaan voor vandaag."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wszystko na dzisiaj zrobione."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -157,6 +163,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kan geen veilige verbinding maken met je server"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie można bezpiecznie połączyć się z Twoim serwerem"
           }
         },
         "pt-BR": {
@@ -254,6 +266,12 @@
             "value": "Het certificaat kon niet worden geverifieerd. Controleer het certificaat op de server en de datum op dit apparaat. Een inlogpagina van openbare wifi kan dit ook veroorzaken."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie można zweryfikować jego certyfikatu. Sprawdź certyfikat na serwerze i datę na tym urządzeniu. Przyczyną może być też strona logowania publicznej sieci Wi-Fi."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -347,6 +365,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Notities: %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notatki: %@"
           }
         },
         "pt-BR": {
@@ -444,6 +468,12 @@
             "value": "Versleutelde notitie"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaszyfrowana notatka"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -537,6 +567,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Versleutelde titel"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaszyfrowany tytuł"
           }
         },
         "pt-BR": {
@@ -634,6 +670,12 @@
             "value": "Wijzig notities"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edytuj notatki"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -727,6 +769,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aangevinkt"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaznaczone"
           }
         },
         "pt-BR": {
@@ -824,6 +872,12 @@
             "value": "Niet aangevinkt"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niezaznaczone"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -916,6 +970,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sinds %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Od %@"
           }
         },
         "pt-BR": {
@@ -1013,6 +1073,12 @@
             "value": "%@ voltooid"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ukończono: %@"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1108,6 +1174,12 @@
             "value": "%lld van %lld voltooid"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ukończono %lld z %lld"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1200,6 +1272,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld dagen geleden"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld dni temu"
           }
         },
         "pt-BR": {
@@ -1297,6 +1375,12 @@
             "value": "%1$@ in %2$@"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1390,6 +1474,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld dagen te laat"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaległe od %lld dni"
           }
         },
         "pt-BR": {
@@ -1487,6 +1577,12 @@
             "value": "1 dag te laat"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaległe od 1 dnia"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1580,6 +1676,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Een native app voor de taken op je eigen OpenTodo-server, op iPhone, iPad, Mac en Apple Watch."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Natywna aplikacja do zadań na Twoim własnym serwerze OpenTodo, na iPhonie, iPadzie, Macu i Apple Watch."
           }
         },
         "pt-BR": {
@@ -1677,6 +1779,12 @@
             "value": "Voeg een taak toe in een paar woorden. Project, datum en details kunnen later."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodaj zadanie w kilku słowach. Projekt, datę i szczegóły możesz dodać później."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1770,6 +1878,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Voeg taak toe"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodaj zadanie"
           }
         },
         "pt-BR": {
@@ -1867,6 +1981,12 @@
             "value": "Vastleggen in één stap"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapisz w jednym kroku"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1960,6 +2080,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Overgedragen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przeniesione"
           }
         },
         "pt-BR": {
@@ -2057,6 +2183,12 @@
             "value": "Wijziging geweigerd"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odrzucono zmianę"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2152,6 +2284,12 @@
             "value": "Sluit"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zamknij"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2242,6 +2380,12 @@
           }
         },
         "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Ray ID: %@"
+          }
+        },
+        "pl": {
           "stringUnit": {
             "state": "translated",
             "value": "Cloudflare Ray ID: %@"
@@ -2342,6 +2486,12 @@
             "value": "Cloudflare blokkeert de app"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare blokuje aplikację"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2435,6 +2585,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Voltooi"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ukończ"
           }
         },
         "pt-BR": {
@@ -2532,6 +2688,12 @@
             "value": "Voltooid"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ukończone"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2625,6 +2787,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Maak verbinding met server"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Połącz z serwerem"
           }
         },
         "pt-BR": {
@@ -2722,6 +2890,12 @@
             "value": "Maak verbinding met internet om je server te bereiken."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Połącz się z internetem, aby dotrzeć do serwera."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2815,6 +2989,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Verbind je eigen server wanneer je wilt in Instellingen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Własny serwer możesz połączyć w dowolnej chwili w Ustawieniach."
           }
         },
         "pt-BR": {
@@ -2912,6 +3092,12 @@
             "value": "Ga door"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dalej"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -3005,6 +3191,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kopieer het API-token uit de OpenTodo-webapp en plak het opnieuw."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skopiuj token API z aplikacji internetowej OpenTodo i wklej go ponownie."
           }
         },
         "pt-BR": {
@@ -3102,6 +3294,12 @@
             "value": "Maak in OpenTodo een token aan met Full access voor alle werkruimtes en plak het hier. Niet-verstuurde wijzigingen blijven bewaard."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utwórz w OpenTodo token z uprawnieniem Full access dla wszystkich obszarów roboczych i wklej go tutaj. Niewysłane zmiany zostają zachowane."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -3195,6 +3393,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dayline heeft geen eigen dienst. Het maakt verbinding met een OpenTodo-server die door jou of iemand die je vertrouwt wordt beheerd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline nie ma własnej usługi. Łączy się z serwerem OpenTodo, który prowadzisz Ty lub ktoś, komu ufasz."
           }
         },
         "pt-BR": {
@@ -3292,6 +3496,12 @@
             "value": "Dayline toont voorbeeldtaken en -projecten. Ze blijven op dit apparaat en wijzigingen eraan worden niet bewaard wanneer Dayline stopt."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline pokazuje przykładowe zadania i projekty. Pozostają na tym urządzeniu, a ich zmiany nie są zachowywane po zamknięciu Dayline."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -3385,6 +3595,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dayline praat alleen met je eigen OpenTodo-server. Geen account bij ons, geen tracking."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline komunikuje się tylko z Twoim własnym serwerem OpenTodo. Bez konta u nas, bez śledzenia."
           }
         },
         "pt-BR": {
@@ -3482,6 +3698,12 @@
             "value": "Deadline"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ostateczny termin"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -3575,6 +3797,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deadline %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ostateczny termin: %@"
           }
         },
         "pt-BR": {
@@ -3672,6 +3900,12 @@
             "value": "Deadline over %lld dagen"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ostateczny termin za %lld dni"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -3765,6 +3999,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deadline %lld dagen geleden verstreken"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ostateczny termin minął %lld dni temu"
           }
         },
         "pt-BR": {
@@ -3862,6 +4102,12 @@
             "value": "Deadline gisteren verstreken"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ostateczny termin minął wczoraj"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -3955,6 +4201,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deadline vandaag"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ostateczny termin dzisiaj"
           }
         },
         "pt-BR": {
@@ -4052,6 +4304,12 @@
             "value": "Deadline morgen"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ostateczny termin jutro"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -4145,6 +4403,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deadline gisteren"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ostateczny termin wczoraj"
           }
         },
         "pt-BR": {
@@ -4242,6 +4506,12 @@
             "value": "Gereed"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gotowe"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -4335,6 +4605,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vervalt: %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termin: %@"
           }
         },
         "pt-BR": {
@@ -4432,6 +4708,12 @@
             "value": "Vanaf %@"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Od %@"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -4525,6 +4807,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vanaf week %lld"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Od tygodnia %lld"
           }
         },
         "pt-BR": {
@@ -4622,6 +4910,12 @@
             "value": "Aan de slag"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaczynamy"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -4715,6 +5009,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "HTTP-status %lld"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stan HTTP %lld"
           }
         },
         "pt-BR": {
@@ -4812,6 +5112,12 @@
             "value": "Over %lld dagen"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Za %lld dni"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -4905,6 +5211,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Inbox leeg"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skrzynka odbiorcza pusta"
           }
         },
         "pt-BR": {
@@ -5002,6 +5314,12 @@
             "value": "Voorbeeldtaken alleen op dit apparaat. Er wordt niets verstuurd."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przykładowe zadania tylko na tym urządzeniu. Nic nie jest nigdzie wysyłane."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -5095,6 +5413,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Labels: %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etykiety: %@"
           }
         },
         "pt-BR": {
@@ -5192,6 +5516,12 @@
             "value": "Later"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Później"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -5285,6 +5615,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Markeer als niet voltooid"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oznacz jako nieukończone"
           }
         },
         "pt-BR": {
@@ -5382,6 +5718,12 @@
             "value": "Minimale versie: %@"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimalna wersja: %@"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -5475,6 +5817,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nieuwe taak"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nowe zadanie"
           }
         },
         "pt-BR": {
@@ -5572,6 +5920,12 @@
             "value": "Volgende maand"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Następny miesiąc"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -5665,6 +6019,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Volgend kwartaal"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Następny kwartał"
           }
         },
         "pt-BR": {
@@ -5762,6 +6122,12 @@
             "value": "Volgende week"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Następny tydzień"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -5855,6 +6221,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Niet gesynchroniseerd"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niezsynchronizowane"
           }
         },
         "pt-BR": {
@@ -5952,6 +6324,12 @@
             "value": "Opmerking voor de servereigenaar: voeg een WAF-skipregel toe voor de API-paden van OpenTodo."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uwaga dla właściciela serwera: dodaj regułę pomijania WAF dla ścieżek API OpenTodo."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -6045,6 +6423,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Niets gepland voor vandaag"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nic nie zaplanowano na dzisiaj"
           }
         },
         "pt-BR": {
@@ -6142,6 +6526,12 @@
             "value": "Dayline heeft een nieuwere serverversie nodig."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline wymaga nowszej wersji serwera."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -6235,6 +6625,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dayline probeert het straks opnieuw. Je wijzigingen blijven bewaard."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline wkrótce spróbuje ponownie. Twoje zmiany zostają zachowane."
           }
         },
         "pt-BR": {
@@ -6332,6 +6728,12 @@
             "value": "%lld dagen te laat"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaległe od %lld dni"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -6427,6 +6829,12 @@
             "value": "Te laat sinds gisteren"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaległe od wczoraj"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -6517,6 +6925,12 @@
           }
         },
         "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "P%lld"
+          }
+        },
+        "pl": {
           "stringUnit": {
             "state": "translated",
             "value": "P%lld"
@@ -6617,6 +7031,12 @@
             "value": "%lld dagen geleden verstreken"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minął %lld dni temu"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -6710,6 +7130,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gisteren verstreken"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minął wczoraj"
           }
         },
         "pt-BR": {
@@ -6807,6 +7233,12 @@
             "value": "Plak token opnieuw"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wklej token ponownie"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -6900,6 +7332,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prioriteit %lld"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Priorytet %lld"
           }
         },
         "pt-BR": {
@@ -6997,6 +7435,12 @@
             "value": "Privacybeleid"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Polityka prywatności"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -7090,6 +7534,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Project: %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projekt: %@"
           }
         },
         "pt-BR": {
@@ -7187,6 +7637,12 @@
             "value": "Versleuteld project"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaszyfrowany projekt"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -7280,6 +7736,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Versleutelde sectie"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaszyfrowana sekcja"
           }
         },
         "pt-BR": {
@@ -7377,6 +7839,12 @@
             "value": "Versleuteld label"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaszyfrowana etykieta"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -7470,6 +7938,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deze naam is end-to-end versleuteld en kan hier dus niet worden getoond of gewijzigd. Wijzig de naam in de OpenTodo-webapp."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta nazwa jest szyfrowana end-to-end, więc nie można jej tutaj pokazać ani zmienić. Zmień ją w aplikacji internetowej OpenTodo."
           }
         },
         "pt-BR": {
@@ -7567,6 +8041,12 @@
             "value": "Kan naam niet wijzigen"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie można zmienić nazwy"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -7657,6 +8137,12 @@
           }
         },
         "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "pl": {
           "stringUnit": {
             "state": "translated",
             "value": "OK"
@@ -7757,6 +8243,12 @@
             "value": "K%1$lld %2$@"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld kw. %2$@"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -7850,6 +8342,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Probeer opnieuw"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ponów"
           }
         },
         "pt-BR": {
@@ -7947,6 +8445,12 @@
             "value": "Bewaard op Watch"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zachowano na zegarku"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -8040,6 +8544,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Verstuurd naar iPhone"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wysłano na iPhone’a"
           }
         },
         "pt-BR": {
@@ -8137,6 +8647,12 @@
             "value": "Serverversie: %@"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wersja serwera: %@"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -8230,6 +8746,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Log in"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaloguj się"
           }
         },
         "pt-BR": {
@@ -8327,6 +8849,12 @@
             "value": "Log opnieuw in"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaloguj się ponownie"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -8420,6 +8948,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Log in met Cloudflare Access, of gebruik een servicetoken als je er een hebt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaloguj się przez Cloudflare Access lub użyj tokenu usługi, jeśli go masz."
           }
         },
         "pt-BR": {
@@ -8517,6 +9051,12 @@
             "value": "Log in met een ander account"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaloguj się na inne konto"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -8610,6 +9150,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gesynchroniseerd"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zsynchronizowano"
           }
         },
         "pt-BR": {
@@ -8707,6 +9253,12 @@
             "value": "Taken die vandaag vervallen, verschijnen hier."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutaj pojawiają się zadania z terminem na dzisiaj."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -8800,6 +9352,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Taken zonder project komen hier terecht."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutaj trafiają zadania bez projektu."
           }
         },
         "pt-BR": {
@@ -8897,6 +9455,12 @@
             "value": "De demogegevens zijn klaar"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dane demonstracyjne są gotowe"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -8990,6 +9554,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "De server heeft deze waarde niet geaccepteerd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serwer nie przyjął tej wartości."
           }
         },
         "pt-BR": {
@@ -9087,6 +9657,12 @@
             "value": "De server heeft deze wijziging geweigerd."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serwer odrzucił tę zmianę."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -9180,6 +9756,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Het antwoord van de server kon niet worden gelezen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie można odczytać odpowiedzi serwera"
           }
         },
         "pt-BR": {
@@ -9277,6 +9859,12 @@
             "value": "Deze maand"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten miesiąc"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -9370,6 +9958,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dit kwartaal"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten kwartał"
           }
         },
         "pt-BR": {
@@ -9467,6 +10061,12 @@
             "value": "Deze server wordt beschermd door Cloudflare Access"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten serwer jest chroniony przez Cloudflare Access"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -9560,6 +10160,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deze serverversie wordt niet ondersteund"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta wersja serwera nie jest obsługiwana"
           }
         },
         "pt-BR": {
@@ -9657,6 +10263,12 @@
             "value": "Dit token kan niet synchroniseren"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten token nie może synchronizować"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -9750,6 +10362,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dit token is niet geldig"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten token jest nieprawidłowy"
           }
         },
         "pt-BR": {
@@ -9847,6 +10465,12 @@
             "value": "Deze week"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten tydzień"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -9940,6 +10564,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tijdvak: %1$@ (%2$@)"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przedział czasu: %1$@ (%2$@)"
           }
         },
         "pt-BR": {
@@ -10037,6 +10667,12 @@
             "value": "Tijdvak: %1$@ (%2$@), overgedragen"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przedział czasu: %1$@ (%2$@), przeniesione"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -10130,6 +10766,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Om in te loggen heb je het adres van de server en een API-token uit de OpenTodo-webapp nodig."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aby się zalogować, potrzebujesz adresu serwera i tokenu API z aplikacji internetowej OpenTodo."
           }
         },
         "pt-BR": {
@@ -10227,6 +10869,12 @@
             "value": "Vandaag"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dzisiaj"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -10320,6 +10968,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vandaag, %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dzisiaj, %@"
           }
         },
         "pt-BR": {
@@ -10417,6 +11071,12 @@
             "value": "Morgen"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jutro"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -10510,6 +11170,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Morgen, %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jutro, %@"
           }
         },
         "pt-BR": {
@@ -10607,6 +11273,12 @@
             "value": "Momenteel te veel verzoeken"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obecnie zbyt wiele żądań"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -10700,6 +11372,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Probeer de demogegevens"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wypróbuj dane demonstracyjne"
           }
         },
         "pt-BR": {
@@ -10797,6 +11475,12 @@
             "value": "Gebruik servicetoken"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Użyj tokenu usługi"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -10890,6 +11574,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wacht op synchronisatie"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Czeka na synchronizację"
           }
         },
         "pt-BR": {
@@ -10987,6 +11677,12 @@
             "value": "Week %1$lld, %2$@"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tydzień %1$lld, %2$@"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -11080,6 +11776,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Week %lld"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tydzień %lld"
           }
         },
         "pt-BR": {
@@ -11177,6 +11879,12 @@
             "value": "Welkom bij Dayline"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Witaj w Dayline"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -11270,6 +11978,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Werkt offline"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Działa offline"
           }
         },
         "pt-BR": {
@@ -11367,6 +12081,12 @@
             "value": "Gisteren"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wczoraj"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -11460,6 +12180,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gisteren, %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wczoraj, %@"
           }
         },
         "pt-BR": {
@@ -11557,6 +12283,12 @@
             "value": "Je hebt geen toestemming om deze wijziging te maken."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie masz uprawnień do wprowadzenia tej zmiany."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -11650,6 +12382,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Je bent offline"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jesteś offline"
           }
         },
         "pt-BR": {
@@ -11747,6 +12485,12 @@
             "value": "Je Cloudflare Access-sessie is verlopen. Concepten en niet-verstuurde wijzigingen blijven bewaard."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoja sesja Cloudflare Access wygasła. Wersje robocze i niewysłane zmiany zostają zachowane."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -11840,6 +12584,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Je OpenTodo-server"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twój serwer OpenTodo"
           }
         },
         "pt-BR": {
@@ -11937,6 +12687,12 @@
             "value": "Je OpenTodo-token is niet meer geldig. Concepten en niet-verstuurde wijzigingen blijven bewaard."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twój token OpenTodo stracił ważność. Wersje robocze i niewysłane zmiany zostają zachowane."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -12030,6 +12786,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Je account heeft geen toegang tot deze server"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoje konto nie ma dostępu do tego serwera"
           }
         },
         "pt-BR": {
@@ -12127,6 +12889,12 @@
             "value": "Je wijzigingen blijven bewaard en worden opnieuw verstuurd."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoje zmiany zostają zachowane i zostaną wysłane ponownie."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -12220,6 +12988,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Je wijzigingen blijven bewaard. De server heeft misschien een update nodig."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoje zmiany zostają zachowane. Serwer może wymagać uaktualnienia."
           }
         },
         "pt-BR": {
@@ -12317,6 +13091,12 @@
             "value": "Je wijzigingen blijven op dit apparaat en synchroniseren wanneer je weer online bent."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoje zmiany pozostają na tym urządzeniu i zsynchronizują się, gdy znów będziesz online."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -12410,6 +13190,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Je lokale gegevens blijven op dit apparaat."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoje dane lokalne pozostają na tym urządzeniu."
           }
         },
         "pt-BR": {
@@ -12507,6 +13293,12 @@
             "value": "Je server doet er te lang over om te antwoorden"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twój serwer zbyt długo nie odpowiada"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -12600,6 +13392,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Je server is nu niet bereikbaar"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twój serwer jest teraz nieosiągalny"
           }
         },
         "pt-BR": {
@@ -12697,6 +13495,12 @@
             "value": "Er is een probleem met je server"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na Twoim serwerze wystąpił problem"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -12790,6 +13594,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jouw server, jouw gegevens"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twój serwer, Twoje dane"
           }
         },
         "pt-BR": {
@@ -12887,6 +13697,12 @@
             "value": "Je taken blijven op dit apparaat en synchroniseren wanneer je server bereikbaar is."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoje zadania pozostają na tym urządzeniu i zsynchronizują się, gdy serwer będzie osiągalny."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -12977,6 +13793,12 @@
           }
         },
         "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@"
+          }
+        },
+        "pl": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@, %2$@"
@@ -13077,6 +13899,12 @@
             "value": "+%lld"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -13170,6 +13998,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deze persoon is geen lid van het project."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta osoba nie jest członkiem projektu."
           }
         },
         "pt-BR": {
@@ -13267,6 +14101,12 @@
             "value": "Een taak kan niet naar of uit een gedeeld project worden verplaatst."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadania nie można przenieść do wspólnego projektu ani z niego."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -13360,6 +14200,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Toegewezen aan %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przypisane do: %@"
           }
         },
         "pt-BR": {
@@ -13457,6 +14303,12 @@
             "value": "Aan jou toegewezen"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przypisane do Ciebie"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -13550,6 +14402,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reacties"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komentarze"
           }
         },
         "pt-BR": {
@@ -13647,6 +14505,12 @@
             "value": "Jij"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ty"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -13740,6 +14604,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Teamlid"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Członek zespołu"
           }
         },
         "pt-BR": {
@@ -13837,6 +14707,12 @@
             "value": "%@ (gast)"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (gość)"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -13930,6 +14806,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reactie verwijderd"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usunięto komentarz"
           }
         },
         "pt-BR": {
@@ -14027,6 +14909,12 @@
             "value": "Versleutelde reactie"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaszyfrowany komentarz"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -14120,6 +15008,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "bewerkt"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "edytowano"
           }
         },
         "pt-BR": {
@@ -14217,6 +15111,12 @@
             "value": "Antwoord"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odpowiedz"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -14310,6 +15210,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nog geen reacties"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brak komentarzy"
           }
         },
         "pt-BR": {
@@ -14407,6 +15313,12 @@
             "value": "Voeg een reactie toe"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodaj komentarz"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -14500,6 +15412,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stuur"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wyślij"
           }
         },
         "pt-BR": {
@@ -14597,6 +15515,12 @@
             "value": "Verwijder reactie"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usuń komentarz"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -14690,6 +15614,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Open link: %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwórz link: %@"
           }
         },
         "pt-BR": {
@@ -14787,6 +15717,12 @@
             "value": "Deze reactie is te lang om te versturen."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten komentarz jest za długi, aby go wysłać."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -14880,6 +15816,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Versturen…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wysyłanie…"
           }
         },
         "pt-BR": {
@@ -14977,6 +15919,12 @@
             "value": "Nog niet verstuurd"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeszcze nie wysłano"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -15070,6 +16018,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Je reactie is niet geaccepteerd door de server."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serwer nie przyjął Twojego komentarza."
           }
         },
         "pt-BR": {
@@ -15167,6 +16121,12 @@
             "value": "Op een versleutelde taak kunnen hier geen reacties worden geschreven."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutaj nie można pisać komentarzy do zaszyfrowanego zadania."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -15260,6 +16220,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Log opnieuw in om reacties te schrijven."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaloguj się ponownie, aby pisać komentarze."
           }
         },
         "pt-BR": {
@@ -15357,6 +16323,12 @@
             "value": "Behoud versie van server…"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zachowaj wersję serwera…"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -15450,6 +16422,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Behoud versie van server"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zachowaj wersję serwera"
           }
         },
         "pt-BR": {
@@ -15547,6 +16525,12 @@
             "value": "Geweigerde wijziging"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odrzucona zmiana"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -15640,6 +16624,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "De server heeft zijn versie van deze taak behouden. Wat je hebt gewijzigd, blijft op dit apparaat tot je de versie van de server behoudt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serwer zachował swoją wersję tego zadania. Twoje zmiany pozostają na tym urządzeniu, dopóki nie zachowasz wersji serwera."
           }
         },
         "pt-BR": {
@@ -15737,6 +16727,12 @@
             "value": "Jouw wijziging"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoja zmiana"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -15830,6 +16826,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Je waarden worden van dit apparaat verwijderd. Opnieuw verstuurd zouden ze op dezelfde manier worden geweigerd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoje wartości zostaną usunięte z tego urządzenia. Wysłane ponownie zostałyby odrzucone w ten sam sposób."
           }
         },
         "pt-BR": {
@@ -15927,6 +16929,12 @@
             "value": "Wat je hebt gewijzigd, kan hier niet worden getoond."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoich zmian nie można tutaj pokazać."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -16020,6 +17028,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Je wijziging kon niet worden verwijderd. Probeer het opnieuw."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie można usunąć Twojej zmiany. Spróbuj ponownie."
           }
         },
         "pt-BR": {
@@ -16117,6 +17131,12 @@
             "value": "Annuleer"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anuluj"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -16210,6 +17230,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nieuwe taak"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nowe zadanie"
           }
         },
         "pt-BR": {
@@ -16307,6 +17333,12 @@
             "value": "Titel"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tytuł"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -16400,6 +17432,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Notities"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notatki"
           }
         },
         "pt-BR": {
@@ -16497,6 +17535,12 @@
             "value": "Wanneer"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiedy"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -16590,6 +17634,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prioriteit"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Priorytet"
           }
         },
         "pt-BR": {
@@ -16687,6 +17737,12 @@
             "value": "Project"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projekt"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -16780,6 +17836,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sectie"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sekcja"
           }
         },
         "pt-BR": {
@@ -16877,6 +17939,12 @@
             "value": "Labels"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etykiety"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -16970,6 +18038,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Waar"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gdzie"
           }
         },
         "pt-BR": {
@@ -17067,6 +18141,12 @@
             "value": "Deel van de dag"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pora dnia"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -17160,6 +18240,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tijdvak"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przedział czasu"
           }
         },
         "pt-BR": {
@@ -17257,6 +18343,12 @@
             "value": "Status"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stan"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -17350,6 +18442,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plaats in de lijst"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Miejsce na liście"
           }
         },
         "pt-BR": {
@@ -17447,6 +18545,12 @@
             "value": "Herinnering"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przypomnienie"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -17540,6 +18644,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Geen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brak"
           }
         },
         "pt-BR": {
@@ -17637,6 +18747,12 @@
             "value": "Geen datum"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bez daty"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -17730,6 +18846,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ooit"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiedyś"
           }
         },
         "pt-BR": {
@@ -17827,6 +18949,12 @@
             "value": "Vanavond"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dziś wieczorem"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -17920,6 +19048,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Begint %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Początek: %@"
           }
         },
         "pt-BR": {
@@ -18017,6 +19151,12 @@
             "value": "Ochtend"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rano"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -18110,6 +19250,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Middag"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Po południu"
           }
         },
         "pt-BR": {
@@ -18207,6 +19353,12 @@
             "value": "Geen prioriteit"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bez priorytetu"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -18300,6 +19452,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Open"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwarte"
           }
         },
         "pt-BR": {
@@ -18397,6 +19555,12 @@
             "value": "Verwijderd"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usunięto"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -18490,6 +19654,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hersteld"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przywrócono"
           }
         },
         "pt-BR": {
@@ -18587,6 +19757,12 @@
             "value": "Gewijzigd"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmieniono"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -18680,6 +19856,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wanneer ik aankom"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gdy dotrę"
           }
         },
         "pt-BR": {
@@ -18777,6 +19959,12 @@
             "value": "Wanneer ik vertrek"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gdy wyjdę"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -18870,6 +20058,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Binnen %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W promieniu %@"
           }
         },
         "pt-BR": {
@@ -18967,6 +20161,12 @@
             "value": "Verwijderd"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usunięto"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -19060,6 +20260,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Genegeerd"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odrzucono"
           }
         },
         "pt-BR": {
@@ -19157,6 +20363,12 @@
             "value": "Actief"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktywne"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -19250,6 +20462,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Een taak met wijzigingen die nog niet waren verstuurd, is op de server verwijderd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadanie ze zmianami, które nie zostały jeszcze wysłane, zostało usunięte na serwerze."
           }
         },
         "pt-BR": {
@@ -19347,6 +20565,12 @@
             "value": "Kan je taken niet lezen"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie można odczytać Twoich zadań"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -19440,6 +20664,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "De kopie op dit apparaat kan nu niet worden gelezen. De lijsten zijn mogelijk verouderd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie można teraz odczytać kopii na tym urządzeniu. Listy mogą być nieaktualne."
           }
         },
         "pt-BR": {
@@ -19537,6 +20767,12 @@
             "value": "Een taak kan niet worden getoond"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie można pokazać zadania"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -19630,6 +20866,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld taken kunnen niet worden getoond"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadania, których nie można pokazać: %lld"
           }
         },
         "pt-BR": {
@@ -19727,6 +20969,12 @@
             "value": "De gegevens die hiervoor op dit apparaat zijn bewaard, zijn beschadigd. Al het andere wordt getoond."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dane zapisane dla tego elementu na tym urządzeniu są uszkodzone. Wszystko inne jest pokazane."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -19820,6 +21068,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "De opslag op dit apparaat kon niet worden gelezen of beschreven. Controleer de vrije ruimte en probeer het opnieuw."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie można odczytać ani zapisać pamięci tego urządzenia. Sprawdź wolne miejsce i spróbuj ponownie."
           }
         },
         "pt-BR": {
@@ -19917,6 +21171,12 @@
             "value": "%lld taken met wijzigingen die nog niet waren verstuurd, zijn op de server verwijderd."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadania ze zmianami jeszcze niewysłanymi, usunięte na serwerze: %lld"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -20010,6 +21270,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hij is definitief verwijderd, of het gedeelde project ervan staat niet meer in je account, dus de wijzigingen konden niet worden bewaard."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zostało trwale usunięte albo jego wspólnego projektu nie ma już na Twoim koncie, więc nie można było zachować jego zmian."
           }
         },
         "pt-BR": {
@@ -20107,6 +21373,12 @@
             "value": "Ze zijn definitief verwijderd, of hun gedeelde project staat niet meer in je account, dus hun wijzigingen konden niet worden bewaard."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zostały trwale usunięte albo ich wspólnego projektu nie ma już na Twoim koncie, więc nie można było zachować ich zmian."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -20200,6 +21472,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sluit"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zamknij"
           }
         },
         "pt-BR": {
@@ -20297,6 +21575,12 @@
             "value": "Naamwijziging niet gesynchroniseerd"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmiana nazwy niezsynchronizowana"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -20390,6 +21674,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "De naam is op de server versleuteld. Je kunt je wijziging hier kopiëren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nazwa została zaszyfrowana na serwerze. Tutaj możesz skopiować swoją zmianę."
           }
         },
         "pt-BR": {
@@ -20487,6 +21777,12 @@
             "value": "Je wijziging aan het project “%@” is geweigerd."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoja zmiana projektu „%@” została odrzucona."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -20580,6 +21876,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Je wijziging aan de sectie “%@” is geweigerd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoja zmiana sekcji „%@” została odrzucona."
           }
         },
         "pt-BR": {
@@ -20677,6 +21979,12 @@
             "value": "Je wijziging aan het label “%@” is geweigerd."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoja zmiana etykiety „%@” została odrzucona."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -20770,6 +22078,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Toon…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pokaż…"
           }
         },
         "pt-BR": {
@@ -20867,6 +22181,12 @@
             "value": "De lijsten tonen weer de versie van de server. Wat je hebt ingevoerd, blijft op dit apparaat tot je het weggooit."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listy znów pokazują wersję serwera. To, co wprowadzono, pozostaje na tym urządzeniu, dopóki tego nie odrzucisz."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -20960,6 +22280,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "De server heeft het niet bewaard. Het staat alleen op dit apparaat."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serwer tego nie zachował. Jest tylko na tym urządzeniu."
           }
         },
         "pt-BR": {
@@ -21057,6 +22383,12 @@
             "value": "Naam"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nazwa"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -21150,6 +22482,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kleur"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kolor"
           }
         },
         "pt-BR": {
@@ -21247,6 +22585,12 @@
             "value": "Kopieer naam"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiuj nazwę"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -21340,6 +22684,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Voer opnieuw in"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wprowadź ponownie"
           }
         },
         "pt-BR": {
@@ -21437,6 +22787,12 @@
             "value": "Bewaren verstuurt het als een nieuwe wijziging."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zachowanie wyśle to jako nową zmianę."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -21530,6 +22886,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bewaar"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zachowaj"
           }
         },
         "pt-BR": {
@@ -21627,6 +22989,12 @@
             "value": "Je rol in dit project staat deze wijziging niet toe, dus ze kan hier niet opnieuw worden ingevoerd."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoja rola w tym projekcie nie pozwala na tę zmianę, więc nie można jej tutaj wprowadzić ponownie."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -21720,6 +23088,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gooi mijn wijziging weg"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odrzuć moją zmianę"
           }
         },
         "pt-BR": {
@@ -21817,6 +23191,12 @@
             "value": "De wijziging kon niet op Apple Watch worden bewaard."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie można zachować zmiany na Apple Watch."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -21910,6 +23290,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Opnieuw uitgevoerd: %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przywrócono: %@"
           }
         },
         "pt-BR": {
@@ -22007,6 +23393,12 @@
             "value": "Hersteld: %@"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cofnięto: %@"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -22100,6 +23492,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld taken hersteld"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przywrócone zadania: %lld"
           }
         },
         "pt-BR": {
@@ -22197,6 +23595,12 @@
             "value": "Hersteld: %@"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przywrócono: %@"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -22290,6 +23694,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gemarkeerd als niet voltooid: %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oznaczono jako nieukończone: %@"
           }
         },
         "pt-BR": {
@@ -22387,6 +23797,12 @@
             "value": "Voltooid: %@"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ukończono: %@"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -22480,6 +23896,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Je inloggegevens konden niet worden geladen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie można wczytać Twojego logowania"
           }
         },
         "pt-BR": {
@@ -22577,6 +23999,12 @@
             "value": "De opslag van dit apparaat is nu niet beschikbaar. Er is niets verwijderd. Probeer het opnieuw, of stop de app en open hem opnieuw."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pamięć tego urządzenia jest teraz niedostępna. Nic nie zostało usunięte. Spróbuj ponownie lub zakończ aplikację i otwórz ją ponownie."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -22670,6 +24098,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Je inloggegevens konden niet worden gelezen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie można odczytać Twojego logowania"
           }
         },
         "pt-BR": {
@@ -22767,6 +24201,12 @@
             "value": "De sleutelhanger van dit apparaat kan nu niet worden gelezen, dus er wordt niets gesynchroniseerd. Je bent nog steeds ingelogd en er is niets verwijderd. Ontgrendel het apparaat en probeer het opnieuw."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie można teraz odczytać pęku kluczy tego urządzenia, więc nic się nie synchronizuje. Logowanie jest nadal aktywne i nic nie zostało usunięte. Odblokuj urządzenie i spróbuj ponownie."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -22860,6 +24300,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Uitloggen is niet voltooid"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wylogowanie nie zostało dokończone"
           }
         },
         "pt-BR": {
@@ -22957,6 +24403,12 @@
             "value": "Sommige gegevens van het uitgelogde account konden nog niet van dit apparaat worden verwijderd. Ze worden verwijderd zodra dat mogelijk is."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się jeszcze usunąć z tego urządzenia części danych wylogowanego konta. Zostaną usunięte, gdy tylko będzie to możliwe."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -23050,6 +24502,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deze versie kan je inloggegevens niet bewaren"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta wersja nie może zachować Twojego logowania"
           }
         },
         "pt-BR": {
@@ -23147,6 +24605,12 @@
             "value": "Hij is gebouwd zonder toegang tot de sleutelhanger. Je blijft ingelogd tot je de app stopt. Installeer een actuele versie om ingelogd te blijven."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Została zbudowana bez dostępu do pęku kluczy. Logowanie pozostanie aktywne do zakończenia aplikacji. Zainstaluj aktualną wersję, aby logowanie się utrzymało."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -23240,6 +24704,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Je inloggegevens konden niet worden bewaard"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie można zachować Twojego logowania"
           }
         },
         "pt-BR": {
@@ -23337,6 +24807,12 @@
             "value": "Je blijft ingelogd tot je de app stopt. Daarna moet je opnieuw inloggen."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logowanie pozostanie aktywne do zakończenia aplikacji. Potem trzeba będzie zalogować się ponownie."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -23430,6 +24906,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Je taken op dit apparaat kunnen niet worden geopend"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie można otworzyć Twoich zadań na tym urządzeniu"
           }
         },
         "pt-BR": {
@@ -23527,6 +25009,12 @@
             "value": "Dayline kan zijn kopie van je taken nu niet lezen. Je bent nog steeds ingelogd en er is niets verwijderd. Ontgrendel het apparaat, maak wat opslagruimte vrij en probeer het opnieuw."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline nie może teraz odczytać swojej kopii Twoich zadań. Logowanie jest nadal aktywne i nic nie zostało usunięte. Odblokuj urządzenie, zwolnij trochę miejsca i spróbuj ponownie."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -23620,6 +25108,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Je taken konden niet worden voorbereid voor deze versie"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie można przygotować Twoich zadań dla tej wersji"
           }
         },
         "pt-BR": {
@@ -23717,6 +25211,12 @@
             "value": "De kopie op dit apparaat is ongewijzigd en er is niets verwijderd. Je bent nog steeds ingelogd. Probeer het opnieuw, of stop Dayline en open het opnieuw."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopia na tym urządzeniu jest niezmieniona i nic nie zostało usunięte. Logowanie jest nadal aktywne. Spróbuj ponownie lub zakończ Dayline i otwórz go ponownie."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -23810,6 +25310,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Je taken zijn bewaard door een nieuwere versie van Dayline"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoje zadania zostały zachowane przez nowszą wersję Dayline"
           }
         },
         "pt-BR": {
@@ -23907,6 +25413,12 @@
             "value": "Deze versie kan ze niet lezen en laat ze ongewijzigd. Er is niets verwijderd. Werk Dayline op dit apparaat bij en probeer het opnieuw."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta wersja nie może ich odczytać i pozostawia je bez zmian. Nic nie zostało usunięte. Uaktualnij Dayline na tym urządzeniu i spróbuj ponownie."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -24000,6 +25512,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "1 wijziging op dit apparaat is nog niet naar je server gestuurd. Ze blijft bewaard."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 zmiana na tym urządzeniu nie została jeszcze wysłana na Twój serwer. Zostaje zachowana."
           }
         },
         "pt-BR": {
@@ -24097,6 +25615,12 @@
             "value": "%lld wijzigingen op dit apparaat zijn nog niet naar je server gestuurd. Ze blijven bewaard."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmiany na tym urządzeniu jeszcze niewysłane na Twój serwer: %lld. Zostają zachowane."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -24190,6 +25714,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Overgeslagen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pominięto"
           }
         },
         "pt-BR": {
@@ -24287,6 +25817,12 @@
             "value": "Herstel overslaan"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cofnij pominięcie"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -24380,6 +25916,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deze notitie is gewijzigd terwijl je hem bewerkte."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta notatka zmieniła się podczas edycji."
           }
         },
         "pt-BR": {
@@ -24477,6 +26019,12 @@
             "value": "Je concept is niet bewaard. Kies welke versie je wilt behouden."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoja wersja robocza nie została zachowana. Wybierz, którą wersję zachować."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -24570,6 +26118,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vergelijk versies…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porównaj wersje…"
           }
         },
         "pt-BR": {
@@ -24667,6 +26221,12 @@
             "value": "Notitie gewijzigd"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notatka zmieniona"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -24760,6 +26320,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "De bewaarde notitie is niet meer de notitie waarmee je concept begon, bijvoorbeeld omdat een ander apparaat hem heeft bewerkt. Beide versies blijven bewaard tot je er een kiest."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zachowana notatka nie jest już tą, od której zaczęła się Twoja wersja robocza, na przykład dlatego, że edytowało ją inne urządzenie. Obie wersje są przechowywane, dopóki nie wybierzesz jednej."
           }
         },
         "pt-BR": {
@@ -24857,6 +26423,12 @@
             "value": "Jouw concept"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoja wersja robocza"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -24950,6 +26522,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bewaarde versie"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zachowana wersja"
           }
         },
         "pt-BR": {
@@ -25047,6 +26625,12 @@
             "value": "Geen notities"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brak notatek"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -25140,6 +26724,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Behoud mijn concept"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zachowaj moją wersję roboczą"
           }
         },
         "pt-BR": {
@@ -25237,6 +26827,12 @@
             "value": "Je concept vervangt de bewaarde versie. Herstel brengt die terug."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoja wersja robocza zastąpi zachowaną wersję. Polecenie Cofnij ją przywróci."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -25330,6 +26926,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Behoud bewaarde versie"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zachowaj zachowaną wersję"
           }
         },
         "pt-BR": {
@@ -25427,6 +27029,12 @@
             "value": "Je concept wordt weggegooid. Kopieer het eerst als je het nog nodig hebt."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoja wersja robocza zostanie odrzucona. Najpierw ją skopiuj, jeśli jeszcze jej potrzebujesz."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -25520,6 +27128,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kopieer concept"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiuj wersję roboczą"
           }
         },
         "pt-BR": {
@@ -25617,6 +27231,12 @@
             "value": "Kopieer bewaarde versie"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiuj zachowaną wersję"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -25710,6 +27330,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gekopieerd"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skopiowano"
           }
         },
         "pt-BR": {
@@ -25807,6 +27433,12 @@
             "value": "Je concept is niet bewaard."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoja wersja robocza nie została zachowana."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -25900,6 +27532,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deze notitie kan hier niet meer worden bewerkt. Kopieer je concept om het te behouden."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tej notatki nie można już tutaj edytować. Skopiuj wersję roboczą, aby ją zachować."
           }
         },
         "pt-BR": {
@@ -25997,6 +27635,12 @@
             "value": "Gooi concept weg"
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odrzuć wersję roboczą"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -26090,6 +27734,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ook niet gearchiveerd: %@."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Również niezarchiwizowane: %@."
           }
         },
         "pt-BR": {
@@ -26187,6 +27837,12 @@
             "value": "De server heeft dit project niet gearchiveerd."
           }
         },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serwer nie zarchiwizował tego projektu."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -26280,6 +27936,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "De server heeft dit project niet hersteld."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serwer nie przywrócił tego projektu."
           }
         },
         "pt-BR": {

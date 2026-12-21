@@ -63,6 +63,12 @@
             "value" : "Sta toegang tot locatie toe…"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zezwól na dostęp do lokalizacji…"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -155,6 +161,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aankomst bij %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przybycie: %@"
           }
         },
         "pt-BR" : {
@@ -251,6 +263,12 @@
             "value" : "Aankomst op een plek"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przybycie do miejsca"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -343,6 +361,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ga door"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dalej"
           }
         },
         "pt-BR" : {
@@ -439,6 +463,12 @@
             "value" : "Dayline kan je herinneren wanneer je op een plek aankomt of er vertrekt, zoals “Postzegels kopen” wanneer je bij het postkantoor bent."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline może przypomnieć Ci, gdy docierasz do miejsca lub je opuszczasz, na przykład „Kup znaczki”, gdy dotrzesz na pocztę."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -531,6 +561,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sluit"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamknij"
           }
         },
         "pt-BR" : {
@@ -627,6 +663,12 @@
             "value" : "Voltooi"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukończ"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -719,6 +761,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Daarvoor houdt dit apparaat de plekken van je locatieherinneringen in de gaten: maximaal 19 tegelijk, de dichtstbijzijnde. Kies wanneer erom wordt gevraagd “Sta toe bij gebruik van app” en daarna “Wijzig in Sta altijd toe”. Met alleen “Bij gebruik van app” wordt niets in de gaten gehouden."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W tym celu urządzenie obserwuje miejsca Twoich przypomnień o miejscu: maksymalnie 19 naraz, najbliższe Twojemu położeniu. Gdy pojawi się pytanie, wybierz „Zezwalaj, gdy aplikacja jest używana”, a potem „Zmień na Zawsze zezwalaj”. Przy samym „Gdy aplikacja jest używana” nic nie jest obserwowane."
           }
         },
         "pt-BR" : {
@@ -815,6 +863,12 @@
             "value" : "Vertrek van %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opuszczenie: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -907,6 +961,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vertrek van een plek"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opuszczenie miejsca"
           }
         },
         "pt-BR" : {
@@ -1003,6 +1063,12 @@
             "value" : "Locatieherinneringen"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przypomnienia o miejscu"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1095,6 +1161,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Niet nu"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie teraz"
           }
         },
         "pt-BR" : {
@@ -1191,6 +1263,12 @@
             "value" : "Niets in de gaten gehouden: locatietoegang voor Dayline staat uit. Sta “Altijd” toe in de systeeminstellingen."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic nie jest obserwowane: dostęp do lokalizacji dla Dayline jest wyłączony. Zezwól na „Zawsze” w ustawieniach systemowych."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1283,6 +1361,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Niets in de gaten gehouden: locatietoegang is niet toegestaan op dit apparaat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic nie jest obserwowane: dostęp do lokalizacji jest niedozwolony na tym urządzeniu."
           }
         },
         "pt-BR" : {
@@ -1379,6 +1463,12 @@
             "value" : "Niets in de gaten gehouden: locatieherinneringen hebben locatietoegang “Altijd” nodig. Met “Bij gebruik van app” kunnen ze niet afgaan terwijl Dayline gesloten is."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic nie jest obserwowane: przypomnienia o miejscu wymagają dostępu do lokalizacji „Zawsze”. Przy „Gdy aplikacja jest używana” nie mogą działać, kiedy Dayline jest zamknięty."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1471,6 +1561,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Niets in de gaten gehouden: meldingen voor Dayline staan uit in de systeeminstellingen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic nie jest obserwowane: powiadomienia dla Dayline są wyłączone w ustawieniach systemowych."
           }
         },
         "pt-BR" : {
@@ -1567,6 +1663,12 @@
             "value" : "Op dit apparaat"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na tym urządzeniu"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1659,6 +1761,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aan. Nog geen locatieherinnering om in de gaten te houden."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włączone. Brak przypomnień o miejscu do obserwowania."
           }
         },
         "pt-BR" : {
@@ -1887,6 +1995,36 @@
             }
           }
         },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Włączone. Obserwowane miejsca: %lld."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Włączone. Obserwowane miejsca: %lld."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Włączone. Obserwowane miejsca: %lld."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Włączone. Obserwowane miejsca: %lld."
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -2041,6 +2179,12 @@
             "value" : "Aan. De %1$lld dichtstbijzijnde van %2$lld plekken worden in de gaten gehouden; ze worden opnieuw gekozen als je reist."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włączone. Obserwowane najbliższe miejsca: %1$lld z %2$lld; są wybierane ponownie, gdy podróżujesz."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2133,6 +2277,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alleen op dit apparaat"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tylko na tym urządzeniu"
           }
         },
         "pt-BR" : {
@@ -2229,6 +2379,12 @@
             "value" : "Open Instellingen"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Ustawienia"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2321,6 +2477,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Herinneringen op een plek"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przypomnienia w miejscu"
           }
         },
         "pt-BR" : {
@@ -2417,6 +2579,12 @@
             "value" : "Herinneringen wanneer je op een plek aankomt of er vertrekt, gaan af op dit apparaat. Je positie blijft op dit apparaat."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przypomnienia przy przybyciu do miejsca lub jego opuszczeniu działają na tym urządzeniu. Twoje położenie pozostaje na tym urządzeniu."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2509,6 +2677,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alleen gebruikt voor locatieherinneringen. Nooit naar je server gestuurd, nooit gelogd, niet in diagnostiek."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Używane tylko do przypomnień o miejscu. Nigdy nie jest wysyłane na Twój serwer, zapisywane w dzienniku ani dołączane do diagnostyki."
           }
         },
         "pt-BR" : {
@@ -2605,6 +2779,12 @@
             "value" : "Je locatie"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja lokalizacja"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2697,6 +2877,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Je positie blijft op dit apparaat. Ze wordt nooit naar je server gestuurd, nooit gelogd en is nooit onderdeel van diagnostiek."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje położenie pozostaje na tym urządzeniu. Nigdy nie jest wysyłane na Twój serwer, zapisywane w dzienniku ani dołączane do diagnostyki."
           }
         },
         "pt-BR" : {

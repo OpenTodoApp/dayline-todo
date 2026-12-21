@@ -64,6 +64,12 @@
             "value" : "%1$@, %2$@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -286,6 +292,36 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Nog %lld subprojecten"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Jeszcze %lld podprojekt"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Jeszcze %lld podprojekty"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Jeszcze %lld podprojektów"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Jeszcze %lld podprojektu"
                 }
               }
             }
@@ -632,6 +668,42 @@
             }
           }
         },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "brak otwartych zadań"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld otwarte zadanie"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld otwarte zadania"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld otwartych zadań"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld otwartego zadania"
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -816,6 +888,12 @@
             "value" : "Gearchiveerd"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zarchiwizowane"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -909,6 +987,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Datum"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data"
           }
         },
         "pt-BR" : {
@@ -1005,6 +1089,12 @@
             "value" : "Verberg gearchiveerde projecten"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukryj zarchiwizowane projekty"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1099,6 +1189,12 @@
             "value" : "Verberg subprojecten van %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukryj podprojekty „%@”"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1191,6 +1287,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mogelijk is dit op een ander apparaat verwijderd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mogło to zostać usunięte na innym urządzeniu."
           }
         },
         "pt-BR" : {
@@ -1288,6 +1390,12 @@
             "value" : "Label"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etykieta"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1380,6 +1488,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Label niet beschikbaar"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etykieta niedostępna"
           }
         },
         "pt-BR" : {
@@ -1477,6 +1591,12 @@
             "value" : "Labels"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etykiety"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1570,6 +1690,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Handmatig"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ręcznie"
           }
         },
         "pt-BR" : {
@@ -1667,6 +1793,12 @@
             "value" : "Meer"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Więcej"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1760,6 +1892,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geen sectie"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez sekcji"
           }
         },
         "pt-BR" : {
@@ -1856,6 +1994,12 @@
             "value" : "Geen open taken"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak otwartych zadań"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1948,6 +2092,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geen projecten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak projektów"
           }
         },
         "pt-BR" : {
@@ -2045,6 +2195,12 @@
             "value" : "Geen sectie"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez sekcji"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2139,6 +2295,12 @@
             "value" : "Open taken in dit project verschijnen hier."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwarte zadania z tego projektu pojawiają się tutaj."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2231,6 +2393,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open taken met dit label verschijnen hier."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwarte zadania z tą etykietą pojawiają się tutaj."
           }
         },
         "pt-BR" : {
@@ -2328,6 +2496,12 @@
             "value" : "Prioriteit"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Priorytet"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2423,6 +2597,12 @@
             "value" : "Project"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2515,6 +2695,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Project niet beschikbaar"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt niedostępny"
           }
         },
         "pt-BR" : {
@@ -2612,6 +2798,12 @@
             "value" : "Projecten"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekty"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2704,6 +2896,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Projecten en labels die je in OpenTodo maakt, verschijnen hier."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekty i etykiety utworzone w OpenTodo pojawiają się tutaj."
           }
         },
         "pt-BR" : {
@@ -2800,6 +2998,12 @@
             "value" : "Projecten, secties en labels komen van je OpenTodo-server."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekty, sekcje i etykiety pochodzą z Twojego serwera OpenTodo."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2892,6 +3096,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toon gearchiveerde projecten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż zarchiwizowane projekty"
           }
         },
         "pt-BR" : {
@@ -2988,6 +3198,12 @@
             "value" : "Toon subprojecten van %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż podprojekty „%@”"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3080,6 +3296,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sorteer op"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sortuj według"
           }
         },
         "pt-BR" : {
@@ -3177,6 +3399,12 @@
             "value" : "Subproject van %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podprojekt „%@”"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3270,6 +3498,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Subprojecten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podprojekty"
           }
         },
         "pt-BR" : {
