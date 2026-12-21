@@ -454,14 +454,22 @@ extension LiveSharedDisclosureTests {
         #expect(try await intents(h).isEmpty)
     }
 
-    @Test("Subtasks, labels and personal creations are not asked and stay unrecorded")
+    @Test("Refuse unsupported shared subtasks before enqueueing, including inherited projects")
     func unsupportedCreation() async throws {
         let confirmer = Confirmer { _ in true }
         let (h, repository) = try await session(confirmer)
         try await enableEncryption(h)
         let subtask = TaskItem(
             id: "sub", title: "Sand", projectID: "renovation", parentID: "theirs", createdAt: Fixtures.referenceDate)
-        try await repository.perform(.create(id: .generate(), task: subtask))
+        for project in [subtask.projectID, nil] {
+            var child = subtask
+            child.projectID = project
+            await #expect(throws: CommandError.unsupported(child.id, .readOnlyProject)) {
+                try await repository.perform(.create(id: .generate(), task: child))
+            }
+        }
+        #expect(try await h.task("sub") == nil)
+        #expect(try await h.outbox().isEmpty)
         let personal = TaskItem(id: "mine", title: "Dentist", projectID: "garden", createdAt: Fixtures.referenceDate)
         try await repository.perform(.create(id: .generate(), task: personal))
         let dated = TaskItem(

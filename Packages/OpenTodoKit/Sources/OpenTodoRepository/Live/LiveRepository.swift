@@ -1147,6 +1147,25 @@ public actor LiveRepository: Repository {
             // this final check in the same transaction as the outbox write.
             switch command {
             case let .create(_, task):
+                // The encrypted shared outbox cannot authorize a parent relationship.
+                // Refuse the entire write before a child can block the rest of the queue.
+                if let parentID = task.parentID, try tx.syncMetadata(AccountBoundDatabase.encryptionMarker) != nil {
+                    let memberships = try TeamDirectory.read(tx)
+                    var next: TaskID? = parentID
+                    var seen: Set<TaskID> = [task.id]
+                    if let id = task.projectID, memberships.contains(where: { $0.projectID == id }) {
+                        throw CommandError.unsupported(task.id, .readOnlyProject)
+                    }
+                    while let id = next {
+                        guard seen.insert(id).inserted, let parent = try tx.task(id), !parent.isDeleted else {
+                            throw CommandError.taskNotFound(id)
+                        }
+                        if let project = parent.projectID, memberships.contains(where: { $0.projectID == project }) {
+                            throw CommandError.unsupported(task.id, .readOnlyProject)
+                        }
+                        next = parent.parentID
+                    }
+                }
                 // Every list hides a deleted project's tasks: one written there would be
                 // out of sight with its changes queued (audit 5). A project without a row
                 // here yet, read by the server from the typed line, still takes it.

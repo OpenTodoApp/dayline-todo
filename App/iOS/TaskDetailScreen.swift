@@ -312,10 +312,12 @@ struct TaskDetailScreen: View {
             }
             .listRowSeparator(.hidden)
 
-            if !model.subtasks.isEmpty || model.canAddSubtask {
+            let canAddChild = model.canAddSubtask && !model.isReadOnly
+                && (!model.isInSharedProject || AppIntegrationPrivacy.current == .legacy)
+            if !model.subtasks.isEmpty || canAddChild {
                 TaskDetailSubtasks(
                     subtasks: model.subtasks,
-                    canAdd: model.canAddSubtask && !model.isReadOnly,
+                    canAdd: canAddChild,
                     draft: $model.subtaskDraft,
                     focusedField: $focusedField,
                     onToggle: { subtask in Task { await model.toggleSubtask(subtask) } },

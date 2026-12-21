@@ -15,6 +15,8 @@ struct CountStringsTests {
     /// week or quarter number, a status code, or a count with no noun that changes
     /// ("3 selected", "3 ausgewählt").
     static let notCounted: Set<String> = [
+        // These are totals after fixed labels, including when a single step succeeded.
+        "Subtasks added: %lld", "Added: %lld. Not added: %lld. The steps that are missing are still here.",
         "%@ · %lld open", "%lld Waiting", "%lld completed", "%lld in Inbox · %lld today", "%lld more",
         "%lld of %lld", "%lld of %lld done", "%lld selected", "%lld unread", "All day · Day %lld of %lld", "Completed, %lld",
         "Every month on day %lld", "From week %lld", "HTTP status %lld", "Other reminders: %lld", "P%lld",
@@ -25,6 +27,9 @@ struct CountStringsTests {
     /// Strings the code uses only for 2 or more; 1 has a string of its own ("Every week",
     /// "Tomorrow", "Completed: Buy milk", "…, 1 time").
     static let atLeastTwo: Set<String> = [
+        // Fixed limits on input, title length and the proposal list (SubtaskSteps).
+        "The text is too long. Choose a passage of up to %lld characters.",
+        "Too long. Use up to %lld characters.", "Only the first %lld steps are shown.",
         "%lld tasks with changes that weren't sent yet were deleted on the server.", "%lld tasks can't be shown",
         "Couldn't save %lld changes", "%@, %lld times", "%lld Tasks Selected", "%lld days ago",
         "%lld days overdue", "Completed %lld tasks", "Deadline in %lld days", "Deadline passed %lld days ago",

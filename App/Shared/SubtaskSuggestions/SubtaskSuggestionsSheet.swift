@@ -363,75 +363,63 @@ private struct SubtaskProposalRow: View {
 
 /// The sheet's sentences for what the model reports.
 enum SubtaskSuggestionsWording {
+    // Select the catalog with the view's language, including when it differs from the app's.
+    // The formatting locale alone only selects how numbers are rendered.
+    private static func wording(_ key: String, _ locale: Locale) -> String {
+        Bundle.main.localizedString(
+            forKey: key, value: nil, table: "SubtaskSuggestions", localizations: [locale.language])
+    }
+
     static func notice(_ notice: SubtaskSuggestionsModel.Notice, locale: Locale) -> String {
         switch notice {
         case .unavailable(.notEnabled):
-            String(
-                localized: "Apple Intelligence is turned off. The steps are the lines and sentences of the text.",
-                table: "SubtaskSuggestions", locale: locale)
+            wording("Apple Intelligence is turned off. The steps are the lines and sentences of the text.", locale)
         case .unavailable(.notReady):
-            String(
-                localized: "Apple Intelligence isn’t ready yet. The steps are the lines and sentences of the text.",
-                table: "SubtaskSuggestions", locale: locale)
+            wording("Apple Intelligence isn’t ready yet. The steps are the lines and sentences of the text.", locale)
         case .unavailable(.notSupported):
-            String(
-                localized:
-                    "Apple Intelligence isn’t available for this device or language. The steps are the lines and sentences of the text.",
-                table: "SubtaskSuggestions", locale: locale)
+            wording(
+                "Apple Intelligence isn’t available for this device or language. The steps are the lines and sentences of the text.",
+                locale)
         case .failed:
-            String(
-                localized:
-                    "Apple Intelligence couldn’t suggest steps. These are the lines and sentences of the text.",
-                table: "SubtaskSuggestions", locale: locale)
+            wording("Apple Intelligence couldn’t suggest steps. These are the lines and sentences of the text.", locale)
         }
     }
 
     static func issue(_ issue: SubtaskProposalIssue, locale: Locale) -> String {
         switch issue {
         case .empty:
-            String(localized: "Enter a step or deselect it.", table: "SubtaskSuggestions", locale: locale)
+            wording("Enter a step or deselect it.", locale)
         case .tooLong:
             String(
-                localized: "Too long. Use up to \(SubtaskSteps.maximumTitleLength) characters.",
-                table: "SubtaskSuggestions", locale: locale)
+                format: wording("Too long. Use up to %lld characters.", locale), locale: locale,
+                SubtaskSteps.maximumTitleLength)
         case .notAllowed:
-            String(localized: "This text can’t be used as a title.", table: "SubtaskSuggestions", locale: locale)
+            wording("This text can’t be used as a title.", locale)
         case .duplicate:
-            String(localized: "Same as another step.", table: "SubtaskSuggestions", locale: locale)
+            wording("Same as another step.", locale)
         case .alreadySubtask:
-            String(localized: "Already a subtask.", table: "SubtaskSuggestions", locale: locale)
+            wording("Already a subtask.", locale)
         }
     }
 
     static func problem(_ problem: SubtaskSuggestionsModel.Problem, locale: Locale) -> String {
         switch problem {
         case .taskGone:
-            String(
-                localized: "This task is no longer available. Nothing was added.", table: "SubtaskSuggestions",
-                locale: locale)
+            wording("This task is no longer available. Nothing was added.", locale)
         case .taskCompleted:
-            String(
-                localized: "This task is completed. Nothing was added.", table: "SubtaskSuggestions", locale: locale)
+            wording("This task is completed. Nothing was added.", locale)
         case .readOnly:
-            String(
-                localized: "This project is read-only for you. Nothing was added.", table: "SubtaskSuggestions",
-                locale: locale)
+            wording("This project is read-only for you. Nothing was added.", locale)
         case .taskMoved:
-            String(
-                localized: "This task is in another project now. Check the steps, then add them again.",
-                table: "SubtaskSuggestions", locale: locale)
+            wording("This task is in another project now. Check the steps, then add them again.", locale)
         case .stepsChanged:
-            String(
-                localized: "The subtasks have changed. Check the marked steps. Nothing was added.",
-                table: "SubtaskSuggestions", locale: locale)
+            wording("The subtasks have changed. Check the marked steps. Nothing was added.", locale)
         case .notChecked:
-            String(
-                localized: "The task couldn’t be checked. Nothing was added. Try again.", table: "SubtaskSuggestions",
-                locale: locale)
+            wording("The task couldn’t be checked. Nothing was added. Try again.", locale)
         case let .notStored(added, failed):
             String(
-                localized: "Added: \(added). Not added: \(failed). The steps that are missing are still here.",
-                table: "SubtaskSuggestions", locale: locale)
+                format: wording("Added: %lld. Not added: %lld. The steps that are missing are still here.", locale),
+                locale: locale, added, failed)
         }
     }
 }

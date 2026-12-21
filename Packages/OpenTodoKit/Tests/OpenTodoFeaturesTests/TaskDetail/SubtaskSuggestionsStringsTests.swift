@@ -18,7 +18,7 @@ struct SubtaskSuggestionsStringsTests {
         let source = try String(
             contentsOf: folder.appendingPathComponent("SubtaskSuggestionsSheet.swift"), encoding: .utf8)
         let pattern = try NSRegularExpression(
-            pattern: #"(?:Text\(\s*|localized:\s*)"([^"]+)",\s*(?:tableName|table):"#)
+            pattern: #"(?:Text\(\s*|localized:\s*|wording\(\s*)"([^"]+)",\s*(?:(?:tableName|table):|locale\))"#)
         let used = try pattern.matches(in: source, range: NSRange(source.startIndex..., in: source)).map { match in
             String(source[try #require(Range(match.range(at: 1), in: source))])
                 .replacingOccurrences(of: #"\\\((proposal\.title|source\.text)\)"#, with: "%@", options: .regularExpression)

@@ -46,3 +46,11 @@ Suggesting reads the text and the task's local subtasks. It writes nothing and m
 - Text in the sheet is not kept when the sheet is closed or the app ends.
 - In an end-to-end encrypted session, subtasks added in a shared project stay on the device, as with "Add subtask": `SharedTextApproval` doesn't cover tasks with a parent.
 - The translations other than English and German have not been reviewed by native speakers.
+
+## Encrypted accounts
+
+The shared-project outbox does not support creating a subtask with a parent.
+Dayline hides both ways to add a subtask in that case. The write transaction
+checks the project's membership again, including inherited projects, so a change
+during review cannot leave a blocked creation in the queue. Personal projects
+and ordinary accounts retain subtask entry.
