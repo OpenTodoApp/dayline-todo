@@ -1,0 +1,123 @@
+#if canImport(CryptoKit) && canImport(CommonCrypto)
+import CryptoKit
+import Foundation
+import OpenTodoAPI
+import OpenTodoCredentials
+import OpenTodoSync
+
+/// One encrypted account, never the foreground selection. This transport is kept
+/// separate from normal sync until project scope and the remaining entry points
+/// (extensions, capture, moves) can all use the same policy.
+actor EncryptedAccountTransport: SyncTransport {
+    enum Failure: Error, Equatable {
+        case wrongAccount
+        case locked
+        case profileChanged
+    }
+
+    private struct StoredKey: Codable {
+        let version: Int
+        let user: String
+        let server: URL
+        let key: Data
+    }
+
+    private let owner: AccountID
+    private let user: String
+    private let client: OpenTodoClient
+    private let credentials: any CredentialStore
+    private let resolve: @Sendable (AccountID, [SyncOp]) async throws -> [String: EncryptedExchange.Scope]
+    private var generation = UUID()
+    private var closed = false
+
+    init(
+        account: StoredAccount, client: OpenTodoClient, credentials: any CredentialStore,
+        resolve: @escaping @Sendable (AccountID, [SyncOp]) async throws -> [String: EncryptedExchange.Scope]
+    ) throws {
+        guard account.account.server.url == client.server.baseURL,
+            let user = account.account.userID, !user.isEmpty, !account.id.rawValue.isEmpty
+        else { throw Failure.wrongAccount }
+        owner = account.id
+        self.user = user
+        self.client = client
+        self.credentials = credentials
+        self.resolve = resolve
+    }
+
+    private func check(_ ticket: UUID) throws {
+        try Task.checkCancellation()
+        guard !closed, generation == ticket else { throw Failure.locked }
+    }
+
+    /// Authorization failures on preflight say nothing about the ops. In particular
+    /// they must not be interpreted by SyncEngine as rejections of pending edits.
+    private func version(_ ticket: UUID) async throws -> Int {
+        try check(ticket)
+        let profile: MeResponse
+        do {
+            profile = try await client.me()
+        } catch is OpenTodoRefusal {
+            throw Failure.profileChanged
+        }
+        try check(ticket)
+        guard profile.user?.id == user else { throw Failure.wrongAccount }
+        guard profile.encryptionEnabled == true, let version = profile.encryptionKeyVersion else {
+            throw Failure.profileChanged
+        }
+        return version
+    }
+
+    func unlock(_ secret: UnlockSecret) async throws {
+        let ticket = UUID()
+        generation = ticket
+        let expected = try await version(ticket)
+        let record = try await client.encryptionRecord(expectedVersion: expected)
+        try check(ticket)
+        let key = try await record.unlock(with: secret)
+        try check(ticket)
+        let item = StoredKey(
+            version: expected, user: user, server: client.server.baseURL, key: key.withUnsafeBytes { Data($0) })
+        let value = try JSONEncoder().encode(item).base64EncodedString()
+        try credentials.setCredential(StoredCredential(value: value), .contentKey, for: owner)
+    }
+
+    func lock() throws {
+        generation = UUID()
+        try credentials.removeCredential(.contentKey, for: owner)
+    }
+
+    /// Invalidate outstanding unlocks and replies before the account is removed.
+    func close() throws {
+        closed = true
+        try lock()
+    }
+
+    private func storedKey() throws -> StoredKey {
+        guard let item = try credentials.credential(.contentKey, for: owner),
+            let data = Data(base64Encoded: item.value),
+            let stored = try? JSONDecoder().decode(StoredKey.self, from: data),
+            stored.key.count == 32, stored.version > 0
+        else { throw Failure.locked }
+        guard stored.user == user, stored.server == client.server.baseURL else { throw Failure.wrongAccount }
+        return stored
+    }
+
+    func exchange(_ request: SyncRequest) async throws -> SyncResponse {
+        let ticket = generation
+        try check(ticket)
+        let savedVersion = try storedKey().version
+        let scopes = try await resolve(owner, request.ops)
+        guard try await version(ticket) == savedVersion else { throw Failure.profileChanged }
+        let current = try storedKey()
+        guard current.version == savedVersion else { throw Failure.profileChanged }
+        let exchange = EncryptedExchange(cipher: try EncryptedContent(key: SymmetricKey(data: current.key)))
+        let encrypted = try exchange.sending(request) { scopes[$0.id] ?? .unresolved }
+        try check(ticket)
+        let response = try await client.sync(encrypted)
+        try check(ticket)
+        let active = try storedKey()
+        guard active.version == savedVersion, active.key == current.key else { throw Failure.locked }
+        return try exchange.receiving(response)
+    }
+}
+#endif
