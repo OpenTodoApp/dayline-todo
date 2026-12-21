@@ -196,6 +196,8 @@ public final class AccountSession {
     public private(set) var encryptedSessionStatus: EncryptedSessionStatus?
     #if DEBUG && canImport(CryptoKit) && canImport(CommonCrypto)
     public private(set) var disclosurePrompt: SharedDisclosurePrompt?
+    /// Presentation identity only. No account data is displayed in the paused banner.
+    public private(set) var oversizedEditID: UUID?
     #endif
     @ObservationIgnored private var encryptedStatusObservation: Task<Void, Never>?
     /// Set when the Keychain or the account list could not be written at sign-in: the
@@ -823,6 +825,8 @@ public final class AccountSession {
         let closeOpened = running?.opened.close
         let closed = ClosedAccount(sync: running?.stop(), opening: opening?.task, closeOpened: closeOpened)
         #if DEBUG && canImport(CryptoKit) && canImport(CommonCrypto)
+        opened?.encryptedSession?.unlocking?.recovery.invalidate()
+        oversizedEditID = nil
         disclosurePrompt?.close()
         disclosurePrompt = nil
         #endif
@@ -866,6 +870,30 @@ public final class AccountSession {
 #if DEBUG && canImport(CryptoKit) && canImport(CommonCrypto)
 // Development only (issue #81): the open account's encrypted session.
 extension AccountSession {
+    /// Look up the task only once the user asks to review this particular edit.
+    public func reviewOversizedEdit(_ id: UUID) async -> OversizedEditReview? {
+        guard let gate = opened?.encryptedSession, let offer = gate.reviewableEdit, offer.id == id,
+            let repository, gate.owner == account?.id
+        else { return nil }
+        var tasks = repository.task(offer.proposal.taskID).makeAsyncIterator()
+        guard let row = await tasks.next(), let task = row, !Task.isCancelled,
+            task.id == offer.proposal.taskID, opened?.encryptedSession === gate, gate.reviewableEdit?.id == id
+        else { return nil }
+        return OversizedEditReview(id: id, title: String(task.title.prefix(160)), isTitle: offer.proposal.isTitle)
+    }
+
+    /// The button confirms a specific, previously reviewed edit, never the latest one.
+    public func discardOversizedEdit(_ review: OversizedEditReview) async -> Bool {
+        guard let gate = opened?.encryptedSession, gate.owner == account?.id, gate.reviewableEdit?.id == review.id,
+            let transport = gate.unlocking
+        else { return false }
+        let discarded = (try? await transport.discardOversizedEdit(review.id)) == true
+        guard opened?.encryptedSession === gate else { return false }
+        oversizedEditID = gate.reviewableEdit?.id
+        if discarded { await sync.refresh() }
+        return discarded
+    }
+
     /// A model that unlocks the open account through its own encrypted session, the same
     /// transport its sync uses; `nil` when no encrypted session that can unlock is open (an
     /// ordinary session, or an account stored without its server user ID). The model stops
@@ -905,11 +933,13 @@ extension AccountSession {
             return
         }
         encryptedSessionStatus = gate.currentStatus
+        oversizedEditID = gate.reviewableEdit?.id
         let statuses = gate.statuses()
         encryptedStatusObservation = Task { [weak self] in
             for await status in statuses {
                 guard !Task.isCancelled, let self, self.running === session else { return }
                 if !self.contentExposure.showsAccountContent(at: status) { self.disclosurePrompt?.cancel() }
+                self.oversizedEditID = gate.reviewableEdit?.id
                 if self.encryptedSessionStatus != status { self.encryptedSessionStatus = status }
             }
         }

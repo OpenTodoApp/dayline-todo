@@ -1,4 +1,4 @@
-#if canImport(CryptoKit)
+#if DEBUG && canImport(CryptoKit)
 import CryptoKit
 import Foundation
 import OpenTodoAPI
@@ -163,6 +163,23 @@ struct OversizedTextDiscardTests {
         #expect(await store.task(TaskID("t"))?.notes == confirmedNotes)
     }
 
+    @Test("Discarding the first notes restores an explicit null, not the oversized text")
+    func absentNotes() async throws {
+        let store = try await makeStore(rowTitle: confirmedTitle, rowNotes: oversized)
+        try await store.write { tx in
+            try tx.writeFieldRegister(
+                FieldRegister(
+                    entity: task, field: "description", value: JSONCoding.encode(JSONValue.null), ts: 2, device: "d"))
+        }
+        let op = try await enqueue("big", field: "description", .string(oversized), in: store)
+        let request = try await plan([op], in: store)
+        let ticket = try #require(try await prepare(request, store: store))
+        #expect(try await discard(ticket, store: store))
+        let restored = try #require(await store.task(TaskID("t")))
+        #expect(restored.notes == nil)
+        #expect(restored.title == confirmedTitle)
+    }
+
     @Test("Other entities' ops in the request and outbox are untouched")
     func othersUntouched() async throws {
         let store = try await makeStore()
@@ -267,10 +284,12 @@ struct OversizedTextDiscardTests {
         let ticket = try #require(try await prepare(request, store: store))
         let calls = Counter()
         await #expect(throws: CancellationError.self) {
-            _ = try await discard(ticket, store: store) {
-                if calls.next() == 1 { withUnsafeCurrentTask { $0?.cancel() } }
-                return true
-            }
+            _ = try await Task {
+                try await discard(ticket, store: store) {
+                    if calls.next() == 1 { withUnsafeCurrentTask { $0?.cancel() } }
+                    return true
+                }
+            }.value
         }
         #expect(await pending(store).map(\.id) == [big])
         #expect(await store.task(TaskID("t"))?.title == oversized)
@@ -415,7 +434,7 @@ struct OversizedTextDiscardTests {
     @Test("An edit with a recorded sharing intent is refused")
     func sharingIntent() async throws {
         let store = try await makeStore()
-        let (big, request) = try await oversizedTitle(store)
+        let big = try await enqueue("big", .string(oversized), in: store)
         let account = SharedIntentAccount(accountID: "home", server: Self.server, user: "user-1")
         try await store.write { tx in
             let previous = try TeamDirectory.read(tx)
@@ -428,6 +447,7 @@ struct OversizedTextDiscardTests {
             try SyncMetadata(sharedProjects: ["s"]).write(tx)
             try tx.setSyncMetadata(JSONCoding.encode(previous), for: TeamDirectory.key)
         }
+        let request = try await plan([big], in: store)
         #expect(try await prepare(request, store: store) == nil)
     }
 

@@ -142,6 +142,7 @@ actor EncryptedSessionTransport: MembershipAwareTransport {
     /// (``ContentKeyLedger``); the sign-out removes the account's credentials again, now and
     /// at the next launch.
     func close() async {
+        unlocking?.recovery.invalidate()
         block = .closed
         channel.publish(.blocked(.closed))
         try? await unlocking?.close()
@@ -155,6 +156,7 @@ actor EncryptedSessionTransport: MembershipAwareTransport {
     }
 
     private func stop(_ reason: EncryptedSessionStatus.Block) throws -> Never {
+        unlocking?.recovery.invalidate()
         let reason = block ?? reason
         block = reason
         channel.publish(.blocked(reason))
@@ -199,6 +201,7 @@ actor EncryptedSessionTransport: MembershipAwareTransport {
         let hasKey = try await unlocking.hasSessionKey()
         try ensureOpen()
         guard hasKey else {
+            unlocking.recovery.invalidate()
             channel.publish(.locked)
             throw EncryptedAccountTransport.Failure.locked
         }
@@ -252,7 +255,10 @@ private final class StatusChannel: Sendable {
     /// Closed is final: nothing replaces it.
     func publish(_ status: EncryptedSessionStatus) {
         state.withLock { state in
-            guard state.current != status, state.current != .blocked(.closed) else { return }
+            // Two successive size failures can have different reviewable edits.
+            guard state.current != .blocked(.closed),
+                state.current != status || status == .transferPaused(.valueTooLarge)
+            else { return }
             state.current = status
             for observer in state.observers.values { observer.yield(status) }
         }

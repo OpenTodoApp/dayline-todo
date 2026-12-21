@@ -125,7 +125,8 @@ struct EncryptedAccountSessionTests {
 
     /// The account's repository and session transport on `store`, as the Debug opener makes them.
     private func openSession(
-        _ store: any LocalStore, userID: String? = "u", profile: String = Self.encrypted
+        _ store: any LocalStore, userID: String? = "u", profile: String = Self.encrypted,
+        stored: StoredAccount? = nil
     ) throws -> (LiveRepository, EncryptedSessionTransport) {
         wire.on("/api/v1/health", Answer.health())
         wire.on("/api/v1/me", Answer.json(200, profile))
@@ -140,10 +141,10 @@ struct EncryptedAccountSessionTests {
                 """))
         wire.on("/api/v1/sync", Answer.json(200, #"{"applied":0,"cursor":5,"serverTime":100,"ops":[]}"#))
         let client = try self.client
-        let account = self.account(userID: userID)
+        let account = stored ?? self.account(userID: userID)
         var made: EncryptedSessionTransport?
         let repository = try LiveRepository.accountBound(
-            store: store, accountID: owner.rawValue, client: client,
+            store: store, accountID: account.id.rawValue, client: client,
             userID: userID.map { UserID($0) }, options: LiveRepository.Options(autoSync: false)
         ) { database in
             let gate = try EncryptedSessionTransport(
@@ -287,8 +288,82 @@ struct EncryptedAccountSessionTests {
         #expect(report.opsSent == 0)
         #expect(report.opsAcknowledged == 0)
         #expect(gate.currentStatus == .transferPaused(.valueTooLarge))
+        #expect(gate.reviewableEdit == nil, "A new task has no confirmed field to restore")
         #expect(wire.requests(to: "/api/v1/sync").isEmpty)
         #expect(try await store.pendingOps(.all, limit: nil).map(\.id) == before)
+    }
+
+    @MainActor
+    @Test("Review reveals the task only on demand and a retry or sign-out invalidates the old decision")
+    func reviewDiscard() async throws {
+        let fixture = AccountFixture()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        let manager = fixture.manager()
+        let stored = manager.store(signInResult(access: nil, userID: "u")).account
+        let store = try SQLiteLocalStore.inMemory()
+        let (repository, gate) = try openSession(store, stored: stored)
+        let session = AccountSession(
+            manager: manager,
+            signInService: LiveSignInService(
+                transport: fixture.transport, presenter: fixture.presenter, environment: testEnvironment),
+            transport: PausableTransport(fixture.transport), defaultServer: liveHost, contentExposure: .restricted,
+            openRepository: { _, _, _ in
+                var opened = OpenedRepository(repository: repository, close: { await gate.close() })
+                opened.encryptedSession = gate
+                return opened
+            })
+        let task = TaskItem(
+            id: "t1", title: "Personal task", notes: "Before", createdAt: Date(timeIntervalSince1970: 1))
+        try await store.write { tx in
+            try tx.setSyncMetadata(Data("[]".utf8), for: "shared_projects")
+            try tx.upsertTask(task)
+            let fields: [String: JSONValue] = [
+                "project_id": .null, "title": .string(task.title), "description": .string("Before"),
+            ]
+            for (name, value) in fields {
+                try tx.writeFieldRegister(
+                    FieldRegister(
+                        entity: .task(task.id), field: name, value: try JSONEncoder().encode(value),
+                        ts: 1, device: "remote"))
+            }
+        }
+        try await #require(gate.unlocking).unlock(recovery)
+        let huge = String(repeating: "abcde", count: 11_000)
+        let command = Command.update(
+            id: .generate(), taskID: task.id, changes: .init(notes: .init(old: "Before", new: huge)))
+        try await repository.perform(command)
+        let pause = await repository.syncEngine.sync()
+        try #require(pause.outcome == .transferPaused)
+        try #require(await eventually { session.oversizedEditID != nil })
+        let id = try #require(session.oversizedEditID)
+        let old = try #require(await session.reviewOversizedEdit(id))
+        #expect(old.title == task.title && !old.isTitle)
+        #expect(!String(reflecting: old).contains(task.title))
+        #expect(try await store.task(task.id)?.notes == huge)
+        _ = await repository.syncEngine.sync()
+        try #require(await eventually { session.oversizedEditID != nil && session.oversizedEditID != id })
+        let refused = await session.discardOversizedEdit(old)
+        #expect(!refused)
+        #expect(try await store.task(task.id)?.notes == huge)
+        let latest = try #require(session.oversizedEditID)
+        let review = try #require(await session.reviewOversizedEdit(latest))
+        #expect(await session.discardOversizedEdit(review))
+        #expect(try await store.task(task.id)?.notes == "Before")
+        #expect(session.oversizedEditID == nil)
+        let next = command.withID(.generate())
+        try await repository.perform(next)
+        _ = await repository.syncEngine.sync()
+        try #require(await eventually { session.oversizedEditID != nil })
+        let finalID = try #require(session.oversizedEditID)
+        let beforeClose = try #require(await session.reviewOversizedEdit(finalID))
+        session.gate.requestSignOut(unsentChangeCount: 1)
+        session.gate.confirmSignOut()
+        #expect(session.oversizedEditID == nil)
+        let discarded = await session.discardOversizedEdit(beforeClose)
+        #expect(!discarded)
+        #expect(try await store.task(task.id)?.notes == huge)
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+        #expect(await eventually { !session.isInTransition })
     }
 
     @Test("An unreadable reply covers the account and cannot settle or replay a partial page")

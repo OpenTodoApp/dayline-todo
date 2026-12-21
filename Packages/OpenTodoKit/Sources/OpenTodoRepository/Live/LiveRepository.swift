@@ -1383,6 +1383,13 @@ public actor LiveRepository: Repository {
             let now = clock.now()
             let result = try await store.write { tx -> ([Command], Data?) in
                 #if canImport(CryptoKit)
+                // A size preflight may have retired this edit after it entered our in-memory
+                // undo history. Its inverse must not overwrite subsequent edits.
+                if original.kind == .update, try tx.syncMetadata(AccountBoundDatabase.encryptionMarker) != nil,
+                    try tx.commandRecord(commandID).outcome == .cancelled
+                {
+                    throw CommandError.alreadyUndone(commandID)
+                }
                 if deletesAttemptedCreation, let destination = entry.textDestination {
                     guard let gate = self.disclosureGate else { throw SharedDisclosureError.changed }
                     try SharedCreationUndo.check(

@@ -582,6 +582,7 @@ package struct EncryptedOutbox: Sendable {
         }
     }
 
+    #if DEBUG
     /// Offers to drop the single private title or description edit of `request` that the
     /// actual writer refused as too large once sealed, when nothing could replace it: call it
     /// after `exchange.sending` threw ``EncryptedExchange/Failure/valueTooLarge`` and
@@ -655,6 +656,7 @@ package struct EncryptedOutbox: Sendable {
 
     /// Rolls a discard back when it stopped being current mid-transaction.
     private struct DiscardSuperseded: Error {}
+    #endif
 
     /// For a correction outside the planned batch only: both edits come from this device,
     /// are pending and individually personal; the request holds no shared op; nothing of the

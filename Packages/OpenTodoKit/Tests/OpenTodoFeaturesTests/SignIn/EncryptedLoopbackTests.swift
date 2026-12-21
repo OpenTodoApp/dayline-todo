@@ -273,6 +273,40 @@ struct EncryptedLoopbackTests {
         let received = await second.engine.sync()
         try #require(received.outcome == .completed)
         try #require(try await second.database.task(task)?.notes == short)
+        try await checkDiscard(first, second, task: task, note: short, huge: huge)
+    }
+
+    private func checkDiscard(_ first: Device, _ second: Device, task: TaskID, note: String, huge: String) async throws
+    {
+        let changes = TaskChanges(notes: .init(old: note, new: huge))
+        let edit = try await first.repository.perform(.update(id: .generate(), taskID: task, changes: changes))
+        let pause = await first.engine.sync()
+        try #require(pause.opsSent == 0 && pause.outcome == .transferPaused)
+        let stale = try #require(first.session.reviewableEdit)
+        try #require(stale.proposal.taskID == task && !stale.proposal.isTitle)
+        let retry = await first.engine.sync()
+        try #require(retry.opsSent == 0 && retry.outcome == .transferPaused)
+        let offered = try #require(first.session.reviewableEdit)
+        try #require(offered.id != stale.id)
+        let cursor = try await first.database.syncCheckpoint()
+        let staleApplied = try await first.transport.discardOversizedEdit(stale.id)
+        try #require(!staleApplied)
+        try #require(try await first.database.task(task)?.notes == huge)
+        try #require(try await first.transport.discardOversizedEdit(offered.id))
+        try #require(first.session.reviewableEdit == nil)
+        try #require(try await first.database.syncCheckpoint() == cursor)
+        try #require(try await first.database.commandRecord(edit).outcome == .cancelled)
+        try #require(try await first.database.task(task)?.notes == note)
+        await #expect(throws: CommandError.alreadyUndone(edit)) {
+            _ = try await first.repository.undo(edit)
+        }
+        try #require(try await first.database.pendingOps(.all, limit: nil).isEmpty)
+        let resumed = await first.engine.sync()
+        try #require(resumed.outcome == .completed && resumed.opsSent == 0)
+        try #require(first.session.currentStatus == .unlocked)
+        let other = await second.engine.sync()
+        try #require(other.outcome == .completed)
+        try #require(try await second.database.task(task)?.notes == note)
     }
 
     private func checkSharedUndo(_ fixture: ConfirmFixture, owner: OpenTodoClient, member: Device) async throws {
@@ -424,9 +458,26 @@ struct EncryptedLoopbackTests {
         try #require(visible.title == shared)
 
         try await queue(offline)
+        let path = "/api/v1/projects/\(project)/members/\(fixture.user)"
+        // Losing write access revokes the approval for this specific offline change.
+        // Reinstatement must pull the role back in without ever uploading the edit.
+        for role in ["viewer", "editor"] {
+            try await owner.send(
+                Endpoint(method: .patch, path: path, body: try JSONEncoder().encode(["role": role]), decode: { _ in }))
+            let paused = await member.engine.sync()
+            try #require(paused.opsSent == 0 && paused.outcome == .transferPaused)
+            let current = try await member.database.read { tx in
+                try TeamDirectory.read(tx).first { $0.projectID.rawValue == project }?.role
+            }
+            try #require(current == ProjectRole(role))
+            let account = member.session.intentAccount
+            let records = try await member.database.read { try SharedIntentLedger.intents(for: account, in: $0) }
+            try #require(records.count == 1 && records.first?.revokedAt != nil)
+            try #require(try await owner.task(id: task).title == shared)
+        }
         try await owner.send(
             Endpoint(
-                method: .delete, path: "/api/v1/projects/\(project)/members/\(fixture.user)",
+                method: .delete, path: path,
                 expectsJSON: false, decode: { _ in }))
         let revoked = await member.engine.sync()
         try #require(revoked.opsSent == 0)

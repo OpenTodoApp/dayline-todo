@@ -1,4 +1,4 @@
-#if canImport(CryptoKit)
+#if DEBUG && canImport(CryptoKit)
 import CryptoKit
 import Foundation
 import OpenTodoAPI
@@ -46,7 +46,7 @@ enum OversizedTextDiscardCheck {
     ///   title or description edit from this device, a JSON string that is no envelope;
     /// - the task is a live row, confirmed by the server, personal on every confirmed and
     ///   queued relationship, reaching no shared project, with no recorded sharing intent;
-    /// - the server confirmed a prior plaintext string for the field that the edit beats,
+    /// - the server confirmed a prior plaintext value or explicitly absent notes,
     ///   and no register of the task's text is an encrypted placeholder;
     /// - the row still shows the queued value;
     /// - the actual writer refuses the value as too large once sealed.
@@ -67,7 +67,7 @@ enum OversizedTextDiscardCheck {
         let matching = pending.filter { $0.id == opID }
         guard matching.count == 1, let op = matching.first, op.entity.kind == .task,
             let field = TaskField(rawValue: op.field), field == .title || field == .description,
-            op.status == .pending, op.device == checkpoint.deviceID,
+            op.status == .pending, op.attempts > 0, op.commandID != nil, op.device == checkpoint.deviceID,
             OutboxBatchPlanner.isClientDevice(op.device),
             case .string(let text)? = decode(op.value), !text.hasPrefix("enc:"),
             let wire = OutboxBatchPlanner.wireOp(op, deviceID: checkpoint.deviceID), wire.device == op.device
@@ -89,12 +89,18 @@ enum OversizedTextDiscardCheck {
         guard !registers.isEmpty, registers.allSatisfy({ $0.entity == entity }) else { return nil }
         for textField in [TaskField.title, .description] {
             if let register = registers.first(where: { $0.field == textField.rawValue }) {
-                guard case .string(let value)? = decode(register.value), !value.hasPrefix("enc:") else { return nil }
+                switch decode(register.value) {
+                case .string(let value)?:
+                    guard !value.hasPrefix("enc:"), textField != .title || !value.isEmpty else { return nil }
+                case .null? where textField == .description:
+                    break
+                default:
+                    return nil
+                }
             }
         }
         // The prior plaintext the server confirmed, beaten only by this edit.
         guard let confirmed = registers.first(where: { $0.field == op.field }),
-            case .string? = decode(confirmed.value),
             confirmed.ts < op.ts, op.register.wins(over: confirmed)
         else { return nil }
 
@@ -180,7 +186,9 @@ enum OversizedTextDiscardCheck {
             winner == confirmed
         else { throw EncryptedExchange.Failure.unresolvedScope }
         try field.apply(winner.value, to: &row)
-        guard decode(field.value(of: row)) == decode(confirmed.value) else {
+        // The wire accepts null for absent notes. TaskField encodes the same state as "".
+        let emptyNotes = field == .description && decode(confirmed.value) == .null && row.notes == nil
+        guard emptyNotes || decode(field.value(of: row)) == decode(confirmed.value) else {
             throw EncryptedExchange.Failure.unresolvedScope
         }
         try tx.upsertTask(row)

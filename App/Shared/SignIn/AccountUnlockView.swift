@@ -314,6 +314,7 @@ struct EncryptedSessionUnlockHost: ViewModifier {
             case .valueTooLarge:
                 Text("A change is too large to sync after encryption.", tableName: "AccountUnlock")
                 Text("If you edited a task, shorten its title or notes and try again.", tableName: "AccountUnlock")
+                OversizedEditButton(session: session)
             }
             Button {
                 Task { await session.sync.refresh() }
@@ -398,6 +399,95 @@ struct EncryptedSessionUnlockHost: ViewModifier {
         model?.dismiss()
         model = nil
         EncryptedUnlockPresentation.release(claim)
+    }
+}
+
+/// Only a deliberate review reveals the affected task. A different retry, account
+/// or lock dismisses the dialog. Cancelling leaves the local text intact.
+private struct OversizedEditButton: View {
+    let session: AccountSession
+    @Environment(\.scenePhase) private var phase
+    @State private var review: OversizedEditReview?
+    @State private var busy = false
+    @State private var failed = false
+
+    var body: some View {
+        VStack {
+            if let id = session.oversizedEditID {
+                Button {
+                    busy = true
+                    Task {
+                        defer { busy = false }
+                        let result = await session.reviewOversizedEdit(id)
+                        guard phase == .active, session.oversizedEditID == id else { return }
+                        review = result
+                        failed = result == nil
+                    }
+                } label: {
+                    Text("Review Unsynced Edit", tableName: "AccountUnlock")
+                }
+                .disabled(busy)
+                .accessibilityIdentifier("accountUnlock.reviewEdit")
+            }
+            if failed {
+                Text("The edit could not be discarded. Try syncing again.", tableName: "AccountUnlock")
+            }
+        }
+        .onChange(of: session.oversizedEditID) { _, id in
+            review = nil
+            if id != nil { failed = false }
+        }
+        .onChange(of: phase) { _, phase in
+            if phase == .background { review = nil }
+        }
+        .sheet(item: $review) { edit in
+            VStack(alignment: .leading, spacing: 16) {
+                Group {
+                    if edit.isTitle {
+                        Text("Discard this title change?", tableName: "AccountUnlock")
+                    } else {
+                        Text("Discard this change to the notes?", tableName: "AccountUnlock")
+                    }
+                }
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
+                ScrollView {
+                    Text(verbatim: edit.title)
+                        .privacySensitive()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                Text("Dayline will restore the last synced value. This cannot be undone.", tableName: "AccountUnlock")
+                ViewThatFits(in: .horizontal) {
+                    HStack { actions(edit) }
+                    VStack { actions(edit) }
+                }
+            }
+            .padding()
+            .multilineTextAlignment(.leading)
+            #if os(macOS)
+            .frame(width: 420, height: 310)
+            #endif
+        }
+    }
+
+    @ViewBuilder private func actions(_ edit: OversizedEditReview) -> some View {
+        Button(role: .cancel) {
+            review = nil
+        } label: {
+            Text("Cancel", tableName: "AccountUnlock")
+        }
+        .keyboardShortcut(.cancelAction)
+        Button(role: .destructive) {
+            review = nil
+            busy = true
+            Task {
+                failed = !(await session.discardOversizedEdit(edit))
+                busy = false
+            }
+        } label: {
+            Text("Discard Edit", tableName: "AccountUnlock")
+        }
+        .accessibilityIdentifier("accountUnlock.discardEdit")
     }
 }
 

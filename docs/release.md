@@ -67,6 +67,7 @@ The decision above covers the 1.0 release. The 1.1 source tree adds encryption o
 | Unlock an existing account | `UnlockEncryption.swift` | Apple CommonCrypto PBKDF2-HMAC-SHA256 for a passphrase, CryptoKit SHA-256 and HKDF-SHA256 for recovery, CryptoKit AES Key Wrap for unwrapping |
 | Load the device key for sync | `EncryptedAccountTransport.swift`, `KeychainCredentialStore.swift` | CryptoKit SymmetricKey and the system Keychain with `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` |
 | Store the Debug database locally | `SealedSQLiteStore.swift`, `KeychainCredentialStore.swift` | Apple CryptoKit AES-256-GCM with authenticated account and server context, SHA-256 for stale write detection, independent per-account key in the device-only Keychain while unlocked |
+| Bind a Debug discard confirmation to one unchanged private edit | `OversizedTextDiscard.swift` | Apple CryptoKit HMAC-SHA256 with a random, process-local key. No ticket is persisted or sent. |
 | Match an offline change to the original sharing decision | `EncryptedSharedIntent.swift` | Apple CryptoKit SHA-256 digest of the queued value for local comparison |
 | Protect isolated Debug accounts and drafts | `EncryptedSessionStorage.swift` | Owner-only permissions, backup exclusion and system file protection until first authentication on iOS. The registry and folder names remain outside the sealed database. |
 

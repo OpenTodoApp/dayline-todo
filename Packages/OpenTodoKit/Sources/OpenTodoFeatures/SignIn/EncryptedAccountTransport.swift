@@ -30,7 +30,16 @@ actor EncryptedAccountTransport: MembershipAwareTransport {
     /// This session's claim on the account's key: a newer session of the account, or a
     /// sign-out, expires it (``ContentKeyLedger``).
     private let lease: ContentKeyLedger.Lease
-    private var generation = UUID()
+    #if DEBUG
+    nonisolated let recovery = OversizedEditRecovery()
+    #endif
+    private var generation = UUID() {
+        didSet {
+            #if DEBUG
+            recovery.invalidate()
+            #endif
+        }
+    }
     var sessionID: UUID { generation }
     nonisolated let intentAccount: SharedIntentAccount
     private var closed = false
@@ -139,6 +148,22 @@ actor EncryptedAccountTransport: MembershipAwareTransport {
         return stored
     }
 
+    #if DEBUG
+    /// Never reuse a previous dialog, even if a retry paused for the same reason.
+    func discardOversizedEdit(_ id: UUID) async throws -> Bool {
+        let ticket = generation
+        try check(ticket)
+        guard let offer = recovery.current, offer.id == id else { return false }
+        let saved = try storedKey()
+        guard saved.version == offer.version else { return false }
+        let exchange = EncryptedExchange(cipher: try EncryptedContent(key: SymmetricKey(data: saved.key)))
+        defer { recovery.finish(id) }
+        return try await outbox.discard(offer.proposal, user: user, exchange: exchange) { [recovery, ledger, lease] in
+            recovery.current?.id == id && ledger.isCurrent(lease)
+        }
+    }
+    #endif
+
     func exchange(_ request: SyncRequest) async throws -> SyncResponse {
         try await exchange(request, observation: nil, session: generation)
     }
@@ -147,12 +172,19 @@ actor EncryptedAccountTransport: MembershipAwareTransport {
         -> SyncResponse
     {
         try check(ticket)
+        #if DEBUG
+        let attempt = recovery.invalidate()
+        #endif
         let saved = try storedKey()
         guard try await version(ticket) == saved.version else { throw Failure.profileChanged }
         let authorization = try await outbox.authorizeShared(request, user: user, observation: observation)
         try check(ticket)
         guard authorization.isAuthorized else {
-            if authorization.refused == [.membershipsStale] || authorization.resolution.blocked == [.membershipsUnknown]
+            // An already revoked edit may never leave the device, but a subsequent
+            // membership removal must still reach the store and purge the lost project.
+            let needsRevocationPull = observation == nil && authorization.refused.contains(.projectRevoked)
+            if needsRevocationPull || authorization.refused == [.membershipsStale]
+                || authorization.resolution.blocked == [.membershipsUnknown]
             {
                 throw SyncPreflightError.refreshMemberships
             }
@@ -170,6 +202,13 @@ actor EncryptedAccountTransport: MembershipAwareTransport {
                 request, user: user, exchange: exchange, observation: observation)
             try check(ticket)
             if replaced { throw SyncPreflightError.supersededOversizedText }
+            #if DEBUG
+            // A failed review preflight must not mask the original sync error.
+            if let proposal = try? await outbox.prepareDiscard(request, user: user, exchange: exchange) {
+                try check(ticket)
+                recovery.offer(proposal, attempt: attempt, version: current.version)
+            }
+            #endif
             throw EncryptedExchange.Failure.valueTooLarge
         }
         try check(ticket)
