@@ -14,6 +14,7 @@ package struct SharedDisclosureRequest: Hashable, Sendable {
     /// The operation being confirmed. Edits show only the notes being sent.
     package enum Operation: Hashable, Sendable {
         case moveTaskAcrossScopes
+        case redoMoveTaskAcrossScopes
         case editTaskText(notes: String?)
     }
 
@@ -22,7 +23,7 @@ package struct SharedDisclosureRequest: Hashable, Sendable {
     package var accountID: String
     package var server: URL
     package var user: String
-    /// The command the move is performed as.
+    /// The command the move (or its redo) is performed as.
     package var commandID: CommandID
     package var taskID: TaskID
     /// The task's project before the move; `nil` for the Inbox.
@@ -31,7 +32,8 @@ package struct SharedDisclosureRequest: Hashable, Sendable {
     /// The owner the cached memberships name for the destination; empty when unknown (the
     /// move is then refused at commit time).
     package var ownerID: String
-    /// The task's title, for the dialog. Part of the content the revision covers.
+    /// The task's title, for the dialog. Part of the content the revision covers. For a
+    /// redo, the title of the copy that comes back.
     package var title: String
     /// How many tasks the move copies (the task and its subtasks).
     package var taskCount: Int
@@ -52,7 +54,8 @@ package protocol SharedDisclosureConfirming: Sendable {
 package enum SharedDisclosureError: Error, Hashable, Sendable {
     /// The user did not confirm.
     case declined
-    /// The account, destination, owner or content changed after the user confirmed.
+    /// The account, destination, owner or content changed after the user confirmed, or an
+    /// undo or redo of a confirmed move no longer matches what was disclosed.
     case changed
 }
 
@@ -81,7 +84,7 @@ extension LiveRepository {
         try Task.checkCancellation()
         let now = clock.now()
         let account = SharedIntentAccount(accountID: gate.accountID, server: gate.server, user: gate.user)
-        let writes = try await store.write { tx in
+        let (writes, consent) = try await store.write { tx -> ([FieldWrite], DisclosureConsent?) in
             guard try Self.disclosureRequest(command, gate: gate, me: me, in: tx) == asked else {
                 throw SharedDisclosureError.changed
             }
@@ -89,7 +92,7 @@ extension LiveRepository {
             let writes = try StructurePlanner.plan(command.intent, in: snapshot, now: now)
             guard !writes.isEmpty else { throw SharedDisclosureError.changed }
             try LocalStructure.apply(writes, commandID: command.id, now: now, in: tx)
-            guard let asked else { return writes }
+            guard let asked else { return (writes, nil) }
             // The copies' ops; the originals' tombstones stay personal and unrecorded.
             let created = Set(writes.filter { $0.previous == nil }.map(\.id))
             let ops = try tx.pendingOps(.command(command.id), limit: nil)
@@ -101,9 +104,16 @@ extension LiveRepository {
             try SharedIntentLedger.record(
                 ops, in: asked.destinationProjectID.rawValue, origin: .disclosedPersonal(consent),
                 account: account, at: now, tx: tx)
-            return writes
+            return (writes, consent)
         }
-        structureSteps[command.id] = StructureStep(writes: writes)
+        var step = StructureStep(writes: writes)
+        if let asked, let consent {
+            step.disclosure = StructureDisclosure(
+                account: account, projectID: asked.destinationProjectID, ownerID: asked.ownerID,
+                taskID: asked.taskID, copies: StructurePlanner.taskCopies(in: writes), consent: consent,
+                discloses: true)
+        }
+        structureSteps[command.id] = step
         await syncEngine.trigger(.localChange)
         return true
     }
@@ -136,6 +146,223 @@ extension LiveRepository {
             destinationProjectID: destination, ownerID: membership.ownerID?.rawValue ?? "",
             title: current?.title ?? "", taskCount: StructurePlanner.taskCopies(in: writes).count,
             destinationName: destinationName, contentRevision: writes)
+    }
+}
+
+/// What a structure step of an encrypted session disclosed to a shared project, or took
+/// back from it (issue #81). Kept with the step so that its undo, and the redo after that,
+/// go through the same checks as the confirmed move: the inverse is recorded in the
+/// sharing-intent ledger in its write transaction, and a redo that brings the copies back
+/// asks the user again.
+struct StructureDisclosure: Sendable, Equatable {
+    /// The account the move was confirmed for.
+    var account: SharedIntentAccount
+    var projectID: ProjectID
+    /// The owner the cached memberships named when the user confirmed.
+    var ownerID: String
+    /// The personal task the user confirmed (the root of the copied subtree).
+    var taskID: TaskID
+    /// The copies in the shared project, by personal original.
+    var copies: [String: String]
+    /// The consent the step's copy ops were recorded with.
+    var consent: DisclosureConsent
+    /// `true` while the step leaves the copies live in the project (the move or a redo);
+    /// `false` for an undo that put them in the trash and restored the originals.
+    var discloses: Bool
+
+    /// `true` when `writes` touch only the copies and originals of this disclosure, each
+    /// once and only its `deleted_at`: the copies go to the trash and the originals come
+    /// back when `copiesLive` is `false`, and the other way round when it is `true`.
+    /// Anything else, a write on another entity or field included, is not covered.
+    func covers(_ writes: [FieldWrite], copiesLive: Bool) -> Bool {
+        let copyIDs = Set(copies.values)
+        let originalIDs = Set(copies.keys)
+        guard !copies.isEmpty, copyIDs.count == copies.count, copyIDs.isDisjoint(with: originalIDs),
+            writes.count == copies.count * 2, Set(writes.map(\.id)) == copyIDs.union(originalIDs)
+        else { return false }
+        return writes.allSatisfy { write in
+            guard write.entity == .task, write.field == "deleted_at" else { return false }
+            let trashed = write.value != .null
+            return copyIDs.contains(write.id) ? trashed != copiesLive : trashed == copiesLive
+        }
+    }
+}
+
+extension LiveRepository {
+    /// Undo or redo of a step that disclosed tasks to a shared project, or took them back.
+    func undoDisclosure(_ commandID: CommandID, step: StructureStep, _ disclosure: StructureDisclosure) async throws
+        -> CommandID
+    {
+        guard !step.isUndone else { throw CommandError.alreadyUndone(commandID) }
+        // Only the session the move was confirmed in may undo it: never another account.
+        guard let gate = disclosureGate,
+            disclosure.account == SharedIntentAccount(accountID: gate.accountID, server: gate.server, user: gate.user)
+        else { throw SharedDisclosureError.changed }
+        return disclosure.discloses
+            ? try await withdrawDisclosure(commandID, step: step, disclosure)
+            : try await redisclose(commandID, step: step, disclosure, gate: gate)
+    }
+
+    /// Takes a confirmed move back: the copies go to the trash, the originals come back.
+    ///
+    /// The copies' `deleted_at` ops reach the shared project in plaintext like any of its
+    /// ops, so they are recorded in ``SharedIntentLedger`` in the same transaction, under the
+    /// consent of the move they take back. They carry no personal content: only the moment
+    /// the copies, which the user agreed to disclose, were trashed. The originals' ops stay
+    /// personal and unrecorded. A write the disclosure does not cover, a changed owner or
+    /// a ledger refusal (the project no longer shared, the copies moved elsewhere) writes
+    /// nothing, and the step stays available for undo.
+    private func withdrawDisclosure(_ commandID: CommandID, step: StructureStep, _ disclosure: StructureDisclosure)
+        async throws -> CommandID
+    {
+        let inverse = StructurePlanner.inverse(of: step.writes, now: clock.now())
+        guard !inverse.isEmpty else { throw StructureError.nothingToUndo }
+        structureSteps[commandID]?.isUndone = true
+        let inverseID = CommandID.generate()
+        let now = clock.now()
+        let allowed: [FieldWrite]
+        do {
+            allowed = try await store.write { tx in
+                let allowed = try LocalStructure.withoutRefused(inverse, of: commandID, in: tx)
+                guard !allowed.isEmpty else { throw CommandError.alreadyUndone(commandID) }
+                guard disclosure.covers(allowed, copiesLive: false) else { throw SharedDisclosureError.changed }
+                try Self.requireDestination(of: disclosure, in: tx)
+                try LocalStructure.apply(allowed, commandID: inverseID, now: now, in: tx)
+                try Self.recordCopies(
+                    of: disclosure, command: inverseID, consent: disclosure.consent, at: now, in: tx)
+                return allowed
+            }
+        } catch {
+            structureSteps[commandID]?.isUndone = false
+            throw error
+        }
+        var withdrawn = disclosure
+        withdrawn.discloses = false
+        structureSteps[inverseID] = StructureStep(writes: allowed, disclosure: withdrawn)
+        await syncEngine.trigger(.localChange)
+        return inverseID
+    }
+
+    /// Redo of a confirmed move after its undo: brings the copies back into the shared
+    /// project and trashes the originals again. That discloses the copies anew, so the user
+    /// is asked again, and the request built again in the write transaction (account,
+    /// owner, destination, the rows of copies and originals, the writes) must equal the one
+    /// they confirmed. The copies' ops are recorded with that new consent in the same
+    /// transaction. A refusal, a change or a ledger failure writes nothing and the undo
+    /// stays available for redo.
+    private func redisclose(
+        _ commandID: CommandID, step: StructureStep, _ disclosure: StructureDisclosure, gate: SharedDisclosureGate
+    ) async throws -> CommandID {
+        let redo = StructurePlanner.inverse(of: step.writes, now: clock.now())
+        guard !redo.isEmpty else { throw StructureError.nothingToUndo }
+        guard disclosure.covers(redo, copiesLive: true) else { throw SharedDisclosureError.changed }
+        // Taken before the first suspension: a second redo of the same step is refused
+        // while the user is asked.
+        structureSteps[commandID]?.isUndone = true
+        let redoID = CommandID.generate()
+        let written: (writes: [FieldWrite], consent: DisclosureConsent)
+        do {
+            let asked = try await store.read { tx in
+                try Self.redisclosure(of: disclosure, writes: redo, commandID: redoID, gate: gate, in: tx)
+            }
+            guard await gate.presenter.confirm(asked.request) else { throw SharedDisclosureError.declined }
+            try Task.checkCancellation()
+            let now = clock.now()
+            written = try await store.write { tx -> (writes: [FieldWrite], consent: DisclosureConsent) in
+                let current = try Self.redisclosure(
+                    of: disclosure, writes: redo, commandID: redoID, gate: gate, in: tx)
+                guard current == asked else { throw SharedDisclosureError.changed }
+                let allowed = try LocalStructure.withoutRefused(redo, of: commandID, in: tx)
+                guard !allowed.isEmpty else { throw CommandError.alreadyUndone(commandID) }
+                // All of the redo or nothing: never the copies without the originals' trash.
+                guard allowed == redo else { throw SharedDisclosureError.changed }
+                try LocalStructure.apply(allowed, commandID: redoID, now: now, in: tx)
+                let consent = DisclosureConsent(
+                    user: disclosure.account.user, projectID: disclosure.projectID.rawValue,
+                    source: ScopeEntity(kind: EntityKind.task.rawValue, id: disclosure.taskID.rawValue),
+                    grantedAt: now)
+                try Self.recordCopies(of: disclosure, command: redoID, consent: consent, at: now, in: tx)
+                return (allowed, consent)
+            }
+        } catch {
+            structureSteps[commandID]?.isUndone = false
+            throw error
+        }
+        var disclosed = disclosure
+        disclosed.consent = written.consent
+        disclosed.discloses = true
+        structureSteps[redoID] = StructureStep(writes: written.writes, disclosure: disclosed)
+        await syncEngine.trigger(.localChange)
+        return redoID
+    }
+
+    /// The request a redo asks the user to confirm, with the rows it was built from.
+    struct Redisclosure: Equatable, Sendable {
+        var request: SharedDisclosureRequest
+        /// The originals and their copies as stored, in a fixed order: any change of them
+        /// while the user is asked refuses the redo.
+        var rows: [TaskItem?]
+    }
+
+    static func redisclosure(
+        of disclosure: StructureDisclosure, writes: [FieldWrite], commandID: CommandID, gate: SharedDisclosureGate,
+        in tx: any LocalStoreTransaction
+    ) throws -> Redisclosure {
+        try requireDestination(of: disclosure, in: tx)
+        guard let project = try tx.project(disclosure.projectID), !project.name.isEmpty,
+            !EncryptedValue.isEncrypted(project.name)
+        else { throw SharedDisclosureError.changed }
+        let shared = Set(try TeamDirectory.read(tx).map(\.projectID))
+        let originals = disclosure.copies.keys.sorted()
+        var rows: [TaskItem?] = []
+        for original in originals {
+            guard let copy = disclosure.copies[original],
+                let originalRow = try WriteSafety.current(TaskID(original), in: tx),
+                let copyRow = try WriteSafety.current(TaskID(copy), in: tx),
+                // The copies are still in the project, the originals still personal.
+                copyRow.projectID == disclosure.projectID,
+                originalRow.projectID.map({ !shared.contains($0) }) ?? true
+            else { throw SharedDisclosureError.changed }
+            rows += [originalRow, copyRow]
+        }
+        guard let rootCopy = disclosure.copies[disclosure.taskID.rawValue],
+            let root = try WriteSafety.current(TaskID(rootCopy), in: tx),
+            let original = try WriteSafety.current(disclosure.taskID, in: tx)
+        else { throw SharedDisclosureError.changed }
+        let request = SharedDisclosureRequest(
+            operation: .redoMoveTaskAcrossScopes, accountID: gate.accountID, server: gate.server, user: gate.user,
+            commandID: commandID, taskID: disclosure.taskID, sourceProjectID: original.projectID,
+            destinationProjectID: disclosure.projectID, ownerID: disclosure.ownerID, title: root.title,
+            taskCount: disclosure.copies.count, destinationName: project.name, contentRevision: writes)
+        return Redisclosure(request: request, rows: rows)
+    }
+
+    /// Throws ``SharedDisclosureError/changed`` unless the cached memberships still list the
+    /// project with the owner named when the user confirmed.
+    static func requireDestination(of disclosure: StructureDisclosure, in tx: any LocalStoreTransaction) throws {
+        guard let membership = try TeamDirectory.read(tx).first(where: { $0.projectID == disclosure.projectID }),
+            let owner = membership.ownerID?.rawValue, !owner.isEmpty, owner == disclosure.ownerID
+        else { throw SharedDisclosureError.changed }
+    }
+
+    /// Records the ops of `command` on the copies of `disclosure` in the ledger. The
+    /// command must consist of exactly the copies' and the originals' `deleted_at` ops, one
+    /// each: nothing else it queued is ever authorized for the project.
+    static func recordCopies(
+        of disclosure: StructureDisclosure, command: CommandID, consent: DisclosureConsent, at now: Date,
+        in tx: any LocalStoreTransaction
+    ) throws {
+        let copyIDs = Set(disclosure.copies.values)
+        let originalIDs = Set(disclosure.copies.keys)
+        let ops = try tx.pendingOps(.command(command), limit: nil)
+        guard ops.count == disclosure.copies.count * 2,
+            ops.allSatisfy({ $0.entity.kind == .task && $0.field == "deleted_at" }),
+            Set(ops.map(\.entity.id)) == copyIDs.union(originalIDs)
+        else { throw SharedDisclosureError.changed }
+        let copyOps = ops.filter { copyIDs.contains($0.entity.id) }.map(\.id)
+        try SharedIntentLedger.record(
+            copyOps, in: disclosure.projectID.rawValue, origin: .disclosedPersonal(consent),
+            account: disclosure.account, at: now, tx: tx)
     }
 }
 #endif

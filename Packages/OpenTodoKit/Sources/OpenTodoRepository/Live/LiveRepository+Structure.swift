@@ -8,6 +8,12 @@ struct StructureStep: Sendable {
     /// The field writes it queued; empty while it is being performed.
     var writes: [FieldWrite]
     var isUndone = false
+    #if canImport(CryptoKit)
+    /// Set when the step put tasks of an encrypted session into a shared project or took
+    /// them back (issue #81): its undo then goes through
+    /// ``LiveRepository/undoDisclosure(_:step:_:)``.
+    var disclosure: StructureDisclosure?
+    #endif
 
     /// The task that took `id`'s place in one of `steps` (issue #334): its copy while the
     /// step stands, its original once the step is undone.
@@ -75,9 +81,13 @@ extension LiveRepository {
     /// (issue #26): the refused write is not sent again. A name that sync brought end-to-end
     /// encrypted since is never written over (issue #32): the undo, or redo, is refused whole
     /// in its write transaction (``LocalStructure/apply(_:commandID:now:in:)``) and stays
-    /// available.
+    /// available. A step that disclosed tasks to a shared project in an encrypted session,
+    /// or took them back, is undone with the disclosure checks (issue #81).
     func undoStructure(_ commandID: CommandID) async throws -> CommandID {
         guard let step = structureSteps[commandID] else { throw CommandError.unknownCommand(commandID) }
+        #if canImport(CryptoKit)
+        if let disclosure = step.disclosure { return try await undoDisclosure(commandID, step: step, disclosure) }
+        #endif
         guard !step.isUndone else { throw CommandError.alreadyUndone(commandID) }
         let inverse = StructurePlanner.inverse(of: step.writes, now: clock.now())
         guard !inverse.isEmpty else { throw StructureError.nothingToUndo }
