@@ -164,6 +164,9 @@ public enum HelpKeys {
             ["Control", "Option", "Shift", "Command", "Return", "Delete", "위쪽 화살표", "아래쪽 화살표", "쉼표", "물음표"]
         case .traditionalChinese:
             ["Control", "Option", "Shift", "Command", "Return", "Delete", "向上鍵", "向下鍵", "逗號", "問號"]
+        case .arabic:
+            ["Control", "Option", "Shift", "Command", "Return", "Delete",
+             "سهم لأعلى", "سهم لأسفل", "فاصلة", "علامة استفهام"]
         }
     }
 

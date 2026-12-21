@@ -18,6 +18,7 @@ public enum HelpLanguage: String, CaseIterable, Sendable {
     case japanese = "ja"
     case korean = "ko"
     case traditionalChinese = "zh-Hant"
+    case arabic = "ar"
 
     /// The language for an interface in `locale`, or English when Help isn't written in it.
     /// Chinese follows its script: zh-CN and zh-SG read Simplified, zh-TW, zh-HK and zh-MO

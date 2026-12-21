@@ -19,6 +19,7 @@ public enum DemoLanguage: String, CaseIterable, Sendable {
     case japanese = "ja"
     case korean = "ko"
     case traditionalChinese = "zh-Hant"
+    case arabic = "ar"
 
     /// The demo for an interface in `locale`, or English when the demo isn't written in it.
     /// Chinese follows its script: zh-CN and zh-SG read Simplified, zh-TW, zh-HK and zh-MO
@@ -482,6 +483,38 @@ private struct DemoText {
             placeSearch = [
                 ("郵局", "範例市範例路 1 號"), ("市場廣場郵局", "範例市市場廣場 3 號"), ("包裹寄物櫃", "範例市範例路 12 號"),
                 ("五金行", "範例市樣板路 20 號"), ("園藝中心", "範例市虛構大道 8 號"),
+            ]
+        case .arabic:
+            visit = "زيارة Caschys Blog"
+            read = "قراءة مقال على Caschys Blog"
+            google = "إضافة Caschys Blog كمصدر مفضّل على Google"
+            social = "متابعة Caschys Blog على وسائل التواصل الاجتماعي"
+            review = "قراءة مراجعة قبل عملية الشراء القادمة"
+            rss = "إضافة Caschys Blog إلى قارئ RSS"
+            latestArticles = "أحدث المقالات"
+            chooseSource = "اختيار المصدر"
+            reviews = "المراجعات"
+            rssFeed = "موجز RSS"
+            home = "المنزل"
+            tasks = [
+                .buyMilk: "شراء الحليب", .renewPassport: "تجديد جواز السفر",
+                .callPlumber: "الاتصال بالسبّاك بسبب تسرّب صنبور المطبخ", .packGymBag: "تجهيز حقيبة النادي الرياضي",
+                .dentist: "موعد طبيب الأسنان", .libraryBooks: "إعادة الكتب إلى المكتبة", .waterPlants: "سقي النباتات",
+            ]
+            taskLocations = [.renewPassport: "مكتب الجوازات", .libraryBooks: "المكتبة"]
+            labels = [.errands: "مهام خارجية", .phone: "مكالمات", .waiting: "بانتظار رد من الآخرين"]
+            places = [
+                .postOffice: ("مكتب البريد", "شارع المثال 1، مدينة النموذج"),
+                .gym: ("النادي الرياضي", "جادة العيّنة 5، مدينة النموذج"),
+                .office: ("المكتب", "طريق الافتراض 10، مدينة النموذج"),
+                .oldFlat: ("الشقة القديمة", "زقاق الخيال 7، مدينة النموذج"),
+            ]
+            placeSearch = [
+                ("مكتب البريد", "شارع المثال 1، مدينة النموذج"),
+                ("مكتب بريد ساحة السوق", "ساحة السوق 3، مدينة النموذج"),
+                ("خزانة الطرود", "شارع المثال 12، مدينة النموذج"),
+                ("متجر الأدوات", "جادة العيّنة 20، مدينة النموذج"),
+                ("مشتل الحدائق", "طريق الافتراض 8، مدينة النموذج"),
             ]
         }
     }
