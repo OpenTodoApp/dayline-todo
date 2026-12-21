@@ -84,7 +84,7 @@ public final class KeychainCredentialStore: CredentialStore {
         let name = CredentialItemName.account(account, kind)
         var data: Data?
         let status = perform { query in
-            if kind == .contentKey && query[kSecUseDataProtectionKeychain as String] == nil {
+            if kind.requiresUnlockedDevice && query[kSecUseDataProtectionKeychain as String] == nil {
                 return errSecMissingEntitlement
             }
             var query = query
@@ -113,7 +113,7 @@ public final class KeychainCredentialStore: CredentialStore {
         let name = CredentialItemName.account(account, kind)
         let data = try CredentialItemName.encode(credential)
         let status = perform { query in
-            if kind == .contentKey && query[kSecUseDataProtectionKeychain as String] == nil {
+            if kind.requiresUnlockedDevice && query[kSecUseDataProtectionKeychain as String] == nil {
                 return errSecMissingEntitlement
             }
             var query = query
@@ -121,7 +121,7 @@ public final class KeychainCredentialStore: CredentialStore {
             var attributes: [String: Any] = [kSecValueData as String: data]
             if query[kSecUseDataProtectionKeychain as String] != nil {
                 attributes[kSecAttrAccessible as String] =
-                    kind == .contentKey
+                    kind.requiresUnlockedDevice
                     ? kSecAttrAccessibleWhenUnlockedThisDeviceOnly : kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
             }
             let updated = SecItemUpdate(query as CFDictionary, attributes as CFDictionary)

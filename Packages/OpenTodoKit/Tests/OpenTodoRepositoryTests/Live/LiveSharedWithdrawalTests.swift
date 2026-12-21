@@ -66,6 +66,7 @@ struct LiveSharedWithdrawalTests {
         await h.repository.refresh()
         try await h.store.write { tx in
             try tx.setSyncMetadata(Data(Self.me.rawValue.utf8), for: AccountIdentity.key)
+            try tx.setSyncMetadata(Data([1]), for: AccountBoundDatabase.encryptionMarker)
         }
         let gate = SharedDisclosureGate(
             accountID: Self.account.accountID, server: Self.server, user: Self.me.rawValue,
@@ -242,7 +243,22 @@ struct LiveSharedWithdrawalTests {
         #expect(requests.all.count == 1)
         #expect(try await h.task("theirs")?.isDeleted == true)
         #expect(try await h.task(next)?.projectID == "garden")
-        #expect(try await authorization(h).isAuthorized)
+        #expect(try await self.authorization(h).isAuthorized)
+    }
+
+    @Test("Losing the encryption marker blocks restoration before asking")
+    func missingMarker() async throws {
+        let requests = Requests()
+        let (h, repository) = try await session(requests)
+        let (moveID, copy) = try await moveOut(h, repository)
+        try await attempt(moveID, h)
+        try await h.store.write { try $0.setSyncMetadata(nil, for: AccountBoundDatabase.encryptionMarker) }
+        let before = try await h.outbox()
+        await #expect(throws: SharedDisclosureError.changed) { try await repository.undo(moveID) }
+        #expect(requests.all.isEmpty)
+        #expect(try await h.outbox() == before)
+        #expect(try await h.task(copy)?.isDeleted == false)
+        #expect(try await h.task("theirs")?.isDeleted == true)
     }
 
     @Test("A declined restore writes nothing and stays available")

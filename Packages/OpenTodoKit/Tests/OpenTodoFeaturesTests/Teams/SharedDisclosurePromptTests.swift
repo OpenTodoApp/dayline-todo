@@ -67,12 +67,13 @@ struct SharedDisclosurePromptTests {
         #expect(await answer.value)
     }
 
-    @Test("Restoring a shared task identifies the deletion and shows the notes again")
-    func restore() async throws {
+    @Test("A restore flags a private copy going to Trash only for a move", arguments: [false, true])
+    func restore(fromPrivate: Bool) async throws {
         let prompt = SharedDisclosurePrompt()
         let window = UUID()
         prompt.attach(window)
         var restore = request()
+        restore.sourceProjectID = fromPrivate ? nil : restore.destinationProjectID
         restore.operation = .createSharedTask(notes: "Previously shared")
         restore.contentRevision = [
             FieldWrite(.task, "own", "deleted_at", .json(Data("null".utf8)), previous: .json(Data("1234".utf8)))
@@ -81,6 +82,7 @@ struct SharedDisclosurePromptTests {
         _ = try #require(await pending(prompt))
         let shown = try #require(prompt.presentation(in: window))
         #expect(shown.isRestoration && shown.isCreation)
+        #expect(shown.trashesPrivateCopy == fromPrivate)
         #expect(shown.editedNotes == "Previously shared")
         prompt.answer(shown, confirmed: false)
         #expect(await !answer.value)

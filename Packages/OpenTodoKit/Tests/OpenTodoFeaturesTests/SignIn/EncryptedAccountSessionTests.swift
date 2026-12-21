@@ -38,6 +38,38 @@ struct EncryptedAccountSessionTests {
             signedInAt: Date())
     }
 
+    @Test("The Debug opener keeps a separate local key across close and protects pending edits on disk")
+    @MainActor
+    func sealedReopen() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appendingPathComponent("store.sqlite")
+        func open() throws -> OpenedRepository {
+            try OpenedRepository.encrypted(
+                databaseAt: url, account: account(), client: client, credentials: credentials,
+                prompt: SharedDisclosurePrompt())
+        }
+        let first = try open()
+        let title = "Synthetic unsent edit " + UUID().uuidString
+        let task = TaskItem(id: .generate(), title: title, createdAt: Date())
+        _ = try await first.repository.perform(.create(id: .generate(), task: task))
+        await first.close?()
+        #expect(try credentials.credential(.contentKey, for: owner) == nil)
+        #expect(try credentials.credential(.databaseKey, for: owner) != nil)
+        #expect(try Data(contentsOf: url).range(of: Data(title.utf8)) == nil)
+        let second = try open()
+        var iterator = second.repository.task(task.id).makeAsyncIterator()
+        let result = await iterator.next()
+        #expect(result??.title == title)
+        await second.close?()
+        try credentials.removeAll(for: owner)
+        let saved = try Data(contentsOf: url)
+        #expect(throws: DatabaseUnavailable(.openFailed)) { try open() }
+        #expect(try Data(contentsOf: url) == saved)
+        #expect(try credentials.credential(.databaseKey, for: owner) == nil)
+    }
+
     /// The account's repository and session transport on `store`, as the Debug opener makes them.
     private func openSession(
         _ store: any LocalStore, userID: String? = "u", profile: String = Self.encrypted

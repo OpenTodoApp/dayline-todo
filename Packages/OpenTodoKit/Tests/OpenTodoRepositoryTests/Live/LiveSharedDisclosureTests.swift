@@ -736,7 +736,11 @@ extension LiveSharedDisclosureTests {
         let confirmer = Confirmer { _ in true }
         let (h, repository) = try await session(confirmer)
         var (_, deletion, before) = try await undoneAttemptedCreation(h, repository, acknowledged: acknowledged)
-        if acknowledged { try await attempt(h, deletion, acknowledged: true) }
+        if acknowledged {
+            try await attempt(h, deletion, acknowledged: true)
+            before = try await h.outbox()
+            try #require(before.isEmpty)
+        }
 
         for cycle in 1...3 {
             // Restore: asks again with the exact content and destination, records every op.

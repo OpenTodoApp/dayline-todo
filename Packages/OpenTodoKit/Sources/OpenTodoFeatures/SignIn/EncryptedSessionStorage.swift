@@ -6,8 +6,8 @@ import Darwin
 #endif
 
 /// The on-disk hardening of the Debug `EncryptedSessions` folder (issue #81): the account
-/// list, each account's decrypted SQLite store with its `-wal`, `-shm` and `-journal`
-/// sidecars, the drafts and ledgers next to it. No cryptography of its own, only Apple
+/// list, each account's sealed database and any legacy SQLite files and
+/// sidecars, drafts and ledgers. No cryptography of its own, only Apple
 /// file APIs:
 ///
 /// - **File protection** (iOS, watchOS): every folder and file gets

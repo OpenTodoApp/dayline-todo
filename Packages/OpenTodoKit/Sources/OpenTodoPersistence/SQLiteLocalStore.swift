@@ -30,6 +30,7 @@ public final class SQLiteLocalStore: LocalStore {
     typealias ReadFaultInjector = @Sendable () throws -> Void
 
     private let writer: any DatabaseWriter
+    private let prepareCommit: (@Sendable (Database) throws -> Void)?
     private let faultInjector: FaultInjector?
     private let reminderCache: ReminderSnapshotCache
     private let completedCounter: CompletedTaskCounter
@@ -72,9 +73,11 @@ public final class SQLiteLocalStore: LocalStore {
 
     init(
         writer: any DatabaseWriter, faultInjector: FaultInjector?, readFaultInjector: ReadFaultInjector? = nil,
+        prepareCommit: (@Sendable (Database) throws -> Void)? = nil,
         retryDelay: @escaping @Sendable (Int) -> Duration = { SQLiteLocalStore.retryDelay(afterFailures: $0) }
     ) throws {
         self.writer = writer
+        self.prepareCommit = prepareCommit
         self.faultInjector = faultInjector
         self.readFaultInjector = readFaultInjector
         self.retryDelay = retryDelay
@@ -183,7 +186,12 @@ public final class SQLiteLocalStore: LocalStore {
     public func write<R: Sendable>(_ body: @Sendable (any LocalStoreTransaction) throws -> R) async throws -> R {
         let faultInjector = faultInjector
         return try await writer.write { db in
-            try body(SQLiteTransaction(db: db, faultInjector: faultInjector))
+            let changes = db.totalChangesCount
+            let result = try body(SQLiteTransaction(db: db, faultInjector: faultInjector))
+            if let prepareCommit = self.prepareCommit, db.totalChangesCount != changes {
+                try prepareCommit(db)
+            }
+            return result
         }
     }
 

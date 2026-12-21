@@ -73,13 +73,15 @@ package struct AccountBoundDatabase: Sendable {
 }
 
 extension LiveRepository {
-    /// Opens the account's database like ``open(databaseAt:client:clock:calendar:calendars:options:dayChanges:userID:)``,
+    #if DEBUG && canImport(Darwin)
+    /// Opens the account's sealed local database like ``open(databaseAt:client:clock:calendar:calendars:options:dayChanges:userID:)``,
     /// but every exchange goes through the transport `makeTransport` builds on this database
     /// (issue #81, Debug only for now), and nothing else sends the account's content to the
     /// server: no occurrence actions, no Quick Add parsing and no place search. The server's
     /// version, the account (`GET /api/v1/me`) and profile pictures still use `client`.
     package static func openAccountBound(
         databaseAt fileURL: URL,
+        loadKey: () throws -> Data?, saveKey: (Data) throws -> Void,
         accountID: String,
         client: OpenTodoClient,
         userID: UserID? = nil,
@@ -87,12 +89,16 @@ extension LiveRepository {
         transport makeTransport: (AccountBoundDatabase) throws -> any SyncTransport
     ) throws -> LiveRepository {
         try accountBound(
-            store: try SQLiteLocalStore(restrictedFileURL: fileURL), accountID: accountID, client: client, userID: userID,
+            store: try SQLiteLocalStore.sealed(
+                at: fileURL, accountID: accountID, server: client.server.baseURL, loadKey: loadKey, saveKey: saveKey),
+            accountID: accountID, client: client, userID: userID,
             avatarFolder: nil, confirmDisclosure: confirmDisclosure,
             transport: makeTransport)
     }
 
-    /// ``openAccountBound(databaseAt:accountID:client:userID:confirmDisclosure:transport:)`` on a store that is
+    #endif
+
+    /// A repository for a store that is
     /// already open (tests use an in-memory one).
     package static func accountBound(
         store: any LocalStore,

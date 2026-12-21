@@ -388,7 +388,7 @@ extension LiveRepository {
     /// Restoring the original writes to the shared project, so the user is asked first
     /// with ``SharedDisclosureRequest/Operation/createSharedTask(notes:)`` whose content is
     /// only the original's `deleted_at` restore (the prompt shows it as a restoration; no
-    /// notes, and nothing of the personal copy). The request and the state it is bound to
+    /// personal copy data, only the original title and notes). The request and the state it is bound to
     /// (``WithdrawalRestore``) are built before the prompt and again in the write
     /// transaction; any difference writes nothing. Only the original's restore op is
     /// recorded in ``SharedIntentLedger`` (``SharingOrigin/shared``), in the same
@@ -530,7 +530,9 @@ struct WithdrawalRestore: Sendable {
         // and nothing queued that attaches to either.
         var queued: [OpID] = []
         for op in try tx.pendingOps(.all, limit: nil) {
-            if op.commandID == move, op.status.isRejected { throw SharedDisclosureError.changed }
+            if op.commandID == move, op.status.isRejected || op.status.isFailed {
+                throw SharedDisclosureError.changed
+            }
             if op.entity == .task(original) || op.entity == .task(copy) {
                 guard op.commandID == move else { throw SharedDisclosureError.changed }
                 queued.append(op.id)
@@ -542,7 +544,7 @@ struct WithdrawalRestore: Sendable {
             }
         }
         let request = SharedDisclosureRequest(
-            operation: .createSharedTask(notes: nil), accountID: gate.accountID, server: gate.server,
+            operation: .createSharedTask(notes: row.notes), accountID: gate.accountID, server: gate.server,
             user: gate.user, commandID: restoreID, taskID: original, sourceProjectID: copied.projectID,
             destinationProjectID: project, ownerID: owner, title: row.title, taskCount: 1,
             destinationName: source.name, contentRevision: restore)

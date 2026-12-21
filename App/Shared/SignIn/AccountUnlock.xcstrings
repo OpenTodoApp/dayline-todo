@@ -1,6 +1,107 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Restoring the shared task moves your private copy to Trash." : {
+      "comment" : "Undo a move out of a shared project after sync.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عند استعادة المهمة المشتركة، ستُنقل نسختك الخاصة إلى سلة المهملات."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim Wiederherstellen der geteilten Aufgabe wird deine private Kopie in den Papierkorb verschoben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restoring the shared task moves your private copy to Trash."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al restaurar la tarea compartida, tu copia privada se moverá a la papelera."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si vous restaurez la tâche partagée, votre copie privée sera placée dans la corbeille."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शेयर किया गया कार्य बहाल करने पर आपकी निजी कॉपी ट्रैश में चली जाएगी।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ripristini l’attività condivisa, la tua copia privata verrà spostata nel cestino."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共有タスクを復元すると、個人用のコピーはゴミ箱に移動します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유 작업을 복원하면 개인 사본이 휴지통으로 이동합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als je de gedeelde taak herstelt, wordt je privékopie naar de prullenmand verplaatst."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po przywróceniu udostępnionego zadania Twoja prywatna kopia trafi do kosza."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ao restaurar a tarefa compartilhada, sua cópia privada será movida para o lixo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При восстановлении общей задачи ваша личная копия переместится в корзину."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paylaşılan görev geri yüklendiğinde kişisel kopyanız Çöp Sepeti’ne taşınır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复共享任务后，你的私人副本将移到废纸篓。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回復共享任務後，你的私人副本會移到垃圾桶。"
+          }
+        }
+      }
+    },
     "Account" : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {

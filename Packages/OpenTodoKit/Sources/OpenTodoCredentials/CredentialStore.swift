@@ -24,6 +24,18 @@ public enum CredentialKind: String, Hashable, Sendable, Codable, CaseIterable {
     case accessToken = "cf-access-token"
     /// The local account content key and its binding. Never used as an HTTP credential.
     case contentKey = "content-key"
+    #if DEBUG
+    /// Per-installation key for an opt-in account's sealed local database. Never sent to a server.
+    case databaseKey = "database-key"
+    #endif
+
+    var requiresUnlockedDevice: Bool {
+        #if DEBUG
+        if self == .databaseKey { return true }
+        #endif
+        return self == .contentKey
+    }
+
     // Mode C (a user-entered service token) is designed but not built (decision D4); it
     // would add `accessClientID` and `accessClientSecret` here.
 }

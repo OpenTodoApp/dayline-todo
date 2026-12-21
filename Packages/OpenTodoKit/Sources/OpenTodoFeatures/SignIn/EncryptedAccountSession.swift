@@ -263,23 +263,36 @@ private final class StatusChannel: Sendable {
 extension OpenedRepository {
     /// Opens the account's own database with an ``EncryptedSessionTransport`` (issue #81,
     /// ``EncryptedSessionOptIn``). The repository sends no content outside that transport
-    /// (``LiveRepository/openAccountBound(databaseAt:accountID:client:userID:confirmDisclosure:transport:)``),
+    /// (``LiveRepository/openAccountBound(databaseAt:loadKey:saveKey:accountID:client:userID:confirmDisclosure:transport:)``),
     /// and closing the session ends the transport and removes its key.
     static func encrypted(
         databaseAt url: URL, account: StoredAccount, client: OpenTodoClient, credentials: any CredentialStore,
         prompt: SharedDisclosurePrompt
     ) throws -> OpenedRepository {
+        guard !account.id.rawValue.isEmpty, account.account.server.url == client.server.baseURL else {
+            throw EncryptedSessionTransport.Failure.blocked(.wrongAccount)
+        }
         var made: EncryptedSessionTransport?
         let repository = try LiveRepository.openAccountBound(
-            databaseAt: url, accountID: account.id.rawValue, client: client,
+            databaseAt: url,
+            loadKey: {
+                guard let item = try credentials.credential(.databaseKey, for: account.id) else { return nil }
+                guard let data = Data(base64Encoded: item.value) else { throw CredentialStoreError.unreadable }
+                return data
+            },
+            saveKey: { bytes in
+                try credentials.setCredential(
+                    StoredCredential(value: bytes.base64EncodedString()), .databaseKey, for: account.id)
+            },
+            accountID: account.id.rawValue, client: client,
             userID: account.account.userID.flatMap { $0.isEmpty ? nil : UserID($0) },
-            confirmDisclosure: prompt
-        ) { database in
-            let gate = try EncryptedSessionTransport(
-                account: account, client: client, credentials: credentials, database: database)
-            made = gate
-            return gate
-        }
+            confirmDisclosure: prompt,
+            transport: { database in
+                let gate = try EncryptedSessionTransport(
+                    account: account, client: client, credentials: credentials, database: database)
+                made = gate
+                return gate
+            })
         guard let made else { throw EncryptedSessionTransport.Failure.blocked(.wrongAccount) }
         var opened = encrypted(repository, gate: made, client: client)
         opened.disclosurePrompt = prompt

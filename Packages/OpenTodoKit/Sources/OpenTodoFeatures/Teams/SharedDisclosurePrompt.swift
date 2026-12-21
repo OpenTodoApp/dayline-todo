@@ -6,7 +6,7 @@ import OpenTodoRepository
 /// Asks the user, one change at a time, whether a task of their encrypted account may go,
 /// unencrypted, to the members of a shared project (issue #81). Only the opt-in encrypted
 /// Debug session injects it into its repository
-/// (``LiveRepository/openAccountBound(databaseAt:accountID:client:userID:confirmDisclosure:transport:)``).
+/// (``LiveRepository/openAccountBound(databaseAt:loadKey:saveKey:accountID:client:userID:confirmDisclosure:transport:)``).
 ///
 /// The screen shows ``pending`` and calls ``answer(_:)`` with the user's choice. Anything
 /// but an explicit confirmation of the shown request is a refusal: a second request while
@@ -28,6 +28,7 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         public let isTextEdit: Bool
         public let isCreation: Bool
         public let isRestoration: Bool
+        public let trashesPrivateCopy: Bool
         public let editedNotes: String?
         public let clearsNotes: Bool
         public let completion: Bool?
@@ -93,11 +94,14 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         }
         let date = value("due")
         let due = date.flatMap { try? JSONDecoder().decode(Due.self, from: $0) }
+        let restores =
+            isCreation
+            && request.contentRevision.contains { $0.field == "deleted_at" && $0.previous != nil }
         let shown = Presentation(
             title: request.title, project: request.destinationName, count: request.taskCount,
             isTextEdit: isTextEdit, isCreation: isCreation,
-            isRestoration: isCreation
-                && request.contentRevision.contains { $0.field == "deleted_at" && $0.previous != nil },
+            isRestoration: restores,
+            trashesPrivateCopy: restores && request.sourceProjectID != request.destinationProjectID,
             editedNotes: editedNotes,
             clearsNotes: isTextEdit && value("description") != nil && (editedNotes ?? "").isEmpty,
             completion: isTextEdit ? value("completed_at").map { $0 != Data("null".utf8) } : nil,

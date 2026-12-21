@@ -59,15 +59,16 @@ The source is [roadmap.md](roadmap.md). Run `python3 scripts/release/roadmap.py 
 
 ### 1.1 development update (2026-12-21)
 
-The decision above covers the 1.0 release. The 1.1 source tree adds encryption of personal content for already encrypted accounts. This is separate from authentication. The development transport keeps a decrypted working copy in the local database. Shared workspaces and metadata require separate review. The inventory includes code even when the release UI cannot reach it.
+The decision above covers the 1.0 release. The 1.1 source tree adds encryption of personal content for already encrypted accounts. This is separate from authentication. The opt-in Debug session holds the decrypted SQLite working copy in memory and stores a sealed image on disk. Shared workspaces and metadata require separate review. The inventory includes code even when the release UI cannot reach it.
 
 | Purpose | Source | Implementation |
 | --- | --- | --- |
 | Read and write protected fields | `EncryptedContent.swift`, called by `EncryptedExchange.swift` | Apple CryptoKit AES-256-GCM with authenticated register context |
 | Unlock an existing account | `UnlockEncryption.swift` | Apple CommonCrypto PBKDF2-HMAC-SHA256 for a passphrase, CryptoKit SHA-256 and HKDF-SHA256 for recovery, CryptoKit AES Key Wrap for unwrapping |
 | Load the device key for sync | `EncryptedAccountTransport.swift`, `KeychainCredentialStore.swift` | CryptoKit SymmetricKey and the system Keychain with `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` |
+| Store the Debug database locally | `SealedSQLiteStore.swift`, `KeychainCredentialStore.swift` | Apple CryptoKit AES-256-GCM with authenticated account and server context, SHA-256 for stale write detection, independent per-account key in the device-only Keychain while unlocked |
 | Match an offline change to the original sharing decision | `EncryptedSharedIntent.swift` | Apple CryptoKit SHA-256 digest of the queued value for local comparison |
-| Protect isolated Debug accounts and drafts | `EncryptedSessionStorage.swift` | Owner-only permissions, backup exclusion and system file protection until first authentication on iOS. The local database contains decrypted data. |
+| Protect isolated Debug accounts and drafts | `EncryptedSessionStorage.swift` | Owner-only permissions, backup exclusion and system file protection until first authentication on iOS. The registry and folder names remain outside the sealed database. |
 
 Before distributing 1.1, review the actual archive and the complete inventory against [Apple's encryption documentation table](https://developer.apple.com/help/app-store-connect/reference/app-information/export-compliance-documentation-for-encryption/) and [export compliance overview](https://developer.apple.com/help/app-store-connect/manage-app-information/overview-of-export-compliance/). Confirm the answers for every distribution territory, including France, and record the owner's decision here. The inventory tests check the source changes. They cannot establish an exemption. The existing declaration remains unchanged pending that review.
 

@@ -482,6 +482,11 @@ private struct DisclosureHost: ViewModifier {
                             Text(
                                 "Project members and the server can read these tasks and their notes without end-to-end encryption.",
                                 tableName: "AccountUnlock")
+                            if request.trashesPrivateCopy {
+                                Text(
+                                    "Restoring the shared task moves your private copy to Trash.",
+                                    tableName: "AccountUnlock")
+                            }
                             Button(role: .destructive) {
                                 prompt.answer(request, confirmed: true)
                             } label: {

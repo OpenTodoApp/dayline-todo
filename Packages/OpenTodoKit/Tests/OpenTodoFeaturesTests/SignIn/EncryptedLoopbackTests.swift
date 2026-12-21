@@ -45,6 +45,8 @@ struct EncryptedLoopbackTests {
             if request.taskID == createdTask {
                 return (request.operation == .createSharedTask(notes: "Shared note") && request.title == "New task")
                     || (request.operation == .editTaskText(notes: nil) && request.title == "Updated task")
+                    || (request.operation == .createSharedTask(notes: "Shared note") && request.title == "Updated task"
+                        && request.contentRevision.map(\.field) == ["deleted_at"] && request.sourceProjectID == nil)
             }
             if case .editTaskText(notes: nil) = request.operation {
                 return request.taskID == editedTask && request.sourceProjectID?.rawValue == destination
@@ -64,10 +66,17 @@ struct EncryptedLoopbackTests {
 
         init(
             server: ServerAddress, client: OpenTodoClient, user: String, confirmation: ConfirmFixture? = nil,
-            batchSize: Int = 500
+            directory: URL, batchSize: Int = 500
         ) async throws {
-            let store = try SQLiteLocalStore.inMemory()
-            let owner = AccountID(rawValue: UUID().uuidString)
+            let owner = AccountID.generate()
+            let credentials = InMemoryCredentialStore()
+            let store = try SQLiteLocalStore.sealed(
+                at: directory.appendingPathComponent(owner.rawValue), accountID: owner.rawValue, server: server.url,
+                loadKey: { nil },
+                saveKey: { bytes in
+                    try credentials.setCredential(
+                        StoredCredential(value: bytes.base64EncodedString()), .databaseKey, for: owner)
+                })
             let account = SignedInAccount(server: server, connectionMode: .tunnelOnly, userID: user)
             var opened: EncryptedSessionTransport?
             repository = try LiveRepository.accountBound(
@@ -77,7 +86,7 @@ struct EncryptedLoopbackTests {
             ) { database in
                 let session = try EncryptedSessionTransport(
                     account: StoredAccount(id: owner, account: account, signedInAt: Date()), client: client,
-                    credentials: InMemoryCredentialStore(), database: database)
+                    credentials: credentials, database: database)
                 opened = session
                 return session
             }
@@ -109,9 +118,13 @@ struct EncryptedLoopbackTests {
             undoTask: TaskID(UUID().uuidString.lowercased()),
             createdTask: TaskID(UUID().uuidString.lowercased()), editedTask: TaskID(fixture.sharedTask),
             titles: [shared, offline])
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: directory) }
         let first = try await Device(
-            server: server, client: firstClient, user: fixture.user, confirmation: confirmation)
-        let second = try await Device(server: server, client: secondClient, user: fixture.user, batchSize: 1)
+            server: server, client: firstClient, user: fixture.user, confirmation: confirmation, directory: directory)
+        let second = try await Device(
+            server: server, client: secondClient, user: fixture.user, directory: directory, batchSize: 1)
         let title = "Synthetic private trip " + UUID().uuidString
         let note = "Synthetic private note " + UUID().uuidString
         let task = TaskItem(id: id, title: title, notes: note, createdAt: Date())
@@ -259,22 +272,19 @@ struct EncryptedLoopbackTests {
         let device = UUID().uuidString
         let before = try await owner.sync(SyncRequest(device: device, cursor: 0, ops: []))
         try #require(!before.hasMore)
-        let deletion = try await member.repository.undo(creation)
-        let sent = await member.engine.sync()
-        try #require(sent.outcome == .completed && sent.opsSent == 1)
-        let after = try await owner.sync(SyncRequest(device: device, cursor: before.cursor, ops: []))
-        let changes = after.ops.filter { $0.entityId == task.id.rawValue }
-        try #require(!after.hasMore && changes.count == 1)
-        try #require(changes[0].field == "deleted_at" && changes[0].value != .null)
-        let restored = try await member.repository.undo(deletion)
-        let retry = await member.engine.sync()
-        try #require(retry.outcome == .completed && retry.opsSent == 1)
-        let resumed = try await owner.sync(SyncRequest(device: device, cursor: after.cursor, ops: []))
-        let restoreOps = resumed.ops.filter { $0.entityId == task.id.rawValue }
-        try #require(!resumed.hasMore && restoreOps.count == 1)
-        try #require(restoreOps[0].field == "deleted_at" && restoreOps[0].value == .null)
-        try #require(try await owner.task(id: task.id).notes == task.notes)
-        await #expect(throws: SharedDisclosureError.inverseUnsupported) { try await member.repository.undo(restored) }
+        var cursor = before.cursor
+        var command = creation
+        for restoring in [false, true, false, true] {
+            command = try await member.repository.undo(command)
+            let sent = await member.engine.sync()
+            try #require(sent.outcome == .completed && sent.opsSent == 1)
+            let after = try await owner.sync(SyncRequest(device: device, cursor: cursor, ops: []))
+            let changes = after.ops.filter { $0.entityId == task.id.rawValue }
+            try #require(!after.hasMore && changes.count == 1)
+            try #require(changes[0].field == "deleted_at" && (changes[0].value == .null) == restoring)
+            if restoring { try #require(try await owner.task(id: task.id).notes == task.notes) }
+            cursor = after.cursor
+        }
         try #require(try await member.database.pendingOps(.all, limit: nil).isEmpty)
     }
 
@@ -302,7 +312,7 @@ struct EncryptedLoopbackTests {
         let reopened = await member.engine.sync()
         try #require(reopened.outcome == .completed)
         try #require(try await owner.task(id: task.id).completedAt == nil)
-        try await member.repository.perform(
+        let move = try await member.repository.perform(
             .move(id: .generate(), taskID: task.id, from: task.placement, to: TaskPlacement()))
         let copy = try #require(await member.repository.replacement(of: task.id))
         let moved = await member.engine.sync()
@@ -326,6 +336,25 @@ struct EncryptedLoopbackTests {
                 return
             }
         }
+        let restored = try await member.repository.undo(move)
+        let restoring = await member.engine.sync()
+        try #require(restoring.outcome == .completed && restoring.opsSent == 2)
+        let after = try await owner.sync(SyncRequest(device: UUID().uuidString, cursor: shared.cursor, ops: []))
+        try #require(!after.hasMore && !after.ops.contains { $0.entityId == copy.rawValue })
+        let visibleChanges = after.ops.filter { $0.entityId == task.id.rawValue }
+        try #require(visibleChanges.count == 1 && visibleChanges[0].field == "deleted_at")
+        try #require(visibleChanges[0].value == .null)
+        try #require(try await owner.task(id: task.id).notes == task.notes)
+        try #require(try await member.database.task(copy)?.isDeleted == true)
+        _ = try await member.repository.undo(restored)
+        let repeated = await member.engine.sync()
+        try #require(repeated.outcome == .completed)
+        let nextCopy = try #require(await member.repository.replacement(of: task.id))
+        try #require(nextCopy != copy)
+        let again = try await owner.sync(SyncRequest(device: UUID().uuidString, cursor: after.cursor, ops: []))
+        try #require(!again.ops.contains { $0.entityId == nextCopy.rawValue || $0.entityId == copy.rawValue })
+        try #require(
+            again.ops.contains { $0.entityId == task.id.rawValue && $0.field == "deleted_at" && $0.value != .null })
     }
 
     /// Go through the same repository as the editor, including confirmation and recording.
