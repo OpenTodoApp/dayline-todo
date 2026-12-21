@@ -11,6 +11,7 @@ Ogni comando si trova nella barra dei menu, e puoi fare quasi tutto senza mouse.
 | **Nuova attività** | `⌘N` |
 | **Nuova finestra** | `⇧⌘N` |
 | **Trova…** | `⌘F` |
+| **Tavolozza comandi…** | `⌘K` |
 | **Aggiorna** | `⌘R` |
 | *Annulla* | `⌘Z` |
 | *Ripristina* | `⇧⌘Z` |

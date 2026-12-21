@@ -11,6 +11,7 @@ Jeder Befehl steht in der Menüleiste, und fast alles geht ohne Maus. Diese Tast
 | **Neue Aufgabe** | `⌘N` |
 | **Neues Fenster** | `⇧⌘N` |
 | **Suchen …** | `⌘F` |
+| **Befehlspalette …** | `⌘K` |
 | **Aktualisieren** | `⌘R` |
 | *Widerrufen* | `⌘Z` |
 | *Wiederholen* | `⇧⌘Z` |

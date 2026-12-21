@@ -7,7 +7,7 @@ Refs [#44](https://github.com/OpenTodoApp/dayline-todo/issues/44). This covers t
 | Notification | Buttons, in order |
 | --- | --- |
 | Task that can be completed | Complete, Snooze 1 Hour, Snooze 10 Min, Tomorrow Morning, Open |
-| The same, and it can move to tomorrow | Complete, Snooze 1 Hour, Snooze 10 Min, Tomorrow Morning, Move to Tomorrow, Open |
+| The same, and it can move to tomorrow | Complete, Snooze 1 Hour, Move to Tomorrow, Snooze 10 Min, Tomorrow Morning, Open |
 | Task that can't be completed here | Snooze 1 Hour, Snooze 10 Min, Tomorrow Morning, Open |
 
 Where the system has room for only two buttons it shows the first two. The app can't choose a different pair for the compact view.

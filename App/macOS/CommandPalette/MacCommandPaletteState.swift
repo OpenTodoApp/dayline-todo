@@ -95,6 +95,7 @@ struct MacPaletteEntry: Identifiable, Equatable {
         let filter = query.trimmingCharacters(in: .whitespacesAndNewlines)
         let words = filter.split(whereSeparator: \.isWhitespace)
         var entries = commands(for: state, locale: locale).filter { entry in
+            guard entry.isEnabled else { return false }
             // Every word is in the group's name or the row's: "priority 1", "move garden".
             let text = entry.group.title(locale: locale) + " " + entry.title
             return words.allSatisfy { text.localizedStandardContains($0) }

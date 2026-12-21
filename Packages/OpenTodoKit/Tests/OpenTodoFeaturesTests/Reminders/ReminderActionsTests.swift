@@ -86,7 +86,7 @@ struct ReminderNotificationCategoryTests {
             ])
         #expect(
             ReminderNotificationCategory.reminderWithMove.actions == [
-                .complete, .snoozeOneHour, .snoozeTenMinutes, .snoozeTomorrowMorning, .moveToTomorrow, .open,
+                .complete, .snoozeOneHour, .moveToTomorrow, .snoozeTenMinutes, .snoozeTomorrowMorning, .open,
             ])
         #expect(
             ReminderNotificationCategory.reminderWithoutComplete.actions == [

@@ -11,6 +11,7 @@ Todos los comandos están en la barra de menús, y puedes hacer casi todo sin ra
 | **Nueva tarea** | `⌘N` |
 | **Nueva ventana** | `⇧⌘N` |
 | **Buscar…** | `⌘F` |
+| **Paleta de comandos…** | `⌘K` |
 | **Actualizar** | `⌘R` |
 | *Deshacer* | `⌘Z` |
 | *Rehacer* | `⇧⌘Z` |

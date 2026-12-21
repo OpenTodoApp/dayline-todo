@@ -11,6 +11,7 @@ Każde polecenie jest na pasku menu, a niemal wszystko możesz zrobić bez myszy
 | **Nowe zadanie** | `⌘N` |
 | **Nowe okno** | `⇧⌘N` |
 | **Znajdź…** | `⌘F` |
+| **Paleta poleceń…** | `⌘K` |
 | **Odśwież** | `⌘R` |
 | *Cofnij* | `⌘Z` |
 | *Przywróć* | `⇧⌘Z` |

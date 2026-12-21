@@ -69,7 +69,7 @@ struct MacCommandPaletteTests {
         #expect(!entries.contains(where: \.isCurrent))
     }
 
-    @Test("Several completed tasks: scheduling is dimmed, the rest is not")
+    @Test("Several completed tasks: only available commands are shown")
     func completedTasks() {
         let rows = ["a", "b"].map { id in
             var task = Self.task(id)
@@ -77,24 +77,24 @@ struct MacCommandPaletteTests {
             return task
         }
         let entries = Self.entries(Self.state(opened: ["a", "b"], rows: rows))
-        #expect(entries.filter { $0.group == .schedule }.allSatisfy { !$0.isEnabled })
+        #expect(!entries.contains { $0.group == .schedule })
         #expect(entries.filter { $0.group != .schedule }.allSatisfy(\.isEnabled))
     }
 
-    @Test("Without a selection every command is shown dimmed; searching still works")
+    @Test("Without a selection only search is available")
     func noSelection() {
         let state = Self.state(opened: [], rows: [Self.task("a")])
         #expect(state.status == .noSelection)
-        #expect(!Self.entries(state).isEmpty)
-        #expect(Self.entries(state).allSatisfy { !$0.isEnabled })
+        #expect(Self.entries(state).isEmpty)
         #expect(Self.entries(state, "today").filter(\.isEnabled).map(\.id) == [.search])
     }
 
-    @Test("A task in a project the user can't change dims every command")
+    @Test("A read-only selection has no write commands")
     func readOnly() {
         let state = Self.state(
             opened: ["a"], rows: [Self.task("a", project: "attic")], team: Team(me: nil, archivedProjects: ["attic"]))
         #expect(state.status == .readOnly)
+        #expect(Self.entries(state).isEmpty)
         #expect(!state.allows(.setPriority(1)))
     }
 

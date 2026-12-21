@@ -11,6 +11,7 @@ Chaque commande se trouve dans la barre des menus, et vous pouvez presque tout f
 | **Nouvelle tâche** | `⌘N` |
 | **Nouvelle fenêtre** | `⇧⌘N` |
 | **Rechercher…** | `⌘F` |
+| **Palette de commandes…** | `⌘K` |
 | **Actualiser** | `⌘R` |
 | *Annuler* | `⌘Z` |
 | *Rétablir* | `⇧⌘Z` |

@@ -11,6 +11,7 @@ Elk commando staat in de menubalk, en je kunt bijna alles zonder muis doen. Dit 
 | **Nieuwe taak** | `⌘N` |
 | **Nieuw venster** | `⇧⌘N` |
 | **Zoek…** | `⌘F` |
+| **Opdrachtenpalet…** | `⌘K` |
 | **Vernieuw** | `⌘R` |
 | *Herstel* | `⌘Z` |
 | *Opnieuw* | `⇧⌘Z` |

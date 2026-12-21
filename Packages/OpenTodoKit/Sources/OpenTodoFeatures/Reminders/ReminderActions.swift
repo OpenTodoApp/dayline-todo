@@ -69,15 +69,14 @@ public enum ReminderNotificationCategory: String, CaseIterable, Hashable, Sendab
         self = canMoveToTomorrow ? .reminderWithMove : .reminder
     }
 
-    /// The buttons, in the order the system shows them: Complete first (where it is
-    /// offered), then the three snoozes (issue #336, a reminder's only), Move to Tomorrow
-    /// (where it is offered) and Open. Where the system has room for two buttons it shows the
-    /// first two, so Snooze 1 Hour comes right after Complete (issue #44).
+    /// Keep Complete and Snooze 1 Hour first. Put the confirmed reschedule third
+    /// so it is reachable even when only some of the expanded buttons fit (issue #44).
     public var actions: [ReminderNotificationAction] {
         let snoozes: [ReminderNotificationAction] = [.snoozeOneHour, .snoozeTenMinutes, .snoozeTomorrowMorning]
         return switch self {
         case .reminder: [.complete] + snoozes + [.open]
-        case .reminderWithMove: [.complete] + snoozes + [.moveToTomorrow, .open]
+        case .reminderWithMove:
+            [.complete, .snoozeOneHour, .moveToTomorrow, .snoozeTenMinutes, .snoozeTomorrowMorning, .open]
         case .reminderWithoutComplete: snoozes + [.open]
         case .openOnly: [.open]
         }

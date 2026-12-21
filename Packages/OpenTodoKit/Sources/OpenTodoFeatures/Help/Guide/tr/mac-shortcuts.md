@@ -11,6 +11,7 @@ Her komut menü çubuğundadır ve neredeyse her şeyi fare olmadan yapabilirsin
 | **Yeni Görev** | `⌘N` |
 | **Yeni Pencere** | `⇧⌘N` |
 | **Bul…** | `⌘F` |
+| **Komut Paleti…** | `⌘K` |
 | **Yenile** | `⌘R` |
 | *Geri Al* | `⌘Z` |
 | *Yinele* | `⇧⌘Z` |

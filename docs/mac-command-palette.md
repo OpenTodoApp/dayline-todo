@@ -12,7 +12,7 @@ catalogs.
 - It is a sheet of the window it was opened in. The heading names the task it acts on, or
   says how many are selected.
 - Type to filter: every word must be in a row's heading or name ("priority 1", "move garden").
-  ↑/↓ pick a row and skip dimmed ones, Return or Run runs it, a click runs a row at once, and
+  ↑/↓ pick a row, Return or Run runs it, a click runs a row at once, and
   Esc or Cancel closes without a change.
 - **Schedule**: Today, Tomorrow, Next Week and No Date for one task; the When choices for several.
 - **Priority**: Priority 1 to 3 and No Priority. The current one is checked.
@@ -23,9 +23,9 @@ catalogs.
 The rows run the Task menu's own commands, so each change is one Edit › Undo step with the
 same name. With several tasks selected it changes all of them in one step.
 
-## When commands are dimmed
+## Command availability
 
-Commands stay listed and dimmed, and a line under the heading says why:
+The palette omits unavailable actions and explains why below the heading.
 
 | Case | What still works |
 |---|---|
@@ -64,7 +64,7 @@ again. `QuickEntryPanelTests.secondInvocationKeepsTheDraft` covers both.
 
 ## Tests
 
-`MacCommandPaletteTests` covers the rows, the dimmed cases, a changed selection, filtering and the
+`MacCommandPaletteTests` covers the rows, unavailable commands, a changed selection, filtering and the
 arrow keys. `MacWindowCommandsTests` covers ⌘K under a sheet. They use invented data only.
 
 ## Manual checks pending
@@ -78,7 +78,7 @@ None of these has been done yet:
 - [ ] Two windows with different selections: only the key window's tasks change.
 - [ ] A sync that removes the selected task while the palette is open.
 - [ ] An account change while the palette is open.
-- [ ] VoiceOver: the heading, the picked row, "Current" and dimmed rows; Full Keyboard Access.
+- [ ] VoiceOver: the heading, the picked row, "Current" and unavailable actions, Full Keyboard Access.
 - [ ] Japanese, Chinese or Korean input: Return and Esc finish the composition first.
 - [ ] Arabic layout, German and Russian text lengths, dark mode and increased contrast.
 - [ ] A native speaker's review of the new texts.

@@ -97,7 +97,7 @@ struct MacCommandPalette: View {
 
     // MARK: - Header
 
-    /// What the commands act on, and why some are dimmed.
+    /// What the commands act on, and why some are unavailable.
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
             target

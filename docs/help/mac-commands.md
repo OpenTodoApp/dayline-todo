@@ -27,6 +27,7 @@ Source of truth for the menus: `App/macOS/MacCommands.swift`; strings: `App/macO
 | Copy | Kopieren | ⌘C | With the keyboard in the task list: copies the titles of the selected tasks as text, a line each. Also in the context menu. |
 | Delete | Löschen | ⌫ | With the keyboard in the task list: as Task › Delete. |
 | Find… | Suchen … | ⌘F | Puts the cursor in the toolbar's search field. |
+| Command Palette… | Befehlspalette … | ⌘K | Search for tasks or schedule, prioritize or move the window’s selected tasks. |
 
 ## View (Darstellung)
 
