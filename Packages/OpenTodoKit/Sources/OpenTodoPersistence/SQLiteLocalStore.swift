@@ -187,7 +187,8 @@ public final class SQLiteLocalStore: LocalStore {
         let faultInjector = faultInjector
         return try await writer.write { db in
             let changes = db.totalChangesCount
-            let result = try body(SQLiteTransaction(db: db, faultInjector: faultInjector))
+            let result = try body(
+                SQLiteTransaction(db: db, faultInjector: faultInjector, sealed: self.prepareCommit != nil))
             if let prepareCommit = self.prepareCommit, db.totalChangesCount != changes {
                 try prepareCommit(db)
             }
@@ -541,10 +542,12 @@ public final class SQLiteLocalStore: LocalStore {
 final class SQLiteTransaction: LocalStoreTransaction, SendableOutboxPaging {
     private let db: Database
     private let faultInjector: SQLiteLocalStore.FaultInjector?
+    private let sealed: Bool
 
-    init(db: Database, faultInjector: SQLiteLocalStore.FaultInjector?) {
+    init(db: Database, faultInjector: SQLiteLocalStore.FaultInjector?, sealed: Bool = false) {
         self.db = db
         self.faultInjector = faultInjector
+        self.sealed = sealed
     }
 
     func task(_ id: TaskID) throws -> TaskItem? { try SQLiteQueries.task(db, id: id) }
@@ -970,11 +973,19 @@ final class SQLiteTransaction: LocalStoreTransaction, SendableOutboxPaging {
     }
 
     func setSyncCheckpoint(_ checkpoint: SyncCheckpoint) throws {
+        // Even an identical UPDATE increments totalChangesCount, which would
+        // re-encrypt and replace the entire image. Compare the stored values in
+        // SQLite to preserve byte identity and NULL semantics.
+        let changed = """
+            AND (device_id, cursor, generation, clock_last, clock_offset, last_synced_at)
+                IS NOT (?1, ?2, ?3, ?4, ?5, ?6)
+            """
         try db.execute(
             sql: """
                 UPDATE sync_state SET device_id = ?, cursor = ?, generation = ?, clock_last = ?,
                     clock_offset = ?, last_synced_at = ?
                 WHERE singleton = 1
+                \(sealed ? changed : "")
                 """,
             arguments: [
                 checkpoint.deviceID, checkpoint.cursor, checkpoint.generation,
@@ -986,6 +997,15 @@ final class SQLiteTransaction: LocalStoreTransaction, SendableOutboxPaging {
 
     func setSyncMetadata(_ value: Data?, for key: String) throws {
         if let value {
+            if sealed {
+                try db.execute(
+                    sql: """
+                        INSERT INTO sync_meta (key, value) VALUES (?, ?)
+                        ON CONFLICT(key) DO UPDATE SET value = excluded.value
+                        WHERE sync_meta.value IS NOT excluded.value
+                        """, arguments: [key, value])
+                return
+            }
             try db.execute(
                 sql: "INSERT OR REPLACE INTO sync_meta (key, value) VALUES (?, ?)", arguments: [key, value])
         } else {

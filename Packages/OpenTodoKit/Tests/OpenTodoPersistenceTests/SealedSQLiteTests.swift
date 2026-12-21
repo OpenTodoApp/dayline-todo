@@ -9,25 +9,97 @@ import Testing
 @Suite("Sealed local SQLite images")
 struct SealedSQLiteTests {
     private struct Fixture {
-        private final class Item { var key: Data? }
         let url: URL
-        private let item = Item()
-        // The opener reads the key item back after each write, so keep it live.
-        var key: Data? {
-            get { item.key }
-            nonmutating set { item.key = newValue }
-        }
+        var key: Data?
 
         init() throws { url = try TemporaryDatabase.makeURL() }
 
         func cleanUp() { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
 
         mutating func open(_ id: String = "alice", host: String = "one") throws -> SQLiteLocalStore {
-            let item = item
             return try SQLiteLocalStore.sealed(
                 at: url, accountID: id, server: URL(string: "https://\(host).example.invalid")!,
-                loadKey: { item.key }, saveKey: { item.key = $0 })
+                loadKey: { key }, saveKey: { key = $0 })
         }
+    }
+
+    #if os(macOS)
+    /// Run separately to keep the process high-water mark comparable across runs.
+    @Test(
+        "Measure small writes to a large sealed store",
+        .enabled(if: ProcessInfo.processInfo.environment["DAYLINE_SEALED_PROFILE"] == "1"))
+    func profileWrites() async throws {
+        var fixture = try Fixture()
+        defer { fixture.cleanUp() }
+        let store = try fixture.open()
+        try await store.write { tx in
+            try tx.setSyncMetadata(Data(repeating: 5, count: 24 * 1024 * 1024), for: "padding")
+            try tx.setSyncMetadata(Data([0]), for: "small")
+        }
+        let size = try fixture.url.resourceValues(forKeys: [.fileSizeKey]).fileSize
+        let clock = ContinuousClock()
+        for changed in [false, true] {
+            let start = clock.now
+            for index in 1...8 {
+                try await store.write { tx in
+                    try tx.setSyncMetadata(Data([changed ? UInt8(index) : 0]), for: "small")
+                    try tx.setSyncCheckpoint(tx.syncCheckpoint())
+                }
+            }
+            var usage = rusage()
+            guard getrusage(RUSAGE_SELF, &usage) == 0 else { throw CocoaError(.fileReadUnknown) }
+            print(
+                "sealed bytes=\(size ?? 0) changed=\(changed) elapsed=\(start.duration(to: clock.now))",
+                "maxRSS=\(usage.ru_maxrss)")
+        }
+        let reopened = try fixture.open()
+        #expect(try await reopened.read { try $0.syncMetadata("small") } == Data([8]))
+    }
+    #endif
+
+    @Test("Only changes to sync metadata or a checkpoint replace the sealed file")
+    func unchangedSync() async throws {
+        var fixture = try Fixture()
+        defer { fixture.cleanUp() }
+        let store = try fixture.open()
+        let id = try await store.syncCheckpoint().deviceID
+        let checkpoint = SyncCheckpoint(deviceID: id, cursor: 9, generation: "one", lastSyncedAt: Date())
+        try await store.write { tx in
+            try tx.setSyncMetadata(Data([1, 2]), for: "example")
+            try tx.setSyncCheckpoint(checkpoint)
+        }
+        let original = try Data(contentsOf: fixture.url)
+        try await store.write { tx in
+            try tx.setSyncMetadata(Data([1, 2]), for: "example")
+            try tx.setSyncCheckpoint(checkpoint)
+            try tx.setSyncMetadata(nil, for: "absent")
+        }
+        #expect(try Data(contentsOf: fixture.url) == original)
+        try await store.write { try $0.setSyncCheckpoint(SyncCheckpoint(deviceID: id, cursor: 9)) }
+        let cleared = try Data(contentsOf: fixture.url)
+        #expect(cleared != original)
+        try await store.write { try $0.setSyncMetadata(Data([1, 3]), for: "example") }
+        #expect(try Data(contentsOf: fixture.url) != cleared)
+        let reopened = try fixture.open()
+        #expect(try await reopened.syncCheckpoint() == SyncCheckpoint(deviceID: id, cursor: 9))
+        #expect(try await reopened.read { try $0.syncMetadata("example") } == Data([1, 3]))
+    }
+
+    @Test("A changed last chunk of the previous image blocks replacement")
+    func changedTail() async throws {
+        var fixture = try Fixture()
+        defer { fixture.cleanUp() }
+        let store = try fixture.open()
+        try await store.write { try $0.setSyncMetadata(Data(count: 600_000), for: "padding") }
+        var bytes = try Data(contentsOf: fixture.url)
+        try #require(bytes.count > 512 * 1024)
+        bytes[bytes.count - 1] ^= 1
+        try bytes.write(to: fixture.url)
+        await #expect(throws: DatabaseUnavailable(.openFailed)) {
+            try await store.write { try $0.setSyncMetadata(Data([1]), for: "small") }
+        }
+        #expect(try await store.read { try $0.syncMetadata("small") } == nil)
+        #expect(try Data(contentsOf: fixture.url) == bytes)
     }
 
     @Test("The encrypted image survives page growth and two reopens with no plaintext or journal")

@@ -19,8 +19,7 @@ struct SealedInitialKeyTests {
         var loads = 0
         /// Throw before the key item changes.
         var rejectSave: (Data) -> Bool = { _ in false }
-        /// Store, then throw, as if the process died right after the write.
-        var crashAfterSave: (Data) -> Bool = { _ in false }
+        var afterSave: (Data) throws -> Void = { _ in }
         /// The nth load returns nothing, as if the write never persisted.
         var dropLoad: Int?
 
@@ -31,7 +30,6 @@ struct SealedInitialKeyTests {
         var file: Data? { try? Data(contentsOf: url) }
 
         func cleanUp() {
-            chmod(folder.path, 0o700)
             try? FileManager.default.removeItem(at: folder)
         }
 
@@ -49,7 +47,7 @@ struct SealedInitialKeyTests {
                     self.saves.append(bytes)
                     if self.rejectSave(bytes) { throw Interrupted() }
                     self.item = bytes
-                    if self.crashAfterSave(bytes) { throw Interrupted() }
+                    try self.afterSave(bytes)
                 })
         }
     }
@@ -66,12 +64,9 @@ struct SealedInitialKeyTests {
         let context = try JSONEncoder().encode(["dayline.sqlite.v1", account, "https://one.example.invalid"])
         let box = try AES.GCM.SealedBox(combined: sealed)
         let plain = try AES.GCM.open(box, using: SymmetricKey(data: key), authenticating: context)
-        let copy = try TemporaryDatabase.makeURL()
-        defer { try? FileManager.default.removeItem(at: copy.deletingLastPathComponent()) }
-        try plain.write(to: copy)
-        let queue = try DatabaseQueue(path: copy.path, configuration: SQLiteLocalStore.configuration(restricted: true))
-        defer { try? queue.close() }
-        return try await SQLiteLocalStore(writer: queue, faultInjector: nil).syncCheckpoint().deviceID
+        let queue = try DatabaseQueue(configuration: SQLiteLocalStore.configuration(restricted: true))
+        try SQLiteLocalStore.loadReadOnlyImage(plain, into: queue)
+        return try await queue.read { db in try SQLiteQueries.syncCheckpoint(db).deviceID }
     }
 
     @Test("A fresh store stages a bound key, then promotes the raw key after the first image")
@@ -127,14 +122,15 @@ struct SealedInitialKeyTests {
     func failedPublish() async throws {
         let harness = try Harness()
         defer { harness.cleanUp() }
-        // The folder lock still opens; creating the temporary image does not.
-        harness.crashAfterSave = { bytes in
-            if Self.isStaged(bytes) { chmod(harness.folder.path, 0o500) }
-            return false
+        // A journal appearing between the initial read and publication vetoes
+        // replacement even if the tests run with elevated file permissions.
+        let journal = URL(fileURLWithPath: harness.url.path + "-journal")
+        harness.afterSave = { bytes in
+            if Self.isStaged(bytes) { try Data().write(to: journal) }
         }
         #expect(throws: failure) { try harness.open() }
-        chmod(harness.folder.path, 0o700)
-        harness.crashAfterSave = { _ in false }
+        try FileManager.default.removeItem(at: journal)
+        harness.afterSave = { _ in }
         let staged = try #require(harness.item)
         #expect(Self.isStaged(staged) && harness.files.isEmpty)
         let store = try harness.open()
@@ -218,6 +214,7 @@ struct SealedInitialKeyTests {
             path: harness.url.path, configuration: SQLiteLocalStore.configuration(restricted: true))
         try await SQLiteLocalStore(writer: queue, faultInjector: nil).write { tx in
             try tx.setSyncMetadata(Data("u".utf8), for: "account_user_id")
+            try tx.setSyncMetadata(Data([1]), for: "requires_encrypted_sync")
         }
         try queue.close()
         let plaintext = try #require(harness.file)

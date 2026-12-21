@@ -64,7 +64,9 @@ extension SQLiteLocalStore {
                     // A crash between rename and promotion leaves the key staged. Only an
                     // authenticated, readable image can finish this step without the flag.
                     if let stored, SealedImage.isPending(stored) || initial != nil {
-                        try saveKey(Data(stored.suffix(32)))
+                        let raw = Data(stored.suffix(32))
+                        try saveKey(raw)
+                        guard try loadKey() == raw else { throw SealedImage.failure }
                     }
                 }
                 let store = try SQLiteLocalStore(writer: queue, faultInjector: nil, prepareCommit: image.prepare)
@@ -171,6 +173,35 @@ private final class SealedImage: Sendable {
     }
 
     static func read(_ url: URL) throws -> Data? {
+        try withImage(url) { file, size in
+            guard let bytes = try file.read(upToCount: size + 1), bytes.count == size else { throw failure }
+            return bytes
+        }
+    }
+
+    // The writer only needs to check that the old authenticated bytes are still
+    // there. Keep at most one chunk of the previous image alongside the new one.
+    static func fingerprint(_ url: URL) throws -> SHA256.Digest? {
+        try withImage(url) { file, size in
+            var hash = CryptoKit.SHA256()
+            var buffer = [UInt8](repeating: 0, count: min(size, 256 * 1024))
+            try buffer.withUnsafeMutableBytes { bytes in
+                var remaining = size
+                while true {
+                    let count = Darwin.read(file.fileDescriptor, bytes.baseAddress, bytes.count)
+                    if count == -1, errno == EINTR { continue }
+                    guard count >= 0, count <= remaining else { throw failure }
+                    if count == 0 { break }
+                    hash.update(bufferPointer: UnsafeRawBufferPointer(rebasing: bytes[..<count]))
+                    remaining -= count
+                }
+                guard remaining == 0 else { throw failure }
+            }
+            return hash.finalize()
+        }
+    }
+
+    private static func withImage<T>(_ url: URL, body: (FileHandle, Int) throws -> T) throws -> T? {
         // A live or abandoned journal may contain newer changes than the main file.
         for suffix in ["-wal", "-shm", "-journal"] {
             var info = stat()
@@ -191,29 +222,14 @@ private final class SealedImage: Sendable {
         guard fstat(fd, &actual) == 0, info.st_dev == actual.st_dev, info.st_ino == actual.st_ino,
             info.st_size == actual.st_size, actual.st_nlink == 1
         else { throw failure }
-        let file = FileHandle(fileDescriptor: fd, closeOnDealloc: false)
-        guard let bytes = try file.read(upToCount: Int(actual.st_size) + 1), bytes.count == actual.st_size
-        else { throw failure }
-        return bytes
+        return try body(FileHandle(fileDescriptor: fd, closeOnDealloc: false), Int(actual.st_size))
     }
 
     func restore(_ bytes: Data, into destination: DatabaseQueue) throws {
         let box = try AES.GCM.SealedBox(combined: bytes)
         let plain = try AES.GCM.open(box, using: key, authenticating: context)
         let source = try DatabaseQueue(configuration: SQLiteLocalStore.configuration(restricted: true))
-        try source.writeWithoutTransaction { db in
-            guard let buffer = sqlite3_malloc64(UInt64(plain.count)) else { throw Self.failure }
-            let pointer = buffer.assumingMemoryBound(to: UInt8.self)
-            plain.copyBytes(to: pointer, count: plain.count)
-            // FREEONCLOSE transfers ownership even on failure. Copy the read-only
-            // image into a normal :memory: database so subsequent writes use its pager.
-            let flags = UInt32(SQLITE_DESERIALIZE_FREEONCLOSE | SQLITE_DESERIALIZE_READONLY)
-            guard
-                sqlite3_deserialize(
-                    db.sqliteConnection, "main", pointer, Int64(plain.count),
-                    Int64(plain.count), flags) == SQLITE_OK
-            else { throw Self.failure }
-        }
+        try SQLiteLocalStore.loadReadOnlyImage(plain, into: source)
         try source.backup(to: destination)
     }
 
@@ -259,7 +275,7 @@ private final class SealedImage: Sendable {
 
     /// Caller holds the folder lock. Only complete ciphertext reaches the file system.
     func publish(_ bytes: Data) throws {
-        let current = try Self.read(url).map { CryptoKit.SHA256.hash(data: $0) }
+        let current = try Self.fingerprint(url)
         try expected.withLock { digest in
             guard current == digest else { throw Self.failure }
             let temp = url.deletingLastPathComponent().appendingPathComponent(UUID().uuidString)

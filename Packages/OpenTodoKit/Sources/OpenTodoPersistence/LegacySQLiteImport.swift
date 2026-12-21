@@ -1,6 +1,7 @@
 #if DEBUG && canImport(Darwin)
 import Foundation
 import GRDB
+import OpenTodoModel
 import SQLite3
 
 /// Why ``SQLiteLocalStore/importLegacy(_:expectedUser:)`` refused an image. It names
@@ -30,6 +31,28 @@ enum LegacySQLiteImportFailure: Error, Equatable {
 }
 
 extension SQLiteLocalStore {
+    /// Common to authenticated images and explicit legacy imports. Only pass a
+    /// fresh in-memory queue. The caller validates the input before loading it.
+    static func loadReadOnlyImage(_ plain: Data, into queue: DatabaseQueue) throws {
+        try queue.writeWithoutTransaction { db in
+            guard let buffer = sqlite3_malloc64(UInt64(plain.count)) else {
+                throw DatabaseUnavailable(.openFailed)
+            }
+            let pointer = buffer.assumingMemoryBound(to: UInt8.self)
+            plain.copyBytes(to: pointer, count: plain.count)
+            // FREEONCLOSE transfers ownership even on failure. Copy the read-only
+            // image into a normal :memory: database so subsequent writes use its pager.
+            let flags = UInt32(SQLITE_DESERIALIZE_FREEONCLOSE | SQLITE_DESERIALIZE_READONLY)
+            guard
+                sqlite3_deserialize(
+                    db.sqliteConnection, "main", pointer, Int64(plain.count),
+                    Int64(plain.count), flags) == SQLITE_OK
+            else { throw DatabaseUnavailable(.openFailed) }
+            // Parse the schema now so an unreadable sqlite_master fails here.
+            _ = try Int.fetchOne(db, sql: "SELECT count(*) FROM main.sqlite_master")
+        }
+    }
+
     /// The most bytes a legacy image may have (the sealed store's limit).
     static let legacyImportLimit = 32 * 1024 * 1024
 
@@ -94,7 +117,11 @@ extension SQLiteLocalStore {
             throw LegacySQLiteImportFailure.openFailed
         }
         defer { image.resetBytes(in: 0..<image.count) }
-        try LegacyImage.deserialize(image, into: source)
+        do {
+            try loadReadOnlyImage(image, into: source)
+        } catch {
+            throw LegacySQLiteImportFailure.openFailed
+        }
 
         try source.read { db in
             try LegacyImage.checkSchema(db)
@@ -159,28 +186,6 @@ private enum LegacyImage {
         default: throw Failure.unsupportedFormat
         }
         return image
-    }
-
-    /// Loads `image` read-only into `queue`'s in-memory main database.
-    static func deserialize(_ image: Data, into queue: DatabaseQueue) throws {
-        do {
-            try queue.writeWithoutTransaction { db in
-                guard let buffer = sqlite3_malloc64(UInt64(image.count)) else { throw Failure.openFailed }
-                let pointer = buffer.assumingMemoryBound(to: UInt8.self)
-                image.copyBytes(to: pointer, count: image.count)
-                // FREEONCLOSE hands the buffer to SQLite, also when this call fails.
-                let flags = UInt32(SQLITE_DESERIALIZE_FREEONCLOSE | SQLITE_DESERIALIZE_READONLY)
-                guard
-                    sqlite3_deserialize(
-                        db.sqliteConnection, "main", pointer, Int64(image.count), Int64(image.count), flags)
-                        == SQLITE_OK
-                else { throw Failure.openFailed }
-                // Parse the schema now: a malformed sqlite_master fails here.
-                _ = try Int.fetchOne(db, sql: "SELECT count(*) FROM main.sqlite_master")
-            }
-        } catch {
-            throw Failure.openFailed
-        }
     }
 
     struct SchemaObject: Equatable, Comparable {
