@@ -55,7 +55,7 @@ struct MacCommandPaletteTests {
                 .task(.schedule(.noDate)), .task(.setPriority(1)), .task(.setPriority(2)), .task(.setPriority(3)),
                 .task(.setPriority(4)), .task(.move(nil)), .task(.move("garden")), .task(.move("kitchen")),
             ])
-        #expect(entries.allSatisfy(\.isEnabled))
+        #expect(entries.allSatisfy { $0.isEnabled })
         #expect(entries.filter(\.isCurrent).map(\.id) == [.task(.setPriority(2)), .task(.move("garden"))])
     }
 
@@ -66,7 +66,7 @@ struct MacCommandPaletteTests {
         #expect(entries.contains { $0.id == .task(.applyWhen(.thisEvening)) && $0.isEnabled })
         #expect(entries.contains { $0.id == .task(.applyWhen(.noDate)) && $0.isEnabled })
         #expect(!entries.contains { $0.id == .task(.schedule(.today)) })
-        #expect(!entries.contains(where: \.isCurrent))
+        #expect(!entries.contains { $0.isCurrent })
     }
 
     @Test("Several completed tasks: only available commands are shown")
@@ -78,7 +78,7 @@ struct MacCommandPaletteTests {
         }
         let entries = Self.entries(Self.state(opened: ["a", "b"], rows: rows))
         #expect(!entries.contains { $0.group == .schedule })
-        #expect(entries.filter { $0.group != .schedule }.allSatisfy(\.isEnabled))
+        #expect(entries.filter { $0.group != .schedule }.allSatisfy { $0.isEnabled })
     }
 
     @Test("Without a selection only search is available")

@@ -11,6 +11,7 @@ import UIKit
 struct WatchScreenSnapshotTests {
     enum Screen: String, CaseIterable {
         case today, detail, capture, confirmation, signedOut, allDone, overdue
+        case lists, favoriteProjects, nextSevenDays
         /// The review page of a dictation whose words named a date and a time (issue #350).
         case confirmationWithDate
         /// A task dictated on the Watch, in Added to Inbox with the date its words named
@@ -76,6 +77,8 @@ struct WatchScreenSnapshotTests {
         let overdue = try #require(fixture.items.first { $0.id == overdueID })
         let snapshot: TodaySnapshot
         switch screen {
+        case .lists, .favoriteProjects, .nextSevenDays:
+            snapshot = WatchFixtureFeed.snapshotWithLists(language: language, now: now, calendar: calendar)
         case .signedOut:
             snapshot = .signedOut(at: now)
         case .today:
@@ -161,6 +164,17 @@ struct WatchScreenSnapshotTests {
             WatchCaptureNotSavedNotice(retry: {})
         case .today, .signedOut, .allDone, .overdue, .notSynced:
             list(of: model)
+        case .lists, .favoriteProjects, .nextSevenDays:
+            if let lists = model.lists {
+                let scope = WatchListScope(account: model.phoneAccount, lists: lists)
+                if screen == .nextSevenDays {
+                    rows(WatchListView(model: model, id: .upcoming, scope: scope, path: .constant([])).sections)
+                } else {
+                    rows(
+                        WatchListsView(model: model, scope: scope, path: .constant([])).sections,
+                        lastGroupOnly: screen == .favoriteProjects)
+                }
+            }
         case .addedToInbox:
             // Only the last group, so the dictated row is in the picture on 40 mm.
             list(of: model, lastGroupOnly: true)
@@ -170,7 +184,11 @@ struct WatchScreenSnapshotTests {
     /// ImageRenderer draws SwiftUI content. Unwrap the production List's sections so system
     /// list hosting and navigation chrome do not become placeholders.
     private func list(of model: WatchTodayModel, lastGroupOnly: Bool = false) -> some View {
-        Group(sections: WatchTodayView(model: model).sections) { sections in
+        rows(WatchTodayView(model: model).sections, lastGroupOnly: lastGroupOnly)
+    }
+
+    private func rows(_ content: some View, lastGroupOnly: Bool = false) -> some View {
+        Group(sections: content) { sections in
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(lastGroupOnly ? Array(sections.suffix(1)) : Array(sections)) { section in
                     section.header.font(.headline)

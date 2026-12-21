@@ -131,7 +131,8 @@ struct LocalFirstQuickAddParserTests {
     @Test("An already started reply cannot refine the preview after opting out")
     func optOutDuringRequest() async throws {
         let enabled = Mutex(true)
-        let server = ServerQuickAddParser(calendar: Self.berlin, now: { Self.now }) { line, _, _ in
+        let now: @Sendable () -> Date = { Self.now }
+        let server = ServerQuickAddParser(calendar: Self.berlin, now: now) { line, _, _ in
             enabled.withLock { $0 = false }
             return QuickAddParseAnswer(
                 title: "Call", fields: .init(priority: 1), chips: [Self.chip("priority", "p2", in: line)])

@@ -138,6 +138,10 @@ final class PhoneShellUITests: XCTestCase {
         plan.tap()
         XCTAssertTrue(element("plan-today-workload-only", in: app).waitForExistence(timeout: 10))
         XCTAssertFalse(element("plan-today-slot", in: app).exists)
+        let workload = XCTAttachment(screenshot: app.screenshot())
+        workload.name = "Plan Today without calendar access"
+        workload.lifetime = .keepAlways
+        add(workload)
         let close = element("plan-today-close", in: app)
         XCTAssertTrue(close.waitForExistence(timeout: 5))
         close.tap()
