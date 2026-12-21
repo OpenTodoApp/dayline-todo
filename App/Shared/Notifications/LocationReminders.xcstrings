@@ -15,6 +15,12 @@
             "value" : "Allow Location Access…"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir acceso a la ubicación…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -35,6 +41,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arriving at %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al llegar a %@"
           }
         },
         "zh-Hans" : {
@@ -59,6 +71,12 @@
             "value" : "Arriving at a place"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al llegar a un lugar"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -79,6 +97,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continue"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar"
           }
         },
         "zh-Hans" : {
@@ -103,6 +127,12 @@
             "value" : "Dayline can remind you when you arrive at a place or leave it, like “Buy stamps” when you get to the post office."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline puede recordarte algo cuando llegas a un lugar o sales de él, como “Comprar sellos” cuando llegas a la oficina de correos."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -123,6 +153,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dismiss"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartar"
           }
         },
         "zh-Hans" : {
@@ -147,6 +183,12 @@
             "value" : "Complete"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completar"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -167,6 +209,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "For that, this device watches the places of your location reminders: at most 19 at a time, the nearest to where you are. When asked, choose “Allow While Using App”, then “Change to Always Allow”. With “While Using the App” only, nothing is watched."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para ello, este dispositivo vigila los lugares de tus recordatorios por ubicación: como máximo 19 a la vez, los más cercanos a donde estás. Cuando se te pregunte, elige “Permitir al usar la app” y luego “Cambiar a Permitir siempre”. Con solo “Al usar la app” no se vigila nada."
           }
         },
         "zh-Hans" : {
@@ -191,6 +239,12 @@
             "value" : "Leaving %@"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al salir de %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -211,6 +265,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leaving a place"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al salir de un lugar"
           }
         },
         "zh-Hans" : {
@@ -235,6 +295,12 @@
             "value" : "Location Reminders"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordatorios por ubicación"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -255,6 +321,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not Now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no"
           }
         },
         "zh-Hans" : {
@@ -279,6 +351,12 @@
             "value" : "Nothing is watched: location access for Dayline is off. Allow “Always” in the system Settings."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se vigila nada: el acceso a la ubicación de Dayline está desactivado. Permite “Siempre” en los Ajustes del sistema."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -299,6 +377,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nothing is watched: location access is not allowed on this device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se vigila nada: el acceso a la ubicación no está permitido en este dispositivo."
           }
         },
         "zh-Hans" : {
@@ -323,6 +407,12 @@
             "value" : "Nothing is watched: location reminders need location access “Always”. With “While Using the App” they can't fire while Dayline is closed."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se vigila nada: los recordatorios por ubicación necesitan el acceso a la ubicación “Siempre”. Con “Al usar la app” no pueden avisarte mientras Dayline está cerrada."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -343,6 +433,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nothing is watched: notifications for Dayline are off in the system Settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se vigila nada: las notificaciones de Dayline están desactivadas en los Ajustes del sistema."
           }
         },
         "zh-Hans" : {
@@ -367,6 +463,12 @@
             "value" : "On this device"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En este dispositivo"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -387,6 +489,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "On. No location reminder to watch yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activado. Aún no hay ningún recordatorio por ubicación que vigilar."
           }
         },
         "zh-Hans" : {
@@ -435,6 +543,24 @@
             }
           }
         },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Activado. Vigilando %lld lugar."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Activado. Vigilando %lld lugares."
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -463,6 +589,12 @@
             "value" : "On. Watching the %1$lld nearest of %2$lld places; they are picked again when you travel."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activado. Vigilando los %1$lld más cercanos de %2$lld lugares; se vuelven a elegir cuando te desplazas."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -483,6 +615,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Only on this device"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo en este dispositivo"
           }
         },
         "zh-Hans" : {
@@ -507,6 +645,12 @@
             "value" : "Open Settings"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Ajustes"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -527,6 +671,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reminders at a place"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordatorios en un lugar"
           }
         },
         "zh-Hans" : {
@@ -551,6 +701,12 @@
             "value" : "Reminders when you arrive at a place or leave it fire on this device. Your position stays on this device."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los recordatorios al llegar a un lugar o salir de él se activan en este dispositivo. Tu posición se queda en este dispositivo."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -571,6 +727,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Used for location reminders only. Never sent to your server, never logged, not in diagnostics."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se usa solo para los recordatorios por ubicación. Nunca se envía a tu servidor, nunca se registra y no forma parte del diagnóstico."
           }
         },
         "zh-Hans" : {
@@ -595,6 +757,12 @@
             "value" : "Your location"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu ubicación"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -615,6 +783,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your position stays on this device. It is never sent to your server, never logged and never part of diagnostics."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu posición se queda en este dispositivo. Nunca se envía a tu servidor, nunca se registra y nunca forma parte del diagnóstico."
           }
         },
         "zh-Hans" : {

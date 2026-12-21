@@ -16,6 +16,12 @@
             "value" : "%lld unread"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld sin leer"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -37,6 +43,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A task with a hidden title"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una tarea con el título oculto"
           }
         },
         "zh-Hans" : {
@@ -62,6 +74,12 @@
             "value" : "All"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -82,6 +100,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Close"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar"
           }
         },
         "zh-Hans" : {
@@ -106,6 +130,12 @@
             "value" : "Mark All as Read"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcar todas como leídas"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -126,6 +156,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mark as Read"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcar como leída"
           }
         },
         "zh-Hans" : {
@@ -150,6 +186,12 @@
             "value" : "No notifications"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay notificaciones"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -170,6 +212,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No unread notifications"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay notificaciones sin leer"
           }
         },
         "zh-Hans" : {
@@ -195,6 +243,12 @@
             "value" : "Notifications"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notificaciones"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -216,6 +270,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opens the task"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre la tarea"
           }
         },
         "zh-Hans" : {
@@ -241,6 +301,12 @@
             "value" : "Reminder"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordatorio"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -262,6 +328,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reminders whose time has passed and what others do in shared tasks appear here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí aparecen los recordatorios cuya hora ya ha pasado y lo que hacen otras personas en las tareas compartidas."
           }
         },
         "zh-Hans" : {
@@ -287,6 +359,12 @@
             "value" : "Show"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -308,6 +386,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turn on reminders or shared task notifications in Settings › Notifications to see them here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa los recordatorios o las notificaciones de tareas compartidas en Ajustes › Notificaciones para verlos aquí."
           }
         },
         "zh-Hans" : {
@@ -333,6 +417,12 @@
             "value" : "Unread"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin leer"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -354,6 +444,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unread (%lld)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin leer (%lld)"
           }
         },
         "zh-Hans" : {

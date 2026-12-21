@@ -16,6 +16,12 @@
             "value" : "%@ assigned you a task"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ te ha asignado una tarea"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -37,6 +43,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ commented"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ha comentado"
           }
         },
         "zh-Hans" : {
@@ -62,6 +74,12 @@
             "value" : "%@ completed a task"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ha completado una tarea"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -85,6 +103,12 @@
             "value" : "%@ reopened a task"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ha reabierto una tarea"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -103,6 +127,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@"
+          }
+        },
+        "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@: %@"
@@ -131,6 +161,12 @@
             "value" : "A shared task"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una tarea compartida"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -152,6 +188,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Assigned to me"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asignadas a mí"
           }
         },
         "zh-Hans" : {
@@ -177,6 +219,12 @@
             "value" : "Assigned to you"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asignada a ti"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -198,6 +246,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comments on my tasks"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comentarios en mis tareas"
           }
         },
         "zh-Hans" : {
@@ -223,6 +277,12 @@
             "value" : "Completed by a team member"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completada por un miembro del equipo"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -244,6 +304,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Completed or reopened"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completadas o reabiertas"
           }
         },
         "zh-Hans" : {
@@ -269,6 +335,12 @@
             "value" : "New comment"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo comentario"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -289,6 +361,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notifications for Dayline are off in the system Settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las notificaciones de Dayline están desactivadas en los Ajustes del sistema."
           }
         },
         "zh-Hans" : {
@@ -314,6 +392,12 @@
             "value" : "Reopened by a team member"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reabierta por un miembro del equipo"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -337,6 +421,12 @@
             "value" : "Shared Tasks"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tareas compartidas"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -358,6 +448,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "When someone else assigns you a task, completes or reopens a task assigned to you, or comments on a task assigned to you or created by you. They arrive when this device syncs, at most one per task every five minutes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando otra persona te asigna una tarea, completa o reabre una tarea asignada a ti, o comenta una tarea asignada a ti o creada por ti. Llegan cuando este dispositivo se sincroniza, como máximo una por tarea cada cinco minutos."
           }
         },
         "zh-Hans" : {

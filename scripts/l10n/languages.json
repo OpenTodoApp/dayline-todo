@@ -4,10 +4,10 @@
   "shipped": [
     "en",
     "de",
-    "zh-Hans"
+    "zh-Hans",
+    "es"
   ],
   "planned": [
-    "es",
     "fr",
     "it",
     "pt-BR",

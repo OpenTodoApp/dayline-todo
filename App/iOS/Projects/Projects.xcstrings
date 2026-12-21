@@ -16,6 +16,12 @@
             "value" : "%1$@, %2$@"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -58,6 +64,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld weitere Unterprojekte"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld subproyecto más"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld subproyectos más"
                 }
               }
             }
@@ -128,6 +152,30 @@
             }
           }
         },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "ninguna tarea abierta"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tarea abierta"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tareas abiertas"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -162,6 +210,12 @@
             "value" : "Archived"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivados"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -183,6 +237,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Datum"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fecha"
           }
         },
         "zh-Hans" : {
@@ -207,6 +267,12 @@
             "value" : "Hide Archived Projects"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar proyectos archivados"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -229,6 +295,12 @@
             "value" : "Hide Sub-projects of %@"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar subproyectos de %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -249,6 +321,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Es wurde vielleicht auf einem anderen Gerät gelöscht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puede que se haya eliminado en otro dispositivo."
           }
         },
         "zh-Hans" : {
@@ -274,6 +352,12 @@
             "value" : "Label"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etiqueta"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -294,6 +378,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Label nicht verfügbar"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etiqueta no disponible"
           }
         },
         "zh-Hans" : {
@@ -319,6 +409,12 @@
             "value" : "Labels"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etiquetas"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -340,6 +436,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Manuell"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manual"
           }
         },
         "zh-Hans" : {
@@ -365,6 +467,12 @@
             "value" : "Mehr"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -386,6 +494,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ohne Abschnitt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin sección"
           }
         },
         "zh-Hans" : {
@@ -410,6 +524,12 @@
             "value" : "Keine offenen Aufgaben"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay tareas abiertas"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -430,6 +550,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Keine Projekte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay proyectos"
           }
         },
         "zh-Hans" : {
@@ -455,6 +581,12 @@
             "value" : "Ohne Abschnitt"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin sección"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -477,6 +609,12 @@
             "value" : "Offene Aufgaben dieses Projekts erscheinen hier."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las tareas abiertas de este proyecto aparecen aquí."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -497,6 +635,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Offene Aufgaben mit diesem Label erscheinen hier."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las tareas abiertas con esta etiqueta aparecen aquí."
           }
         },
         "zh-Hans" : {
@@ -522,6 +666,12 @@
             "value" : "Priorität"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prioridad"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -545,6 +695,12 @@
             "value" : "Projekt"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proyecto"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -565,6 +721,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Projekt nicht verfügbar"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proyecto no disponible"
           }
         },
         "zh-Hans" : {
@@ -590,6 +752,12 @@
             "value" : "Projekte"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proyectos"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -610,6 +778,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Projekte und Labels, die du in OpenTodo anlegst, erscheinen hier."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los proyectos y etiquetas que crees en OpenTodo aparecen aquí."
           }
         },
         "zh-Hans" : {
@@ -634,6 +808,12 @@
             "value" : "Projekte, Abschnitte und Labels kommen von deinem OpenTodo-Server."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los proyectos, secciones y etiquetas proceden de tu servidor OpenTodo."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -654,6 +834,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show Archived Projects"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar proyectos archivados"
           }
         },
         "zh-Hans" : {
@@ -678,6 +864,12 @@
             "value" : "Show Sub-projects of %@"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar subproyectos de %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -698,6 +890,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sortieren nach"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordenar por"
           }
         },
         "zh-Hans" : {
@@ -723,6 +921,12 @@
             "value" : "Unterprojekt von %@"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subproyecto de %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -744,6 +948,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unterprojekte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subproyectos"
           }
         },
         "zh-Hans" : {

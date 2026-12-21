@@ -16,6 +16,12 @@
             "value" : "Couldn't open a new task. Open Dayline and add it there."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido abrir una tarea nueva. Abre Dayline y añádela allí."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -38,6 +44,12 @@
             "value" : "New Task"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nueva tarea"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -58,6 +70,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opens Dayline with a new task ready to type."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Dayline con una nueva tarea lista para escribir."
           }
         },
         "zh-Hans" : {

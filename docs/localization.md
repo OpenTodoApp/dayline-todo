@@ -9,8 +9,8 @@ the Mac); there is no language switch in the app.
 
 `scripts/l10n/languages.json` lists them:
 
-- **Shipped**: English, German and Simplified Chinese (`zh-Hans`, issue #80).
-- **Planned**: es, fr, it, pt-BR, ja, ko, zh-Hant, ar, hi, ru, tr, nl, pl. None of them is in a
+- **Shipped**: English, German, Simplified Chinese (`zh-Hans`, issue #80) and Spanish (`es`).
+- **Planned**: fr, it, pt-BR, ja, ko, zh-Hant, ar, hi, ru, tr, nl, pl. None of them is in a
   catalog yet. A language moves to shipped only together with its complete translation:
   Xcode builds every language any catalog contains, and a half-translated one would show a
   mix of it and English.
@@ -50,6 +50,16 @@ letters or numbers (`%lld 个任务`, `OpenTodo 服务器`), full-width punctuat
 feature names 任务 task, 项目 project, 分区 section, 标签 label, 收件箱 Inbox, 今天 Today,
 即将到来 Upcoming, 某天 Someday, 今晚 This Evening, 截止日期 deadline, 时间 When,
 地点 Where. Product names (Dayline, OpenTodo, Ramble, Cloudflare) stay as they are.
+
+Conventions for Spanish: neutral Spanish with tú, Apple's es terms (Ajustes Settings,
+Ajustes del Sistema on the Mac, Atajos Shortcuts, Spotlight, llavero Keychain, globos
+badges, combinación de teclas keyboard shortcut, Mapas de Apple), and the feature names
+tarea task, proyecto project, sección section, etiqueta label, Entrada Inbox, Hoy Today,
+Próximo Upcoming, Algún día Someday, Esta noche This Evening, fecha límite deadline,
+Cuándo When, Dónde Where, Añadido rápido Quick Add, Entrada rápida Quick Entry, franja de
+tiempo time sector. A done task is *completada* (feminine, after *tarea*). OpenTodo's own
+web app terms that the user must find there (Settings › Integrations › API tokens, Full
+access) and the English repeat-rule grammar stay in English.
 
 ## Not localized
 

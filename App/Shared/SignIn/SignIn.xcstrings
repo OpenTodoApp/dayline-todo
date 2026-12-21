@@ -39,6 +39,24 @@
             }
           }
         },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld cambio aún no se ha enviado a tu servidor. Si cierras sesión ahora, se perderá. Se perderán los borradores de notas sin guardar."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld cambios aún no se han enviado a tu servidor. Si cierras sesión ahora, se perderán. Se perderán los borradores de notas sin guardar."
+                }
+              }
+            }
+          }
+        },
         "zh-Hans": {
           "variations": {
             "plural": {
@@ -67,6 +85,12 @@
             "value": "You’re still signed in"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigues con la sesión iniciada"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -87,6 +111,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dayline couldn’t stop new saves from Share and widgets. Try signing out again later."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline no ha podido detener los nuevos guardados desde Compartir y los widgets. Intenta cerrar sesión de nuevo más tarde."
           }
         },
         "zh-Hans": {
@@ -111,6 +141,12 @@
             "value": "API Token"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token de API"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -131,6 +167,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "API token"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token de API"
           }
         },
         "zh-Hans": {
@@ -155,6 +197,12 @@
             "value": "Account: %@"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuenta: %@"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -175,6 +223,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Back"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atrás"
           }
         },
         "zh-Hans": {
@@ -199,6 +253,12 @@
             "value": "Back to the Login Choices"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a las opciones de inicio de sesión"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -219,6 +279,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cancel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
           }
         },
         "zh-Hans": {
@@ -243,6 +309,12 @@
             "value": "Checking the service token…"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobando el token de servicio…"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -263,6 +335,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Checking your server…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobando tu servidor…"
           }
         },
         "zh-Hans": {
@@ -287,6 +365,12 @@
             "value": "Checking your token…"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobando tu token…"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -307,6 +391,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Choose how this device gets past it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige cómo lo supera este dispositivo."
           }
         },
         "zh-Hans": {
@@ -331,6 +421,12 @@
             "value": "Client ID"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ID de cliente"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -353,6 +449,12 @@
             "value": "Client Secret"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secreto de cliente"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -370,6 +472,12 @@
           }
         },
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Access"
+          }
+        },
+        "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Cloudflare Access"
@@ -397,6 +505,12 @@
             "value": "Cloudflare Access Service Token"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token de servicio de Cloudflare Access"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -417,6 +531,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connected directly"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectado directamente"
           }
         },
         "zh-Hans": {
@@ -441,6 +561,12 @@
             "value": "Connected through a Cloudflare Access service token"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectado mediante un token de servicio de Cloudflare Access"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -461,6 +587,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connected through your Cloudflare Access login"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectado mediante tu inicio de sesión de Cloudflare Access"
           }
         },
         "zh-Hans": {
@@ -485,6 +617,12 @@
             "value": "Continue"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -505,6 +643,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Continue in Browser"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar en el navegador"
           }
         },
         "zh-Hans": {
@@ -529,6 +673,12 @@
             "value": "Create a service token in Cloudflare Zero Trust. Your server's owner must allow it in the Access policy. The secret isn't shown again after you continue."
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea un token de servicio en Cloudflare Zero Trust. El propietario de tu servidor debe permitirlo en la política de Access. El secreto no se vuelve a mostrar después de continuar."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -549,6 +699,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dayline can’t read encrypted text. New text won’t be end-to-end encrypted. Use the OpenTodo web app for personal tasks."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline no puede leer el texto cifrado. El texto nuevo no tendrá cifrado de extremo a extremo. Usa la app web de OpenTodo para las tareas personales."
           }
         },
         "zh-Hans": {
@@ -573,6 +729,12 @@
             "value": "End-to-end encryption is on"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El cifrado de extremo a extremo está activado"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -593,6 +755,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enter both the Client ID and the Client Secret."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce el ID de cliente y el secreto de cliente."
           }
         },
         "zh-Hans": {
@@ -617,6 +785,12 @@
             "value": "Enter your server's address."
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce la dirección de tu servidor."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -637,6 +811,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Finish signing in in your browser. Dayline continues on its own."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termina de iniciar sesión en tu navegador. Dayline continuará por sí sola."
           }
         },
         "zh-Hans": {
@@ -661,6 +841,12 @@
             "value": "Is the browser page stuck? Reload it with ⇧⌘R, and once more after you approve the sign-in."
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿La página del navegador se ha quedado bloqueada? Vuelve a cargarla con ⇧⌘R, y una vez más después de aprobar el inicio de sesión."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -681,6 +867,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Is the browser page stuck? Pull down to reload it or tap the reload button, and once more after you approve the sign-in."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿La página del navegador se ha quedado bloqueada? Desliza hacia abajo para volver a cargarla o toca el botón de recarga, y una vez más después de aprobar el inicio de sesión."
           }
         },
         "zh-Hans": {
@@ -705,6 +897,12 @@
             "value": "Opening your tasks…"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abriendo tus tareas…"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -725,6 +923,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Works with every sign-in method of your server, such as Google, GitHub, passkeys or your own identity provider. You may already be signed in there."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funciona con todos los métodos de inicio de sesión de tu servidor, como Google, GitHub, llaves de acceso o tu propio proveedor de identidad. Puede que ya hayas iniciado sesión allí."
           }
         },
         "zh-Hans": {
@@ -749,6 +953,12 @@
             "value": "You can also cancel and choose “Sign In with Email Code” to sign in inside the app."
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "También puedes cancelar y elegir “Iniciar sesión con código por correo” para iniciar sesión dentro de la app."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -769,6 +979,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Google doesn't allow signing in inside apps. Choose another way to sign in, for example a one-time PIN sent by email."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google no permite iniciar sesión dentro de las apps. Elige otra forma de iniciar sesión, por ejemplo un PIN de un solo uso enviado por correo."
           }
         },
         "zh-Hans": {
@@ -793,6 +1009,12 @@
             "value": "If this sign-in asks for a passkey, continue in your browser."
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si este inicio de sesión pide una llave de acceso, continúa en tu navegador."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -813,6 +1035,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "In the OpenTodo web app, open Settings › Integrations › API tokens and create a new token with Full access. Copy it and paste it here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En la app web de OpenTodo, abre Settings › Integrations › API tokens y crea un nuevo token con Full access. Cópialo y pégalo aquí."
           }
         },
         "zh-Hans": {
@@ -837,6 +1065,12 @@
             "value": "Loading the Cloudflare login…"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando el inicio de sesión de Cloudflare…"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -857,6 +1091,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No tasks on this device yet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay tareas en este dispositivo"
           }
         },
         "zh-Hans": {
@@ -881,6 +1121,12 @@
             "value": "Open Browser Again"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a abrir el navegador"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -901,6 +1147,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "OpenTodo API Token"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token de API de OpenTodo"
           }
         },
         "zh-Hans": {
@@ -925,6 +1177,12 @@
             "value": "Opens the login page inside the app, for a one-time PIN by email or GitHub. Google and passkeys work only in the browser."
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre la página de inicio de sesión dentro de la app, para un PIN de un solo uso por correo o GitHub. Google y las llaves de acceso solo funcionan en el navegador."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -945,6 +1203,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Paste a Client ID and Client Secret from Cloudflare Zero Trust; best for background sync, and your server's owner must allow it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pega un ID de cliente y un secreto de cliente de Cloudflare Zero Trust; es lo mejor para la sincronización en segundo plano, y el propietario de tu servidor debe permitirlo."
           }
         },
         "zh-Hans": {
@@ -969,6 +1233,12 @@
             "value": "Paste your OpenTodo API token."
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pega tu token de API de OpenTodo."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -989,6 +1259,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Paste your token"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pega tu token"
           }
         },
         "zh-Hans": {
@@ -1013,6 +1289,12 @@
             "value": "Server address"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dirección del servidor"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1033,6 +1315,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Server: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servidor: %@"
           }
         },
         "zh-Hans": {
@@ -1057,6 +1345,12 @@
             "value": "Sign In"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar sesión"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1077,6 +1371,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sign In with Email Code"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar sesión con código por correo"
           }
         },
         "zh-Hans": {
@@ -1101,6 +1401,12 @@
             "value": "Sign Out"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar sesión"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1121,6 +1427,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sign Out and Discard Changes"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar sesión y descartar cambios"
           }
         },
         "zh-Hans": {
@@ -1145,6 +1457,12 @@
             "value": "Sign In with Cloudflare"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar sesión con Cloudflare"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1165,6 +1483,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sign In with Cloudflare Instead"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar sesión con Cloudflare en su lugar"
           }
         },
         "zh-Hans": {
@@ -1189,6 +1513,12 @@
             "value": "Sign in with the account your server's owner gave access to. Dayline never reads your browser's data."
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicia sesión con la cuenta a la que el propietario de tu servidor ha dado acceso. Dayline nunca lee los datos de tu navegador."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1209,6 +1539,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sign in with the account your server's owner gave access to. The login page opens inside the app. Dayline never reads your browser's data, and forgets this login when you sign out."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicia sesión con la cuenta a la que el propietario de tu servidor ha dado acceso. La página de inicio de sesión se abre dentro de la app. Dayline nunca lee los datos de tu navegador y olvida este inicio de sesión cuando cierras sesión."
           }
         },
         "zh-Hans": {
@@ -1233,6 +1569,12 @@
             "value": "Sign in with your own account, in your browser or inside the app; you sign in again when the session ends."
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicia sesión con tu propia cuenta, en tu navegador o dentro de la app; volverás a iniciar sesión cuando termine la sesión."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1253,6 +1595,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sign out of Dayline?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cerrar sesión en Dayline?"
           }
         },
         "zh-Hans": {
@@ -1277,6 +1625,12 @@
             "value": "Signed In"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesión iniciada"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1297,6 +1651,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Start Using Dayline"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empezar a usar Dayline"
           }
         },
         "zh-Hans": {
@@ -1321,6 +1681,12 @@
             "value": "Switch Account"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar de cuenta"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1341,6 +1707,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Switch and Discard Changes"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar y descartar cambios"
           }
         },
         "zh-Hans": {
@@ -1365,6 +1737,12 @@
             "value": "Switch to another account?"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cambiar a otra cuenta?"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1385,6 +1763,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Syncing your tasks needs Full access: a read-only token can't save your changes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para sincronizar tus tareas se necesita Full access: un token de solo lectura no puede guardar tus cambios."
           }
         },
         "zh-Hans": {
@@ -1409,6 +1793,12 @@
             "value": "The address you open OpenTodo at in your browser. HTTPS is the default."
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La dirección con la que abres OpenTodo en tu navegador. HTTPS es el valor por omisión."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1429,6 +1819,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "There's no copy of your tasks on this device yet. They appear as soon as your server can be reached."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay ninguna copia de tus tareas en este dispositivo. Aparecerán en cuanto se pueda acceder a tu servidor."
           }
         },
         "zh-Hans": {
@@ -1453,6 +1849,12 @@
             "value": "This connection is not encrypted. Use it only in a network you trust."
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta conexión no está cifrada. Úsala solo en una red de confianza."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1473,6 +1875,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "This device's copy of your tasks couldn't be read, so it may hold changes that haven't been sent to your server yet. If you sign out now, they're lost. Any unsaved note drafts will be lost."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido leer la copia de tus tareas de este dispositivo, así que puede contener cambios que aún no se han enviado a tu servidor. Si cierras sesión ahora, se perderán. Se perderán los borradores de notas sin guardar."
           }
         },
         "zh-Hans": {
@@ -1497,6 +1905,12 @@
             "value": "This isn't a server address. Example: opentodo.example.com"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto no es una dirección de servidor. Ejemplo: opentodo.example.com"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1517,6 +1931,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "This server is protected by Cloudflare Access"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este servidor está protegido por Cloudflare Access"
           }
         },
         "zh-Hans": {
@@ -1541,6 +1961,12 @@
             "value": "This draft is only available in this window. Copy it before closing the window or quitting the app."
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este borrador solo está disponible en esta ventana. Cópialo antes de cerrar la ventana o salir de la app."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1561,6 +1987,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "This draft is kept on this device until you decide. Signing out deletes it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este borrador se conserva en este dispositivo hasta que decidas. Cerrar sesión lo elimina."
           }
         },
         "zh-Hans": {
@@ -1585,6 +2017,12 @@
             "value": "This token belongs to another OpenTodo account. This device’s copy of your tasks couldn’t be read. Switching deletes that copy and any unsent changes. Any unsaved note drafts will be lost."
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este token pertenece a otra cuenta de OpenTodo. No se ha podido leer la copia de tus tareas de este dispositivo. Al cambiar se eliminan esa copia y los cambios no enviados. Se perderán los borradores de notas sin guardar."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1605,6 +2043,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "This token belongs to another OpenTodo account. Switching signs this device out of the current account and deletes its local copy. Its tasks stay on your server. Any unsaved note drafts will be lost."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este token pertenece a otra cuenta de OpenTodo. Al cambiar, este dispositivo cierra la sesión de la cuenta actual y elimina su copia local. Sus tareas se quedan en tu servidor. Se perderán los borradores de notas sin guardar."
           }
         },
         "zh-Hans": {
@@ -1653,6 +2097,24 @@
             }
           }
         },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Este token pertenece a otra cuenta de OpenTodo. Al cambiar, este dispositivo cierra la sesión de la cuenta actual. %lld cambio aún no se ha enviado a tu servidor. Si cambias ahora, se perderá. Se perderán los borradores de notas sin guardar."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Este token pertenece a otra cuenta de OpenTodo. Al cambiar, este dispositivo cierra la sesión de la cuenta actual. %lld cambios aún no se han enviado a tu servidor. Si cambias ahora, se perderán. Se perderán los borradores de notas sin guardar."
+                }
+              }
+            }
+          }
+        },
         "zh-Hans": {
           "variations": {
             "plural": {
@@ -1681,6 +2143,12 @@
             "value": "This token can't sync your tasks. Create a token with Full access in OpenTodo and paste it here."
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este token no puede sincronizar tus tareas. Crea un token con Full access en OpenTodo y pégalo aquí."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1703,6 +2171,12 @@
             "value": "This token couldn't be confirmed as the account signed in on this device. This device’s copy of your tasks couldn’t be read. Switching deletes that copy and any unsent changes. Any unsaved note drafts will be lost."
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido confirmar que este token sea de la cuenta con la sesión iniciada en este dispositivo. No se ha podido leer la copia de tus tareas de este dispositivo. Al cambiar se eliminan esa copia y los cambios no enviados. Se perderán los borradores de notas sin guardar."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1723,6 +2197,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "This token couldn't be confirmed as the account signed in on this device. Switching signs this device out of the current account and deletes its local copy. Its tasks stay on your server. Any unsaved note drafts will be lost."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido confirmar que este token sea de la cuenta con la sesión iniciada en este dispositivo. Al cambiar, este dispositivo cierra la sesión de la cuenta actual y elimina su copia local. Sus tareas se quedan en tu servidor. Se perderán los borradores de notas sin guardar."
           }
         },
         "zh-Hans": {
@@ -1771,6 +2251,24 @@
             }
           }
         },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "No se ha podido confirmar que este token sea de la cuenta con la sesión iniciada en este dispositivo. Al cambiar, este dispositivo cierra la sesión de la cuenta actual. %lld cambio aún no se ha enviado a tu servidor. Si cambias ahora, se perderá. Se perderán los borradores de notas sin guardar."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "No se ha podido confirmar que este token sea de la cuenta con la sesión iniciada en este dispositivo. Al cambiar, este dispositivo cierra la sesión de la cuenta actual. %lld cambios aún no se han enviado a tu servidor. Si cambias ahora, se perderán. Se perderán los borradores de notas sin guardar."
+                }
+              }
+            }
+          }
+        },
         "zh-Hans": {
           "variations": {
             "plural": {
@@ -1799,6 +2297,12 @@
             "value": "Use a Service Token Instead"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar un token de servicio en su lugar"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1819,6 +2323,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Public server addresses need https://. Use http:// only for a server in your local network."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las direcciones de servidores públicos necesitan https://. Usa http:// solo para un servidor de tu red local."
           }
         },
         "zh-Hans": {
@@ -1843,6 +2353,12 @@
             "value": "Use Service Token"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar token de servicio"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1863,6 +2379,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Waiting for Cloudflare sign-in…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esperando el inicio de sesión de Cloudflare…"
           }
         },
         "zh-Hans": {
@@ -1887,6 +2409,12 @@
             "value": "Waiting for the sign-in in your browser…"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esperando el inicio de sesión en tu navegador…"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1907,6 +2435,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "You're signed in"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Has iniciado sesión"
           }
         },
         "zh-Hans": {
@@ -1931,6 +2465,12 @@
             "value": "Your OpenTodo Server"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu servidor OpenTodo"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1951,6 +2491,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your tasks appear here once you've signed in again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus tareas aparecerán aquí cuando vuelvas a iniciar sesión."
           }
         },
         "zh-Hans": {
@@ -1975,6 +2521,12 @@
             "value": "Your tasks stay on your server. This device forgets your sign-in and its local copy. Any unsaved note drafts will be lost."
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus tareas se quedan en tu servidor. Este dispositivo olvida tu inicio de sesión y su copia local. Se perderán los borradores de notas sin guardar."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1997,6 +2549,12 @@
             "value": "Allow Unencrypted Connection to %@"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir conexión no cifrada con %@"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2017,6 +2575,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Allow the unencrypted connection to sign in."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permite la conexión no cifrada para iniciar sesión."
           }
         },
         "zh-Hans": {

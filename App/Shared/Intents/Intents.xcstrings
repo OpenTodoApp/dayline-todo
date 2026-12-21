@@ -15,6 +15,12 @@
             "value" : "Account"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -35,6 +41,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Complete Task"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completar tarea"
           }
         },
         "zh-Hans" : {
@@ -59,6 +71,12 @@
             "value" : "Completed “%@”, but not every subtask could be saved. Those stay open."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” completada, pero no se han podido guardar todas las subtareas. Esas siguen abiertas."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -79,6 +97,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Completed “%@”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” completada."
           }
         },
         "zh-Hans" : {
@@ -103,6 +127,12 @@
             "value" : "Completing a repeating task needs a connection to your server. Try again when you're online."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para completar una tarea repetitiva se necesita conexión con tu servidor. Vuelve a intentarlo cuando estés conectado."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -123,6 +153,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Completion"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completado"
           }
         },
         "zh-Hans" : {
@@ -147,6 +183,12 @@
             "value" : "Couldn't complete the task. Open Dayline and try again."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido completar la tarea. Abre Dayline y vuelve a intentarlo."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -167,6 +209,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't reopen the task. Open Dayline and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido reabrir la tarea. Abre Dayline y vuelve a intentarlo."
           }
         },
         "zh-Hans" : {
@@ -191,6 +239,12 @@
             "value" : "Dayline can't open your tasks right now. Open Dayline and try again."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline no puede abrir tus tareas ahora mismo. Abre Dayline y vuelve a intentarlo."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -211,6 +265,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inbox"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrada"
           }
         },
         "zh-Hans" : {
@@ -235,6 +295,12 @@
             "value" : "Marks a task in Dayline as done."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marca una tarea de Dayline como completada."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -255,6 +321,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Inbox"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Entrada"
           }
         },
         "zh-Hans" : {
@@ -279,6 +351,12 @@
             "value" : "Open Today"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Hoy"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -299,6 +377,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opens the Today list in Dayline."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre la lista Hoy en Dayline."
           }
         },
         "zh-Hans" : {
@@ -323,6 +407,12 @@
             "value" : "Opens the Inbox in Dayline."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre la Entrada en Dayline."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -343,6 +433,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reopen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reabrir"
           }
         },
         "zh-Hans" : {
@@ -367,6 +463,12 @@
             "value" : "Reopen Task"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reabrir tarea"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -387,6 +489,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reopened “%@”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” reabierta."
           }
         },
         "zh-Hans" : {
@@ -411,6 +519,12 @@
             "value" : "Reopens the task that Complete Task just completed."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reabre la tarea que Completar tarea acaba de completar."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -431,6 +545,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Task"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarea"
           }
         },
         "zh-Hans" : {
@@ -455,6 +575,12 @@
             "value" : "Task completed, but not every subtask could be saved. Those stay open."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarea completada, pero no se han podido guardar todas las subtareas. Esas siguen abiertas."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -475,6 +601,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Task completed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarea completada."
           }
         },
         "zh-Hans" : {
@@ -499,6 +631,12 @@
             "value" : "Task reopened."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarea reabierta."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -519,6 +657,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tasks"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tareas"
           }
         },
         "zh-Hans" : {
@@ -543,6 +687,12 @@
             "value" : "That task is already completed."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa tarea ya está completada."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -563,6 +713,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "That task is already open again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa tarea ya vuelve a estar abierta."
           }
         },
         "zh-Hans" : {
@@ -587,6 +743,12 @@
             "value" : "That task is in another account or was picked in an older version. Pick the task again."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa tarea está en otra cuenta o se eligió en una versión anterior. Vuelve a elegir la tarea."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -607,6 +769,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "That task isn't in Dayline anymore."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa tarea ya no está en Dayline."
           }
         },
         "zh-Hans" : {
@@ -631,6 +799,12 @@
             "value" : "This repeating task has no date. Complete it in the OpenTodo web app."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta tarea repetitiva no tiene fecha. Complétala en la app web de OpenTodo."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -651,6 +825,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Today"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy"
           }
         },
         "zh-Hans" : {
@@ -675,6 +855,12 @@
             "value" : "Which task?"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué tarea?"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -695,6 +881,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You're not signed in. Open Dayline and sign in first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No has iniciado sesión. Abre Dayline e inicia sesión primero."
           }
         },
         "zh-Hans" : {
@@ -719,6 +911,12 @@
             "value" : "“%@” is already completed."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” ya está completada."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -741,6 +939,12 @@
             "value" : "“%@” is already open again."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” ya vuelve a estar abierta."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -761,6 +965,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“Complete Task” is an action in the Shortcuts app: it marks a task as done without opening the app, and its result offers Reopen. Your open tasks also appear in Spotlight: search for a title and tap it to open the task."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Completar tarea” es una acción de la app Atajos: marca una tarea como completada sin abrir la app, y su resultado ofrece Reabrir. Tus tareas abiertas también aparecen en Spotlight: busca un título y tócalo para abrir la tarea."
           }
         },
         "zh-Hans" : {

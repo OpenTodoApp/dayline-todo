@@ -16,6 +16,12 @@
             "value" : "Konto"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -37,6 +43,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Passphrase"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frase de contraseña"
           }
         },
         "zh-Hans" : {
@@ -62,6 +74,12 @@
             "value" : "Wiederherstellungsschlüssel"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clave de recuperación"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -83,6 +101,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entsperren mit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquear con"
           }
         },
         "zh-Hans" : {
@@ -108,6 +132,12 @@
             "value" : "Die Verschlüsselung schützt persönliche Inhalte. Geteilte Projekte bleiben unverschlüsselt. Gib die Passphrase oder den Wiederherstellungsschlüssel ein, den du in der Web-App eingerichtet hast. Dayline speichert beides nicht."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El cifrado protege el contenido personal. Los proyectos compartidos siguen sin cifrar. Introduce la frase de contraseña o la clave de recuperación que configuraste en la app web. Dayline no guarda ninguna de las dos."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -129,6 +159,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wird entsperrt …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloqueando…"
           }
         },
         "zh-Hans" : {
@@ -154,6 +190,12 @@
             "value" : "Entsperren"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquear"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -175,6 +217,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entsperren abbrechen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detener desbloqueo"
           }
         },
         "zh-Hans" : {
@@ -200,6 +248,12 @@
             "value" : "Konto entsperren"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquear cuenta"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -221,6 +275,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abbrechen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
           }
         },
         "zh-Hans" : {
@@ -246,6 +306,12 @@
             "value" : "Gib deine Passphrase ein."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduce tu frase de contraseña."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -267,6 +333,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gib deinen Wiederherstellungsschlüssel ein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduce tu clave de recuperación."
           }
         },
         "zh-Hans" : {
@@ -292,6 +364,12 @@
             "value" : "Mit dieser Passphrase ließ sich das Konto nicht entsperren."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa frase de contraseña no ha desbloqueado esta cuenta."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -313,6 +391,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mit diesem Wiederherstellungsschlüssel ließ sich das Konto nicht entsperren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa clave de recuperación no ha desbloqueado esta cuenta."
           }
         },
         "zh-Hans" : {
@@ -338,6 +422,12 @@
             "value" : "Prüfe die Eingabe und versuche es erneut."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revísala y vuelve a intentarlo."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -359,6 +449,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Der Server hat für ein anderes Konto geantwortet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor ha respondido para otra cuenta."
           }
         },
         "zh-Hans" : {
@@ -384,6 +480,12 @@
             "value" : "Melde dich erneut bei diesem Konto an und entsperre es dann."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a iniciar sesión en esta cuenta y luego desbloquéala."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -405,6 +507,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dieses Konto ist nicht verfügbar."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta cuenta no está disponible."
           }
         },
         "zh-Hans" : {
@@ -430,6 +538,12 @@
             "value" : "Möglicherweise wurde es abgemeldet. Schließe diesen Bildschirm und versuche es erneut."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puede que se haya cerrado la sesión. Cierra esta pantalla y vuelve a intentarlo."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -451,6 +565,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Verschlüsselung wurde während des Entsperrens auf dem Server geändert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El cifrado ha cambiado en el servidor durante el desbloqueo."
           }
         },
         "zh-Hans" : {
@@ -476,6 +596,12 @@
             "value" : "Versuche es erneut."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a intentarlo."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -497,6 +623,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Das Entsperren wurde unterbrochen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ha interrumpido el desbloqueo."
           }
         },
         "zh-Hans" : {
@@ -522,6 +654,12 @@
             "value" : "Dayline konnte dieses Konto nicht entsperren."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline no ha podido desbloquear esta cuenta."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -543,6 +681,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Konto gesperrt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta bloqueada"
           }
         },
         "zh-Hans" : {
@@ -568,6 +712,12 @@
             "value" : "Entsperre dieses Konto, um deine Aufgaben zu sehen."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquea esta cuenta para ver tus tareas."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -589,6 +739,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Das Konto oder seine Verschlüsselung hat sich geändert. Prüfe dein Konto auf dem Server."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cuenta o su cifrado han cambiado. Revisa tu cuenta en el servidor."
           }
         },
         "zh-Hans" : {
@@ -614,6 +770,12 @@
             "value" : "Verbinde dich mit deinem Server, um dieses Konto zu überprüfen."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conéctate a tu servidor para verificar esta cuenta."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -635,6 +797,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Erneut versuchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reintentar"
           }
         },
         "zh-Hans" : {
@@ -660,6 +828,12 @@
             "value" : "Abmelden"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar sesión"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -681,6 +855,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verschlüsselte Synchronisierung pausiert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronización cifrada en pausa"
           }
         },
         "zh-Hans" : {
@@ -706,6 +886,12 @@
             "value" : "Prüfe den Projektzugriff, bevor du diese Änderungen teilst."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprueba el acceso al proyecto antes de compartir estos cambios."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -727,6 +913,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die verschlüsselte Synchronisierung unterstützt diese Änderung noch nicht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sincronización cifrada aún no admite este cambio."
           }
         },
         "zh-Hans" : {
@@ -752,6 +944,12 @@
             "value" : "Dayline konnte den verschlüsselten Inhalt nicht überprüfen."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline no ha podido verificar el contenido cifrado."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -773,6 +971,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eine Änderung ist nach der Verschlüsselung zu groß für die Synchronisierung."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un cambio es demasiado grande para sincronizarse tras el cifrado."
           }
         },
         "zh-Hans" : {
@@ -798,6 +1002,12 @@
             "value" : "Aufgabe"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarea"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -819,6 +1029,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geteiltes Projekt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proyecto compartido"
           }
         },
         "zh-Hans" : {
@@ -844,6 +1060,12 @@
             "value" : "Aufgaben inklusive Unteraufgaben"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tareas, incluidas las subtareas"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -865,6 +1087,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Projektmitglieder und der Server können diese Aufgaben und ihre Notizen ohne Ende-zu-Ende-Verschlüsselung lesen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los miembros del proyecto y el servidor pueden leer estas tareas y sus notas sin cifrado de extremo a extremo."
           }
         },
         "zh-Hans" : {
@@ -890,6 +1118,12 @@
             "value" : "Verschieben und teilen"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover y compartir"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -911,6 +1145,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aufgaben teilen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Compartir tareas?"
           }
         },
         "zh-Hans" : {

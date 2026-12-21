@@ -17,6 +17,12 @@
             "value" : "Dayline"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -36,6 +42,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline"
@@ -64,6 +76,12 @@
             "value" : "Dayline shows your calendars' events above your tasks in Today and Upcoming. It only reads them, on this device, and never sends them anywhere."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline muestra los eventos de tus calendarios encima de tus tareas en Hoy y Próximo. Solo los lee, en este dispositivo, y nunca los envía a ningún sitio."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -85,6 +103,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline connects to the OpenTodo server you choose on your local network to sync your tasks."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline se conecta al servidor OpenTodo que elijas en tu red local para sincronizar tus tareas."
           }
         },
         "zh-Hans" : {
@@ -110,6 +134,12 @@
             "value" : "Location reminders need “Always” to fire when you arrive at a place or leave it while Dayline is closed. Your position stays on this device and is never sent to your server."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los recordatorios por ubicación necesitan “Siempre” para avisarte cuando llegas a un lugar o sales de él mientras Dayline está cerrada. Tu posición se queda en este dispositivo y nunca se envía a tu servidor."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -131,6 +161,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline uses your location only for location reminders, to notice when you arrive at a place or leave it. Your position stays on this device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline usa tu ubicación solo para los recordatorios por ubicación, para detectar cuándo llegas a un lugar o sales de él. Tu posición se queda en este dispositivo."
           }
         },
         "zh-Hans" : {

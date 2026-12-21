@@ -15,6 +15,12 @@
             "value": "%@ (guest)"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (invitado)"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -35,6 +41,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ tracked"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ registrado"
           }
         },
         "zh-Hans": {
@@ -78,6 +90,24 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld added"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld añadida"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld añadidas"
                 }
               }
             }
@@ -135,6 +165,24 @@
             }
           }
         },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld cambio"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld cambios"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans": {
           "variations": {
             "plural": {
@@ -187,6 +235,24 @@
             }
           }
         },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld comentario"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld comentarios"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans": {
           "variations": {
             "plural": {
@@ -215,6 +281,12 @@
             "value": "%lld completed"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld completadas"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -235,6 +307,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld selected"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld seleccionadas"
           }
         },
         "zh-Hans": {
@@ -259,6 +337,12 @@
             "value": "Activity is not available for this workspace"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La actividad no está disponible para este espacio de trabajo"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -279,6 +363,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Activity needs a new sign-in"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La actividad necesita volver a iniciar sesión"
           }
         },
         "zh-Hans": {
@@ -303,6 +393,12 @@
             "value": "Added"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadida"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -323,6 +419,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "All Projects"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos los proyectos"
           }
         },
         "zh-Hans": {
@@ -347,6 +449,12 @@
             "value": "All Types"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos los tipos"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -367,6 +475,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "All changes"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos los cambios"
           }
         },
         "zh-Hans": {
@@ -391,6 +505,12 @@
             "value": "Archived"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivado"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -411,6 +531,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Assigned"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asignada"
           }
         },
         "zh-Hans": {
@@ -435,6 +561,12 @@
             "value": "Assigned to %@"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asignada a %@"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -455,6 +587,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Assigned to you"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asignada a ti"
           }
         },
         "zh-Hans": {
@@ -479,6 +617,12 @@
             "value": "Assignment removed"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asignación eliminada"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -499,6 +643,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Assignments"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asignaciones"
           }
         },
         "zh-Hans": {
@@ -523,6 +673,12 @@
             "value": "Automation"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatización"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -543,6 +699,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Changed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiada"
           }
         },
         "zh-Hans": {
@@ -567,6 +729,12 @@
             "value": "Comment added"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comentario añadido"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -587,6 +755,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Comment deleted"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comentario eliminado"
           }
         },
         "zh-Hans": {
@@ -611,6 +785,12 @@
             "value": "Comment edited"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comentario editado"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -631,6 +811,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Comments"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comentarios"
           }
         },
         "zh-Hans": {
@@ -655,6 +841,12 @@
             "value": "Completed"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completada"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -675,6 +867,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Couldn’t load the server’s activity"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido cargar la actividad del servidor"
           }
         },
         "zh-Hans": {
@@ -699,6 +897,12 @@
             "value": "Custom"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personalizado"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -719,6 +923,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deleted"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminada"
           }
         },
         "zh-Hans": {
@@ -743,6 +953,12 @@
             "value": "Dependencies changed"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dependencias cambiadas"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -763,6 +979,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Edited"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editada"
           }
         },
         "zh-Hans": {
@@ -787,6 +1009,12 @@
             "value": "Encrypted"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cifrado"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -807,6 +1035,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Encrypted project"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proyecto cifrado"
           }
         },
         "zh-Hans": {
@@ -831,6 +1065,12 @@
             "value": "Everyone"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -851,6 +1091,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "From"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desde"
           }
         },
         "zh-Hans": {
@@ -875,6 +1121,12 @@
             "value": "Guest"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invitado"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -895,6 +1147,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Inbox"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrada"
           }
         },
         "zh-Hans": {
@@ -919,6 +1177,12 @@
             "value": "It was deleted, or you no longer have access to its project."
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se ha eliminado o ya no tienes acceso a su proyecto."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -939,6 +1203,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Last 30 Days"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Últimos 30 días"
           }
         },
         "zh-Hans": {
@@ -963,6 +1233,12 @@
             "value": "Last 7 Days"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Últimos 7 días"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -983,6 +1259,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Load Older Activity"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargar actividad anterior"
           }
         },
         "zh-Hans": {
@@ -1007,6 +1289,12 @@
             "value": "Loading activity…"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando actividad…"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1027,6 +1315,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Marked as not done"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcada como no completada"
           }
         },
         "zh-Hans": {
@@ -1051,6 +1345,12 @@
             "value": "Moved"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Movida"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1071,6 +1371,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No activity"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin actividad"
           }
         },
         "zh-Hans": {
@@ -1095,6 +1401,12 @@
             "value": "No server activity here"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay actividad del servidor aquí"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1117,6 +1429,12 @@
             "value": "Nothing in this period matches the filters."
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada en este período coincide con los filtros."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1134,6 +1452,12 @@
           }
         },
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "es": {
           "stringUnit": {
             "state": "translated",
             "value": "OK"
@@ -1161,6 +1485,12 @@
             "value": "Offline"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin conexión"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1181,6 +1511,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Older activity couldn’t be loaded."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido cargar la actividad anterior."
           }
         },
         "zh-Hans": {
@@ -1205,6 +1541,12 @@
             "value": "Only the activity loaded so far is counted."
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo se cuenta la actividad cargada hasta ahora."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1225,6 +1567,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Opens the task"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre la tarea"
           }
         },
         "zh-Hans": {
@@ -1249,6 +1597,12 @@
             "value": "Other changes"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otros cambios"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1269,6 +1623,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Period"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Período"
           }
         },
         "zh-Hans": {
@@ -1293,6 +1653,12 @@
             "value": "Person"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Persona"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1313,6 +1679,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Person not recorded"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Persona no registrada"
           }
         },
         "zh-Hans": {
@@ -1337,6 +1709,12 @@
             "value": "Project"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proyecto"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1357,6 +1735,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Project added"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proyecto añadido"
           }
         },
         "zh-Hans": {
@@ -1381,6 +1765,12 @@
             "value": "Project deleted"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proyecto eliminado"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1401,6 +1791,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Public link"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enlace público"
           }
         },
         "zh-Hans": {
@@ -1425,6 +1821,12 @@
             "value": "Reporting"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informes"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1445,6 +1847,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rescheduled"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reprogramada"
           }
         },
         "zh-Hans": {
@@ -1469,6 +1877,12 @@
             "value": "Restored"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurada"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1489,6 +1903,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Someone else"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otra persona"
           }
         },
         "zh-Hans": {
@@ -1513,6 +1933,12 @@
             "value": "Summary"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resumen"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1533,6 +1959,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Task not on this device"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tarea no está en este dispositivo"
           }
         },
         "zh-Hans": {
@@ -1557,6 +1989,12 @@
             "value": "Team"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equipo"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1577,6 +2015,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "These changes were loaded earlier. Newer ones are missing until the server answers."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estos cambios se cargaron antes. Faltan los más recientes hasta que el servidor responda."
           }
         },
         "zh-Hans": {
@@ -1601,6 +2045,12 @@
             "value": "This list is incomplete. It shows only what this device stores: tasks and projects added or deleted, tasks completed, and comments. Other changes and some names are missing."
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta lista está incompleta. Solo muestra lo que guarda este dispositivo: tareas y proyectos añadidos o eliminados, tareas completadas y comentarios. Faltan otros cambios y algunos nombres."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1621,6 +2071,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Time tracked"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiempo registrado"
           }
         },
         "zh-Hans": {
@@ -1645,6 +2101,12 @@
             "value": "To"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hasta"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1665,6 +2127,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Today"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy"
           }
         },
         "zh-Hans": {
@@ -1689,6 +2157,12 @@
             "value": "Tracked %@"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ registrado"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1709,6 +2183,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tracked time changed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiempo registrado cambiado"
           }
         },
         "zh-Hans": {
@@ -1733,6 +2213,12 @@
             "value": "Try Again"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reintentar"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1753,6 +2239,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Type"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tipo"
           }
         },
         "zh-Hans": {
@@ -1777,6 +2269,12 @@
             "value": "Unarchived"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desarchivado"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1797,6 +2295,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Untitled"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin título"
           }
         },
         "zh-Hans": {
@@ -1821,6 +2325,12 @@
             "value": "Without a person"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin persona"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1843,6 +2353,12 @@
             "value": "Yesterday"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayer"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1863,6 +2379,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "You"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tú"
           }
         },
         "zh-Hans": {

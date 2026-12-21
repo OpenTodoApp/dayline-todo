@@ -15,6 +15,12 @@
             "value" : "Complete"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completar"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -35,6 +41,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notifications for Dayline are off in the system Settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las notificaciones de Dayline están desactivadas en los Ajustes del sistema."
           }
         },
         "zh-Hans" : {
@@ -59,6 +71,12 @@
             "value" : "Open"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -79,6 +97,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline reminder"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordatorio de Dayline"
           }
         },
         "zh-Hans" : {
@@ -103,6 +127,12 @@
             "value" : "Reminders"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordatorios"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -123,6 +153,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reminders of the next 7 days arrive as notifications once this device has synced. Without titles, they say only “Dayline reminder” and the due time, and notifications about shared tasks say only “A shared task”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los recordatorios de los próximos 7 días llegan como notificaciones en cuanto este dispositivo se ha sincronizado. Sin títulos, solo dicen “Recordatorio de Dayline” y la hora, y las notificaciones sobre tareas compartidas solo dicen “Una tarea compartida”."
           }
         },
         "zh-Hans" : {
@@ -147,6 +183,12 @@
             "value" : "Show task titles"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar títulos de las tareas"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -167,6 +209,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't complete “%@”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido completar “%@”"
           }
         },
         "zh-Hans" : {
@@ -191,6 +239,12 @@
             "value" : "Couldn't complete the task"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido completar la tarea"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -211,6 +265,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Completing a repeating task needs a connection to your server. Open Dayline to try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para completar una tarea repetitiva se necesita conexión con tu servidor. Abre Dayline para volver a intentarlo."
           }
         },
         "zh-Hans" : {
@@ -235,6 +295,12 @@
             "value" : "The occurrence this reminder was for has already been completed, skipped or moved. Nothing was completed."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La repetición de este recordatorio ya se ha completado, omitido o movido. No se ha completado nada."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -255,6 +321,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Today count in the Dock"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Número de Hoy en el Dock"
           }
         },
         "zh-Hans" : {
@@ -279,6 +351,12 @@
             "value" : "Today count on app icon"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Número de Hoy en el icono de la app"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -299,6 +377,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Allow Notifications"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir notificaciones"
           }
         },
         "zh-Hans" : {
@@ -323,6 +407,12 @@
             "value" : "Badges for Dayline are off in the system Settings."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los globos de Dayline están desactivados en los Ajustes del sistema."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -345,6 +435,12 @@
             "value" : "The count needs permission for notifications. Dayline asks for alerts, sounds and badges in one question."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El número necesita permiso para enviar notificaciones. Dayline pide alertas, sonidos y globos en una sola pregunta."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -365,6 +461,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shows how many tasks Today lists, overdue ones included. It changes after every change and sync, and when a new day begins."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra cuántas tareas hay en Hoy, incluidas las vencidas. Cambia tras cada cambio y sincronización, y cuando empieza un nuevo día."
           }
         },
         "zh-Hans" : {
@@ -390,6 +492,12 @@
             "value" : "Snooze 10 Min"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posponer 10 min"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -411,6 +519,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Snooze 1 Hour"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posponer 1 hora"
           }
         },
         "zh-Hans" : {
@@ -436,6 +550,12 @@
             "value" : "Tomorrow Morning"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mañana por la mañana"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -456,6 +576,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Today"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy"
           }
         },
         "zh-Hans" : {
@@ -480,6 +606,12 @@
             "value" : "Tomorrow"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mañana"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -500,6 +632,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inbox"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrada"
           }
         },
         "zh-Hans" : {

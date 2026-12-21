@@ -15,6 +15,12 @@
             "value" : "Cancel"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -36,6 +42,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copied"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiado"
           }
         },
         "zh-Hans" : {
@@ -61,6 +73,12 @@
             "value" : "Copy Text"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar texto"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -81,6 +99,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inbox"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrada"
           }
         },
         "zh-Hans" : {
@@ -106,6 +130,12 @@
             "value" : "Not Saved"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No guardada"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -126,6 +156,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not Signed In"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sesión no iniciada"
           }
         },
         "zh-Hans" : {
@@ -151,6 +187,12 @@
             "value" : "Notes"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notas"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -171,6 +213,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nothing to Save"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada que guardar"
           }
         },
         "zh-Hans" : {
@@ -195,6 +243,12 @@
             "value" : "Open Dayline First"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Dayline primero"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -215,6 +269,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Dayline and sign in to save tasks from other apps."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Dayline e inicia sesión para guardar tareas desde otras apps."
           }
         },
         "zh-Hans" : {
@@ -239,6 +299,12 @@
             "value" : "Dayline adds it to your Inbox and syncs it when it next runs."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline la añade a tu Entrada y la sincroniza la próxima vez que se ejecute."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -261,6 +327,12 @@
             "value" : "Dayline can save text and web pages as tasks."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline puede guardar textos y páginas web como tareas."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -281,6 +353,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline was updated. Open it once, then share again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline se ha actualizado. Ábrela una vez y vuelve a compartir."
           }
         },
         "zh-Hans" : {
@@ -306,6 +384,12 @@
             "value" : "Save"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -327,6 +411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Save as Task"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar como tarea"
           }
         },
         "zh-Hans" : {
@@ -352,6 +442,12 @@
             "value" : "Save to"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar en"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -373,6 +469,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shorten to Fit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acortar para que quepa"
           }
         },
         "zh-Hans" : {
@@ -398,6 +500,12 @@
             "value" : "Shortening keeps the beginning of the text. Copy it first to keep all of it."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al acortar se conserva el principio del texto. Cópialo antes para conservarlo entero."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -419,6 +527,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The notes are too long to sync."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las notas son demasiado largas para sincronizarse."
           }
         },
         "zh-Hans" : {
@@ -444,6 +558,12 @@
             "value" : "The signed-in account changed while this was open, so nothing was saved. Copy the text, then share again."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cuenta con la sesión iniciada ha cambiado mientras esto estaba abierto, así que no se ha guardado nada. Copia el texto y vuelve a compartir."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -464,6 +584,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The task could not be saved. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido guardar la tarea. Vuelve a intentarlo."
           }
         },
         "zh-Hans" : {
@@ -489,6 +615,12 @@
             "value" : "The text was shortened."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ha acortado el texto."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -510,6 +642,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The title and notes are too long to sync."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El título y las notas son demasiado largos para sincronizarse."
           }
         },
         "zh-Hans" : {
@@ -535,6 +673,12 @@
             "value" : "The title is too long to sync."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El título es demasiado largo para sincronizarse."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -556,6 +700,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Title"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Título"
           }
         },
         "zh-Hans" : {

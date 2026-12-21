@@ -15,6 +15,12 @@
             "value" : "Applies the time to the day selected in the calendar"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplica la hora al día seleccionado en el calendario"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -35,6 +41,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
           }
         },
         "zh-Hans" : {
@@ -59,6 +71,12 @@
             "value" : "Choose a Date…"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir una fecha…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -79,6 +97,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Date"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fecha"
           }
         },
         "zh-Hans" : {
@@ -103,6 +127,12 @@
             "value" : "Done"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -123,6 +153,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Due date removed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fecha eliminada"
           }
         },
         "zh-Hans" : {
@@ -148,6 +184,12 @@
             "value" : "Include Time"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incluir hora"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -168,6 +210,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Move All to Today"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover todas a Hoy"
           }
         },
         "zh-Hans" : {
@@ -193,6 +241,12 @@
             "value" : "Move to Date"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover a fecha"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -213,6 +267,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Move to Next Week"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover a la semana que viene"
           }
         },
         "zh-Hans" : {
@@ -237,6 +297,12 @@
             "value" : "Move to Someday"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover a Algún día"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -257,6 +323,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Move to This Evening"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover a Esta noche"
           }
         },
         "zh-Hans" : {
@@ -281,6 +353,12 @@
             "value" : "Move to Today"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover a Hoy"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -303,6 +381,12 @@
             "value" : "Move to Tomorrow"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover a Mañana"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -323,6 +407,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Move to the Weekend"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover al fin de semana"
           }
         },
         "zh-Hans" : {
@@ -348,6 +438,12 @@
             "value" : "Moved to %@"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movida a %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -368,6 +464,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Moved to Next Week"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movida a la semana que viene"
           }
         },
         "zh-Hans" : {
@@ -392,6 +494,12 @@
             "value" : "Moved to Someday"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movida a Algún día"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -412,6 +520,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Moved to This Evening"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movida a Esta noche"
           }
         },
         "zh-Hans" : {
@@ -436,6 +550,12 @@
             "value" : "Moved to Today"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movida a Hoy"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -456,6 +576,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Moved to Tomorrow"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movida a Mañana"
           }
         },
         "zh-Hans" : {
@@ -480,6 +606,12 @@
             "value" : "Moved to the Weekend"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movida al fin de semana"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -500,6 +632,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Next Week"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La semana que viene"
           }
         },
         "zh-Hans" : {
@@ -524,6 +662,12 @@
             "value" : "No Date"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin fecha"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -544,6 +688,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plans every overdue task at once"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planifica todas las tareas vencidas a la vez"
           }
         },
         "zh-Hans" : {
@@ -568,6 +718,12 @@
             "value" : "Remove Due Date"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar fecha"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -588,6 +744,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reschedule"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reprogramar"
           }
         },
         "zh-Hans" : {
@@ -612,6 +774,12 @@
             "value" : "Reschedule All…"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reprogramar todas…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -632,6 +800,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scrolls to the calendar"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desplaza hasta el calendario"
           }
         },
         "zh-Hans" : {
@@ -656,6 +830,12 @@
             "value" : "Set Date"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fijar fecha"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -676,6 +856,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Someday"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algún día"
           }
         },
         "zh-Hans" : {
@@ -700,6 +886,12 @@
             "value" : "Someday parks a task: it leaves Today and the Inbox until you give it a date."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algún día aparca una tarea: sale de Hoy y de la Entrada hasta que le pongas una fecha."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -720,6 +912,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This Evening"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta noche"
           }
         },
         "zh-Hans" : {
@@ -744,6 +942,12 @@
             "value" : "Time"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -764,6 +968,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Today"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy"
           }
         },
         "zh-Hans" : {
@@ -788,6 +998,12 @@
             "value" : "Tomorrow"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mañana"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -808,6 +1024,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weekend"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fin de semana"
           }
         },
         "zh-Hans" : {
@@ -832,6 +1054,12 @@
             "value" : "When"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuándo"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -852,6 +1080,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "When…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuándo…"
           }
         },
         "zh-Hans" : {
