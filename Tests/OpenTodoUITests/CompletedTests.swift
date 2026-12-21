@@ -64,7 +64,7 @@ final class CompletedTests: XCTestCase {
             defaults: ["OpenTodoFixtureScenario": "sample", "OpenTodoResetHomeCompleted": "YES"])
         selectTab("Projects", in: app)
         let home = element("project-row-fixture-en-project-home", in: app)
-        XCTAssertTrue(home.waitForExistence(timeout: 10))
+        XCTAssertTrue(home.waitForPresence(timeout: 10))
         home.tap()
 
         let gutters = element("task-row-fixture-en-clean-gutters", in: app)

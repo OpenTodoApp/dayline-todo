@@ -95,12 +95,18 @@ struct TaskDetailTitleSelectionTests {
         return nil
     }
 
-    /// Lets SwiftUI apply the binding's change to the text view.
-    private func settle(_ window: UIWindow) async throws {
-        for _ in 0..<3 {
-            try await Task.sleep(for: .milliseconds(20))
+    /// Wait for the host to apply the model. Never wait for the expected
+    /// selection itself: that is the behaviour under test.
+    private func displayedField(in window: UIWindow, showing text: String) async throws -> UITextView {
+        let deadline = ContinuousClock.now + .seconds(3)
+        repeat {
             window.layoutIfNeeded()
-        }
+            if let field = textView(in: window), field.text == text { return field }
+            try await Task.sleep(for: .milliseconds(20))
+        } while ContinuousClock.now < deadline
+        let field = try #require(textView(in: window), "The title field holds a text view")
+        try #require(field.text == text, "The host applied the title binding")
+        return field
     }
 
     @Test("Typing a time into the middle of a title keeps the insertion point after each keystroke")
@@ -112,15 +118,18 @@ struct TaskDetailTitleSelectionTests {
         window.rootViewController = UIHostingController(rootView: Host(title: title, savedTitle: title.text))
         window.makeKeyAndVisible()
         defer { window.isHidden = true }
-        try await settle(window)
-        let field = try #require(textView(in: window), "The title field holds a text view")
+        let field = try await displayedField(in: window, showing: title.text)
         #expect(field.accessibilityIdentifier == "task-title-field")
         try #require(field.becomeFirstResponder(), "The field takes the keyboard")
 
         field.selectedRange = NSRange(location: 5, length: 0)
         for (index, character) in "8 Uhr ".enumerated() {
             field.insertText(String(character))
-            try await settle(window)
+            // Exercise the SwiftUI round trip even for synchronous insertText.
+            for _ in 0..<3 {
+                try await Task.sleep(for: .milliseconds(20))
+                window.layoutIfNeeded()
+            }
             #expect(field.selectedRange == NSRange(location: 6 + index, length: 0), "after “\(character)”")
         }
         #expect(title.text == "Anna 8 Uhr anrufen")
@@ -128,7 +137,8 @@ struct TaskDetailTitleSelectionTests {
 
         // A change from elsewhere, before the caret: the caret stays after the typed words.
         title.text = "Anna 9 Uhr anrufen"
-        try await settle(window)
+        let updated = try await displayedField(in: window, showing: title.text)
+        #expect(updated === field)
         #expect(field.text == "Anna 9 Uhr anrufen")
         #expect(field.selectedRange == NSRange(location: 11, length: 0))
 

@@ -35,6 +35,8 @@ public enum QuickAddOption: String, Hashable, Sendable, Codable, CaseIterable {
     case project
     /// A repeat rule (issue #312): "every Monday", "jeden Montag".
     case recurrence
+    /// Labels: "@errands". A line can name several; each is a token of its own.
+    case labels
 }
 
 /// Words in the typed line that parsing recognised (docs/design.md, "Capture"): what
@@ -54,6 +56,8 @@ public struct QuickAddToken: Hashable, Sendable, Codable {
         /// the first date it gives the task when the line names no date of its own
         /// (`fields.due`), `nil` when it does.
         case recurrence(String, firstDue: Due?)
+        /// A label `@name` names, with the label's name as the chip shows it.
+        case label(LabelID, name: String)
     }
 
     public var value: Value
@@ -85,6 +89,7 @@ public struct QuickAddToken: Hashable, Sendable, Codable {
         case .priority: .priority
         case .project: .project
         case .recurrence: .recurrence
+        case .label: .labels
         }
     }
 }

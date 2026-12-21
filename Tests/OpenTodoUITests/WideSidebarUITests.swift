@@ -341,7 +341,7 @@ final class WideSidebarUITests: XCTestCase {
         row.staticTexts["Pay the electricity bill"].firstMatch.press(forDuration: 1.2)
         let menuItem = NSPredicate(format: "identifier == %@ OR label == %@", "batch-select", "Select")
         let select = app.buttons.matching(menuItem).firstMatch
-        XCTAssertTrue(select.waitForExistence(timeout: 5))
+        XCTAssertTrue(select.waitForPresence(timeout: 5))
         select.tap()
         let done = app.buttons["batch-done"].firstMatch
         XCTAssertTrue(done.waitForExistence(timeout: 5), "Select opens the batch toolbar")
@@ -372,8 +372,8 @@ final class WideSidebarUITests: XCTestCase {
         let picker = element("when-picker", in: app)
         XCTAssertTrue(picker.waitForExistence(timeout: 5), "The When chip opens the When sheet")
 
-        typeShortcut("d", modifierFlags: .command, in: app)
-        typeShortcut("1", modifierFlags: .command, in: app)
+        try press(.commandD, in: app)
+        try press(.command1, in: app)
         XCTAssertFalse(
             element("task-row-fixture-en-buy-milk", in: app).waitForExistence(timeout: 2),
             "Inbox is dimmed under the sheet")
@@ -384,8 +384,15 @@ final class WideSidebarUITests: XCTestCase {
         XCTAssertTrue(row.exists, "Complete was dimmed under the sheet: the task is still in Today")
         XCTAssertTrue(element("wide-sidebar-today", in: app).isSelected, "Today stays")
 
-        typeShortcut("d", modifierFlags: .command, in: app)
-        XCTAssertTrue(row.waitForNonExistence(timeout: 5), "Without the sheet ⌘D completes the task")
+        // The picker can leave the accessibility tree during dismissal. Use the
+        // returning inspector before sending the positive control exactly once.
+        guard waitForStableControl(when, "The inspector is interactive again", in: app) else { return }
+        try press(.commandD, in: app)
+        waitForScreen("Without the sheet ⌘D completes the task", in: app) { screen in
+            screen["wide-sidebar-today"]?.isSelected == true
+                && screen["task-row-fixture-en-call-plumber"] != nil
+                && screen["task-row-fixture-en-electricity-bill"] == nil
+        }
     }
 
     /// The detail's When sheet stays open while the window changes its width class: turning
@@ -452,7 +459,7 @@ final class WideSidebarUITests: XCTestCase {
 
         row.tap()
         let compare = app.buttons["note-draft-compare"].firstMatch
-        XCTAssertTrue(compare.waitForExistence(timeout: 10), "Another device changed the note during editing")
+        XCTAssertTrue(compare.waitForPresence(timeout: 10), "Another device changed the note during editing")
         compare.tap()
         let cancel = app.buttons["note-draft-cancel"].firstMatch
         XCTAssertTrue(cancel.waitForExistence(timeout: 5), "Compare Versions… opens the sheet")
@@ -595,7 +602,7 @@ final class WideSidebarUITests: XCTestCase {
     // MARK: - Helpers
 
     private enum ListKey: String {
-        case up, down, left, right, space, escape
+        case up, down, left, right, space, escape, commandD, command1
     }
 
     /// The CI helper keeps a simulator keyboard connected across list navigation.
@@ -615,6 +622,8 @@ final class WideSidebarUITests: XCTestCase {
         case .right: app.typeKey(.rightArrow, modifierFlags: [])
         case .space: app.typeKey(" ", modifierFlags: [])
         case .escape: typeShortcut(".", modifierFlags: .command, in: app)
+        case .commandD: typeShortcut("d", modifierFlags: .command, in: app)
+        case .command1: typeShortcut("1", modifierFlags: .command, in: app)
         }
     }
 
@@ -623,15 +632,10 @@ final class WideSidebarUITests: XCTestCase {
     private func launchWide(defaults: KeyValuePairs<String, String> = [:]) throws -> XCUIApplication {
         let app = XCUIApplication.launchWithFixtures(defaults: defaults)
         XCTAssertTrue(
-            element("task-row-fixture-en-call-plumber", in: app).waitForExistence(timeout: 15),
+            element("task-row-fixture-en-call-plumber", in: app).waitForPresence(timeout: 15),
             "Today shows its tasks after the launch")
         let sidebarRow = element("wide-sidebar-today", in: app)
-        if !sidebarRow.waitForExistence(timeout: 3) {
-            XCUIDevice.shared.orientation = .landscapeLeft
-        }
-        guard sidebarRow.waitForExistence(timeout: 5) else {
-            throw XCTSkip("The regular-width layout is not on screen (compact width)")
-        }
+        try requireWideSidebar(sidebarRow)
         return app
     }
 
@@ -698,8 +702,9 @@ final class WideSidebarUITests: XCTestCase {
     private func isOnScreen(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
         guard element.exists else { return false }
         let frame = element.frame
-        return frame.height > 0 && frame.midY > app.frame.minY && frame.midY < app.frame.maxY
-            && frame.midX > app.frame.minX && frame.midX < app.frame.maxX
+        let bounds = app.frame
+        return frame.height > 0 && frame.midY > bounds.minY && frame.midY < bounds.maxY
+            && frame.midX > bounds.minX && frame.midX < bounds.maxX
     }
 
     @MainActor

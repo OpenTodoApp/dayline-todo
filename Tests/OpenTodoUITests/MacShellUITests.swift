@@ -174,7 +174,7 @@ final class MacShellUITests: XCTestCase {
         XCTAssertTrue(toggle.waitForExistence(timeout: 10))
         XCTAssertFalse(child.exists)
         toggle.click()
-        XCTAssertTrue(child.waitForExistence(timeout: 5))
+        XCTAssertTrue(child.waitForPresence(timeout: 5))
         child.click()
         XCTAssertTrue(wait(for: element("task-title-field", in: app), value: "Label the boxes"))
         toggle.click()
@@ -270,13 +270,13 @@ final class MacShellUITests: XCTestCase {
         app.typeKey("f", modifierFlags: .command)
         app.typeText("bins")
         app.typeKey(.return, modifierFlags: [])
-        XCTAssertTrue(bins.waitForExistence(timeout: 5), "Search lists the repeating task")
+        XCTAssertTrue(bins.waitForPresence(timeout: 5), "Search lists the repeating task")
         bins.click()
         XCTAssertTrue(wait(for: element("task-title-field", in: app), value: "Take out the bins"))
 
         app.menuBars.menuBarItems["Task"].click()
         let skip = app.menuItems["Skip"].firstMatch
-        XCTAssertTrue(skip.waitForExistence(timeout: 5), "Task › Skip is offered for a repeating task")
+        XCTAssertTrue(skip.waitForPresence(timeout: 5), "Task › Skip is offered for a repeating task")
         skip.click()
 
         // The skip is registered once the fixture stored it: look again if the menu was early.
@@ -315,7 +315,7 @@ final class MacShellUITests: XCTestCase {
         XCTAssertEqual(status.label, "Completed: Buy milk")
 
         let undo = app.buttons["undo-button"].firstMatch
-        XCTAssertTrue(undo.waitForExistence(timeout: 5))
+        XCTAssertTrue(undo.waitForPresence(timeout: 5))
         undo.click()
         XCTAssertTrue(milk.waitForExistence(timeout: 5), "Undo brings the task back")
         XCTAssertTrue(status.waitForNonExistence(timeout: 5), "The status goes with its step")
@@ -334,10 +334,10 @@ final class MacShellUITests: XCTestCase {
         let app = launch()
         element("sidebar-filters", in: app).click()
         let dueToday = element("filters-filter-due-today", in: app)
-        XCTAssertTrue(dueToday.waitForExistence(timeout: 10))
+        XCTAssertTrue(dueToday.waitForPresence(timeout: 10))
         dueToday.click()
         let plumber = element("task-row-fixture-en-call-plumber", in: app)
-        XCTAssertTrue(plumber.waitForExistence(timeout: 10), "Due Today lists the plumber")
+        XCTAssertTrue(plumber.waitForPresence(timeout: 10), "Due Today lists the plumber")
         plumber.click()
         XCTAssertTrue(
             wait(for: element("task-title-field", in: app), value: "Call the plumber about the dripping kitchen tap"))
@@ -362,10 +362,10 @@ final class MacShellUITests: XCTestCase {
 
         element("sidebar-projects", in: app).click()
         let work = element("project-overview-row-fixture-en-project-work", in: app)
-        XCTAssertTrue(work.waitForExistence(timeout: 10), "The project overview lists Work")
+        XCTAssertTrue(work.waitForPresence(timeout: 10), "The project overview lists Work")
         work.click()
         let expense = element("task-row-fixture-en-expense-report", in: app)
-        XCTAssertTrue(expense.waitForExistence(timeout: 10), "Work lists its tasks")
+        XCTAssertTrue(expense.waitForPresence(timeout: 10), "Work lists its tasks")
         expense.click()
         XCTAssertTrue(
             wait(for: element("task-title-field", in: app), value: "Submit expense report"),

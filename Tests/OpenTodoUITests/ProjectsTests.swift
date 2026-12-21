@@ -40,7 +40,7 @@ final class ProjectsTests: XCTestCase {
         let app = launch()
         selectTab("Projects", in: app)
         let work = element("project-row-fixture-en-project-work", in: app)
-        XCTAssertTrue(work.waitForExistence(timeout: 10))
+        XCTAssertTrue(work.waitForPresence(timeout: 10))
         work.tap()
 
         // "No section" first, then the sections in server order, each with its count.
@@ -64,7 +64,7 @@ final class ProjectsTests: XCTestCase {
         let app = launch()
         selectTab("Projects", in: app)
         let work = element("project-row-fixture-en-project-work", in: app)
-        XCTAssertTrue(work.waitForExistence(timeout: 10))
+        XCTAssertTrue(work.waitForPresence(timeout: 10))
         work.tap()
 
         // Manual order: "Prepare slides" (P4) comes before "Team offsite" (P1).
@@ -76,13 +76,13 @@ final class ProjectsTests: XCTestCase {
 
         // "…" › Sort by › Priority puts the P1 task first, inside the same heading.
         let more = app.buttons["project-more-menu"].firstMatch
-        XCTAssertTrue(more.waitForExistence(timeout: 5))
+        XCTAssertTrue(more.waitForPresence(timeout: 5))
         more.tap()
         let sortBy = labelled("Sort by", in: app)
-        XCTAssertTrue(sortBy.waitForExistence(timeout: 5))
+        XCTAssertTrue(sortBy.waitForPresence(timeout: 5))
         sortBy.tap()
         let priority = labelled("Priority", in: app)
-        XCTAssertTrue(priority.waitForExistence(timeout: 5))
+        XCTAssertTrue(priority.waitForPresence(timeout: 5))
         priority.tap()
         XCTAssertTrue(priority.waitForNonExistence(timeout: 5), "The menu closes")
         XCTAssertTrue(slides.waitForExistence(timeout: 5))
@@ -124,17 +124,17 @@ final class ProjectsTests: XCTestCase {
         let app = launch()
         selectTab("Projects", in: app)
         let work = element("project-row-fixture-en-project-work", in: app)
-        XCTAssertTrue(work.waitForExistence(timeout: 10))
+        XCTAssertTrue(work.waitForPresence(timeout: 10))
         work.tap()
 
         let more = app.buttons["project-more-menu"].firstMatch
-        XCTAssertTrue(more.waitForExistence(timeout: 5))
+        XCTAssertTrue(more.waitForPresence(timeout: 5))
         more.tap()
         let delete = element("project-delete", in: app)
-        XCTAssertTrue(delete.waitForExistence(timeout: 5), "The menu offers Delete…")
+        XCTAssertTrue(delete.waitForPresence(timeout: 5), "The menu offers Delete…")
         delete.tap()
         let confirm = element("structure-delete-confirm", in: app)
-        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "Deleting asks first")
+        XCTAssertTrue(confirm.waitForPresence(timeout: 5), "Deleting asks first")
         confirm.tap()
 
         let undo = app.buttons["undo-button"].firstMatch
@@ -148,10 +148,10 @@ final class ProjectsTests: XCTestCase {
         scrollTo(trash, in: app)
         trash.tap()
         let actions = element("trash-actions-project-fixture-en-project-work", in: app)
-        XCTAssertTrue(actions.waitForExistence(timeout: 5), "The project is in the Trash")
+        XCTAssertTrue(actions.waitForPresence(timeout: 5), "The project is in the Trash")
         actions.tap()
         let restore = app.buttons["Restore"].firstMatch
-        XCTAssertTrue(restore.waitForExistence(timeout: 5))
+        XCTAssertTrue(restore.waitForPresence(timeout: 5))
         restore.tap()
         XCTAssertTrue(actions.waitForNonExistence(timeout: 5), "Restored: it left the Trash")
         XCTAssertTrue(undo.waitForNonExistence(timeout: 5), "The deletion's Undo is withdrawn")

@@ -110,6 +110,29 @@ struct MacSupportTests {
         #expect(hidden.update(width: 900, isVisible: false) == nil)
     }
 
+    @Test("The inspector shows only with room for the list beside it")
+    func inspectorRoom() {
+        var room = InspectorRoom()
+        #expect(!room.fits(sidebarShown: true), "Not before the window is measured")
+        #expect(!room.fits(sidebarShown: false))
+
+        room.windowWidth = 1_200
+        #expect(room.fits(sidebarShown: true))
+
+        // 248 + 320 + 300: the default columns need 868 points.
+        room.windowWidth = 868
+        #expect(room.fits(sidebarShown: true))
+        room.windowWidth = 867
+        #expect(!room.fits(sidebarShown: true))
+        #expect(room.fits(sidebarShown: false), "Without the sidebar it fits")
+
+        // A widened sidebar and inspector need more (the crash at 1,075 points).
+        room = InspectorRoom(windowWidth: 1_075, sidebarWidth: 340, inspectorWidth: 480)
+        #expect(!room.fits(sidebarShown: true))
+        room.windowWidth = 1_120
+        #expect(room.fits(sidebarShown: true))
+    }
+
     @Test("Projects become a tree for the sidebar outline; leaves have no children")
     func projectTree() {
         let projects = [

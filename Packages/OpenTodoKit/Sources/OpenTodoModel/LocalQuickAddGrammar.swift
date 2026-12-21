@@ -51,6 +51,8 @@ package struct LocalQuickAddGrammar {
         package let priority: Phrase<Int>?
         /// Every `#name` reference, without the `#`.
         package let projects: [Phrase<String>]
+        /// Every `@name` reference, without the `@`.
+        package let labels: [Phrase<String>]
         /// Two dates, two times, or a date and a time in the same words: left as text.
         package let hasDueConflict: Bool
         /// The line has repeat words, whether they make a rule or not.
@@ -92,6 +94,9 @@ package struct LocalQuickAddGrammar {
         let protected = matches(Self.protected).map(\.range) + shielded
         let references = matches(Self.references, excluding: protected)
         let projects = references.filter { $0[0].hasPrefix("#") }.map {
+            Phrase(value: String($0[0].dropFirst()), range: $0.range)
+        }
+        let labels = references.filter { $0[0].hasPrefix("@") }.map {
             Phrase(value: String($0[0].dropFirst()), range: $0.range)
         }
         let literal = protected + references.map(\.range)
@@ -145,7 +150,7 @@ package struct LocalQuickAddGrammar {
         }
         return Phrases(
             date: date, time: time, repetition: repetition, priority: priorities.count == 1 ? priorities.first : nil,
-            projects: projects, hasDueConflict: conflict,
+            projects: projects, labels: labels, hasDueConflict: conflict,
             hasRepeatWords: !repeats.found.isEmpty || !repeats.blocked.isEmpty)
     }
 

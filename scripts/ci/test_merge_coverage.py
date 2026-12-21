@@ -9,7 +9,7 @@ class MergeCoverage(unittest.TestCase):
         self.pr = dict(number=50, merged_at="today", merge_commit_sha="m", base=dict(ref="main", sha="b"),
                        head=dict(sha="h", repo=dict(full_name=REPO)), user=dict(id=OWNER))
         self.run = dict(id=1, event="pull_request", head_repository=dict(full_name=REPO),
-                        head_sha="h", conclusion="success")
+                        head_sha="h", conclusion="success", updated_at="2026-12-19T12:00:00Z")
         self.jobs = [dict(name=k, conclusion="success") for k in PUBLIC | REQUIRED]
         self.data = {"commits/m/pulls": [self.pr], "git/commits/m": dict(parents=[dict(sha="b")], tree=dict(sha="t")),
                      "git/commits/h": dict(tree=dict(sha="t")), "compare/b...h": dict(merge_base_commit=dict(sha="b")),
@@ -38,21 +38,36 @@ class MergeCoverage(unittest.TestCase):
         self.data["commits/m/pulls"].append(dict(self.pr))
         self.assertFalse(self.check())
 
+    def private_statuses(self):
+        statuses = [
+            dict(context=f"Dayline Private / PR 50 / apple-{group}", creator=dict(id=OWNER),
+                 description=f"Clawmac apple-{group} on h (private run 42)", state="success",
+                 created_at="2026-12-19T11:59:00Z")
+            for group in ("matrix", "mac", "snapshots", "ipad", "navigation", "editing", "drag", "remaining")]
+        self.data["commits/h/statuses?per_page=100"] = statuses
+        return statuses
+
     def test_private_requires_verified_matrix(self):
         for job in self.jobs:
             if job["name"] in PUBLIC:
                 job["conclusion"] = "skipped"
-        status = dict(context="Dayline Private / PR 50 / apple-matrix", creator=dict(id=OWNER),
-                      description="Clawmac apple-matrix on h (private run 42)", state="success")
-        statuses = [status]
-        self.data["commits/h/statuses?per_page=100"] = statuses
-        for group in ("mac", "snapshots", "navigation", "editing", "drag", "remaining"):
-            statuses.append(dict(status, context=f"Dayline Private / PR 50 / apple-{group}",
-                                 description=f"Clawmac apple-{group} on h (private run 42)"))
+        statuses = self.private_statuses()
+        status = statuses[0]
+        ipad = statuses.pop(3)
         self.assertFalse(self.check())
-        statuses.insert(0, dict(status, context="Dayline Private / PR 50 / apple-ipad",
-                                description="Reused apple-ipad from 123456789abc (private run 58)"))
+        ipad["description"] = "Reused apple-ipad from 123456789abc (private run 58)"
+        statuses.insert(0, ipad)
         self.assertTrue(self.check())
+        ipad["created_at"] = "2026-12-19T12:00:01Z"
+        self.assertFalse(self.check())
+        ipad["created_at"] = self.run["updated_at"]
+        self.assertTrue(self.check())
+        for name in ("iOS builds and snapshots", "iOS snapshots (de_DE)",
+                     "iOS design-system snapshots", "iOS Release UI"):
+            job = next(item for item in self.jobs if item["name"] == name)
+            job["conclusion"] = "failure"
+            self.assertFalse(self.check())
+            job["conclusion"] = "skipped"
         self.jobs.append(dict(name="Focused Mac tests", conclusion="success"))
         self.data["actions/runs/1/jobs?filter=latest&per_page=100"]["total_count"] += 1
         self.assertFalse(self.check())
@@ -60,6 +75,27 @@ class MergeCoverage(unittest.TestCase):
         status["state"] = "pending"
         self.assertFalse(self.check())
         status.update(state="success", creator=dict(id=1))
+        self.assertFalse(self.check())
+
+    def test_skipped_ios_matrix_before_expansion(self):
+        for job in self.jobs:
+            if job["name"] in PUBLIC:
+                job["conclusion"] = "skipped"
+        self.jobs[:] = [j for j in self.jobs if not j["name"].startswith("iOS ")]
+        page = self.data["actions/runs/1/jobs?filter=latest&per_page=100"]
+        page["total_count"] = len(self.jobs)
+        self.private_statuses()
+        self.assertFalse(self.check())
+        # Actual jobs API label from the CI-only run for PR 109.
+        parent = dict(name="matrix.name || 'iOS builds and snapshots'", conclusion="skipped")
+        self.jobs.append(parent)
+        page["total_count"] += 1
+        self.assertTrue(self.check())
+        parent["conclusion"] = "failure"
+        self.assertFalse(self.check())
+        parent["conclusion"] = "skipped"
+        self.jobs.append(dict(name="iOS Release UI", conclusion="failure"))
+        page["total_count"] += 1
         self.assertFalse(self.check())
 
     def test_fork_needs_upstream_public_jobs_and_unchanged_ci(self):
@@ -90,6 +126,17 @@ class MergeCoverage(unittest.TestCase):
             context="Dayline Private / PR 50 / apple-matrix", creator=dict(id=OWNER),
             description="Clawmac apple-matrix on h (private run 42)", state="success")]
         self.assertFalse(check())
+
+    def test_reduced_public_matrix_is_never_complete_merge_evidence(self):
+        from snapshot_scope import selection
+        from merge_coverage import IOS
+        core = [job for job in self.jobs if job["name"] not in IOS]
+        for path in ["App/macOS/MacRootView.swift", "App/Shared/QuickAdd/QuickAddView.swift",
+                     "App/Shared/Localizable.xcstrings", "Watch/WatchTodayView.swift"]:
+            selected, _ = selection("pull_request", [path])
+            self.jobs[:] = core + [dict(name=j["name"], conclusion="success") for j in selected]
+            self.data["actions/runs/1/jobs?filter=latest&per_page=100"]["total_count"] = len(self.jobs)
+            self.assertFalse(self.check(), path)
 
     def test_missing_evidence(self):
         def unavailable(_):

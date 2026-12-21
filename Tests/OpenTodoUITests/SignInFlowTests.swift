@@ -38,7 +38,7 @@ final class SignInFlowTests: XCTestCase {
         let app = XCUIApplication.signIn(scenario: "tunnelOnly")
         app.enterServer()
         let field = app.secureTextFields["signIn.apiToken"]
-        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        XCTAssertTrue(field.waitForPresence(timeout: 10))
         field.tap()
         field.typeText("ot_uitest-not-a-token")
         let signIn = app.buttons["signIn.signIn"]
@@ -91,7 +91,7 @@ final class SignInFlowTests: XCTestCase {
         app.enterAPIToken()
         XCTAssertTrue(app.descendants(matching: .any)["signIn.error"].waitForExistence(timeout: 10))
         let again = app.buttons["Paste Token Again"]
-        XCTAssertTrue(again.waitForExistence(timeout: 5))
+        XCTAssertTrue(again.waitForPresence(timeout: 5))
         again.tap()
         let field = app.pasteAPIToken()
         field.typeText("\n")
@@ -104,7 +104,7 @@ final class SignInFlowTests: XCTestCase {
         app.enterServer()
         XCTAssertTrue(app.element(containing: "This server is protected by Cloudflare Access").waitForExistence(timeout: 10))
         let login = app.buttons["signIn.cloudflareLogin"]
-        XCTAssertTrue(login.waitForExistence(timeout: 10))
+        XCTAssertTrue(login.waitForPresence(timeout: 10))
         login.tap()
         app.enterAPIToken()
         app.expectSignedIn(connection: "Connected through your Cloudflare Access login")
@@ -129,11 +129,11 @@ final class SignInFlowTests: XCTestCase {
         let app = XCUIApplication.signIn(scenario: "serviceToken")
         app.enterServer()
         let clientID = app.textFields["signIn.clientID"]
-        XCTAssertTrue(clientID.waitForExistence(timeout: 10))
+        XCTAssertTrue(clientID.waitForPresence(timeout: 10))
         clientID.tap()
         clientID.typeText("uitest-client-id.access\n")
         let secret = app.secureTextFields["signIn.clientSecret"]
-        XCTAssertTrue(secret.waitForExistence(timeout: 5))
+        XCTAssertTrue(secret.waitForPresence(timeout: 5))
         secret.tap()
         secret.typeText("uitest-not-a-secret\n")
         app.enterAPIToken()
@@ -214,7 +214,7 @@ extension XCUIApplication {
     @MainActor
     func enterServer(_ address: String = "opentodo.example.com") {
         let field = textFields["signIn.server"]
-        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        XCTAssertTrue(field.waitForPresence(timeout: 10))
         field.tap()
         if let value = field.value as? String, !value.isEmpty, value != field.placeholderValue {
             field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: value.count))
@@ -226,7 +226,7 @@ extension XCUIApplication {
     @MainActor
     func enterAPIToken(_ token: String = "ot_uitest-not-a-token") {
         let field = secureTextFields["signIn.apiToken"]
-        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        XCTAssertTrue(field.waitForPresence(timeout: 10))
         field.tap()
         field.typeText(token + "\n")
     }
@@ -238,7 +238,7 @@ extension XCUIApplication {
     func pasteAPIToken(_ token: String = "ot_uitest-not-a-token") -> XCUIElement {
         UIPasteboard.general.string = token
         let field = secureTextFields["signIn.apiToken"]
-        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        XCTAssertTrue(field.waitForPresence(timeout: 10))
         field.tap()
         // A tap on the field once it has the keyboard focus shows the edit menu with Paste.
         // Two taps 0.4 s apart once got no menu (private CI run of #95), so the second tap
@@ -252,7 +252,7 @@ extension XCUIApplication {
         let paste = descendants(matching: .any).matching(menuItemOrButton).firstMatch
         field.tap()
         if !paste.waitForExistence(timeout: 3) { field.press(forDuration: 1) }
-        XCTAssertTrue(paste.waitForExistence(timeout: 5))
+        XCTAssertTrue(paste.waitForPresence(timeout: 5))
         paste.tap()
         // A secure field shows one dot per character.
         let pasted = XCTNSPredicateExpectation(

@@ -550,6 +550,11 @@ extension Repository {
         try await Self.first(of: projects()) ?? []
     }
 
+    /// The first value of ``labels()``.
+    public func currentLabels() async throws -> [TaskLabel] {
+        try await Self.first(of: labels()) ?? []
+    }
+
     public func currentSections(_ projectID: ProjectID) async throws -> [ProjectSection] {
         try await Self.first(of: sections(projectID)) ?? []
     }

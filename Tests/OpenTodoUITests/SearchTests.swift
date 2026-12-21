@@ -60,7 +60,7 @@ final class SearchTests: XCTestCase {
         // Leave nothing behind: the prefilled draft counts as edited.
         app.buttons["quick-add-cancel"].tap()
         let discard = app.buttons["Discard"].firstMatch
-        XCTAssertTrue(discard.waitForExistence(timeout: 5))
+        XCTAssertTrue(discard.waitForPresence(timeout: 5))
         discard.tap()
         XCTAssertTrue(title.waitForNonExistence(timeout: 5))
         draftCleanup.draftWasDiscarded()
@@ -89,22 +89,22 @@ final class SearchTests: XCTestCase {
         let today = app.tabBars.buttons["Today"]
         if today.waitForExistence(timeout: 5) { today.tap() } else { app.buttons["Today"].firstMatch.tap() }
         let account = app.buttons["account-button"].firstMatch
-        XCTAssertTrue(account.waitForExistence(timeout: 10), "Today has the account button")
+        XCTAssertTrue(account.waitForPresence(timeout: 10), "Today has the account button")
         account.tap()
         let accountPage = app.buttons["settings-page-account"].firstMatch
-        XCTAssertTrue(accountPage.waitForExistence(timeout: 5))
+        XCTAssertTrue(accountPage.waitForPresence(timeout: 5))
         accountPage.tap()
         let signOut = app.buttons["settings-sign-out"].firstMatch
-        XCTAssertTrue(signOut.waitForExistence(timeout: 5))
+        XCTAssertTrue(signOut.waitForPresence(timeout: 5))
         signOut.tap()
         let confirm = app.buttons["signOut.confirm"].firstMatch
-        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "Signing out asks first")
+        XCTAssertTrue(confirm.waitForPresence(timeout: 5), "Signing out asks first")
         confirm.tap()
 
         // Signed in again on fake auth (the Access login, as on the test server).
         app.enterServer()
         let login = app.buttons["signIn.cloudflareLogin"]
-        XCTAssertTrue(login.waitForExistence(timeout: 10))
+        XCTAssertTrue(login.waitForPresence(timeout: 10))
         login.tap()
         app.enterAPIToken()
         app.expectSignedIn(connection: "Connected through your Cloudflare Access login")

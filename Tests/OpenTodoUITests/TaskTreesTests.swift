@@ -21,7 +21,7 @@ final class TaskTreesTests: XCTestCase {
         toggle.tap()
         XCTAssertTrue(child.waitForNonExistence(timeout: 5))
         toggle.tap()
-        XCTAssertTrue(child.waitForExistence(timeout: 5))
+        XCTAssertTrue(child.waitForPresence(timeout: 5))
         child.tap()
         let title = element("task-title-field", in: app)
         XCTAssertTrue(title.waitForExistence(timeout: 5))
@@ -53,7 +53,8 @@ final class TaskTreesTests: XCTestCase {
 
         completeWithCheckmark(subtask)
         let keepOpen = app.buttons["parent-offer-keep-open"].firstMatch
-        XCTAssertTrue(keepOpen.waitForExistence(timeout: 5), "The offer appears")
+        // The offer slides in from the bottom and can exist before its buttons settle.
+        guard waitForStableControl(keepOpen, "Keep Open settles in the parent offer", in: app) else { return }
         keepOpen.tap()
         XCTAssertTrue(keepOpen.waitForNonExistence(timeout: 5), "Keep Open closes the offer")
         XCTAssertTrue(parent.exists, "The parent stays open")
@@ -84,7 +85,7 @@ final class TaskTreesTests: XCTestCase {
 
         row.press(forDuration: 1.2)
         let delete = button("row-action-delete", label: "Delete", in: app)
-        XCTAssertTrue(delete.waitForExistence(timeout: 5), "The context menu offers Delete")
+        XCTAssertTrue(delete.waitForPresence(timeout: 5), "The context menu offers Delete")
         delete.tap()
 
         let undo = app.buttons["undo-button"].firstMatch
@@ -140,7 +141,7 @@ final class TaskTreesTests: XCTestCase {
         let (subtask, parent) = openHome(in: app)
         parent.press(forDuration: 1.2)
         let delete = button("row-action-delete", label: "Delete", in: app)
-        XCTAssertTrue(delete.waitForExistence(timeout: 5))
+        XCTAssertTrue(delete.waitForPresence(timeout: 5))
         delete.tap()
         XCTAssertTrue(parent.waitForNonExistence(timeout: 5))
         XCTAssertFalse(subtask.exists)
@@ -155,10 +156,10 @@ final class TaskTreesTests: XCTestCase {
         waitUntil("Trash can be opened from Projects", in: app) { trash.exists && trash.isHittable }
         trash.tap()
         let actions = element("trash-actions-task-fixture-en-long-title", in: app)
-        XCTAssertTrue(actions.waitForExistence(timeout: 5))
+        XCTAssertTrue(actions.waitForPresence(timeout: 5))
         actions.tap()
         let restore = app.buttons["Restore"].firstMatch
-        XCTAssertTrue(restore.waitForExistence(timeout: 5))
+        XCTAssertTrue(restore.waitForPresence(timeout: 5))
         restore.tap()
         XCTAssertTrue(actions.waitForNonExistence(timeout: 5))
 
@@ -183,10 +184,10 @@ final class TaskTreesTests: XCTestCase {
     private func openHome(in app: XCUIApplication) -> (subtask: XCUIElement, parent: XCUIElement) {
         tab("Projects", in: app).tap()
         let home = element("project-row-fixture-en-project-home", in: app)
-        XCTAssertTrue(home.waitForExistence(timeout: 10))
+        XCTAssertTrue(home.waitForPresence(timeout: 10))
         home.tap()
         let toggle = element("subtasks-toggle-fixture-en-long-title", in: app)
-        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        XCTAssertTrue(toggle.waitForPresence(timeout: 5))
         toggle.tap()
         let subtask = element("task-row-fixture-en-label-boxes", in: app)
         let parent = element("task-row-fixture-en-long-title", in: app)

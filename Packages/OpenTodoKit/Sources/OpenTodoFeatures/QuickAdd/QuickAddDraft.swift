@@ -74,6 +74,9 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
     /// server's parse route wrote it; `nil` for none. A context never starts with one, so
     /// a value is an edit. Saved only with a due date (``taskDraft``).
     public var recurrence: String?
+    /// The labels the line's `@name` words name, in the order typed. A context never
+    /// starts with one, so a label is an edit.
+    public var labelIDs: [LabelID]
     /// The project the context started with; a different ``projectID`` is an edit.
     public var initialProjectID: ProjectID?
     /// The due date the context started with; a different ``due`` is an edit.
@@ -98,6 +101,7 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
         start: StartValue? = nil,
         priority: Int = TaskItem.defaultPriority,
         recurrence: String? = nil,
+        labelIDs: [LabelID] = [],
         initialProjectID: ProjectID? = nil,
         initialDue: Due? = nil,
         taskID: TaskID = .generate(),
@@ -114,6 +118,7 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
         self.start = start
         self.priority = priority
         self.recurrence = recurrence
+        self.labelIDs = labelIDs
         self.initialProjectID = initialProjectID
         self.initialDue = initialDue
         self.taskID = taskID
@@ -123,8 +128,8 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
         self.optionsFromWords = optionsFromWords
     }
 
-    /// Reads drafts stored before recognised words, `evening`, `start` and `recurrence`
-    /// existed, too.
+    /// Reads drafts stored before recognised words, `evening`, `start`, `recurrence` and
+    /// `labelIDs` existed, too.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         context = try container.decode(QuickAddContext.self, forKey: .context)
@@ -136,6 +141,7 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
         start = try container.decodeIfPresent(StartValue.self, forKey: .start)
         priority = try container.decode(Int.self, forKey: .priority)
         recurrence = try container.decodeIfPresent(String.self, forKey: .recurrence)
+        labelIDs = try container.decodeIfPresent([LabelID].self, forKey: .labelIDs) ?? []
         initialProjectID = try container.decodeIfPresent(ProjectID.self, forKey: .initialProjectID)
         initialDue = try container.decodeIfPresent(Due.self, forKey: .initialDue)
         taskID = try container.decode(TaskID.self, forKey: .taskID)
@@ -154,10 +160,10 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
     }
 
     /// `true` when the project, the plan (due date, This Evening, Someday), the
-    /// priority or the repeat rule differs from how the context started.
+    /// priority, the repeat rule or the labels differ from how the context started.
     public var hasChangedOptions: Bool {
         projectID != initialProjectID || due != initialDue || evening || start != nil
-            || priority != TaskItem.defaultPriority || recurrence != nil
+            || priority != TaskItem.defaultPriority || recurrence != nil || !labelIDs.isEmpty
     }
 
     /// `true` when the user typed a title or changed an option: closing then asks
@@ -181,7 +187,7 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
         }
         return TaskDraft(
             title: savedTitle, due: due, priority: priority, projectID: projectID, evening: evening, start: start,
-            recurrence: rule)
+            recurrence: rule, labelIDs: labelIDs)
     }
 
     /// The tokens recognised for `option`.
@@ -208,6 +214,7 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
         case .priority: priority = TaskItem.defaultPriority
         case .project: projectID = initialProjectID
         case .recurrence: recurrence = nil
+        case .labels: labelIDs = []
         }
     }
 
@@ -290,7 +297,7 @@ public struct QuickAddParseResult: Hashable, Sendable {
     }
 }
 
-/// Why a `#project` in the line was not applied (issue #427): the words stay in the title,
+/// Why a `#project` or `@label` in the line was not applied (issue #427): the words stay in the title,
 /// and Quick Add says why instead of dropping them silently.
 public struct QuickAddHint: Hashable, Sendable {
     public enum Reason: Hashable, Sendable {
@@ -302,9 +309,21 @@ public struct QuickAddHint: Hashable, Sendable {
         case severalReferences
         /// The project exists, but the user may only view it (issue #334); its name.
         case viewOnly(String)
+        /// No label has that name (`@name`).
+        case noLabel
+        /// Several labels fit; their names, at most four.
+        case severalLabels([String])
+
+        /// `true` for a reason about a `@label`, `false` for one about a `#project`.
+        public var isAboutLabel: Bool {
+            switch self {
+            case .noLabel, .severalLabels: true
+            case .noProject, .severalProjects, .severalReferences, .viewOnly: false
+            }
+        }
     }
 
-    /// The words as typed, `#` included.
+    /// The words as typed, `#` or `@` included.
     public var text: String
     /// Where the words are in the line, counted in `Character`s.
     public var range: Range<Int>

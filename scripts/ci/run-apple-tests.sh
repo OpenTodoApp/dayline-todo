@@ -1,20 +1,32 @@
 #!/usr/bin/env bash
-# Run a partition on the existing build. The wide shard also checks a fresh native iPad.
+# Run a partition on the existing build. The private wide shard also checks a fresh native iPad.
 # The full matrix's other devices are fresh simulators as well: the largest text size on a
 # 6.1-inch iPhone (largest-text), the regular-width suites on an iPad mini (small-ipad) and
 # the Release build (release), which is built here because there is no Release build to reuse.
 set -euo pipefail
-selection="$(python3 scripts/ci/partition.py "$GROUP" filters)"
-read -r -a filters <<< "$selection"
+# The generated private workflow pins the shared phone job byte-for-byte.
+# Only the public phone shard delegates the tablet work to a required sibling.
+combined=true
+if [[ ${DAYLINE_IPAD_JOB:-} == ipad && ${GITHUB_JOB:-} == iphone ]]; then
+    combined=false
+    if [[ $GROUP == small-ipad ]]; then
+        echo "The separate iPad job runs the mini and checks its results."
+        exit 0
+    fi
+fi
 scheme=OpenTodo
 # Runs the selection on $2 and checks the coverage that the label $1 requires there.
 run_partition() {
-    local label="$1" destination="$2" expected
-    read -r -a expected <<< "$(python3 scripts/ci/partition.py "$label" required)"
+    local label="$1" destination="$2" expected filters selection required
+    selection="$(python3 scripts/ci/partition.py "$label" filters)"
+    read -r -a filters <<< "$selection"
+    required="$(python3 scripts/ci/partition.py "$label" required)"
+    [[ -n "$required" ]] || { echo "No required cases for $label" >&2; exit 1; }
+    read -r -a expected <<< "$required"
     bundle="$RESULTS/test-$label.xcresult"
     echo "Testing $label on $destination"
     local -a runner=(xcodebuild)
-    if [[ $label == ipad || $label == small-ipad ]]; then
+    if [[ $label == ipad || $label == ipad-sidebar || $label == small-ipad ]]; then
         # The dedicated iPad runner handles XCTest input directly. The host
         # HID client acknowledges events there without moving the selection.
         if [[ ${RUNNER_NAME:-} == dayline-mini ]]; then
@@ -59,6 +71,18 @@ case $GROUP in
         fresh_device iPhone-17e
         run_partition "$GROUP" "platform=iOS Simulator,id=$device"
         ;;
+    ipad)
+        fresh_device iPad-Pro-13-inch-M5-12GB
+        if [[ ${DAYLINE_IPAD_JOB:-} == ipad && ${GITHUB_JOB:-} == ipad && ${RUNNER_NAME:-} != dayline-mini ]]; then
+            # The first UI query after the four accessibility audits has hung
+            # on hosted Pro runs. Keep keyboard input and audits in separate
+            # XCTest processes, with independent coverage checks on this device.
+            run_partition ipad-sidebar "platform=iOS Simulator,id=$device"
+            run_partition ipad-audits "platform=iOS Simulator,id=$device"
+        else
+            run_partition ipad "platform=iOS Simulator,id=$device"
+        fi
+        ;;
     small-ipad)
         fresh_device iPad-mini-A17-Pro
         run_partition "$GROUP" "platform=iOS Simulator,id=$device"
@@ -74,7 +98,7 @@ case $GROUP in
         ;;
     *)
         run_partition "$GROUP" "$DESTINATION"
-        if [[ $GROUP == wide ]]; then
+        if [[ $GROUP == wide && $combined == true ]]; then
             fresh_device iPad-Pro-13-inch-M5-12GB
             run_partition ipad "platform=iOS Simulator,id=$device"
         fi

@@ -448,6 +448,8 @@ struct QuickAddGoldPhraseTests {
                 case let .recurrence(rule, firstDue):
                     recurrence = rule
                     if let firstDue, due == nil { due = firstDue }
+                // The recorded lines name no labels.
+                case .label: break
                 }
             }
         }

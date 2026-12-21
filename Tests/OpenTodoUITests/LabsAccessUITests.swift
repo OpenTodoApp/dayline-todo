@@ -7,11 +7,11 @@ final class LabsAccessUITests: XCTestCase {
         continueAfterFailure = false
         let app = XCUIApplication.launchWithFixtures(defaults: ["LabsAccess.revealed": "NO"])
         let account = app.buttons["account-button"].firstMatch
-        XCTAssertTrue(account.waitForExistence(timeout: 12))
+        XCTAssertTrue(account.waitForPresence(timeout: 12))
         account.tap()
         let about = app.buttons["settings-page-about"].firstMatch
         for _ in 0..<3 where !about.exists { app.buttons["settings-page-sync"].firstMatch.swipeUp() }
-        XCTAssertTrue(about.waitForExistence(timeout: 5))
+        XCTAssertTrue(about.waitForPresence(timeout: 5))
         about.tap()
         let version = app.descendants(matching: .any)["settings-app-version"].firstMatch
         XCTAssertTrue(version.waitForExistence(timeout: 5))
@@ -35,16 +35,16 @@ final class LabsAccessUITests: XCTestCase {
         let open = app.buttons[openID].firstMatch
         open.tap()
         let samples = app.buttons["Try two sample servers"].firstMatch
-        XCTAssertTrue(samples.waitForExistence(timeout: 6))
+        XCTAssertTrue(samples.waitForPresence(timeout: 6))
         samples.tap()
         let today = app.buttons["labs-today"].firstMatch
-        XCTAssertTrue(today.waitForExistence(timeout: 5))
+        XCTAssertTrue(today.waitForPresence(timeout: 5))
         today.tap()
         XCTAssertTrue(app.staticTexts["Alpha · Launch"].firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Beta · Launch"].firstMatch.waitForExistence(timeout: 5))
         app.buttons["labs-multi-server-done"].firstMatch.tap()
         let hide = app.buttons["labs-hide"].firstMatch
-        XCTAssertTrue(hide.waitForExistence(timeout: 5))
+        XCTAssertTrue(hide.waitForPresence(timeout: 5))
         hide.tap()
         waitForScreen("Hiding Labs removes both controls from About", in: app) { screen in
             screen["settings-app-version"] != nil && screen[toggleID] == nil && screen[openID] == nil

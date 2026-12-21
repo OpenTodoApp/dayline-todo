@@ -3,10 +3,41 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
-from report_timings import cases, job_table, label
+from unittest.mock import patch
+from report_timings import cases, job_table, label, results, test_nodes as read_nodes, timing_lines
 
 
 class ReportingTests(unittest.TestCase):
+    def test_only_hosted_mac_reports_count_constraint_signatures(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "test-macos-unit.xcresult").mkdir()
+            (root / "dayline-summary.md").write_text("1 failed")
+            logs = root / "Library/Logs/DiagnosticReports"
+            logs.mkdir(parents=True)
+            signature = "private data: more Update Constraints in Window passes"
+            (logs / "Dayline-1.ips").write_text(signature)
+            (logs / "Dayline-2.ips").write_text("-[NSWindow updateConstraintsIfNeeded]")
+            (logs / "Other-3.ips").write_text(signature)
+            (logs / "Dayline-4.ips").symlink_to(logs / "Dayline-1.ips")
+            old = logs / "Dayline-5.ips"
+            old.write_text(signature)
+            os.utime(old, (1, 1))
+            for runner in ("github-hosted", "self-hosted"):
+                env = dict(os.environ, HOME=tmp, RUNNER_TEMP=tmp, PHONE="false", RESULTS=tmp,
+                           RUNNER_ENVIRONMENT=runner)
+                run = subprocess.run(["bash", "scripts/ci/failure-report.sh"], env=env,
+                                     capture_output=True, text=True, check=True)
+                out = root / "dayline-failures"
+                self.assertEqual(list(out.iterdir()), [out / "summary.md"])
+                summary = (out / "summary.md").read_text()
+                self.assertEqual(summary, "1 failed" + run.stdout)
+                self.assertNotIn("private", summary)
+                if runner == "github-hosted":
+                    self.assertIn("reports: 2, excess constraint passes: 1, NSWindow constraint frames: 1", summary)
+                else:
+                    self.assertEqual(run.stdout, "")
+
     def test_artifacts_exclude_desktop_and_raw_logs(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -22,6 +53,29 @@ class ReportingTests(unittest.TestCase):
             out = root / "dayline-failures"
             self.assertEqual({p.name for p in out.rglob("*") if p.is_file()}, {"summary.md", "fixture.png"})
             self.assertEqual((out / "summary.md").read_text(), "1 failed")
+
+    def test_phone_cleanup_keeps_hosted_samples_in_summary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "dayline-summary.md").write_text("1 failed")
+            (root / "dayline-health.txt").write_text("Runner +60s cpus=3 load1=4.75\n")
+            subprocess.run(["bash", "scripts/ci/failure-report.sh"], check=True,
+                           env=dict(os.environ, PHONE="true", RESULTS=tmp, RUNNER_TEMP=tmp))
+            summary = (root / "dayline-failures/summary.md").read_text()
+            self.assertTrue(summary.startswith("1 failed"))
+            self.assertIn("Runner +60s cpus=3 load1=4.75", summary)
+
+    @patch("report_timings.subprocess.check_output")
+    def test_stalled_optional_summary_does_not_hide_later_results(self, read):
+        with tempfile.TemporaryDirectory() as tmp, patch("builtins.print") as output:
+            root = Path(tmp)
+            for name in ("test-a", "test-b"):
+                (root / (name + ".xcresult")).mkdir()
+            read.side_effect = [subprocess.TimeoutExpired("xcresulttool", 30), '{"passedTests": 3}', '{"testNodes": []}']
+            results(root)
+            output.assert_any_call("Result incomplete. See the failed step.")
+            output.assert_any_call("Passed", 3, "· Failed", 0, "· Skipped", 0)
+            self.assertTrue(all(call.kwargs["timeout"] == 30 for call in read.call_args_list))
 
     def test_queue_excludes_execution(self):
         times = ["2026-12-14T10:0%d:00Z" % minute for minute in range(6)]
@@ -46,6 +100,50 @@ class ReportingTests(unittest.TestCase):
         self.assertEqual(list(job_table([job]))[-1], "|Mac|cancelled|2700|0|0|0|0|0|")
         job.update(runner_id=42, started_at="2026-12-14T10:40:00Z")
         self.assertEqual(list(job_table([job]))[-1], "|Mac|cancelled|2400|300|0|0|0|300|")
+
+    def test_method_timings_and_retries_exclude_arguments_and_skips(self):
+        runs = [dict(nodeType="Test Case Run", result=result, durationInSeconds=2)
+                for result in ("Failed", "Passed")]
+        suite = [dict(nodeType="Test Case", name="work", nodeIdentifier="A/work()",
+                      durationInSeconds=4, children=runs),
+                 dict(nodeType="Test Case", name="data", durationInSeconds=1,
+                      children=[dict(nodeType="Arguments", name="private", durationInSeconds=1)]),
+                 dict(nodeType="Test Case", name="other", result="Skipped", durationInSeconds=99)]
+        report = "\n".join(timing_lines(suite))
+        self.assertIn("Timed 2 cases · p50 1.00 s · p95 4.00 s", report)
+        self.assertIn("Additional runs 1 · mixed pass/fail 1", report)
+        self.assertEqual(report.count("A/work()"), 1)
+        self.assertNotIn("private", report)
+        self.assertNotIn("other", report)
+
+    def test_xcode_27_repetitions_show_the_slowest_execution_behind_the_mean(self):
+        # The parent is an average. A single slow attempt should still be visible.
+        runs = [dict(nodeType="Repetition", result="Passed", durationInSeconds=d)
+                for d in (42.911, 36.514, 34.473)]
+        case = dict(nodeType="Test Case", name="sheet", children=runs,
+                    result="Passed", durationInSeconds=37.966)
+        report = "\n".join(timing_lines([case]))
+        self.assertIn("Timed 1 case", report)
+        self.assertIn("Additional runs 2 · mixed pass/fail 0 · slowest run 42.91 s", report)
+        runs[0]["result"] = "Failed"
+        self.assertIn("mixed pass/fail 1", "\n".join(timing_lines([case])))
+        for run in runs:
+            run["nodeType"] = "Arguments"
+        self.assertNotIn("Additional runs", "\n".join(timing_lines([case])))
+
+    @patch("report_timings.result", return_value={"testNodes": ["fresh"]})
+    def test_reuse_only_current_complete_coverage_tree(self, read):
+        with tempfile.TemporaryDirectory() as tmp:
+            bundle = Path(tmp, "test-ipad.xcresult")
+            bundle.mkdir()
+            path = Path(tmp, "ipad.json")
+            path.write_text('{"testNodes": ["cached"]}')
+            self.assertEqual(read_nodes(bundle), ["cached"])
+            read.assert_not_called()
+            os.utime(path, (1, 1))
+            self.assertEqual(read_nodes(bundle), ["fresh"])
+            path.write_text("{")
+            self.assertEqual(read_nodes(bundle), ["fresh"])
 
     def test_cases_and_summary_safety(self):
         self.assertEqual(list(cases({"children": [{"nodeType": "Test Case", "name": "search",

@@ -134,3 +134,37 @@ public struct ColumnAutoHide: Hashable, Sendable {
         didHide = false
     }
 }
+
+/// Whether the Mac inspector has room beside the sidebar and the task list.
+///
+/// When the window is narrower than the open columns need, SwiftUI's split view asks AppKit
+/// for one more Update Constraints pass after another, until AppKit gives up and ends the
+/// app ("more Update Constraints in Window passes than there are views in the window").
+/// That happened while resizing the window, at launch in a narrow restored window, and
+/// sooner with a widened sidebar or inspector. So the inspector shows only while the list
+/// keeps at least ``listMinimum`` beside it.
+public struct InspectorRoom: Hashable, Sendable {
+    /// The narrowest the list gets beside the inspector. The split view fails at about
+    /// 250 points; the rest is a margin for a resize step and the layout's lag.
+    public static let listMinimum: Double = 300
+
+    /// The window's width; `nil` until the window has been measured, as at launch.
+    public var windowWidth: Double?
+    /// The sidebar's width as the user left it.
+    public var sidebarWidth: Double
+    /// The inspector's width as the user left it, also while it is closed.
+    public var inspectorWidth: Double
+
+    public init(windowWidth: Double? = nil, sidebarWidth: Double = 248, inspectorWidth: Double = 320) {
+        self.windowWidth = windowWidth
+        self.sidebarWidth = sidebarWidth
+        self.inspectorWidth = inspectorWidth
+    }
+
+    /// Whether the inspector fits beside the list, with the sidebar shown or not.
+    public func fits(sidebarShown: Bool) -> Bool {
+        guard let windowWidth else { return false }
+        let sidebar = sidebarShown ? sidebarWidth : 0
+        return windowWidth >= sidebar + inspectorWidth + Self.listMinimum
+    }
+}

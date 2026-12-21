@@ -206,6 +206,14 @@ struct PhoneTaskSelectionTests {
 /// action is one undo step with one Retry.
 @Suite("Bulk actions on a multi-selection")
 struct BulkSelectionTests {
+    @Test("A single selected ID takes the first visible occurrence or none if it disappeared")
+    func firstVisibleOccurrence() {
+        let first = item("a")
+        let rows = [item("b"), first, item("a", completed: true)]
+        #expect(BulkSelection(["a"], in: rows).tasks == [first])
+        #expect(BulkSelection(["missing"], in: rows).tasks.isEmpty)
+    }
+
     @Test("The selection is the selected rows in display order, each once; hidden IDs don't count")
     func selectionOrder() {
         let rows = [item("a"), item("b"), item("c"), item("a")]

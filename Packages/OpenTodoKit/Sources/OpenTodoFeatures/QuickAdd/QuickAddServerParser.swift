@@ -189,8 +189,9 @@ public enum QuickAddParseMapping {
     /// left alone (issue #427, "merge, do not replace"):
     ///
     /// - Every token of the server stays. Words under any of its chips, mapped or not
-    ///   (`deadline`, `label`, `estimate`, …), are the server's; only an `unmatched` chip,
-    ///   a `#name` it found no project for, is free.
+    ///   (`deadline`, `estimate`, …), are the server's; only an `unmatched` chip, a `#name`
+    ///   it found no project for, and a `label` chip, whose `@name` the device reads with
+    ///   the labels it knows, are free.
     /// - For an option the server did not set, the device's tokens are added when all of
     ///   their words are free: `tom` when the server does not know it, or the device's own
     ///   match for an unmatched `#name`.
@@ -204,8 +205,11 @@ public enum QuickAddParseMapping {
         var result = result(for: answer, line: line)
         guard let local else { return result }
         let offsets = UTF16Offsets(line)
+        // Labels are the device's: the server's `label` chips are not mapped (they may name a
+        // label the server would create), so their words are free for the device's `@name`.
         let claimed =
-            answer.chips.filter { $0.kind != "unmatched" }.compactMap(offsets.characters) + result.tokens.map(\.range)
+            answer.chips.filter { $0.kind != "unmatched" && $0.kind != "label" }.compactMap(offsets.characters)
+            + result.tokens.map(\.range)
         func isFree(_ token: QuickAddToken) -> Bool { !claimed.contains { $0.overlaps(token.range) } }
         for option in QuickAddOption.allCases {
             let device = local.tokens.filter { $0.option == option }

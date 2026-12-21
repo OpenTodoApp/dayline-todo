@@ -96,7 +96,7 @@ final class UpcomingTests: XCTestCase {
 
         row.swipeLeft()
         let doToday = app.buttons.matching(identifier: "row-action-do-today").firstMatch
-        XCTAssertTrue(doToday.waitForExistence(timeout: 5), "The swipe offers Do Today")
+        XCTAssertTrue(doToday.waitForPresence(timeout: 5), "The swipe offers Do Today")
         doToday.tap()
 
         // The list removes this row and creates a new one on Undo. Resolving the

@@ -18,7 +18,7 @@ final class WhenPickerTests: XCTestCase {
         // Tap 1: swipe the row; tap 2: Schedule.
         row.swipeLeft()
         let schedule = button("row-action-schedule", label: "Schedule", in: app)
-        XCTAssertTrue(schedule.waitForExistence(timeout: 5), "The swipe offers Schedule")
+        XCTAssertTrue(schedule.waitForPresence(timeout: 5), "The swipe offers Schedule")
         schedule.tap()
 
         let tomorrow = app.buttons["when-choice-tomorrow"].firstMatch
@@ -56,10 +56,10 @@ final class WhenPickerTests: XCTestCase {
         XCTAssertTrue(passport.exists)
 
         let reschedule = button("when-reschedule-overdue", label: "Reschedule", in: app)
-        XCTAssertTrue(reschedule.waitForExistence(timeout: 5))
+        XCTAssertTrue(reschedule.waitForPresence(timeout: 5))
         reschedule.tap()
         let moveAll = button("when-move-all-to-today", label: "Move All to Today", in: app)
-        XCTAssertTrue(moveAll.waitForExistence(timeout: 5))
+        XCTAssertTrue(moveAll.waitForPresence(timeout: 5))
         moveAll.tap()
 
         // One undo step for the whole group, named after the choice (issue #121). The
@@ -82,7 +82,7 @@ final class WhenPickerTests: XCTestCase {
         let app = launch()
         tapAddTask(in: app)
         let date = element("quick-add-date", in: app)
-        XCTAssertTrue(date.waitForExistence(timeout: 5))
+        XCTAssertTrue(date.waitForPresence(timeout: 5))
         date.tap()
 
         let evening = app.buttons["when-choice-this-evening"].firstMatch
@@ -97,10 +97,10 @@ final class WhenPickerTests: XCTestCase {
     func testRescheduleAllOpensTheWhenSheet() {
         let app = launch()
         let reschedule = button("when-reschedule-overdue", label: "Reschedule", in: app)
-        XCTAssertTrue(reschedule.waitForExistence(timeout: 10))
+        XCTAssertTrue(reschedule.waitForPresence(timeout: 10))
         reschedule.tap()
         let rescheduleAll = button("when-reschedule-all", label: "Reschedule All…", in: app)
-        XCTAssertTrue(rescheduleAll.waitForExistence(timeout: 5))
+        XCTAssertTrue(rescheduleAll.waitForPresence(timeout: 5))
         rescheduleAll.tap()
 
         XCTAssertTrue(app.buttons["when-choice-tomorrow"].waitForExistence(timeout: 5))

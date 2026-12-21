@@ -23,26 +23,36 @@ static int fail(NSString *reason) {
     return 1;
 }
 
-static BOOL press(id client, KeyboardMessage message, uint32_t usage) {
-    // One key down and one key up. Acknowledge only after both have been sent.
-    for (int operation = 1; operation <= 2; ++operation) {
-        dispatch_semaphore_t done = dispatch_semaphore_create(0);
-        __block NSError *failure = nil;
-        void *event = message(usage, operation);
-        if (!event) return NO;
-        [client sendWithMessage:event freeWhenDone:YES completionQueue:dispatch_get_global_queue(0, 0)
-                     completion:^(NSError *error) {
-                         failure = error;
-                         dispatch_semaphore_signal(done);
-                     }];
-        if (dispatch_semaphore_wait(done, dispatch_time(DISPATCH_TIME_NOW, 2 * NSEC_PER_SEC))) return NO;
-        if (failure) {
-            NSLog(@"%@", failure);
-            return NO;
-        }
-        usleep(50000);
+static BOOL sendKey(id client, KeyboardMessage message, uint32_t usage, uint32_t operation) {
+    dispatch_semaphore_t done = dispatch_semaphore_create(0);
+    __block NSError *failure = nil;
+    void *event = message(usage, operation);
+    if (!event) return NO;
+    [client sendWithMessage:event freeWhenDone:YES completionQueue:dispatch_get_global_queue(0, 0)
+                 completion:^(NSError *error) {
+                     failure = error;
+                     dispatch_semaphore_signal(done);
+                 }];
+    if (dispatch_semaphore_wait(done, dispatch_time(DISPATCH_TIME_NOW, 2 * NSEC_PER_SEC))) return NO;
+    if (failure) {
+        NSLog(@"%@", failure);
+        return NO;
     }
+    usleep(50000);
     return YES;
+}
+
+static BOOL press(id client, KeyboardMessage message, uint32_t usage) {
+    return sendKey(client, message, usage, 1) && sendKey(client, message, usage, 2);
+}
+
+// The negative and positive controls must use the same keyboard. Keep Command
+// down for one key only, and release it even when the key failed to send.
+static BOOL shortcut(id client, KeyboardMessage message, uint32_t usage) {
+    BOOL held = sendKey(client, message, 227, 1);
+    BOOL sent = held && press(client, message, usage);
+    BOOL released = sendKey(client, message, 227, 2);
+    return sent && released;
 }
 
 int main(int argc, char **argv) {
@@ -70,8 +80,9 @@ int main(int argc, char **argv) {
             return fail(error.localizedDescription ?: @"Simulator unavailable");
         NSLog(@"iPad keyboard ready on %@", udid);
 
-        // USB keyboard usages. Accept only the six navigation keys used by the tests.
+        // USB keyboard usages. Only the navigation keys and two sheet-test shortcuts.
         NSDictionary *keys = @{@"down": @81, @"up": @82, @"right": @79, @"left": @80, @"space": @44, @"escape": @41};
+        NSDictionary *shortcuts = @{@"commandD": @7, @"command1": @30};
         NSString *folder = @(argv[3]);
         NSString *file = [folder stringByAppendingPathComponent:@"key"];
         if (![[NSData data] writeToFile:[folder stringByAppendingPathComponent:@"ready"] atomically:YES])
@@ -83,7 +94,7 @@ int main(int argc, char **argv) {
                 continue;
             }
             NSString *key = [NSString stringWithContentsOfFile:file encoding:NSUTF8StringEncoding error:&error];
-            NSNumber *usage = key ? keys[key] : nil;
+            NSNumber *usage = key ? (keys[key] ?: shortcuts[key]) : nil;
             if (!usage) return fail(@"Invalid key request");
             // XCTest can have detached the keyboard during the preceding text edit.
             if (![device setHardwareKeyboardEnabled:YES keyboardType:40 error:&error])
@@ -96,7 +107,9 @@ int main(int argc, char **argv) {
             // Never resend the navigation key, even if the UI does not respond.
             if (!press(client, message, 225)) return fail(@"Cannot prime simulator input");
             NSLog(@"Sending %@ on %@", key, udid);
-            if (!press(client, message, usage.unsignedIntValue) || unlink(file.fileSystemRepresentation))
+            BOOL sent = shortcuts[key] ? shortcut(client, message, usage.unsignedIntValue)
+                                       : press(client, message, usage.unsignedIntValue);
+            if (!sent || unlink(file.fileSystemRepresentation))
                 return fail([@"Cannot deliver " stringByAppendingString:key]);
         }
     }

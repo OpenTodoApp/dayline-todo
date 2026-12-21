@@ -11,6 +11,29 @@ if [[ -s "$RUNNER_TEMP/dayline-summary.md" ]]; then
 else
     echo "No completed test results. See the failed build or setup step in Actions." > "$out/summary.md"
 fi
+if [[ -s "$RUNNER_TEMP/dayline-health.txt" ]]; then
+    printf '\n### Hosted runner samples\n\n' >> "$out/summary.md"
+    sed 's/^/    /' "$RUNNER_TEMP/dayline-health.txt" >> "$out/summary.md"
+fi
+# On disposable hosted Macs, distinguish the AppKit exception from a
+# constraint-related stack frame. Only counts may leave the machine.
+if [[ ${RUNNER_ENVIRONMENT:-} == github-hosted && -d "$RESULTS/test-macos-unit.xcresult" ]]; then
+    reports=0
+    exceptions=0
+    frames=0
+    for report in "$HOME"/Library/Logs/DiagnosticReports/Dayline-*.ips; do
+        [[ -f "$report" && ! -L "$report" && "$report" -nt "$0" ]] || continue
+        reports=$((reports + 1))
+        if grep -Fqi 'more Update Constraints in Window passes' "$report" 2>/dev/null; then
+            exceptions=$((exceptions + 1))
+        fi
+        if grep -Eqi 'NSWindow[^"]*updateConstraints' "$report" 2>/dev/null; then
+            frames=$((frames + 1))
+        fi
+    done
+    printf '\nDayline crash reports: %d, excess constraint passes: %d, NSWindow constraint frames: %d\n' \
+        "$reports" "$exceptions" "$frames" | tee -a "$out/summary.md"
+fi
 # SnapshotTesting writes rendered fixtures here, separate from desktop UI captures.
 if [[ -d "$RESULTS/snapshot-artifacts" ]]; then
     mkdir -p "$out/snapshots"

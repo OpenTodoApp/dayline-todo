@@ -23,7 +23,7 @@ final class ManualOrderTests: XCTestCase {
 
         ideas.press(forDuration: 1.2)
         let moveUp = button("row-action-move-up", label: "Move Up", in: app)
-        XCTAssertTrue(moveUp.waitForExistence(timeout: 5), "The context menu offers Move Up")
+        XCTAssertTrue(moveUp.waitForPresence(timeout: 5), "The context menu offers Move Up")
         moveUp.tap()
 
         let undo = app.buttons["undo-button"]
@@ -85,7 +85,7 @@ final class ManualOrderTests: XCTestCase {
 
         standUp.press(forDuration: 1.2)
         let moveUp = button("row-action-move-up", label: "Move Up", in: app)
-        XCTAssertTrue(moveUp.waitForExistence(timeout: 5), "Today in the due order offers Move Up")
+        XCTAssertTrue(moveUp.waitForPresence(timeout: 5), "Today in the due order offers Move Up")
         moveUp.tap()
 
         let undo = app.buttons["undo-button"]
@@ -230,7 +230,7 @@ final class ManualOrderTests: XCTestCase {
         let app = launch()
         tab("Projects", in: app).tap()
         let work = element("project-row-fixture-en-project-work", in: app)
-        XCTAssertTrue(work.waitForExistence(timeout: 10))
+        XCTAssertTrue(work.waitForPresence(timeout: 10))
         work.tap()
 
         let meetings = element("section-heading-fixture-en-section-meetings", in: app)

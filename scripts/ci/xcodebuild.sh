@@ -8,6 +8,33 @@ set -euo pipefail
 
 cd "$(dirname "$0")/../.."
 
+# Ephemeral CI builds have no editor consuming Xcode's symbol index. Keep
+# archive and local behaviour intact, and always honour an explicit override.
+if [[ ${GITHUB_ACTIONS:-} == true && ( ${1:-} == build || ${1:-} == build-for-testing ) ]]; then
+    case " $* " in
+        *" COMPILER_INDEX_STORE_ENABLE="*) ;;
+        *) set -- "$@" COMPILER_INDEX_STORE_ENABLE=NO ;;
+    esac
+
+    # On a named iPhone simulator ONLY_ACTIVE_ARCH still builds the embedded
+    # Watch app for Intel and arm64. Keep general builds and overrides intact.
+    if [[ $1 == build-for-testing && $(uname -m) == arm64 ]]; then
+        destinations=0
+        native=false
+        previous=
+        for argument in "$@"; do
+            case "$argument" in
+                -arch|ARCHS=*) native=false; break ;;
+                -destination) destinations=$((destinations + 1)) ;;
+                "platform=iOS Simulator,id="*)
+                    if [[ $previous == -destination && $argument != *,arch=* ]]; then native=true; fi ;;
+            esac
+            previous=$argument
+        done
+        if [[ $destinations == 1 && $native == true ]]; then set -- "$@" ARCHS=arm64; fi
+    fi
+fi
+
 if command -v xcbeautify >/dev/null 2>&1; then
     renderer="terminal"
     if [[ "${GITHUB_ACTIONS:-}" == "true" ]]; then

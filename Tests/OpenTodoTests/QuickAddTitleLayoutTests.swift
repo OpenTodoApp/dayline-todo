@@ -69,7 +69,7 @@ struct QuickAddTitleLayoutTests {
             .dynamicTypeSize(size.dynamicTypeSize)
             .frame(width: 400, alignment: .topLeading)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        return try await TitleWindow.firstCharacterOrigin(of: content, size: size)
+        return try await TitleWindow.firstCharacterOrigin(of: content, size: size, title: title)
     }
 }
 
@@ -77,11 +77,28 @@ struct QuickAddTitleLayoutTests {
 @MainActor
 private enum TitleWindow {
     static let size = CGSize(width: 400, height: 700)
-    static let settleTime = Duration.milliseconds(800)
+
+    /// Wait for three matching layout passes after the actual text has appeared.
+    /// No expected insets enter the readiness condition, so a misplaced title fails.
+    static func stableOrigin(_ read: () -> CGPoint?) async throws -> CGPoint {
+        let deadline = ContinuousClock.now + .seconds(3)
+        var previous: CGPoint?
+        var matching = 0
+        repeat {
+            let current = read()
+            matching = current != nil && previous == current ? matching + 1 : 0
+            if let current, matching == 2 { return current }
+            previous = current
+            try await Task.sleep(for: .milliseconds(32))
+        } while ContinuousClock.now < deadline
+        throw LayoutError.unstableTitle
+    }
+
+    private enum LayoutError: Error { case unstableTitle }
 
     #if os(iOS)
     static func firstCharacterOrigin(
-        of content: some View, size textSize: QuickAddTitleLayoutTests.TextSize
+        of content: some View, size textSize: QuickAddTitleLayoutTests.TextSize, title: String
     ) async throws -> CGPoint {
         let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let window = UIWindow(windowScene: scene)
@@ -98,16 +115,19 @@ private enum TitleWindow {
             window.isHidden = true
             window.rootViewController = nil
         }
-        try await Task.sleep(for: settleTime)
-        window.layoutIfNeeded()
-        let textView = try #require(descendant(of: UITextView.self, in: host.view))
-        let frame = textView.convert(textView.bounds, to: host.view)
-        // `bounds` starts at the content offset: the content's own origin is that far up.
-        let top = frame.minY - textView.contentOffset.y + textView.textContainerInset.top
-        let leading =
-            frame.minX - textView.contentOffset.x + textView.textContainerInset.left
-            + textView.textContainer.lineFragmentPadding
-        return CGPoint(x: leading, y: top)
+        return try await stableOrigin {
+            window.layoutIfNeeded()
+            guard let textView = descendant(of: UITextView.self, in: host.view),
+                !textView.bounds.isEmpty, textView.text == title
+            else { return nil }
+            let frame = textView.convert(textView.bounds, to: host.view)
+            // `bounds` starts at the content offset: the content's own origin is that far up.
+            let top = frame.minY - textView.contentOffset.y + textView.textContainerInset.top
+            let leading =
+                frame.minX - textView.contentOffset.x + textView.textContainerInset.left
+                + textView.textContainer.lineFragmentPadding
+            return CGPoint(x: leading, y: top)
+        }
     }
 
     private static func descendant<T: UIView>(of type: T.Type, in view: UIView) -> T? {
@@ -119,7 +139,7 @@ private enum TitleWindow {
     }
     #elseif os(macOS)
     static func firstCharacterOrigin(
-        of content: some View, size textSize: QuickAddTitleLayoutTests.TextSize
+        of content: some View, size textSize: QuickAddTitleLayoutTests.TextSize, title: String
     ) async throws -> CGPoint {
         let host = NSHostingView(rootView: content)
         host.frame = CGRect(origin: .zero, size: size)
@@ -130,15 +150,18 @@ private enum TitleWindow {
         window.contentView = host
         window.orderFrontRegardless()
         defer { window.orderOut(nil) }
-        try await Task.sleep(for: settleTime)
-        host.layoutSubtreeIfNeeded()
-        let textView = try #require(descendant(of: NSTextView.self, in: host))
-        let frame = textView.convert(textView.bounds, to: host)
-        // Points from the host's top edge, whether or not it is flipped.
-        let top = host.isFlipped ? frame.minY : host.bounds.height - frame.maxY
-        let origin = textView.textContainerOrigin
-        let padding = textView.textContainer?.lineFragmentPadding ?? 0
-        return CGPoint(x: frame.minX + origin.x + padding, y: top + origin.y)
+        return try await stableOrigin {
+            host.layoutSubtreeIfNeeded()
+            guard let textView = descendant(of: NSTextView.self, in: host),
+                !textView.bounds.isEmpty, textView.string == title
+            else { return nil }
+            let frame = textView.convert(textView.bounds, to: host)
+            // Points from the host's top edge, whether or not it is flipped.
+            let top = host.isFlipped ? frame.minY : host.bounds.height - frame.maxY
+            let origin = textView.textContainerOrigin
+            let padding = textView.textContainer?.lineFragmentPadding ?? 0
+            return CGPoint(x: frame.minX + origin.x + padding, y: top + origin.y)
+        }
     }
 
     private static func descendant<T: NSView>(of type: T.Type, in view: NSView) -> T? {
