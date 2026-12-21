@@ -21,6 +21,7 @@ public enum DemoLanguage: String, CaseIterable, Sendable {
     case traditionalChinese = "zh-Hant"
     case arabic = "ar"
     case hindi = "hi"
+    case russian = "ru"
 
     /// The demo for an interface in `locale`, or English when the demo isn't written in it.
     /// Chinese follows its script: zh-CN and zh-SG read Simplified, zh-TW, zh-HK and zh-MO
@@ -549,6 +550,39 @@ private struct DemoText {
                 ("पार्सल लॉकर", "उदाहरण मार्ग 12, नमूना नगर"),
                 ("हार्डवेयर की दुकान", "नमूना मार्ग 20, नमूना नगर"),
                 ("गार्डन सेंटर", "काल्पनिक मार्ग 8, नमूना नगर"),
+            ]
+        case .russian:
+            visit = "Зайти в Caschys Blog"
+            read = "Прочитать статью в Caschys Blog"
+            google = "Добавить Caschys Blog в предпочитаемые источники Google"
+            social = "Подписаться на Caschys Blog в соцсетях"
+            review = "Прочитать обзор перед следующей покупкой"
+            rss = "Добавить Caschys Blog в RSS-ридер"
+            latestArticles = "Последние статьи"
+            chooseSource = "Выбрать источник"
+            reviews = "Обзоры"
+            rssFeed = "RSS-лента"
+            home = "Дом"
+            tasks = [
+                .buyMilk: "Купить молоко", .renewPassport: "Продлить паспорт",
+                .callPlumber: "Позвонить сантехнику насчет протекающего крана на кухне",
+                .packGymBag: "Собрать сумку в спортзал", .dentist: "Прием у стоматолога",
+                .libraryBooks: "Вернуть книги в библиотеку", .waterPlants: "Полить цветы",
+            ]
+            taskLocations = [.renewPassport: "Паспортный стол", .libraryBooks: "Библиотека"]
+            labels = [.errands: "Дела в городе", .phone: "Звонки", .waiting: "Жду ответа от других"]
+            places = [
+                .postOffice: ("Почта", "ул. Примерная, 1, г. Образцовск"),
+                .gym: ("Спортзал", "пр. Образцовый, 5, г. Образцовск"),
+                .office: ("Офис", "ул. Условная, 10, г. Образцовск"),
+                .oldFlat: ("Старая квартира", "пер. Вымышленный, 7, г. Образцовск"),
+            ]
+            placeSearch = [
+                ("Почта", "ул. Примерная, 1, г. Образцовск"),
+                ("Почта на Рыночной площади", "Рыночная пл., 3, г. Образцовск"),
+                ("Постамат", "ул. Примерная, 12, г. Образцовск"),
+                ("Хозяйственный магазин", "пр. Образцовый, 20, г. Образцовск"),
+                ("Садовый центр", "ул. Условная, 8, г. Образцовск"),
             ]
         }
     }
