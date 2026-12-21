@@ -70,6 +70,12 @@
             "value" : "%1$lld из %2$lld"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %2$lld"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -150,6 +156,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Весь день"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüm gün"
           }
         },
         "zh-Hans" : {
@@ -235,6 +247,12 @@
             "value" : "Весь день · День %1$lld из %2$lld"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüm gün · Gün %1$lld / %2$lld"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -315,6 +333,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Разрешить доступ к календарю…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takvim Erişimine İzin Ver…"
           }
         },
         "zh-Hans" : {
@@ -400,6 +424,12 @@
             "value" : "События календаря"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takvim Etkinlikleri"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -480,6 +510,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Доступ к календарю на этом устройстве запрещен."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu aygıtta takvim erişimine izin verilmiyor."
           }
         },
         "zh-Hans" : {
@@ -565,6 +601,12 @@
             "value" : "Событие календаря: %1$@, %2$@, календарь %3$@"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takvim etkinliği: %1$@, %2$@, takvim: %3$@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -646,6 +688,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "События календаря"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takvim etkinlikleri"
           }
         },
         "zh-Hans" : {
@@ -730,6 +778,12 @@
             "value" : "Календари"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takvimler"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -810,6 +864,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выберите календари, события которых будут показаны в разделах «Сегодня» и «Предстоящие»."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etkinlikleri Bugün ve Yaklaşan listelerinde görünecek takvimleri seçin."
           }
         },
         "zh-Hans" : {
@@ -894,6 +954,12 @@
             "value" : "Dayline может только добавлять события, но не читать их. Разрешите полный доступ в системных Настройках."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline etkinlik ekleyebilir ama okuyamaz. Sistem Ayarları’nda tam erişime izin verin."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -976,6 +1042,12 @@
             "value" : "Dayline не может читать ваши календари: доступ к календарю выключен. Разрешите полный доступ в системных Настройках."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline takvimlerinizi okuyamıyor: Takvim erişimi kapalı. Sistem Ayarları’nda tam erişime izin verin."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1056,6 +1128,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline нужен доступ к вашим календарям, чтобы показывать их события."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline’ın takvimlerinizdeki etkinlikleri gösterebilmesi için takvimlerinize erişmesi gerekiyor."
           }
         },
         "zh-Hans" : {
@@ -1141,6 +1219,12 @@
             "value" : "С %@"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başlangıç: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1221,6 +1305,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Календари не выбраны, поэтому события не показываются."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiçbir takvim seçilmedi, bu yüzden etkinlik gösterilmiyor."
           }
         },
         "zh-Hans" : {
@@ -1305,6 +1395,12 @@
             "value" : "Только на этом устройстве"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca bu aygıtta"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1385,6 +1481,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открыть Настройки"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayarlar’ı Aç"
           }
         },
         "zh-Hans" : {
@@ -1469,6 +1571,12 @@
             "value" : "Открывает событие в Календаре"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etkinliği Takvim’de açar"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1551,6 +1659,12 @@
             "value" : "Читаются из календарей этого устройства и показываются в разделах «Сегодня» и «Предстоящие». Никогда не отправляются на ваш сервер."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün ve Yaklaşan listelerinde göstermek için bu aygıttaki takvimlerden okunur. Sunucunuza asla gönderilmez."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1631,6 +1745,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Показывать события календаря"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takvim Etkinliklerini Göster"
           }
         },
         "zh-Hans" : {
@@ -1716,6 +1836,12 @@
             "value" : "До %@"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitiş: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1798,6 +1924,12 @@
             "value" : "Событие без названия"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adsız etkinlik"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1878,6 +2010,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "События ваших календарей показываются над задачами в разделах «Сегодня» и «Предстоящие», только для чтения. Dayline читает их на этом устройстве и никуда не отправляет."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takvimlerinizdeki etkinlikler, Bugün ve Yaklaşan listelerinde görevlerinizin üstünde salt okunur olarak görünür. Dayline bunları bu aygıtta okur ve hiçbir yere göndermez."
           }
         },
         "zh-Hans" : {

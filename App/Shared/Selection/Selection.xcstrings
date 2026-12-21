@@ -69,6 +69,12 @@
             "value" : "Выбрано задач: %lld"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Görev Seçildi"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -149,6 +155,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выберите действие в меню «Задача» или в контекстном меню, чтобы применить его ко всем выбранным."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hepsine uygulamak için Görev menüsünde veya bağlam menüsünde bir eylem seçin."
           }
         },
         "zh-Hans" : {
@@ -233,6 +245,12 @@
             "value" : "Выполнено задач: %lld"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld görev tamamlandı"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -313,6 +331,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Для выполнения повторяющейся задачи нужно подключение к вашему серверу."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yinelenen bir görevi tamamlamak için sunucunuza bağlantı gerekir."
           }
         },
         "zh-Hans" : {
@@ -397,6 +421,12 @@
             "value" : "Не удалось сохранить изменения: %lld"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld değişiklik kaydedilemedi"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -477,6 +507,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Удалено задач: %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld görev silindi"
           }
         },
         "zh-Hans" : {
@@ -561,6 +597,12 @@
             "value" : "Задач отмечено как невыполненные: %lld"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld görev tamamlanmadı olarak işaretlendi"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -641,6 +683,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Переместить задачи (%lld) в"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld görevi şuraya taşı:"
           }
         },
         "zh-Hans" : {

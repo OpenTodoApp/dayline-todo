@@ -225,6 +225,24 @@
             }
           }
         },
+        "tr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld değişiklik gönderilmedi"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld değişiklik gönderilmedi"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -475,6 +493,24 @@
             }
           }
         },
+        "tr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPhone’da %lld tane daha"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPhone’da %lld tane daha"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -569,6 +605,12 @@
             "value" : "Добавить задачу"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görev ekle"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -649,6 +691,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Добавить во «Входящие»"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelen Kutusu’na Ekle"
           }
         },
         "zh-Hans" : {
@@ -733,6 +781,12 @@
             "value" : "Добавлено во «Входящие»"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelen Kutusu’na eklendi"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -813,6 +867,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "По состоянию на %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son güncelleme: %@"
           }
         },
         "zh-Hans" : {
@@ -897,6 +957,12 @@
             "value" : "Отменить"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vazgeç"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -977,6 +1043,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "До тех пор изменения остаются на этих часах."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Değişiklikler o zamana kadar bu Watch’ta kalır."
           }
         },
         "zh-Hans" : {
@@ -1061,6 +1133,12 @@
             "value" : "Выполнить"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamamla"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1141,6 +1219,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выполнено"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamamlandı"
           }
         },
         "zh-Hans" : {
@@ -1225,6 +1309,12 @@
             "value" : "Удалить"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sil"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1305,6 +1395,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Изменить задачу"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görevi düzenle"
           }
         },
         "zh-Hans" : {
@@ -1389,6 +1485,12 @@
             "value" : "Для учетной записи, из которой выполнен выход на вашем iPhone."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone’unuzda artık giriş yapılmamış bir hesap için."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1469,6 +1571,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Входящие"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelen Kutusu"
           }
         },
         "zh-Hans" : {
@@ -1553,6 +1661,12 @@
             "value" : "Слова остаются в названии"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kelimeleri başlıkta kalır"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1633,6 +1747,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Отметить как невыполненную"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamamlanmadı olarak işaretle"
           }
         },
         "zh-Hans" : {
@@ -1717,6 +1837,12 @@
             "value" : "Новая задача"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni görev"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1797,6 +1923,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Еще не назначено"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz atanmadı"
           }
         },
         "zh-Hans" : {
@@ -1881,6 +2013,12 @@
             "value" : "Не сохранено"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydedilmedi"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1961,6 +2099,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не синхронизировано"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eşzamanlanmadı"
           }
         },
         "zh-Hans" : {
@@ -2045,6 +2189,12 @@
             "value" : "На сегодня ничего не запланировано"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün için planlanmış bir şey yok"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2125,6 +2275,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamam"
           }
         },
         "zh-Hans" : {
@@ -2209,6 +2365,12 @@
             "value" : "Откройте Dayline на iPhone, чтобы видеть здесь «Сегодня»."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün’ü burada görmek için iPhone’unuzda Dayline’ı açın."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2289,6 +2451,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Просрочено"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gecikmiş"
           }
         },
         "zh-Hans" : {
@@ -2529,6 +2697,24 @@
             }
           }
         },
+        "tr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld gündür gecikmiş"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld gündür gecikmiş"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -2623,6 +2809,12 @@
             "value" : "Просрочено со вчерашнего дня"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dünden beri gecikmiş"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2703,6 +2895,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Прототип"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prototip"
           }
         },
         "zh-Hans" : {
@@ -2787,6 +2985,12 @@
             "value" : "Удалить дату"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarihi kaldır"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2867,6 +3071,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проверить задачу"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görevi gözden geçir"
           }
         },
         "zh-Hans" : {
@@ -2951,6 +3161,12 @@
             "value" : "Сохранить на часах"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch’ta Kaydet"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3031,6 +3247,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удается прочитать сохраненные изменения"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydedilen değişiklikler okunamıyor"
           }
         },
         "zh-Hans" : {
@@ -3115,6 +3337,12 @@
             "value" : "Сохранено на часах"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch’ta kaydedildi"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3195,6 +3423,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сохранено только на этих часах. Вы сможете добавить их, когда на iPhone будет открыта учетная запись."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca bu Watch’ta kaydedildi. iPhone’unuzda bir hesap açık olduğunda bunları ekleyebilirsiniz."
           }
         },
         "zh-Hans" : {
@@ -3279,6 +3513,12 @@
             "value" : "Сохранено на этих часах, но еще не в учетной записи. Добавить их в учетную запись, открытую на вашем iPhone?"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Watch’ta kaydedildi, henüz herhangi bir hesapta değil. iPhone’unuzda açık olan hesaba eklensin mi?"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3359,6 +3599,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Отправлено на iPhone"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone’a gönderildi"
           }
         },
         "zh-Hans" : {
@@ -3443,6 +3689,12 @@
             "value" : "Войдите в Dayline на iPhone, чтобы видеть здесь «Сегодня»."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün’ü burada görmek için iPhone’unuzda Dayline’a giriş yapın."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3523,6 +3775,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выполнен выход на iPhone"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone’da çıkış yapıldı"
           }
         },
         "zh-Hans" : {
@@ -3607,6 +3865,12 @@
             "value" : "Некоторые изменения на этих часах могут быть не отправлены. Они сохранены, и попытка будет повторена."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Watch’taki bazı değişiklikler gönderilmemiş olabilir. Korunuyorlar ve yeniden denenecekler."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3687,6 +3951,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Начато"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başladı"
           }
         },
         "zh-Hans" : {
@@ -3771,6 +4041,12 @@
             "value" : "Синхронизировано"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eşzamanlandı"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3851,6 +4127,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Задача не добавлена"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görev eklenmedi"
           }
         },
         "zh-Hans" : {
@@ -3935,6 +4217,12 @@
             "value" : "Название задачи"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görev başlığı"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4015,6 +4303,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Задачи на сегодня могут отсутствовать. Откройте Dayline на iPhone, чтобы обновить."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugünün görevleri eksik olabilir. Güncellemek için iPhone’unuzda Dayline’ı açın."
           }
         },
         "zh-Hans" : {
@@ -4099,6 +4393,12 @@
             "value" : "Текст слишком длинный для названия. Продиктуйте покороче."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metin bir başlık için çok uzun. Daha kısa bir tane dikte edin."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4179,6 +4479,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Название пустое."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başlık boş."
           }
         },
         "zh-Hans" : {
@@ -4263,6 +4569,12 @@
             "value" : "Этот вечер"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Akşam"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4343,6 +4655,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Повторите попытку или отредактируйте этот черновик. При закрытии он может быть потерян."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeniden deneyin veya bu taslağı düzenleyin. Kapatmak onu kaybettirebilir."
           }
         },
         "zh-Hans" : {
@@ -4427,6 +4745,12 @@
             "value" : "Этой задачи больше нет в «Сегодня»"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu görev artık Bugün’de değil"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4507,6 +4831,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сегодня"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün"
           }
         },
         "zh-Hans" : {
@@ -4591,6 +4921,12 @@
             "value" : "Сегодня в %@"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4671,6 +5007,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Повторить попытку"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeniden Dene"
           }
         },
         "zh-Hans" : {
@@ -4755,6 +5097,12 @@
             "value" : "Обновите Dayline на Apple Watch"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch’taki Dayline’ı Güncelleyin"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4835,6 +5183,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Обновите Dayline на iPhone"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone’daki Dayline’ı Güncelleyin"
           }
         },
         "zh-Hans" : {
@@ -4919,6 +5273,12 @@
             "value" : "Обновлено %@"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güncellendi: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4999,6 +5359,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ожидание iPhone"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone bekleniyor"
           }
         },
         "zh-Hans" : {
@@ -5083,6 +5449,12 @@
             "value" : "Ожидает синхронизации"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eşzamanlanmayı bekliyor"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5165,6 +5537,12 @@
             "value" : "iPhone недоступен"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone’a ulaşılamıyor"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5245,6 +5623,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPhone доступен"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone’a ulaşılabiliyor"
           }
         },
         "zh-Hans" : {

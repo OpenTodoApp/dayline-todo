@@ -69,6 +69,12 @@
             "value" : "Отменить"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vazgeç"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -150,6 +156,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Скопировано"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopyalandı"
           }
         },
         "zh-Hans" : {
@@ -235,6 +247,12 @@
             "value" : "Скопировать текст"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metni Kopyala"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -315,6 +333,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Входящие"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelen Kutusu"
           }
         },
         "zh-Hans" : {
@@ -400,6 +424,12 @@
             "value" : "Не сохранено"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydedilmedi"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -480,6 +510,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вход не выполнен"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giriş Yapılmadı"
           }
         },
         "zh-Hans" : {
@@ -565,6 +601,12 @@
             "value" : "Заметки"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notlar"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -645,6 +687,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нечего сохранять"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydedilecek Bir Şey Yok"
           }
         },
         "zh-Hans" : {
@@ -729,6 +777,12 @@
             "value" : "Сначала откройте Dayline"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önce Dayline’ı Açın"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -809,6 +863,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Откройте Dayline и войдите, чтобы сохранять задачи из других приложений."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diğer uygulamalardan görev kaydetmek için Dayline’ı açıp giriş yapın."
           }
         },
         "zh-Hans" : {
@@ -893,6 +953,12 @@
             "value" : "Dayline добавит ее во «Входящие» и синхронизирует при следующем запуске."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline bunu Gelen Kutunuza ekler ve bir sonraki çalıştığında eşzamanlar."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -975,6 +1041,12 @@
             "value" : "Dayline может сохранять текст и веб-страницы как задачи."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline metinleri ve web sayfalarını görev olarak kaydedebilir."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1055,6 +1127,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline обновлен. Откройте его один раз, затем поделитесь снова."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline güncellendi. Bir kez açın, ardından yeniden paylaşın."
           }
         },
         "zh-Hans" : {
@@ -1140,6 +1218,12 @@
             "value" : "Сохранить"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydet"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1221,6 +1305,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сохранить как задачу"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görev Olarak Kaydet"
           }
         },
         "zh-Hans" : {
@@ -1306,6 +1396,12 @@
             "value" : "Сохранить в"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydedilecek yer"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1387,6 +1483,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сократить"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sığacak Şekilde Kısalt"
           }
         },
         "zh-Hans" : {
@@ -1472,6 +1574,12 @@
             "value" : "При сокращении сохраняется начало текста. Сначала скопируйте его, чтобы сохранить полностью."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kısaltma metnin başını korur. Tamamını saklamak için önce kopyalayın."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1553,6 +1661,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Заметки слишком длинные для синхронизации."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notlar eşzamanlanamayacak kadar uzun."
           }
         },
         "zh-Hans" : {
@@ -1638,6 +1752,12 @@
             "value" : "Учетная запись, в которую выполнен вход, изменилась, пока это окно было открыто, поэтому ничего не сохранено. Скопируйте текст и поделитесь снова."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu ekran açıkken giriş yapılan hesap değişti, bu yüzden hiçbir şey kaydedilmedi. Metni kopyalayıp yeniden paylaşın."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1718,6 +1838,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось сохранить задачу. Повторите попытку."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görev kaydedilemedi. Yeniden deneyin."
           }
         },
         "zh-Hans" : {
@@ -1803,6 +1929,12 @@
             "value" : "Текст сокращен."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metin kısaltıldı."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1884,6 +2016,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Название и заметки слишком длинные для синхронизации."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başlık ve notlar eşzamanlanamayacak kadar uzun."
           }
         },
         "zh-Hans" : {
@@ -1969,6 +2107,12 @@
             "value" : "Название слишком длинное для синхронизации."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başlık eşzamanlanamayacak kadar uzun."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2050,6 +2194,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Название"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başlık"
           }
         },
         "zh-Hans" : {

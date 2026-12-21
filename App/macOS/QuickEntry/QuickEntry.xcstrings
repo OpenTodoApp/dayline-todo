@@ -69,6 +69,12 @@
             "value" : "Закрыть"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapat"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -149,6 +155,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Быстрый ввод Dayline"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline Hızlı Giriş"
           }
         },
         "zh-Hans" : {
@@ -233,6 +245,12 @@
             "value" : "Скрыть из строки меню"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menü Çubuğundan Gizle"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -313,6 +331,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открыть Dayline"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline’ı Aç"
           }
         },
         "zh-Hans" : {
@@ -397,6 +421,12 @@
             "value" : "Откройте Dayline, чтобы добавлять задачи"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görev eklemek için Dayline’ı açın"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -477,6 +507,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Быстрый ввод"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hızlı Giriş"
           }
         },
         "zh-Hans" : {
@@ -561,6 +597,12 @@
             "value" : "Быстрый ввод добавляет задачи в вашу учетную запись OpenTodo."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hızlı Giriş, görevleri OpenTodo hesabınıza ekler."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -641,6 +683,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Показывать быстрый ввод в строке меню"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hızlı Giriş’i Menü Çubuğunda Göster"
           }
         },
         "zh-Hans" : {
@@ -725,6 +773,12 @@
             "value" : "Сначала войдите в Dayline"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önce Dayline’a giriş yapın"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -805,6 +859,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ваши задачи остаются в окнах Dayline, пока ваша учетная запись не будет готова."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesabınız hazır olana kadar görevleriniz Dayline pencerelerinde kalır."
           }
         },
         "zh-Hans" : {

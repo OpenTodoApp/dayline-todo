@@ -69,6 +69,12 @@
             "value": "Действия для «%@»"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ için eylemler"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -149,6 +155,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Копия восстановлена во «Входящие»"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopya Gelen Kutusu’na geri yüklendi"
           }
         },
         "zh-Hans": {
@@ -233,6 +245,12 @@
             "value": "Не удалось восстановить объект"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öğe geri yüklenemedi"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -313,6 +331,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Удалено %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silindi: %@"
           }
         },
         "zh-Hans": {
@@ -397,6 +421,12 @@
             "value": "Зашифрованный объект"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şifreli öğe"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -477,6 +507,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Объект восстановлен"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öğe geri yüklendi"
           }
         },
         "zh-Hans": {
@@ -561,6 +597,12 @@
             "value": "Загрузка корзины…"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çöp Kutusu yükleniyor…"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -641,6 +683,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "OK"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamam"
           }
         },
         "zh-Hans": {
@@ -725,6 +773,12 @@
             "value": "Проект"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proje"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -805,6 +859,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Восстановить"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geri Yükle"
           }
         },
         "zh-Hans": {
@@ -889,6 +949,12 @@
             "value": "Восстановить копию во «Входящие»"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir kopyayı Gelen Kutusu’na geri yükle"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -969,6 +1035,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Задача"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görev"
           }
         },
         "zh-Hans": {
@@ -1053,6 +1125,12 @@
             "value": "Этот объект больше нельзя восстановить. Проверьте корзину и повторите попытку."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu öğe artık geri yüklenemedi. Çöp Kutusu’nu kontrol edip yeniden deneyin."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1133,6 +1211,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Корзина"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çöp Kutusu"
           }
         },
         "zh-Hans": {
@@ -1217,6 +1301,12 @@
             "value": "Корзина пуста"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çöp Kutusu boş"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1297,6 +1387,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Корзина недоступна"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çöp Kutusu kullanılamıyor"
           }
         },
         "zh-Hans": {
@@ -1381,6 +1477,12 @@
             "value": "Объект без названия"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adsız öğe"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1461,6 +1563,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ваша роль не позволяет восстановить этот объект."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rolünüz bu öğeyi geri yüklemenize izin vermiyor."
           }
         },
         "zh-Hans": {

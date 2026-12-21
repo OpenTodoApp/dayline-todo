@@ -69,6 +69,12 @@
             "value" : "Добавить «%@» как задачу"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görev Olarak Ekle: “%@”"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -149,6 +155,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В архиве"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arşivlendi"
           }
         },
         "zh-Hans" : {
@@ -233,6 +245,12 @@
             "value" : "Перейти"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Git"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -313,6 +331,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проекты"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projeler"
           }
         },
         "zh-Hans" : {
@@ -397,6 +421,12 @@
             "value" : "Поиск"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ara"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -477,6 +507,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Поиск выполняется по названиям и заметкам на этом устройстве, даже офлайн. Ничего из введенного не отправляется."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arama, çevrimdışıyken bile bu aygıttaki başlıklara ve notlara bakar. Yazdığınız hiçbir şey gönderilmez."
           }
         },
         "zh-Hans" : {
@@ -561,6 +597,12 @@
             "value" : "Поиск по задачам"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görevlerinizde arayın"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -641,6 +683,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Подпроект «%@»"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ projesinin alt projesi"
           }
         },
         "zh-Hans" : {
@@ -725,6 +773,12 @@
             "value" : "Задачи"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görevler"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -807,6 +861,12 @@
             "value" : "Задачи и проекты"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görevler ve projeler"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -887,6 +947,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вы офлайн. Результаты берутся из копии на этом устройстве."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çevrimdışısınız. Sonuçlar bu aygıttaki kopyadan gelir."
           }
         },
         "zh-Hans" : {

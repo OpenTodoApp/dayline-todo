@@ -70,6 +70,12 @@
             "value" : "%@: вам назначена задача"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ size bir görev atadı"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -151,6 +157,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@: новый комментарий"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ yorum yaptı"
           }
         },
         "zh-Hans" : {
@@ -236,6 +248,12 @@
             "value" : "%@: задача выполнена"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bir görevi tamamladı"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -319,6 +337,12 @@
             "value" : "%@: задача снова открыта"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bir görevi yeniden açtı"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -397,6 +421,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@"
+          }
+        },
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@: %@"
@@ -485,6 +515,12 @@
             "value" : "Общая задача"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paylaşılan bir görev"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -566,6 +602,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Назначенные мне"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bana atananlar"
           }
         },
         "zh-Hans" : {
@@ -651,6 +693,12 @@
             "value" : "Назначено вам"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Size atandı"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -732,6 +780,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Комментарии к моим задачам"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görevlerime yapılan yorumlar"
           }
         },
         "zh-Hans" : {
@@ -817,6 +871,12 @@
             "value" : "Выполнено участником команды"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir ekip üyesi tamamladı"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -898,6 +958,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выполнено или снова открыто"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamamlandı veya yeniden açıldı"
           }
         },
         "zh-Hans" : {
@@ -983,6 +1049,12 @@
             "value" : "Новый комментарий"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni yorum"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1063,6 +1135,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Уведомления для Dayline выключены в системных Настройках."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline bildirimleri Sistem Ayarları’nda kapalı."
           }
         },
         "zh-Hans" : {
@@ -1148,6 +1226,12 @@
             "value" : "Снова открыто участником команды"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir ekip üyesi yeniden açtı"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1231,6 +1315,12 @@
             "value" : "Общие задачи"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paylaşılan Görevler"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1312,6 +1402,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Когда кто-то другой назначает вам задачу, выполняет или снова открывает назначенную вам задачу или комментирует задачу, назначенную вам или созданную вами. Уведомления приходят при синхронизации этого устройства, не чаще одного на задачу каждые пять минут."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başka biri size bir görev atadığında, size atanmış bir görevi tamamladığında veya yeniden açtığında ya da size atanmış veya sizin oluşturduğunuz bir göreve yorum yaptığında. Bildirimler bu aygıt eşzamanlandığında gelir; görev başına en fazla beş dakikada bir."
           }
         },
         "zh-Hans" : {

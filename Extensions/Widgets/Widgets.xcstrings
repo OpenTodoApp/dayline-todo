@@ -69,6 +69,12 @@
             "value" : "Еще %lld"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld tane daha"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -149,6 +155,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Учетная запись"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesap"
           }
         },
         "zh-Hans" : {
@@ -233,6 +245,12 @@
             "value" : "Добавить задачу"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görev Ekle"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -313,6 +331,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "По состоянию на %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son güncelleme: %@"
           }
         },
         "zh-Hans" : {
@@ -398,6 +422,12 @@
             "value" : "Купить молоко"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süt al"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -479,6 +509,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Позвонить сантехнику"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tesisatçıyı ara"
           }
         },
         "zh-Hans" : {
@@ -563,6 +599,12 @@
             "value" : "Выполнить задачу"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görevi Tamamla"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -643,6 +685,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Снова открыть задачу"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görevi Yeniden Aç"
           }
         },
         "zh-Hans" : {
@@ -727,6 +775,12 @@
             "value" : "Выполнить «%@»"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” Görevini Tamamla"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -807,6 +861,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выполнено"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamamlandı"
           }
         },
         "zh-Hans" : {
@@ -891,6 +951,12 @@
             "value" : "Отметить задачу как невыполненную"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görevi Tamamlanmadı Olarak İşaretle"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -971,6 +1037,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Отметить «%@» как невыполненную"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” Görevini Tamamlanmadı Olarak İşaretle"
           }
         },
         "zh-Hans" : {
@@ -1055,6 +1127,12 @@
             "value" : "Новая задача"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni Görev"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1135,6 +1213,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Откройте Dayline, чтобы показать здесь «Сегодня»."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün’ü burada göstermek için Dayline’ı açın."
           }
         },
         "zh-Hans" : {
@@ -1219,6 +1303,12 @@
             "value" : "Откройте приложение, чтобы обновить «Сегодня»."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün’ü güncellemek için uygulamayı açın."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1299,6 +1389,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открывает Dayline с новой задачей, готовой к вводу."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline’ı, yazmaya hazır yeni bir görevle açar."
           }
         },
         "zh-Hans" : {
@@ -1384,6 +1480,12 @@
             "value" : "Спланировать неделю"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haftayı planla"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1464,6 +1566,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Повторяется"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yineleniyor"
           }
         },
         "zh-Hans" : {
@@ -1548,6 +1656,12 @@
             "value" : "Показывает задачи на сегодня и позволяет их выполнять."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugünün görevlerini gösterir ve onları tamamlamanızı sağlar."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1628,6 +1742,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Войдите в Dayline, чтобы видеть «Сегодня»."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün’ü görmek için Dayline’a giriş yapın."
           }
         },
         "zh-Hans" : {
@@ -1712,6 +1832,12 @@
             "value" : "Задача"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görev"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1792,6 +1918,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сегодня"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün"
           }
         },
         "zh-Hans" : {
@@ -1875,6 +2007,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Полить цветы"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitkileri sula"
           }
         },
         "zh-Hans" : {

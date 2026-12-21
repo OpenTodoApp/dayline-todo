@@ -69,6 +69,12 @@
             "value" : "Метка «%@» уже существует."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” adlı bir etiket zaten var."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -149,6 +155,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Добавить"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekle"
           }
         },
         "zh-Hans" : {
@@ -233,6 +245,12 @@
             "value" : "Добавить метку"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etiket Ekle"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -313,6 +331,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Добавить проект"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proje Ekle"
           }
         },
         "zh-Hans" : {
@@ -397,6 +421,12 @@
             "value" : "Добавить раздел"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bölüm Ekle"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -477,6 +507,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Добавить в заметку"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nota Ekle"
           }
         },
         "zh-Hans" : {
@@ -561,6 +597,12 @@
             "value" : "Добавить в заметку…"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nota Ekle…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -641,6 +683,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Архивировать проект"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projeyi Arşivle"
           }
         },
         "zh-Hans" : {
@@ -725,6 +773,12 @@
             "value" : "Архивировать «%@»?"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” arşivlensin mi?"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -805,6 +859,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Архивировать…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arşivle…"
           }
         },
         "zh-Hans" : {
@@ -889,6 +949,12 @@
             "value" : "Синий"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mavi"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -969,6 +1035,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Отменить"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vazgeç"
           }
         },
         "zh-Hans" : {
@@ -1053,6 +1125,12 @@
             "value" : "Цвет"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renk"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1133,6 +1211,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось внести изменение"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Değişiklik Yapılamadı"
           }
         },
         "zh-Hans" : {
@@ -1217,6 +1301,12 @@
             "value" : "Голубой"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camgöbeği"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1297,6 +1387,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Удалить"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sil"
           }
         },
         "zh-Hans" : {
@@ -1381,6 +1477,12 @@
             "value" : "Удалить метку"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etiketi Sil"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1461,6 +1563,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Удалить проект"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projeyi Sil"
           }
         },
         "zh-Hans" : {
@@ -1545,6 +1653,12 @@
             "value" : "Удалить раздел"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bölümü Sil"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1625,6 +1739,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Удалить метку «%@»?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” etiketi silinsin mi?"
           }
         },
         "zh-Hans" : {
@@ -1709,6 +1829,12 @@
             "value" : "Удалить раздел «%@»?"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” bölümü silinsin mi?"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1789,6 +1915,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Удалить «%@»?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” silinsin mi?"
           }
         },
         "zh-Hans" : {
@@ -1873,6 +2005,12 @@
             "value" : "Удалить…"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sil…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1953,6 +2091,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Готово"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitti"
           }
         },
         "zh-Hans" : {
@@ -2037,6 +2181,12 @@
             "value" : "Изменить метку"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etiketi Düzenle"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2117,6 +2267,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Изменить проект"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projeyi Düzenle"
           }
         },
         "zh-Hans" : {
@@ -2201,6 +2357,12 @@
             "value" : "Изменить…"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Düzenle…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2281,6 +2443,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Введите название."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir ad girin."
           }
         },
         "zh-Hans" : {
@@ -2365,6 +2533,12 @@
             "value" : "Зеленый"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeşil"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2445,6 +2619,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Индиго"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çivit Mavisi"
           }
         },
         "zh-Hans" : {
@@ -2529,6 +2709,12 @@
             "value" : "Внутри «%@»"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” içinde"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2609,6 +2795,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Дальше переместить нельзя."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha fazla taşınamaz."
           }
         },
         "zh-Hans" : {
@@ -2693,6 +2885,12 @@
             "value" : "Текст добавляется в конец заметки. Саму заметку можно изменить в веб-приложении OpenTodo."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notun sonuna eklenir. Notun kendisi OpenTodo web uygulamasında düzenlenir."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2773,6 +2971,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Он архивируется для всех участников."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüm üyeler için arşivlenir."
           }
         },
         "zh-Hans" : {
@@ -2857,6 +3061,12 @@
             "value" : "Он удаляется для всех участников. Копии его открытых задач попадают в ваши «Входящие», а его подпроекты поднимаются на уровень выше."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüm üyeler için silinir. Açık görevlerinin kopyaları Gelen Kutunuza gider ve alt projeleri bir üst düzeye taşınır."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2937,6 +3147,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Она снимается со всех задач, к которым присвоена."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onu taşıyan tüm görevlerden kaldırılır."
           }
         },
         "zh-Hans" : {
@@ -3021,6 +3237,12 @@
             "value" : "Он перемещается в архив. Его задачи остаются как есть, и их нельзя изменить, пока вы не восстановите проект."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arşivlenenler’e taşınır. Görevleri olduğu gibi kalır ve siz projeyi geri yükleyene kadar değiştirilemez."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3101,6 +3323,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Он перемещается в корзину вместе с задачами, а его подпроекты поднимаются на уровень выше. Его можно восстановить из корзины."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görevleriyle birlikte Çöp Kutusu’na taşınır ve alt projeleri bir üst düzeye taşınır. Çöp Kutusu’ndan geri yükleyebilirsiniz."
           }
         },
         "zh-Hans" : {
@@ -3185,6 +3413,12 @@
             "value" : "Этого больше нет. Возможно, это было удалено на другом устройстве."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artık orada değil. Başka bir aygıtta silinmiş olabilir."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3265,6 +3499,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Его открытые задачи остаются в проекте, в группе «Без раздела»."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açık görevleri projede, Bölüm Yok altında kalır."
           }
         },
         "zh-Hans" : {
@@ -3349,6 +3589,12 @@
             "value" : "Его подпроекты тоже архивируются. Каждый проект восстанавливается отдельно."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alt projeleri de arşivlenir. Her projeyi ayrı ayrı geri yüklersiniz."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3429,6 +3675,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Метка добавлена: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etiket eklendi: %@"
           }
         },
         "zh-Hans" : {
@@ -3513,6 +3765,12 @@
             "value" : "Метка изменена: %@"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etiket değişti: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3593,6 +3851,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Метка удалена: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etiket silindi: %@"
           }
         },
         "zh-Hans" : {
@@ -3677,6 +3941,12 @@
             "value" : "Метка перемещена: %@"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etiket taşındı: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3757,6 +4027,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Метки"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etiketler"
           }
         },
         "zh-Hans" : {
@@ -3841,6 +4117,12 @@
             "value" : "Метки…"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etiketler…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3921,6 +4203,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Лайм"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limon Yeşili"
           }
         },
         "zh-Hans" : {
@@ -4005,6 +4293,12 @@
             "value" : "Переместить вниз"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aşağı Taşı"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4085,6 +4379,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Переместить метку"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etiketi Taşı"
           }
         },
         "zh-Hans" : {
@@ -4169,6 +4469,12 @@
             "value" : "Переместить проект"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projeyi Taşı"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4249,6 +4555,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Переместить раздел"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bölümü Taşı"
           }
         },
         "zh-Hans" : {
@@ -4333,6 +4645,12 @@
             "value" : "Переместить вверх"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yukarı Taşı"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4413,6 +4731,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Название"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ad"
           }
         },
         "zh-Hans" : {
@@ -4497,6 +4821,12 @@
             "value" : "Новая метка"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni Etiket"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4577,6 +4907,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Новая метка…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni Etiket…"
           }
         },
         "zh-Hans" : {
@@ -4661,6 +4997,12 @@
             "value" : "Новый проект"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni Proje"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4741,6 +5083,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Новый проект…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni Proje…"
           }
         },
         "zh-Hans" : {
@@ -4825,6 +5173,12 @@
             "value" : "Новый раздел"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni Bölüm"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4905,6 +5259,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Новый подпроект"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni Alt Proje"
           }
         },
         "zh-Hans" : {
@@ -4989,6 +5349,12 @@
             "value" : "Новый подпроект…"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni Alt Proje…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5069,6 +5435,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нет меток"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etiket Yok"
           }
         },
         "zh-Hans" : {
@@ -5153,6 +5525,12 @@
             "value" : "Еще не синхронизировано"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz eşzamanlanmadı"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5233,6 +5611,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamam"
           }
         },
         "zh-Hans" : {
@@ -5317,6 +5701,12 @@
             "value" : "Оранжевый"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turuncu"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5397,6 +5787,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Розовый"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pembe"
           }
         },
         "zh-Hans" : {
@@ -5481,6 +5877,12 @@
             "value" : "Проект добавлен: %@"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proje eklendi: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5561,6 +5963,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проект архивирован: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proje arşivlendi: %@"
           }
         },
         "zh-Hans" : {
@@ -5645,6 +6053,12 @@
             "value" : "Проект изменен: %@"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proje değişti: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5725,6 +6139,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проект удален"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proje silindi"
           }
         },
         "zh-Hans" : {
@@ -5809,6 +6229,12 @@
             "value" : "Проект удален: %@"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proje silindi: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5889,6 +6315,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проект перемещен: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proje taşındı: %@"
           }
         },
         "zh-Hans" : {
@@ -5973,6 +6405,12 @@
             "value" : "Проект восстановлен: %@"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proje geri yüklendi: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6053,6 +6491,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Красный"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kırmızı"
           }
         },
         "zh-Hans" : {
@@ -6137,6 +6581,12 @@
             "value" : "Переименовать"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeniden Adlandır"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6217,6 +6667,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Переименовать раздел"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bölümü Yeniden Adlandır"
           }
         },
         "zh-Hans" : {
@@ -6301,6 +6757,12 @@
             "value" : "Восстановить"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geri Yükle"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6381,6 +6843,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Восстановить проект"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projeyi Geri Yükle"
           }
         },
         "zh-Hans" : {
@@ -6465,6 +6933,12 @@
             "value" : "Сохранить"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydet"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6545,6 +7019,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Раздел добавлен: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bölüm eklendi: %@"
           }
         },
         "zh-Hans" : {
@@ -6629,6 +7109,12 @@
             "value" : "Раздел изменен: %@"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bölüm değişti: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6709,6 +7195,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Раздел удален: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bölüm silindi: %@"
           }
         },
         "zh-Hans" : {
@@ -6793,6 +7285,12 @@
             "value" : "Раздел перемещен: %@"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bölüm taşındı: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6873,6 +7371,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Разделы"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bölümler"
           }
         },
         "zh-Hans" : {
@@ -6957,6 +7461,12 @@
             "value" : "Разделы…"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bölümler…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7037,6 +7547,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сланцевый"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arduvaz"
           }
         },
         "zh-Hans" : {
@@ -7121,6 +7637,12 @@
             "value" : "Сине-зеленый"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deniz Mavisi"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7201,6 +7723,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Текст для добавления"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eklenecek metin"
           }
         },
         "zh-Hans" : {
@@ -7285,6 +7813,12 @@
             "value" : "Не удалось сохранить изменение на этом устройстве."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Değişiklik bu aygıtta kaydedilemedi."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7365,6 +7899,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Задачу нельзя переместить туда."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görev oraya taşınamaz."
           }
         },
         "zh-Hans" : {
@@ -7449,6 +7989,12 @@
             "value" : "Текст слишком длинный для добавления."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metin eklenemeyecek kadar uzun."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7529,6 +8075,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Это название начинается как зашифрованный текст. Выберите другое начало."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu ad şifreli metin gibi başlıyor. Farklı bir başlangıç seçin."
           }
         },
         "zh-Hans" : {
@@ -7613,6 +8165,12 @@
             "value" : "Эта заметка защищена сквозным шифрованием. Дополните ее в веб-приложении OpenTodo."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu not uçtan uca şifreli. OpenTodo web uygulamasında ekleme yapın."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7693,6 +8251,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В этом проекте пока нет разделов."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu projede henüz bölüm yok."
           }
         },
         "zh-Hans" : {
@@ -7777,6 +8341,12 @@
             "value" : "Фиолетовый"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menekşe"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7857,6 +8427,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Если цвет не выбран, метка получает первый цвет, который не использует ни одна другая метка."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seçim yapılmazsa etiket, başka hiçbir etiketin kullanmadığı ilk rengi alır."
           }
         },
         "zh-Hans" : {
@@ -7941,6 +8517,12 @@
             "value" : "Желтый"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sarı"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8023,6 +8605,12 @@
             "value" : "Это можно восстановить из корзины."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çöp Kutusu’ndan geri yükleyebilirsiniz."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8103,6 +8691,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ваша роль в этом общем проекте не позволяет внести это изменение."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu paylaşılan projedeki rolünüz bu değişikliğe izin vermiyor."
           }
         },
         "zh-Hans" : {

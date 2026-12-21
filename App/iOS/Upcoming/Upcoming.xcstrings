@@ -225,6 +225,24 @@
             }
           }
         },
+        "tr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld görev"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld görev"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -319,6 +337,12 @@
             "value" : "Ожидают: %lld"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Bekliyor"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -399,6 +423,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Добавить задачу"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görev Ekle"
           }
         },
         "zh-Hans" : {
@@ -483,6 +513,12 @@
             "value" : "Добавить задачу на %@"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Tarihine Görev Ekle"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -563,6 +599,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Показывает задачи, отложенные в «Когда-нибудь» или начинающиеся позже."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir Gün’de bekletilen veya daha sonra başlayan görevleri listeler."
           }
         },
         "zh-Hans" : {
@@ -647,6 +689,12 @@
             "value" : "Показывает задачи, над которыми можно работать сейчас."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şimdi üzerinde çalışabileceğiniz görevleri listeler."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -727,6 +775,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ничего не запланировано"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planlanmış bir şey yok"
           }
         },
         "zh-Hans" : {
@@ -811,6 +865,12 @@
             "value" : "На ближайшие дни ничего не запланировано"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önümüzdeki günler için planlanmış bir şey yok"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -891,6 +951,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Показать доступные задачи"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uygun Görevleri Göster"
           }
         },
         "zh-Hans" : {
@@ -975,6 +1041,12 @@
             "value" : "Здесь появляются задачи с датой после сегодняшнего дня или запланированные на неделю, месяц или квартал."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarihi bugünden sonra olan veya bir hafta, ay ya da çeyrek için planlanan görevler burada görünür."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1055,6 +1127,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Периоды"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaman Dilimleri"
           }
         },
         "zh-Hans" : {
@@ -1139,6 +1217,12 @@
             "value" : "Завтра"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yarın"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1219,6 +1303,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Предстоящие"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yaklaşan"
           }
         },
         "zh-Hans" : {

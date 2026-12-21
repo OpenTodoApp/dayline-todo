@@ -70,6 +70,12 @@
             "value" : "Не удалось открыть новую задачу. Откройте Dayline и добавьте ее там."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni görev açılamadı. Dayline’ı açın ve görevi orada ekleyin."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -152,6 +158,12 @@
             "value" : "Новая задача"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni Görev"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -232,6 +244,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открывает Dayline с новой задачей, готовой к вводу."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline’ı, yazmaya hazır yeni bir görevle açar."
           }
         },
         "zh-Hans" : {

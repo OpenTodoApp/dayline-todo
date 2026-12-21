@@ -11,9 +11,9 @@ the Mac); there is no language switch in the app.
 
 - The current build includes English, German, Simplified Chinese (`zh-Hans`, issue #80),
   Spanish (`es`), French (`fr`), Italian (`it`), Brazilian Portuguese (`pt-BR`), Japanese (`ja`),
-  Korean (`ko`), Traditional Chinese (`zh-Hant`), Arabic (`ar`), Hindi (`hi`) and Russian
-  (`ru`).
-- **Planned**: tr, nl, pl. None of them is in a
+  Korean (`ko`), Traditional Chinese (`zh-Hant`), Arabic (`ar`), Hindi (`hi`), Russian
+  (`ru`) and Turkish (`tr`).
+- **Planned**: nl, pl. None of them is in a
   catalog yet. A language moves to shipped only together with its complete translation:
   Xcode builds every language any catalog contains, and a half-translated one would show a
   mix of it and English.
@@ -187,6 +187,23 @@ gendered past tense (`%@: задача выполнена`). Weekday names come 
 names in the genitive, so an ordinal weekday rule names the occurrence instead of agreeing
 with the weekday: “Каждый месяц: %@, первый раз за месяц”, “Каждый год: %1$@, первый раз в
 течение %2$@”. The same web app terms and repeat-rule grammar as in Spanish stay in English.
+
+Conventions for Turkish: siz and polite imperatives in sentences (Açın, Yeniden deneyin),
+short imperatives on buttons and commands (Görev Ekle, Ayarlar’ı Aç, Vazgeç), Apple's tr terms
+(Ayarlar Settings, Sistem Ayarları and Giriş Öğeleri on the Mac, Kestirmeler Shortcuts,
+Spotlight, Anahtar Zinciri Keychain, rozetler badges, klavye kısayolu, Harita / Apple Harita,
+Akıllı Yığın Smart Stack, Denetçi Inspector, Geri Al / Yinele Undo / Redo, Eylem düğmesi Action
+Button, aygıt device, eşzamanlama sync, belirteç token), Giriş Yap / Çıkış Yap, “ ” quotes, an
+apostrophe before a suffix on a name (Dayline’ı, Bugün’e), and the feature names görev task
+(Tamamla to complete, tamamlandı done, Tamamlanmadı Olarak İşaretle to reopen), proje project,
+bölüm section, etiket label, Gelen Kutusu Inbox, Bugün Today, Yaklaşan Upcoming, Bir Gün
+Someday, Bu Akşam This Evening, bitiş tarihi due date, son tarih deadline, Ne Zaman When,
+Nerede Where, Hızlı Ekle Quick Add, Hızlı Giriş Quick Entry, zaman dilimi time sector. A noun
+after a number stays singular, so both plural forms read the same (`%lld görev`). A
+placeholder never takes a suffix, whose vowel would depend on the value: the suffix goes on a
+fixed word instead (`%@ projesine`, `%@ tarihine kadar`) or the value follows a colon
+(`Taşındı: %@`). Ordinal weekday rules read “Her ayın ilk %@ günü” and “Her yıl %2$@ ayının ilk
+%1$@ günü”. The same web app terms and repeat-rule grammar as in Spanish stay in English.
 
 ## Not localized
 

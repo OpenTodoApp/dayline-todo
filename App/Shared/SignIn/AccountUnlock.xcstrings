@@ -70,6 +70,12 @@
             "value" : "Учетная запись"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesap"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -151,6 +157,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Парольная фраза"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parola ifadesi"
           }
         },
         "zh-Hans" : {
@@ -236,6 +248,12 @@
             "value" : "Ключ восстановления"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurtarma Anahtarı"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -317,6 +335,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Способ разблокировки"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilit Açma Yöntemi"
           }
         },
         "zh-Hans" : {
@@ -402,6 +426,12 @@
             "value" : "Шифрование защищает личное содержимое. Общие проекты остаются незашифрованными. Введите парольную фразу или ключ восстановления, заданные в веб-приложении. Dayline не сохраняет ни то, ни другое."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şifreleme kişisel içeriği korur. Paylaşılan projeler şifrelenmeden kalır. Web uygulamasında belirlediğiniz parola ifadesini veya kurtarma anahtarını girin. Dayline ikisini de kaydetmez."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -483,6 +513,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Разблокировка…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilit açılıyor…"
           }
         },
         "zh-Hans" : {
@@ -568,6 +604,12 @@
             "value" : "Разблокировать"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilidi Aç"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -649,6 +691,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Остановить разблокировку"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilit Açmayı Durdur"
           }
         },
         "zh-Hans" : {
@@ -734,6 +782,12 @@
             "value" : "Разблокировать учетную запись"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesabın Kilidini Aç"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -815,6 +869,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Отменить"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vazgeç"
           }
         },
         "zh-Hans" : {
@@ -900,6 +960,12 @@
             "value" : "Введите парольную фразу."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parola ifadenizi girin."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -981,6 +1047,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Введите ключ восстановления."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurtarma anahtarınızı girin."
           }
         },
         "zh-Hans" : {
@@ -1066,6 +1138,12 @@
             "value" : "Эта парольная фраза не разблокировала учетную запись."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu parola ifadesi bu hesabın kilidini açmadı."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1147,6 +1225,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Этот ключ восстановления не разблокировал учетную запись."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu kurtarma anahtarı bu hesabın kilidini açmadı."
           }
         },
         "zh-Hans" : {
@@ -1232,6 +1316,12 @@
             "value" : "Проверьте введенные данные и повторите попытку."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontrol edip yeniden deneyin."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1313,6 +1403,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сервер ответил для другой учетной записи."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucu başka bir hesap için yanıt verdi."
           }
         },
         "zh-Hans" : {
@@ -1398,6 +1494,12 @@
             "value" : "Войдите в эту учетную запись снова, затем разблокируйте ее."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu hesaba yeniden giriş yapın, ardından kilidini açın."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1479,6 +1581,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Эта учетная запись недоступна."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu hesap kullanılamıyor."
           }
         },
         "zh-Hans" : {
@@ -1564,6 +1672,12 @@
             "value" : "Возможно, из нее был выполнен выход. Закройте этот экран и повторите попытку."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çıkış yapılmış olabilir. Bu ekranı kapatıp yeniden deneyin."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1645,6 +1759,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Шифрование на сервере изменилось во время разблокировки."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilit açılırken sunucudaki şifreleme değişti."
           }
         },
         "zh-Hans" : {
@@ -1730,6 +1850,12 @@
             "value" : "Повторите попытку."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeniden deneyin."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1811,6 +1937,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Разблокировка прервана."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilit açma kesintiye uğradı."
           }
         },
         "zh-Hans" : {
@@ -1896,6 +2028,12 @@
             "value" : "Dayline не удалось разблокировать эту учетную запись."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline bu hesabın kilidini açamadı."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1977,6 +2115,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Учетная запись заблокирована"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesap Kilitli"
           }
         },
         "zh-Hans" : {
@@ -2062,6 +2206,12 @@
             "value" : "Разблокируйте эту учетную запись, чтобы увидеть свои задачи."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görevlerinizi görmek için bu hesabın kilidini açın."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2143,6 +2293,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Учетная запись или ее шифрование изменились. Проверьте учетную запись на сервере."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesap veya şifrelemesi değişti. Sunucudaki hesabınızı kontrol edin."
           }
         },
         "zh-Hans" : {
@@ -2228,6 +2384,12 @@
             "value" : "Подключитесь к серверу, чтобы проверить эту учетную запись."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu hesabı doğrulamak için sunucunuza bağlanın."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2309,6 +2471,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Повторить попытку"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeniden Dene"
           }
         },
         "zh-Hans" : {
@@ -2394,6 +2562,12 @@
             "value" : "Выйти"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çıkış Yap"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2475,6 +2649,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Зашифрованная синхронизация приостановлена"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şifreli eşzamanlama duraklatıldı"
           }
         },
         "zh-Hans" : {
@@ -2560,6 +2740,12 @@
             "value" : "Проверьте доступ к проекту, прежде чем делиться этими изменениями."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu değişiklikleri paylaşmadan önce proje erişimini kontrol edin."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2641,6 +2827,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Зашифрованная синхронизация пока не поддерживает это изменение."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şifreli eşzamanlama bu değişikliği henüz desteklemiyor."
           }
         },
         "zh-Hans" : {
@@ -2726,6 +2918,12 @@
             "value" : "Dayline не удалось проверить зашифрованное содержимое."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline şifreli içeriği doğrulayamadı."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2807,6 +3005,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Изменение слишком велико для синхронизации после шифрования."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir değişiklik, şifrelemeden sonra eşzamanlanamayacak kadar büyük."
           }
         },
         "zh-Hans" : {
@@ -2892,6 +3096,12 @@
             "value" : "Задача"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görev"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2973,6 +3183,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Общий проект"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paylaşılan proje"
           }
         },
         "zh-Hans" : {
@@ -3058,6 +3274,12 @@
             "value" : "Задачи, включая подзадачи"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alt görevler dahil görevler"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3139,6 +3361,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Участники проекта и сервер могут читать эти задачи и их заметки без сквозного шифрования."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proje üyeleri ve sunucu bu görevleri ve notlarını uçtan uca şifreleme olmadan okuyabilir."
           }
         },
         "zh-Hans" : {
@@ -3224,6 +3452,12 @@
             "value" : "Переместить и поделиться"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taşı ve Paylaş"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3305,6 +3539,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Поделиться задачами?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görevler paylaşılsın mı?"
           }
         },
         "zh-Hans" : {

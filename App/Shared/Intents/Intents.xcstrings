@@ -69,6 +69,12 @@
             "value" : "Учетная запись"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesap"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -149,6 +155,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выполнить задачу"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görevi Tamamla"
           }
         },
         "zh-Hans" : {
@@ -233,6 +245,12 @@
             "value" : "Задача «%@» выполнена, но не все подзадачи удалось сохранить. Они остаются открытыми."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” tamamlandı, ancak tüm alt görevler kaydedilemedi. Onlar açık kalır."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -313,6 +331,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Задача «%@» выполнена."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” tamamlandı."
           }
         },
         "zh-Hans" : {
@@ -397,6 +421,12 @@
             "value" : "Для выполнения повторяющейся задачи нужно подключение к вашему серверу. Повторите попытку, когда будете онлайн."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yinelenen bir görevi tamamlamak için sunucunuza bağlantı gerekir. Çevrimiçi olduğunuzda yeniden deneyin."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -477,6 +507,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выполнение"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamamlama"
           }
         },
         "zh-Hans" : {
@@ -561,6 +597,12 @@
             "value" : "Не удалось выполнить задачу. Откройте Dayline и повторите попытку."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görev tamamlanamadı. Dayline’ı açıp yeniden deneyin."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -641,6 +683,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось снова открыть задачу. Откройте Dayline и повторите попытку."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görev yeniden açılamadı. Dayline’ı açıp yeniden deneyin."
           }
         },
         "zh-Hans" : {
@@ -725,6 +773,12 @@
             "value" : "Dayline сейчас не может открыть ваши задачи. Откройте Dayline и повторите попытку."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline şu anda görevlerinizi açamıyor. Dayline’ı açıp yeniden deneyin."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -805,6 +859,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Входящие"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelen Kutusu"
           }
         },
         "zh-Hans" : {
@@ -889,6 +949,12 @@
             "value" : "Отмечает задачу в Dayline как выполненную."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline’daki bir görevi tamamlandı olarak işaretler."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -969,6 +1035,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открыть «Входящие»"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelen Kutusu’nu Aç"
           }
         },
         "zh-Hans" : {
@@ -1053,6 +1125,12 @@
             "value" : "Открыть «Сегодня»"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün’ü Aç"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1133,6 +1211,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открывает список «Сегодня» в Dayline."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline’da Bugün listesini açar."
           }
         },
         "zh-Hans" : {
@@ -1217,6 +1301,12 @@
             "value" : "Открывает «Входящие» в Dayline."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline’da Gelen Kutusu’nu açar."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1297,6 +1387,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открыть снова"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeniden Aç"
           }
         },
         "zh-Hans" : {
@@ -1381,6 +1477,12 @@
             "value" : "Снова открыть задачу"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görevi Yeniden Aç"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1461,6 +1563,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Задача «%@» снова открыта."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” yeniden açıldı."
           }
         },
         "zh-Hans" : {
@@ -1545,6 +1653,12 @@
             "value" : "Снова открывает задачу, которую только что выполнило действие «Выполнить задачу»."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görevi Tamamla eyleminin az önce tamamladığı görevi yeniden açar."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1625,6 +1739,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Задача"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görev"
           }
         },
         "zh-Hans" : {
@@ -1709,6 +1829,12 @@
             "value" : "Задача выполнена, но не все подзадачи удалось сохранить. Они остаются открытыми."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görev tamamlandı, ancak tüm alt görevler kaydedilemedi. Onlar açık kalır."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1789,6 +1915,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Задача выполнена."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görev tamamlandı."
           }
         },
         "zh-Hans" : {
@@ -1873,6 +2005,12 @@
             "value" : "Задача снова открыта."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görev yeniden açıldı."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1953,6 +2091,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Задачи"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görevler"
           }
         },
         "zh-Hans" : {
@@ -2037,6 +2181,12 @@
             "value" : "Эта задача уже выполнена."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu görev zaten tamamlanmış."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2117,6 +2267,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Эта задача уже снова открыта."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu görev zaten yeniden açılmış."
           }
         },
         "zh-Hans" : {
@@ -2201,6 +2357,12 @@
             "value" : "Эта задача находится в другой учетной записи или была выбрана в более старой версии. Выберите задачу еще раз."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu görev başka bir hesapta veya daha eski bir sürümde seçilmiş. Görevi yeniden seçin."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2281,6 +2443,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Этой задачи больше нет в Dayline."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu görev artık Dayline’da yok."
           }
         },
         "zh-Hans" : {
@@ -2365,6 +2533,12 @@
             "value" : "У этой повторяющейся задачи нет даты. Выполните ее в веб-приложении OpenTodo."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu yinelenen görevin tarihi yok. Görevi OpenTodo web uygulamasında tamamlayın."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2445,6 +2619,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сегодня"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün"
           }
         },
         "zh-Hans" : {
@@ -2529,6 +2709,12 @@
             "value" : "Какая задача?"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hangi görev?"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2609,6 +2795,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вы не вошли. Сначала откройте Dayline и войдите."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giriş yapmadınız. Önce Dayline’ı açıp giriş yapın."
           }
         },
         "zh-Hans" : {
@@ -2693,6 +2885,12 @@
             "value" : "Задача «%@» уже выполнена."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” zaten tamamlanmış."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2775,6 +2973,12 @@
             "value" : "Задача «%@» уже снова открыта."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” zaten yeniden açılmış."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2855,6 +3059,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "«Выполнить задачу» — это действие в приложении «Быстрые команды»: оно отмечает задачу как выполненную, не открывая приложение, а в его результате можно открыть ее снова. Ваши открытые задачи также появляются в Spotlight: найдите название и коснитесь его, чтобы открыть задачу."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Görevi Tamamla”, Kestirmeler uygulamasındaki bir eylemdir: Bir görevi uygulamayı açmadan tamamlandı olarak işaretler ve sonucunda Yeniden Aç seçeneği sunar. Açık görevleriniz Spotlight’ta da görünür: Bir başlığı arayın ve görevi açmak için ona dokunun."
           }
         },
         "zh-Hans" : {

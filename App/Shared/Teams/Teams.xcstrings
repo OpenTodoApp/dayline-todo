@@ -70,6 +70,12 @@
             "value" : "%@ (%@)"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (%@)"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -151,6 +157,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Администратор"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yönetici"
           }
         },
         "zh-Hans" : {
@@ -236,6 +248,12 @@
             "value" : "Назначение"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ata"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -317,6 +335,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Назначенные мне"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bana atananlar"
           }
         },
         "zh-Hans" : {
@@ -402,6 +426,12 @@
             "value" : "Исполнитель"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atanan kişi"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -483,6 +513,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Исполнитель изменен"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atanan kişi değişti"
           }
         },
         "zh-Hans" : {
@@ -568,6 +604,12 @@
             "value" : "Редактор"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Düzenleyici"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -649,6 +691,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В личном проекте назначить можно только вас."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kişisel bir projede yalnızca siz atanabilirsiniz."
           }
         },
         "zh-Hans" : {
@@ -734,6 +782,12 @@
             "value" : "Вам ничего не назначено."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Size atanmış bir şey yok."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -815,6 +869,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Владелец"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sahip"
           }
         },
         "zh-Hans" : {
@@ -900,6 +960,12 @@
             "value" : "Общий проект"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paylaşılan proje"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -981,6 +1047,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Показывать задачи, назначенные другим"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başkalarına atanan görevleri göster"
           }
         },
         "zh-Hans" : {
@@ -1066,6 +1138,12 @@
             "value" : "Кто-то другой"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başka biri"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1146,6 +1224,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Этот проект в архиве. Восстановите его, чтобы изменить."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu proje arşivlenmiş. Değiştirmek için geri yükleyin."
           }
         },
         "zh-Hans" : {
@@ -1231,6 +1315,12 @@
             "value" : "Не назначено"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atanmamış"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1312,6 +1402,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Читатель"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görüntüleyici"
           }
         },
         "zh-Hans" : {
@@ -1397,6 +1493,12 @@
             "value" : "Вы"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siz"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1480,6 +1582,12 @@
             "value" : "Этот проект можно только просматривать, поэтому его задачи нельзя изменить."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu projeyi yalnızca görüntüleyebilirsiniz, bu yüzden görevleri değiştirilemez."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1561,6 +1669,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вы можете просматривать этот проект"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu projeyi görüntüleyebilirsiniz"
           }
         },
         "zh-Hans" : {

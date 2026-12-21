@@ -70,6 +70,12 @@
             "value": "На сегодня все сделано."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugünlük her şey tamam."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -151,6 +157,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не удается безопасно подключиться к вашему серверу"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucunuza güvenli şekilde bağlanılamıyor"
           }
         },
         "zh-Hans": {
@@ -236,6 +248,12 @@
             "value": "Не удалось проверить его сертификат. Проверьте сертификат на сервере и дату на этом устройстве. Причиной также может быть страница входа в публичную сеть Wi-Fi."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sertifikası doğrulanamadı. Sunucudaki sertifikayı ve bu aygıttaki tarihi kontrol edin. Buna herkese açık bir Wi-Fi giriş sayfası da neden olabilir."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -317,6 +335,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Заметки: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notlar: %@"
           }
         },
         "zh-Hans": {
@@ -402,6 +426,12 @@
             "value": "Зашифрованная заметка"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şifreli not"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -483,6 +513,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Зашифрованное название"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şifreli başlık"
           }
         },
         "zh-Hans": {
@@ -568,6 +604,12 @@
             "value": "Изменить заметки"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notları Düzenle"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -649,6 +691,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Отмечено"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İşaretli"
           }
         },
         "zh-Hans": {
@@ -734,6 +782,12 @@
             "value": "Не отмечено"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İşaretsiz"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -814,6 +868,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "С %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ tarihinden beri"
           }
         },
         "zh-Hans": {
@@ -899,6 +959,12 @@
             "value": "Выполнено: %@"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ tamamlandı"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -980,6 +1046,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Выполнено: %lld из %lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld / %lld tamamlandı"
           }
         },
         "zh-Hans": {
@@ -1064,6 +1136,12 @@
             "value": "%lld дн. назад"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld gün önce"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1142,6 +1220,12 @@
           }
         },
         "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ (%2$@)"
@@ -1230,6 +1314,12 @@
             "value": "Просрочено на %lld дн."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld gün gecikmiş"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1311,6 +1401,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Просрочено на 1 день"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 gün gecikmiş"
           }
         },
         "zh-Hans": {
@@ -1396,6 +1492,12 @@
             "value": "Нативное приложение для задач на вашем собственном сервере OpenTodo — на iPhone, iPad, Mac и Apple Watch."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kendi OpenTodo sunucunuzdaki görevler için iPhone, iPad, Mac ve Apple Watch’ta yerel bir uygulama."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1477,6 +1579,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Добавьте задачу в нескольких словах. Проект, дату и подробности можно указать позже."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Birkaç kelimeyle bir görev ekleyin. Proje, tarih ve ayrıntılar sonra gelebilir."
           }
         },
         "zh-Hans": {
@@ -1562,6 +1670,12 @@
             "value": "Добавить задачу"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görev Ekle"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1643,6 +1757,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Запись в один шаг"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tek adımda kaydedin"
           }
         },
         "zh-Hans": {
@@ -1728,6 +1848,12 @@
             "value": "Перенесено"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devredildi"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1809,6 +1935,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Изменение отклонено"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Değişiklik reddedildi"
           }
         },
         "zh-Hans": {
@@ -1894,6 +2026,12 @@
             "value": "Закрыть"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapat"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1972,6 +2110,12 @@
           }
         },
         "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Ray ID: %@"
+          }
+        },
+        "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Cloudflare Ray ID: %@"
@@ -2060,6 +2204,12 @@
             "value": "Cloudflare блокирует приложение"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare uygulamayı engelliyor"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2141,6 +2291,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Выполнить"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamamla"
           }
         },
         "zh-Hans": {
@@ -2226,6 +2382,12 @@
             "value": "Выполнено"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamamlandı"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2307,6 +2469,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Подключить сервер"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucu Bağla"
           }
         },
         "zh-Hans": {
@@ -2392,6 +2560,12 @@
             "value": "Подключитесь к интернету, чтобы связаться с вашим сервером."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucunuza ulaşmak için internete bağlanın."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2473,6 +2647,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Подключить собственный сервер можно в любое время в Настройках."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kendi sunucunuzu istediğiniz zaman Ayarlar’dan bağlayın."
           }
         },
         "zh-Hans": {
@@ -2558,6 +2738,12 @@
             "value": "Продолжить"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devam"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2639,6 +2825,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Скопируйте API-токен из веб-приложения OpenTodo и вставьте его снова."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API belirtecini OpenTodo web uygulamasından kopyalayıp yeniden yapıştırın."
           }
         },
         "zh-Hans": {
@@ -2724,6 +2916,12 @@
             "value": "Создайте в OpenTodo токен с правом Full access для всех рабочих пространств и вставьте его сюда. Неотправленные изменения сохраняются."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo’da tüm çalışma alanları için Full access yetkisine sahip bir belirteç oluşturup buraya yapıştırın. Gönderilmemiş değişiklikler korunur."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2805,6 +3003,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "У Dayline нет собственного сервиса. Он подключается к серверу OpenTodo, которым управляете вы или тот, кому вы доверяете."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline’ın kendine ait bir hizmeti yoktur. Sizin veya güvendiğiniz birinin çalıştırdığı bir OpenTodo sunucusuna bağlanır."
           }
         },
         "zh-Hans": {
@@ -2890,6 +3094,12 @@
             "value": "Dayline показывает примеры задач и проектов. Они остаются на этом устройстве, а изменения в них не сохраняются после завершения Dayline."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline örnek görevler ve projeler gösterir. Bunlar bu aygıtta kalır ve Dayline kapandığında üzerlerindeki değişiklikler korunmaz."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2971,6 +3181,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dayline связывается только с вашим собственным сервером OpenTodo. Никакой учетной записи у нас, никакого отслеживания."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline yalnızca kendi OpenTodo sunucunuzla iletişim kurar. Bizde hesap yok, izleme yok."
           }
         },
         "zh-Hans": {
@@ -3056,6 +3272,12 @@
             "value": "Крайний срок"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son Tarih"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3137,6 +3359,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Крайний срок: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son tarih: %@"
           }
         },
         "zh-Hans": {
@@ -3222,6 +3450,12 @@
             "value": "Крайний срок через %lld дн."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son tarihe %lld gün var"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3303,6 +3537,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Крайний срок прошел %lld дн. назад"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son tarih %lld gün önce geçti"
           }
         },
         "zh-Hans": {
@@ -3388,6 +3628,12 @@
             "value": "Крайний срок прошел вчера"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son tarih dün geçti"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3469,6 +3715,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Крайний срок сегодня"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son tarih bugün"
           }
         },
         "zh-Hans": {
@@ -3554,6 +3806,12 @@
             "value": "Крайний срок завтра"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son tarih yarın"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3635,6 +3893,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Крайний срок вчера"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son tarih dündü"
           }
         },
         "zh-Hans": {
@@ -3720,6 +3984,12 @@
             "value": "Готово"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitti"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3801,6 +4071,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Срок: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitiş: %@"
           }
         },
         "zh-Hans": {
@@ -3886,6 +4162,12 @@
             "value": "С %@"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başlangıç: %@"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3967,6 +4249,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "С недели %lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld. haftadan"
           }
         },
         "zh-Hans": {
@@ -4052,6 +4340,12 @@
             "value": "Начать"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başla"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4133,6 +4427,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Статус HTTP %lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTTP durumu %lld"
           }
         },
         "zh-Hans": {
@@ -4218,6 +4518,12 @@
             "value": "Через %lld дн."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld gün sonra"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4299,6 +4605,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Входящие пусты"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gelen Kutusu boş"
           }
         },
         "zh-Hans": {
@@ -4384,6 +4696,12 @@
             "value": "Примеры задач только на этом устройстве. Ничего никуда не отправляется."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnızca bu aygıtta örnek görevler. Hiçbir yere bir şey gönderilmez."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4465,6 +4783,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Метки: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etiketler: %@"
           }
         },
         "zh-Hans": {
@@ -4550,6 +4874,12 @@
             "value": "Позже"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daha Sonra"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4631,6 +4961,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Отметить как невыполненную"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamamlanmadı Olarak İşaretle"
           }
         },
         "zh-Hans": {
@@ -4716,6 +5052,12 @@
             "value": "Минимальная версия: %@"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En düşük sürüm: %@"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4797,6 +5139,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Новая задача"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni görev"
           }
         },
         "zh-Hans": {
@@ -4882,6 +5230,12 @@
             "value": "Следующий месяц"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gelecek ay"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4963,6 +5317,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Следующий квартал"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gelecek çeyrek"
           }
         },
         "zh-Hans": {
@@ -5048,6 +5408,12 @@
             "value": "Следующая неделя"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gelecek hafta"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5129,6 +5495,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не синхронизировано"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eşzamanlanmadı"
           }
         },
         "zh-Hans": {
@@ -5214,6 +5586,12 @@
             "value": "Примечание для владельца сервера: добавьте правило пропуска WAF для путей API OpenTodo."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucu sahibi için not: OpenTodo API yolları için bir WAF atlama kuralı ekleyin."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5295,6 +5673,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "На сегодня ничего не запланировано"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugün için planlanmış bir şey yok"
           }
         },
         "zh-Hans": {
@@ -5380,6 +5764,12 @@
             "value": "Dayline нужна более новая версия сервера."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline daha yeni bir sunucu sürümü gerektiriyor."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5461,6 +5851,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dayline скоро повторит попытку. Ваши изменения сохранены."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline birazdan yeniden dener. Değişiklikleriniz korunur."
           }
         },
         "zh-Hans": {
@@ -5546,6 +5942,12 @@
             "value": "Просрочено на %lld дн."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld gündür gecikmiş"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5629,6 +6031,12 @@
             "value": "Просрочено со вчерашнего дня"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dünden beri gecikmiş"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5707,6 +6115,12 @@
           }
         },
         "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "P%lld"
+          }
+        },
+        "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "P%lld"
@@ -5795,6 +6209,12 @@
             "value": "Срок истек %lld дн. назад"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld gün önce geçti"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5876,6 +6296,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Срок истек вчера"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dün geçti"
           }
         },
         "zh-Hans": {
@@ -5961,6 +6387,12 @@
             "value": "Вставить токен снова"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belirteci Yeniden Yapıştır"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -6042,6 +6474,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Приоритет %lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öncelik %lld"
           }
         },
         "zh-Hans": {
@@ -6127,6 +6565,12 @@
             "value": "Политика конфиденциальности"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gizlilik Politikası"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -6208,6 +6652,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Проект: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proje: %@"
           }
         },
         "zh-Hans": {
@@ -6293,6 +6743,12 @@
             "value": "Зашифрованный проект"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şifreli proje"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -6374,6 +6830,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Зашифрованный раздел"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şifreli bölüm"
           }
         },
         "zh-Hans": {
@@ -6459,6 +6921,12 @@
             "value": "Зашифрованная метка"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şifreli etiket"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -6540,6 +7008,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Это название защищено сквозным шифрованием, поэтому его нельзя показать или изменить здесь. Переименуйте его в веб-приложении OpenTodo."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu ad uçtan uca şifreli, bu yüzden burada gösterilemez veya değiştirilemez. OpenTodo web uygulamasında yeniden adlandırın."
           }
         },
         "zh-Hans": {
@@ -6625,6 +7099,12 @@
             "value": "Невозможно переименовать"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeniden Adlandırılamıyor"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -6706,6 +7186,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "OK"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamam"
           }
         },
         "zh-Hans": {
@@ -6791,6 +7277,12 @@
             "value": "%1$lld-й кв. %2$@"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld. Çeyrek %2$@"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -6872,6 +7364,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Повторить"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeniden Dene"
           }
         },
         "zh-Hans": {
@@ -6957,6 +7455,12 @@
             "value": "Сохранено на часах"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch’ta kaydedildi"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -7038,6 +7542,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Отправлено на iPhone"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone’a gönderildi"
           }
         },
         "zh-Hans": {
@@ -7123,6 +7633,12 @@
             "value": "Версия сервера: %@"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucu sürümü: %@"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -7204,6 +7720,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Войти"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giriş Yap"
           }
         },
         "zh-Hans": {
@@ -7289,6 +7811,12 @@
             "value": "Войти снова"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeniden giriş yapın"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -7370,6 +7898,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Войдите через Cloudflare Access или используйте сервисный токен, если он у вас есть."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Access ile giriş yapın veya varsa bir hizmet belirteci kullanın."
           }
         },
         "zh-Hans": {
@@ -7455,6 +7989,12 @@
             "value": "Войти с другой учетной записью"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başka Bir Hesapla Giriş Yap"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -7536,6 +8076,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Синхронизировано"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eşzamanlandı"
           }
         },
         "zh-Hans": {
@@ -7621,6 +8167,12 @@
             "value": "Здесь появляются задачи со сроком на сегодня."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugün bitecek görevler burada görünür."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -7702,6 +8254,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сюда попадают задачи без проекта."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projesi olmayan görevler buraya gelir."
           }
         },
         "zh-Hans": {
@@ -7787,6 +8345,12 @@
             "value": "Демоданные готовы"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demo Verileri Hazır"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -7868,6 +8432,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сервер не принял это значение."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucu bu değeri kabul etmedi."
           }
         },
         "zh-Hans": {
@@ -7953,6 +8523,12 @@
             "value": "Сервер отклонил это изменение."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucu bu değişikliği reddetti."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -8034,6 +8610,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не удалось прочитать ответ сервера"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucunun yanıtı okunamadı"
           }
         },
         "zh-Hans": {
@@ -8119,6 +8701,12 @@
             "value": "Этот месяц"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu ay"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -8200,6 +8788,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Этот квартал"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu çeyrek"
           }
         },
         "zh-Hans": {
@@ -8285,6 +8879,12 @@
             "value": "Этот сервер защищен Cloudflare Access"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu sunucu Cloudflare Access ile korunuyor"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -8366,6 +8966,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Эта версия сервера не поддерживается"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu sunucu sürümü desteklenmiyor"
           }
         },
         "zh-Hans": {
@@ -8451,6 +9057,12 @@
             "value": "Этот токен не может синхронизировать"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu belirteç eşzamanlayamaz"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -8532,6 +9144,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Этот токен недействителен"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu belirteç geçerli değil"
           }
         },
         "zh-Hans": {
@@ -8617,6 +9235,12 @@
             "value": "Эта неделя"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu hafta"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -8698,6 +9322,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Период: %1$@ (%2$@)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaman dilimi: %1$@ (%2$@)"
           }
         },
         "zh-Hans": {
@@ -8783,6 +9413,12 @@
             "value": "Период: %1$@ (%2$@), перенесено"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaman dilimi: %1$@ (%2$@), devredildi"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -8864,6 +9500,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Для входа нужны адрес сервера и API-токен из веб-приложения OpenTodo."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giriş yapmak için sunucunun adresine ve OpenTodo web uygulamasından bir API belirtecine ihtiyacınız var."
           }
         },
         "zh-Hans": {
@@ -8949,6 +9591,12 @@
             "value": "Сегодня"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugün"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -9030,6 +9678,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сегодня, %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugün, %@"
           }
         },
         "zh-Hans": {
@@ -9115,6 +9769,12 @@
             "value": "Завтра"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yarın"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -9196,6 +9856,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Завтра, %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yarın, %@"
           }
         },
         "zh-Hans": {
@@ -9281,6 +9947,12 @@
             "value": "Сейчас слишком много запросов"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şu anda çok fazla istek var"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -9362,6 +10034,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Попробовать демоданные"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demo Verilerini Dene"
           }
         },
         "zh-Hans": {
@@ -9447,6 +10125,12 @@
             "value": "Использовать сервисный токен"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hizmet Belirteci Kullan"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -9528,6 +10212,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ожидает синхронизации"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eşzamanlanmayı bekliyor"
           }
         },
         "zh-Hans": {
@@ -9613,6 +10303,12 @@
             "value": "Неделя %1$lld, %2$@"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld. hafta, %2$@"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -9694,6 +10390,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Неделя %lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld. hafta"
           }
         },
         "zh-Hans": {
@@ -9779,6 +10481,12 @@
             "value": "Добро пожаловать в Dayline"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline’a Hoş Geldiniz"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -9860,6 +10568,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Работает офлайн"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çevrimdışı çalışır"
           }
         },
         "zh-Hans": {
@@ -9945,6 +10659,12 @@
             "value": "Вчера"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dün"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -10026,6 +10746,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Вчера, %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dün, %@"
           }
         },
         "zh-Hans": {
@@ -10111,6 +10837,12 @@
             "value": "У вас нет разрешения на это изменение."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu değişikliği yapma izniniz yok."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -10192,6 +10924,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Вы офлайн"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çevrimdışısınız"
           }
         },
         "zh-Hans": {
@@ -10277,6 +11015,12 @@
             "value": "Срок вашего сеанса Cloudflare Access истек. Черновики и неотправленные изменения сохранены."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Access oturumunuzun süresi doldu. Taslaklar ve gönderilmemiş değişiklikler korunur."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -10358,6 +11102,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ваш сервер OpenTodo"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo Sunucunuz"
           }
         },
         "zh-Hans": {
@@ -10443,6 +11193,12 @@
             "value": "Ваш токен OpenTodo больше не действителен. Черновики и неотправленные изменения сохранены."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo belirteciniz artık geçerli değil. Taslaklar ve gönderilmemiş değişiklikler korunur."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -10524,6 +11280,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "У вашей учетной записи нет доступа к этому серверу"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hesabınızın bu sunucuya erişimi yok"
           }
         },
         "zh-Hans": {
@@ -10609,6 +11371,12 @@
             "value": "Ваши изменения сохранены и будут отправлены снова."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Değişiklikleriniz korunur ve yeniden gönderilir."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -10690,6 +11458,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ваши изменения сохранены. Возможно, серверу нужно обновление."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Değişiklikleriniz korunur. Sunucunun güncellenmesi gerekebilir."
           }
         },
         "zh-Hans": {
@@ -10775,6 +11549,12 @@
             "value": "Ваши изменения остаются на этом устройстве и синхронизируются, когда вы снова будете онлайн."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Değişiklikleriniz bu aygıtta kalır ve yeniden çevrimiçi olduğunuzda eşzamanlanır."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -10856,6 +11636,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ваши локальные данные остаются на этом устройстве."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yerel verileriniz bu aygıtta kalır."
           }
         },
         "zh-Hans": {
@@ -10941,6 +11727,12 @@
             "value": "Ваш сервер слишком долго отвечает"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucunuzun yanıt vermesi çok uzun sürüyor"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -11022,6 +11814,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ваш сервер сейчас недоступен"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucunuza şu anda ulaşılamıyor"
           }
         },
         "zh-Hans": {
@@ -11107,6 +11905,12 @@
             "value": "На вашем сервере возникла проблема"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucunuzda bir sorun oluştu"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -11188,6 +11992,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ваш сервер, ваши данные"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sizin sunucunuz, sizin verileriniz"
           }
         },
         "zh-Hans": {
@@ -11273,6 +12083,12 @@
             "value": "Ваши задачи остаются на этом устройстве и синхронизируются, когда ваш сервер доступен."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görevleriniz bu aygıtta kalır ve sunucunuza ulaşılabildiğinde eşzamanlanır."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -11351,6 +12167,12 @@
           }
         },
         "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@"
+          }
+        },
+        "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@, %2$@"
@@ -11439,6 +12261,12 @@
             "value": "+%lld"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -11520,6 +12348,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Этот человек не является участником проекта."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kişi projenin üyesi değil."
           }
         },
         "zh-Hans": {
@@ -11605,6 +12439,12 @@
             "value": "Задачу нельзя переместить в общий проект или из него."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir görev paylaşılan bir projeye taşınamaz veya oradan çıkarılamaz."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -11686,6 +12526,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Назначено: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atanan: %@"
           }
         },
         "zh-Hans": {
@@ -11771,6 +12617,12 @@
             "value": "Назначено вам"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Size atandı"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -11852,6 +12704,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Комментарии"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yorumlar"
           }
         },
         "zh-Hans": {
@@ -11937,6 +12795,12 @@
             "value": "Вы"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siz"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -12018,6 +12882,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Участник команды"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekip üyesi"
           }
         },
         "zh-Hans": {
@@ -12103,6 +12973,12 @@
             "value": "%@ (гость)"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (misafir)"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -12184,6 +13060,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Комментарий удален"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yorum silindi"
           }
         },
         "zh-Hans": {
@@ -12269,6 +13151,12 @@
             "value": "Зашифрованный комментарий"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şifreli yorum"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -12350,6 +13238,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "изменено"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "düzenlendi"
           }
         },
         "zh-Hans": {
@@ -12435,6 +13329,12 @@
             "value": "Ответить"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yanıtla"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -12516,6 +13416,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Комментариев пока нет"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz yorum yok"
           }
         },
         "zh-Hans": {
@@ -12601,6 +13507,12 @@
             "value": "Добавить комментарий"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yorum ekleyin"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -12682,6 +13594,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Отправить"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gönder"
           }
         },
         "zh-Hans": {
@@ -12767,6 +13685,12 @@
             "value": "Удалить комментарий"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yorumu Sil"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -12848,6 +13772,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Открыть ссылку: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlantıyı Aç: %@"
           }
         },
         "zh-Hans": {
@@ -12933,6 +13863,12 @@
             "value": "Этот комментарий слишком длинный для отправки."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu yorum gönderilemeyecek kadar uzun."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -13014,6 +13950,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Отправка…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gönderiliyor…"
           }
         },
         "zh-Hans": {
@@ -13099,6 +14041,12 @@
             "value": "Еще не отправлено"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz gönderilmedi"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -13180,6 +14128,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сервер не принял ваш комментарий."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yorumunuz sunucu tarafından kabul edilmedi."
           }
         },
         "zh-Hans": {
@@ -13265,6 +14219,12 @@
             "value": "Здесь нельзя писать комментарии к зашифрованной задаче."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Burada şifreli bir göreve yorum yazılamaz."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -13346,6 +14306,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Войдите снова, чтобы писать комментарии."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yorum yazmak için yeniden giriş yapın."
           }
         },
         "zh-Hans": {
@@ -13431,6 +14397,12 @@
             "value": "Оставить версию сервера…"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucunun Sürümünü Koru…"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -13512,6 +14484,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Оставить версию сервера"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucunun Sürümünü Koru"
           }
         },
         "zh-Hans": {
@@ -13597,6 +14575,12 @@
             "value": "Отклоненное изменение"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reddedilen Değişiklik"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -13678,6 +14662,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сервер сохранил свою версию этой задачи. Ваши изменения остаются на этом устройстве, пока вы не оставите версию сервера."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucu bu görevin kendi sürümünü korudu. Değiştirdikleriniz, siz sunucunun sürümünü koruyana kadar bu aygıtta kalır."
           }
         },
         "zh-Hans": {
@@ -13763,6 +14753,12 @@
             "value": "Ваше изменение"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sizin Değişikliğiniz"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -13844,6 +14840,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ваши значения удаляются с этого устройства. При повторной отправке они были бы отклонены так же."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Değerleriniz bu aygıttan kaldırılır. Yeniden gönderilseler aynı şekilde reddedilirlerdi."
           }
         },
         "zh-Hans": {
@@ -13929,6 +14931,12 @@
             "value": "Ваши изменения нельзя показать здесь."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Değiştirdikleriniz burada gösterilemiyor."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -14010,6 +15018,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не удалось удалить ваше изменение. Повторите попытку."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Değişikliğiniz kaldırılamadı. Yeniden deneyin."
           }
         },
         "zh-Hans": {
@@ -14095,6 +15109,12 @@
             "value": "Отменить"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vazgeç"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -14176,6 +15196,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Новая задача"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni Görev"
           }
         },
         "zh-Hans": {
@@ -14261,6 +15287,12 @@
             "value": "Название"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başlık"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -14342,6 +15374,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Заметки"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notlar"
           }
         },
         "zh-Hans": {
@@ -14427,6 +15465,12 @@
             "value": "Когда"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne Zaman"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -14508,6 +15552,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Приоритет"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öncelik"
           }
         },
         "zh-Hans": {
@@ -14593,6 +15643,12 @@
             "value": "Проект"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proje"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -14674,6 +15730,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Раздел"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bölüm"
           }
         },
         "zh-Hans": {
@@ -14759,6 +15821,12 @@
             "value": "Метки"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etiketler"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -14840,6 +15908,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Где"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nerede"
           }
         },
         "zh-Hans": {
@@ -14925,6 +15999,12 @@
             "value": "Время суток"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Günün Bölümü"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -15006,6 +16086,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Период"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaman Dilimi"
           }
         },
         "zh-Hans": {
@@ -15091,6 +16177,12 @@
             "value": "Статус"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durum"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -15172,6 +16264,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Место в списке"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listedeki Yeri"
           }
         },
         "zh-Hans": {
@@ -15257,6 +16355,12 @@
             "value": "Напоминание"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hatırlatıcı"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -15338,6 +16442,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Нет"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiçbiri"
           }
         },
         "zh-Hans": {
@@ -15423,6 +16533,12 @@
             "value": "Без даты"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarih Yok"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -15504,6 +16620,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Когда-нибудь"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir Gün"
           }
         },
         "zh-Hans": {
@@ -15589,6 +16711,12 @@
             "value": "Этот вечер"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu Akşam"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -15670,6 +16798,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Начало: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başlangıç: %@"
           }
         },
         "zh-Hans": {
@@ -15755,6 +16889,12 @@
             "value": "Утро"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sabah"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -15836,6 +16976,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "День"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öğleden Sonra"
           }
         },
         "zh-Hans": {
@@ -15921,6 +17067,12 @@
             "value": "Без приоритета"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öncelik yok"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -16002,6 +17154,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Открыта"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Açık"
           }
         },
         "zh-Hans": {
@@ -16087,6 +17245,12 @@
             "value": "Удалено"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silindi"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -16168,6 +17332,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Восстановлено"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geri yüklendi"
           }
         },
         "zh-Hans": {
@@ -16253,6 +17423,12 @@
             "value": "Изменено"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Değiştirildi"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -16334,6 +17510,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Когда я приду"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vardığımda"
           }
         },
         "zh-Hans": {
@@ -16419,6 +17601,12 @@
             "value": "Когда я уйду"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayrıldığımda"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -16500,6 +17688,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "В радиусе %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ içinde"
           }
         },
         "zh-Hans": {
@@ -16585,6 +17779,12 @@
             "value": "Удалено"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaldırıldı"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -16666,6 +17866,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Скрыто"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapatıldı"
           }
         },
         "zh-Hans": {
@@ -16751,6 +17957,12 @@
             "value": "Включено"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kuruldu"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -16832,6 +18044,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Задача с неотправленными изменениями была удалена на сервере."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz gönderilmemiş değişiklikleri olan bir görev sunucuda silindi."
           }
         },
         "zh-Hans": {
@@ -16917,6 +18135,12 @@
             "value": "Не удалось прочитать ваши задачи"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görevleriniz okunamadı"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -16998,6 +18222,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Копию на этом устройстве сейчас невозможно прочитать. Списки могут быть устаревшими."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu aygıttaki kopya şu anda okunamıyor. Listeler güncel olmayabilir."
           }
         },
         "zh-Hans": {
@@ -17083,6 +18313,12 @@
             "value": "Одну задачу невозможно показать"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir görev gösterilemiyor"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -17164,6 +18400,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Задач, которые невозможно показать: %lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld görev gösterilemiyor"
           }
         },
         "zh-Hans": {
@@ -17249,6 +18491,12 @@
             "value": "Данные, сохраненные для этого на устройстве, повреждены. Все остальное показано."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bunun için bu aygıtta saklanan veriler bozuk. Geri kalan her şey gösteriliyor."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -17330,6 +18578,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не удалось прочитать или записать хранилище этого устройства. Проверьте свободное место и повторите попытку."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu aygıttaki depolama alanı okunamadı veya yazılamadı. Boş alanı kontrol edip yeniden deneyin."
           }
         },
         "zh-Hans": {
@@ -17415,6 +18669,12 @@
             "value": "Задач с неотправленными изменениями, удаленных на сервере: %lld"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz gönderilmemiş değişiklikleri olan %lld görev sunucuda silindi."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -17496,6 +18756,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Она была удалена навсегда, или ее общего проекта больше нет в вашей учетной записи, поэтому ее изменения не удалось сохранить."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalıcı olarak kaldırıldı veya paylaşılan projesi artık hesabınızda değil, bu yüzden değişiklikleri korunamadı."
           }
         },
         "zh-Hans": {
@@ -17581,6 +18847,12 @@
             "value": "Они были удалены навсегда, или их общего проекта больше нет в вашей учетной записи, поэтому их изменения не удалось сохранить."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalıcı olarak kaldırıldılar veya paylaşılan projeleri artık hesabınızda değil, bu yüzden değişiklikleri korunamadı."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -17662,6 +18934,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Закрыть"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapat"
           }
         },
         "zh-Hans": {
@@ -17747,6 +19025,12 @@
             "value": "Изменение названия не синхронизировано"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ad değişikliği eşzamanlanmadı"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -17828,6 +19112,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Название на сервере было зашифровано. Здесь можно скопировать свое изменение."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ad sunucuda şifrelendi. Değişikliğinizi buradan kopyalayabilirsiniz."
           }
         },
         "zh-Hans": {
@@ -17913,6 +19203,12 @@
             "value": "Ваше изменение проекта «%@» отклонено."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” projesindeki değişikliğiniz reddedildi."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -17994,6 +19290,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ваше изменение раздела «%@» отклонено."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” bölümündeki değişikliğiniz reddedildi."
           }
         },
         "zh-Hans": {
@@ -18079,6 +19381,12 @@
             "value": "Ваше изменение метки «%@» отклонено."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” etiketindeki değişikliğiniz reddedildi."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -18160,6 +19468,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Показать…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Göster…"
           }
         },
         "zh-Hans": {
@@ -18245,6 +19559,12 @@
             "value": "Списки снова показывают версию сервера. Введенное вами остается на этом устройстве, пока вы его не удалите."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listeler yeniden sunucunun sürümünü gösteriyor. Girdikleriniz, siz atana kadar bu aygıtta kalır."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -18326,6 +19646,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сервер не сохранил это. Оно есть только на этом устройстве."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucu bunu kaydetmedi. Yalnızca bu aygıtta."
           }
         },
         "zh-Hans": {
@@ -18411,6 +19737,12 @@
             "value": "Название"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ad"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -18492,6 +19824,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Цвет"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renk"
           }
         },
         "zh-Hans": {
@@ -18577,6 +19915,12 @@
             "value": "Скопировать название"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adı Kopyala"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -18658,6 +20002,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ввести снова"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeniden Gir"
           }
         },
         "zh-Hans": {
@@ -18743,6 +20093,12 @@
             "value": "При сохранении оно отправляется как новое изменение."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaydetmek bunu yeni bir değişiklik olarak gönderir."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -18824,6 +20180,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сохранить"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaydet"
           }
         },
         "zh-Hans": {
@@ -18909,6 +20271,12 @@
             "value": "Ваша роль в этом проекте не позволяет внести это изменение, поэтому его нельзя ввести здесь снова."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu projedeki rolünüz bu değişikliğe izin vermiyor, bu yüzden burada yeniden girilemez."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -18990,6 +20358,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Удалить мое изменение"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Değişikliğimi At"
           }
         },
         "zh-Hans": {
@@ -19075,6 +20449,12 @@
             "value": "Не удалось сохранить изменение на Apple Watch."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Değişiklik Apple Watch’ta kaydedilemedi."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -19156,6 +20536,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Повторено: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yinelendi: %@"
           }
         },
         "zh-Hans": {
@@ -19241,6 +20627,12 @@
             "value": "Отменено: %@"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geri alındı: %@"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -19322,6 +20714,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Восстановлено задач: %lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld görev geri yüklendi"
           }
         },
         "zh-Hans": {
@@ -19407,6 +20805,12 @@
             "value": "Восстановлено: %@"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geri yüklendi: %@"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -19488,6 +20892,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Отмечено как невыполненное: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamamlanmadı olarak işaretlendi: %@"
           }
         },
         "zh-Hans": {
@@ -19573,6 +20983,12 @@
             "value": "Выполнено: %@"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamamlandı: %@"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -19654,6 +21070,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не удалось загрузить ваш вход"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Girişiniz yüklenemedi"
           }
         },
         "zh-Hans": {
@@ -19739,6 +21161,12 @@
             "value": "Хранилище этого устройства сейчас недоступно. Ничего не удалено. Повторите попытку или завершите приложение и откройте его снова."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu aygıtın depolama alanı şu anda kullanılamıyor. Hiçbir şey silinmedi. Yeniden deneyin veya uygulamadan çıkıp yeniden açın."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -19820,6 +21248,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не удалось прочитать ваш вход"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Girişiniz okunamadı"
           }
         },
         "zh-Hans": {
@@ -19905,6 +21339,12 @@
             "value": "Связку ключей этого устройства сейчас невозможно прочитать, поэтому ничего не синхронизируется. Вы по-прежнему в системе, и ничего не удалено. Разблокируйте устройство и повторите попытку."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu aygıtın Anahtar Zinciri şu anda okunamıyor, bu yüzden hiçbir şey eşzamanlanmıyor. Hâlâ giriş yapmış durumdasınız ve hiçbir şey silinmedi. Aygıtın kilidini açıp yeniden deneyin."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -19986,6 +21426,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Выход не завершен"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çıkış tamamlanmadı"
           }
         },
         "zh-Hans": {
@@ -20071,6 +21517,12 @@
             "value": "Некоторые данные учетной записи, из которой выполнен выход, еще не удалось удалить с этого устройства. Они будут удалены, как только это станет возможно."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çıkış yapılan hesabın bazı verileri henüz bu aygıttan silinemedi. Mümkün olur olmaz silinir."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -20152,6 +21604,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Эта версия не может сохранить ваш вход"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu sürüm girişinizi kaydedemiyor"
           }
         },
         "zh-Hans": {
@@ -20237,6 +21695,12 @@
             "value": "Она собрана без доступа к связке ключей. Вы остаетесь в системе, пока не завершите приложение. Установите актуальную версию, чтобы оставаться в системе."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anahtar Zinciri’ne erişim olmadan derlendi. Uygulamadan çıkana kadar giriş yapmış kalırsınız. Giriş yapmış kalmak için güncel bir sürüm yükleyin."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -20318,6 +21782,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не удалось сохранить ваш вход"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Girişiniz kaydedilemedi"
           }
         },
         "zh-Hans": {
@@ -20403,6 +21873,12 @@
             "value": "Вы остаетесь в системе, пока не завершите приложение. После этого нужно будет войти снова."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uygulamadan çıkana kadar giriş yapmış kalırsınız. Ondan sonra yeniden giriş yapmanız gerekir."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -20484,6 +21960,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не удается открыть ваши задачи на этом устройстве"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu aygıttaki görevleriniz açılamıyor"
           }
         },
         "zh-Hans": {
@@ -20569,6 +22051,12 @@
             "value": "Dayline сейчас не может прочитать свою копию ваших задач. Вы по-прежнему в системе, и ничего не удалено. Разблокируйте устройство, освободите место в хранилище и повторите попытку."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline görevlerinizin kopyasını şu anda okuyamıyor. Hâlâ giriş yapmış durumdasınız ve hiçbir şey silinmedi. Aygıtın kilidini açın, biraz depolama alanı boşaltın ve yeniden deneyin."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -20650,6 +22138,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не удалось подготовить ваши задачи для этой версии"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görevleriniz bu sürüm için hazırlanamadı"
           }
         },
         "zh-Hans": {
@@ -20735,6 +22229,12 @@
             "value": "Копия на этом устройстве не изменена, и ничего не удалено. Вы по-прежнему в системе. Повторите попытку или завершите Dayline и откройте его снова."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu aygıttaki kopya değişmedi ve hiçbir şey silinmedi. Hâlâ giriş yapmış durumdasınız. Yeniden deneyin veya Dayline’dan çıkıp yeniden açın."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -20816,6 +22316,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ваши задачи сохранены более новой версией Dayline"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görevleriniz Dayline’ın daha yeni bir sürümüyle kaydedildi"
           }
         },
         "zh-Hans": {
@@ -20901,6 +22407,12 @@
             "value": "Эта версия не может их прочитать и оставляет без изменений. Ничего не удалено. Обновите Dayline на этом устройстве и повторите попытку."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu sürüm onları okuyamaz ve değiştirmeden bırakır. Hiçbir şey silinmedi. Bu aygıttaki Dayline’ı güncelleyip yeniden deneyin."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -20982,6 +22494,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "1 изменение на этом устройстве еще не отправлено на ваш сервер. Оно сохранено."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu aygıttaki 1 değişiklik henüz sunucunuza gönderilmedi. Korunuyor."
           }
         },
         "zh-Hans": {
@@ -21067,6 +22585,12 @@
             "value": "Изменений на этом устройстве, еще не отправленных на ваш сервер: %lld. Они сохранены."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu aygıttaki %lld değişiklik henüz sunucunuza gönderilmedi. Korunuyorlar."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -21148,6 +22672,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Пропущено"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atlandı"
           }
         },
         "zh-Hans": {
@@ -21233,6 +22763,12 @@
             "value": "Отменить пропуск"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atlamayı Geri Al"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -21314,6 +22850,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Эта заметка изменилась, пока вы ее редактировали."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu not siz düzenlerken değişti."
           }
         },
         "zh-Hans": {
@@ -21399,6 +22941,12 @@
             "value": "Ваш черновик не сохранен. Выберите, какую версию оставить."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taslağınız kaydedilmedi. Hangi sürümün korunacağını seçin."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -21480,6 +23028,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сравнить версии…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sürümleri Karşılaştır…"
           }
         },
         "zh-Hans": {
@@ -21565,6 +23119,12 @@
             "value": "Заметка изменилась"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not Değişti"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -21646,6 +23206,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сохраненная заметка уже не та, с которой начинался ваш черновик, например потому что ее изменило другое устройство. Обе версии сохраняются, пока вы не выберете одну."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kayıtlı not artık taslağınızın başladığı not değil; örneğin başka bir aygıt onu düzenlemiş olabilir. Siz birini seçene kadar iki sürüm de korunur."
           }
         },
         "zh-Hans": {
@@ -21731,6 +23297,12 @@
             "value": "Ваш черновик"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taslağınız"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -21812,6 +23384,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сохраненная версия"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kayıtlı Sürüm"
           }
         },
         "zh-Hans": {
@@ -21897,6 +23475,12 @@
             "value": "Нет заметок"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not yok"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -21978,6 +23562,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Оставить мой черновик"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taslağımı Koru"
           }
         },
         "zh-Hans": {
@@ -22063,6 +23653,12 @@
             "value": "Ваш черновик заменяет сохраненную версию. Команда «Отменить» вернет ее."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taslağınız kayıtlı sürümün yerini alır. Geri Al onu geri getirir."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -22144,6 +23740,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Оставить сохраненную версию"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kayıtlı Sürümü Koru"
           }
         },
         "zh-Hans": {
@@ -22229,6 +23831,12 @@
             "value": "Ваш черновик удаляется. Сначала скопируйте его, если он еще нужен."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taslağınız atılır. Hâlâ ihtiyacınız varsa önce kopyalayın."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -22310,6 +23918,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Скопировать черновик"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taslağı Kopyala"
           }
         },
         "zh-Hans": {
@@ -22395,6 +24009,12 @@
             "value": "Скопировать сохраненную версию"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kayıtlı Sürümü Kopyala"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -22476,6 +24096,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Скопировано"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopyalandı"
           }
         },
         "zh-Hans": {
@@ -22561,6 +24187,12 @@
             "value": "Ваш черновик не сохранен."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taslağınız kaydedilmedi."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -22642,6 +24274,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Эту заметку больше нельзя редактировать здесь. Скопируйте черновик, чтобы сохранить его."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu not artık burada düzenlenemez. Saklamak için taslağınızı kopyalayın."
           }
         },
         "zh-Hans": {
@@ -22727,6 +24365,12 @@
             "value": "Удалить черновик"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taslağı At"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -22808,6 +24452,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Также не архивированы: %@."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bunlar da arşivlenmedi: %@."
           }
         },
         "zh-Hans": {
@@ -22893,6 +24543,12 @@
             "value": "Сервер не архивировал этот проект."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucu bu projeyi arşivlemedi."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -22974,6 +24630,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сервер не восстановил этот проект."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucu bu projeyi geri yüklemedi."
           }
         },
         "zh-Hans": {

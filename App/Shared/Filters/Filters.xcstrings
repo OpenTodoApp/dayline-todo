@@ -285,6 +285,30 @@
             }
           }
         },
+        "tr" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "açık görev yok"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld açık görev"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld açık görev"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -391,6 +415,12 @@
             "value" : "Действия для «%@»"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ için eylemler"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -471,6 +501,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Архивные проекты не учитываются."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arşivlenmiş projeler dahil değildir."
           }
         },
         "zh-Hans" : {
@@ -555,6 +591,12 @@
             "value" : "Назад к фильтрам и меткам"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtreler ve Etiketler’e Dön"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -635,6 +677,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проверьте написание или попробуйте другое слово."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yazımı kontrol edin veya başka bir kelime deneyin."
           }
         },
         "zh-Hans" : {
@@ -719,6 +767,12 @@
             "value" : "Очистить поиск"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aramayı Temizle"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -799,6 +853,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выполнить"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamamla"
           }
         },
         "zh-Hans" : {
@@ -883,6 +943,12 @@
             "value" : "Счетчики и поиск используют копию на этом устройстве, даже офлайн."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sayılar ve arama, çevrimdışıyken bile bu aygıttaki kopyayı kullanır."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -963,6 +1029,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Срок сегодня"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün bitiyor"
           }
         },
         "zh-Hans" : {
@@ -1047,6 +1119,12 @@
             "value" : "Фильтры"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtreler"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1127,6 +1205,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Фильтры и метки"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtreler ve Etiketler"
           }
         },
         "zh-Hans" : {
@@ -1211,6 +1295,12 @@
             "value" : "Высокий приоритет"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yüksek öncelik"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1291,6 +1381,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Возможно, она была удалена на другом устройстве."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başka bir aygıtta silinmiş olabilir."
           }
         },
         "zh-Hans" : {
@@ -1375,6 +1471,12 @@
             "value" : "Метка недоступна"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etiket kullanılamıyor"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1455,6 +1557,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Метки"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etiketler"
           }
         },
         "zh-Hans" : {
@@ -1539,6 +1647,12 @@
             "value" : "Меток пока нет"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz etiket yok"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1619,6 +1733,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нет открытых задач"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açık görev yok"
           }
         },
         "zh-Hans" : {
@@ -1703,6 +1823,12 @@
             "value" : "Ничего не найдено по запросу «%@»"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” ile eşleşen bir şey yok"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1783,6 +1909,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открытые"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açık"
           }
         },
         "zh-Hans" : {
@@ -1867,6 +1999,12 @@
             "value" : "Открытые задачи в общих проектах, которые никому не назначены."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paylaşılan projelerde kimseye atanmamış açık görevler."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1947,6 +2085,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открытые задачи со сроком или крайним сроком на сегодня."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitiş tarihi veya son tarihi bugün olan açık görevler."
           }
         },
         "zh-Hans" : {
@@ -2031,6 +2175,12 @@
             "value" : "Открытые задачи со сроком или крайним сроком раньше сегодняшнего дня."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitiş tarihi veya son tarihi bugünden önce olan açık görevler."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2111,6 +2261,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открытые задачи с приоритетом 1 или 2. Задачи «Когда-нибудь» и задачи без проекта, начинающиеся позже, могут отсутствовать."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önceliği 1 veya 2 olan açık görevler. Bir Gün’deki ya da projesi olmayan ve daha sonra başlayan görevler eksik olabilir."
           }
         },
         "zh-Hans" : {
@@ -2195,6 +2351,12 @@
             "value" : "Открытые задачи с этой меткой, включая назначенные другим."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başkalarına atananlar dahil, bu etikete sahip açık görevler."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2275,6 +2437,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Просрочено"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gecikmiş"
           }
         },
         "zh-Hans" : {
@@ -2359,6 +2527,12 @@
             "value" : "Поиск фильтров и меток"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtrelerde ve etiketlerde ara"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2439,6 +2613,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Поиск в этих задачах"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu görevlerde ara"
           }
         },
         "zh-Hans" : {
@@ -2523,6 +2703,12 @@
             "value" : "Задачи, назначенные другим, скрыты, как и в разделе «Сегодня»."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün’de olduğu gibi, başkalarına atanan görevler gizlenir."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2605,6 +2791,12 @@
             "value" : "Не назначено"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atanmamış"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2685,6 +2877,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Рабочее пространство: %@. Архивные проекты не учитываются."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çalışma alanı: %@. Arşivlenmiş projeler dahil değildir."
           }
         },
         "zh-Hans" : {

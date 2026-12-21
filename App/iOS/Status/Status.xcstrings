@@ -226,6 +226,24 @@
             }
           }
         },
+        "tr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld değişiklik eşzamanlanmadı"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld değişiklik eşzamanlanmadı"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -477,6 +495,24 @@
             }
           }
         },
+        "tr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bekleyen değişiklik"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bekleyen değişiklik"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -572,6 +608,12 @@
             "value" : "Для выполнения или пропуска повторяющейся задачи нужно подключение к вашему серверу. Ничего не изменено."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yinelenen bir görevi tamamlamak veya atlamak için sunucunuza bağlantı gerekir. Hiçbir şey değiştirilmedi."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -653,6 +695,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось повторить изменение"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Değişiklik yinelenemedi"
           }
         },
         "zh-Hans" : {
@@ -738,6 +786,12 @@
             "value" : "Не удалось сохранить изменение"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Değişiklik kaydedilemedi"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -819,6 +873,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось отменить изменение"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Değişiklik geri alınamadı"
           }
         },
         "zh-Hans" : {
@@ -904,6 +964,12 @@
             "value" : "Закрыть"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapat"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -985,6 +1051,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Последняя синхронизация: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son eşzamanlama: %@"
           }
         },
         "zh-Hans" : {
@@ -1070,6 +1142,12 @@
             "value" : "Загрузка"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yükleniyor"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1153,6 +1231,12 @@
             "value" : "Задача за это время изменилась."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görev bu arada değişti."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1234,6 +1318,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ваша роль в этом общем проекте не позволяет внести это изменение."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu paylaşılan projedeki rolünüz bu değişikliğe izin vermiyor."
           }
         },
         "zh-Hans" : {

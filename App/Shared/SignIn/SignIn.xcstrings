@@ -225,6 +225,24 @@
             }
           }
         },
+        "tr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld değişiklik henüz sunucunuza gönderilmedi. Şimdi çıkış yaparsanız kaybolur. Kaydedilmemiş not taslakları kaybolur."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld değişiklik henüz sunucunuza gönderilmedi. Şimdi çıkış yaparsanız kaybolurlar. Kaydedilmemiş not taslakları kaybolur."
+                }
+              }
+            }
+          }
+        },
         "zh-Hans": {
           "variations": {
             "plural": {
@@ -319,6 +337,12 @@
             "value": "Вы все еще в системе"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hâlâ giriş yapmış durumdasınız"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -399,6 +423,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dayline не удалось остановить новые сохранения из меню «Поделиться» и виджетов. Попробуйте выйти позже."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline, Paylaş ve widget’lardan gelen yeni kayıtları durduramadı. Daha sonra yeniden çıkış yapmayı deneyin."
           }
         },
         "zh-Hans": {
@@ -483,6 +513,12 @@
             "value": "API-токен"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API Belirteci"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -563,6 +599,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "API-токен"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API belirteci"
           }
         },
         "zh-Hans": {
@@ -647,6 +689,12 @@
             "value": "Учетная запись: %@"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hesap: %@"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -727,6 +775,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Назад"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geri"
           }
         },
         "zh-Hans": {
@@ -811,6 +865,12 @@
             "value": "Назад к способам входа"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giriş Seçeneklerine Dön"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -891,6 +951,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Отменить"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vazgeç"
           }
         },
         "zh-Hans": {
@@ -975,6 +1041,12 @@
             "value": "Проверка сервисного токена…"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hizmet belirteci kontrol ediliyor…"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1055,6 +1127,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Проверка вашего сервера…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucunuz kontrol ediliyor…"
           }
         },
         "zh-Hans": {
@@ -1139,6 +1217,12 @@
             "value": "Проверка вашего токена…"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belirteciniz kontrol ediliyor…"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1221,6 +1305,12 @@
             "value": "Выберите, как это устройство пройдет эту защиту."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu aygıtın bunu nasıl aşacağını seçin."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1298,6 +1388,12 @@
           }
         },
         "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Client ID"
+          }
+        },
+        "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Client ID"
@@ -1385,6 +1481,12 @@
             "value": "Client Secret"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Client Secret"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1462,6 +1564,12 @@
           }
         },
         "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Access"
+          }
+        },
+        "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Cloudflare Access"
@@ -1549,6 +1657,12 @@
             "value": "Сервисный токен Cloudflare Access"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Access Hizmet Belirteci"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1629,6 +1743,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Подключено напрямую"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doğrudan bağlandı"
           }
         },
         "zh-Hans": {
@@ -1713,6 +1833,12 @@
             "value": "Подключено через сервисный токен Cloudflare Access"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Access hizmet belirteciyle bağlandı"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1793,6 +1919,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Подключено через ваш вход в Cloudflare Access"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Access girişinizle bağlandı"
           }
         },
         "zh-Hans": {
@@ -1877,6 +2009,12 @@
             "value": "Продолжить"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devam"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1957,6 +2095,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Продолжить в браузере"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarayıcıda Devam Et"
           }
         },
         "zh-Hans": {
@@ -2041,6 +2185,12 @@
             "value": "Создайте сервисный токен в Cloudflare Zero Trust. Владелец вашего сервера должен разрешить его в политике Access. Секрет больше не будет показан после того, как вы продолжите."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Zero Trust’ta bir hizmet belirteci oluşturun. Sunucunuzun sahibinin buna Access politikasında izin vermesi gerekir. Devam ettikten sonra gizli anahtar bir daha gösterilmez."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2121,6 +2271,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dayline не может читать зашифрованный текст. Новый текст не будет защищен сквозным шифрованием. Для личных задач используйте веб-приложение OpenTodo."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline şifreli metni okuyamaz. Yeni metin uçtan uca şifrelenmez. Kişisel görevler için OpenTodo web uygulamasını kullanın."
           }
         },
         "zh-Hans": {
@@ -2205,6 +2361,12 @@
             "value": "Сквозное шифрование включено"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uçtan uca şifreleme açık"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2285,6 +2447,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Введите и Client ID, и Client Secret."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hem Client ID’yi hem de Client Secret’ı girin."
           }
         },
         "zh-Hans": {
@@ -2369,6 +2537,12 @@
             "value": "Введите адрес вашего сервера."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucunuzun adresini girin."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2449,6 +2623,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Завершите вход в браузере. Dayline продолжит сам."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Girişi tarayıcınızda tamamlayın. Dayline kendiliğinden devam eder."
           }
         },
         "zh-Hans": {
@@ -2533,6 +2713,12 @@
             "value": "Страница в браузере зависла? Перезагрузите ее с помощью ⇧⌘R, а затем еще раз после подтверждения входа."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarayıcı sayfası takıldı mı? ⇧⌘R ile yeniden yükleyin ve girişi onayladıktan sonra bir kez daha yükleyin."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2613,6 +2799,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Страница в браузере зависла? Потяните вниз, чтобы перезагрузить ее, или коснитесь кнопки перезагрузки, а затем еще раз после подтверждения входа."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarayıcı sayfası takıldı mı? Yeniden yüklemek için aşağı çekin veya yeniden yükle düğmesine dokunun; girişi onayladıktan sonra bir kez daha yükleyin."
           }
         },
         "zh-Hans": {
@@ -2697,6 +2889,12 @@
             "value": "Открытие ваших задач…"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görevleriniz açılıyor…"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2777,6 +2975,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Работает с любым способом входа вашего сервера, например Google, GitHub, ключами входа или вашим собственным поставщиком удостоверений. Возможно, вы уже вошли там."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucunuzun Google, GitHub, geçiş anahtarları veya kendi kimlik sağlayıcınız gibi tüm giriş yöntemleriyle çalışır. Orada zaten giriş yapmış olabilirsiniz."
           }
         },
         "zh-Hans": {
@@ -2861,6 +3065,12 @@
             "value": "Вы также можете отменить и выбрать «Войти с кодом из письма», чтобы войти внутри приложения."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayrıca vazgeçip uygulama içinde giriş yapmak için “E-posta Koduyla Giriş Yap”ı seçebilirsiniz."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2941,6 +3151,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Google не разрешает вход внутри приложений. Выберите другой способ входа, например одноразовый PIN-код по электронной почте."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google, uygulamaların içinde giriş yapılmasına izin vermiyor. Başka bir giriş yöntemi seçin, örneğin e-postayla gönderilen tek kullanımlık PIN."
           }
         },
         "zh-Hans": {
@@ -3025,6 +3241,12 @@
             "value": "Если для этого входа нужен ключ входа, продолжите в браузере."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu giriş bir geçiş anahtarı isterse tarayıcınızda devam edin."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3105,6 +3327,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "В веб-приложении OpenTodo откройте Settings › Integrations › API tokens и создайте новый токен с правом Full access. Скопируйте его и вставьте сюда."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo web uygulamasında Settings › Integrations › API tokens’ı açın ve Full access yetkisine sahip yeni bir belirteç oluşturun. Belirteci kopyalayıp buraya yapıştırın."
           }
         },
         "zh-Hans": {
@@ -3189,6 +3417,12 @@
             "value": "Загрузка входа Cloudflare…"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare girişi yükleniyor…"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3269,6 +3503,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "На этом устройстве пока нет задач"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu aygıtta henüz görev yok"
           }
         },
         "zh-Hans": {
@@ -3353,6 +3593,12 @@
             "value": "Снова открыть браузер"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarayıcıyı Yeniden Aç"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3433,6 +3679,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "API-токен OpenTodo"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo API Belirteci"
           }
         },
         "zh-Hans": {
@@ -3517,6 +3769,12 @@
             "value": "Открывает страницу входа внутри приложения для одноразового PIN-кода по электронной почте или входа через GitHub. Google и ключи входа работают только в браузере."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-postayla tek kullanımlık PIN veya GitHub için giriş sayfasını uygulama içinde açar. Google ve geçiş anahtarları yalnızca tarayıcıda çalışır."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3597,6 +3855,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Вставьте Client ID и Client Secret из Cloudflare Zero Trust; лучше всего подходит для фоновой синхронизации, и владелец вашего сервера должен это разрешить."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Zero Trust’tan bir Client ID ve Client Secret yapıştırın; arka planda eşzamanlama için en iyisidir ve sunucunuzun sahibinin buna izin vermesi gerekir."
           }
         },
         "zh-Hans": {
@@ -3681,6 +3945,12 @@
             "value": "Вставьте свой API-токен OpenTodo."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo API belirtecinizi yapıştırın."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3761,6 +4031,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Вставьте токен"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belirtecinizi yapıştırın"
           }
         },
         "zh-Hans": {
@@ -3845,6 +4121,12 @@
             "value": "Адрес сервера"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucu adresi"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3925,6 +4207,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сервер: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucu: %@"
           }
         },
         "zh-Hans": {
@@ -4009,6 +4297,12 @@
             "value": "Войти"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giriş Yap"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4089,6 +4383,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Войти с кодом из письма"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-posta Koduyla Giriş Yap"
           }
         },
         "zh-Hans": {
@@ -4173,6 +4473,12 @@
             "value": "Выйти"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çıkış Yap"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4253,6 +4559,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Выйти и отменить изменения"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çıkış Yap ve Değişiklikleri At"
           }
         },
         "zh-Hans": {
@@ -4337,6 +4649,12 @@
             "value": "Войти через Cloudflare"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare ile Giriş Yap"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4417,6 +4735,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Войти через Cloudflare"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bunun Yerine Cloudflare ile Giriş Yap"
           }
         },
         "zh-Hans": {
@@ -4501,6 +4825,12 @@
             "value": "Войдите с учетной записью, которой владелец вашего сервера дал доступ. Dayline никогда не читает данные вашего браузера."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucunuzun sahibinin erişim verdiği hesapla giriş yapın. Dayline tarayıcınızın verilerini asla okumaz."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4581,6 +4911,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Войдите с учетной записью, которой владелец вашего сервера дал доступ. Страница входа откроется внутри приложения. Dayline никогда не читает данные вашего браузера и забывает этот вход, когда вы выходите."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucunuzun sahibinin erişim verdiği hesapla giriş yapın. Giriş sayfası uygulama içinde açılır. Dayline tarayıcınızın verilerini asla okumaz ve çıkış yaptığınızda bu girişi unutur."
           }
         },
         "zh-Hans": {
@@ -4665,6 +5001,12 @@
             "value": "Войдите со своей учетной записью в браузере или внутри приложения; когда сеанс закончится, вы войдете снова."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kendi hesabınızla, tarayıcınızda veya uygulama içinde giriş yapın; oturum sona erdiğinde yeniden giriş yaparsınız."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4745,6 +5087,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Выйти из Dayline?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline’dan çıkış yapılsın mı?"
           }
         },
         "zh-Hans": {
@@ -4829,6 +5177,12 @@
             "value": "Вход выполнен"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giriş Yapıldı"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4909,6 +5263,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Начать работу с Dayline"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline’ı Kullanmaya Başla"
           }
         },
         "zh-Hans": {
@@ -4993,6 +5353,12 @@
             "value": "Сменить учетную запись"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hesap Değiştir"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5073,6 +5439,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сменить и отменить изменения"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Değiştir ve Değişiklikleri At"
           }
         },
         "zh-Hans": {
@@ -5157,6 +5529,12 @@
             "value": "Сменить учетную запись?"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başka bir hesaba geçilsin mi?"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5237,6 +5615,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Для синхронизации задач нужно право Full access: токен только для чтения не может сохранять ваши изменения."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görevlerinizi eşzamanlamak için Full access gerekir: Salt okunur bir belirteç değişikliklerinizi kaydedemez."
           }
         },
         "zh-Hans": {
@@ -5321,6 +5705,12 @@
             "value": "Адрес, по которому вы открываете OpenTodo в браузере. По умолчанию используется HTTPS."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo’yu tarayıcınızda açtığınız adres. Varsayılan HTTPS’dir."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5401,6 +5791,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "На этом устройстве пока нет копии ваших задач. Они появятся, как только ваш сервер станет доступен."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu aygıtta henüz görevlerinizin bir kopyası yok. Sunucunuza ulaşılır ulaşılmaz görünürler."
           }
         },
         "zh-Hans": {
@@ -5485,6 +5881,12 @@
             "value": "Это подключение не зашифровано. Используйте его только в сети, которой доверяете."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu bağlantı şifrelenmemiş. Yalnızca güvendiğiniz bir ağda kullanın."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5565,6 +5967,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не удалось прочитать копию ваших задач на этом устройстве, поэтому в ней могут быть изменения, еще не отправленные на ваш сервер. Если вы выйдете сейчас, они будут потеряны. Все несохраненные черновики заметок будут потеряны."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu aygıttaki görev kopyanız okunamadı, bu yüzden henüz sunucunuza gönderilmemiş değişiklikler içeriyor olabilir. Şimdi çıkış yaparsanız kaybolurlar. Kaydedilmemiş not taslakları kaybolur."
           }
         },
         "zh-Hans": {
@@ -5649,6 +6057,12 @@
             "value": "Это не адрес сервера. Пример: opentodo.example.com"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu bir sunucu adresi değil. Örnek: opentodo.example.com"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5729,6 +6143,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Этот сервер защищен Cloudflare Access"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu sunucu Cloudflare Access ile korunuyor"
           }
         },
         "zh-Hans": {
@@ -5813,6 +6233,12 @@
             "value": "Этот черновик доступен только в этом окне. Скопируйте его, прежде чем закрыть окно или завершить приложение."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu taslak yalnızca bu pencerede kullanılabilir. Pencereyi kapatmadan veya uygulamadan çıkmadan önce kopyalayın."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5893,6 +6319,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Этот черновик хранится на этом устройстве, пока вы не решите. Выход удаляет его."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu taslak, siz karar verene kadar bu aygıtta saklanır. Çıkış yapmak onu siler."
           }
         },
         "zh-Hans": {
@@ -5977,6 +6409,12 @@
             "value": "Этот токен принадлежит другой учетной записи OpenTodo. Не удалось прочитать копию ваших задач на этом устройстве. Смена удалит эту копию и все неотправленные изменения. Все несохраненные черновики заметок будут потеряны."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu belirteç başka bir OpenTodo hesabına ait. Bu aygıttaki görev kopyanız okunamadı. Hesap değiştirmek bu kopyayı ve gönderilmemiş tüm değişiklikleri siler. Kaydedilmemiş not taslakları kaybolur."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -6057,6 +6495,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Этот токен принадлежит другой учетной записи OpenTodo. Смена выполнит выход этого устройства из текущей учетной записи и удалит ее локальную копию. Ее задачи остаются на вашем сервере. Все несохраненные черновики заметок будут потеряны."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu belirteç başka bir OpenTodo hesabına ait. Hesap değiştirmek bu aygıtın mevcut hesaptan çıkış yapmasını sağlar ve yerel kopyasını siler. Görevleri sunucunuzda kalır. Kaydedilmemiş not taslakları kaybolur."
           }
         },
         "zh-Hans": {
@@ -6297,6 +6741,24 @@
             }
           }
         },
+        "tr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Bu belirteç başka bir OpenTodo hesabına ait. Hesap değiştirmek bu aygıtın mevcut hesaptan çıkış yapmasını sağlar. %lld değişiklik henüz sunucunuza gönderilmedi. Şimdi değiştirirseniz kaybolur. Kaydedilmemiş not taslakları kaybolur."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Bu belirteç başka bir OpenTodo hesabına ait. Hesap değiştirmek bu aygıtın mevcut hesaptan çıkış yapmasını sağlar. %lld değişiklik henüz sunucunuza gönderilmedi. Şimdi değiştirirseniz kaybolurlar. Kaydedilmemiş not taslakları kaybolur."
+                }
+              }
+            }
+          }
+        },
         "zh-Hans": {
           "variations": {
             "plural": {
@@ -6391,6 +6853,12 @@
             "value": "Этот токен не может синхронизировать ваши задачи. Создайте в OpenTodo токен с правом Full access и вставьте его сюда."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu belirteç görevlerinizi eşzamanlayamaz. OpenTodo’da Full access yetkisine sahip bir belirteç oluşturup buraya yapıştırın."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -6473,6 +6941,12 @@
             "value": "Не удалось подтвердить, что этот токен относится к учетной записи, в которую выполнен вход на этом устройстве. Не удалось прочитать копию ваших задач на этом устройстве. Смена удалит эту копию и все неотправленные изменения. Все несохраненные черновики заметок будут потеряны."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu belirtecin, bu aygıtta giriş yapılmış hesaba ait olduğu doğrulanamadı. Bu aygıttaki görev kopyanız okunamadı. Hesap değiştirmek bu kopyayı ve gönderilmemiş tüm değişiklikleri siler. Kaydedilmemiş not taslakları kaybolur."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -6553,6 +7027,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не удалось подтвердить, что этот токен относится к учетной записи, в которую выполнен вход на этом устройстве. Смена выполнит выход этого устройства из текущей учетной записи и удалит ее локальную копию. Ее задачи остаются на вашем сервере. Все несохраненные черновики заметок будут потеряны."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu belirtecin, bu aygıtta giriş yapılmış hesaba ait olduğu doğrulanamadı. Hesap değiştirmek bu aygıtın mevcut hesaptan çıkış yapmasını sağlar ve yerel kopyasını siler. Görevleri sunucunuzda kalır. Kaydedilmemiş not taslakları kaybolur."
           }
         },
         "zh-Hans": {
@@ -6793,6 +7273,24 @@
             }
           }
         },
+        "tr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Bu belirtecin, bu aygıtta giriş yapılmış hesaba ait olduğu doğrulanamadı. Hesap değiştirmek bu aygıtın mevcut hesaptan çıkış yapmasını sağlar. %lld değişiklik henüz sunucunuza gönderilmedi. Şimdi değiştirirseniz kaybolur. Kaydedilmemiş not taslakları kaybolur."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Bu belirtecin, bu aygıtta giriş yapılmış hesaba ait olduğu doğrulanamadı. Hesap değiştirmek bu aygıtın mevcut hesaptan çıkış yapmasını sağlar. %lld değişiklik henüz sunucunuza gönderilmedi. Şimdi değiştirirseniz kaybolurlar. Kaydedilmemiş not taslakları kaybolur."
+                }
+              }
+            }
+          }
+        },
         "zh-Hans": {
           "variations": {
             "plural": {
@@ -6887,6 +7385,12 @@
             "value": "Использовать сервисный токен"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bunun Yerine Hizmet Belirteci Kullan"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -6967,6 +7471,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Для публичных адресов сервера нужен https://. Используйте http:// только для сервера в вашей локальной сети."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herkese açık sunucu adresleri https:// gerektirir. http:// adresini yalnızca yerel ağınızdaki bir sunucu için kullanın."
           }
         },
         "zh-Hans": {
@@ -7051,6 +7561,12 @@
             "value": "Использовать сервисный токен"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hizmet Belirteci Kullan"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -7131,6 +7647,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ожидание входа через Cloudflare…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare girişi bekleniyor…"
           }
         },
         "zh-Hans": {
@@ -7215,6 +7737,12 @@
             "value": "Ожидание входа в браузере…"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarayıcınızda giriş bekleniyor…"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -7295,6 +7823,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Вход выполнен"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giriş yaptınız"
           }
         },
         "zh-Hans": {
@@ -7379,6 +7913,12 @@
             "value": "Ваш сервер OpenTodo"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo Sunucunuz"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -7459,6 +7999,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ваши задачи появятся здесь, когда вы снова войдете."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeniden giriş yaptığınızda görevleriniz burada görünür."
           }
         },
         "zh-Hans": {
@@ -7543,6 +8089,12 @@
             "value": "Ваши задачи остаются на вашем сервере. Это устройство забудет ваш вход и свою локальную копию. Все несохраненные черновики заметок будут потеряны."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görevleriniz sunucunuzda kalır. Bu aygıt girişinizi ve yerel kopyasını unutur. Kaydedilmemiş not taslakları kaybolur."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -7625,6 +8177,12 @@
             "value": "Разрешить незашифрованное подключение к %@"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Adresine Şifrelenmemiş Bağlantıya İzin Ver"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -7705,6 +8263,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Разрешите незашифрованное подключение, чтобы войти."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giriş yapmak için şifrelenmemiş bağlantıya izin verin."
           }
         },
         "zh-Hans": {

@@ -226,6 +226,24 @@
             }
           }
         },
+        "tr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bugün %lld açık görev"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bugün %lld açık görev"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -321,6 +339,12 @@
             "value" : "Не удалось открыть новую задачу. Откройте Dayline и добавьте ее там."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni görev açılamadı. Dayline’ı açın ve görevi orada ekleyin."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -402,6 +426,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Срок: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitiş: %@"
           }
         },
         "zh-Hans" : {
@@ -487,6 +517,12 @@
             "value" : "Новая задача"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni Görev"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -568,6 +604,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "На сегодня нет открытых задач"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün açık görev yok"
           }
         },
         "zh-Hans" : {
@@ -653,6 +695,12 @@
             "value" : "Ничего не открыто"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açık bir şey yok"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -734,6 +782,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Откройте Dayline на iPhone"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline’ı iPhone’da açın"
           }
         },
         "zh-Hans" : {
@@ -819,6 +873,12 @@
             "value" : "Открывает Dayline, чтобы продиктовать задачу."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir görev dikte etmek için Dayline’ı açar."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -900,6 +960,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Просрочено: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gecikmiş: %@"
           }
         },
         "zh-Hans" : {
@@ -985,6 +1051,12 @@
             "value" : "Войдите на iPhone"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone’da giriş yapın"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1066,6 +1138,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сегодня"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün"
           }
         },
         "zh-Hans" : {
@@ -1307,6 +1385,24 @@
             }
           }
         },
+        "tr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bugün: %lld açık"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bugün: %lld açık"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -1400,6 +1496,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сегодня: ничего не открыто"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün: Açık bir şey yok"
           }
         },
         "zh-Hans" : {

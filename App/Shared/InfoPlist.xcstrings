@@ -71,6 +71,12 @@
             "value" : "Dayline"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -150,6 +156,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline"
@@ -238,6 +250,12 @@
             "value" : "Dayline показывает события ваших календарей над задачами в разделах «Сегодня» и «Предстоящие». Он только читает их, на этом устройстве, и никуда не отправляет."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline, takvimlerinizdeki etkinlikleri Bugün ve Yaklaşan listelerinde görevlerinizin üstünde gösterir. Bunları yalnızca bu aygıtta okur ve hiçbir yere göndermez."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -319,6 +337,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline подключается к выбранному вами серверу OpenTodo в локальной сети, чтобы синхронизировать ваши задачи."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline, görevlerinizi eşzamanlamak için yerel ağınızda seçtiğiniz OpenTodo sunucusuna bağlanır."
           }
         },
         "zh-Hans" : {
@@ -404,6 +428,12 @@
             "value" : "Напоминаниям по месту нужен доступ «Всегда», чтобы срабатывать, когда вы приходите в место или покидаете его, пока Dayline закрыт. Ваше местоположение остается на этом устройстве и никогда не отправляется на ваш сервер."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konum hatırlatıcılarının, Dayline kapalıyken bir yere vardığınızda veya oradan ayrıldığınızda çalışması için “Her Zaman” izni gerekir. Konumunuz bu aygıtta kalır ve sunucunuza asla gönderilmez."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -485,6 +515,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline использует ваше местоположение только для напоминаний по месту, чтобы заметить, когда вы приходите в место или покидаете его. Ваше местоположение остается на этом устройстве."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline konumunuzu yalnızca konum hatırlatıcıları için, bir yere vardığınızı veya oradan ayrıldığınızı fark etmek amacıyla kullanır. Konumunuz bu aygıtta kalır."
           }
         },
         "zh-Hans" : {

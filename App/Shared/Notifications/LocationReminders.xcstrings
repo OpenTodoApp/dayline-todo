@@ -69,6 +69,12 @@
             "value" : "Разрешить доступ к геопозиции…"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konum Erişimine İzin Ver…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -149,6 +155,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Прибытие: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varış: %@"
           }
         },
         "zh-Hans" : {
@@ -233,6 +245,12 @@
             "value" : "Прибытие в место"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir yere varış"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -313,6 +331,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Продолжить"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devam"
           }
         },
         "zh-Hans" : {
@@ -397,6 +421,12 @@
             "value" : "Dayline может напомнить вам, когда вы приходите в место или покидаете его, например «Купить марки», когда вы подходите к почте."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline, bir yere vardığınızda veya oradan ayrıldığınızda size hatırlatma yapabilir; örneğin postaneye vardığınızda “Pul al”."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -477,6 +507,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Закрыть"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapat"
           }
         },
         "zh-Hans" : {
@@ -561,6 +597,12 @@
             "value" : "Выполнить"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamamla"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -641,6 +683,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Для этого устройство отслеживает места ваших напоминаний по месту: не более 19 одновременно, ближайшие к вам. Когда появится запрос, выберите «Разрешить при использовании приложения», затем «Изменить на „Всегда разрешать“». Если выбрано только «При использовании приложения», ничего не отслеживается."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bunun için bu aygıt konum hatırlatıcılarınızdaki yerleri izler: Aynı anda en fazla 19 tane, bulunduğunuz yere en yakın olanlar. Sorulduğunda “Uygulamayı Kullanırken İzin Ver”i, ardından “Her Zaman İzin Ver’e Geç”i seçin. Yalnızca “Uygulamayı Kullanırken” ile hiçbir şey izlenmez."
           }
         },
         "zh-Hans" : {
@@ -725,6 +773,12 @@
             "value" : "Уход: %@"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayrılış: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -805,6 +859,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Уход из места"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir yerden ayrılış"
           }
         },
         "zh-Hans" : {
@@ -889,6 +949,12 @@
             "value" : "Напоминания по месту"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konum Hatırlatıcıları"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -969,6 +1035,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не сейчас"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şimdi Değil"
           }
         },
         "zh-Hans" : {
@@ -1053,6 +1125,12 @@
             "value" : "Ничего не отслеживается: доступ к геопозиции для Dayline выключен. Разрешите «Всегда» в системных Настройках."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiçbir şey izlenmiyor: Dayline için konum erişimi kapalı. Sistem Ayarları’nda “Her Zaman” izni verin."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1133,6 +1211,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ничего не отслеживается: доступ к геопозиции на этом устройстве запрещен."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiçbir şey izlenmiyor: Bu aygıtta konum erişimine izin verilmiyor."
           }
         },
         "zh-Hans" : {
@@ -1217,6 +1301,12 @@
             "value" : "Ничего не отслеживается: напоминаниям по месту нужен доступ к геопозиции «Всегда». С доступом «При использовании приложения» они не могут срабатывать, пока Dayline закрыт."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiçbir şey izlenmiyor: Konum hatırlatıcıları “Her Zaman” konum erişimi gerektirir. “Uygulamayı Kullanırken” ile Dayline kapalıyken çalışamazlar."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1297,6 +1387,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ничего не отслеживается: уведомления для Dayline выключены в системных Настройках."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiçbir şey izlenmiyor: Dayline bildirimleri Sistem Ayarları’nda kapalı."
           }
         },
         "zh-Hans" : {
@@ -1381,6 +1477,12 @@
             "value" : "На этом устройстве"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu aygıtta"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1461,6 +1563,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вкл. Напоминаний по месту для отслеживания пока нет."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açık. Henüz izlenecek konum hatırlatıcısı yok."
           }
         },
         "zh-Hans" : {
@@ -1701,6 +1809,24 @@
             }
           }
         },
+        "tr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Açık. %lld yer izleniyor."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Açık. %lld yer izleniyor."
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -1795,6 +1921,12 @@
             "value" : "Вкл. Отслеживаются ближайшие места: %1$lld из %2$lld; при поездках они выбираются заново."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açık. %2$lld yerden en yakın %1$lld tanesi izleniyor; seyahat ettiğinizde yeniden seçilirler."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1875,6 +2007,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Только на этом устройстве"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca bu aygıtta"
           }
         },
         "zh-Hans" : {
@@ -1959,6 +2097,12 @@
             "value" : "Открыть Настройки"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayarlar’ı Aç"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2039,6 +2183,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Напоминания по месту"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir yerdeki hatırlatıcılar"
           }
         },
         "zh-Hans" : {
@@ -2123,6 +2273,12 @@
             "value" : "Напоминания о прибытии в место или уходе из него срабатывают на этом устройстве. Ваше местоположение остается на этом устройстве."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir yere vardığınızda veya oradan ayrıldığınızda çalışan hatırlatıcılar bu aygıtta çalışır. Konumunuz bu aygıtta kalır."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2203,6 +2359,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Используется только для напоминаний по месту. Никогда не отправляется на ваш сервер, не записывается в журнал и не входит в диагностику."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca konum hatırlatıcıları için kullanılır. Sunucunuza asla gönderilmez, asla kaydedilmez, tanılamaya dahil edilmez."
           }
         },
         "zh-Hans" : {
@@ -2287,6 +2449,12 @@
             "value" : "Ваше местоположение"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konumunuz"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2367,6 +2535,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ваше местоположение остается на этом устройстве. Оно никогда не отправляется на ваш сервер, не записывается в журнал и не входит в диагностику."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konumunuz bu aygıtta kalır. Sunucunuza asla gönderilmez, asla kaydedilmez ve asla tanılamanın parçası olmaz."
           }
         },
         "zh-Hans" : {

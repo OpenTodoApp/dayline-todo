@@ -71,6 +71,12 @@
             "value" : "%@ после выполнения"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (tamamlandıktan sonra)"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -153,6 +159,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ и %2$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ve %2$@"
           }
         },
         "zh-Hans" : {
@@ -239,6 +251,12 @@
             "value" : "%1$@ до %2$@"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ tarihine kadar"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -321,6 +339,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, повторений: %2$lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$lld kez"
           }
         },
         "zh-Hans" : {
@@ -407,6 +431,12 @@
             "value" : "%@, 1 раз"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, 1 kez"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -487,6 +517,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Отменить"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vazgeç"
           }
         },
         "zh-Hans" : {
@@ -573,6 +609,12 @@
             "value" : "Выполнено: %1$@ (%2$@). Следующее: %3$@"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamamlandı: %1$@ (%2$@). Sonraki: %3$@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -657,6 +699,12 @@
             "value" : "Выполнено: %1$@ (%2$@). Это было последнее повторение."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamamlandı: %1$@ (%2$@). Bu sonuncusuydu."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -737,6 +785,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Настраиваемый повтор"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Özel Yineleme"
           }
         },
         "zh-Hans" : {
@@ -821,6 +875,12 @@
             "value" : "Настроить…"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Özel…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -901,6 +961,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Готово"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitti"
           }
         },
         "zh-Hans" : {
@@ -987,6 +1053,12 @@
             "value" : "Раз в %lld дн."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld günde bir"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1069,6 +1141,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Раз в %lld мес."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ayda bir"
           }
         },
         "zh-Hans" : {
@@ -1155,6 +1233,12 @@
             "value" : "Раз в %lld нед."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld haftada bir"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1237,6 +1321,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Раз в %1$lld нед.: %2$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld haftada bir: %2$@"
           }
         },
         "zh-Hans" : {
@@ -1323,6 +1413,12 @@
             "value" : "Раз в %lld г."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld yılda bir"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1405,6 +1501,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Каждый день"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her gün"
           }
         },
         "zh-Hans" : {
@@ -1491,6 +1593,12 @@
             "value" : "Каждый месяц"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her ay"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1573,6 +1681,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Каждый месяц, %lld-го числа"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her ayın %lld. günü"
           }
         },
         "zh-Hans" : {
@@ -1659,6 +1773,12 @@
             "value" : "Каждый месяц: %@, первый раз за месяц"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her ayın ilk %@ günü"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1741,6 +1861,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Каждый месяц в первый рабочий день"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her ayın ilk iş günü"
           }
         },
         "zh-Hans" : {
@@ -1827,6 +1953,12 @@
             "value" : "Каждый месяц: %@, четвертый раз за месяц"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her ayın dördüncü %@ günü"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1909,6 +2041,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Каждый месяц в четвертый рабочий день"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her ayın dördüncü iş günü"
           }
         },
         "zh-Hans" : {
@@ -1995,6 +2133,12 @@
             "value" : "Каждый месяц: %@, последний раз за месяц"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her ayın son %@ günü"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2077,6 +2221,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Каждый месяц в последний день"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her ayın son günü"
           }
         },
         "zh-Hans" : {
@@ -2163,6 +2313,12 @@
             "value" : "Каждый месяц в последний рабочий день"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her ayın son iş günü"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2245,6 +2401,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Каждый месяц: %@, второй раз за месяц"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her ayın ikinci %@ günü"
           }
         },
         "zh-Hans" : {
@@ -2331,6 +2493,12 @@
             "value" : "Каждый месяц во второй рабочий день"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her ayın ikinci iş günü"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2413,6 +2581,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Каждый месяц: %@, третий раз за месяц"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her ayın üçüncü %@ günü"
           }
         },
         "zh-Hans" : {
@@ -2499,6 +2673,12 @@
             "value" : "Каждый месяц в третий рабочий день"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her ayın üçüncü iş günü"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2581,6 +2761,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Каждую неделю"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her hafta"
           }
         },
         "zh-Hans" : {
@@ -2667,6 +2853,12 @@
             "value" : "Каждую неделю: %@"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her hafta %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2749,6 +2941,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Каждый рабочий день"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her iş günü"
           }
         },
         "zh-Hans" : {
@@ -2835,6 +3033,12 @@
             "value" : "Каждый год"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her yıl"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2917,6 +3121,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Каждый год %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her yıl %@"
           }
         },
         "zh-Hans" : {
@@ -3003,6 +3213,12 @@
             "value" : "Каждый год: %1$@, первый раз в течение %2$@"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her yıl %2$@ ayının ilk %1$@ günü"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3085,6 +3301,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Каждый год: %1$@, четвертый раз в течение %2$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her yıl %2$@ ayının dördüncü %1$@ günü"
           }
         },
         "zh-Hans" : {
@@ -3171,6 +3393,12 @@
             "value" : "Каждый год: %1$@, последний раз в течение %2$@"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her yıl %2$@ ayının son %1$@ günü"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3253,6 +3481,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Каждый год: %1$@, второй раз в течение %2$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her yıl %2$@ ayının ikinci %1$@ günü"
           }
         },
         "zh-Hans" : {
@@ -3339,6 +3573,12 @@
             "value" : "Каждый год: %1$@, третий раз в течение %2$@"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her yıl %2$@ ayının üçüncü %1$@ günü"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3419,6 +3659,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Никогда"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asla"
           }
         },
         "zh-Hans" : {
@@ -3503,6 +3749,12 @@
             "value" : "Это правило мне непонятно"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anlayamadığım bir kural"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3583,6 +3835,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открывает варианты повтора"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yineleme seçeneklerini açar"
           }
         },
         "zh-Hans" : {
@@ -3667,6 +3925,12 @@
             "value" : "Удалить повтор"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yinelemeyi kaldır"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3747,6 +4011,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Повтор"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yinele"
           }
         },
         "zh-Hans" : {
@@ -3831,6 +4101,12 @@
             "value" : "Изменение повтора"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yineleme Değişikliği"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3911,6 +4187,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Повтор изменен"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yineleme değişti"
           }
         },
         "zh-Hans" : {
@@ -3995,6 +4277,12 @@
             "value" : "Повтор остановлен"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yineleme durduruldu"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4075,6 +4363,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Повтор: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yineleme: %@"
           }
         },
         "zh-Hans" : {
@@ -4159,6 +4453,12 @@
             "value" : "Правило"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kural"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4239,6 +4539,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Правила пишутся на английском, как в веб-приложении: every day, every 2 weeks on monday, every 15th, every last friday, every 3 days after completion, every week for 10 times."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurallar, web uygulamasında olduğu gibi İngilizce yazılır: every day, every 2 weeks on monday, every 15th, every last friday, every 3 days after completion, every week for 10 times."
           }
         },
         "zh-Hans" : {
@@ -4323,6 +4629,12 @@
             "value" : "Остановить повтор"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yinelemeyi Durdur"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4400,6 +4712,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "every 2 weeks on monday"
+          }
+        },
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "every 2 weeks on monday"

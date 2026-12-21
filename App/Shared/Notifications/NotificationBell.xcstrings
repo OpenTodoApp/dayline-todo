@@ -70,6 +70,12 @@
             "value" : "Непрочитанных: %lld"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld okunmamış"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -151,6 +157,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Задача со скрытым названием"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başlığı gizli bir görev"
           }
         },
         "zh-Hans" : {
@@ -236,6 +248,12 @@
             "value" : "Все"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tümü"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -316,6 +334,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Закрыть"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapat"
           }
         },
         "zh-Hans" : {
@@ -400,6 +424,12 @@
             "value" : "Отметить все как прочитанные"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tümünü Okundu Olarak İşaretle"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -480,6 +510,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Отметить как прочитанное"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okundu Olarak İşaretle"
           }
         },
         "zh-Hans" : {
@@ -564,6 +600,12 @@
             "value" : "Нет уведомлений"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildirim yok"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -644,6 +686,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нет непрочитанных уведомлений"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okunmamış bildirim yok"
           }
         },
         "zh-Hans" : {
@@ -729,6 +777,12 @@
             "value" : "Уведомления"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildirimler"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -810,6 +864,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открывает задачу"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görevi açar"
           }
         },
         "zh-Hans" : {
@@ -895,6 +955,12 @@
             "value" : "Напоминание"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hatırlatıcı"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -976,6 +1042,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Здесь появляются напоминания, время которых прошло, и действия других участников в общих задачах."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamanı geçmiş hatırlatıcılar ve başkalarının paylaşılan görevlerde yaptıkları burada görünür."
           }
         },
         "zh-Hans" : {
@@ -1061,6 +1133,12 @@
             "value" : "Показать"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Göster"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1142,6 +1220,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Включите напоминания или уведомления об общих задачах в разделе «Настройки» › «Уведомления», чтобы видеть их здесь."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bunları burada görmek için Ayarlar › Bildirimler’de hatırlatıcıları veya paylaşılan görev bildirimlerini açın."
           }
         },
         "zh-Hans" : {
@@ -1227,6 +1311,12 @@
             "value" : "Не прочитано"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okunmamış"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1308,6 +1398,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Непрочитанные (%lld)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okunmamış (%lld)"
           }
         },
         "zh-Hans" : {
