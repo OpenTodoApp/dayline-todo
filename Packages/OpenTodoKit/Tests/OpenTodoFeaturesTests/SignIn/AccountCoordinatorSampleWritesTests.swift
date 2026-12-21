@@ -152,6 +152,174 @@ struct AccountCoordinatorSampleWritesTests {
         #expect(try await fixture(b).task("two")?.isCompleted == true)
     }
 
+    @Test("Colliding task IDs are renamed, trimmed, and undone once on their own account only")
+    func collidingRenames() async throws {
+        let (coordinator, a, b) = try await ready()
+        let (repoA, repoB) = (try fixture(a), try fixture(b))
+        let done = try await coordinator.renameSampleTask(
+            TaskRef("one", owner: a.id), in: nil, from: "Alpha · Launch", to: "  Ship it \n")
+        #expect(done.owner == a.id)
+        #expect(await repoA.task("one")?.title == "Ship it")
+        #expect(await repoB.task("one")?.title == "Beta · Launch")
+        await #expect(throws: SampleWriteError.staleAction) {
+            try await coordinator.undoSampleRename(Routed(done.value, owner: b.id))
+        }
+        await #expect(throws: SampleWriteError.staleAction) {
+            try await coordinator.undoSampleCompletion(done)
+        }
+        #expect(await repoA.task("one")?.title == "Ship it")
+        try await coordinator.undoSampleRename(done)
+        #expect(await repoA.task("one")?.title == "Alpha · Launch")
+        #expect(await repoB.task("one")?.title == "Beta · Launch")
+        await #expect(throws: SampleWriteError.staleAction) { try await coordinator.undoSampleRename(done) }
+        await coordinator.close()
+    }
+
+    @Test("Stale, empty, unchanged and misplaced renames are refused and write nothing")
+    func refusedRenames() async throws {
+        let (coordinator, a, b) = try await ready()
+        let repo = try fixture(a)
+        let one = TaskRef("one", owner: a.id)
+        let title = "Alpha · Launch"
+        await #expect(throws: SampleWriteError.staleTitle) {
+            _ = try await coordinator.renameSampleTask(one, in: nil, from: "Older", to: "x")
+        }
+        await #expect(throws: SampleWriteError.staleTitle) {
+            _ = try await coordinator.renameSampleTask(
+                TaskRef("one", owner: b.id), in: nil, from: title, to: "x")
+        }
+        await #expect(throws: SampleWriteError.emptyTitle) {
+            _ = try await coordinator.renameSampleTask(one, in: nil, from: title, to: " \n ")
+        }
+        await #expect(throws: SampleWriteError.unchangedTitle) {
+            _ = try await coordinator.renameSampleTask(one, in: nil, from: title, to: " \(title) ")
+        }
+        await #expect(throws: SampleWriteError.missingTask) {
+            _ = try await coordinator.renameSampleTask(one, in: "team", from: title, to: "x")
+        }
+        await #expect(throws: SampleWriteError.missingDestination) {
+            _ = try await coordinator.renameSampleTask(one, in: "gone", from: title, to: "x")
+        }
+        await #expect(throws: SampleWriteError.missingTask) {
+            _ = try await coordinator.renameSampleTask(
+                TaskRef("missing", owner: a.id), in: nil, from: title, to: "x")
+        }
+        await #expect(throws: SampleWriteError.missingServer) {
+            _ = try await coordinator.renameSampleTask(
+                TaskRef("one", owner: .demo), in: nil, from: title, to: "x")
+        }
+        #expect(await repo.task("one")?.title == title)
+        #expect(try await fixture(b).task("one")?.title == "Beta · Launch")
+
+        let task = try #require(await repo.task("one"))
+        try await repo.perform(.delete(task))
+        await #expect(throws: SampleWriteError.missingTask) {
+            _ = try await coordinator.renameSampleTask(one, in: nil, from: title, to: "x")
+        }
+        await coordinator.close()
+    }
+
+    @Test("Undoing a rename never overwrites a later title, a move or a deletion")
+    func renameUndoAfterChanges() async throws {
+        let (coordinator, a, _) = try await ready()
+        let repo = try fixture(a)
+        let one = TaskRef("one", owner: a.id)
+        let first = try await coordinator.renameSampleTask(one, in: nil, from: "Alpha · Launch", to: "B")
+        let second = try await coordinator.renameSampleTask(one, in: nil, from: "B", to: "C")
+        let third = try await coordinator.renameSampleTask(one, in: nil, from: "C", to: "B")
+        // The title matches again, but newer renames come first.
+        await #expect(throws: SampleWriteError.staleTitle) { try await coordinator.undoSampleRename(first) }
+        #expect(await repo.task("one")?.title == "B")
+        for rename in [third, second, first] { try await coordinator.undoSampleRename(rename) }
+        #expect(await repo.task("one")?.title == "Alpha · Launch")
+
+        let rename = try await coordinator.renameSampleTask(one, in: nil, from: "Alpha · Launch", to: "Mine")
+        let mine = try #require(await repo.task("one"))
+        var edited = mine
+        edited.title = "Theirs"
+        try await repo.perform(try #require(Command.update(mine, to: edited)))
+        await #expect(throws: SampleWriteError.staleTitle) { try await coordinator.undoSampleRename(rename) }
+        #expect(await repo.task("one")?.title == "Theirs")
+
+        let two = TaskRef("two", owner: a.id)
+        let moved = try await coordinator.renameSampleTask(two, in: "team", from: "Alpha · Plan", to: "Moved")
+        let planned = try #require(await repo.task("two"))
+        try await repo.perform(try #require(Command.move(planned, toProject: "shared")))
+        await #expect(throws: SampleWriteError.missingTask) { try await coordinator.undoSampleRename(moved) }
+        #expect(await repo.task("two")?.title == "Moved")
+
+        let three = TaskRef("three", owner: a.id)
+        let deleted = try await coordinator.renameSampleTask(three, in: nil, from: "Alpha · Inbox", to: "Gone")
+        let inbox = try #require(await repo.task("three"))
+        try await repo.perform(.delete(inbox))
+        await #expect(throws: SampleWriteError.missingTask) { try await coordinator.undoSampleRename(deleted) }
+        #expect(await repo.task("three")?.title == "Gone")
+        await coordinator.close()
+    }
+
+    @Test("Renames and their undo need an active, attached, idle sample coordinator")
+    func renameGuards() async throws {
+        let (coordinator, a, b) = try await ready()
+        let (repoA, repoB) = (try fixture(a), try fixture(b))
+        let one = TaskRef("one", owner: a.id)
+        let doneA = try await coordinator.renameSampleTask(one, in: nil, from: "Alpha · Launch", to: "A")
+        let doneB = try await coordinator.renameSampleTask(
+            TaskRef("one", owner: b.id), in: nil, from: "Beta · Launch", to: "B")
+
+        coordinator.setActive(false)
+        await #expect(throws: SampleWriteError.inactive) {
+            _ = try await coordinator.renameSampleTask(one, in: nil, from: "A", to: "x")
+        }
+        await #expect(throws: SampleWriteError.inactive) { try await coordinator.undoSampleRename(doneA) }
+        coordinator.setActive(true)
+
+        coordinator.sampleWriteRunning = true
+        await #expect(throws: SampleWriteError.busy) {
+            _ = try await coordinator.renameSampleTask(one, in: nil, from: "A", to: "x")
+        }
+        await #expect(throws: SampleWriteError.busy) { try await coordinator.undoSampleRename(doneA) }
+        coordinator.sampleWriteRunning = false
+        #expect(await repoA.task("one")?.title == "A")
+
+        try await coordinator.remove(a.id)
+        await #expect(throws: SampleWriteError.missingServer) { try await coordinator.undoSampleRename(doneA) }
+        await coordinator.close()
+        await #expect(throws: SampleWriteError.closed) { try await coordinator.undoSampleRename(doneB) }
+        await #expect(throws: SampleWriteError.closed) {
+            _ = try await coordinator.renameSampleTask(
+                TaskRef("one", owner: b.id), in: nil, from: "B", to: "x")
+        }
+        #expect(await repoA.task("one")?.title == "A")
+        #expect(await repoB.task("one")?.title == "B")
+    }
+
+    @Test("A rename or undo still reading when the screen goes inactive writes nothing")
+    func lateRename() async throws {
+        let (coordinator, a, _) = try await ready()
+        let repo = try fixture(a)
+        let one = TaskRef("one", owner: a.id)
+        let done = try await coordinator.renameSampleTask(one, in: nil, from: "Alpha · Launch", to: "A")
+
+        let rename = Task { try await coordinator.renameSampleTask(one, in: nil, from: "A", to: "x") }
+        while !coordinator.sampleWriteRunning { await Task.yield() }
+        coordinator.setActive(false)
+        await #expect(throws: SampleWriteError.inactive) { _ = try await rename.value }
+        #expect(await repo.task("one")?.title == "A")
+
+        coordinator.setActive(true)
+        let undo = Task { try await coordinator.undoSampleRename(done) }
+        while !coordinator.sampleWriteRunning { await Task.yield() }
+        coordinator.setActive(false)
+        await #expect(throws: SampleWriteError.inactive) { try await undo.value }
+        #expect(await repo.task("one")?.title == "A")
+
+        // The refused undo was not used up.
+        coordinator.setActive(true)
+        try await coordinator.undoSampleRename(done)
+        #expect(await repo.task("one")?.title == "Alpha · Launch")
+        await coordinator.close()
+    }
+
     @Test("Writes need the foreground and a sample coordinator")
     func guards() async throws {
         let (coordinator, a, _) = try await ready()
@@ -177,6 +345,13 @@ struct AccountCoordinatorSampleWritesTests {
         #expect(!real.isSample)
         await #expect(throws: SampleWriteError.notSample) {
             try await real.addSampleTask(title: "x", to: Routed(nil, owner: .account(stored.id)), project: nil)
+        }
+        await #expect(throws: SampleWriteError.notSample) {
+            _ = try await real.renameSampleTask(
+                TaskRef("one", owner: .account(stored.id)), in: nil, from: "a", to: "b")
+        }
+        await #expect(throws: SampleWriteError.notSample) {
+            try await real.undoSampleRename(Routed(.generate(), owner: .account(stored.id)))
         }
         await real.close()
     }

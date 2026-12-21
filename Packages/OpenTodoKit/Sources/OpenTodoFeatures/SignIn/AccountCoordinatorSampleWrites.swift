@@ -29,11 +29,24 @@ public enum SampleWriteError: Error, Equatable, Sendable {
     case alreadyCompleted
     /// Repeating tasks are completed through the server; samples refuse them.
     case repeating
-    /// The completion was not made by this coordinator for this server, was already
-    /// undone, or its server was removed since.
+    /// The completion or rename was not made by this coordinator for this server, was
+    /// already undone, or its server was removed since.
     case staleAction
     /// The title is empty after trimming.
     case emptyTitle
+    /// The new title, trimmed, is the one the task already has.
+    case unchangedTitle
+    /// The task no longer has the title the rename or its undo started from.
+    case staleTitle
+}
+
+/// A rename that can be undone while the task still has the title it wrote.
+struct SampleRename {
+    let id: CommandID
+    let task: TaskID
+    /// The workspace the task was in, always a named one.
+    let workspace: WorkspaceID?
+    let title: String
 }
 
 extension AccountCoordinator {
@@ -74,6 +87,78 @@ extension AccountCoordinator {
         guard !sampleWriteRunning else { throw SampleWriteError.busy }
         sampleWriteRunning = true
         defer { sampleWriteRunning = false }
+        let (server, repository, task, _) = try await sampleTask(ref, in: workspace)
+        guard !task.isCompleted else { throw SampleWriteError.alreadyCompleted }
+        guard !task.isRecurring else { throw SampleWriteError.repeating }
+        let id = try await repository.perform(.complete(id: .generate(), taskID: task.id, completedAt: Date()))
+        server.sampleCompletions.insert(id)
+        return Routed(id, owner: ref.owner)
+    }
+
+    /// Undoes a completion returned by ``completeSampleTask(_:in:)`` on the same server
+    /// instance, once.
+    public func undoSampleCompletion(_ ref: Routed<CommandID>) async throws {
+        guard !sampleWriteRunning else { throw SampleWriteError.busy }
+        sampleWriteRunning = true
+        defer { sampleWriteRunning = false }
+        let (server, repository) = try sampleTarget(ref.owner)
+        guard server.sampleCompletions.remove(ref.value) != nil else { throw SampleWriteError.staleAction }
+        do {
+            try await repository.undo(ref.value)
+        } catch {
+            server.sampleCompletions.insert(ref.value)
+            throw error
+        }
+    }
+
+    /// Renames `ref` in the sample data of its owner, when it is a task of exactly
+    /// `workspace` (`nil`: the default workspace) whose title still is `oldTitle`.
+    /// - Returns: the rename, for ``undoSampleRename(_:)``.
+    public func renameSampleTask(
+        _ ref: TaskRef, in workspace: WorkspaceID?, from oldTitle: String, to title: String
+    ) async throws -> Routed<CommandID> {
+        guard !sampleWriteRunning else { throw SampleWriteError.busy }
+        sampleWriteRunning = true
+        defer { sampleWriteRunning = false }
+        let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { throw SampleWriteError.emptyTitle }
+        let (server, repository, task, home) = try await sampleTask(ref, in: workspace)
+        guard task.title == oldTitle else { throw SampleWriteError.staleTitle }
+        guard trimmed != oldTitle else { throw SampleWriteError.unchangedTitle }
+        let id = try await repository.renameSample(task, to: trimmed)
+        server.sampleRenames.append(SampleRename(id: id, task: task.id, workspace: home, title: trimmed))
+        return Routed(id, owner: ref.owner)
+    }
+
+    /// Undoes a rename returned by ``renameSampleTask(_:in:from:to:)`` on the same server
+    /// instance, once. Refused when the task was renamed again, moved to another workspace
+    /// or deleted since; several renames of one task are undone newest first.
+    public func undoSampleRename(_ ref: Routed<CommandID>) async throws {
+        guard !sampleWriteRunning else { throw SampleWriteError.busy }
+        sampleWriteRunning = true
+        defer { sampleWriteRunning = false }
+        let target = try sampleTarget(ref.owner).server
+        guard let rename = target.sampleRenames.first(where: { $0.id == ref.value }) else {
+            throw SampleWriteError.staleAction
+        }
+        guard target.sampleRenames.last(where: { $0.task == rename.task })?.id == rename.id else {
+            throw SampleWriteError.staleTitle
+        }
+        let (server, repository, task, _) = try await sampleTask(
+            TaskRef(rename.task, owner: ref.owner), in: rename.workspace)
+        guard server === target else { throw SampleWriteError.staleAction }
+        guard task.title == rename.title else { throw SampleWriteError.staleTitle }
+        try await repository.undoSampleRename(rename.id, of: task)
+        server.sampleRenames.removeAll { $0.id == rename.id }
+    }
+
+    // MARK: Guards
+
+    /// The task `ref`, not deleted and in exactly `workspace` with all its parents, plus
+    /// that workspace's ID. Nothing suspends after the last check.
+    private func sampleTask(
+        _ ref: TaskRef, in workspace: WorkspaceID?
+    ) async throws -> (server: Server, repository: FixtureRepository, task: TaskItem, workspace: WorkspaceID?) {
         let (server, repository) = try sampleTarget(ref.owner)
         guard let task = try await repository.currentTask(ref.value), !task.isDeleted else {
             throw SampleWriteError.missingTask
@@ -103,30 +188,8 @@ extension AccountCoordinator {
         guard target.partition.workspace(ofTask: task, parent: { parents[$0] }) == target.id else {
             throw SampleWriteError.missingTask
         }
-        guard !task.isCompleted else { throw SampleWriteError.alreadyCompleted }
-        guard !task.isRecurring else { throw SampleWriteError.repeating }
-        let id = try await repository.perform(.complete(id: .generate(), taskID: task.id, completedAt: Date()))
-        server.sampleCompletions.insert(id)
-        return Routed(id, owner: ref.owner)
+        return (server, repository, task, target.id)
     }
-
-    /// Undoes a completion returned by ``completeSampleTask(_:in:)`` on the same server
-    /// instance, once.
-    public func undoSampleCompletion(_ ref: Routed<CommandID>) async throws {
-        guard !sampleWriteRunning else { throw SampleWriteError.busy }
-        sampleWriteRunning = true
-        defer { sampleWriteRunning = false }
-        let (server, repository) = try sampleTarget(ref.owner)
-        guard server.sampleCompletions.remove(ref.value) != nil else { throw SampleWriteError.staleAction }
-        do {
-            try await repository.undo(ref.value)
-        } catch {
-            server.sampleCompletions.insert(ref.value)
-            throw error
-        }
-    }
-
-    // MARK: Guards
 
     /// The attached sample server of `owner` and its in-memory repository, after every
     /// coordinator-wide check. Called again after each suspension.
@@ -181,6 +244,29 @@ extension AccountCoordinator {
         // `nil` names the default workspace, so one must be known.
         guard let fallback = partition.defaultID else { throw SampleWriteError.missingDestination }
         return (fallback, partition)
+    }
+}
+
+extension FixtureRepository {
+    /// Checks and writes in one step on the actor (samples have no latency), so that a
+    /// change made after the coordinator read `seen` is never overwritten.
+    fileprivate func renameSample(_ seen: TaskItem, to title: String) async throws -> CommandID {
+        try checkSample(seen)
+        let changes = TaskChanges(title: FieldChange(old: seen.title, new: title))
+        return try await perform(.update(id: .generate(), taskID: seen.id, changes: changes))
+    }
+
+    fileprivate func undoSampleRename(_ id: CommandID, of seen: TaskItem) async throws {
+        try checkSample(seen)
+        try await undo(id)
+    }
+
+    private func checkSample(_ seen: TaskItem) throws {
+        let stored: TaskItem? = task(seen.id)
+        guard let stored, !stored.isDeleted, stored.projectID == seen.projectID,
+            stored.workspaceID == seen.workspaceID, stored.parentID == seen.parentID
+        else { throw SampleWriteError.missingTask }
+        guard stored.title == seen.title else { throw SampleWriteError.staleTitle }
     }
 }
 #endif
