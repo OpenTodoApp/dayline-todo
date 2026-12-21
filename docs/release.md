@@ -57,7 +57,19 @@ The source is [roadmap.md](roadmap.md). Run `python3 scripts/release/roadmap.py 
 
 **Owner decision, 2026-12-11 (issue #356): the answer stays "No".** The basis is not that all of the app's cryptography is the operating system's: one piece is the app's own, listed below. The basis is that everything that protects the user's data is the operating system's, and that the one bundled piece serves sign-in only. This section is the record of that decision: what ships, why the answer follows, and what rests on the owner's judgement. It is a developer's reading of the rules, not legal advice.
 
-### What ships (inventory, searched 2026-12-11)
+### 1.1 development update (2026-12-21)
+
+The decision above covers the 1.0 release. The 1.1 source tree adds encryption of personal content for already encrypted accounts. This is separate from authentication. The development transport keeps a decrypted working copy in the local database. Shared workspaces and metadata require separate review. The inventory includes code even when the release UI cannot reach it.
+
+| Purpose | Source | Implementation |
+| --- | --- | --- |
+| Read and write protected fields | `EncryptedContent.swift`, called by `EncryptedExchange.swift` | Apple CryptoKit AES-256-GCM with authenticated register context |
+| Unlock an existing account | `UnlockEncryption.swift` | Apple CommonCrypto PBKDF2-HMAC-SHA256 for a passphrase, CryptoKit SHA-256 and HKDF-SHA256 for recovery, CryptoKit AES Key Wrap for unwrapping |
+| Load the device key for sync | `EncryptedAccountTransport.swift`, `KeychainCredentialStore.swift` | CryptoKit SymmetricKey and the system Keychain with `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` |
+
+Before distributing 1.1, review the actual archive and the complete inventory against [Apple's encryption documentation table](https://developer.apple.com/help/app-store-connect/reference/app-information/export-compliance-documentation-for-encryption/) and [export compliance overview](https://developer.apple.com/help/app-store-connect/manage-app-information/overview-of-export-compliance/). Confirm the answers for every distribution territory, including France, and record the owner's decision here. The inventory tests check the source changes. They cannot establish an exemption. The existing declaration remains unchanged pending that review.
+
+### What ships in 1.0 (inventory, searched 2026-12-11)
 
 Searched in `App`, `Watch`, `Extensions` and `Packages/OpenTodoKit/Sources`; [`scripts/release/crypto_inventory.py`](../scripts/release/crypto_inventory.py) repeats the search.
 
@@ -77,7 +89,7 @@ The handover box and the SHA-256 are linked into the iPhone, iPad and Mac app on
 
 Not present: CryptoKit, CommonCrypto or any third-party cryptographic library; certificate pinning or any other change to the system's trust evaluation; an encrypted database; end-to-end encryption of tasks; any protocol besides HTTPS. The only third-party code that ships is GRDB.
 
-### Why the answer is "No"
+### Why the 1.0 answer is "No"
 
 1. **Apple's rule for the key.** The value is `NO` when the app "doesn't use encryption, or if it only uses forms of encryption that are exempt from export compliance documentation requirements", and "the use of encryption that's built into the operating system—for example, when your app makes HTTPS connections using URLSession—is exempt from export documentation upload requirements" ([Complying with Encryption Export Regulations](https://developer.apple.com/documentation/security/complying-with-encryption-export-regulations), [`ITSAppUsesNonExemptEncryption`](https://developer.apple.com/documentation/bundleresources/information-property-list/itsappusesnonexemptencryption)). Every row above except the handover and the hash is encryption "limited to that within the Apple operating system", for which Apple asks for no documentation ([Export compliance documentation for encryption](https://developer.apple.com/help/app-store-connect/reference/export-compliance-documentation-for-encryption)). A hash encrypts nothing.
 2. **The handover box is authentication.** The US rules that Apple's questions point to ([Overview of export compliance](https://developer.apple.com/help/app-store-connect/manage-app-information/overview-of-export-compliance)) control items that use "cryptography for data confidentiality", and define that as any cryptographic function **other than**, among others, "authentication" and "key management in support of" it (Commerce Control List, Category 5 Part 2, ECCN 5A002.a, Technical Note 1; software follows through 5D002: [Supplement No. 1 to Part 774](https://www.ecfr.gov/current/title-15/part-774/appendix-Supplement%20No.%201%20to%20Part%20774)). "Authentication" there includes "all aspects of access control where there is no encryption of files or text except as directly related to the protection of passwords, Personal Identification Numbers (PINs) or similar data to prevent unauthorized access" ([15 CFR § 772.1](https://www.ecfr.gov/current/title-15/section-772.1)). The box does exactly that and nothing else: it unwraps a sign-in token, which is data of the same kind as a password, on its way from the browser to the app; the X25519 step is the key agreement for it. No file, task or other text of the user passes through it, and the app has no way to apply it to anything else.

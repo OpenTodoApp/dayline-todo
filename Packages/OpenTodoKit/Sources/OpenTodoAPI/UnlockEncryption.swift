@@ -75,7 +75,7 @@ extension EncryptionRecord {
                 raw.append(UInt8(truncatingIfNeeded: pending >> bits))
             }
         }
-        let expected = SHA256.hash(data: raw).prefix(3).reduce(UInt32(0)) { ($0 << 8) | UInt32($1) } >> 4
+        let expected = CryptoKit.SHA256.hash(data: raw).prefix(3).reduce(UInt32(0)) { ($0 << 8) | UInt32($1) } >> 4
         guard raw.count == 32, pending & 15 == 0, checksum == expected else {
             throw EncryptedContentError.invalidSecret
         }

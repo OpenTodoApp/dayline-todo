@@ -41,13 +41,14 @@ KINDS: dict[str, re.Pattern[str]] = {
     # Cryptographic code the app brings itself.
     "own-encryption": re.compile(
         r"\b(NaClBox|Salsa20|hsalsa20|xsalsa20\w*|Poly1305|Curve25519|EphemeralKeyPair)\b"),
-    "own-hash": re.compile(r"\benum SHA256\b|\bSHA256\.hash\b"),
+    "own-hash": re.compile(r"\benum SHA256\b|(?<!CryptoKit\.)\bSHA256\.hash\b"),
     # A cryptographic library or a system cryptography API beyond TLS, the Keychain and
-    # data protection. None is in use; any match is new.
+    # data protection. Check the exact APIs in the three E2EE files below.
     "crypto-library": re.compile(
         r"^\s*(?:@\w+(?:\([^)]*\))?\s+)*import\s+(?:CryptoKit|CommonCrypto|Crypto|_CryptoExtras|CryptoSwift|"
         r"Sodium|Clibsodium|OpenSSL|BoringSSL|CNIOBoringSSL|SwiftASN1|X509)\b"
-        r"|\b(?:SecKey\w*|CCCrypt\w*|CCHmac\w*|CC_(?:SHA|MD)\w+|SymmetricKey|ChaChaPoly|AES\.GCM|HMAC<|HKDF<|"
+        r"|\b(?:SecKey\w*|CCCrypt\w*|CCHmac\w*|CC_(?:SHA|MD)\w+|SymmetricKey|ChaChaPoly|AES\.\w+|HMAC|HKDF|"
+        r"CCKeyDerivation\w*|CryptoKit\.SHA256\.hash|"
         r"P256|P384|P521|SecureEnclave|sqlite3_(?:re)?key\w*|SecTrust\w*|SecCertificate\w*|SecIdentity\w*|"
         r"URLAuthenticationChallenge|serverTrust|NWProtocolTLS|sec_protocol_\w+|SecPKCS12\w*)\b"),
     # The system's random numbers.
@@ -63,11 +64,23 @@ KINDS: dict[str, re.Pattern[str]] = {
     "watch-link": re.compile(r"\bWCSession\b"),
 }
 
-# What the sources contain, as recorded in docs/release.md on 2026-12-11 (RetiredLabsCredentials
-# added 2026-12-17, audit I-10). Path → kinds.
+# Apple APIs used by the 1.1 development transport. A new match inside an existing
+# file also needs review, especially a new import or a trust override.
+SYSTEM_CRYPTO = {
+    "Packages/OpenTodoKit/Sources/OpenTodoAPI/EncryptedContent.swift": {
+        "import CryptoKit", "SymmetricKey", "AES.GCM"},
+    "Packages/OpenTodoKit/Sources/OpenTodoAPI/UnlockEncryption.swift": {
+        "import CommonCrypto", "import CryptoKit", "SymmetricKey", "CCKeyDerivationPBKDF",
+        "AES.KeyWrap", "CryptoKit.SHA256.hash", "HKDF"},
+    "Packages/OpenTodoKit/Sources/OpenTodoFeatures/SignIn/EncryptedAccountTransport.swift": {
+        "import CryptoKit", "SymmetricKey"},
+}
+
+# What the sources contain, as recorded in docs/release.md through 2026-12-21. Path → kinds.
 RECORDED: dict[str, frozenset[str]] = {
     path: frozenset(kinds)
     for path, kinds in {
+        **{path: {"crypto-library"} for path in SYSTEM_CRYPTO},
         "App/Shared/SignIn/AccessLoginWebView.swift": {"system-tls"},
         "App/Shared/SignIn/WebAuthenticationBrowser.swift": {"system-tls"},
         "App/iOS/WatchLink/PhoneWatchLink.swift": {"watch-link"},
@@ -118,6 +131,15 @@ def code_lines(text: str) -> list[str]:
         cut = re.search(r"(?<![:\"/])//(?!/)", line)
         lines.append(line[: cut.start()] if cut and '"' not in line[cut.start():] else line)
     return lines
+
+
+def crypto_apis(path: Path) -> set[str]:
+    """Every library or API marker in one file, including multiple matches on a line."""
+    return {
+        match.group().strip()
+        for line in code_lines(path.read_text(encoding="utf-8"))
+        for match in KINDS["crypto-library"].finditer(line)
+    }
 
 
 def scan(root: Path = REPO_ROOT) -> dict[str, frozenset[str]]:

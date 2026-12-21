@@ -30,9 +30,12 @@ class RepositoryMatchesTheRecord(unittest.TestCase):
         problems = crypto_inventory.differences(crypto_inventory.scan(), crypto_inventory.RECORDED)
         self.assertEqual(problems, [], f"cryptography use changed; {RECORD}")
 
-    def test_no_cryptographic_library_or_further_system_api(self) -> None:
-        users = [path for path, kinds in crypto_inventory.scan().items() if "crypto-library" in kinds]
-        self.assertEqual(users, [], f"a cryptographic library or API is new; {RECORD}")
+    def test_only_recorded_system_apis_for_encrypted_accounts(self) -> None:
+        users = {
+            path: crypto_inventory.crypto_apis(ROOT / path)
+            for path, kinds in crypto_inventory.scan().items() if "crypto-library" in kinds
+        }
+        self.assertEqual(users, crypto_inventory.SYSTEM_CRYPTO, RECORD)
 
     def test_bundled_box_is_exactly_the_recorded_files(self) -> None:
         self.assertEqual(crypto_inventory.nacl_files(), crypto_inventory.NACL_FILES, RECORD)
@@ -101,6 +104,14 @@ class Scan(unittest.TestCase):
         self.assertEqual(
             self.kinds("func urlSession(_ s: URLSession, didReceive c: URLAuthenticationChallenge) {}\n"),
             {"crypto-library"})
+
+    def test_detects_new_calls_in_an_existing_crypto_file(self) -> None:
+        path = "App/Shared/Sample.swift"
+        self.write(path, "import CryptoKit\nlet key = SymmetricKey(data: data), trust = serverTrust\n")
+        self.assertEqual(crypto_inventory.crypto_apis(self.root / path),
+                         {"import CryptoKit", "SymmetricKey", "serverTrust"})
+        self.assertEqual(self.kinds("let checksum = CryptoKit.SHA256.hash(data: raw)\n"), {"crypto-library"})
+        self.assertEqual(self.kinds("let digest = SHA256.hash(bytes)\n"), {"own-hash"})
 
     def test_finds_the_box_the_keychain_and_data_protection(self) -> None:
         self.assertEqual(self.kinds("let text = try NaClBox.open(box, nonce: n)\n"), {"own-encryption"})
