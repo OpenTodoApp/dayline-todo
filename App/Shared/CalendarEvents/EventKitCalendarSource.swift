@@ -16,25 +16,18 @@ import OpenTodoModel
 /// The event store is made when the calendars are first read or asked for, not with the
 /// source: connecting to the system's calendar service takes time, and the app makes its
 /// source at launch, also for everyone who never turned calendar events on (issue #414).
-final class EventKitCalendarSource: CalendarEventSource, @unchecked Sendable {
-    // Why `@unchecked Sendable`: `created` is read and written under `lock` only, and every
-    // EventKit object (calendar, event) becomes a value inside the call that fetched it and
-    // never leaves that call. EKEventStore is not marked Sendable, and its header promises no
-    // thread safety; it asks for its synchronous fetches to run off the main thread. They do:
-    // the app calls these methods only through `CalendarEventSource`, whose requirements
-    // OpenTodoKit declares without `NonisolatedNonsendingByDefault`, so they run on the shared
-    // executor even though this target's defaults would keep a direct call on the caller's
-    // actor (checked for audit R5). Two reloads that overlap can use the one store at once.
-    private let lock = NSLock()
+actor EventKitCalendarSource: CalendarEventSource {
+    // All synchronous access, including conversion of EventKit objects to values, is
+    // serialized here. Only the permission callback can outlive an actor turn. It
+    // returns no EventKit object and never touches the actor's mutable state.
     private var created: EKEventStore?
+    var hasCreatedStore: Bool { created != nil }
 
     private var store: EKEventStore {
-        lock.withLock {
-            if let created { return created }
-            let store = EKEventStore()
-            created = store
-            return store
-        }
+        if let created { return created }
+        let store = EKEventStore()
+        created = store
+        return store
     }
 
     func access() async -> CalendarAccess {
@@ -42,12 +35,16 @@ final class EventKitCalendarSource: CalendarEventSource, @unchecked Sendable {
     }
 
     func requestAccess() async -> CalendarAccess {
-        _ = try? await store.requestFullAccessToEvents()
+        guard !Task.isCancelled else { return await access() }
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            store.requestFullAccessToEvents { @Sendable _, _ in continuation.resume() }
+        }
         return await access()
     }
 
     func calendars() async -> [DeviceCalendar] {
-        store.calendars(for: .event).map { calendar in
+        guard !Task.isCancelled else { return [] }
+        return store.calendars(for: .event).map { calendar in
             DeviceCalendar(
                 id: calendar.calendarIdentifier, title: calendar.title, sourceTitle: calendar.source?.title ?? "",
                 color: Self.hex(calendar.cgColor))
@@ -55,13 +52,16 @@ final class EventKitCalendarSource: CalendarEventSource, @unchecked Sendable {
     }
 
     func events(in interval: Range<Date>, calendarIDs: Set<String>) async -> [CalendarEvent] {
+        guard !Task.isCancelled, !calendarIDs.isEmpty, !interval.isEmpty else { return [] }
         let calendars = store.calendars(for: .event).filter { calendarIDs.contains($0.calendarIdentifier) }
         guard !calendars.isEmpty else { return [] }
         let predicate = store.predicateForEvents(
             withStart: interval.lowerBound, end: interval.upperBound, calendars: calendars)
         // All-day events float: EventKit gives their dates in the device's zone.
         let deviceCalendar = Calendar.current
-        return store.events(matching: predicate).map { event in
+        let events = store.events(matching: predicate)
+        guard !Task.isCancelled else { return [] }
+        return events.map { event in
             let start: Date = event.startDate
             let end: Date = event.endDate ?? start
             let identifier = event.eventIdentifier ?? event.calendarItemIdentifier
@@ -77,7 +77,7 @@ final class EventKitCalendarSource: CalendarEventSource, @unchecked Sendable {
         }
     }
 
-    func changes() -> AsyncStream<Void> {
+    nonisolated func changes() -> AsyncStream<Void> {
         let (stream, continuation) = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
         let task = Task {
             // From any event store: the app has this one only, and it may not exist yet.

@@ -13,7 +13,7 @@ import SwiftUI
 
 /// A decoded profile picture. The image is immutable once decoded, so the value may cross
 /// from the decoding task to the main actor and live in the environment.
-struct AvatarPicture: @unchecked Sendable {
+struct AvatarPicture: Sendable {
     let image: CGImage
 }
 
@@ -23,7 +23,9 @@ enum AvatarDecoder {
     /// The picture in `data`, at most `maxPixelSize` pixels on its longer side; `nil` when
     /// the bytes do not decode.
     static func picture(from data: Data, maxPixelSize: Int) async -> AvatarPicture? {
+        guard !Task.isCancelled else { return nil }
         let decoding = Task.detached(priority: .utility) { () -> AvatarPicture? in
+            guard !Task.isCancelled else { return nil }
             let sourceOptions: [CFString: Any] = [kCGImageSourceShouldCache: false]
             guard let source = CGImageSourceCreateWithData(data as CFData, sourceOptions as CFDictionary) else {
                 return nil
@@ -34,12 +36,19 @@ enum AvatarDecoder {
                 kCGImageSourceShouldCacheImmediately: true,
                 kCGImageSourceThumbnailMaxPixelSize: max(1, maxPixelSize),
             ]
-            guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, thumbnailOptions as CFDictionary) else {
+            guard !Task.isCancelled,
+                let image = CGImageSourceCreateThumbnailAtIndex(source, 0, thumbnailOptions as CFDictionary)
+            else {
                 return nil
             }
             return AvatarPicture(image: image)
         }
-        return await decoding.value
+        return await withTaskCancellationHandler {
+            let picture = await decoding.value
+            return Task.isCancelled ? nil : picture
+        } onCancel: {
+            decoding.cancel()
+        }
     }
 
     /// The pixels a circle of `diameter` points needs on a display of `scale`.
