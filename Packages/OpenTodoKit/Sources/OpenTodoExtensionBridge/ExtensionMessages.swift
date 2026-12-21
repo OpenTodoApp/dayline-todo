@@ -60,6 +60,12 @@ public struct SharedTodayState: Hashable, Sendable, Codable {
     /// Tasks of ``today`` that cannot be completed here (a repeating series, issue #77):
     /// the widget shows no completion button for them.
     public var notCompletableTaskIDs: [TaskID]
+    /// `true` while an account is signed in whose content the extensions may not show
+    /// (issue #81, ``IntegrationPrivacy``): locked, not known yet, or encrypted without an
+    /// export grant. Like ``signedOut`` it carries no account, no tasks and no count, so
+    /// nothing can be queued; the widget asks to open the app, not to sign in. Absent on
+    /// the wire otherwise (an older extension reads it as signed out).
+    public var withheld: Bool?
 
     public init(
         account: SharedAccount?, today: TodaySnapshot, notCompletableTaskIDs: [TaskID] = [],
@@ -69,15 +75,27 @@ public struct SharedTodayState: Hashable, Sendable, Codable {
         self.account = account
         self.today = account == nil ? .none : today
         self.notCompletableTaskIDs = account == nil ? [] : notCompletableTaskIDs
+        withheld = nil
     }
 
     /// No account signed in: nothing to show, nothing to queue.
     public static let signedOut = SharedTodayState(account: nil, today: .none)
 
+    /// An account is signed in, but its content stays in the app (issue #81): nothing to
+    /// show, nothing to queue, and no account named.
+    public static let withheld: SharedTodayState = {
+        var state = SharedTodayState(account: nil, today: .none)
+        state.withheld = true
+        return state
+    }()
+
+    /// `true` for ``withheld``. A state that names an account is never withheld.
+    public var isWithheld: Bool { account == nil && withheld == true }
+
     /// `true` when both show the same thing (only the snapshot's time may differ).
     public func hasSameContent(as other: SharedTodayState) -> Bool {
         version == other.version && account == other.account && today.hasSameContent(as: other.today)
-            && notCompletableTaskIDs == other.notCompletableTaskIDs
+            && notCompletableTaskIDs == other.notCompletableTaskIDs && isWithheld == other.isWithheld
     }
 }
 

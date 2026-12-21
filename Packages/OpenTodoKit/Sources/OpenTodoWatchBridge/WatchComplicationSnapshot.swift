@@ -164,7 +164,9 @@ public struct WatchComplicationSnapshot: Hashable, Sendable, Codable {
         version = Self.schemaVersion
         source = Source(generatedAt: snapshot.generatedAt, order: snapshot.order)
         dayStartMinutes = snapshot.dayStartMinutes
-        if snapshot.isPlaceholder {
+        // Withheld (issue #81): nothing of the account; the complication asks to open the
+        // iPhone, as before the first snapshot.
+        if snapshot.isPlaceholder || snapshot.isWithheld {
             status = .waitingForPhone
         } else if snapshot.isSignedOut {
             status = .signedOut

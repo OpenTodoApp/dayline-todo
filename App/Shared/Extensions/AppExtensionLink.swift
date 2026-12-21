@@ -30,6 +30,15 @@ import WidgetKit
 ///   (the control launched the app) and is dropped while signed out (``QuickAddOpenRequests``,
 ///   audit R4).
 ///
+/// - **Privacy (issue #81):** ``applyPrivacy(_:)`` takes the account session's
+///   ``IntegrationPrivacy``. While it withholds the open account's lists (locked, unknown,
+///   or encrypted without an export grant) the folder holds ``SharedTodayState/withheld``
+///   instead of the list: no titles, no count, no account, so the widgets and the share
+///   sheet queue nothing. While it refuses writes, the queue is not taken in and stays
+///   for later. A change of either is applied at once: the previous publisher stops before
+///   the withheld state replaces its list. ``IntegrationPrivacy/legacy`` (the default)
+///   keeps the 1.0 behavior.
+///
 /// Only ever started for a live account (`AppLaunchMode.sharesDataWithExtensions`):
 /// fixture data and the fake sign-in never read or write the shared folder, so demo tasks
 /// never reach the widgets of a device that has a live account.
@@ -59,8 +68,27 @@ final class AppExtensionLink {
     private var isObserving = false
     /// The New Task control's requests (audit R4).
     private let quickAddRequests = QuickAddOpenRequests(open: { QuickAddIntentBridge.shared.requestQuickAdd() })
+    /// What the extensions may show and change (issue #81); the 1.0 behavior until the
+    /// account session connects a policy (`AppIntegrationPrivacy`).
+    private(set) var privacy = IntegrationPrivacy.legacy
+    /// The last ``follow(_:account:ledger:)``, followed again when ``privacy`` changes what
+    /// it allows for that account.
+    private var followed: (repository: (any Repository)?, account: String?, ledger: URL?)?
 
     private init() {}
+
+    /// The account session's privacy policy for the extensions (issue #81). Withholding the
+    /// list replaces it in the folder with ``SharedTodayState/withheld`` and reloads the
+    /// widgets; refusing writes leaves the queue untouched until writes are allowed again.
+    func applyPrivacy(_ privacy: IntegrationPrivacy) {
+        let previous = self.privacy
+        self.privacy = privacy
+        guard let followed, let account = followed.account, followed.repository != nil,
+            previous.showsLists(for: account) != privacy.showsLists(for: account)
+                || previous.allowsWrites(for: account) != privacy.allowsWrites(for: account)
+        else { return }
+        follow(followed.repository, account: account, ledger: followed.ledger)
+    }
 
     /// Lets the New Task control's intent hand its request over directly when the system runs
     /// it in the app's process (audit R4). From the app's `init()` on a live account
@@ -103,6 +131,7 @@ final class AppExtensionLink {
             }
             observeQueue()
         }
+        followed = (repository, account, ledger)
         publishing?.cancel()
         publishing = nil
         intake = nil
@@ -122,6 +151,23 @@ final class AppExtensionLink {
                 // Reloads the widgets also when the write failed: they read the folder
                 // again, and show nothing of a retired account (audit 6).
                 cleanup.run(step)
+            }
+            return
+        }
+        // Issue #81: queued commands are taken in only while the account accepts writes;
+        // otherwise they stay queued for later.
+        if privacy.allowsWrites(for: account) {
+            intake = ExtensionCommandIntake(
+                container: container, accountID: account, repository: repository, ledgerFile: ledger)
+            Task { await takeIn() }
+        }
+        guard privacy.showsLists(for: account) else {
+            // The account's list leaves the folder once its publisher stopped; nothing of it
+            // is written again until the policy allows it (issue #81).
+            transition = Task {
+                await before?.value
+                await previous?.stop()
+                cleanup.run(.withhold)
             }
             return
         }
@@ -145,9 +191,6 @@ final class AppExtensionLink {
             await started.value
             await next.run(today: today)
         }
-        intake = ExtensionCommandIntake(
-            container: container, accountID: account, repository: repository, ledgerFile: ledger)
-        Task { await takeIn() }
         // A New Task request that waited for the account's database opens Quick Add now (the
         // deferred `accountChanged`).
     }

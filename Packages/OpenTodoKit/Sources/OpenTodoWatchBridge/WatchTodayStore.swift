@@ -337,9 +337,10 @@ public final class WatchTodayStore {
     ///
     /// Never while the iPhone app is signed out: there is no Today to ask for, and the iPhone
     /// sends one by itself (application context) as soon as an account is open. Asking would
-    /// only wake it every few minutes (audit G-7).
+    /// only wake it every few minutes (audit G-7). Nor while it withholds the account's
+    /// content (issue #81): it sends Today by itself once it may.
     public func takeSnapshotRequest(isPhoneReachable: Bool) -> WatchSnapshotRequest? {
-        guard isPhoneReachable, updateNotice == nil, !snapshot.isSignedOut else { return nil }
+        guard isPhoneReachable, updateNotice == nil, !snapshot.isSignedOut, !snapshot.isWithheld else { return nil }
         let date = now()
         // A clock moved back must not stop the asking for long.
         if let last = lastSnapshotRequestAt, abs(date.timeIntervalSince(last)) < Self.snapshotRequestInterval {

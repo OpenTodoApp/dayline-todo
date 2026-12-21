@@ -22,6 +22,14 @@ import WatchConnectivity
 /// It also feeds Settings › Apple Watch: ``status`` (connection, when Today was last sent)
 /// and ``sendTodayNow()``.
 ///
+/// Privacy (issue #81): ``applyPrivacy(_:)`` takes the account session's
+/// ``IntegrationPrivacy``. While it withholds the open account's lists (locked, unknown, or
+/// encrypted without an export grant), the account's bridge is closed and the Watch gets
+/// the withheld snapshot (``PhoneWatchAccountLink/withhold(accountKey:)``): no tasks, and no
+/// change of the Watch is taken in, though the Watch keeps them for the account. The bridge
+/// opens again when the policy allows. ``IntegrationPrivacy/legacy`` (the default) keeps the
+/// 1.0 behavior.
+///
 /// The logic (dedupe, acks, snapshots, accounts) is in `OpenTodoWatchBridge` and tested
 /// there; this type only wires it to WatchConnectivity and the app's Repository.
 @Observable
@@ -36,6 +44,14 @@ final class PhoneWatchLink {
     @ObservationIgnored private var connectivity: PhoneWatchConnectivity?
     @ObservationIgnored private var accounts: PhoneWatchAccountLink?
     @ObservationIgnored private var repositoryIdentity: ObjectIdentifier?
+    /// What the Watch may get (issue #81); the 1.0 behavior until the account session
+    /// connects a policy (`AppIntegrationPrivacy`).
+    @ObservationIgnored private(set) var privacy = IntegrationPrivacy.legacy
+    /// The last ``start(repository:ledger:accountKey:)``, started again when ``privacy``
+    /// changes what it allows; `nil` after ``stop()``.
+    @ObservationIgnored private var started: (repository: any Repository, ledger: URL, accountKey: String)?
+    /// Whether the account of ``started`` is withheld now.
+    @ObservationIgnored private var isWithheld = false
 
     /// Activates the session (once) and runs the bridge on `repository`, the account whose
     /// opaque key on the wire is `accountKey`, with its ledger of Watch commands in the file
@@ -47,9 +63,20 @@ final class PhoneWatchLink {
     /// in the background.
     func start(repository: any Repository, ledger: URL, accountKey: String) {
         guard let accounts = prepare() else { return }
+        started = (repository, ledger, accountKey)
+        // Issue #81: nothing of the account reaches the Watch while the policy withholds it.
+        guard privacy.showsLists(for: accountKey) else {
+            repositoryIdentity = nil
+            isWithheld = true
+            accounts.withhold(accountKey: accountKey)
+            connectivity?.activate()
+            refreshStatus()
+            return
+        }
         let identity = ObjectIdentifier(repository as AnyObject)
-        guard identity != repositoryIdentity else { return }
+        guard identity != repositoryIdentity || isWithheld else { return }
         repositoryIdentity = identity
+        isWithheld = false
         accounts.open(
             PhoneWatchAccountLink.Account(
                 key: accountKey, storage: FileWatchBridgeStorage(fileURL: ledger), port: .repository(repository)),
@@ -67,10 +94,23 @@ final class PhoneWatchLink {
     /// new ones until an account is open again.
     func stop() {
         guard let accounts = prepare() else { return }
+        started = nil
+        isWithheld = false
         repositoryIdentity = nil
         accounts.signOut()
         connectivity?.activate()
         refreshStatus()
+    }
+
+    /// The account session's privacy policy for the Watch (issue #81). A change of whether
+    /// the open account's Today may reach the Watch closes or opens its bridge at once.
+    func applyPrivacy(_ privacy: IntegrationPrivacy) {
+        let previous = self.privacy
+        self.privacy = privacy
+        guard let started,
+            previous.showsLists(for: started.accountKey) != privacy.showsLists(for: started.accountKey)
+        else { return }
+        start(repository: started.repository, ledger: started.ledger, accountKey: started.accountKey)
     }
 
     /// Settings › Send Today Now: publishes the open account's Today again, even if it did
@@ -92,7 +132,11 @@ final class PhoneWatchLink {
     private func updateStatus() async {
         guard let connectivity, let accounts else { return }
         var status = connectivity.sessionStatus()
-        if case .open = accounts.state { status.isSignedIn = true }
+        switch accounts.state {
+        // Withheld (issue #81): an account is still signed in, only its Today stays here.
+        case .open, .withheld: status.isSignedIn = true
+        case .idle, .signedOut: break
+        }
         status.todaySentAt = await accounts.todaySentAt()
         if status != self.status { self.status = status }
     }

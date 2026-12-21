@@ -369,6 +369,17 @@ struct WatchWaitingForPhoneView: View {
     }
 }
 
+/// The iPhone app keeps the open account's tasks to itself (issue #81): locked, not known
+/// yet, or encrypted without an export grant. The Watch's own changes stay queued.
+struct WatchWithheldView: View {
+    var body: some View {
+        WatchLabel("Open Dayline on your iPhone to see Today here.", systemImage: "iphone")
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .accessibilityElement(children: .combine)
+    }
+}
+
 /// The iPhone app is signed out (issue #149): the previous account's Today is gone, and
 /// the Watch takes no changes until an account is open on the iPhone again.
 struct WatchSignedOutView: View {

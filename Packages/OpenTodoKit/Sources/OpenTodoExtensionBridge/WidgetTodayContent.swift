@@ -19,11 +19,15 @@ import OpenTodoWatchBridge
 ///   completed elsewhere are not listed: the widget shows what is left to do.
 /// - **States:** ``Status/signedOut`` while the app says no account is signed in;
 ///   ``Status/notReady`` before the app wrote anything readable (never opened since the
-///   widget was installed, or an app of another version).
+///   widget was installed, or an app of another version); ``Status/withheld`` while the
+///   signed-in account's content stays in the app (issue #81, ``SharedTodayState/withheld``).
 public struct WidgetTodayContent: Hashable, Sendable {
     public enum Status: Hashable, Sendable {
         case notReady
         case signedOut
+        /// An account is signed in whose content the widget may not show: no rows, no
+        /// count, no account, no completion. The widget asks to open the app.
+        case withheld
         case ready
     }
 
@@ -98,6 +102,7 @@ public struct WidgetTodayContent: Hashable, Sendable {
         state: SharedTodayState?, queued: [ExtensionCommand], now: Date, calendar: Calendar
     ) -> WidgetTodayContent {
         guard let state, state.version == ExtensionSchema.version else { return WidgetTodayContent(status: .notReady) }
+        if state.isWithheld { return WidgetTodayContent(status: .withheld) }
         guard let account = state.account else { return WidgetTodayContent(status: .signedOut) }
         let context = state.today.dayContext(at: now, in: calendar)
         // A reopen can coexist with a completion while a withdrawal is retrying or
@@ -235,7 +240,7 @@ public struct WidgetTodayTimeline: Hashable, Sendable {
         }
         let dates = WidgetTodayContent.timelineDates(state: current, now: now, calendar: calendar)
         guard !dates.isEmpty else {
-            // Signed out: the app reloads the widget when that changes.
+            // Signed out or withheld: the app reloads the widget when that changes.
             let content = WidgetTodayContent.make(state: current, queued: [], now: now, calendar: calendar)
             return WidgetTodayTimeline(entries: [Entry(date: now, content: content)], reload: .never)
         }

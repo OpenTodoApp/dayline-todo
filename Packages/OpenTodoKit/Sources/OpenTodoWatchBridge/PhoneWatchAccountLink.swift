@@ -15,6 +15,12 @@ import OpenTodoModel
 /// - **Another account.** Its bridge publishes snapshots with its own key
 ///   (``TodaySnapshot/accountKey``); the Watch drops what it kept for the previous key, and
 ///   the bridge never performs a command tagged with another key.
+/// - **Withheld (issue #81).** The account is open, but its content may not reach the Watch
+///   (``withhold(accountKey:)``): its bridge is closed and the withheld snapshot goes out
+///   (``TodaySnapshot/withheld(at:accountKey:)``), with the account's key and no tasks. The
+///   Watch keeps the changes it holds for the account and shows no Today; the iPhone takes
+///   none of them in meanwhile and answers with the withheld snapshot again. Opening the
+///   account again (``open(_:feeds:)``) publishes its Today and takes them in.
 ///
 /// Both steps are synchronous on the main actor, in the order the app reports them, so the
 /// latest application context always describes the account that is open now.
@@ -62,6 +68,9 @@ public final class PhoneWatchAccountLink {
         case open(accountKey: String)
         /// The iPhone app is signed out, since this time.
         case signedOut(since: Date)
+        /// The account with this key is open, but its content stays on the iPhone (issue
+        /// #81), since this time.
+        case withheld(accountKey: String, since: Date)
     }
 
     public private(set) var state: State = .idle
@@ -118,12 +127,35 @@ public final class PhoneWatchAccountLink {
         sequence.restart()
     }
 
+    /// The account with `accountKey` stays open, but nothing of its content may reach the
+    /// Watch now (issue #81): its bridge (or another account's) is closed, so nothing more
+    /// is published or taken in, and the withheld snapshot replaces its Today on the Watch.
+    /// Withholding the same account again changes nothing (``republish()`` sends it again).
+    public func withhold(accountKey: String) {
+        if case let .withheld(key, _) = state, key == accountKey { return }
+        closeBridge()
+        let date = now()
+        state = .withheld(accountKey: accountKey, since: date)
+        publishWithheld(accountKey: accountKey, at: date)
+    }
+
     /// A message from the Watch. While signed out, commands are not taken in (the Watch
     /// keeps nothing for a signed-out iPhone) and the signed-out snapshot goes out again.
+    /// While withheld, commands are not taken in either (the Watch keeps them for the
+    /// account) and the withheld snapshot goes out again.
     public func receive(_ envelope: WatchEnvelope) async {
         switch state {
         case .open:
             await bridge?.receive(envelope)
+        case let .withheld(accountKey, since):
+            switch envelope.decode() {
+            case .incompatible, .commands:
+                publishWithheld(accountKey: accountKey, at: since)
+            case .snapshotRequest:
+                publishWithheld(accountKey: accountKey, at: since, isRequested: true)
+            case .ack, .malformed, .snapshot:
+                break
+            }
         case let .signedOut(since):
             switch envelope.decode() {
             case .incompatible, .commands:
@@ -149,6 +181,7 @@ public final class PhoneWatchAccountLink {
         switch state {
         case .open: await bridge?.republish()
         case let .signedOut(since): publishSignedOut(at: since)
+        case let .withheld(accountKey, since): publishWithheld(accountKey: accountKey, at: since)
         case .idle: nil
         }
     }
@@ -157,6 +190,16 @@ public final class PhoneWatchAccountLink {
     /// signed out and before the first snapshot.
     public func todaySentAt() async -> Date? {
         await bridge?.lastSentAt
+    }
+
+    @discardableResult
+    private func publishWithheld(accountKey: String, at date: Date, isRequested: Bool = false) -> WatchHandoff? {
+        var snapshot = TodaySnapshot.withheld(at: date, accountKey: accountKey)
+        snapshot.order = sequence.next()
+        guard let envelope = try? WatchEnvelope.snapshot(snapshot) else { return nil }
+        let handoff = transport.updateLatest(envelope)
+        if isRequested, transport.isReachable { transport.sendNow(envelope) }
+        return handoff
     }
 
     private func closeBridge() {

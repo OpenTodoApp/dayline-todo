@@ -115,6 +115,10 @@ public struct WatchTodayContent: Hashable, Sendable {
     /// `true` while the iPhone app is signed out (``TodaySnapshot/isSignedOut``, issue
     /// #149): the Watch shows "Signed out on iPhone" instead of Today and takes no changes.
     public var isPhoneSignedOut: Bool
+    /// `true` while the iPhone app withholds the open account's content
+    /// (``TodaySnapshot/isWithheld``, issue #81): the Watch shows no Today and no "Updated"
+    /// time, and asks to open Dayline on the iPhone. Its own changes stay queued.
+    public var isPhoneWithheld: Bool
     /// Changes dropped unsent at a sign-out or account switch ("2 changes not sent"),
     /// until the user dismisses the notice.
     public var discarded: WatchDiscardedChanges?
@@ -179,6 +183,7 @@ public struct WatchTodayContent: Hashable, Sendable {
         hiddenCount = snapshot.hiddenCount
         isWaitingForPhone = snapshot.isPlaceholder
         isPhoneSignedOut = snapshot.isSignedOut
+        isPhoneWithheld = snapshot.isWithheld
         discarded = queue.discarded
         hasUnreadableChanges = queue.unreadableSince != nil
     }

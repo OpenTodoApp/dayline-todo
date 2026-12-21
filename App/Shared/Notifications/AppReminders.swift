@@ -16,6 +16,15 @@ import UserNotifications
 /// `AppAccounts` connects it from the app's `init()` (so a background launch has it too),
 /// points it at each new account repository (none while signed out or on fixture data,
 /// which removes every reminder notification) and reports the scene phase.
+///
+/// Privacy (issue #81): ``applyPrivacy(_:)`` takes the account session's
+/// ``IntegrationPrivacy``. While it discloses nothing of the open account (locked or
+/// unknown), the account is followed as if none were open: every reminder, team, follow-up
+/// and location notification is removed, the badge shows no count, and no button or tap
+/// changes anything. While it redacts (encrypted and unlocked, no export grant), reminders
+/// still fire but name no task, project or place, whatever Show Task Titles says. A step
+/// down removes what was delivered under the previous policy. ``IntegrationPrivacy/legacy``
+/// (the default) keeps the 1.0 behavior.
 @MainActor
 final class AppReminders {
     static let shared = AppReminders()
@@ -47,11 +56,21 @@ final class AppReminders {
     private var isConnected = false
     private var session: AccountSession?
     private var repository: (any Repository)?
+    /// What notifications may show and do (issue #81); the 1.0 behavior until the account
+    /// session connects a policy (`AppIntegrationPrivacy`).
+    private(set) var privacy = IntegrationPrivacy.legacy
+    /// The session of the last ``follow(_:session:)``, followed again when ``privacy`` changes.
+    private var followedSession: AccountSession?
+    /// Whether the follow-ups, team and location notifications may name tasks, projects and
+    /// places: off while ``privacy`` redacts, whatever Show Task Titles says.
+    private let titleGate: NotificationTitleGate
 
     private init() {
         let center = Self.notificationCenter()
         let settings = ReminderSettingsModel(store: UserDefaultsReminderPreferencesStore(), center: center)
         self.settings = settings
+        let titleGate = NotificationTitleGate()
+        self.titleGate = titleGate
         badge = AppBadgeModel(store: UserDefaultsAppBadgePreferencesStore(), system: Self.badgeSystem())
         let coordinator = ReminderCoordinator(scheduler: ReminderScheduler(center: center), settings: settings)
         self.coordinator = coordinator
@@ -59,7 +78,8 @@ final class AppReminders {
         // the queue is read again: a snooze takes a slot of the system's 64 (finding D-7).
         let responses = ReminderResponseHandler(
             center: center, reschedule: { await coordinator.rescheduleNow(reconcileSince: .now) },
-            followUps: UserNotificationFollowUpPoster(), showsTitles: { settings.preferences.showsTitles })
+            followUps: UserNotificationFollowUpPoster(),
+            showsTitles: { settings.preferences.showsTitles && titleGate.showsTitles })
         self.responses = responses
         let teamStore = UserDefaultsTeamNotificationStore()
         let inbox = NotificationInbox()
@@ -67,7 +87,9 @@ final class AppReminders {
         // Shared-task notifications follow Show task titles like reminders.
         team = TeamNotificationCoordinator(
             settings: TeamNotificationSettingsModel(store: teamStore, center: center),
-            poster: UserNotificationTeamPoster(showsTitles: { settings.preferences.showsTitles }),
+            poster: UserNotificationTeamPoster(showsTitles: {
+                settings.preferences.showsTitles && titleGate.showsTitles
+            }),
             logs: teamStore, inbox: inbox)
         #if os(iOS)
         let access = CoreLocationAccess()
@@ -76,7 +98,7 @@ final class AppReminders {
             settings: LocationReminderSettingsModel(
                 store: UserDefaultsLocationReminderPreferencesStore(), authorizer: access, notifications: center),
             monitor: regions, notifications: UserNotificationLocationPoster(), position: access,
-            showsTitles: { settings.preferences.showsTitles },
+            showsTitles: { settings.preferences.showsTitles && titleGate.showsTitles },
             postFollowUp: { followUp in await responses.postFollowUp(followUp, for: followUp.accountID) })
         access.onPosition = { [weak location] position in location?.positionChanged(position) }
         self.location = location
@@ -173,27 +195,61 @@ final class AppReminders {
     /// on the new account only.
     func follow(_ repository: (any Repository)?, session: AccountSession?) {
         self.repository = repository
+        followedSession = session
+        // Issue #81: what the policy allows for the open account. Without a repository there
+        // is nothing to show either way.
+        let disclosure: IntegrationPrivacy.Disclosure =
+            repository == nil ? .full : privacy.disclosure(for: session?.account?.id.rawValue)
+        titleGate.showsTitles = disclosure == .full
+        coordinator.setHidesTitles(disclosure != .full)
+        // The repository the notifications may follow: none while nothing may be disclosed.
+        let notified = disclosure == .none ? nil : repository
         coordinator.follow(
-            repository.map { RepositoryReminderSource(repository: $0) },
-            account: repository == nil ? nil : session?.account?.id)
-        responses.follow(session: repository == nil ? nil : session)
+            notified.map { RepositoryReminderSource(repository: $0) },
+            account: notified == nil ? nil : session?.account?.id)
+        responses.follow(session: notified == nil ? nil : session)
         // Before the team notifications, which write into it. Its file goes with the
-        // account's data folder at sign-out.
+        // account's data folder at sign-out. In the app only, so not withheld.
         inbox.follow(
             repository == nil ? nil : session?.account?.id,
             store: session?.dataFolder.map { FileNotificationInboxStore(url: $0.notificationInbox) })
         // Team notifications come only from a live account's sync runs, and only once the
         // server has reported the account's ID ("never for your own changes").
         team.follow(
-            repository.flatMap { repository in
+            notified.flatMap { repository in
                 TeamNotificationAccount.live(
                     repository, account: session?.account?.id, serverID: session?.account?.account.userID)
             })
         // The account's own repository: every workspace counts (issue #308).
-        badge.follow(repository)
+        badge.follow(notified)
         #if os(iOS)
-        followLocation(repository)
+        if repository != nil, notified == nil {
+            // Withheld: the circles and their notifications go; they come back with the policy.
+            location.follow(nil)
+        } else {
+            followLocation(notified)
+        }
         #endif
+    }
+
+    /// The account session's privacy policy for notifications (issue #81). A change of what
+    /// it allows for the open account follows the account again; a step down first removes
+    /// the team, follow-up and location notifications delivered under the previous policy
+    /// (the reminders' own are removed by ``ReminderCoordinator``).
+    func applyPrivacy(_ privacy: IntegrationPrivacy) {
+        let account = followedSession?.account?.id.rawValue
+        let previous = self.privacy.disclosure(for: account)
+        self.privacy = privacy
+        let next = privacy.disclosure(for: account)
+        guard let repository, previous != next else { return }
+        if next < previous {
+            team.follow(nil)
+            responses.follow(session: nil)
+            #if os(iOS)
+            location.follow(nil)
+            #endif
+        }
+        follow(repository, session: followedSession)
     }
 
     #if os(iOS)
@@ -234,6 +290,14 @@ final class AppReminders {
         default: break
         }
     }
+}
+
+/// Whether notifications other than the time reminders may name tasks, projects and places
+/// (issue #81): ``AppReminders`` turns it off while the privacy policy redacts. Read by the
+/// title closures of the follow-ups, team and location notifications.
+@MainActor
+final class NotificationTitleGate {
+    var showsTitles = true
 }
 
 /// Shows reminder notifications while the app is in front too, and hands a tap or a button

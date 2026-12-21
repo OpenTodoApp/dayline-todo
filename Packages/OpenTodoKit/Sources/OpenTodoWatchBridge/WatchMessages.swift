@@ -38,7 +38,7 @@ import OpenTodoModel
 /// (``WatchCommandQueue/discardChanges(notFor:now:)``).
 ///
 /// Fields added after the first release (``appliedCommandIDs``, ``dayStartMinutes``,
-/// ``accountKey``, ``signedOut``, ``ahead``, ``coveredThrough``, ``order``, ``Item/deadline``,
+/// ``accountKey``, ``signedOut``, ``withheld``, ``ahead``, ``coveredThrough``, ``order``, ``Item/deadline``,
 /// ``Item/completedAt``, ``Item/priority``, ``Item/isEvening``, ``Item/start``) are optional on the wire: an older Watch ignores
 /// their keys, and a newer Watch reads a missing key from an older iPhone as `nil`
 /// (``WatchSchema``).
@@ -88,6 +88,13 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
     /// Encoded only when `true`; missing means signed in, or an older iPhone app.
     public var signedOut: Bool?
 
+    /// `true` while an account is open on the iPhone whose content may not reach the Watch
+    /// (issue #81, ``withheld(at:accountKey:)``): locked, not known yet, or encrypted
+    /// without an export grant. The snapshot names the account (so the Watch keeps the
+    /// changes it holds for it) but carries no tasks and no count; the iPhone takes no
+    /// change in meanwhile. Encoded only when `true`; an older Watch shows an empty Today.
+    public var withheld: Bool?
+
     /// The open tasks that join Today on a day after the snapshot's, each on its first day,
     /// earliest day first. Kept apart from ``items`` so an older Watch, which knows only
     /// those, shows and counts what it always did. `nil` when there are none, and from an
@@ -130,7 +137,7 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
     public init(
         generatedAt: Date, items: [Item], totalCount: Int? = nil, appliedCommandIDs: [CommandID] = [],
         dayStartMinutes: Int? = nil, accountKey: String? = nil, signedOut: Bool = false, ahead: [Day] = [],
-        coveredThrough: CalendarDay? = nil, order: Order? = nil
+        coveredThrough: CalendarDay? = nil, order: Order? = nil, withheld: Bool = false
     ) {
         self.generatedAt = generatedAt
         self.items = Array(items.prefix(Self.maximumItemCount))
@@ -142,6 +149,7 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
         }
         self.accountKey = accountKey.flatMap { $0.isEmpty ? nil : $0 }
         self.signedOut = signedOut ? true : nil
+        self.withheld = withheld && !signedOut ? true : nil
         self.ahead = ahead.isEmpty ? nil : ahead
         self.coveredThrough = coveredThrough
         self.order = order
@@ -166,7 +174,7 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
 
     private enum CodingKeys: String, CodingKey {
         case generatedAt, items, totalCount, appliedCommandIDs, dayStartMinutes, accountKey, signedOut
-        case ahead, coveredThrough, order
+        case ahead, coveredThrough, order, withheld
     }
 
     public init(from decoder: any Decoder) throws {
@@ -181,7 +189,8 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
             signedOut: try container.decodeIfPresent(Bool.self, forKey: .signedOut) ?? false,
             ahead: try container.decodeIfPresent([Day].self, forKey: .ahead) ?? [],
             coveredThrough: try container.decodeIfPresent(CalendarDay.self, forKey: .coveredThrough),
-            order: try container.decodeIfPresent(Order.self, forKey: .order)
+            order: try container.decodeIfPresent(Order.self, forKey: .order),
+            withheld: try container.decodeIfPresent(Bool.self, forKey: .withheld) ?? false
         )
     }
 
@@ -240,11 +249,21 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
         TodaySnapshot(generatedAt: date, items: [], signedOut: true)
     }
 
+    /// What the iPhone app sends while the open account's content may not reach the Watch
+    /// (issue #81): the account's key, no tasks, no count, ``withheld``. The Watch keeps the
+    /// changes it holds for the account and shows neither tasks nor an "Updated" time.
+    public static func withheld(at date: Date, accountKey: String) -> TodaySnapshot {
+        TodaySnapshot(generatedAt: date, items: [], accountKey: accountKey, withheld: true)
+    }
+
     /// `true` for ``none``: no snapshot from the iPhone has arrived yet.
-    public var isPlaceholder: Bool { generatedAt == .distantPast && items.isEmpty && !isSignedOut }
+    public var isPlaceholder: Bool { generatedAt == .distantPast && items.isEmpty && !isSignedOut && !isWithheld }
 
     /// `true` when the iPhone app is signed out (``signedOut``).
     public var isSignedOut: Bool { signedOut ?? false }
+
+    /// `true` while the iPhone app withholds the open account's content (``withheld``).
+    public var isWithheld: Bool { withheld ?? false }
 
     /// Which account the iPhone app had open when it built this snapshot.
     public var phoneAccount: WatchPhoneAccount {
@@ -268,6 +287,7 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
         items == other.items && totalCount == other.totalCount && appliedCommandIDs == other.appliedCommandIDs
             && dayStartMinutes == other.dayStartMinutes && accountKey == other.accountKey
             && signedOut == other.signedOut && ahead == other.ahead && coveredThrough == other.coveredThrough
+            && withheld == other.withheld
     }
 
     /// How far a snapshot's build time may lie ahead of the Watch's clock before the Watch
@@ -309,7 +329,7 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
     /// ``Freshness`` at `now` in `calendar`, by the account's days. A snapshot without data of
     /// its own (``none``, signed out) is never old.
     public func freshness(now: Date, calendar: Calendar) -> Freshness {
-        guard !isPlaceholder, !isSignedOut else { return .current }
+        guard !isPlaceholder, !isSignedOut, !isWithheld else { return .current }
         let context = dayContext(at: now, in: calendar)
         let (built, today) = (context.day(of: generatedAt), context.today)
         guard today > built else { return .current }

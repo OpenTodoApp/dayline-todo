@@ -70,6 +70,8 @@ struct AddTaskIntent: AppIntent {
             }
             projectID = id
         }
+        // Issue #81: nothing is stored while the account is locked or its state unknown.
+        try QuickAddIntentBridge.shared.requireWrites(in: target)
         let repository = target.repository
         let due = dueDate.map { ShortcutDue.due(for: $0, includesTime: includesTime) }
         let draft = TaskDraft(title: taskTitle, due: due, projectID: projectID)
@@ -218,7 +220,8 @@ struct ProjectEntityQuery: EntityQuery {
         let ids = IntentRouting.projects(identifiers, for: target.owner)
         let projects = await ProjectShortcutQuery.projects(for: ids, in: target.repository)
         guard target.isSame(as: bridge.intentTarget) else { return [] }
-        let hideName = bridge.isDeviceLocked()
+        // Issue #81: the name stays in the app while the policy withholds the account's content.
+        let hideName = bridge.isDeviceLocked() || !bridge.showsContent(of: target)
         return projects.map { ProjectEntity($0, owner: target.owner, hideName: hideName) }
     }
 

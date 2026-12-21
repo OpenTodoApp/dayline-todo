@@ -58,6 +58,8 @@ struct WatchTodayView: View {
         case stale(isOutdated: Bool)
         /// The iPhone app is signed out.
         case signedOut
+        /// The iPhone app keeps the open account's content to itself (issue #81).
+        case withheld
         /// No snapshot from the iPhone yet.
         case waitingForPhone
         case nothingPlanned
@@ -164,6 +166,7 @@ struct WatchTodayView: View {
                         // No "Updated" time before the first snapshot or while signed
                         // out: it would mean nothing.
                         updatedAt: content.isWaitingForPhone || content.isPhoneSignedOut
+                            || content.isPhoneWithheld
                             ? nil : content.updatedAt,
                         hiddenCount: content.hiddenCount,
                         isPhoneReachable: model.isPhoneReachable
@@ -183,6 +186,8 @@ struct WatchTodayView: View {
         if content.hasUnreadableChanges { groups.append(.unreadable) }
         if content.isPhoneSignedOut {
             groups.append(.signedOut)
+        } else if content.isPhoneWithheld {
+            groups.append(.withheld)
         } else if content.isWaitingForPhone {
             groups.append(.waitingForPhone)
         } else {
@@ -201,7 +206,8 @@ struct WatchTodayView: View {
     @ViewBuilder
     private func header(of group: ListGroup) -> some View {
         switch group {
-        case .update, .discarded, .unreadable, .stale, .signedOut, .waitingForPhone, .nothingPlanned: EmptyView()
+        case .update, .discarded, .unreadable, .stale, .signedOut, .withheld, .waitingForPhone, .nothingPlanned:
+            EmptyView()
         case .overdue: Text("Overdue")
         case .today: Text("Today")
         case .evening: WatchLabel("This Evening", systemImage: "moon.stars")
@@ -233,6 +239,8 @@ struct WatchTodayView: View {
             WatchStaleNoticeView(updatedAt: content.updatedAt, isOutdated: isOutdated)
         case .signedOut:
             WatchSignedOutView()
+        case .withheld:
+            WatchWithheldView()
         case .waitingForPhone:
             WatchWaitingForPhoneView()
             // Dictation works without the iPhone: the task waits on the Watch.
