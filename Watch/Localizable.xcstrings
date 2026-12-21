@@ -38,6 +38,18 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 项更改未发送"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -78,6 +90,18 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPhone 上还有 %lld 项"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -93,6 +117,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add task"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加任务"
           }
         }
       }
@@ -110,6 +140,12 @@
             "state" : "translated",
             "value" : "Add to Inbox"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加到收件箱"
+          }
         }
       }
     },
@@ -125,6 +161,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Added to Inbox"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已添加到收件箱"
           }
         }
       }
@@ -142,6 +184,12 @@
             "state" : "translated",
             "value" : "As of %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "截至%@"
+          }
         }
       }
     },
@@ -157,6 +205,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancel"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
           }
         }
       }
@@ -174,6 +228,12 @@
             "state" : "translated",
             "value" : "Changes stay on this Watch until then."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此之前，更改会保留在这块手表上。"
+          }
         }
       }
     },
@@ -189,6 +249,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Complete"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
           }
         }
       }
@@ -206,6 +272,12 @@
             "state" : "translated",
             "value" : "Completed"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成"
+          }
         }
       }
     },
@@ -221,6 +293,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delete"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除"
           }
         }
       }
@@ -238,6 +316,12 @@
             "state" : "translated",
             "value" : "Edit task"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑任务"
+          }
         }
       }
     },
@@ -253,6 +337,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "For an account that's no longer signed in on your iPhone."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "属于一个已不在 iPhone 上登录的账户。"
           }
         }
       }
@@ -270,6 +360,12 @@
             "state" : "translated",
             "value" : "Inbox"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收件箱"
+          }
         }
       }
     },
@@ -285,6 +381,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Its words stay in the title"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其中的文字会保留在标题中"
           }
         }
       }
@@ -302,6 +404,12 @@
             "state" : "translated",
             "value" : "Mark as not done"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标记为未完成"
+          }
         }
       }
     },
@@ -317,6 +425,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New task"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新任务"
           }
         }
       }
@@ -334,6 +448,12 @@
             "state" : "translated",
             "value" : "Not assigned yet"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未分配"
+          }
         }
       }
     },
@@ -349,6 +469,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not saved"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未存储"
           }
         }
       }
@@ -366,6 +492,12 @@
             "state" : "translated",
             "value" : "Not synced"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未同步"
+          }
         }
       }
     },
@@ -381,6 +513,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nothing planned for today"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天没有计划"
           }
         }
       }
@@ -398,6 +536,12 @@
             "state" : "translated",
             "value" : "OK"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "好"
+          }
         }
       }
     },
@@ -414,6 +558,12 @@
             "state" : "translated",
             "value" : "Open Dayline on your iPhone to see Today here."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 iPhone 上打开 Dayline，即可在这里查看“今天”。"
+          }
         }
       }
     },
@@ -429,6 +579,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Overdue"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已逾期"
           }
         }
       }
@@ -470,6 +626,18 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "已逾期 %lld 天"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -485,6 +653,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Overdue since yesterday"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自昨天起逾期"
           }
         }
       }
@@ -502,6 +676,12 @@
             "state" : "translated",
             "value" : "Prototype"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原型"
+          }
         }
       }
     },
@@ -517,6 +697,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remove date"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除日期"
           }
         }
       }
@@ -534,6 +720,12 @@
             "state" : "translated",
             "value" : "Review task"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查任务"
+          }
         }
       }
     },
@@ -549,6 +741,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Save on Watch"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存储在手表上"
           }
         }
       }
@@ -566,6 +764,12 @@
             "state" : "translated",
             "value" : "Saved changes can't be read"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取已存储的更改"
+          }
         }
       }
     },
@@ -581,6 +785,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saved on Watch"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已存储在手表上"
           }
         }
       }
@@ -598,6 +808,12 @@
             "state" : "translated",
             "value" : "Saved on this Watch only. You can add them once an account is open on your iPhone."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅存储在这块手表上。在 iPhone 上打开账户后即可添加。"
+          }
         }
       }
     },
@@ -613,6 +829,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saved on this Watch, not in any account yet. Add them to the account that's open on your iPhone?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已存储在这块手表上，但尚未属于任何账户。要将它们添加到 iPhone 上当前打开的账户吗？"
           }
         }
       }
@@ -630,6 +852,12 @@
             "state" : "translated",
             "value" : "Sent to iPhone"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已发送到 iPhone"
+          }
         }
       }
     },
@@ -645,6 +873,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sign in to Dayline on your iPhone to see Today here."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 iPhone 上登录 Dayline，即可在这里查看“今天”。"
           }
         }
       }
@@ -662,6 +896,12 @@
             "state" : "translated",
             "value" : "Signed out on iPhone"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已在 iPhone 上退出登录"
+          }
         }
       }
     },
@@ -677,6 +917,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Some changes on this Watch may not be sent. They're kept and tried again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这块手表上的部分更改可能未发送。它们会被保留并重试。"
           }
         }
       }
@@ -694,6 +940,12 @@
             "state" : "translated",
             "value" : "Started"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已开始"
+          }
         }
       }
     },
@@ -709,6 +961,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Synced"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已同步"
           }
         }
       }
@@ -726,6 +984,12 @@
             "state" : "translated",
             "value" : "Task not added"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未添加任务"
+          }
         }
       }
     },
@@ -741,6 +1005,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Task title"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任务标题"
           }
         }
       }
@@ -758,6 +1028,12 @@
             "state" : "translated",
             "value" : "Tasks for today may be missing. Open Dayline on your iPhone to update."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天的任务可能不完整。请在 iPhone 上打开 Dayline 进行更新。"
+          }
         }
       }
     },
@@ -773,6 +1049,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The text is too long for a title. Dictate a shorter one."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文字太长，无法作为标题。请口述一个更短的标题。"
           }
         }
       }
@@ -790,6 +1072,12 @@
             "state" : "translated",
             "value" : "The title is empty."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标题为空。"
+          }
         }
       }
     },
@@ -805,6 +1093,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This Evening"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今晚"
           }
         }
       }
@@ -822,6 +1116,12 @@
             "state" : "translated",
             "value" : "Try again or edit this draft. Closing may lose it."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请重试或编辑此草稿。关闭可能会丢失它。"
+          }
         }
       }
     },
@@ -837,6 +1137,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This task is no longer in Today"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此任务已不在“今天”中"
           }
         }
       }
@@ -854,6 +1160,12 @@
             "state" : "translated",
             "value" : "Today"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
+          }
         }
       }
     },
@@ -869,6 +1181,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Today at %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天 %@"
           }
         }
       }
@@ -886,6 +1204,12 @@
             "state" : "translated",
             "value" : "Try Again"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重试"
+          }
         }
       }
     },
@@ -901,6 +1225,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Update Dayline on Apple Watch"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新 Apple Watch 上的 Dayline"
           }
         }
       }
@@ -918,6 +1248,12 @@
             "state" : "translated",
             "value" : "Update Dayline on iPhone"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新 iPhone 上的 Dayline"
+          }
         }
       }
     },
@@ -933,6 +1269,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Updated %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新于%@"
           }
         }
       }
@@ -950,6 +1292,12 @@
             "state" : "translated",
             "value" : "Waiting for iPhone"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待 iPhone"
+          }
         }
       }
     },
@@ -965,6 +1313,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Waiting to sync"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等待同步"
           }
         }
       }
@@ -982,6 +1336,12 @@
             "state" : "translated",
             "value" : "iPhone not reachable"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法连接 iPhone"
+          }
         }
       }
     },
@@ -997,6 +1357,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPhone reachable"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已连接 iPhone"
           }
         }
       }

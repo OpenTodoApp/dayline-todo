@@ -89,6 +89,24 @@ struct LocalizationTests {
         #expect(Localizer.rememberedFormatCount <= DesignString.allCases.count * 8)
     }
 
+    @Test("Simplified Chinese resolves from its zh-Hans catalog language (issue #80)")
+    func localizerResolvesSimplifiedChinese() {
+        #expect(Localizer.catalogLanguage(for: Locale(identifier: "zh-Hans_CN")) == "zh-Hans")
+        #expect(Localizer.catalogLanguage(for: Locale(identifier: "zh_CN")) == "zh-Hans")
+        #expect(Localizer.catalogLanguage(for: Locale(identifier: "zh-Hans_DE")) == "zh-Hans")
+        #expect(Localizer.catalogLanguage(for: Locale(identifier: "zh_TW")) == "zh-Hant")
+        #expect(Localizer.catalogLanguage(for: Locale(identifier: "de_DE")) == "de")
+        let chinese = Localizer(locale: Locale(identifier: "zh-Hans_CN"))
+        #expect(chinese(.complete) == "完成")
+        #expect(chinese(.overdueForDays, 3) == "已逾期 3 天")
+        for key in DesignString.allCases {
+            let text = Self.catalog.values[key.rawValue]?["zh-Hans"]
+            #expect(text?.isEmpty == false, "Simplified Chinese for \(key)")
+            #expect(Localizer.format(for: key, language: "zh-Hans") == text)
+            #expect(Self.placeholders(in: key.defaultValue) == Self.placeholders(in: text ?? ""), "\(key)")
+        }
+    }
+
     @Test("An unsupported language falls back to a supported one")
     func unsupportedLanguageFallsBack() {
         let french = Localizer(locale: Locale(identifier: "fr_FR"))(.complete)

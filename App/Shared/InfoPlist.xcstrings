@@ -16,6 +16,12 @@
             "state" : "translated",
             "value" : "Dayline"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
         }
       }
     },
@@ -30,6 +36,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline"
@@ -51,6 +63,12 @@
             "state" : "translated",
             "value" : "Dayline shows your calendars' events above your tasks in Today and Upcoming. It only reads them, on this device, and never sends them anywhere."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 会在“今天”和“即将到来”中，将你日历中的日程显示在任务上方。它只在此设备上读取这些日程，绝不会将其发送到任何地方。"
+          }
         }
       }
     },
@@ -67,6 +85,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline connects to the OpenTodo server you choose on your local network to sync your tasks."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 会连接你在本地网络中选择的 OpenTodo 服务器，以同步你的任务。"
           }
         }
       }
@@ -85,6 +109,12 @@
             "state" : "translated",
             "value" : "Location reminders need “Always” to fire when you arrive at a place or leave it while Dayline is closed. Your position stays on this device and is never sent to your server."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置提醒需要“始终”权限，才能在 Dayline 关闭时于你到达或离开某地时触发。你的位置会保留在此设备上，绝不会发送到你的服务器。"
+          }
         }
       }
     },
@@ -101,6 +131,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline uses your location only for location reminders, to notice when you arrive at a place or leave it. Your position stays on this device."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 仅将你的位置用于位置提醒，以便察觉你何时到达或离开某地。你的位置会保留在此设备上。"
           }
         }
       }

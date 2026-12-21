@@ -16,7 +16,7 @@ options:
     watchOS: "26.0"
   groupSortPosition: top
   generateEmptyDirectories: true
-  knownRegions: [en, de, Base]
+  knownRegions: [en, de, zh-Hans, Base]
 
 configFiles:
   Debug: Config/Base.xcconfig

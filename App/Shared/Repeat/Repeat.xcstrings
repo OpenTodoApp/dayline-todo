@@ -16,6 +16,12 @@
             "state" : "translated",
             "value" : "%@ after completion"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成后%@"
+          }
         }
       }
     },
@@ -33,6 +39,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ and %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@和%2$@"
           }
         }
       }
@@ -52,6 +64,12 @@
             "state" : "translated",
             "value" : "%1$@ until %2$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，直到%2$@"
+          }
         }
       }
     },
@@ -69,6 +87,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$lld times"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，共 %2$lld 次"
           }
         }
       }
@@ -88,6 +112,12 @@
             "state" : "translated",
             "value" : "%@, 1 time"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，共 1 次"
+          }
         }
       }
     },
@@ -103,6 +133,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancel"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
           }
         }
       }
@@ -122,6 +158,12 @@
             "state" : "translated",
             "value" : "Completed: %1$@ (%2$@). Next: %3$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成：%1$@（%2$@）。下一次：%3$@"
+          }
         }
       }
     },
@@ -140,6 +182,12 @@
             "state" : "translated",
             "value" : "Completed: %1$@ (%2$@). That was the last one."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成：%1$@（%2$@）。这是最后一次。"
+          }
         }
       }
     },
@@ -155,6 +203,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Custom Repeat"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自定义重复"
           }
         }
       }
@@ -172,6 +226,12 @@
             "state" : "translated",
             "value" : "Custom…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自定义…"
+          }
         }
       }
     },
@@ -187,6 +247,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Done"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
           }
         }
       }
@@ -206,6 +272,12 @@
             "state" : "translated",
             "value" : "Every %lld days"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每 %lld 天"
+          }
         }
       }
     },
@@ -223,6 +295,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Every %lld months"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每 %lld 个月"
           }
         }
       }
@@ -242,6 +320,12 @@
             "state" : "translated",
             "value" : "Every %lld weeks"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每 %lld 周"
+          }
         }
       }
     },
@@ -259,6 +343,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Every %1$lld weeks on %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每 %1$lld 周的%2$@"
           }
         }
       }
@@ -278,6 +368,12 @@
             "state" : "translated",
             "value" : "Every %lld years"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每 %lld 年"
+          }
         }
       }
     },
@@ -295,6 +391,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Every day"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每天"
           }
         }
       }
@@ -314,6 +416,12 @@
             "state" : "translated",
             "value" : "Every month"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每月"
+          }
         }
       }
     },
@@ -331,6 +439,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Every month on day %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每月 %lld 日"
           }
         }
       }
@@ -350,6 +464,12 @@
             "state" : "translated",
             "value" : "Every month on the first %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每月第一个%@"
+          }
         }
       }
     },
@@ -367,6 +487,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Every month on the first weekday"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每月第一个工作日"
           }
         }
       }
@@ -386,6 +512,12 @@
             "state" : "translated",
             "value" : "Every month on the fourth %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每月第四个%@"
+          }
         }
       }
     },
@@ -403,6 +535,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Every month on the fourth weekday"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每月第四个工作日"
           }
         }
       }
@@ -422,6 +560,12 @@
             "state" : "translated",
             "value" : "Every month on the last %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每月最后一个%@"
+          }
         }
       }
     },
@@ -439,6 +583,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Every month on the last day"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每月最后一天"
           }
         }
       }
@@ -458,6 +608,12 @@
             "state" : "translated",
             "value" : "Every month on the last weekday"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每月最后一个工作日"
+          }
         }
       }
     },
@@ -475,6 +631,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Every month on the second %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每月第二个%@"
           }
         }
       }
@@ -494,6 +656,12 @@
             "state" : "translated",
             "value" : "Every month on the second weekday"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每月第二个工作日"
+          }
         }
       }
     },
@@ -511,6 +679,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Every month on the third %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每月第三个%@"
           }
         }
       }
@@ -530,6 +704,12 @@
             "state" : "translated",
             "value" : "Every month on the third weekday"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每月第三个工作日"
+          }
         }
       }
     },
@@ -547,6 +727,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Every week"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每周"
           }
         }
       }
@@ -566,6 +752,12 @@
             "state" : "translated",
             "value" : "Every week on %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每周的%@"
+          }
         }
       }
     },
@@ -583,6 +775,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Every weekday"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每个工作日"
           }
         }
       }
@@ -602,6 +800,12 @@
             "state" : "translated",
             "value" : "Every year"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每年"
+          }
         }
       }
     },
@@ -619,6 +823,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Every year on %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每年%@"
           }
         }
       }
@@ -638,6 +848,12 @@
             "state" : "translated",
             "value" : "Every year on the first %1$@ of %2$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每年%2$@的第一个%1$@"
+          }
         }
       }
     },
@@ -655,6 +871,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Every year on the fourth %1$@ of %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每年%2$@的第四个%1$@"
           }
         }
       }
@@ -674,6 +896,12 @@
             "state" : "translated",
             "value" : "Every year on the last %1$@ of %2$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每年%2$@的最后一个%1$@"
+          }
         }
       }
     },
@@ -691,6 +919,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Every year on the second %1$@ of %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每年%2$@的第二个%1$@"
           }
         }
       }
@@ -710,6 +944,12 @@
             "state" : "translated",
             "value" : "Every year on the third %1$@ of %2$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每年%2$@的第三个%1$@"
+          }
         }
       }
     },
@@ -725,6 +965,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Never"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "永不"
           }
         }
       }
@@ -742,6 +988,12 @@
             "state" : "translated",
             "value" : "Not a rule I understand"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法识别的规则"
+          }
         }
       }
     },
@@ -757,6 +1009,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opens the repeat choices"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开重复选项"
           }
         }
       }
@@ -774,6 +1032,12 @@
             "state" : "translated",
             "value" : "Remove repetition"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除重复"
+          }
         }
       }
     },
@@ -789,6 +1053,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Repeat"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重复"
           }
         }
       }
@@ -806,6 +1076,12 @@
             "state" : "translated",
             "value" : "Repeat Change"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重复更改"
+          }
         }
       }
     },
@@ -821,6 +1097,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Repeat changed"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重复已更改"
           }
         }
       }
@@ -838,6 +1120,12 @@
             "state" : "translated",
             "value" : "Repeat stopped"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已停止重复"
+          }
         }
       }
     },
@@ -853,6 +1141,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Repeat: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重复：%@"
           }
         }
       }
@@ -870,6 +1164,12 @@
             "state" : "translated",
             "value" : "Rule"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "规则"
+          }
         }
       }
     },
@@ -885,6 +1185,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rules are written in English, as in the web app: every day, every 2 weeks on monday, every 15th, every last friday, every 3 days after completion, every week for 10 times."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "规则需用英文书写，与网页版相同：every day、every 2 weeks on monday、every 15th、every last friday、every 3 days after completion、every week for 10 times。"
           }
         }
       }
@@ -902,6 +1208,12 @@
             "state" : "translated",
             "value" : "Stop Repeating"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止重复"
+          }
         }
       }
     },
@@ -914,6 +1226,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "every 2 weeks on monday"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "every 2 weeks on monday"

@@ -14,6 +14,12 @@
             "state" : "translated",
             "value" : "%@ · %lld open"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %lld 个未完成"
+          }
         }
       }
     },
@@ -50,6 +56,18 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld changes not synced"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 项更改未同步"
                 }
               }
             }
@@ -94,6 +112,18 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 个未完成任务"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -130,6 +160,18 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld pending changes"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 项待处理的更改"
                 }
               }
             }
@@ -174,6 +216,18 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 个任务"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -189,6 +243,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld Waiting"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 项等待中"
           }
         }
       }
@@ -206,6 +266,12 @@
             "state" : "translated",
             "value" : "Add Task"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加任务"
+          }
         }
       }
     },
@@ -221,6 +287,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Allow Dayline in System Settings under Login Items."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在“系统设置”的“登录项”中允许 Dayline。"
           }
         }
       }
@@ -238,6 +310,12 @@
             "state" : "translated",
             "value" : "Cancel"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
         }
       }
     },
@@ -254,6 +332,12 @@
             "state" : "translated",
             "value" : "Choose a list in the sidebar"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在边栏中选择一个列表"
+          }
         }
       }
     },
@@ -269,6 +353,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Complete"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
           }
         }
       }
@@ -287,6 +377,12 @@
             "state" : "translated",
             "value" : "Completed"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成"
+          }
         }
       }
     },
@@ -302,6 +398,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Completed: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成：%@"
           }
         }
       }
@@ -319,6 +421,12 @@
             "state" : "translated",
             "value" : "Completing or skipping a repeating task needs a connection to your server. Nothing was changed."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成或跳过重复任务需要连接到你的服务器。没有进行任何更改。"
+          }
         }
       }
     },
@@ -334,6 +442,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copy"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拷贝"
           }
         }
       }
@@ -351,6 +465,12 @@
             "state" : "translated",
             "value" : "Couldn't redo the change"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法重做更改"
+          }
         }
       }
     },
@@ -366,6 +486,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't save the change"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法存储更改"
           }
         }
       }
@@ -383,6 +509,12 @@
             "state" : "translated",
             "value" : "Couldn't undo the change"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法撤销更改"
+          }
         }
       }
     },
@@ -398,6 +530,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Current project"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前项目"
           }
         }
       }
@@ -415,6 +553,12 @@
             "state" : "translated",
             "value" : "Date"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日期"
+          }
         }
       }
     },
@@ -430,6 +574,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline couldn't change this. Try it in System Settings under Login Items."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 无法更改此设置。请在“系统设置”的“登录项”中尝试。"
           }
         }
       }
@@ -447,6 +597,12 @@
             "state" : "translated",
             "value" : "Dismiss"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭"
+          }
         }
       }
     },
@@ -462,6 +618,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Do Today"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天做"
           }
         }
       }
@@ -479,6 +641,12 @@
             "state" : "translated",
             "value" : "Due Date Change"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到期日期更改"
+          }
         }
       }
     },
@@ -494,6 +662,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Due date changed"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到期日期已更改"
           }
         }
       }
@@ -511,6 +685,12 @@
             "state" : "translated",
             "value" : "Edit Title"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑标题"
+          }
         }
       }
     },
@@ -526,6 +706,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Filter Projects"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "过滤项目"
           }
         }
       }
@@ -543,6 +729,12 @@
             "state" : "translated",
             "value" : "Find…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查找…"
+          }
         }
       }
     },
@@ -558,6 +750,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hide Inspector"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐藏检查器"
           }
         }
       }
@@ -575,6 +773,12 @@
             "state" : "translated",
             "value" : "Hide Inspector (⌥⌘I)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐藏检查器 (⌥⌘I)"
+          }
         }
       }
     },
@@ -590,6 +794,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "If you quit now, text you typed in a task's details is lost. Cancel to copy it first."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果现在退出，你在任务详细信息中输入的文本将会丢失。请点按“取消”先拷贝文本。"
           }
         }
       }
@@ -607,6 +817,12 @@
             "state" : "translated",
             "value" : "Inbox"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收件箱"
+          }
         }
       }
     },
@@ -622,6 +838,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "It may have been deleted on another device."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它可能已在另一台设备上被删除。"
           }
         }
       }
@@ -639,6 +861,12 @@
             "state" : "translated",
             "value" : "Last synced %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次同步：%@"
+          }
         }
       }
     },
@@ -654,6 +882,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Loading"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在载入"
           }
         }
       }
@@ -671,6 +905,12 @@
             "state" : "translated",
             "value" : "Mark as Not Done"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标记为未完成"
+          }
         }
       }
     },
@@ -686,6 +926,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Marked as not done: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已标记为未完成：%@"
           }
         }
       }
@@ -703,6 +949,12 @@
             "state" : "translated",
             "value" : "Move"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移动"
+          }
         }
       }
     },
@@ -718,6 +970,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Move to Project"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移到项目"
           }
         }
       }
@@ -735,6 +993,12 @@
             "state" : "translated",
             "value" : "Move to Project…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移到项目…"
+          }
         }
       }
     },
@@ -750,6 +1014,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Move “%@” to"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将“%@”移到"
           }
         }
       }
@@ -767,6 +1037,12 @@
             "state" : "translated",
             "value" : "Moved to %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移到%@"
+          }
         }
       }
     },
@@ -782,6 +1058,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New Task"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新任务"
           }
         }
       }
@@ -799,6 +1081,12 @@
             "state" : "translated",
             "value" : "New Task (⌘N)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新任务 (⌘N)"
+          }
         }
       }
     },
@@ -814,6 +1102,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New Task with Ramble…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用 Ramble 新建任务…"
           }
         }
       }
@@ -831,6 +1125,12 @@
             "state" : "translated",
             "value" : "New Window"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新建窗口"
+          }
         }
       }
     },
@@ -846,6 +1146,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Next Week"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下周"
           }
         }
       }
@@ -863,6 +1169,12 @@
             "state" : "translated",
             "value" : "No Date"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无日期"
+          }
         }
       }
     },
@@ -878,6 +1190,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No Priority"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无优先级"
           }
         }
       }
@@ -895,6 +1213,12 @@
             "state" : "translated",
             "value" : "No Project"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无项目"
+          }
         }
       }
     },
@@ -910,6 +1234,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No Task Selected"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未选择任务"
           }
         }
       }
@@ -927,6 +1257,12 @@
             "state" : "translated",
             "value" : "No open tasks"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有未完成的任务"
+          }
         }
       }
     },
@@ -942,6 +1278,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No projects"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有项目"
           }
         }
       }
@@ -959,6 +1301,12 @@
             "state" : "translated",
             "value" : "Notes"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备注"
+          }
         }
       }
     },
@@ -974,6 +1322,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notes Change"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备注更改"
           }
         }
       }
@@ -991,6 +1345,12 @@
             "state" : "translated",
             "value" : "Notes changed"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备注已更改"
+          }
         }
       }
     },
@@ -1006,6 +1366,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nothing planned"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有计划"
           }
         }
       }
@@ -1023,6 +1389,12 @@
             "state" : "translated",
             "value" : "Nothing planned for the next days"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接下来几天没有计划"
+          }
         }
       }
     },
@@ -1038,6 +1410,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open at Login"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录时打开"
           }
         }
       }
@@ -1055,6 +1433,12 @@
             "state" : "translated",
             "value" : "Open System Settings"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开系统设置"
+          }
         }
       }
     },
@@ -1070,6 +1454,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open tasks in this project show up here."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此项目中未完成的任务会显示在这里。"
           }
         }
       }
@@ -1087,6 +1477,12 @@
             "state" : "translated",
             "value" : "Overdue"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已逾期"
+          }
         }
       }
     },
@@ -1102,6 +1498,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pick Date…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选取日期…"
           }
         }
       }
@@ -1119,6 +1521,12 @@
             "state" : "translated",
             "value" : "Priority"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "优先级"
+          }
         }
       }
     },
@@ -1134,6 +1542,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Priority %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "优先级 %lld"
           }
         }
       }
@@ -1152,6 +1566,12 @@
             "state" : "translated",
             "value" : "Priority"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "优先级"
+          }
         }
       }
     },
@@ -1167,6 +1587,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Priority removed"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移除优先级"
           }
         }
       }
@@ -1184,6 +1610,12 @@
             "state" : "translated",
             "value" : "Priority set to %lld"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "优先级已设为 %lld"
+          }
         }
       }
     },
@@ -1199,6 +1631,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Project"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "项目"
           }
         }
       }
@@ -1216,6 +1654,12 @@
             "state" : "translated",
             "value" : "Project not available"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "项目不可用"
+          }
         }
       }
     },
@@ -1231,6 +1675,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Projects"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "项目"
           }
         }
       }
@@ -1248,6 +1698,12 @@
             "state" : "translated",
             "value" : "Quit Anyway"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仍然退出"
+          }
         }
       }
     },
@@ -1263,6 +1719,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Redo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重做"
           }
         }
       }
@@ -1280,6 +1742,12 @@
             "state" : "translated",
             "value" : "Remove the date of this repeating task in the OpenTodo web app."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在 OpenTodo 网页版中移除此重复任务的日期。"
+          }
         }
       }
     },
@@ -1295,6 +1763,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Removed from project"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已从项目中移除"
           }
         }
       }
@@ -1312,6 +1786,12 @@
             "state" : "translated",
             "value" : "Retry Sync"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重试同步"
+          }
         }
       }
     },
@@ -1327,6 +1807,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Schedule"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安排"
           }
         }
       }
@@ -1344,6 +1830,12 @@
             "state" : "translated",
             "value" : "Search"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索"
+          }
         }
       }
     },
@@ -1359,6 +1851,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Select a task to see its details."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择一个任务以查看其详细信息。"
           }
         }
       }
@@ -1377,6 +1875,12 @@
             "state" : "translated",
             "value" : "Show Completed"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示已完成"
+          }
         }
       }
     },
@@ -1392,6 +1896,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show Inspector"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示检查器"
           }
         }
       }
@@ -1409,6 +1919,12 @@
             "state" : "translated",
             "value" : "Show Inspector (⌥⌘I)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示检查器 (⌥⌘I)"
+          }
         }
       }
     },
@@ -1424,6 +1940,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show the Available Tasks"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示可用的任务"
           }
         }
       }
@@ -1441,6 +1963,12 @@
             "state" : "translated",
             "value" : "Skip"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跳过"
+          }
         }
       }
     },
@@ -1456,6 +1984,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skipped: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已跳过：%@"
           }
         }
       }
@@ -1473,6 +2007,12 @@
             "state" : "translated",
             "value" : "Some text couldn't be saved"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "部分文本无法存储"
+          }
         }
       }
     },
@@ -1489,6 +2029,12 @@
             "state" : "translated",
             "value" : "Sub-project of %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 的子项目"
+          }
         }
       }
     },
@@ -1504,6 +2050,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Task"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任务"
           }
         }
       }
@@ -1522,6 +2074,12 @@
             "state" : "translated",
             "value" : "It may have been deleted on another device."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它可能已在另一台设备上被删除。"
+          }
         }
       }
     },
@@ -1537,6 +2095,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Task not available"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任务不可用"
           }
         }
       }
@@ -1554,6 +2118,12 @@
             "state" : "translated",
             "value" : "Tasks with a date after today, or planned for a week, month or quarter, show up here."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日期在今天之后，或计划在某周、某月或某季度完成的任务会显示在这里。"
+          }
         }
       }
     },
@@ -1569,6 +2139,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "That date already has an occurrence of this repeating task."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该日期已有此重复任务的一次重复。"
           }
         }
       }
@@ -1586,6 +2162,12 @@
             "state" : "translated",
             "value" : "The Quick Entry shortcut works while Dayline is open."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速输入快捷键在 Dayline 打开时可用。"
+          }
         }
       }
     },
@@ -1601,6 +2183,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The task changed in the meantime."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此任务在此期间已发生更改。"
           }
         }
       }
@@ -1618,6 +2206,12 @@
             "state" : "translated",
             "value" : "This Evening"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今晚"
+          }
         }
       }
     },
@@ -1633,6 +2227,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This app can't make this change yet."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此应用暂时无法进行此更改。"
           }
         }
       }
@@ -1650,6 +2250,12 @@
             "state" : "translated",
             "value" : "This repeating task has no date. Complete it in the OpenTodo web app."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此重复任务没有日期。请在 OpenTodo 网页版中完成它。"
+          }
         }
       }
     },
@@ -1665,6 +2271,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This repeating task still has open occurrences. Change it in the OpenTodo web app."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此重复任务仍有未完成的重复项。请在 OpenTodo 网页版中更改。"
           }
         }
       }
@@ -1682,6 +2294,12 @@
             "state" : "translated",
             "value" : "Time Sectors"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "时间区段"
+          }
         }
       }
     },
@@ -1697,6 +2315,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Title"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标题"
           }
         }
       }
@@ -1714,6 +2338,12 @@
             "state" : "translated",
             "value" : "Title Change"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标题更改"
+          }
         }
       }
     },
@@ -1729,6 +2359,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Title changed"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标题已更改"
           }
         }
       }
@@ -1746,6 +2382,12 @@
             "state" : "translated",
             "value" : "Today"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
+          }
         }
       }
     },
@@ -1761,6 +2403,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tomorrow"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明天"
           }
         }
       }
@@ -1778,6 +2426,12 @@
             "state" : "translated",
             "value" : "Undo"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "撤销"
+          }
         }
       }
     },
@@ -1793,6 +2447,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Upcoming"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "即将到来"
           }
         }
       }
@@ -1810,6 +2470,12 @@
             "state" : "translated",
             "value" : "You're offline. Results come from the copy on this Mac."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你已离线。结果来自此 Mac 上的副本。"
+          }
         }
       }
     },
@@ -1825,6 +2491,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your role in this shared project doesn't allow this change."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你在此共享项目中的角色不允许进行此更改。"
           }
         }
       }
@@ -1842,6 +2514,12 @@
             "state" : "translated",
             "value" : "Undo Skip"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "撤销跳过"
+          }
         }
       }
     },
@@ -1857,6 +2535,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Archived"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已归档"
           }
         }
       }
@@ -1875,6 +2559,12 @@
             "state" : "translated",
             "value" : "Page Setup…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "页面设置…"
+          }
         }
       }
     },
@@ -1891,6 +2581,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Print…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打印…"
           }
         }
       }
@@ -1909,6 +2605,12 @@
             "state" : "translated",
             "value" : "No tasks"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有任务"
+          }
         }
       }
     },
@@ -1925,6 +2627,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "There is no text to make a task of."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有可用于创建任务的文本。"
           }
         }
       }

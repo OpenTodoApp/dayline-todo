@@ -15,6 +15,12 @@
             "state" : "translated",
             "value" : "%@ · %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@"
+          }
         }
       }
     },
@@ -32,6 +38,12 @@
             "state" : "translated",
             "value" : "%@ Set When: %@?"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 设定时间：%@？"
+          }
         }
       }
     },
@@ -47,6 +59,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加"
           }
         }
       }
@@ -64,6 +82,12 @@
             "state" : "translated",
             "value" : "Add Comment"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加评论"
+          }
         }
       }
     },
@@ -79,6 +103,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add Reminder"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加提醒"
           }
         }
       }
@@ -96,6 +126,12 @@
             "state" : "translated",
             "value" : "Add Subtask"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加子任务"
+          }
         }
       }
     },
@@ -111,6 +147,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add a Location…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加地点…"
           }
         }
       }
@@ -128,6 +170,12 @@
             "state" : "translated",
             "value" : "Add a location with a point on the map first."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先添加一个在地图上有定位点的地点。"
+          }
         }
       }
     },
@@ -143,6 +191,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add subtask"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加子任务"
           }
         }
       }
@@ -160,6 +214,12 @@
             "state" : "translated",
             "value" : "Address search is off for your account or server. Names, coordinates and saved locations still work."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的账户或服务器已关闭地址搜索。名称、坐标和已存储的地点仍然可用。"
+          }
         }
       }
     },
@@ -175,6 +235,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Address search isn't available here."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此处无法使用地址搜索。"
           }
         }
       }
@@ -192,6 +258,12 @@
             "state" : "translated",
             "value" : "Address search needs a connection to your server."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "地址搜索需要连接到你的服务器。"
+          }
         }
       }
     },
@@ -207,6 +279,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Address search sends what you type to your OpenTodo server, which looks it up with its map provider. Nothing goes to Apple, and your position is never sent."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "地址搜索会将你输入的内容发送到你的 OpenTodo 服务器，由服务器通过其地图服务提供商查询。不会向 Apple 发送任何内容，也绝不会发送你的位置。"
           }
         }
       }
@@ -224,6 +302,12 @@
             "state" : "translated",
             "value" : "Adds a date, deadline, repeat rule, priority, label, location or reminder"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加日期、截止日期、重复规则、优先级、标签、地点或提醒"
+          }
         }
       }
     },
@@ -239,6 +323,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adds a date, deadline, repeat rule, priority, label, location, reminder or assignee"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加日期、截止日期、重复规则、优先级、标签、地点、提醒或负责人"
           }
         }
       }
@@ -256,6 +346,12 @@
             "state" : "translated",
             "value" : "Adds a subtask to the end of the checklist"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在清单末尾添加一个子任务"
+          }
         }
       }
     },
@@ -271,6 +367,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arm Again"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新启用"
           }
         }
       }
@@ -288,6 +390,12 @@
             "state" : "translated",
             "value" : "Armed"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已启用"
+          }
         }
       }
     },
@@ -303,6 +411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "At a Place"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在某地"
           }
         }
       }
@@ -320,6 +434,12 @@
             "state" : "translated",
             "value" : "Can't be read on this device"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法在此设备上读取"
+          }
         }
       }
     },
@@ -335,6 +455,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancel"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
           }
         }
       }
@@ -352,6 +478,12 @@
             "state" : "translated",
             "value" : "Comment added"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已添加评论"
+          }
         }
       }
     },
@@ -367,6 +499,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comment deleted"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "评论已删除"
           }
         }
       }
@@ -384,6 +522,12 @@
             "state" : "translated",
             "value" : "Created %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "创建于%@"
+          }
         }
       }
     },
@@ -399,6 +543,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Date"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日期"
           }
         }
       }
@@ -416,6 +566,12 @@
             "state" : "translated",
             "value" : "Deadline"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "截止日期"
+          }
         }
       }
     },
@@ -431,6 +587,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deadline Change"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "截止日期更改"
           }
         }
       }
@@ -448,6 +610,12 @@
             "state" : "translated",
             "value" : "Deadline changed"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "截止日期已更改"
+          }
         }
       }
     },
@@ -463,6 +631,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delete"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除"
           }
         }
       }
@@ -480,6 +654,12 @@
             "state" : "translated",
             "value" : "Delete Comment"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除评论"
+          }
         }
       }
     },
@@ -495,6 +675,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dismiss suggestion"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "忽略建议"
           }
         }
       }
@@ -512,6 +698,12 @@
             "state" : "translated",
             "value" : "Dismissed"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已关闭"
+          }
         }
       }
     },
@@ -527,6 +719,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Edit Location…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑地点…"
           }
         }
       }
@@ -544,6 +742,12 @@
             "state" : "translated",
             "value" : "Edit Reminder"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑提醒"
+          }
         }
       }
     },
@@ -559,6 +763,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Edit…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑…"
           }
         }
       }
@@ -576,6 +786,12 @@
             "state" : "translated",
             "value" : "Encrypted"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已加密"
+          }
         }
       }
     },
@@ -591,6 +807,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fires on this device while Location Reminders is on in Settings › Notifications."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当“设置 › 通知”中的“位置提醒”开启时，会在此设备上触发。"
           }
         }
       }
@@ -608,6 +830,12 @@
             "state" : "translated",
             "value" : "Fires on your iPhone"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你的 iPhone 上触发"
+          }
         }
       }
     },
@@ -623,6 +851,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inbox"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收件箱"
           }
         }
       }
@@ -640,6 +874,12 @@
             "state" : "translated",
             "value" : "Labels"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标签"
+          }
         }
       }
     },
@@ -655,6 +895,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Labels Change"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标签更改"
           }
         }
       }
@@ -672,6 +918,12 @@
             "state" : "translated",
             "value" : "Labels changed"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标签已更改"
+          }
         }
       }
     },
@@ -687,6 +939,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Location"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "地点"
           }
         }
       }
@@ -704,6 +962,12 @@
             "state" : "translated",
             "value" : "Location Change"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "地点更改"
+          }
         }
       }
     },
@@ -719,6 +983,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Location Reminders"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置提醒"
           }
         }
       }
@@ -736,6 +1006,12 @@
             "state" : "translated",
             "value" : "Location changed"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "地点已更改"
+          }
         }
       }
     },
@@ -751,6 +1027,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Location removed"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "地点已移除"
           }
         }
       }
@@ -768,6 +1050,12 @@
             "state" : "translated",
             "value" : "Moves the task to another project or section"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将任务移到其他项目或分区"
+          }
         }
       }
     },
@@ -783,6 +1071,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Name, address or coordinates"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名称、地址或坐标"
           }
         }
       }
@@ -800,6 +1094,12 @@
             "state" : "translated",
             "value" : "New Reminder"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新提醒"
+          }
         }
       }
     },
@@ -815,6 +1115,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Next Week"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下周"
           }
         }
       }
@@ -832,6 +1138,12 @@
             "state" : "translated",
             "value" : "No Date"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无日期"
+          }
         }
       }
     },
@@ -847,6 +1159,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No Deadline"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无截止日期"
           }
         }
       }
@@ -864,6 +1182,12 @@
             "state" : "translated",
             "value" : "No Priority"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无优先级"
+          }
         }
       }
     },
@@ -879,6 +1203,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No Section"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无分区"
           }
         }
       }
@@ -896,6 +1226,12 @@
             "state" : "translated",
             "value" : "No labels"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无标签"
+          }
         }
       }
     },
@@ -911,6 +1247,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No places found"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未找到地点"
           }
         }
       }
@@ -928,6 +1270,12 @@
             "state" : "translated",
             "value" : "No project"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无项目"
+          }
         }
       }
     },
@@ -943,6 +1291,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "None"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无"
           }
         }
       }
@@ -960,6 +1314,12 @@
             "state" : "translated",
             "value" : "Not armed"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未启用"
+          }
         }
       }
     },
@@ -975,6 +1335,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not armed: the location has no point on the map"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未启用：该地点在地图上没有定位点"
           }
         }
       }
@@ -992,6 +1358,12 @@
             "state" : "translated",
             "value" : "Not armed: the task has no location"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未启用：该任务没有地点"
+          }
         }
       }
     },
@@ -1007,6 +1379,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not armed: the task is done"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未启用：该任务已完成"
           }
         }
       }
@@ -1025,6 +1403,12 @@
             "state" : "translated",
             "value" : "Open in Maps"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在地图中打开"
+          }
         }
       }
     },
@@ -1040,6 +1424,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opens the When picker"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开时间选择器"
           }
         }
       }
@@ -1057,6 +1447,12 @@
             "state" : "translated",
             "value" : "Opens the deadline picker"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开截止日期选择器"
+          }
         }
       }
     },
@@ -1072,6 +1468,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opens the location editor"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开地点编辑器"
           }
         }
       }
@@ -1089,6 +1491,12 @@
             "state" : "translated",
             "value" : "Opens the location reminders"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开位置提醒"
+          }
         }
       }
     },
@@ -1104,6 +1512,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Other reminders are changed in the OpenTodo web app."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他提醒请在 OpenTodo 网页版中更改。"
           }
         }
       }
@@ -1121,6 +1535,12 @@
             "state" : "translated",
             "value" : "Other reminders: %lld"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他提醒：%lld"
+          }
         }
       }
     },
@@ -1136,6 +1556,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Priority"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "优先级"
           }
         }
       }
@@ -1153,6 +1579,12 @@
             "state" : "translated",
             "value" : "Priority %lld"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "优先级 %lld"
+          }
         }
       }
     },
@@ -1168,6 +1600,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Project"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "项目"
           }
         }
       }
@@ -1185,6 +1623,12 @@
             "state" : "translated",
             "value" : "Radius"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "半径"
+          }
         }
       }
     },
@@ -1200,6 +1644,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Radius Presets"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预设半径"
           }
         }
       }
@@ -1217,6 +1667,12 @@
             "state" : "translated",
             "value" : "Remind Me"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提醒我"
+          }
         }
       }
     },
@@ -1232,6 +1688,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reminder"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提醒"
           }
         }
       }
@@ -1249,6 +1711,12 @@
             "state" : "translated",
             "value" : "Reminder Change"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提醒更改"
+          }
         }
       }
     },
@@ -1264,6 +1732,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reminder added"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已添加提醒"
           }
         }
       }
@@ -1281,6 +1755,12 @@
             "state" : "translated",
             "value" : "Reminder armed again"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提醒已重新启用"
+          }
         }
       }
     },
@@ -1296,6 +1776,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reminder changed"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提醒已更改"
           }
         }
       }
@@ -1313,6 +1799,12 @@
             "state" : "translated",
             "value" : "Reminder removed"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提醒已移除"
+          }
         }
       }
     },
@@ -1328,6 +1820,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reminders of a completed task don't fire."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成任务的提醒不会触发。"
           }
         }
       }
@@ -1345,6 +1843,12 @@
             "state" : "translated",
             "value" : "Remove %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除%@"
+          }
         }
       }
     },
@@ -1360,6 +1864,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remove Location"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除地点"
           }
         }
       }
@@ -1377,6 +1887,12 @@
             "state" : "translated",
             "value" : "Remove Reminder"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除提醒"
+          }
         }
       }
     },
@@ -1392,6 +1908,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Save"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存储"
           }
         }
       }
@@ -1409,6 +1931,12 @@
             "state" : "translated",
             "value" : "Saved Locations"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已存储的地点"
+          }
         }
       }
     },
@@ -1424,6 +1952,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Search Results"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索结果"
           }
         }
       }
@@ -1441,6 +1975,12 @@
             "state" : "translated",
             "value" : "Searching…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在搜索…"
+          }
         }
       }
     },
@@ -1456,6 +1996,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Section"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分区"
           }
         }
       }
@@ -1473,6 +2019,12 @@
             "state" : "translated",
             "value" : "Set When: %@?"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设定时间：%@？"
+          }
         }
       }
     },
@@ -1488,6 +2040,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Someday"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "某天"
           }
         }
       }
@@ -1505,6 +2063,12 @@
             "state" : "translated",
             "value" : "Starts %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始于%@"
+          }
         }
       }
     },
@@ -1520,6 +2084,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Subtask added: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已添加子任务：%@"
           }
         }
       }
@@ -1537,6 +2107,12 @@
             "state" : "translated",
             "value" : "Subtasks"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "子任务"
+          }
         }
       }
     },
@@ -1552,6 +2128,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The location can't be read on this device."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法在此设备上读取该地点。"
           }
         }
       }
@@ -1569,6 +2151,12 @@
             "state" : "translated",
             "value" : "The map provider didn't answer. Try again later."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "地图服务提供商没有响应。请稍后再试。"
+          }
         }
       }
     },
@@ -1584,6 +2172,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This Evening"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今晚"
           }
         }
       }
@@ -1601,6 +2195,12 @@
             "state" : "translated",
             "value" : "Today"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
+          }
         }
       }
     },
@@ -1616,6 +2216,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tomorrow"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明天"
           }
         }
       }
@@ -1633,6 +2239,12 @@
             "state" : "translated",
             "value" : "Too many searches. Wait a minute and try again."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索次数过多。请稍等一分钟后重试。"
+          }
         }
       }
     },
@@ -1648,6 +2260,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Use %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用%@"
           }
         }
       }
@@ -1665,6 +2283,12 @@
             "state" : "translated",
             "value" : "Use “%@”"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用“%@”"
+          }
         }
       }
     },
@@ -1680,6 +2304,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uses the date in the title. The title stays as it is."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用标题中的日期。标题保持不变。"
           }
         }
       }
@@ -1697,6 +2327,12 @@
             "state" : "translated",
             "value" : "When"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "时间"
+          }
         }
       }
     },
@@ -1712,6 +2348,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "When I arrive"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到达时"
           }
         }
       }
@@ -1729,6 +2371,12 @@
             "state" : "translated",
             "value" : "When I arrive at %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到达%@时"
+          }
         }
       }
     },
@@ -1744,6 +2392,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "When I leave"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "离开时"
           }
         }
       }
@@ -1761,6 +2415,12 @@
             "state" : "translated",
             "value" : "When I leave %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "离开%@时"
+          }
         }
       }
     },
@@ -1776,6 +2436,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Where"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "地点"
           }
         }
       }
@@ -1793,6 +2459,12 @@
             "state" : "translated",
             "value" : "Within %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 范围内"
+          }
         }
       }
     },
@@ -1809,6 +2481,12 @@
             "state" : "translated",
             "value" : "Yesterday"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "昨天"
+          }
         }
       }
     },
@@ -1824,6 +2502,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "the task’s location"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任务的地点"
           }
         }
       }

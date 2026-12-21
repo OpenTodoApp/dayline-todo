@@ -39,6 +39,18 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "今天有 %lld 个未完成任务"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -55,6 +67,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't open a new task. Open Dayline and add it there."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法打开新任务。请打开 Dayline 并在其中添加。"
           }
         }
       }
@@ -73,6 +91,12 @@
             "state" : "translated",
             "value" : "Due %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 到期"
+          }
         }
       }
     },
@@ -89,6 +113,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New Task"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新任务"
           }
         }
       }
@@ -107,6 +137,12 @@
             "state" : "translated",
             "value" : "No open tasks today"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天没有未完成的任务"
+          }
         }
       }
     },
@@ -123,6 +159,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nothing open"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有未完成的任务"
           }
         }
       }
@@ -141,6 +183,12 @@
             "state" : "translated",
             "value" : "Open Dayline on iPhone"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 iPhone 上打开 Dayline"
+          }
         }
       }
     },
@@ -157,6 +205,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opens Dayline to dictate a task."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 Dayline 以口述任务。"
           }
         }
       }
@@ -175,6 +229,12 @@
             "state" : "translated",
             "value" : "Overdue: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已逾期：%@"
+          }
         }
       }
     },
@@ -192,6 +252,12 @@
             "state" : "translated",
             "value" : "Sign in on iPhone"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 iPhone 上登录"
+          }
         }
       }
     },
@@ -208,6 +274,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Today"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
           }
         }
       }
@@ -250,6 +322,18 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "今天：%lld 个未完成"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -266,6 +350,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Today: nothing open"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天：没有未完成的任务"
           }
         }
       }

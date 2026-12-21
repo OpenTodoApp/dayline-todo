@@ -39,6 +39,18 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 项更改未同步"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -80,6 +92,18 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 项待处理的更改"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -96,6 +120,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Completing or skipping a repeating task needs a connection to your server. Nothing was changed."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成或跳过重复任务需要连接到你的服务器。没有进行任何更改。"
           }
         }
       }
@@ -114,6 +144,12 @@
             "state" : "translated",
             "value" : "Couldn't redo the change"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法重做更改"
+          }
         }
       }
     },
@@ -130,6 +166,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't save the change"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法存储更改"
           }
         }
       }
@@ -148,6 +190,12 @@
             "state" : "translated",
             "value" : "Couldn't undo the change"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法撤销更改"
+          }
         }
       }
     },
@@ -164,6 +212,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dismiss"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭"
           }
         }
       }
@@ -182,6 +236,12 @@
             "state" : "translated",
             "value" : "Last synced %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次同步：%@"
+          }
         }
       }
     },
@@ -198,6 +258,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Loading"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在载入"
           }
         }
       }
@@ -216,6 +282,12 @@
             "state" : "translated",
             "value" : "The task changed in the meantime."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此任务在此期间已发生更改。"
+          }
         }
       }
     },
@@ -232,6 +304,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your role in this shared project doesn't allow this change."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你在此共享项目中的角色不允许进行此更改。"
           }
         }
       }

@@ -14,6 +14,12 @@
             "state": "translated",
             "value": "Start page"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "起始页"
+          }
         }
       }
     },
@@ -29,6 +35,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Applies to new windows on this device. Existing windows reopen where you left off."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "适用于此设备上的新窗口。现有窗口会在你上次离开的位置重新打开。"
           }
         }
       }
@@ -46,6 +58,12 @@
             "state": "translated",
             "value": "Test purchase complete. You haven’t been charged."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测试购买已完成。你未被扣费。"
+          }
         }
       }
     },
@@ -61,6 +79,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Support Dayline"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支持 Dayline"
           }
         }
       }
@@ -78,6 +102,12 @@
             "state": "translated",
             "value": "Dayline is free and open source. A one-time tip helps fund development. All features stay free."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline 免费且开源。一次性打赏可以帮助支持开发。所有功能都将保持免费。"
+          }
         }
       }
     },
@@ -93,6 +123,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Thank you for supporting Dayline!"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "感谢你支持 Dayline！"
           }
         }
       }
@@ -110,6 +146,12 @@
             "state": "translated",
             "value": "Your purchase is awaiting approval."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的购买正在等待批准。"
+          }
         }
       }
     },
@@ -125,6 +167,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "The purchase couldn’t be verified. Check your App Store purchase history."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法验证此次购买。请检查你的 App Store 购买记录。"
           }
         }
       }
@@ -142,6 +190,12 @@
             "state": "translated",
             "value": "Processing purchase…"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在处理购买…"
+          }
         }
       }
     },
@@ -157,6 +211,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "The purchase couldn’t be completed."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法完成购买。"
           }
         }
       }
@@ -174,6 +234,12 @@
             "state": "translated",
             "value": "In-app purchases are disabled on this device."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此设备已停用 App 内购买。"
+          }
         }
       }
     },
@@ -189,6 +255,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tips are currently unavailable."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打赏功能当前不可用。"
           }
         }
       }
@@ -206,6 +278,12 @@
             "state": "translated",
             "value": "Try Again"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重试"
+          }
         }
       }
     },
@@ -221,6 +299,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "This shared task is waiting on this device. Edit it to fit before saving."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个共享的任务正在此设备上等待处理。请先编辑使其符合要求再存储。"
           }
         }
       }
@@ -238,6 +322,12 @@
             "state": "translated",
             "value": "Task title"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任务标题"
+          }
         }
       }
     },
@@ -253,6 +343,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Task notes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任务备注"
           }
         }
       }
@@ -270,6 +366,12 @@
             "state": "translated",
             "value": "The title is too long to sync."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标题过长，无法同步。"
+          }
         }
       }
     },
@@ -285,6 +387,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "The notes are too long to sync."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "备注过长，无法同步。"
           }
         }
       }
@@ -302,6 +410,12 @@
             "state": "translated",
             "value": "Copy Text"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拷贝文本"
+          }
         }
       }
     },
@@ -317,6 +431,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Save to Inbox"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "存储到收件箱"
           }
         }
       }
@@ -334,6 +454,12 @@
             "state": "translated",
             "value": "Review Shared Task"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检查共享的任务"
+          }
         }
       }
     },
@@ -349,6 +475,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Couldn’t update the shared task. Copy your edits before leaving."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法更新共享的任务。离开前请拷贝你的编辑内容。"
           }
         }
       }
@@ -366,6 +498,12 @@
             "state": "translated",
             "value": "App sounds"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应用声音"
+          }
         }
       }
     },
@@ -381,6 +519,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cork"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "软木"
           }
         }
       }
@@ -398,6 +542,12 @@
             "state": "translated",
             "value": "Pearl"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "珍珠"
+          }
         }
       }
     },
@@ -413,6 +563,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Completion sound"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成音效"
           }
         }
       }
@@ -430,6 +586,12 @@
             "state": "translated",
             "value": "Haptic feedback"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "触感反馈"
+          }
         }
       }
     },
@@ -443,6 +605,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ %2$@"
@@ -463,6 +631,12 @@
             "state" : "translated",
             "value" : "1. In the Shortcuts app, make a shortcut with Dayline's “New Task” action."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. 在“快捷指令” App 中，使用 Dayline 的“新任务”操作创建一个快捷指令。"
+          }
         }
       }
     },
@@ -478,6 +652,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "2. Open the shortcut's details and choose Add Keyboard Shortcut."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. 打开该快捷指令的详细信息，然后选择“添加键盘快捷键”。"
           }
         }
       }
@@ -495,6 +675,12 @@
             "state" : "translated",
             "value" : "3. Press the keys you want, for example ⌃⌥⌘N."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. 按下你想要的按键，例如 ⌃⌥⌘N。"
+          }
         }
       }
     },
@@ -510,6 +696,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A Dayline menu command uses this shortcut."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 的某个菜单命令正在使用此快捷键。"
           }
         }
       }
@@ -527,6 +719,12 @@
             "state" : "translated",
             "value" : "About"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关于"
+          }
         }
       }
     },
@@ -542,6 +740,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Accent Colour"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "强调色"
           }
         }
       }
@@ -559,6 +763,12 @@
             "state" : "translated",
             "value" : "Account"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "账户"
+          }
         }
       }
     },
@@ -574,6 +784,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Account & Server"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "账户与服务器"
           }
         }
       }
@@ -591,6 +807,12 @@
             "state" : "translated",
             "value" : "Account and Settings"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "账户与设置"
+          }
         }
       }
     },
@@ -606,6 +828,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Address search"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "地址搜索"
           }
         }
       }
@@ -623,6 +851,12 @@
             "state" : "translated",
             "value" : "Dayline is a client for OpenTodo servers and part of the OpenTodo organisation on GitHub. Some of its logic is adapted from OpenTodo."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 是 OpenTodo 服务器的客户端，也是 GitHub 上 OpenTodo 组织的一部分。其部分逻辑改编自 OpenTodo。"
+          }
         }
       }
     },
@@ -638,6 +872,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Another app already uses this shortcut. Choose another one."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另一个应用已在使用此快捷键。请另选一个。"
           }
         }
       }
@@ -655,6 +895,12 @@
             "state" : "translated",
             "value" : "App Icon"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用图标"
+          }
         }
       }
     },
@@ -671,6 +917,12 @@
             "state" : "translated",
             "value" : "App Shortcuts"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用快捷指令"
+          }
         }
       }
     },
@@ -686,6 +938,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Appearance"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外观"
           }
         }
       }
@@ -704,6 +962,12 @@
             "state" : "translated",
             "value" : "Apple Maps"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 地图"
+          }
         }
       }
     },
@@ -716,6 +980,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Watch"
@@ -736,6 +1006,12 @@
             "state" : "translated",
             "value" : "Apps use this shortcut for full screen."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用使用此快捷键进入全屏。"
+          }
         }
       }
     },
@@ -751,6 +1027,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apps use this shortcut to hide other apps."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用使用此快捷键隐藏其他应用。"
           }
         }
       }
@@ -768,6 +1050,12 @@
             "state" : "translated",
             "value" : "Changes to the demo data aren't kept when Dayline quits. Signing in to your server replaces it."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 退出后不会保留对演示数据的更改。登录你的服务器后，演示数据将被替换。"
+          }
         }
       }
     },
@@ -783,6 +1071,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clear"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除"
           }
         }
       }
@@ -800,6 +1094,12 @@
             "state" : "translated",
             "value" : "Cloudflare sign-in needed"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要登录 Cloudflare"
+          }
         }
       }
     },
@@ -815,6 +1115,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Colour"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "颜色"
           }
         }
       }
@@ -832,6 +1138,12 @@
             "state" : "translated",
             "value" : "Coming Later"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "即将推出"
+          }
         }
       }
     },
@@ -847,6 +1159,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compact"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "紧凑"
           }
         }
       }
@@ -865,6 +1183,12 @@
             "state" : "translated",
             "value" : "Complete subtasks with parent"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成父任务时一并完成子任务"
+          }
         }
       }
     },
@@ -880,6 +1204,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connect a Server…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接服务器…"
           }
         }
       }
@@ -897,6 +1227,12 @@
             "state" : "translated",
             "value" : "Connected"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已连接"
+          }
         }
       }
     },
@@ -912,6 +1248,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connecting…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在连接…"
           }
         }
       }
@@ -929,6 +1271,12 @@
             "state" : "translated",
             "value" : "Connection"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接"
+          }
         }
       }
     },
@@ -944,6 +1292,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copied"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已拷贝"
           }
         }
       }
@@ -961,6 +1315,12 @@
             "state" : "translated",
             "value" : "Copy Diagnostics"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拷贝诊断信息"
+          }
         }
       }
     },
@@ -976,6 +1336,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Day starts at"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一天开始于"
           }
         }
       }
@@ -993,6 +1359,12 @@
             "state" : "translated",
             "value" : "Demo data"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "演示数据"
+          }
         }
       }
     },
@@ -1008,6 +1380,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diagnostics"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "诊断"
           }
         }
       }
@@ -1025,6 +1403,12 @@
             "state" : "translated",
             "value" : "Diagnostics copied"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已拷贝诊断信息"
+          }
         }
       }
     },
@@ -1040,6 +1424,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Done"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
           }
         }
       }
@@ -1057,6 +1447,12 @@
             "state" : "translated",
             "value" : "Every colour stays readable in light and dark mode and with Increase Contrast. Red, orange and green are kept for priorities, deadlines and sync status."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每种颜色在浅色模式、深色模式以及开启“增强对比度”时都清晰可读。红色、橙色和绿色保留给优先级、截止日期和同步状态使用。"
+          }
         }
       }
     },
@@ -1072,6 +1468,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Feedback"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "反馈"
           }
         }
       }
@@ -1089,6 +1491,12 @@
             "state" : "translated",
             "value" : "Grape"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "葡萄"
+          }
         }
       }
     },
@@ -1104,6 +1512,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Graphite"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "石墨"
           }
         }
       }
@@ -1121,6 +1535,12 @@
             "state" : "translated",
             "value" : "Install Dayline on your Apple Watch in the Watch app on this iPhone."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在此 iPhone 上的 Watch App 中，将 Dayline 安装到你的 Apple Watch 上。"
+          }
         }
       }
     },
@@ -1136,6 +1556,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sample tasks on this device"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此设备上的示例任务"
           }
         }
       }
@@ -1153,6 +1579,12 @@
             "state" : "translated",
             "value" : "Iris"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鸢尾"
+          }
         }
       }
     },
@@ -1168,6 +1600,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Keyboard Shortcut"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "键盘快捷键"
           }
         }
       }
@@ -1185,6 +1623,12 @@
             "state" : "translated",
             "value" : "Keyboard shortcut: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "键盘快捷键：%@"
+          }
         }
       }
     },
@@ -1200,6 +1644,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Last problem"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近的问题"
           }
         }
       }
@@ -1217,6 +1667,12 @@
             "state" : "translated",
             "value" : "Last sent"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次发送"
+          }
         }
       }
     },
@@ -1232,6 +1688,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Last synced"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次同步"
           }
         }
       }
@@ -1249,6 +1711,12 @@
             "state" : "translated",
             "value" : "Licences"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "许可"
+          }
         }
       }
     },
@@ -1264,6 +1732,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Live updates"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实时更新"
           }
         }
       }
@@ -1281,6 +1755,12 @@
             "state" : "translated",
             "value" : "Loading…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在载入…"
+          }
         }
       }
     },
@@ -1296,6 +1776,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Location Reminders"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置提醒"
           }
         }
       }
@@ -1313,6 +1799,12 @@
             "state" : "translated",
             "value" : "New API token needed"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要新的 API 令牌"
+          }
         }
       }
     },
@@ -1328,6 +1820,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New tasks go to"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新任务放入"
           }
         }
       }
@@ -1345,6 +1843,12 @@
             "state" : "translated",
             "value" : "No Apple Watch paired"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未配对 Apple Watch"
+          }
         }
       }
     },
@@ -1360,6 +1864,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not connected"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未连接"
           }
         }
       }
@@ -1377,6 +1887,12 @@
             "state" : "translated",
             "value" : "Not reachable"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法访问"
+          }
         }
       }
     },
@@ -1392,6 +1908,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not signed in"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未登录"
           }
         }
       }
@@ -1409,6 +1931,12 @@
             "state" : "translated",
             "value" : "Not synced"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未同步"
+          }
         }
       }
     },
@@ -1424,6 +1952,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not yet"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未"
           }
         }
       }
@@ -1441,6 +1975,12 @@
             "state" : "translated",
             "value" : "Notifications"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知"
+          }
         }
       }
     },
@@ -1456,6 +1996,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ocean"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "海洋"
           }
         }
       }
@@ -1473,6 +2019,12 @@
             "state" : "translated",
             "value" : "Offline"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "离线"
+          }
         }
       }
     },
@@ -1488,6 +2040,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "On this device"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此设备上"
           }
         }
       }
@@ -1505,6 +2063,12 @@
             "state" : "translated",
             "value" : "On this device until you save"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存储前保留在此设备上"
+          }
         }
       }
     },
@@ -1520,6 +2084,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Only when you copy them"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅在你拷贝时"
           }
         }
       }
@@ -1538,6 +2108,12 @@
             "state" : "translated",
             "value" : "Only when you tap “Open in Maps” is that one place handed to Apple Maps. Address search still never uses Apple."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有当你轻点“在地图中打开”时，才会将该地点交给 Apple 地图。地址搜索始终不会使用 Apple 的服务。"
+          }
         }
       }
     },
@@ -1554,6 +2130,12 @@
             "state" : "translated",
             "value" : "Open Quick Entry"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开快速输入"
+          }
         }
       }
     },
@@ -1569,6 +2151,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Shortcuts"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开快捷指令"
           }
         }
       }
@@ -1587,6 +2175,12 @@
             "state" : "translated",
             "value" : "Open in Maps"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在地图中打开"
+          }
         }
       }
     },
@@ -1602,6 +2196,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opens dayline-todo.app in your browser."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在浏览器中打开 dayline-todo.app。"
           }
         }
       }
@@ -1619,6 +2219,12 @@
             "state" : "translated",
             "value" : "Opens the public feedback tracker on GitHub in your browser. Only the app version, the kind of device and the system version are filled in."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在浏览器中打开 GitHub 上的公开反馈追踪页面。只会预先填写应用版本、设备类型和系统版本。"
+          }
         }
       }
     },
@@ -1634,6 +2240,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline isn't installed"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未安装 Dayline"
           }
         }
       }
@@ -1651,6 +2263,12 @@
             "state" : "translated",
             "value" : "Or with the Shortcuts App"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "或使用“快捷指令” App"
+          }
         }
       }
     },
@@ -1666,6 +2284,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pick up groceries"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "去买菜"
           }
         }
       }
@@ -1683,6 +2307,12 @@
             "state" : "translated",
             "value" : "Press the shortcut in any app to open Quick Entry. While recording, Esc stops and Delete removes the shortcut."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在任意应用中按下此快捷键即可打开快速输入。录制时，按 Esc 停止，按 Delete 移除快捷键。"
+          }
         }
       }
     },
@@ -1698,6 +2328,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privacy"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐私"
           }
         }
       }
@@ -1715,6 +2351,12 @@
             "state" : "translated",
             "value" : "Privacy Policy"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐私政策"
+          }
         }
       }
     },
@@ -1730,6 +2372,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quick Add"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速添加"
           }
         }
       }
@@ -1747,6 +2395,12 @@
             "state" : "translated",
             "value" : "Quick Add starts in the list you're in: a project adds to it, Today and Upcoming set the day, everything else goes to the Inbox."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速添加会从你当前所在的列表开始：在项目中会添加到该项目，在“今天”和“即将到来”中会设定日期，其他情况则放入收件箱。"
+          }
         }
       }
     },
@@ -1759,6 +2413,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ramble"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ramble"
@@ -1779,6 +2439,12 @@
             "state" : "translated",
             "value" : "Recognise dates, priorities and #projects"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "识别日期、优先级和 #项目"
+          }
         }
       }
     },
@@ -1794,6 +2460,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Record Shortcut"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "录制快捷键"
           }
         }
       }
@@ -1811,6 +2483,12 @@
             "state" : "translated",
             "value" : "Reminders when you arrive or leave a place aren't built yet."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到达或离开某地时的提醒尚未推出。"
+          }
         }
       }
     },
@@ -1826,6 +2504,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remove Local Copy…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除本地副本…"
           }
         }
       }
@@ -1843,6 +2527,12 @@
             "state" : "translated",
             "value" : "Report a Problem"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "报告问题"
+          }
         }
       }
     },
@@ -1858,6 +2548,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Restore Default"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复默认"
           }
         }
       }
@@ -1875,6 +2571,12 @@
             "state" : "translated",
             "value" : "Retry Failed Changes"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重试失败的更改"
+          }
         }
       }
     },
@@ -1890,6 +2592,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Search"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索"
           }
         }
       }
@@ -1907,6 +2615,12 @@
             "state" : "translated",
             "value" : "Send Today Now"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立即发送“今天”"
+          }
         }
       }
     },
@@ -1922,6 +2636,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Server"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器"
           }
         }
       }
@@ -1939,6 +2659,12 @@
             "state" : "translated",
             "value" : "Server unreachable"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法访问服务器"
+          }
         }
       }
     },
@@ -1954,6 +2680,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Server version"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器版本"
           }
         }
       }
@@ -1971,6 +2703,12 @@
             "state" : "translated",
             "value" : "Settings"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置"
+          }
         }
       }
     },
@@ -1986,6 +2724,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shortcuts & Siri"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快捷指令与 Siri"
           }
         }
       }
@@ -2003,6 +2747,12 @@
             "state" : "translated",
             "value" : "Show Licence…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示许可…"
+          }
         }
       }
     },
@@ -2018,6 +2768,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show Welcome"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示欢迎页"
           }
         }
       }
@@ -2035,6 +2791,12 @@
             "state" : "translated",
             "value" : "Clear"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "透明"
+          }
         }
       }
     },
@@ -2050,6 +2812,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sidebar icons"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "边栏图标"
           }
         }
       }
@@ -2067,6 +2835,12 @@
             "state" : "translated",
             "value" : "Sign Out…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出登录…"
+          }
         }
       }
     },
@@ -2082,6 +2856,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Signed in"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已登录"
           }
         }
       }
@@ -2099,6 +2879,12 @@
             "state" : "translated",
             "value" : "Signed in as"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录身份"
+          }
         }
       }
     },
@@ -2114,6 +2900,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Status"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "状态"
           }
         }
       }
@@ -2131,6 +2923,12 @@
             "state" : "translated",
             "value" : "Suggest a Feature"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "建议新功能"
+          }
         }
       }
     },
@@ -2146,6 +2944,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sync"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步"
           }
         }
       }
@@ -2163,6 +2967,12 @@
             "state" : "translated",
             "value" : "Sync Now"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立即同步"
+          }
         }
       }
     },
@@ -2179,6 +2989,12 @@
             "state" : "translated",
             "value" : "Sync problem"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步问题"
+          }
         }
       }
     },
@@ -2194,6 +3010,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Syncing…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在同步…"
           }
         }
       }
@@ -2212,6 +3034,12 @@
             "state" : "translated",
             "value" : "Tasks"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任务"
+          }
         }
       }
     },
@@ -2227,6 +3055,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Teal"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水鸭蓝"
           }
         }
       }
@@ -2244,6 +3078,12 @@
             "state" : "translated",
             "value" : "Task text size"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任务文字大小"
+          }
         }
       }
     },
@@ -2259,6 +3099,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tasks sync with your server, through Cloudflare if configured. Apple handles optional tips. No analytics or tracking."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任务会与你的服务器同步（若已配置，则经由 Cloudflare）。可选的打赏由 Apple 处理。没有分析或跟踪。"
           }
         }
       }
@@ -2276,6 +3122,12 @@
             "state" : "translated",
             "value" : "The key then opens Quick Add over any app."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "之后按下该按键即可在任意应用上方打开快速添加。"
+          }
         }
       }
     },
@@ -2291,6 +3143,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The list you're in"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前所在的列表"
           }
         }
       }
@@ -2308,6 +3166,12 @@
             "state" : "translated",
             "value" : "The screens Dayline showed when you first opened it."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你首次打开 Dayline 时看到的页面。"
+          }
         }
       }
     },
@@ -2323,6 +3187,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This is sample data; it doesn't sync with a server."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这是示例数据，不会与服务器同步。"
           }
         }
       }
@@ -2340,6 +3210,12 @@
             "state" : "translated",
             "value" : "Today & Upcoming"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天与即将到来"
+          }
         }
       }
     },
@@ -2355,6 +3231,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Today goes to your Watch whenever it changes. Send it now if your Watch shows an older list."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每当“今天”发生变化时，都会发送到你的手表。如果手表上显示的是旧列表，请立即发送。"
           }
         }
       }
@@ -2372,6 +3254,12 @@
             "state" : "translated",
             "value" : "Today on Apple Watch"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch 上的“今天”"
+          }
         }
       }
     },
@@ -2387,6 +3275,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Today sent to Apple Watch"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已将“今天”发送到 Apple Watch"
           }
         }
       }
@@ -2404,6 +3298,12 @@
             "state" : "translated",
             "value" : "Type the shortcut"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入快捷键"
+          }
         }
       }
     },
@@ -2419,6 +3319,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Typing in Quick Add"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在快速添加中输入"
           }
         }
       }
@@ -2436,6 +3342,12 @@
             "state" : "translated",
             "value" : "Unencrypted connection"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未加密的连接"
+          }
         }
       }
     },
@@ -2451,6 +3363,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unknown"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未知"
           }
         }
       }
@@ -2468,6 +3386,12 @@
             "state" : "translated",
             "value" : "Up to date"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已是最新"
+          }
         }
       }
     },
@@ -2483,6 +3407,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Use at least two of ⌃, ⌥ and ⌘, so the shortcut doesn't type a character or start a menu command."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请至少使用 ⌃、⌥ 和 ⌘ 中的两个，以免快捷键输入字符或触发菜单命令。"
           }
         }
       }
@@ -2500,6 +3430,12 @@
             "state" : "translated",
             "value" : "Version"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本"
+          }
         }
       }
     },
@@ -2515,6 +3451,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Versions, sync state and recent error codes, for a bug report. Never tokens, cookies, your server's address or task text."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本、同步状态和最近的错误代码，用于提交错误报告。绝不包含令牌、Cookie、服务器地址或任务文本。"
           }
         }
       }
@@ -2532,6 +3474,12 @@
             "state" : "translated",
             "value" : "Waiting for sign-in"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等待登录"
+          }
         }
       }
     },
@@ -2547,6 +3495,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Waiting to send"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等待发送"
           }
         }
       }
@@ -2564,6 +3518,12 @@
             "state" : "translated",
             "value" : "Weekend"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "周末"
+          }
         }
       }
     },
@@ -2579,6 +3539,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "What Leaves This Device"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "哪些内容会离开此设备"
           }
         }
       }
@@ -2596,6 +3562,12 @@
             "state" : "translated",
             "value" : "What you type in Where. Never Apple, never your position."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你在“地点”中输入的内容。绝不会发送给 Apple，也绝不包含你的位置。"
+          }
         }
       }
     },
@@ -2611,6 +3583,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "With recognition on, your server reads your Quick Add text when you're online. Offline, this device reads it."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启识别后，联网时由你的服务器读取快速添加的文本；离线时由此设备读取。"
           }
         }
       }
@@ -2628,6 +3606,12 @@
             "state" : "translated",
             "value" : "You're signed out. Your Watch says so and keeps no changes until you sign in."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你已退出登录。你的手表会显示这一状态，并且在你登录之前不会保留任何更改。"
+          }
         }
       }
     },
@@ -2643,6 +3627,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your Watch shows Today from this iPhone and sends its changes here. When it's out of range, both wait until it's back."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手表会显示此 iPhone 上的“今天”，并将更改发送到这里。超出范围时，两者都会等待重新连接。"
           }
         }
       }
@@ -2660,6 +3650,12 @@
             "state" : "translated",
             "value" : "Your server and its map provider"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的服务器及其地图服务提供商"
+          }
         }
       }
     },
@@ -2675,6 +3671,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your server and this device"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的服务器和此设备"
           }
         }
       }
@@ -2692,6 +3694,12 @@
             "state" : "translated",
             "value" : "Your tasks"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的任务"
+          }
         }
       }
     },
@@ -2707,6 +3715,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your tasks stay on your server. This device forgets your sign-in and its copy; if changes haven't been sent yet, you're asked first."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的任务会保留在服务器上。此设备会清除你的登录信息及其本地副本；如果有尚未发送的更改，会先询问你。"
           }
         }
       }
@@ -2724,6 +3738,12 @@
             "state" : "translated",
             "value" : "Your tasks stay on your server. This device forgets your sign-in and its copy; if changes haven't been sent yet, you're asked first."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的任务会保留在服务器上。此设备会清除你的登录信息及其本地副本；如果有尚未发送的更改，会先询问你。"
+          }
         }
       }
     },
@@ -2739,6 +3759,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS uses this shortcut for Emoji & Symbols."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 将此快捷键用于“表情与符号”。"
           }
         }
       }
@@ -2756,6 +3782,12 @@
             "state" : "translated",
             "value" : "macOS uses this shortcut for an accessibility feature."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 将此快捷键用于某项辅助功能。"
+          }
         }
       }
     },
@@ -2771,6 +3803,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS uses this shortcut for screenshots."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 将此快捷键用于截屏。"
           }
         }
       }
@@ -2788,6 +3826,12 @@
             "state" : "translated",
             "value" : "macOS uses this shortcut to force quit apps."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 将此快捷键用于强制退出应用。"
+          }
         }
       }
     },
@@ -2803,6 +3847,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS uses this shortcut to lock the screen."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 将此快捷键用于锁定屏幕。"
           }
         }
       }
@@ -2820,6 +3870,12 @@
             "state" : "translated",
             "value" : "macOS uses this shortcut to open a Finder search window."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 将此快捷键用于打开“访达”搜索窗口。"
+          }
         }
       }
     },
@@ -2835,6 +3891,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS uses this shortcut to show and hide the Dock."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 将此快捷键用于显示和隐藏程序坞。"
           }
         }
       }
@@ -2852,6 +3914,12 @@
             "state" : "translated",
             "value" : "macOS uses this shortcut to switch input sources."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 将此快捷键用于切换输入法。"
+          }
         }
       }
     },
@@ -2867,6 +3935,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“Add Task” adds a task without opening the app; “New Task” opens Quick Add. Ask Siri, search in Spotlight or put one on the Action Button."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“添加任务”无需打开应用即可添加任务；“新任务”会打开快速添加。你可以询问 Siri、在聚焦搜索中搜索，或将其设置到操作按钮上。"
           }
         }
       }
@@ -2884,6 +3958,12 @@
             "state" : "translated",
             "value" : "“Add Task” adds a task without opening the app; “New Task” opens Quick Add. Find them in Spotlight and the Shortcuts app."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“添加任务”无需打开应用即可添加任务；“新任务”会打开快速添加。你可以在聚焦搜索和“快捷指令” App 中找到它们。"
+          }
         }
       }
     },
@@ -2899,6 +3979,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“Weekend” in the When picker moves a task to this day."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“时间”选择器中的“周末”会将任务移到这一天。"
           }
         }
       }

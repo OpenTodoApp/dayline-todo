@@ -14,6 +14,12 @@
             "state" : "translated",
             "value" : "%lld Tasks Selected"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已选择 %lld 个任务"
+          }
         }
       }
     },
@@ -29,6 +35,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose an action in the Task menu or the context menu to apply it to all of them."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在“任务”菜单或快捷菜单中选择一个操作，即可将其应用到所有选中的任务。"
           }
         }
       }
@@ -46,6 +58,12 @@
             "state" : "translated",
             "value" : "Completed %lld tasks"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成 %lld 个任务"
+          }
         }
       }
     },
@@ -61,6 +79,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Completing a repeating task needs a connection to your server."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成重复任务需要连接到你的服务器。"
           }
         }
       }
@@ -78,6 +102,12 @@
             "state" : "translated",
             "value" : "Couldn't save %lld changes"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法存储 %lld 项更改"
+          }
         }
       }
     },
@@ -93,6 +123,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deleted %lld tasks"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已删除 %lld 个任务"
           }
         }
       }
@@ -110,6 +146,12 @@
             "state" : "translated",
             "value" : "Marked %lld tasks as not done"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已将 %lld 个任务标记为未完成"
+          }
         }
       }
     },
@@ -125,6 +167,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Move %lld tasks to"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将 %lld 个任务移到"
           }
         }
       }

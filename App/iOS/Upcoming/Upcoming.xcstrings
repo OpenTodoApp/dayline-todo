@@ -38,6 +38,18 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 个任务"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -53,6 +65,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld Waiting"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 项等待中"
           }
         }
       }
@@ -70,6 +88,12 @@
             "state" : "translated",
             "value" : "Add Task"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加任务"
+          }
         }
       }
     },
@@ -85,6 +109,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add Task on %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在%@添加任务"
           }
         }
       }
@@ -102,6 +132,12 @@
             "state" : "translated",
             "value" : "Lists the tasks parked in Someday or starting later."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "列出放在“某天”或稍后开始的任务。"
+          }
         }
       }
     },
@@ -117,6 +153,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lists the tasks you can work on now."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "列出你现在就可以处理的任务。"
           }
         }
       }
@@ -134,6 +176,12 @@
             "state" : "translated",
             "value" : "Nothing planned"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有计划"
+          }
         }
       }
     },
@@ -149,6 +197,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nothing planned for the next days"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接下来几天没有计划"
           }
         }
       }
@@ -166,6 +220,12 @@
             "state" : "translated",
             "value" : "Show the Available Tasks"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示可用的任务"
+          }
         }
       }
     },
@@ -181,6 +241,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tasks with a date after today, or planned for a week, month or quarter, show up here."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日期在今天之后，或计划在某周、某月或某季度完成的任务会显示在这里。"
           }
         }
       }
@@ -198,6 +264,12 @@
             "state" : "translated",
             "value" : "Time Sectors"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "时间区段"
+          }
         }
       }
     },
@@ -214,6 +286,12 @@
             "state" : "translated",
             "value" : "Tomorrow"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明天"
+          }
         }
       }
     },
@@ -229,6 +307,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Upcoming"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "即将到来"
           }
         }
       }

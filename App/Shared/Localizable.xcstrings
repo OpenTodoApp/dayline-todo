@@ -14,6 +14,12 @@
             "state": "translated",
             "value": "Origin"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "来源"
+          }
         }
       }
     },
@@ -29,6 +35,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Encrypted origin"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已加密的来源"
           }
         }
       }
@@ -46,6 +58,12 @@
             "state": "translated",
             "value": "Email"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电子邮件"
+          }
         }
       }
     },
@@ -61,6 +79,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Import"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入"
           }
         }
       }
@@ -78,6 +102,12 @@
             "state": "translated",
             "value": "Form"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "表单"
+          }
         }
       }
     },
@@ -93,6 +123,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Note"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "备注"
           }
         }
       }
@@ -110,6 +146,12 @@
             "state": "translated",
             "value": "Issue"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "问题"
+          }
         }
       }
     },
@@ -126,6 +168,12 @@
             "state": "translated",
             "value": "Link"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "链接"
+          }
         }
       }
     },
@@ -141,6 +189,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "All done for today."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天的任务都完成了。"
           }
         }
       }
@@ -182,6 +236,18 @@
               }
             }
           }
+        },
+        "zh-Hans": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld 个待整理"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -197,6 +263,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Account"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "账户"
           }
         }
       }
@@ -214,6 +286,12 @@
             "state": "translated",
             "value": "Account and Settings"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "账户与设置"
+          }
         }
       }
     },
@@ -229,6 +307,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Completed: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已完成：%@"
           }
         }
       }
@@ -246,6 +330,12 @@
             "state": "translated",
             "value": "Connection"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接"
+          }
         }
       }
     },
@@ -261,6 +351,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Done"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成"
           }
         }
       }
@@ -278,6 +374,12 @@
             "state": "translated",
             "value": "Due date changed"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "到期日期已更改"
+          }
         }
       }
     },
@@ -293,6 +395,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Inbox"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收件箱"
           }
         }
       }
@@ -310,6 +418,12 @@
             "state": "translated",
             "value": "It may have been deleted on another device."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "它可能已在另一台设备上被删除。"
+          }
         }
       }
     },
@@ -325,6 +439,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Last synced"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次同步"
           }
         }
       }
@@ -342,6 +462,12 @@
             "state": "translated",
             "value": "Marked as not done: %@"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已标记为未完成：%@"
+          }
         }
       }
     },
@@ -357,6 +483,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Moved to %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已移到%@"
           }
         }
       }
@@ -374,6 +506,12 @@
             "state": "translated",
             "value": "Not yet"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未"
+          }
         }
       }
     },
@@ -389,6 +527,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Notes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "备注"
           }
         }
       }
@@ -406,6 +550,12 @@
             "state": "translated",
             "value": "Notes changed"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "备注已更改"
+          }
         }
       }
     },
@@ -421,6 +571,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Overdue"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已逾期"
           }
         }
       }
@@ -438,6 +594,12 @@
             "state": "translated",
             "value": "Priority removed"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已移除优先级"
+          }
         }
       }
     },
@@ -453,6 +615,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Priority set to %lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "优先级已设为 %lld"
           }
         }
       }
@@ -470,6 +638,12 @@
             "state": "translated",
             "value": "Projects"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "项目"
+          }
         }
       }
     },
@@ -485,6 +659,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Remove the date of this repeating task in the OpenTodo web app."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在 OpenTodo 网页版中移除此重复任务的日期。"
           }
         }
       }
@@ -502,6 +682,12 @@
             "state": "translated",
             "value": "Removed from project"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已从项目中移除"
+          }
         }
       }
     },
@@ -517,6 +703,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Search"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索"
           }
         }
       }
@@ -534,6 +726,12 @@
             "state": "translated",
             "value": "Server"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服务器"
+          }
         }
       }
     },
@@ -549,6 +747,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Server version"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服务器版本"
           }
         }
       }
@@ -566,6 +770,12 @@
             "state": "translated",
             "value": "Settings"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置"
+          }
         }
       }
     },
@@ -581,6 +791,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sign Out…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出登录…"
           }
         }
       }
@@ -598,6 +814,12 @@
             "state": "translated",
             "value": "Skip Occurrence"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跳过本次"
+          }
         }
       }
     },
@@ -613,6 +835,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Skipped: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已跳过：%@"
           }
         }
       }
@@ -630,6 +858,12 @@
             "state": "translated",
             "value": "Sync"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同步"
+          }
         }
       }
     },
@@ -645,6 +879,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sync problem"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同步问题"
           }
         }
       }
@@ -662,6 +902,12 @@
             "state": "translated",
             "value": "Task"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任务"
+          }
         }
       }
     },
@@ -677,6 +923,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Task not available"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任务不可用"
           }
         }
       }
@@ -694,6 +946,12 @@
             "state": "translated",
             "value": "That date already has an occurrence of this repeating task."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该日期已有此重复任务的一次重复。"
+          }
         }
       }
     },
@@ -709,6 +967,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "This Evening"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今晚"
           }
         }
       }
@@ -726,6 +990,12 @@
             "state": "translated",
             "value": "This app can't make this change yet."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此应用暂时无法进行此更改。"
+          }
         }
       }
     },
@@ -741,6 +1011,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "This repeating task has no date. Complete it in the OpenTodo web app."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此重复任务没有日期。请在 OpenTodo 网页版中完成它。"
           }
         }
       }
@@ -758,6 +1034,12 @@
             "state": "translated",
             "value": "This repeating task still has open occurrences. Change it in the OpenTodo web app."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此重复任务仍有未完成的重复项。请在 OpenTodo 网页版中更改。"
+          }
         }
       }
     },
@@ -773,6 +1055,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Title"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标题"
           }
         }
       }
@@ -790,6 +1078,12 @@
             "state": "translated",
             "value": "Title changed"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标题已更改"
+          }
         }
       }
     },
@@ -805,6 +1099,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Today"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天"
           }
         }
       }
@@ -822,6 +1122,12 @@
             "state": "translated",
             "value": "Undo"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "撤销"
+          }
         }
       }
     },
@@ -838,6 +1144,12 @@
             "state": "translated",
             "value": "Upcoming"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即将到来"
+          }
         }
       }
     },
@@ -853,6 +1165,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your tasks stay on your server. This device forgets your sign-in and its copy; if changes haven't been sent yet, you're asked first."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的任务会保留在服务器上。此设备会清除你的登录信息及其本地副本；如果有尚未发送的更改，会先询问你。"
           }
         }
       }

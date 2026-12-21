@@ -14,6 +14,12 @@
             "state" : "translated",
             "value" : "Applies the time to the day selected in the calendar"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将时间应用到日历中选中的日期"
+          }
         }
       }
     },
@@ -29,6 +35,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancel"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
           }
         }
       }
@@ -46,6 +58,12 @@
             "state" : "translated",
             "value" : "Choose a Date…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择日期…"
+          }
         }
       }
     },
@@ -61,6 +79,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Date"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日期"
           }
         }
       }
@@ -78,6 +102,12 @@
             "state" : "translated",
             "value" : "Done"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
+          }
         }
       }
     },
@@ -93,6 +123,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Due date removed"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移除到期日期"
           }
         }
       }
@@ -111,6 +147,12 @@
             "state" : "translated",
             "value" : "Include Time"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "包含时间"
+          }
         }
       }
     },
@@ -126,6 +168,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Move All to Today"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部移到今天"
           }
         }
       }
@@ -144,6 +192,12 @@
             "state" : "translated",
             "value" : "Move to Date"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移到日期"
+          }
         }
       }
     },
@@ -159,6 +213,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Move to Next Week"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移到下周"
           }
         }
       }
@@ -176,6 +236,12 @@
             "state" : "translated",
             "value" : "Move to Someday"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移到某天"
+          }
         }
       }
     },
@@ -191,6 +257,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Move to This Evening"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移到今晚"
           }
         }
       }
@@ -208,6 +280,12 @@
             "state" : "translated",
             "value" : "Move to Today"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移到今天"
+          }
         }
       }
     },
@@ -224,6 +302,12 @@
             "state" : "translated",
             "value" : "Move to Tomorrow"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移到明天"
+          }
         }
       }
     },
@@ -239,6 +323,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Move to the Weekend"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移到周末"
           }
         }
       }
@@ -257,6 +347,12 @@
             "state" : "translated",
             "value" : "Moved to %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移到%@"
+          }
         }
       }
     },
@@ -272,6 +368,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Moved to Next Week"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移到下周"
           }
         }
       }
@@ -289,6 +391,12 @@
             "state" : "translated",
             "value" : "Moved to Someday"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移到某天"
+          }
         }
       }
     },
@@ -304,6 +412,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Moved to This Evening"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移到今晚"
           }
         }
       }
@@ -321,6 +435,12 @@
             "state" : "translated",
             "value" : "Moved to Today"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移到今天"
+          }
         }
       }
     },
@@ -336,6 +456,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Moved to Tomorrow"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移到明天"
           }
         }
       }
@@ -353,6 +479,12 @@
             "state" : "translated",
             "value" : "Moved to the Weekend"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移到周末"
+          }
         }
       }
     },
@@ -368,6 +500,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Next Week"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下周"
           }
         }
       }
@@ -385,6 +523,12 @@
             "state" : "translated",
             "value" : "No Date"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无日期"
+          }
         }
       }
     },
@@ -400,6 +544,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plans every overdue task at once"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一次性安排所有逾期任务"
           }
         }
       }
@@ -417,6 +567,12 @@
             "state" : "translated",
             "value" : "Remove Due Date"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除到期日期"
+          }
         }
       }
     },
@@ -432,6 +588,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reschedule"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新安排"
           }
         }
       }
@@ -449,6 +611,12 @@
             "state" : "translated",
             "value" : "Reschedule All…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部重新安排…"
+          }
         }
       }
     },
@@ -464,6 +632,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scrolls to the calendar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "滚动到日历"
           }
         }
       }
@@ -481,6 +655,12 @@
             "state" : "translated",
             "value" : "Set Date"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设定日期"
+          }
         }
       }
     },
@@ -496,6 +676,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Someday"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "某天"
           }
         }
       }
@@ -513,6 +699,12 @@
             "state" : "translated",
             "value" : "Someday parks a task: it leaves Today and the Inbox until you give it a date."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“某天”会暂时搁置任务：在你为它设定日期之前，它不会出现在“今天”和收件箱中。"
+          }
         }
       }
     },
@@ -528,6 +720,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This Evening"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今晚"
           }
         }
       }
@@ -545,6 +743,12 @@
             "state" : "translated",
             "value" : "Time"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "时间"
+          }
         }
       }
     },
@@ -560,6 +764,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Today"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
           }
         }
       }
@@ -577,6 +787,12 @@
             "state" : "translated",
             "value" : "Tomorrow"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明天"
+          }
         }
       }
     },
@@ -592,6 +808,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weekend"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "周末"
           }
         }
       }
@@ -609,6 +831,12 @@
             "state" : "translated",
             "value" : "When"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "时间"
+          }
         }
       }
     },
@@ -624,6 +852,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "When…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "时间…"
           }
         }
       }
