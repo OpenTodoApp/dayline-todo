@@ -1,0 +1,134 @@
+#if os(macOS) && canImport(CommonCrypto)
+import Foundation
+import OpenTodoAPI
+import OpenTodoCredentials
+import OpenTodoModel
+import OpenTodoPersistence
+import OpenTodoSync
+import Testing
+@testable import OpenTodoFeatures
+
+/// Run through scripts/qa/encrypted_loopback.py. The disposable server accepts only
+/// a synthetic account. No URL, existing profile, login Keychain or real token is used.
+@Suite(.enabled(if: ProcessInfo.processInfo.environment["DAYLINE_E2EE_FIXTURE"] != nil))
+struct EncryptedLoopbackTests {
+    private struct Fixture: Decodable, CustomReflectable {
+        let port: UInt16
+        let firstToken: String
+        let secondToken: String
+        let user: String
+
+        var customMirror: Mirror { Mirror(self, children: [:]) }
+    }
+
+    private struct Device {
+        let database: SQLiteLocalStore
+        let transport: EncryptedAccountTransport
+        let engine: SyncEngine
+
+        init(server: ServerAddress, client: OpenTodoClient, user: String) async throws {
+            let store = try SQLiteLocalStore.inMemory()
+            try await store.write { tx in
+                try tx.setSyncMetadata(Data(user.utf8), for: "account_user_id")
+            }
+            let owner = AccountID(rawValue: UUID().uuidString)
+            let account = SignedInAccount(server: server, connectionMode: .tunnelOnly, userID: user)
+            let transport = try EncryptedAccountTransport(
+                account: StoredAccount(id: owner, account: account, signedInAt: Date()), client: client,
+                credentials: InMemoryCredentialStore(),
+                outbox: EncryptedOutbox(accountID: owner.rawValue, server: server.url, store: store))
+            self.database = store
+            self.transport = transport
+            self.engine = SyncEngine(store: store, transport: transport, configuration: .init(automaticSync: false))
+        }
+    }
+
+    @Test("Encrypted offline task round trip with two SQLite clients and a disposable OpenTodo server")
+    func roundTrip() async throws {
+        let path = try #require(ProcessInfo.processInfo.environment["DAYLINE_E2EE_FIXTURE"])
+        let file = URL(fileURLWithPath: path)
+        let fixture = try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: file))
+        let server = try ServerAddress(parsing: "http://127.0.0.1:\(fixture.port)")
+        let config = try #require(ServerConfiguration(baseURL: server.url))
+        func client(_ token: String) -> OpenTodoClient {
+            OpenTodoClient(
+                server: config, transport: URLSessionTransport(timeout: 10) { $0.connectionProxyDictionary = [:] },
+                auth: OpenTodoTokenAuth(token: .init(token)))
+        }
+        let firstClient = client(fixture.firstToken)
+        let secondClient = client(fixture.secondToken)
+        let first = try await Device(server: server, client: firstClient, user: fixture.user)
+        let second = try await Device(server: server, client: secondClient, user: fixture.user)
+        let id = TaskID(UUID().uuidString.lowercased())
+        let title = "Synthetic private trip " + UUID().uuidString
+        let note = "Synthetic private note " + UUID().uuidString
+        let now = Date()
+        let ops = try await first.database.write { tx in
+            try tx.enqueue(
+                [
+                    LocalOp(
+                        entity: .task(id), field: "created_at", value: JSONCoding.encode(JSONCoding.milliseconds(now))),
+                    LocalOp(entity: .task(id), field: "project_id", value: JSONCoding.encode(JSONValue.null)),
+                    LocalOp(entity: .task(id), field: "title", value: JSONCoding.encode(title)),
+                    LocalOp(entity: .task(id), field: "description", value: JSONCoding.encode(note)),
+                ], commandID: nil, now: now)
+        }
+        let locked = await first.engine.sync()
+        try #require(locked.outcome == .credentialsUnavailable)
+        let pending = try await first.database.pendingOps(.sendable, limit: nil)
+        try #require(pending.map(\.id) == ops.map(\.id))
+        try await first.transport.unlock(.passphrase("Dayline cafe\u{301} 🔏"))
+        let uploaded = await first.engine.sync()
+        try #require(uploaded.outcome == .completed)
+        try #require(try await first.database.pendingOps(.all, limit: nil).isEmpty)
+        // Inspect the real server's raw sync reply without the decrypting transport.
+        let raw = try await secondClient.sync(SyncRequest(device: UUID().uuidString, cursor: 0, ops: []))
+        let fields = raw.ops.filter { $0.entityId == id.rawValue }
+        for field in ["title", "description"] {
+            let op = try #require(fields.first { $0.field == field })
+            guard case .string(let value) = op.value, value.hasPrefix("enc:v1:") else {
+                Issue.record("Expected an encrypted content field")
+                return
+            }
+        }
+        let body = String(decoding: try JSONEncoder().encode(raw.ops), as: UTF8.self)
+        try #require(!body.contains(title) && !body.contains(note))
+        try await second.transport.unlock(
+            .recovery("QCAY-FA4E-QWDI-PCEJ-RKFY-ZDMO-R6IJ-DEUT-SSKZ-NF4Y-TGNJ-XHE5-T2PQ-QLMG"))
+        let pulled = await second.engine.sync()
+        try #require(pulled.outcome == .completed)
+        let registers = try await second.database.fieldRegisters().filter { $0.entity == .task(id) }
+        for (field, expected) in [("title", title), ("description", note)] {
+            let stored = try #require(registers.first { $0.field == field })
+            let text = try JSONDecoder().decode(String.self, from: stored.value)
+            try #require(text == expected)
+        }
+        // Reverse the direction and check an edit to a server-confirmed task after relocking.
+        try await first.transport.lock()
+        let revised = "Second client edit " + UUID().uuidString
+        _ = try await second.database.write { tx in
+            try tx.enqueue(
+                [LocalOp(entity: .task(id), field: "title", value: JSONCoding.encode(revised))],
+                commandID: nil, now: Date())
+        }
+        let edited = await second.engine.sync()
+        try #require(edited.outcome == .completed)
+        try #require(try await second.database.pendingOps(.all, limit: nil).isEmpty)
+        let page = try await firstClient.sync(SyncRequest(device: UUID().uuidString, cursor: 0, ops: []))
+        let encoded = String(decoding: try JSONEncoder().encode(page.ops), as: UTF8.self)
+        try #require(!encoded.contains(revised))
+        let stillLocked = await first.engine.sync()
+        try #require(stillLocked.outcome == .credentialsUnavailable)
+        try await first.transport.unlock(.passphrase("Dayline cafe\u{301} 🔏"))
+        let refreshed = await first.engine.sync()
+        try #require(refreshed.outcome == .completed)
+        let updated = try await first.database.fieldRegisters().first { $0.entity == .task(id) && $0.field == "title" }
+        let data = try #require(updated?.value)
+        try #require(try JSONDecoder().decode(String.self, from: data) == revised)
+        try await first.transport.close()
+        try await second.transport.close()
+        // The launcher distinguishes success from a skipped suite or a filter matching no tests.
+        try Data("passed".utf8).write(to: file.appendingPathExtension("result"))
+    }
+}
+#endif
