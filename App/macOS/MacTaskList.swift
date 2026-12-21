@@ -811,20 +811,26 @@ struct MacTaskListColumn: View {
         }
     }
 
-    /// Copy: the titles as text, a line each, as Edit › Copy (⌘C) does.
+    /// Copy: the titles as text, a line each, as Edit › Copy (⌘C) does. Not offered while the
+    /// session keeps the content in the windows (issue #81, ``MacContentExport``).
+    @ViewBuilder
     private func copyItem(_ tasks: [TaskItem]) -> some View {
-        Button {
-            NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString(TaskTitlePresentation.lines(tasks, locale: locale), forType: .string)
-        } label: {
-            Text("Copy", tableName: "Mac")
+        if MacContentExport.isAllowed {
+            Button {
+                guard MacContentExport.isAllowed else { return }
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(TaskTitlePresentation.lines(tasks, locale: locale), forType: .string)
+            } label: {
+                Text("Copy", tableName: "Mac")
+            }
         }
     }
 
-    /// Edit › Copy (⌘C) for the selected tasks; `nil` (dimmed) without any.
+    /// Edit › Copy (⌘C) for the selected tasks; `nil` (dimmed) without any, and while the
+    /// session keeps the content in the windows (issue #81).
     private var copySelection: (() -> [NSItemProvider])? {
         let tasks = selectedTasks
-        guard !tasks.isEmpty else { return nil }
+        guard !tasks.isEmpty, MacContentExport.isAllowed else { return nil }
         let text = TaskTitlePresentation.lines(tasks, locale: locale)
         return { [NSItemProvider(object: text as NSString)] }
     }

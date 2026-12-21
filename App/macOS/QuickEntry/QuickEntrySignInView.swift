@@ -5,25 +5,38 @@ import SwiftUI
 /// What Quick Entry shows while there is no account to save to (signed out, or no
 /// window has opened yet): a short message and Open Dayline, where the user can sign
 /// in. Return opens the app, Esc closes the panel.
+///
+/// Also what it shows while the account session keeps the account's content in the app's
+/// windows (issue #81, ``Reason/unavailable``): locked, still being verified, or a
+/// restricted session. Then nothing of the account is on the panel.
 struct QuickEntrySignInView: View {
+    /// Why the panel shows no form.
+    enum Reason {
+        /// No account to save to.
+        case signedOut
+        /// The account's content stays in the windows for now (issue #81).
+        case unavailable
+    }
+
     /// How large the message may get on the panel's screen.
     let room: QuickEntryRoom
+    var reason: Reason = .signedOut
     let openApp: @MainActor () -> Void
     let onClose: @MainActor () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Label {
-                Text("Sign in to OpenTodo first", tableName: "QuickEntry")
+                headline
                     .font(.title3.weight(.medium))
                     .accessibilityAddTraits(.isHeader)
             } icon: {
-                Image(systemName: "person.crop.circle.badge.exclamationmark")
+                Image(systemName: reason == .signedOut ? "person.crop.circle.badge.exclamationmark" : "lock")
                     .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
             }
 
-            Text("Quick Entry adds tasks to your OpenTodo account.", tableName: "QuickEntry")
+            explanation
                 .foregroundStyle(.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -52,9 +65,24 @@ struct QuickEntrySignInView: View {
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("quick-entry-sign-in")
+        .accessibilityIdentifier(reason == .signedOut ? "quick-entry-sign-in" : "quick-entry-unavailable")
         // The form's surface: inside the screen's visible frame too (U4).
         .quickEntrySurface(room)
+    }
+
+    private var headline: Text {
+        switch reason {
+        case .signedOut: Text("Sign in to OpenTodo first", tableName: "QuickEntry")
+        case .unavailable: Text("Open Dayline to add tasks", tableName: "QuickEntry")
+        }
+    }
+
+    private var explanation: Text {
+        switch reason {
+        case .signedOut: Text("Quick Entry adds tasks to your OpenTodo account.", tableName: "QuickEntry")
+        case .unavailable:
+            Text("Your tasks stay in Dayline's windows until your account is ready.", tableName: "QuickEntry")
+        }
     }
 }
 #endif

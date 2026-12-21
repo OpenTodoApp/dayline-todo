@@ -17,6 +17,22 @@
         }
       }
     },
+    "Dayline Quick Entry" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline-Schnelleingabe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline Quick Entry"
+          }
+        }
+      }
+    },
     "Hide from Menu Bar" : {
       "localizations" : {
         "de" : {
@@ -49,18 +65,18 @@
         }
       }
     },
-    "Dayline Quick Entry" : {
+    "Open Dayline to add tasks" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dayline-Schnelleingabe"
+            "value" : "Öffne Dayline, um Aufgaben hinzuzufügen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dayline Quick Entry"
+            "value" : "Open Dayline to add tasks"
           }
         }
       }
@@ -125,6 +141,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sign in to Dayline first"
+          }
+        }
+      }
+    },
+    "Your tasks stay in Dayline's windows until your account is ready." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Aufgaben bleiben in den Fenstern von Dayline, bis dein Konto bereit ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your tasks stay in Dayline's windows until your account is ready."
           }
         }
       }

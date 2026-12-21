@@ -767,7 +767,8 @@ struct MacShell: View {
             showsCompleted: selectedProjectID.map { completedVisibility.showsCompleted(in: $0) },
             isInspectorShown: inspectorColumn,
             offersInspector: offersInspector,
-            canPrint: MacListPrintout.isPrintable(sidebarSelection, isSearching: isSearching),
+            canPrint: MacContentExport.isAllowed
+                && MacListPrintout.isPrintable(sidebarSelection, isSearching: isSearching),
             selection: taskMenuCommands.map(MacSelectionMenu.init),
             project: isCovered ? nil : projectCommands.map(MacProjectMenu.init),
             canRetrySync: (lists.status.status?.failedChangeCount ?? 0) > 0)
@@ -812,6 +813,8 @@ struct MacShell: View {
 
     /// File › Print… (audit F-20): the list as it stands now, in the print panel over this window.
     private func printList() {
+        // Issue #81: a restricted session prints nothing; the menu item is dimmed already.
+        guard MacContentExport.isAllowed else { return }
         let source = MacListPrintout(
             lists: lists, item: sidebarSelection, isSearching: isSearching, project: project,
             projectCompleted: shownProjectCompleted, completed: completed, filterRows: shownTasks.filterRows,
@@ -821,9 +824,10 @@ struct MacShell: View {
     }
 
     /// What Services sends (audit F-20): the selected tasks the Task menu would act on, read
-    /// only ones included, as text; `nil` without any, and under Quick Add or a sheet.
+    /// only ones included, as text; `nil` without any, under Quick Add or a sheet, and while
+    /// the session keeps the content in the windows (issue #81).
     private func servicesText() -> String? {
-        guard !isCovered else { return nil }
+        guard !isCovered, MacContentExport.isAllowed else { return nil }
         let tasks = BulkSelection(selection, in: shownTasks.menuRows(visibleTasks, selection: selection)).tasks
         return tasks.isEmpty ? nil : TaskPrintout.servicesText(tasks, locale: locale)
     }

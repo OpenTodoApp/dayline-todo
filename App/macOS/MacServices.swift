@@ -27,6 +27,10 @@ final class MacServices: NSObject, NSServicesMenuRequestor {
     /// The commands of the window that appears active: its selection is what Services sends.
     private weak var activeWindow: MacWindowCommands?
 
+    /// Whether the selection may leave the app now (issue #81, ``MacContentExport``): read at
+    /// every request, so a restricted session never sends titles or notes to another app.
+    var allowsExport: @MainActor () -> Bool = { MacContentExport.isAllowed }
+
     /// Registers the text the app can send and the provider of New Task in Dayline. At launch.
     func start() {
         NSApp.registerServicesMenuSendTypes([.string], returnTypes: [])
@@ -44,18 +48,23 @@ final class MacServices: NSObject, NSServicesMenuRequestor {
     }
 
     /// The requestor for `sendType`: this object while the active window has selected tasks
-    /// and nothing is to come back. `nil` lets AppKit dim the text services.
+    /// and nothing is to come back. `nil` lets AppKit dim the text services, also while the
+    /// session keeps the content in the windows (issue #81).
     func requestor(sendType: NSPasteboard.PasteboardType?, returnType: NSPasteboard.PasteboardType?) -> Any? {
-        guard returnType == nil, sendType == .string, let text = activeWindow?.servicesText(), !text.isEmpty else {
-            return nil
-        }
+        guard returnType == nil, sendType == .string, exportableText() != nil else { return nil }
         return self
     }
 
     func writeSelection(to pboard: NSPasteboard, types: [NSPasteboard.PasteboardType]) -> Bool {
-        guard types.contains(.string), let text = activeWindow?.servicesText(), !text.isEmpty else { return false }
+        guard types.contains(.string), let text = exportableText() else { return false }
         pboard.clearContents()
         return pboard.setString(text, forType: .string)
+    }
+
+    /// The active window's selection as text, if there is any and it may leave the app.
+    private func exportableText() -> String? {
+        guard allowsExport(), let text = activeWindow?.servicesText(), !text.isEmpty else { return nil }
+        return text
     }
 }
 
