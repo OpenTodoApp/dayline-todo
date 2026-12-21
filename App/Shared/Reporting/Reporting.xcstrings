@@ -21,6 +21,12 @@
             "value": "%@ (invitado)"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (invité)"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -47,6 +53,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ registrado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ suivi"
           }
         },
         "zh-Hans": {
@@ -108,6 +120,24 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld añadidas"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ajoutée"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ajoutées"
                 }
               }
             }
@@ -183,6 +213,24 @@
             }
           }
         },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld modification"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld modifications"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans": {
           "variations": {
             "plural": {
@@ -253,6 +301,24 @@
             }
           }
         },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld commentaire"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld commentaires"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans": {
           "variations": {
             "plural": {
@@ -287,6 +353,12 @@
             "value": "%lld completadas"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld terminées"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -313,6 +385,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld seleccionadas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sélectionnées"
           }
         },
         "zh-Hans": {
@@ -343,6 +421,12 @@
             "value": "La actividad no está disponible para este espacio de trabajo"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’activité n’est pas disponible pour cet espace de travail"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -369,6 +453,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "La actividad necesita volver a iniciar sesión"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’activité nécessite une nouvelle connexion"
           }
         },
         "zh-Hans": {
@@ -399,6 +489,12 @@
             "value": "Añadida"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoutée"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -425,6 +521,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Todos los proyectos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les projets"
           }
         },
         "zh-Hans": {
@@ -455,6 +557,12 @@
             "value": "Todos los tipos"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les types"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -481,6 +589,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Todos los cambios"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toutes les modifications"
           }
         },
         "zh-Hans": {
@@ -511,6 +625,12 @@
             "value": "Archivado"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivé"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -537,6 +657,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Asignada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attribuée"
           }
         },
         "zh-Hans": {
@@ -567,6 +693,12 @@
             "value": "Asignada a %@"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attribuée à %@"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -593,6 +725,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Asignada a ti"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attribuée à vous"
           }
         },
         "zh-Hans": {
@@ -623,6 +761,12 @@
             "value": "Asignación eliminada"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attribution retirée"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -649,6 +793,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Asignaciones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attributions"
           }
         },
         "zh-Hans": {
@@ -679,6 +829,12 @@
             "value": "Automatización"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatisation"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -705,6 +861,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cambiada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifiée"
           }
         },
         "zh-Hans": {
@@ -735,6 +897,12 @@
             "value": "Comentario añadido"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commentaire ajouté"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -761,6 +929,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Comentario eliminado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commentaire supprimé"
           }
         },
         "zh-Hans": {
@@ -791,6 +965,12 @@
             "value": "Comentario editado"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commentaire modifié"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -817,6 +997,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Comentarios"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commentaires"
           }
         },
         "zh-Hans": {
@@ -847,6 +1033,12 @@
             "value": "Completada"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminée"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -873,6 +1065,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No se ha podido cargar la actividad del servidor"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de charger l’activité du serveur"
           }
         },
         "zh-Hans": {
@@ -903,6 +1101,12 @@
             "value": "Personalizado"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personnalisée"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -929,6 +1133,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eliminada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimée"
           }
         },
         "zh-Hans": {
@@ -959,6 +1169,12 @@
             "value": "Dependencias cambiadas"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dépendances modifiées"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -985,6 +1201,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Editada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifiée"
           }
         },
         "zh-Hans": {
@@ -1015,6 +1237,12 @@
             "value": "Cifrado"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiffré"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1041,6 +1269,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Proyecto cifrado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projet chiffré"
           }
         },
         "zh-Hans": {
@@ -1071,6 +1305,12 @@
             "value": "Todos"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout le monde"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1097,6 +1337,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Desde"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du"
           }
         },
         "zh-Hans": {
@@ -1127,6 +1373,12 @@
             "value": "Invitado"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invité"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1153,6 +1405,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Entrada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boîte de réception"
           }
         },
         "zh-Hans": {
@@ -1183,6 +1441,12 @@
             "value": "Se ha eliminado o ya no tienes acceso a su proyecto."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elle a été supprimée, ou vous n’avez plus accès à son projet."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1209,6 +1473,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Últimos 30 días"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 derniers jours"
           }
         },
         "zh-Hans": {
@@ -1239,6 +1509,12 @@
             "value": "Últimos 7 días"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 derniers jours"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1265,6 +1541,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cargar actividad anterior"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charger l’activité plus ancienne"
           }
         },
         "zh-Hans": {
@@ -1295,6 +1577,12 @@
             "value": "Cargando actividad…"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chargement de l’activité…"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1321,6 +1609,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Marcada como no completada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marquée comme non terminée"
           }
         },
         "zh-Hans": {
@@ -1351,6 +1645,12 @@
             "value": "Movida"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplacée"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1377,6 +1677,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sin actividad"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune activité"
           }
         },
         "zh-Hans": {
@@ -1407,6 +1713,12 @@
             "value": "No hay actividad del servidor aquí"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune activité du serveur ici"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1435,6 +1747,12 @@
             "value": "Nada en este período coincide con los filtros."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien dans cette période ne correspond aux filtres."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1458,6 +1776,12 @@
           }
         },
         "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "OK"
@@ -1491,6 +1815,12 @@
             "value": "Sin conexión"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hors ligne"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1517,6 +1847,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No se ha podido cargar la actividad anterior."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’activité plus ancienne n’a pas pu être chargée."
           }
         },
         "zh-Hans": {
@@ -1547,6 +1883,12 @@
             "value": "Solo se cuenta la actividad cargada hasta ahora."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seule l’activité chargée jusqu’ici est comptée."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1573,6 +1915,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Abre la tarea"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre la tâche"
           }
         },
         "zh-Hans": {
@@ -1603,6 +1951,12 @@
             "value": "Otros cambios"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autres modifications"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1629,6 +1983,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Período"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Période"
           }
         },
         "zh-Hans": {
@@ -1659,6 +2019,12 @@
             "value": "Persona"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personne"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1685,6 +2051,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Persona no registrada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personne non enregistrée"
           }
         },
         "zh-Hans": {
@@ -1715,6 +2087,12 @@
             "value": "Proyecto"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projet"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1741,6 +2119,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Proyecto añadido"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projet ajouté"
           }
         },
         "zh-Hans": {
@@ -1771,6 +2155,12 @@
             "value": "Proyecto eliminado"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projet supprimé"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1797,6 +2187,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enlace público"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lien public"
           }
         },
         "zh-Hans": {
@@ -1827,6 +2223,12 @@
             "value": "Informes"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rapports"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1853,6 +2255,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reprogramada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replanifiée"
           }
         },
         "zh-Hans": {
@@ -1883,6 +2291,12 @@
             "value": "Restaurada"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurée"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1909,6 +2323,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Otra persona"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quelqu’un d’autre"
           }
         },
         "zh-Hans": {
@@ -1939,6 +2359,12 @@
             "value": "Resumen"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Résumé"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1965,6 +2391,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "La tarea no está en este dispositivo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tâche absente de cet appareil"
           }
         },
         "zh-Hans": {
@@ -1995,6 +2427,12 @@
             "value": "Equipo"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Équipe"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2021,6 +2459,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Estos cambios se cargaron antes. Faltan los más recientes hasta que el servidor responda."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ces modifications ont été chargées plus tôt. Les plus récentes manquent jusqu’à ce que le serveur réponde."
           }
         },
         "zh-Hans": {
@@ -2051,6 +2495,12 @@
             "value": "Esta lista está incompleta. Solo muestra lo que guarda este dispositivo: tareas y proyectos añadidos o eliminados, tareas completadas y comentarios. Faltan otros cambios y algunos nombres."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette liste est incomplète. Elle montre seulement ce que cet appareil stocke : tâches et projets ajoutés ou supprimés, tâches terminées et commentaires. Les autres modifications et certains noms manquent."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2077,6 +2527,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tiempo registrado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temps suivi"
           }
         },
         "zh-Hans": {
@@ -2107,6 +2563,12 @@
             "value": "Hasta"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Au"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2133,6 +2595,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hoy"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aujourd’hui"
           }
         },
         "zh-Hans": {
@@ -2163,6 +2631,12 @@
             "value": "%@ registrado"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ suivi"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2189,6 +2663,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tiempo registrado cambiado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temps suivi modifié"
           }
         },
         "zh-Hans": {
@@ -2219,6 +2699,12 @@
             "value": "Reintentar"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réessayer"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2245,6 +2731,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tipo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type"
           }
         },
         "zh-Hans": {
@@ -2275,6 +2767,12 @@
             "value": "Desarchivado"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désarchivé"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2301,6 +2799,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sin título"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans titre"
           }
         },
         "zh-Hans": {
@@ -2331,6 +2835,12 @@
             "value": "Sin persona"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans personne"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2359,6 +2869,12 @@
             "value": "Ayer"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2385,6 +2901,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tú"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous"
           }
         },
         "zh-Hans": {

@@ -21,6 +21,12 @@
             "value" : "Completar"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminer"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -47,6 +53,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Las notificaciones de Dayline están desactivadas en los Ajustes del sistema."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les notifications de Dayline sont désactivées dans les Réglages du système."
           }
         },
         "zh-Hans" : {
@@ -77,6 +89,12 @@
             "value" : "Abrir"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -103,6 +121,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recordatorio de Dayline"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rappel Dayline"
           }
         },
         "zh-Hans" : {
@@ -133,6 +157,12 @@
             "value" : "Recordatorios"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rappels"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -159,6 +189,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los recordatorios de los próximos 7 días llegan como notificaciones en cuanto este dispositivo se ha sincronizado. Sin títulos, solo dicen “Recordatorio de Dayline” y la hora, y las notificaciones sobre tareas compartidas solo dicen “Una tarea compartida”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les rappels des 7 prochains jours arrivent sous forme de notifications une fois cet appareil synchronisé. Sans titres, ils indiquent seulement « Rappel Dayline » et l’heure, et les notifications sur les tâches partagées indiquent seulement « Une tâche partagée »."
           }
         },
         "zh-Hans" : {
@@ -189,6 +225,12 @@
             "value" : "Mostrar títulos de las tareas"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher les titres des tâches"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -215,6 +257,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se ha podido completar “%@”"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de terminer « %@ »"
           }
         },
         "zh-Hans" : {
@@ -245,6 +293,12 @@
             "value" : "No se ha podido completar la tarea"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de terminer la tâche"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -271,6 +325,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para completar una tarea repetitiva se necesita conexión con tu servidor. Abre Dayline para volver a intentarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminer une tâche récurrente nécessite une connexion à votre serveur. Ouvrez Dayline pour réessayer."
           }
         },
         "zh-Hans" : {
@@ -301,6 +361,12 @@
             "value" : "La repetición de este recordatorio ya se ha completado, omitido o movido. No se ha completado nada."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’occurrence concernée par ce rappel a déjà été terminée, ignorée ou déplacée. Rien n’a été terminé."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -327,6 +393,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Número de Hoy en el Dock"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre d’Aujourd’hui dans le Dock"
           }
         },
         "zh-Hans" : {
@@ -357,6 +429,12 @@
             "value" : "Número de Hoy en el icono de la app"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre d’Aujourd’hui sur l’icône de l’app"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -383,6 +461,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Permitir notificaciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser les notifications"
           }
         },
         "zh-Hans" : {
@@ -413,6 +497,12 @@
             "value" : "Los globos de Dayline están desactivados en los Ajustes del sistema."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les pastilles de Dayline sont désactivées dans les Réglages du système."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -441,6 +531,12 @@
             "value" : "El número necesita permiso para enviar notificaciones. Dayline pide alertas, sonidos y globos en una sola pregunta."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le nombre nécessite l’autorisation des notifications. Dayline demande les alertes, les sons et les pastilles en une seule question."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -467,6 +563,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Muestra cuántas tareas hay en Hoy, incluidas las vencidas. Cambia tras cada cambio y sincronización, y cuando empieza un nuevo día."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indique combien de tâches figurent dans Aujourd’hui, y compris celles en retard. Il change après chaque modification et synchronisation, et au début de chaque nouveau jour."
           }
         },
         "zh-Hans" : {
@@ -498,6 +600,12 @@
             "value" : "Posponer 10 min"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rappeler dans 10 min"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -525,6 +633,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Posponer 1 hora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rappeler dans 1 heure"
           }
         },
         "zh-Hans" : {
@@ -556,6 +670,12 @@
             "value" : "Mañana por la mañana"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demain matin"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -582,6 +702,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hoy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aujourd’hui"
           }
         },
         "zh-Hans" : {
@@ -612,6 +738,12 @@
             "value" : "Mañana"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demain"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -638,6 +770,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entrada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boîte de réception"
           }
         },
         "zh-Hans" : {

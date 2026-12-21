@@ -22,6 +22,12 @@
             "value" : "%1$lld de %2$lld"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld sur %2$lld"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -48,6 +54,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todo el día"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toute la journée"
           }
         },
         "zh-Hans" : {
@@ -79,6 +91,12 @@
             "value" : "Todo el día · Día %1$lld de %2$lld"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toute la journée · Jour %1$lld sur %2$lld"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -105,6 +123,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Permitir acceso al calendario…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser l’accès au calendrier…"
           }
         },
         "zh-Hans" : {
@@ -136,6 +160,12 @@
             "value" : "Eventos del calendario"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Événements du calendrier"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -162,6 +192,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El acceso al calendario no está permitido en este dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’accès au calendrier n’est pas autorisé sur cet appareil."
           }
         },
         "zh-Hans" : {
@@ -193,6 +229,12 @@
             "value" : "Evento del calendario: %1$@, %2$@, calendario %3$@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Événement du calendrier : %1$@, %2$@, calendrier %3$@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -220,6 +262,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eventos del calendario"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Événements du calendrier"
           }
         },
         "zh-Hans" : {
@@ -250,6 +298,12 @@
             "value" : "Calendarios"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calendriers"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -276,6 +330,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elige los calendarios cuyos eventos aparecen en Hoy y Próximo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez les calendriers dont les événements apparaissent dans Aujourd’hui et À venir."
           }
         },
         "zh-Hans" : {
@@ -306,6 +366,12 @@
             "value" : "Dayline solo puede añadir eventos, no leerlos. Permite el acceso total en los Ajustes del sistema."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline peut seulement ajouter des événements, pas les lire. Autorisez l’accès complet dans les Réglages du système."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -334,6 +400,12 @@
             "value" : "Dayline no puede leer tus calendarios: el acceso al calendario está desactivado. Permite el acceso total en los Ajustes del sistema."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline ne peut pas lire vos calendriers : l’accès au calendrier est désactivé. Autorisez l’accès complet dans les Réglages du système."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -360,6 +432,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline necesita acceso a tus calendarios para mostrar sus eventos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline a besoin d’accéder à vos calendriers pour afficher leurs événements."
           }
         },
         "zh-Hans" : {
@@ -391,6 +469,12 @@
             "value" : "Desde las %@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À partir de %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -417,6 +501,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No hay ningún calendario seleccionado, así que no se muestran eventos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun calendrier n’est choisi, donc aucun événement n’est affiché."
           }
         },
         "zh-Hans" : {
@@ -447,6 +537,12 @@
             "value" : "Solo en este dispositivo"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uniquement sur cet appareil"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -473,6 +569,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir Ajustes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir Réglages"
           }
         },
         "zh-Hans" : {
@@ -503,6 +605,12 @@
             "value" : "Abre el evento en Calendario"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre l’événement dans Calendrier"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -531,6 +639,12 @@
             "value" : "Se leen de los calendarios de este dispositivo para mostrarlos en Hoy y Próximo. Nunca se envían a tu servidor."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lus depuis les calendriers de cet appareil pour les afficher dans Aujourd’hui et À venir. Jamais envoyés à votre serveur."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -557,6 +671,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar eventos del calendario"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher les événements du calendrier"
           }
         },
         "zh-Hans" : {
@@ -588,6 +708,12 @@
             "value" : "Hasta las %@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jusqu’à %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -616,6 +742,12 @@
             "value" : "Evento sin título"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Événement sans titre"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -642,6 +774,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los eventos de tus calendarios aparecen encima de tus tareas en Hoy y Próximo, solo para lectura. Dayline los lee en este dispositivo y nunca los envía a ningún sitio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les événements de vos calendriers apparaissent au-dessus de vos tâches dans Aujourd’hui et À venir, en lecture seule. Dayline les lit sur cet appareil et ne les envoie jamais nulle part."
           }
         },
         "zh-Hans" : {

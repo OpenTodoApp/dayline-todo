@@ -23,6 +23,12 @@
             "value" : "Nueva tarea en Dayline"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelle tâche dans Dayline"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",

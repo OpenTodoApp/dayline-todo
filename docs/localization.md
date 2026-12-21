@@ -9,8 +9,8 @@ the Mac); there is no language switch in the app.
 
 `scripts/l10n/languages.json` lists them:
 
-- **Shipped**: English, German, Simplified Chinese (`zh-Hans`, issue #80) and Spanish (`es`).
-- **Planned**: fr, it, pt-BR, ja, ko, zh-Hant, ar, hi, ru, tr, nl, pl. None of them is in a
+- **Shipped**: English, German, Simplified Chinese (`zh-Hans`, issue #80) Spanish (`es`) and French (`fr`).
+- **Planned**: it, pt-BR, ja, ko, zh-Hant, ar, hi, ru, tr, nl, pl. None of them is in a
   catalog yet. A language moves to shipped only together with its complete translation:
   Xcode builds every language any catalog contains, and a half-translated one would show a
   mix of it and English.
@@ -60,6 +60,16 @@ Cuándo When, Dónde Where, Añadido rápido Quick Add, Entrada rápida Quick En
 tiempo time sector. A done task is *completada* (feminine, after *tarea*). OpenTodo's own
 web app terms that the user must find there (Settings › Integrations › API tokens, Full
 access) and the English repeat-rule grammar stay in English.
+
+Conventions for French: vous, Apple's fr terms (Réglages Settings, Réglages Système and
+Ouverture on the Mac, Raccourcis Shortcuts, Spotlight, trousseau Keychain, pastilles
+badges, raccourci clavier, Plans for Apple Maps, Pile intelligente Smart Stack), French
+punctuation (« » with a no-break space inside, a no-break space before : ; ? !) and the
+feature names tâche task (a done task is *terminée*), projet project, section, étiquette
+label, boîte de réception Inbox, Aujourd’hui Today, À venir Upcoming, Un jour Someday,
+Ce soir This Evening, échéance deadline, Quand When, Où Where, ajout rapide Quick Add,
+saisie rapide Quick Entry, période time sector. The same web app terms and repeat-rule
+grammar as in Spanish stay in English.
 
 ## Not localized
 

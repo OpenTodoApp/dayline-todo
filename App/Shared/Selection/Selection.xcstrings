@@ -21,6 +21,12 @@
             "value" : "%lld tareas seleccionadas"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld tâches sélectionnées"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -47,6 +53,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elige una acción en el menú Tarea o en el menú contextual para aplicarla a todas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez une action dans le menu Tâche ou le menu contextuel pour l’appliquer à toutes."
           }
         },
         "zh-Hans" : {
@@ -77,6 +89,12 @@
             "value" : "%lld tareas completadas"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld tâches terminées"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -103,6 +121,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para completar una tarea repetitiva se necesita conexión con tu servidor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminer une tâche récurrente nécessite une connexion à votre serveur."
           }
         },
         "zh-Hans" : {
@@ -133,6 +157,12 @@
             "value" : "No se han podido guardar %lld cambios"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer %lld modifications"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -159,6 +189,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld tareas eliminadas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld tâches supprimées"
           }
         },
         "zh-Hans" : {
@@ -189,6 +225,12 @@
             "value" : "%lld tareas marcadas como no completadas"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld tâches marquées comme non terminées"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -215,6 +257,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mover %lld tareas a"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacer %lld tâches vers"
           }
         },
         "zh-Hans" : {

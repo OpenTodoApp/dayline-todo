@@ -22,6 +22,12 @@
             "value" : "%@ (%@)"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (%@)"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -49,6 +55,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Administrador"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Administrateur"
           }
         },
         "zh-Hans" : {
@@ -80,6 +92,12 @@
             "value" : "Asignación"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attribution"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -109,6 +127,12 @@
             "value" : "Asignadas a mí"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attribuées à moi"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -133,6 +157,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Responsable"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Responsable"
@@ -167,6 +197,12 @@
             "value" : "Responsable cambiado"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Responsable modifié"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -194,6 +230,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Editor"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Éditeur"
           }
         },
         "zh-Hans" : {
@@ -225,6 +267,12 @@
             "value" : "En un proyecto personal solo te puedes asignar a ti."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans un projet personnel, vous seul pouvez être attribué."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -252,6 +300,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No tienes nada asignado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien ne vous est attribué."
           }
         },
         "zh-Hans" : {
@@ -283,6 +337,12 @@
             "value" : "Propietario"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Propriétaire"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -310,6 +370,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Proyecto compartido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projet partagé"
           }
         },
         "zh-Hans" : {
@@ -341,6 +407,12 @@
             "value" : "Mostrar tareas asignadas a otras personas"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher les tâches attribuées à d’autres"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -370,6 +442,12 @@
             "value" : "Otra persona"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quelqu’un d’autre"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -396,6 +474,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este proyecto está archivado. Restáuralo para cambiarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce projet est archivé. Restaurez-le pour le modifier."
           }
         },
         "zh-Hans" : {
@@ -427,6 +511,12 @@
             "value" : "Sin asignar"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non attribuée"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -454,6 +544,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lector"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecteur"
           }
         },
         "zh-Hans" : {
@@ -485,6 +581,12 @@
             "value" : "Tú"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -514,6 +616,12 @@
             "value" : "Solo puedes ver este proyecto, así que sus tareas no se pueden cambiar."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pouvez seulement consulter ce projet, ses tâches ne peuvent donc pas être modifiées."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -541,6 +649,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Puedes ver este proyecto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pouvez consulter ce projet"
           }
         },
         "zh-Hans" : {

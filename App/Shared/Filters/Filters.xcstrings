@@ -75,6 +75,30 @@
             }
           }
         },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "aucune tâche ouverte"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tâche ouverte"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tâches ouvertes"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -115,6 +139,12 @@
             "value" : "Acciones para %@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actions pour %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -141,6 +171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se incluyen los proyectos archivados."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les projets archivés ne sont pas inclus."
           }
         },
         "zh-Hans" : {
@@ -171,6 +207,12 @@
             "value" : "Volver a Filtros y etiquetas"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retour à Filtres et étiquettes"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -197,6 +239,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Revisa la ortografía o prueba con otra palabra."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifiez l’orthographe ou essayez un autre mot."
           }
         },
         "zh-Hans" : {
@@ -227,6 +275,12 @@
             "value" : "Borrar búsqueda"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer la recherche"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -253,6 +307,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Completar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminer"
           }
         },
         "zh-Hans" : {
@@ -283,6 +343,12 @@
             "value" : "Los recuentos y la búsqueda usan la copia de este dispositivo, incluso sin conexión."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les compteurs et la recherche utilisent la copie sur cet appareil, même hors ligne."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -309,6 +375,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para hoy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour aujourd’hui"
           }
         },
         "zh-Hans" : {
@@ -339,6 +411,12 @@
             "value" : "Filtros"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtres"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -365,6 +443,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Filtros y etiquetas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtres et étiquettes"
           }
         },
         "zh-Hans" : {
@@ -395,6 +479,12 @@
             "value" : "Prioridad alta"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Priorité élevée"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -421,6 +511,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Puede que se haya eliminado en otro dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle a peut-être été supprimée sur un autre appareil."
           }
         },
         "zh-Hans" : {
@@ -451,6 +547,12 @@
             "value" : "Etiqueta no disponible"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étiquette indisponible"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -477,6 +579,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Etiquetas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étiquettes"
           }
         },
         "zh-Hans" : {
@@ -507,6 +615,12 @@
             "value" : "Aún no hay etiquetas"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune étiquette pour l’instant"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -533,6 +647,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No hay tareas abiertas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune tâche ouverte"
           }
         },
         "zh-Hans" : {
@@ -563,6 +683,12 @@
             "value" : "Nada coincide con “%@”"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun résultat pour « %@ »"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -589,6 +715,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir"
           }
         },
         "zh-Hans" : {
@@ -619,6 +751,12 @@
             "value" : "Tareas abiertas en proyectos compartidos que no están asignadas a nadie."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tâches ouvertes dans des projets partagés qui ne sont attribuées à personne."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -645,6 +783,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tareas abiertas para hoy o cuya fecha límite es hoy."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tâches ouvertes prévues aujourd’hui ou dont l’échéance est aujourd’hui."
           }
         },
         "zh-Hans" : {
@@ -675,6 +819,12 @@
             "value" : "Tareas abiertas con una fecha o fecha límite anterior a hoy."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tâches ouvertes dont la date ou l’échéance est antérieure à aujourd’hui."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -701,6 +851,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tareas abiertas con prioridad 1 o 2. Puede que falten tareas de Algún día o que empiezan más tarde y no tienen proyecto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tâches ouvertes de priorité 1 ou 2. Les tâches Un jour ou qui commencent plus tard sans projet peuvent manquer."
           }
         },
         "zh-Hans" : {
@@ -731,6 +887,12 @@
             "value" : "Tareas abiertas con esta etiqueta, incluidas las asignadas a otras personas."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tâches ouvertes avec cette étiquette, y compris celles attribuées à d’autres."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -757,6 +919,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vencidas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En retard"
           }
         },
         "zh-Hans" : {
@@ -787,6 +955,12 @@
             "value" : "Buscar filtros y etiquetas"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher des filtres et étiquettes"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -813,6 +987,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buscar en estas tareas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher dans ces tâches"
           }
         },
         "zh-Hans" : {
@@ -843,6 +1023,12 @@
             "value" : "Las tareas asignadas a otras personas se ocultan, como en Hoy."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les tâches attribuées à d’autres sont masquées, comme dans Aujourd’hui."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -871,6 +1057,12 @@
             "value" : "Sin asignar"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non attribuées"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -897,6 +1089,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Espacio de trabajo: %@. No se incluyen los proyectos archivados."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espace de travail : %@. Les projets archivés ne sont pas inclus."
           }
         },
         "zh-Hans" : {

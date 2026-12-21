@@ -21,6 +21,12 @@
             "value" : "Ya existe una etiqueta llamada “%@”."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une étiquette nommée « %@ » existe déjà."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -47,6 +53,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Añadir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter"
           }
         },
         "zh-Hans" : {
@@ -77,6 +89,12 @@
             "value" : "Añadir etiqueta"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter une étiquette"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -103,6 +121,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Añadir proyecto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter un projet"
           }
         },
         "zh-Hans" : {
@@ -133,6 +157,12 @@
             "value" : "Añadir sección"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter une section"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -159,6 +189,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Añadir a la nota"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter à la note"
           }
         },
         "zh-Hans" : {
@@ -189,6 +225,12 @@
             "value" : "Añadir a la nota…"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter à la note…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -215,6 +257,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Archivar proyecto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archiver le projet"
           }
         },
         "zh-Hans" : {
@@ -245,6 +293,12 @@
             "value" : "¿Archivar “%@”?"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archiver « %@ » ?"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -271,6 +325,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Archivar…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archiver…"
           }
         },
         "zh-Hans" : {
@@ -301,6 +361,12 @@
             "value" : "Azul"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bleu"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -327,6 +393,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancelar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler"
           }
         },
         "zh-Hans" : {
@@ -357,6 +429,12 @@
             "value" : "Color"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couleur"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -383,6 +461,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se ha podido hacer el cambio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’effectuer la modification"
           }
         },
         "zh-Hans" : {
@@ -413,6 +497,12 @@
             "value" : "Cian"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cyan"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -439,6 +529,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eliminar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer"
           }
         },
         "zh-Hans" : {
@@ -469,6 +565,12 @@
             "value" : "Eliminar etiqueta"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer l’étiquette"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -495,6 +597,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eliminar proyecto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer le projet"
           }
         },
         "zh-Hans" : {
@@ -525,6 +633,12 @@
             "value" : "Eliminar sección"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer la section"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -551,6 +665,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Eliminar la etiqueta “%@”?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer l’étiquette « %@ » ?"
           }
         },
         "zh-Hans" : {
@@ -581,6 +701,12 @@
             "value" : "¿Eliminar la sección “%@”?"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer la section « %@ » ?"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -607,6 +733,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Eliminar “%@”?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer « %@ » ?"
           }
         },
         "zh-Hans" : {
@@ -637,6 +769,12 @@
             "value" : "Eliminar…"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -660,6 +798,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
@@ -693,6 +837,12 @@
             "value" : "Editar etiqueta"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier l’étiquette"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -719,6 +869,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Editar proyecto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier le projet"
           }
         },
         "zh-Hans" : {
@@ -749,6 +905,12 @@
             "value" : "Editar…"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -775,6 +937,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Introduce un nombre."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisissez un nom."
           }
         },
         "zh-Hans" : {
@@ -805,6 +973,12 @@
             "value" : "Verde"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vert"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -831,6 +1005,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Índigo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indigo"
           }
         },
         "zh-Hans" : {
@@ -861,6 +1041,12 @@
             "value" : "Dentro de “%@”"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans « %@ »"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -887,6 +1073,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se puede mover más."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle ne peut pas aller plus loin."
           }
         },
         "zh-Hans" : {
@@ -917,6 +1109,12 @@
             "value" : "Se añade al final de la nota. La nota en sí se edita en la app web de OpenTodo."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le texte est ajouté à la fin de la note. La note elle-même se modifie dans l’app web OpenTodo."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -943,6 +1141,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se archiva para todos los miembros."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il est archivé pour tous les membres."
           }
         },
         "zh-Hans" : {
@@ -973,6 +1177,12 @@
             "value" : "Se elimina para todos los miembros. Las copias de sus tareas abiertas van a tu Entrada y sus subproyectos suben un nivel."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il est supprimé pour tous les membres. Des copies de ses tâches ouvertes vont dans votre boîte de réception, et ses sous-projets remontent d’un niveau."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -999,6 +1209,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se quita de todas las tareas que la tienen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle est retirée de toutes les tâches qui la portent."
           }
         },
         "zh-Hans" : {
@@ -1029,6 +1245,12 @@
             "value" : "Pasa a Archivados. Sus tareas se quedan como están y no se pueden cambiar hasta que lo restaures."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il passe dans Archivés. Ses tâches restent telles quelles et ne peuvent pas être modifiées tant que vous ne le restaurez pas."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1055,6 +1277,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pasa a la Papelera con sus tareas y sus subproyectos suben un nivel. Puedes restaurarlo desde la Papelera."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il passe à la corbeille avec ses tâches, et ses sous-projets remontent d’un niveau. Vous pouvez le restaurer depuis la corbeille."
           }
         },
         "zh-Hans" : {
@@ -1085,6 +1313,12 @@
             "value" : "Ya no está ahí. Puede que se haya eliminado en otro dispositivo."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il n’est plus là. Il a peut-être été supprimé sur un autre appareil."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1111,6 +1345,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sus tareas abiertas se quedan en el proyecto, en Sin sección."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ses tâches ouvertes restent dans le projet, sous Sans section."
           }
         },
         "zh-Hans" : {
@@ -1141,6 +1381,12 @@
             "value" : "Sus subproyectos también se archivan. Cada proyecto se restaura por separado."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ses sous-projets sont aussi archivés. Chaque projet se restaure séparément."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1167,6 +1413,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Etiqueta añadida: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étiquette ajoutée : %@"
           }
         },
         "zh-Hans" : {
@@ -1197,6 +1449,12 @@
             "value" : "Etiqueta cambiada: %@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étiquette modifiée : %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1223,6 +1481,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Etiqueta eliminada: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étiquette supprimée : %@"
           }
         },
         "zh-Hans" : {
@@ -1253,6 +1517,12 @@
             "value" : "Etiqueta movida: %@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étiquette déplacée : %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1279,6 +1549,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Etiquetas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étiquettes"
           }
         },
         "zh-Hans" : {
@@ -1309,6 +1585,12 @@
             "value" : "Etiquetas…"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étiquettes…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1335,6 +1617,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lima"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Citron vert"
           }
         },
         "zh-Hans" : {
@@ -1365,6 +1653,12 @@
             "value" : "Bajar"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descendre"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1391,6 +1685,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mover etiqueta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacer l’étiquette"
           }
         },
         "zh-Hans" : {
@@ -1421,6 +1721,12 @@
             "value" : "Mover proyecto"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacer le projet"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1447,6 +1753,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mover sección"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacer la section"
           }
         },
         "zh-Hans" : {
@@ -1477,6 +1789,12 @@
             "value" : "Subir"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monter"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1503,6 +1821,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nombre"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom"
           }
         },
         "zh-Hans" : {
@@ -1533,6 +1857,12 @@
             "value" : "Nueva etiqueta"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelle étiquette"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1559,6 +1889,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nueva etiqueta…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelle étiquette…"
           }
         },
         "zh-Hans" : {
@@ -1589,6 +1925,12 @@
             "value" : "Nuevo proyecto"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveau projet"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1615,6 +1957,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nuevo proyecto…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveau projet…"
           }
         },
         "zh-Hans" : {
@@ -1645,6 +1993,12 @@
             "value" : "Nueva sección"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelle section"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1671,6 +2025,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nuevo subproyecto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveau sous-projet"
           }
         },
         "zh-Hans" : {
@@ -1701,6 +2061,12 @@
             "value" : "Nuevo subproyecto…"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveau sous-projet…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1727,6 +2093,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sin etiquetas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune étiquette"
           }
         },
         "zh-Hans" : {
@@ -1757,6 +2129,12 @@
             "value" : "Aún no sincronizado"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore synchronisé"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1780,6 +2158,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
@@ -1813,6 +2197,12 @@
             "value" : "Naranja"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orange"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1839,6 +2229,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rosa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rose"
           }
         },
         "zh-Hans" : {
@@ -1869,6 +2265,12 @@
             "value" : "Proyecto añadido: %@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projet ajouté : %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1895,6 +2297,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Proyecto archivado: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projet archivé : %@"
           }
         },
         "zh-Hans" : {
@@ -1925,6 +2333,12 @@
             "value" : "Proyecto cambiado: %@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projet modifié : %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1951,6 +2365,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Proyecto eliminado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projet supprimé"
           }
         },
         "zh-Hans" : {
@@ -1981,6 +2401,12 @@
             "value" : "Proyecto eliminado: %@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projet supprimé : %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2007,6 +2433,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Proyecto movido: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projet déplacé : %@"
           }
         },
         "zh-Hans" : {
@@ -2037,6 +2469,12 @@
             "value" : "Proyecto restaurado: %@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projet restauré : %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2063,6 +2501,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rojo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rouge"
           }
         },
         "zh-Hans" : {
@@ -2093,6 +2537,12 @@
             "value" : "Renombrar"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renommer"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2119,6 +2569,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Renombrar sección"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renommer la section"
           }
         },
         "zh-Hans" : {
@@ -2149,6 +2605,12 @@
             "value" : "Restaurar"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurer"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2175,6 +2637,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Restaurar proyecto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurer le projet"
           }
         },
         "zh-Hans" : {
@@ -2205,6 +2673,12 @@
             "value" : "Guardar"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2231,6 +2705,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sección añadida: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Section ajoutée : %@"
           }
         },
         "zh-Hans" : {
@@ -2261,6 +2741,12 @@
             "value" : "Sección cambiada: %@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Section modifiée : %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2287,6 +2773,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sección eliminada: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Section supprimée : %@"
           }
         },
         "zh-Hans" : {
@@ -2317,6 +2809,12 @@
             "value" : "Sección movida: %@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Section déplacée : %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2343,6 +2841,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Secciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sections"
           }
         },
         "zh-Hans" : {
@@ -2373,6 +2877,12 @@
             "value" : "Secciones…"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sections…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2399,6 +2909,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pizarra"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ardoise"
           }
         },
         "zh-Hans" : {
@@ -2429,6 +2945,12 @@
             "value" : "Verde azulado"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bleu canard"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2455,6 +2977,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Texto que añadir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texte à ajouter"
           }
         },
         "zh-Hans" : {
@@ -2485,6 +3013,12 @@
             "value" : "No se ha podido guardar el cambio en este dispositivo."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La modification n’a pas pu être enregistrée sur cet appareil."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2511,6 +3045,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La tarea no se puede mover ahí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tâche ne peut pas être déplacée à cet endroit."
           }
         },
         "zh-Hans" : {
@@ -2541,6 +3081,12 @@
             "value" : "El texto es demasiado largo para añadirlo."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le texte est trop long pour être ajouté."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2567,6 +3113,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este nombre empieza como un texto cifrado. Elige otro comienzo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce nom commence comme un texte chiffré. Choisissez un autre début."
           }
         },
         "zh-Hans" : {
@@ -2597,6 +3149,12 @@
             "value" : "Esta nota tiene cifrado de extremo a extremo. Añade texto en la app web de OpenTodo."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette note est chiffrée de bout en bout. Complétez-la dans l’app web OpenTodo."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2623,6 +3181,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este proyecto aún no tiene secciones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce projet n’a pas encore de sections."
           }
         },
         "zh-Hans" : {
@@ -2653,6 +3217,12 @@
             "value" : "Violeta"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Violet"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2679,6 +3249,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Si no eliges ninguno, la etiqueta recibe el primer color que no usa ninguna otra etiqueta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans choix, l’étiquette reçoit la première couleur qu’aucune autre étiquette n’utilise."
           }
         },
         "zh-Hans" : {
@@ -2709,6 +3285,12 @@
             "value" : "Amarillo"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jaune"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2737,6 +3319,12 @@
             "value" : "Puedes restaurarlo desde la Papelera."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pouvez le restaurer depuis la corbeille."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2763,6 +3351,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu función en este proyecto compartido no permite este cambio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre rôle dans ce projet partagé ne permet pas cette modification."
           }
         },
         "zh-Hans" : {

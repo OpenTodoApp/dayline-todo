@@ -22,6 +22,12 @@
             "value" : "%@ te ha asignado una tarea"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ vous a attribué une tâche"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -49,6 +55,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ ha comentado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a commenté"
           }
         },
         "zh-Hans" : {
@@ -80,6 +92,12 @@
             "value" : "%@ ha completado una tarea"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a terminé une tâche"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -107,6 +125,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ ha reabierto una tarea"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a rouvert une tâche"
           }
         },
         "zh-Hans" : {
@@ -138,6 +162,12 @@
             "value" : "%@: %@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -165,6 +195,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una tarea compartida"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une tâche partagée"
           }
         },
         "zh-Hans" : {
@@ -196,6 +232,12 @@
             "value" : "Asignadas a mí"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attribuées à moi"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -223,6 +265,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Asignada a ti"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attribuée à vous"
           }
         },
         "zh-Hans" : {
@@ -254,6 +302,12 @@
             "value" : "Comentarios en mis tareas"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commentaires sur mes tâches"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -281,6 +335,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Completada por un miembro del equipo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminée par un membre de l’équipe"
           }
         },
         "zh-Hans" : {
@@ -312,6 +372,12 @@
             "value" : "Completadas o reabiertas"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminées ou rouvertes"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -341,6 +407,12 @@
             "value" : "Nuevo comentario"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveau commentaire"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -367,6 +439,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Las notificaciones de Dayline están desactivadas en los Ajustes del sistema."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les notifications de Dayline sont désactivées dans les Réglages du système."
           }
         },
         "zh-Hans" : {
@@ -398,6 +476,12 @@
             "value" : "Reabierta por un miembro del equipo"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rouverte par un membre de l’équipe"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -427,6 +511,12 @@
             "value" : "Tareas compartidas"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tâches partagées"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -454,6 +544,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cuando otra persona te asigna una tarea, completa o reabre una tarea asignada a ti, o comenta una tarea asignada a ti o creada por ti. Llegan cuando este dispositivo se sincroniza, como máximo una por tarea cada cinco minutos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand quelqu’un d’autre vous attribue une tâche, termine ou rouvre une tâche qui vous est attribuée, ou commente une tâche qui vous est attribuée ou que vous avez créée. Elles arrivent quand cet appareil se synchronise, au maximum une par tâche toutes les cinq minutes."
           }
         },
         "zh-Hans" : {

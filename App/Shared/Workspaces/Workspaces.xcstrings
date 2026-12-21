@@ -22,6 +22,12 @@
             "value" : "%1$lld en Entrada · %2$lld hoy"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld dans la boîte de réception · %2$lld aujourd’hui"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -49,6 +55,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Crea y gestiona espacios de trabajo en la app web de OpenTodo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créez et gérez les espaces de travail dans l’app web OpenTodo."
           }
         },
         "zh-Hans" : {
@@ -80,6 +92,12 @@
             "value" : "Personal"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personnel"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -109,6 +127,12 @@
             "value" : "Muestra las listas, proyectos y etiquetas de otro espacio de trabajo."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche les listes, projets et étiquettes d’un autre espace de travail."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -136,6 +160,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Espacio de trabajo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espace de travail"
           }
         },
         "zh-Hans" : {

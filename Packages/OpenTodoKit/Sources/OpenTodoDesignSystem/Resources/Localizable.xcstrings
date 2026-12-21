@@ -22,6 +22,12 @@
             "value": "Todo hecho por hoy."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout est fait pour aujourd’hui."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -49,6 +55,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No se puede conectar de forma segura con tu servidor"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de se connecter de façon sécurisée à votre serveur"
           }
         },
         "zh-Hans": {
@@ -80,6 +92,12 @@
             "value": "No se ha podido verificar su certificado. Revisa el certificado del servidor y la fecha de este dispositivo. Una página de inicio de sesión de una red Wi-Fi pública también puede causarlo."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son certificat n’a pas pu être vérifié. Vérifiez le certificat sur le serveur et la date de cet appareil. Une page de connexion d’un Wi-Fi public peut aussi en être la cause."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -107,6 +125,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Notas: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notes : %@"
           }
         },
         "zh-Hans": {
@@ -138,6 +162,12 @@
             "value": "Nota cifrada"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note chiffrée"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -165,6 +195,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Título cifrado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titre chiffré"
           }
         },
         "zh-Hans": {
@@ -196,6 +232,12 @@
             "value": "Editar notas"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier les notes"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -223,6 +265,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Marcado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cochée"
           }
         },
         "zh-Hans": {
@@ -254,6 +302,12 @@
             "value": "Sin marcar"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non cochée"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -280,6 +334,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Desde el %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depuis %@"
           }
         },
         "zh-Hans": {
@@ -311,6 +371,12 @@
             "value": "%@ completado"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ terminé"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -340,6 +406,12 @@
             "value": "%lld de %lld completadas"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sur %lld terminées"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -366,6 +438,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hace %lld días"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il y a %lld jours"
           }
         },
         "zh-Hans": {
@@ -397,6 +475,12 @@
             "value": "%1$@ en %2$@"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -424,6 +508,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld días de retraso"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld jours de retard"
           }
         },
         "zh-Hans": {
@@ -455,6 +545,12 @@
             "value": "1 día de retraso"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 jour de retard"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -482,6 +578,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Una app nativa para las tareas de tu propio servidor OpenTodo, en iPhone, iPad, Mac y Apple Watch."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une app native pour les tâches de votre propre serveur OpenTodo, sur iPhone, iPad, Mac et Apple Watch."
           }
         },
         "zh-Hans": {
@@ -513,6 +615,12 @@
             "value": "Añade una tarea en pocas palabras. El proyecto, la fecha y los detalles pueden esperar."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoutez une tâche en quelques mots. Le projet, la date et les détails peuvent attendre."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -540,6 +648,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Añadir tarea"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter une tâche"
           }
         },
         "zh-Hans": {
@@ -571,6 +685,12 @@
             "value": "Anota en un solo paso"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noter en une étape"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -598,6 +718,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pendientes de antes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reportées"
           }
         },
         "zh-Hans": {
@@ -629,6 +755,12 @@
             "value": "Cambio rechazado"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modification refusée"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -656,6 +788,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cerrar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer"
           }
         },
         "zh-Hans": {
@@ -687,6 +825,12 @@
             "value": "ID de Ray de Cloudflare: %@"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ray ID Cloudflare : %@"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -714,6 +858,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cloudflare está bloqueando la app"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare bloque l’app"
           }
         },
         "zh-Hans": {
@@ -745,6 +895,12 @@
             "value": "Completar"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminer"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -772,6 +928,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Completada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminée"
           }
         },
         "zh-Hans": {
@@ -803,6 +965,12 @@
             "value": "Conectar un servidor"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecter un serveur"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -830,6 +998,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Conéctate a internet para acceder a tu servidor."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connectez-vous à Internet pour joindre votre serveur."
           }
         },
         "zh-Hans": {
@@ -861,6 +1035,12 @@
             "value": "Conecta tu propio servidor cuando quieras en Ajustes."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connectez votre propre serveur à tout moment dans Réglages."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -888,6 +1068,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Continuar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuer"
           }
         },
         "zh-Hans": {
@@ -919,6 +1105,12 @@
             "value": "Copia el token de API de la app web de OpenTodo y vuelve a pegarlo."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiez le jeton d’API depuis l’app web OpenTodo et collez-le de nouveau."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -946,6 +1138,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Crea un token con Full access para todos los espacios de trabajo en OpenTodo y pégalo aquí. Los cambios no enviados se conservan."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créez dans OpenTodo un jeton avec Full access pour tous les espaces de travail et collez-le ici. Les modifications non envoyées sont conservées."
           }
         },
         "zh-Hans": {
@@ -977,6 +1175,12 @@
             "value": "Dayline no tiene un servicio propio. Se conecta a un servidor OpenTodo que gestionas tú o alguien de tu confianza."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline n’a pas de service propre. Elle se connecte à un serveur OpenTodo géré par vous ou par une personne de confiance."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1004,6 +1208,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dayline muestra tareas y proyectos de ejemplo. Se quedan en este dispositivo y sus cambios no se conservan al salir de Dayline."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline affiche des tâches et projets d’exemple. Ils restent sur cet appareil, et leurs modifications ne sont pas conservées lorsque Dayline quitte."
           }
         },
         "zh-Hans": {
@@ -1035,6 +1245,12 @@
             "value": "Dayline solo se comunica con tu propio servidor OpenTodo. Sin cuenta con nosotros, sin seguimiento."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline communique uniquement avec votre propre serveur OpenTodo. Pas de compte chez nous, aucun pistage."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1062,6 +1278,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fecha límite"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échéance"
           }
         },
         "zh-Hans": {
@@ -1093,6 +1315,12 @@
             "value": "Fecha límite: %@"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échéance : %@"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1120,6 +1348,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fecha límite en %lld días"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échéance dans %lld jours"
           }
         },
         "zh-Hans": {
@@ -1151,6 +1385,12 @@
             "value": "La fecha límite venció hace %lld días"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échéance dépassée depuis %lld jours"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1178,6 +1418,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "La fecha límite venció ayer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échéance dépassée hier"
           }
         },
         "zh-Hans": {
@@ -1209,6 +1455,12 @@
             "value": "Fecha límite: hoy"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échéance aujourd’hui"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1236,6 +1488,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fecha límite: mañana"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échéance demain"
           }
         },
         "zh-Hans": {
@@ -1267,6 +1525,12 @@
             "value": "Fecha límite: ayer"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échéance hier"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1291,6 +1555,12 @@
           }
         },
         "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "OK"
@@ -1325,6 +1595,12 @@
             "value": "Fecha: %@"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prévue : %@"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1352,6 +1628,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Desde %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depuis %@"
           }
         },
         "zh-Hans": {
@@ -1383,6 +1665,12 @@
             "value": "Desde la semana %lld"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depuis la semaine %lld"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1410,6 +1698,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Empezar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commencer"
           }
         },
         "zh-Hans": {
@@ -1441,6 +1735,12 @@
             "value": "Estado HTTP %lld"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statut HTTP %lld"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1468,6 +1768,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "En %lld días"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans %lld jours"
           }
         },
         "zh-Hans": {
@@ -1499,6 +1805,12 @@
             "value": "Entrada vacía"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boîte vide"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1526,6 +1838,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tareas de ejemplo solo en este dispositivo. No se envía nada a ningún sitio."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tâches d’exemple sur cet appareil uniquement. Rien n’est envoyé nulle part."
           }
         },
         "zh-Hans": {
@@ -1557,6 +1875,12 @@
             "value": "Etiquetas: %@"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Étiquettes : %@"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1584,6 +1908,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Más adelante"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus tard"
           }
         },
         "zh-Hans": {
@@ -1615,6 +1945,12 @@
             "value": "Marcar como no completada"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marquer comme non terminée"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1642,6 +1978,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Versión mínima: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version minimale : %@"
           }
         },
         "zh-Hans": {
@@ -1673,6 +2015,12 @@
             "value": "Nueva tarea"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvelle tâche"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1700,6 +2048,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "El mes que viene"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mois prochain"
           }
         },
         "zh-Hans": {
@@ -1731,6 +2085,12 @@
             "value": "El trimestre que viene"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trimestre prochain"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1758,6 +2118,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "La semana que viene"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semaine prochaine"
           }
         },
         "zh-Hans": {
@@ -1789,6 +2155,12 @@
             "value": "No sincronizada"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non synchronisée"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1816,6 +2188,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nota para el propietario del servidor: añade una regla WAF de omisión para las rutas de la API de OpenTodo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note pour le propriétaire du serveur : ajoutez une règle WAF d’exception pour les chemins de l’API OpenTodo."
           }
         },
         "zh-Hans": {
@@ -1847,6 +2225,12 @@
             "value": "Nada planificado para hoy"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien de prévu aujourd’hui"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1874,6 +2258,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dayline necesita una versión más reciente del servidor."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline nécessite une version plus récente du serveur."
           }
         },
         "zh-Hans": {
@@ -1905,6 +2295,12 @@
             "value": "Dayline lo volverá a intentar en breve. Tus cambios se conservan."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline réessaie sous peu. Vos modifications sont conservées."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1932,6 +2328,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vencida desde hace %lld días"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En retard depuis %lld jours"
           }
         },
         "zh-Hans": {
@@ -1963,6 +2365,12 @@
             "value": "Vencida desde ayer"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En retard depuis hier"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1987,6 +2395,12 @@
           }
         },
         "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "P%lld"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "P%lld"
@@ -2021,6 +2435,12 @@
             "value": "Venció hace %lld días"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dépassée de %lld jours"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2048,6 +2468,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Venció ayer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dépassée hier"
           }
         },
         "zh-Hans": {
@@ -2079,6 +2505,12 @@
             "value": "Volver a pegar el token"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coller de nouveau le jeton"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2106,6 +2538,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prioridad %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Priorité %lld"
           }
         },
         "zh-Hans": {
@@ -2137,6 +2575,12 @@
             "value": "Política de privacidad"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Politique de confidentialité"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2164,6 +2608,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Proyecto: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projet : %@"
           }
         },
         "zh-Hans": {
@@ -2195,6 +2645,12 @@
             "value": "Proyecto cifrado"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projet chiffré"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2222,6 +2678,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sección cifrada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Section chiffrée"
           }
         },
         "zh-Hans": {
@@ -2253,6 +2715,12 @@
             "value": "Etiqueta cifrada"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Étiquette chiffrée"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2280,6 +2748,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Este nombre tiene cifrado de extremo a extremo, así que no se puede mostrar ni cambiar aquí. Cámbialo en la app web de OpenTodo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce nom est chiffré de bout en bout, il ne peut donc pas être affiché ni modifié ici. Renommez-le dans l’app web OpenTodo."
           }
         },
         "zh-Hans": {
@@ -2311,6 +2785,12 @@
             "value": "No se puede renombrar"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de renommer"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2335,6 +2815,12 @@
           }
         },
         "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "OK"
@@ -2369,6 +2855,12 @@
             "value": "T%1$lld %2$@"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "T%1$lld %2$@"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2396,6 +2888,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reintentar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réessayer"
           }
         },
         "zh-Hans": {
@@ -2427,6 +2925,12 @@
             "value": "Guardada en el Watch"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrée sur la Watch"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2454,6 +2958,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enviada al iPhone"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoyée à l’iPhone"
           }
         },
         "zh-Hans": {
@@ -2485,6 +2995,12 @@
             "value": "Versión del servidor: %@"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version du serveur : %@"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2512,6 +3028,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Iniciar sesión"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se connecter"
           }
         },
         "zh-Hans": {
@@ -2543,6 +3065,12 @@
             "value": "Vuelve a iniciar sesión"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reconnectez-vous"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2570,6 +3098,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Inicia sesión con Cloudflare Access o usa un token de servicio si tienes uno."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connectez-vous avec Cloudflare Access, ou utilisez un jeton de service si vous en avez un."
           }
         },
         "zh-Hans": {
@@ -2601,6 +3135,12 @@
             "value": "Iniciar sesión con otra cuenta"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se connecter avec un autre compte"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2628,6 +3168,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sincronizada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synchronisée"
           }
         },
         "zh-Hans": {
@@ -2659,6 +3205,12 @@
             "value": "Aquí aparecen las tareas para hoy."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les tâches prévues aujourd’hui apparaissent ici."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2686,6 +3238,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Las tareas sin proyecto van a parar aquí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les tâches sans projet arrivent ici."
           }
         },
         "zh-Hans": {
@@ -2717,6 +3275,12 @@
             "value": "Los datos de demostración están listos"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les données de démonstration sont prêtes"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2744,6 +3308,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "El servidor no ha aceptado este valor."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur n’a pas accepté cette valeur."
           }
         },
         "zh-Hans": {
@@ -2775,6 +3345,12 @@
             "value": "El servidor ha rechazado este cambio."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur a refusé cette modification."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2802,6 +3378,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No se ha podido leer la respuesta del servidor"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La réponse du serveur n’a pas pu être lue"
           }
         },
         "zh-Hans": {
@@ -2833,6 +3415,12 @@
             "value": "Este mes"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce mois-ci"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2860,6 +3448,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Este trimestre"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce trimestre"
           }
         },
         "zh-Hans": {
@@ -2891,6 +3485,12 @@
             "value": "Este servidor está protegido por Cloudflare Access"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce serveur est protégé par Cloudflare Access"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2918,6 +3518,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esta versión del servidor no es compatible"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette version du serveur n’est pas prise en charge"
           }
         },
         "zh-Hans": {
@@ -2949,6 +3555,12 @@
             "value": "Este token no puede sincronizar"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce jeton ne peut pas synchroniser"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2976,6 +3588,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Este token no es válido"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce jeton n’est pas valide"
           }
         },
         "zh-Hans": {
@@ -3007,6 +3625,12 @@
             "value": "Esta semana"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette semaine"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3034,6 +3658,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Franja de tiempo: %1$@ (%2$@)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Période : %1$@ (%2$@)"
           }
         },
         "zh-Hans": {
@@ -3065,6 +3695,12 @@
             "value": "Franja de tiempo: %1$@ (%2$@), pendiente de antes"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Période : %1$@ (%2$@), reportée"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3092,6 +3728,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Para iniciar sesión necesitas la dirección del servidor y un token de API de la app web de OpenTodo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour vous connecter, il vous faut l’adresse du serveur et un jeton d’API de l’app web OpenTodo."
           }
         },
         "zh-Hans": {
@@ -3123,6 +3765,12 @@
             "value": "Hoy"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aujourd’hui"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3150,6 +3798,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hoy, %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aujourd’hui, %@"
           }
         },
         "zh-Hans": {
@@ -3181,6 +3835,12 @@
             "value": "Mañana"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demain"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3208,6 +3868,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mañana, %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demain, %@"
           }
         },
         "zh-Hans": {
@@ -3239,6 +3905,12 @@
             "value": "Demasiadas solicitudes en este momento"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trop de requêtes pour le moment"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3266,6 +3938,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Probar los datos de demostración"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Essayer les données de démonstration"
           }
         },
         "zh-Hans": {
@@ -3297,6 +3975,12 @@
             "value": "Usar token de servicio"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser un jeton de service"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3324,6 +4008,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pendiente de sincronizar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En attente de synchronisation"
           }
         },
         "zh-Hans": {
@@ -3355,6 +4045,12 @@
             "value": "Semana %1$lld, %2$@"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semaine %1$lld, %2$@"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3382,6 +4078,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Semana %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semaine %lld"
           }
         },
         "zh-Hans": {
@@ -3413,6 +4115,12 @@
             "value": "Te damos la bienvenida a Dayline"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bienvenue dans Dayline"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3440,6 +4148,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Funciona sin conexión"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fonctionne hors ligne"
           }
         },
         "zh-Hans": {
@@ -3471,6 +4185,12 @@
             "value": "Ayer"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3498,6 +4218,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ayer, %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier, %@"
           }
         },
         "zh-Hans": {
@@ -3529,6 +4255,12 @@
             "value": "No tienes permiso para hacer este cambio."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous n’avez pas l’autorisation d’effectuer cette modification."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3556,6 +4288,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No tienes conexión"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous êtes hors ligne"
           }
         },
         "zh-Hans": {
@@ -3587,6 +4325,12 @@
             "value": "Tu sesión de Cloudflare Access ha caducado. Los borradores y los cambios no enviados se conservan."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre session Cloudflare Access a expiré. Les brouillons et les modifications non envoyées sont conservés."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3614,6 +4358,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tu servidor OpenTodo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre serveur OpenTodo"
           }
         },
         "zh-Hans": {
@@ -3645,6 +4395,12 @@
             "value": "Tu token de OpenTodo ya no es válido. Los borradores y los cambios no enviados se conservan."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre jeton OpenTodo n’est plus valide. Les brouillons et les modifications non envoyées sont conservés."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3672,6 +4428,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tu cuenta no tiene acceso a este servidor"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre compte n’a pas accès à ce serveur"
           }
         },
         "zh-Hans": {
@@ -3703,6 +4465,12 @@
             "value": "Tus cambios se conservan y se volverán a enviar."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos modifications sont conservées et seront renvoyées."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3730,6 +4498,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tus cambios se conservan. Puede que el servidor necesite una actualización."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos modifications sont conservées. Le serveur a peut-être besoin d’une mise à jour."
           }
         },
         "zh-Hans": {
@@ -3761,6 +4535,12 @@
             "value": "Tus cambios se quedan en este dispositivo y se sincronizan cuando vuelvas a tener conexión."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos modifications restent sur cet appareil et se synchronisent à votre retour en ligne."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3788,6 +4568,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tus datos locales se quedan en este dispositivo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos données locales restent sur cet appareil."
           }
         },
         "zh-Hans": {
@@ -3819,6 +4605,12 @@
             "value": "Tu servidor tarda demasiado en responder"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre serveur met trop de temps à répondre"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3846,6 +4638,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No se puede acceder a tu servidor en este momento"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre serveur est injoignable pour le moment"
           }
         },
         "zh-Hans": {
@@ -3877,6 +4675,12 @@
             "value": "Tu servidor ha tenido un problema"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre serveur a rencontré un problème"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3904,6 +4708,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tu servidor, tus datos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre serveur, vos données"
           }
         },
         "zh-Hans": {
@@ -3935,6 +4745,12 @@
             "value": "Tus tareas se quedan en este dispositivo y se sincronizan cuando se puede acceder a tu servidor."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos tâches restent sur cet appareil et se synchronisent quand votre serveur est joignable."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3959,6 +4775,12 @@
           }
         },
         "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@, %2$@"
@@ -3993,6 +4815,12 @@
             "value": "+%lld"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4020,6 +4848,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esta persona no es miembro del proyecto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette personne n’est pas membre du projet."
           }
         },
         "zh-Hans": {
@@ -4051,6 +4885,12 @@
             "value": "Una tarea no puede entrar en un proyecto compartido ni salir de él."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une tâche ne peut pas entrer dans un projet partagé ni en sortir."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4078,6 +4918,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Asignada a %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attribuée à %@"
           }
         },
         "zh-Hans": {
@@ -4109,6 +4955,12 @@
             "value": "Asignada a ti"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attribuée à vous"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4136,6 +4988,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Comentarios"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commentaires"
           }
         },
         "zh-Hans": {
@@ -4167,6 +5025,12 @@
             "value": "Tú"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4194,6 +5058,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Miembro del equipo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Membre de l’équipe"
           }
         },
         "zh-Hans": {
@@ -4225,6 +5095,12 @@
             "value": "%@ (invitado)"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (invité)"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4252,6 +5128,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Comentario eliminado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commentaire supprimé"
           }
         },
         "zh-Hans": {
@@ -4283,6 +5165,12 @@
             "value": "Comentario cifrado"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commentaire chiffré"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4310,6 +5198,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "editado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "modifié"
           }
         },
         "zh-Hans": {
@@ -4341,6 +5235,12 @@
             "value": "Responder"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Répondre"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4368,6 +5268,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aún no hay comentarios"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun commentaire pour l’instant"
           }
         },
         "zh-Hans": {
@@ -4399,6 +5305,12 @@
             "value": "Añade un comentario"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un commentaire"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4426,6 +5338,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enviar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoyer"
           }
         },
         "zh-Hans": {
@@ -4457,6 +5375,12 @@
             "value": "Eliminar comentario"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer le commentaire"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4484,6 +5408,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Abrir enlace: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir le lien : %@"
           }
         },
         "zh-Hans": {
@@ -4515,6 +5445,12 @@
             "value": "Este comentario es demasiado largo para enviarlo."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce commentaire est trop long pour être envoyé."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4542,6 +5478,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enviando…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoi…"
           }
         },
         "zh-Hans": {
@@ -4573,6 +5515,12 @@
             "value": "Aún no enviado"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore envoyé"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4600,6 +5548,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "El servidor no ha aceptado tu comentario."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur n’a pas accepté votre commentaire."
           }
         },
         "zh-Hans": {
@@ -4631,6 +5585,12 @@
             "value": "Aquí no se pueden escribir comentarios en una tarea cifrada."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’écrire des commentaires sur une tâche chiffrée ici."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4658,6 +5618,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vuelve a iniciar sesión para escribir comentarios."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reconnectez-vous pour écrire des commentaires."
           }
         },
         "zh-Hans": {
@@ -4689,6 +5655,12 @@
             "value": "Mantener la versión del servidor…"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garder la version du serveur…"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4716,6 +5688,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mantener la versión del servidor"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garder la version du serveur"
           }
         },
         "zh-Hans": {
@@ -4747,6 +5725,12 @@
             "value": "Cambio rechazado"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modification refusée"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4774,6 +5758,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "El servidor ha mantenido su versión de esta tarea. Lo que has cambiado se queda en este dispositivo hasta que mantengas la versión del servidor."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur a gardé sa version de cette tâche. Ce que vous avez modifié reste sur cet appareil jusqu’à ce que vous gardiez la version du serveur."
           }
         },
         "zh-Hans": {
@@ -4805,6 +5795,12 @@
             "value": "Tu cambio"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre modification"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4832,6 +5828,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tus valores se eliminan de este dispositivo. Si se volvieran a enviar, se rechazarían de la misma forma."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos valeurs sont supprimées de cet appareil. Renvoyées, elles seraient refusées de la même façon."
           }
         },
         "zh-Hans": {
@@ -4863,6 +5865,12 @@
             "value": "Lo que has cambiado no se puede mostrar aquí."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce que vous avez modifié ne peut pas être affiché ici."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4890,6 +5898,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No se ha podido eliminar tu cambio. Vuelve a intentarlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre modification n’a pas pu être supprimée. Réessayez."
           }
         },
         "zh-Hans": {
@@ -4921,6 +5935,12 @@
             "value": "Cancelar"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4948,6 +5968,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nueva tarea"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvelle tâche"
           }
         },
         "zh-Hans": {
@@ -4979,6 +6005,12 @@
             "value": "Título"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titre"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5006,6 +6038,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Notas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notes"
           }
         },
         "zh-Hans": {
@@ -5037,6 +6075,12 @@
             "value": "Cuándo"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5064,6 +6108,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prioridad"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Priorité"
           }
         },
         "zh-Hans": {
@@ -5095,6 +6145,12 @@
             "value": "Proyecto"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projet"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5122,6 +6178,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sección"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Section"
           }
         },
         "zh-Hans": {
@@ -5153,6 +6215,12 @@
             "value": "Etiquetas"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Étiquettes"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5180,6 +6248,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dónde"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Où"
           }
         },
         "zh-Hans": {
@@ -5211,6 +6285,12 @@
             "value": "Momento del día"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moment de la journée"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5238,6 +6318,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Franja de tiempo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Période"
           }
         },
         "zh-Hans": {
@@ -5269,6 +6355,12 @@
             "value": "Estado"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "État"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5296,6 +6388,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Posición en la lista"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Position dans la liste"
           }
         },
         "zh-Hans": {
@@ -5327,6 +6425,12 @@
             "value": "Recordatorio"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rappel"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5354,6 +6458,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ninguno"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun"
           }
         },
         "zh-Hans": {
@@ -5385,6 +6495,12 @@
             "value": "Sin fecha"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans date"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5412,6 +6528,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Algún día"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un jour"
           }
         },
         "zh-Hans": {
@@ -5443,6 +6565,12 @@
             "value": "Esta noche"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce soir"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5470,6 +6598,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Empieza: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commence : %@"
           }
         },
         "zh-Hans": {
@@ -5501,6 +6635,12 @@
             "value": "Por la mañana"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Matin"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5528,6 +6668,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Por la tarde"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Après-midi"
           }
         },
         "zh-Hans": {
@@ -5559,6 +6705,12 @@
             "value": "Sin prioridad"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune priorité"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5586,6 +6738,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Abierta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouverte"
           }
         },
         "zh-Hans": {
@@ -5617,6 +6775,12 @@
             "value": "Eliminada"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimée"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5644,6 +6808,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Restaurada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurée"
           }
         },
         "zh-Hans": {
@@ -5675,6 +6845,12 @@
             "value": "Cambiada"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifiée"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5702,6 +6878,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Al llegar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En arrivant"
           }
         },
         "zh-Hans": {
@@ -5733,6 +6915,12 @@
             "value": "Al salir"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En partant"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5760,6 +6948,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "En un radio de %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans un rayon de %@"
           }
         },
         "zh-Hans": {
@@ -5791,6 +6985,12 @@
             "value": "Eliminado"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retiré"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5818,6 +7018,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Descartado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignoré"
           }
         },
         "zh-Hans": {
@@ -5849,6 +7055,12 @@
             "value": "Activo"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actif"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5876,6 +7088,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Una tarea con cambios que aún no se habían enviado se ha eliminado en el servidor."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une tâche avec des modifications pas encore envoyées a été supprimée sur le serveur."
           }
         },
         "zh-Hans": {
@@ -5907,6 +7125,12 @@
             "value": "No se han podido leer tus tareas"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de lire vos tâches"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5934,6 +7158,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "La copia de este dispositivo no se puede leer en este momento. Puede que las listas no estén actualizadas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La copie sur cet appareil ne peut pas être lue pour le moment. Les listes ne sont peut-être pas à jour."
           }
         },
         "zh-Hans": {
@@ -5965,6 +7195,12 @@
             "value": "No se puede mostrar una tarea"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une tâche ne peut pas être affichée"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5992,6 +7228,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No se pueden mostrar %lld tareas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld tâches ne peuvent pas être affichées"
           }
         },
         "zh-Hans": {
@@ -6023,6 +7265,12 @@
             "value": "Los datos guardados para esto en este dispositivo están dañados. Todo lo demás se muestra."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les données stockées pour cet élément sur cet appareil sont endommagées. Tout le reste est affiché."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -6050,6 +7298,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No se ha podido leer ni escribir en el almacenamiento de este dispositivo. Comprueba el espacio libre y vuelve a intentarlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le stockage de cet appareil n’a pas pu être lu ou écrit. Vérifiez l’espace libre, puis réessayez."
           }
         },
         "zh-Hans": {
@@ -6081,6 +7335,12 @@
             "value": "%lld tareas con cambios que aún no se habían enviado se han eliminado en el servidor."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld tâches avec des modifications pas encore envoyées ont été supprimées sur le serveur."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -6108,6 +7368,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Se ha eliminado definitivamente o su proyecto compartido ya no está en tu cuenta, así que no se han podido conservar sus cambios."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elle a été supprimée définitivement, ou son projet partagé n’est plus dans votre compte, ses modifications n’ont donc pas pu être conservées."
           }
         },
         "zh-Hans": {
@@ -6139,6 +7405,12 @@
             "value": "Se han eliminado definitivamente o su proyecto compartido ya no está en tu cuenta, así que no se han podido conservar sus cambios."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elles ont été supprimées définitivement, ou leur projet partagé n’est plus dans votre compte, leurs modifications n’ont donc pas pu être conservées."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -6166,6 +7438,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Descartar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignorer"
           }
         },
         "zh-Hans": {
@@ -6197,6 +7475,12 @@
             "value": "Cambio de nombre no sincronizado"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changement de nom non synchronisé"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -6224,6 +7508,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "El nombre se ha cifrado en el servidor. Puedes copiar tu cambio aquí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le nom a été chiffré sur le serveur. Vous pouvez copier votre modification ici."
           }
         },
         "zh-Hans": {
@@ -6255,6 +7545,12 @@
             "value": "Se ha rechazado tu cambio en el proyecto “%@”."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre modification du projet « %@ » a été refusée."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -6282,6 +7578,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Se ha rechazado tu cambio en la sección “%@”."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre modification de la section « %@ » a été refusée."
           }
         },
         "zh-Hans": {
@@ -6313,6 +7615,12 @@
             "value": "Se ha rechazado tu cambio en la etiqueta “%@”."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre modification de l’étiquette « %@ » a été refusée."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -6340,6 +7648,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mostrar…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher…"
           }
         },
         "zh-Hans": {
@@ -6371,6 +7685,12 @@
             "value": "Las listas vuelven a mostrar la versión del servidor. Lo que has introducido se queda en este dispositivo hasta que lo descartes."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les listes affichent de nouveau la version du serveur. Ce que vous avez saisi reste sur cet appareil jusqu’à ce que vous le supprimiez."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -6398,6 +7718,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "El servidor no lo ha guardado. Solo está en este dispositivo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur ne l’a pas enregistré. Il est uniquement sur cet appareil."
           }
         },
         "zh-Hans": {
@@ -6429,6 +7755,12 @@
             "value": "Nombre"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -6456,6 +7788,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Color"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couleur"
           }
         },
         "zh-Hans": {
@@ -6487,6 +7825,12 @@
             "value": "Copiar nombre"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier le nom"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -6514,6 +7858,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Volver a introducirlo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le saisir de nouveau"
           }
         },
         "zh-Hans": {
@@ -6545,6 +7895,12 @@
             "value": "Al guardar se envía como un cambio nuevo."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’enregistrement l’envoie comme nouvelle modification."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -6572,6 +7928,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Guardar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer"
           }
         },
         "zh-Hans": {
@@ -6603,6 +7965,12 @@
             "value": "Tu función en este proyecto no permite este cambio, así que no se puede volver a introducir aquí."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre rôle dans ce projet ne permet pas cette modification, elle ne peut donc pas être saisie de nouveau ici."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -6630,6 +7998,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Descartar mi cambio"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer ma modification"
           }
         },
         "zh-Hans": {
@@ -6661,6 +8035,12 @@
             "value": "No se ha podido guardar el cambio en el Apple Watch."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La modification n’a pas pu être enregistrée sur l’Apple Watch."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -6688,6 +8068,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rehecho: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rétabli : %@"
           }
         },
         "zh-Hans": {
@@ -6719,6 +8105,12 @@
             "value": "Deshecho: %@"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annulé : %@"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -6746,6 +8138,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld tareas restauradas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld tâches restaurées"
           }
         },
         "zh-Hans": {
@@ -6777,6 +8175,12 @@
             "value": "Restaurada: %@"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurée : %@"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -6804,6 +8208,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Marcada como no completada: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marquée comme non terminée : %@"
           }
         },
         "zh-Hans": {
@@ -6835,6 +8245,12 @@
             "value": "Completada: %@"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminée : %@"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -6862,6 +8278,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No se ha podido cargar tu inicio de sesión"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre connexion n’a pas pu être chargée"
           }
         },
         "zh-Hans": {
@@ -6893,6 +8315,12 @@
             "value": "El almacenamiento de este dispositivo no está disponible en este momento. No se ha eliminado nada. Vuelve a intentarlo, o sal de la app y vuelve a abrirla."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le stockage de cet appareil n’est pas disponible pour le moment. Rien n’a été supprimé. Réessayez, ou quittez l’app et rouvrez-la."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -6920,6 +8348,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No se ha podido leer tu inicio de sesión"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre connexion n’a pas pu être lue"
           }
         },
         "zh-Hans": {
@@ -6951,6 +8385,12 @@
             "value": "El llavero de este dispositivo no se puede leer en este momento, así que no se sincroniza nada. Sigues con la sesión iniciada y no se ha eliminado nada. Desbloquea el dispositivo y vuelve a intentarlo."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le trousseau de cet appareil ne peut pas être lu pour le moment, donc rien n’est synchronisé. Vous êtes toujours connecté et rien n’a été supprimé. Déverrouillez l’appareil et réessayez."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -6978,6 +8418,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "El cierre de sesión no ha terminado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La déconnexion n’est pas terminée"
           }
         },
         "zh-Hans": {
@@ -7009,6 +8455,12 @@
             "value": "Algunos datos de la cuenta cerrada aún no se han podido eliminar de este dispositivo. Se eliminarán en cuanto sea posible."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certaines données du compte déconnecté n’ont pas encore pu être supprimées de cet appareil. Elles le seront dès que possible."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -7036,6 +8488,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esta versión no puede guardar tu inicio de sesión"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette version ne peut pas enregistrer votre connexion"
           }
         },
         "zh-Hans": {
@@ -7067,6 +8525,12 @@
             "value": "Se ha compilado sin acceso al llavero. Sigues con la sesión iniciada hasta que salgas de la app. Instala una versión actual para mantener la sesión iniciada."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elle a été compilée sans accès au trousseau. Vous restez connecté jusqu’à ce que vous quittiez l’app. Installez une version actuelle pour rester connecté."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -7094,6 +8558,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No se ha podido guardar tu inicio de sesión"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre connexion n’a pas pu être enregistrée"
           }
         },
         "zh-Hans": {
@@ -7125,6 +8595,12 @@
             "value": "Sigues con la sesión iniciada hasta que salgas de la app. Después tendrás que volver a iniciar sesión."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous restez connecté jusqu’à ce que vous quittiez l’app. Ensuite, vous devrez vous reconnecter."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -7152,6 +8628,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No se pueden abrir tus tareas en este dispositivo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos tâches sur cet appareil ne peuvent pas être ouvertes"
           }
         },
         "zh-Hans": {
@@ -7183,6 +8665,12 @@
             "value": "Dayline no puede leer su copia de tus tareas en este momento. Sigues con la sesión iniciada y no se ha eliminado nada. Desbloquea el dispositivo, libera algo de espacio y vuelve a intentarlo."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline ne peut pas lire sa copie de vos tâches pour le moment. Vous êtes toujours connecté et rien n’a été supprimé. Déverrouillez l’appareil, libérez de l’espace et réessayez."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -7210,6 +8698,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No se han podido preparar tus tareas para esta versión"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos tâches n’ont pas pu être préparées pour cette version"
           }
         },
         "zh-Hans": {
@@ -7241,6 +8735,12 @@
             "value": "La copia de este dispositivo no ha cambiado y no se ha eliminado nada. Sigues con la sesión iniciada. Vuelve a intentarlo, o sal de Dayline y vuelve a abrirla."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La copie sur cet appareil est inchangée et rien n’a été supprimé. Vous êtes toujours connecté. Réessayez, ou quittez Dayline et rouvrez-la."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -7268,6 +8768,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tus tareas se guardaron con una versión más reciente de Dayline"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos tâches ont été enregistrées par une version plus récente de Dayline"
           }
         },
         "zh-Hans": {
@@ -7299,6 +8805,12 @@
             "value": "Esta versión no puede leerlas y las deja sin cambios. No se ha eliminado nada. Actualiza Dayline en este dispositivo y vuelve a intentarlo."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette version ne peut pas les lire et les laisse inchangées. Rien n’a été supprimé. Mettez à jour Dayline sur cet appareil, puis réessayez."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -7326,6 +8838,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "1 cambio de este dispositivo aún no se ha enviado a tu servidor. Se conserva."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 modification sur cet appareil n’a pas encore été envoyée à votre serveur. Elle est conservée."
           }
         },
         "zh-Hans": {
@@ -7357,6 +8875,12 @@
             "value": "%lld cambios de este dispositivo aún no se han enviado a tu servidor. Se conservan."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld modifications sur cet appareil n’ont pas encore été envoyées à votre serveur. Elles sont conservées."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -7384,6 +8908,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Omitida"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignorée"
           }
         },
         "zh-Hans": {
@@ -7415,6 +8945,12 @@
             "value": "Deshacer omisión"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler l’omission"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -7442,6 +8978,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esta nota ha cambiado mientras la editabas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette note a changé pendant que vous la modifiiez."
           }
         },
         "zh-Hans": {
@@ -7473,6 +9015,12 @@
             "value": "Tu borrador no está guardado. Elige qué versión quieres conservar."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre brouillon n’est pas enregistré. Choisissez la version à garder."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -7500,6 +9048,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Comparar versiones…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparer les versions…"
           }
         },
         "zh-Hans": {
@@ -7531,6 +9085,12 @@
             "value": "Nota cambiada"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note modifiée"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -7558,6 +9118,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "La nota guardada ya no es la misma de la que partió tu borrador, por ejemplo porque otro dispositivo la ha editado. Ambas versiones se conservan hasta que elijas una."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La note enregistrée n’est plus celle dont votre brouillon est parti, par exemple parce qu’un autre appareil l’a modifiée. Les deux versions sont conservées jusqu’à ce que vous en choisissiez une."
           }
         },
         "zh-Hans": {
@@ -7589,6 +9155,12 @@
             "value": "Tu borrador"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre brouillon"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -7616,6 +9188,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Versión guardada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version enregistrée"
           }
         },
         "zh-Hans": {
@@ -7647,6 +9225,12 @@
             "value": "Sin notas"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune note"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -7674,6 +9258,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Conservar mi borrador"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garder mon brouillon"
           }
         },
         "zh-Hans": {
@@ -7705,6 +9295,12 @@
             "value": "Tu borrador reemplaza la versión guardada. Deshacer la recupera."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre brouillon remplace la version enregistrée. Annuler la rétablit."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -7732,6 +9328,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Conservar la versión guardada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garder la version enregistrée"
           }
         },
         "zh-Hans": {
@@ -7763,6 +9365,12 @@
             "value": "Tu borrador se descarta. Cópialo antes si todavía lo necesitas."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre brouillon est supprimé. Copiez-le d’abord si vous en avez encore besoin."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -7790,6 +9398,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copiar borrador"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier le brouillon"
           }
         },
         "zh-Hans": {
@@ -7821,6 +9435,12 @@
             "value": "Copiar versión guardada"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier la version enregistrée"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -7848,6 +9468,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copiado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copié"
           }
         },
         "zh-Hans": {
@@ -7879,6 +9505,12 @@
             "value": "Tu borrador no se ha guardado."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre brouillon n’a pas été enregistré."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -7906,6 +9538,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esta nota ya no se puede editar aquí. Copia tu borrador para conservarlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette note ne peut plus être modifiée ici. Copiez votre brouillon pour le conserver."
           }
         },
         "zh-Hans": {
@@ -7937,6 +9575,12 @@
             "value": "Descartar borrador"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer le brouillon"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -7964,6 +9608,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tampoco se han archivado: %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non archivés également : %@."
           }
         },
         "zh-Hans": {
@@ -7995,6 +9645,12 @@
             "value": "El servidor no ha archivado este proyecto."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur n’a pas archivé ce projet."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -8022,6 +9678,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "El servidor no ha restaurado este proyecto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur n’a pas restauré ce projet."
           }
         },
         "zh-Hans": {

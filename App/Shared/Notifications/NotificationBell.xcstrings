@@ -22,6 +22,12 @@
             "value" : "%lld sin leer"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld non lues"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -49,6 +55,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una tarea con el título oculto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une tâche au titre masqué"
           }
         },
         "zh-Hans" : {
@@ -80,6 +92,12 @@
             "value" : "Todas"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -106,6 +124,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cerrar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fermer"
           }
         },
         "zh-Hans" : {
@@ -136,6 +160,12 @@
             "value" : "Marcar todas como leídas"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout marquer comme lu"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -162,6 +192,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Marcar como leída"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marquer comme lue"
           }
         },
         "zh-Hans" : {
@@ -192,6 +228,12 @@
             "value" : "No hay notificaciones"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune notification"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -218,6 +260,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No hay notificaciones sin leer"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune notification non lue"
           }
         },
         "zh-Hans" : {
@@ -249,6 +297,12 @@
             "value" : "Notificaciones"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -276,6 +330,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre la tarea"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre la tâche"
           }
         },
         "zh-Hans" : {
@@ -307,6 +367,12 @@
             "value" : "Recordatorio"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rappel"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -334,6 +400,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aquí aparecen los recordatorios cuya hora ya ha pasado y lo que hacen otras personas en las tareas compartidas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les rappels dont l’heure est passée et ce que font les autres dans les tâches partagées apparaissent ici."
           }
         },
         "zh-Hans" : {
@@ -365,6 +437,12 @@
             "value" : "Mostrar"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -392,6 +470,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activa los recordatorios o las notificaciones de tareas compartidas en Ajustes › Notificaciones para verlos aquí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activez les rappels ou les notifications des tâches partagées dans Réglages › Notifications pour les voir ici."
           }
         },
         "zh-Hans" : {
@@ -423,6 +507,12 @@
             "value" : "Sin leer"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non lue"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -450,6 +540,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sin leer (%lld)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non lues (%lld)"
           }
         },
         "zh-Hans" : {

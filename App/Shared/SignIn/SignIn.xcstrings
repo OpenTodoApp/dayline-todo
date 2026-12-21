@@ -57,6 +57,24 @@
             }
           }
         },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld modification n’a pas encore été envoyée à votre serveur. Si vous vous déconnectez maintenant, elle sera perdue. Les brouillons de notes non enregistrés seront perdus."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld modifications n’ont pas encore été envoyées à votre serveur. Si vous vous déconnectez maintenant, elles seront perdues. Les brouillons de notes non enregistrés seront perdus."
+                }
+              }
+            }
+          }
+        },
         "zh-Hans": {
           "variations": {
             "plural": {
@@ -91,6 +109,12 @@
             "value": "Sigues con la sesión iniciada"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous êtes toujours connecté"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -117,6 +141,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dayline no ha podido detener los nuevos guardados desde Compartir y los widgets. Intenta cerrar sesión de nuevo más tarde."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline n’a pas pu bloquer les nouveaux enregistrements depuis Partager et les widgets. Réessayez de vous déconnecter plus tard."
           }
         },
         "zh-Hans": {
@@ -147,6 +177,12 @@
             "value": "Token de API"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeton d’API"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -173,6 +209,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Token de API"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeton d’API"
           }
         },
         "zh-Hans": {
@@ -203,6 +245,12 @@
             "value": "Cuenta: %@"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compte : %@"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -229,6 +277,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Atrás"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retour"
           }
         },
         "zh-Hans": {
@@ -259,6 +313,12 @@
             "value": "Volver a las opciones de inicio de sesión"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retour aux choix de connexion"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -285,6 +345,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cancelar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler"
           }
         },
         "zh-Hans": {
@@ -315,6 +381,12 @@
             "value": "Comprobando el token de servicio…"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérification du jeton de service…"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -341,6 +413,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Comprobando tu servidor…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérification de votre serveur…"
           }
         },
         "zh-Hans": {
@@ -371,6 +449,12 @@
             "value": "Comprobando tu token…"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérification de votre jeton…"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -397,6 +481,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Elige cómo lo supera este dispositivo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez comment cet appareil le franchit."
           }
         },
         "zh-Hans": {
@@ -427,6 +517,12 @@
             "value": "ID de cliente"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ID client"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -455,6 +551,12 @@
             "value": "Secreto de cliente"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secret client"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -478,6 +580,12 @@
           }
         },
         "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Access"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Cloudflare Access"
@@ -511,6 +619,12 @@
             "value": "Token de servicio de Cloudflare Access"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeton de service Cloudflare Access"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -537,6 +651,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Conectado directamente"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecté directement"
           }
         },
         "zh-Hans": {
@@ -567,6 +687,12 @@
             "value": "Conectado mediante un token de servicio de Cloudflare Access"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecté via un jeton de service Cloudflare Access"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -593,6 +719,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Conectado mediante tu inicio de sesión de Cloudflare Access"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecté via votre connexion Cloudflare Access"
           }
         },
         "zh-Hans": {
@@ -623,6 +755,12 @@
             "value": "Continuar"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuer"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -649,6 +787,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Continuar en el navegador"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuer dans le navigateur"
           }
         },
         "zh-Hans": {
@@ -679,6 +823,12 @@
             "value": "Crea un token de servicio en Cloudflare Zero Trust. El propietario de tu servidor debe permitirlo en la política de Access. El secreto no se vuelve a mostrar después de continuar."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créez un jeton de service dans Cloudflare Zero Trust. Le propriétaire de votre serveur doit l’autoriser dans la politique Access. Le secret n’est plus affiché une fois que vous continuez."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -705,6 +855,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dayline no puede leer el texto cifrado. El texto nuevo no tendrá cifrado de extremo a extremo. Usa la app web de OpenTodo para las tareas personales."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline ne peut pas lire le texte chiffré. Le nouveau texte ne sera pas chiffré de bout en bout. Utilisez l’app web OpenTodo pour les tâches personnelles."
           }
         },
         "zh-Hans": {
@@ -735,6 +891,12 @@
             "value": "El cifrado de extremo a extremo está activado"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le chiffrement de bout en bout est activé"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -761,6 +923,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Introduce el ID de cliente y el secreto de cliente."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisissez l’ID client et le secret client."
           }
         },
         "zh-Hans": {
@@ -791,6 +959,12 @@
             "value": "Introduce la dirección de tu servidor."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisissez l’adresse de votre serveur."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -817,6 +991,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Termina de iniciar sesión en tu navegador. Dayline continuará por sí sola."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminez la connexion dans votre navigateur. Dayline continue toute seule."
           }
         },
         "zh-Hans": {
@@ -847,6 +1027,12 @@
             "value": "¿La página del navegador se ha quedado bloqueada? Vuelve a cargarla con ⇧⌘R, y una vez más después de aprobar el inicio de sesión."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La page du navigateur est bloquée ? Rechargez-la avec ⇧⌘R, puis encore une fois après avoir approuvé la connexion."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -873,6 +1059,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "¿La página del navegador se ha quedado bloqueada? Desliza hacia abajo para volver a cargarla o toca el botón de recarga, y una vez más después de aprobar el inicio de sesión."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La page du navigateur est bloquée ? Balayez vers le bas pour la recharger ou touchez le bouton de rechargement, puis encore une fois après avoir approuvé la connexion."
           }
         },
         "zh-Hans": {
@@ -903,6 +1095,12 @@
             "value": "Abriendo tus tareas…"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouverture de vos tâches…"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -929,6 +1127,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Funciona con todos los métodos de inicio de sesión de tu servidor, como Google, GitHub, llaves de acceso o tu propio proveedor de identidad. Puede que ya hayas iniciado sesión allí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fonctionne avec toutes les méthodes de connexion de votre serveur, comme Google, GitHub, les clés d’identification ou votre propre fournisseur d’identité. Vous y êtes peut-être déjà connecté."
           }
         },
         "zh-Hans": {
@@ -959,6 +1163,12 @@
             "value": "También puedes cancelar y elegir “Iniciar sesión con código por correo” para iniciar sesión dentro de la app."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous pouvez aussi annuler et choisir « Se connecter avec un code par e-mail » pour vous connecter dans l’app."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -985,6 +1195,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Google no permite iniciar sesión dentro de las apps. Elige otra forma de iniciar sesión, por ejemplo un PIN de un solo uso enviado por correo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google n’autorise pas la connexion dans les apps. Choisissez un autre mode de connexion, par exemple un code PIN à usage unique envoyé par e-mail."
           }
         },
         "zh-Hans": {
@@ -1015,6 +1231,12 @@
             "value": "Si este inicio de sesión pide una llave de acceso, continúa en tu navegador."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si cette connexion demande une clé d’identification, continuez dans votre navigateur."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1041,6 +1263,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "En la app web de OpenTodo, abre Settings › Integrations › API tokens y crea un nuevo token con Full access. Cópialo y pégalo aquí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans l’app web OpenTodo, ouvrez Settings › Integrations › API tokens et créez un nouveau jeton avec Full access. Copiez-le et collez-le ici."
           }
         },
         "zh-Hans": {
@@ -1071,6 +1299,12 @@
             "value": "Cargando el inicio de sesión de Cloudflare…"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chargement de la connexion Cloudflare…"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1097,6 +1331,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aún no hay tareas en este dispositivo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune tâche sur cet appareil pour l’instant"
           }
         },
         "zh-Hans": {
@@ -1127,6 +1367,12 @@
             "value": "Volver a abrir el navegador"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rouvrir le navigateur"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1153,6 +1399,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Token de API de OpenTodo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeton d’API OpenTodo"
           }
         },
         "zh-Hans": {
@@ -1183,6 +1435,12 @@
             "value": "Abre la página de inicio de sesión dentro de la app, para un PIN de un solo uso por correo o GitHub. Google y las llaves de acceso solo funcionan en el navegador."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre la page de connexion dans l’app, pour un code PIN à usage unique par e-mail ou GitHub. Google et les clés d’identification fonctionnent uniquement dans le navigateur."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1209,6 +1467,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pega un ID de cliente y un secreto de cliente de Cloudflare Zero Trust; es lo mejor para la sincronización en segundo plano, y el propietario de tu servidor debe permitirlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collez un ID client et un secret client de Cloudflare Zero Trust ; idéal pour la synchronisation en arrière-plan, et le propriétaire de votre serveur doit l’autoriser."
           }
         },
         "zh-Hans": {
@@ -1239,6 +1503,12 @@
             "value": "Pega tu token de API de OpenTodo."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collez votre jeton d’API OpenTodo."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1265,6 +1535,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pega tu token"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collez votre jeton"
           }
         },
         "zh-Hans": {
@@ -1295,6 +1571,12 @@
             "value": "Dirección del servidor"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresse du serveur"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1321,6 +1603,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Servidor: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serveur : %@"
           }
         },
         "zh-Hans": {
@@ -1351,6 +1639,12 @@
             "value": "Iniciar sesión"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se connecter"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1377,6 +1671,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Iniciar sesión con código por correo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se connecter avec un code par e-mail"
           }
         },
         "zh-Hans": {
@@ -1407,6 +1707,12 @@
             "value": "Cerrar sesión"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se déconnecter"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1433,6 +1739,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cerrar sesión y descartar cambios"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se déconnecter et supprimer les modifications"
           }
         },
         "zh-Hans": {
@@ -1463,6 +1775,12 @@
             "value": "Iniciar sesión con Cloudflare"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se connecter avec Cloudflare"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1489,6 +1807,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Iniciar sesión con Cloudflare en su lugar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se connecter plutôt avec Cloudflare"
           }
         },
         "zh-Hans": {
@@ -1519,6 +1843,12 @@
             "value": "Inicia sesión con la cuenta a la que el propietario de tu servidor ha dado acceso. Dayline nunca lee los datos de tu navegador."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connectez-vous avec le compte auquel le propriétaire de votre serveur a donné accès. Dayline ne lit jamais les données de votre navigateur."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1545,6 +1875,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Inicia sesión con la cuenta a la que el propietario de tu servidor ha dado acceso. La página de inicio de sesión se abre dentro de la app. Dayline nunca lee los datos de tu navegador y olvida este inicio de sesión cuando cierras sesión."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connectez-vous avec le compte auquel le propriétaire de votre serveur a donné accès. La page de connexion s’ouvre dans l’app. Dayline ne lit jamais les données de votre navigateur et oublie cette connexion lorsque vous vous déconnectez."
           }
         },
         "zh-Hans": {
@@ -1575,6 +1911,12 @@
             "value": "Inicia sesión con tu propia cuenta, en tu navegador o dentro de la app; volverás a iniciar sesión cuando termine la sesión."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connectez-vous avec votre propre compte, dans votre navigateur ou dans l’app ; vous vous reconnectez à la fin de la session."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1601,6 +1943,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "¿Cerrar sesión en Dayline?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se déconnecter de Dayline ?"
           }
         },
         "zh-Hans": {
@@ -1631,6 +1979,12 @@
             "value": "Sesión iniciada"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecté"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1657,6 +2011,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Empezar a usar Dayline"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commencer à utiliser Dayline"
           }
         },
         "zh-Hans": {
@@ -1687,6 +2047,12 @@
             "value": "Cambiar de cuenta"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changer de compte"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1713,6 +2079,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cambiar y descartar cambios"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changer et supprimer les modifications"
           }
         },
         "zh-Hans": {
@@ -1743,6 +2115,12 @@
             "value": "¿Cambiar a otra cuenta?"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passer à un autre compte ?"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1769,6 +2147,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Para sincronizar tus tareas se necesita Full access: un token de solo lectura no puede guardar tus cambios."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La synchronisation de vos tâches nécessite Full access : un jeton en lecture seule ne peut pas enregistrer vos modifications."
           }
         },
         "zh-Hans": {
@@ -1799,6 +2183,12 @@
             "value": "La dirección con la que abres OpenTodo en tu navegador. HTTPS es el valor por omisión."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’adresse à laquelle vous ouvrez OpenTodo dans votre navigateur. HTTPS est la valeur par défaut."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1825,6 +2215,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aún no hay ninguna copia de tus tareas en este dispositivo. Aparecerán en cuanto se pueda acceder a tu servidor."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il n’y a pas encore de copie de vos tâches sur cet appareil. Elles apparaissent dès que votre serveur est joignable."
           }
         },
         "zh-Hans": {
@@ -1855,6 +2251,12 @@
             "value": "Esta conexión no está cifrada. Úsala solo en una red de confianza."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette connexion n’est pas chiffrée. Utilisez-la uniquement sur un réseau de confiance."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1881,6 +2283,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No se ha podido leer la copia de tus tareas de este dispositivo, así que puede contener cambios que aún no se han enviado a tu servidor. Si cierras sesión ahora, se perderán. Se perderán los borradores de notas sin guardar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La copie de vos tâches sur cet appareil n’a pas pu être lue ; elle peut donc contenir des modifications qui n’ont pas encore été envoyées à votre serveur. Si vous vous déconnectez maintenant, elles seront perdues. Les brouillons de notes non enregistrés seront perdus."
           }
         },
         "zh-Hans": {
@@ -1911,6 +2319,12 @@
             "value": "Esto no es una dirección de servidor. Ejemplo: opentodo.example.com"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce n’est pas une adresse de serveur. Exemple : opentodo.example.com"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1937,6 +2351,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Este servidor está protegido por Cloudflare Access"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce serveur est protégé par Cloudflare Access"
           }
         },
         "zh-Hans": {
@@ -1967,6 +2387,12 @@
             "value": "Este borrador solo está disponible en esta ventana. Cópialo antes de cerrar la ventana o salir de la app."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce brouillon n’est disponible que dans cette fenêtre. Copiez-le avant de fermer la fenêtre ou de quitter l’app."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1993,6 +2419,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Este borrador se conserva en este dispositivo hasta que decidas. Cerrar sesión lo elimina."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce brouillon est conservé sur cet appareil jusqu’à votre décision. La déconnexion le supprime."
           }
         },
         "zh-Hans": {
@@ -2023,6 +2455,12 @@
             "value": "Este token pertenece a otra cuenta de OpenTodo. No se ha podido leer la copia de tus tareas de este dispositivo. Al cambiar se eliminan esa copia y los cambios no enviados. Se perderán los borradores de notas sin guardar."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce jeton appartient à un autre compte OpenTodo. La copie de vos tâches sur cet appareil n’a pas pu être lue. Changer supprime cette copie et toutes les modifications non envoyées. Les brouillons de notes non enregistrés seront perdus."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2049,6 +2487,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Este token pertenece a otra cuenta de OpenTodo. Al cambiar, este dispositivo cierra la sesión de la cuenta actual y elimina su copia local. Sus tareas se quedan en tu servidor. Se perderán los borradores de notas sin guardar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce jeton appartient à un autre compte OpenTodo. Changer déconnecte cet appareil du compte actuel et supprime sa copie locale. Ses tâches restent sur votre serveur. Les brouillons de notes non enregistrés seront perdus."
           }
         },
         "zh-Hans": {
@@ -2115,6 +2559,24 @@
             }
           }
         },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ce jeton appartient à un autre compte OpenTodo. Changer déconnecte cet appareil du compte actuel. %lld modification n’a pas encore été envoyée à votre serveur. Si vous changez maintenant, elle sera perdue. Les brouillons de notes non enregistrés seront perdus."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ce jeton appartient à un autre compte OpenTodo. Changer déconnecte cet appareil du compte actuel. %lld modifications n’ont pas encore été envoyées à votre serveur. Si vous changez maintenant, elles seront perdues. Les brouillons de notes non enregistrés seront perdus."
+                }
+              }
+            }
+          }
+        },
         "zh-Hans": {
           "variations": {
             "plural": {
@@ -2149,6 +2611,12 @@
             "value": "Este token no puede sincronizar tus tareas. Crea un token con Full access en OpenTodo y pégalo aquí."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce jeton ne peut pas synchroniser vos tâches. Créez un jeton avec Full access dans OpenTodo et collez-le ici."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2177,6 +2645,12 @@
             "value": "No se ha podido confirmar que este token sea de la cuenta con la sesión iniciada en este dispositivo. No se ha podido leer la copia de tus tareas de este dispositivo. Al cambiar se eliminan esa copia y los cambios no enviados. Se perderán los borradores de notas sin guardar."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce jeton n’a pas pu être confirmé comme celui du compte connecté sur cet appareil. La copie de vos tâches sur cet appareil n’a pas pu être lue. Changer supprime cette copie et toutes les modifications non envoyées. Les brouillons de notes non enregistrés seront perdus."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2203,6 +2677,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No se ha podido confirmar que este token sea de la cuenta con la sesión iniciada en este dispositivo. Al cambiar, este dispositivo cierra la sesión de la cuenta actual y elimina su copia local. Sus tareas se quedan en tu servidor. Se perderán los borradores de notas sin guardar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce jeton n’a pas pu être confirmé comme celui du compte connecté sur cet appareil. Changer déconnecte cet appareil du compte actuel et supprime sa copie locale. Ses tâches restent sur votre serveur. Les brouillons de notes non enregistrés seront perdus."
           }
         },
         "zh-Hans": {
@@ -2269,6 +2749,24 @@
             }
           }
         },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ce jeton n’a pas pu être confirmé comme celui du compte connecté sur cet appareil. Changer déconnecte cet appareil du compte actuel. %lld modification n’a pas encore été envoyée à votre serveur. Si vous changez maintenant, elle sera perdue. Les brouillons de notes non enregistrés seront perdus."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ce jeton n’a pas pu être confirmé comme celui du compte connecté sur cet appareil. Changer déconnecte cet appareil du compte actuel. %lld modifications n’ont pas encore été envoyées à votre serveur. Si vous changez maintenant, elles seront perdues. Les brouillons de notes non enregistrés seront perdus."
+                }
+              }
+            }
+          }
+        },
         "zh-Hans": {
           "variations": {
             "plural": {
@@ -2303,6 +2801,12 @@
             "value": "Usar un token de servicio en su lugar"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser plutôt un jeton de service"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2329,6 +2833,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Las direcciones de servidores públicos necesitan https://. Usa http:// solo para un servidor de tu red local."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les adresses de serveurs publics nécessitent https://. Utilisez http:// uniquement pour un serveur de votre réseau local."
           }
         },
         "zh-Hans": {
@@ -2359,6 +2869,12 @@
             "value": "Usar token de servicio"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser un jeton de service"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2385,6 +2901,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esperando el inicio de sesión de Cloudflare…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En attente de la connexion Cloudflare…"
           }
         },
         "zh-Hans": {
@@ -2415,6 +2937,12 @@
             "value": "Esperando el inicio de sesión en tu navegador…"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En attente de la connexion dans votre navigateur…"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2441,6 +2969,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Has iniciado sesión"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous êtes connecté"
           }
         },
         "zh-Hans": {
@@ -2471,6 +3005,12 @@
             "value": "Tu servidor OpenTodo"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre serveur OpenTodo"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2497,6 +3037,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tus tareas aparecerán aquí cuando vuelvas a iniciar sesión."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos tâches apparaîtront ici une fois reconnecté."
           }
         },
         "zh-Hans": {
@@ -2527,6 +3073,12 @@
             "value": "Tus tareas se quedan en tu servidor. Este dispositivo olvida tu inicio de sesión y su copia local. Se perderán los borradores de notas sin guardar."
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos tâches restent sur votre serveur. Cet appareil oublie votre connexion et sa copie locale. Les brouillons de notes non enregistrés seront perdus."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2555,6 +3107,12 @@
             "value": "Permitir conexión no cifrada con %@"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoriser la connexion non chiffrée à %@"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2581,6 +3139,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Permite la conexión no cifrada para iniciar sesión."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autorisez la connexion non chiffrée pour vous connecter."
           }
         },
         "zh-Hans": {

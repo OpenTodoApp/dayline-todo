@@ -57,6 +57,24 @@
             }
           }
         },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tâche"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tâches"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -91,6 +109,12 @@
             "value" : "%lld en espera"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld en attente"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -117,6 +141,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Añadir tarea"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter une tâche"
           }
         },
         "zh-Hans" : {
@@ -147,6 +177,12 @@
             "value" : "Añadir tarea el %@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter une tâche le %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -173,6 +209,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Muestra las tareas aparcadas en Algún día o que empiezan más tarde."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste les tâches mises de côté dans Un jour ou qui commencent plus tard."
           }
         },
         "zh-Hans" : {
@@ -203,6 +245,12 @@
             "value" : "Muestra las tareas en las que puedes trabajar ahora."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste les tâches sur lesquelles vous pouvez travailler maintenant."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -229,6 +277,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nada planificado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien de prévu"
           }
         },
         "zh-Hans" : {
@@ -259,6 +313,12 @@
             "value" : "Nada planificado para los próximos días"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien de prévu pour les prochains jours"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -285,6 +345,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar las tareas disponibles"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher les tâches disponibles"
           }
         },
         "zh-Hans" : {
@@ -315,6 +381,12 @@
             "value" : "Aquí aparecen las tareas con una fecha posterior a hoy o planificadas para una semana, un mes o un trimestre."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les tâches dont la date est postérieure à aujourd’hui, ou prévues pour une semaine, un mois ou un trimestre, apparaissent ici."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -341,6 +413,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Franjas de tiempo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Périodes"
           }
         },
         "zh-Hans" : {
@@ -371,6 +449,12 @@
             "value" : "Mañana"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demain"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -397,6 +481,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Próximo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À venir"
           }
         },
         "zh-Hans" : {
