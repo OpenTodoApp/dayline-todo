@@ -60,6 +60,7 @@ public struct MeResponse: Sendable, Hashable, Decodable {
     /// Account-level hint only. Even on an encrypted account, shared projects use
     /// plaintext. A missing or malformed flag says nothing about an individual field.
     public var encryptionEnabled: Bool?
+    package private(set) var encryptionKeyVersion: Int?
 
     public init(user: User? = nil, auth: Auth? = nil, encryptionEnabled: Bool? = nil) {
         self.user = user
@@ -71,10 +72,16 @@ public struct MeResponse: Sendable, Hashable, Decodable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         user = try? container.decodeIfPresent(User.self, forKey: .user)
         auth = try? container.decodeIfPresent(Auth.self, forKey: .auth)
-        encryptionEnabled = try? container.decode(Encryption.self, forKey: .encryption).enabled
+        let encryption = try? container.nestedContainer(keyedBy: Encryption.self, forKey: .encryption)
+        encryptionEnabled = try? encryption?.decode(Bool.self, forKey: .enabled)
+        if encryptionEnabled == true, let version = try? encryption?.decode(Int.self, forKey: .keyVersion),
+            version > 0
+        {
+            encryptionKeyVersion = version
+        }
     }
 
-    private struct Encryption: Decodable { let enabled: Bool }
+    private enum Encryption: CodingKey { case enabled, keyVersion }
     private enum CodingKeys: String, CodingKey { case user, auth, encryption }
 }
 
