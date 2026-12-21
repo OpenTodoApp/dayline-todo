@@ -1,0 +1,38 @@
+<!-- keywords: map, subproject, archief, kleur, voortgang, genest, ordenen, lijst -->
+
+# Projecten en subprojecten
+
+Een project houdt bij elkaar horende taken samen. Geef het een kleur, zet er projecten in en orden ze zoals je wilt.
+
+## Maak een project aan
+
+- Open op de iPhone **Projecten**, tik op het plusteken en kies **Nieuw project…**.
+- Kies op de Mac *Archief* › **Nieuw project…**.
+
+Voor een project binnen een ander project open je het menu van het buitenste project en kies je **Nieuw subproject…**. Houd een project op de iPhone ingedrukt of Control-klik erop op de Mac om het menu te openen.
+
+## Wijzigen, verplaatsen of verwijderen
+
+In hetzelfde menu staan **Wijzig…**, **Omhoog**, **Omlaag** en **Verwijder…**. Een verwijderd project gaat met zijn taken naar de **Prullenmand**, en de subprojecten schuiven een niveau omhoog.
+
+## Zet taken in een project
+
+Typ `#` en de naam van het project in Snel toevoegen, sleep een taak naar het project of kies **Verplaats naar project** in het menu van de taak.
+
+## Wat de ring en het getal betekenen
+
+De ring naast een project vult zich naarmate de taken worden voltooid. Het getal telt de open taken in het project zelf, zonder de subprojecten.
+
+## Bekijk de voortgang van alle projecten
+
+Selecteer op de Mac **Projecten** in de navigatiekolom. Open op de iPhone **Projecten** en tik bovenaan op het staafdiagram. Filter op naam om een genest project te vinden. Het bovenliggende project staat in de resultaten onder de naam.
+
+Het percentage toont hoeveel taken in het project voltooid zijn. Een streepje betekent dat er geen taken zijn of dat de aantallen nog worden geladen. Open een rij om de taken te zien, of gebruik de drie puntjes om een project te beheren dat je mag wijzigen.
+
+## Gearchiveerde projecten
+
+Open het projectmenu en kies **Archiveer…**. Bevestig om het project en alle actieve subprojecten die je kunt beheren te archiveren. Taken en secties blijven behouden.
+
+Toon in het projectoverzicht de gearchiveerde projecten en kies **Herstel** in het menu van het project. Herstel subprojecten afzonderlijk. Heb je net een project gearchiveerd, dan haalt Herstel alle projecten terug die in die stap zijn gearchiveerd.
+
+Verdeel daarna een lang project in [secties](sections.md).

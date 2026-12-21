@@ -23,6 +23,7 @@ public enum DemoLanguage: String, CaseIterable, Sendable {
     case hindi = "hi"
     case russian = "ru"
     case turkish = "tr"
+    case dutch = "nl"
 
     /// The demo for an interface in `locale`, or English when the demo isn't written in it.
     /// Chinese follows its script: zh-CN and zh-SG read Simplified, zh-TW, zh-HK and zh-MO
@@ -617,6 +618,39 @@ private struct DemoText {
                 ("Kargo dolabı", "Örnek Sokak No: 12, Örnekşehir"),
                 ("Nalbur", "Numune Caddesi No: 20, Örnekşehir"),
                 ("Bahçe merkezi", "Varsayım Yolu No: 8, Örnekşehir"),
+            ]
+        case .dutch:
+            visit = "Caschys Blog bezoeken"
+            read = "Een artikel op Caschys Blog lezen"
+            google = "Caschys Blog als voorkeursbron toevoegen in Google"
+            social = "Caschys Blog volgen op sociale media"
+            review = "Een review lezen voor mijn volgende aankoop"
+            rss = "Caschys Blog toevoegen aan mijn RSS-lezer"
+            latestArticles = "Nieuwste artikelen"
+            chooseSource = "Kies bron"
+            reviews = "Reviews"
+            rssFeed = "RSS-feed"
+            home = "Thuis"
+            tasks = [
+                .buyMilk: "Melk kopen", .renewPassport: "Paspoort verlengen",
+                .callPlumber: "Loodgieter bellen over de lekkende keukenkraan", .packGymBag: "Sporttas inpakken",
+                .dentist: "Afspraak bij de tandarts", .libraryBooks: "Boeken terugbrengen naar de bibliotheek",
+                .waterPlants: "Planten water geven",
+            ]
+            taskLocations = [.renewPassport: "Gemeentehuis", .libraryBooks: "Bibliotheek"]
+            labels = [.errands: "Boodschappen", .phone: "Bellen", .waiting: "Wachten op anderen"]
+            places = [
+                .postOffice: ("Postkantoor", "Voorbeeldstraat 1, Voorbeeldstad"),
+                .gym: ("Sportschool", "Proeflaan 5, Voorbeeldstad"),
+                .office: ("Kantoor", "Fictieweg 10, Voorbeeldstad"),
+                .oldFlat: ("Oude flat", "Verzinsteeg 7, Voorbeeldstad"),
+            ]
+            placeSearch = [
+                ("Postkantoor", "Voorbeeldstraat 1, Voorbeeldstad"),
+                ("Postkantoor Marktplein", "Marktplein 3, Voorbeeldstad"),
+                ("Pakketautomaat", "Voorbeeldstraat 12, Voorbeeldstad"),
+                ("IJzerhandel", "Proeflaan 20, Voorbeeldstad"),
+                ("Tuincentrum", "Fictieweg 8, Voorbeeldstad"),
             ]
         }
     }
