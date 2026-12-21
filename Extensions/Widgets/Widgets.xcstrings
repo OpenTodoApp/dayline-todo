@@ -222,7 +222,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Situação: %@"
+            "value" : "Atualizado em %@"
           }
         },
         "zh-Hans" : {

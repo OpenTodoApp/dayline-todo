@@ -518,7 +518,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Situação: %@"
+            "value" : "Atualizado em %@"
           }
         },
         "zh-Hans" : {
@@ -1202,19 +1202,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "まだ割り当てられていません"
+            "value" : "アカウント未割り当て"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "아직 지정되지 않음"
+            "value" : "계정 미지정"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ainda não atribuídas"
+            "value" : "Sem conta definida"
           }
         },
         "zh-Hans" : {

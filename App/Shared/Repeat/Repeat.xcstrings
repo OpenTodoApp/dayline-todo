@@ -1176,13 +1176,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "매월 첫째 주 %@"
+            "value" : "매월 첫 번째 %@"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todo mês, %@ da primeira semana"
+            "value" : "Primeira ocorrência de %@ de cada mês"
           }
         },
         "zh-Hans" : {
@@ -1296,13 +1296,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "매월 넷째 주 %@"
+            "value" : "매월 네 번째 %@"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todo mês, %@ da quarta semana"
+            "value" : "Quarta ocorrência de %@ de cada mês"
           }
         },
         "zh-Hans" : {
@@ -1416,13 +1416,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "매월 마지막 주 %@"
+            "value" : "매월 마지막 %@"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todo mês, %@ da última semana"
+            "value" : "Última ocorrência de %@ de cada mês"
           }
         },
         "zh-Hans" : {
@@ -1596,13 +1596,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "매월 둘째 주 %@"
+            "value" : "매월 두 번째 %@"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todo mês, %@ da segunda semana"
+            "value" : "Segunda ocorrência de %@ de cada mês"
           }
         },
         "zh-Hans" : {
@@ -1716,13 +1716,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "매월 셋째 주 %@"
+            "value" : "매월 세 번째 %@"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todo mês, %@ da terceira semana"
+            "value" : "Terceira ocorrência de %@ de cada mês"
           }
         },
         "zh-Hans" : {
@@ -2136,13 +2136,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "매년 %2$@ 첫째 주 %1$@"
+            "value" : "매년 %2$@ 첫 번째 %1$@"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todo ano, %1$@ da primeira semana de %2$@"
+            "value" : "Todo ano em %2$@: primeira ocorrência de %1$@"
           }
         },
         "zh-Hans" : {
@@ -2196,13 +2196,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "매년 %2$@ 넷째 주 %1$@"
+            "value" : "매년 %2$@ 네 번째 %1$@"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todo ano, %1$@ da quarta semana de %2$@"
+            "value" : "Todo ano em %2$@: quarta ocorrência de %1$@"
           }
         },
         "zh-Hans" : {
@@ -2256,13 +2256,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "매년 %2$@ 마지막 주 %1$@"
+            "value" : "매년 %2$@ 마지막 %1$@"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todo ano, %1$@ da última semana de %2$@"
+            "value" : "Todo ano em %2$@: última ocorrência de %1$@"
           }
         },
         "zh-Hans" : {
@@ -2316,13 +2316,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "매년 %2$@ 둘째 주 %1$@"
+            "value" : "매년 %2$@ 두 번째 %1$@"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todo ano, %1$@ da segunda semana de %2$@"
+            "value" : "Todo ano em %2$@: segunda ocorrência de %1$@"
           }
         },
         "zh-Hans" : {
@@ -2376,13 +2376,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "매년 %2$@ 셋째 주 %1$@"
+            "value" : "매년 %2$@ 세 번째 %1$@"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todo ano, %1$@ da terceira semana de %2$@"
+            "value" : "Todo ano em %2$@: terceira ocorrência de %1$@"
           }
         },
         "zh-Hans" : {

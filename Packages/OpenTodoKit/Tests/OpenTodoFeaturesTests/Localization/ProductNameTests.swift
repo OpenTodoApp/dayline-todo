@@ -35,6 +35,16 @@ struct ProductNameTests {
         "server OpenTodo", "app web di OpenTodo", "account OpenTodo", "token OpenTodo",
         "API di OpenTodo", "organizzazione OpenTodo", "adattata da OpenTodo",
         "apri OpenTodo nel browser", "Crea in OpenTodo un token", "etichette che crei in OpenTodo",
+        "Servidor OpenTodo", "app web do OpenTodo",
+        "conta OpenTodo", "token do OpenTodo", "organização OpenTodo", "adaptada do OpenTodo",
+        "abre o OpenTodo no navegador", "API do OpenTodo", "Full access no OpenTodo",
+        "espaços de trabalho no OpenTodo", "você criar no OpenTodo",
+        "OpenTodo サーバ", "OpenTodo アカウント", "OpenTodo の Web アプリ", "OpenTodo のトークン",
+        "OpenTodo Organization", "OpenTodo から採用", "ブラウザで OpenTodo を開く",
+        "OpenTodo で Full access", "OpenTodo ですべてのワークスペース", "OpenTodo で作成したプロジェクト",
+        "OpenTodo 서버", "OpenTodo 웹 앱", "OpenTodo 계정", "OpenTodo 토큰", "OpenTodo 조직",
+        "OpenTodo에서 가져왔습니다", "브라우저에서 OpenTodo를 열", "OpenTodo에서 Full access",
+        "OpenTodo에서 모든 작업 공간", "OpenTodo에서 만든 프로젝트",
     ]
 
     private struct Entry {

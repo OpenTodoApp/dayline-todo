@@ -921,7 +921,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Movida para %@"
+            "value" : "Nova data: %@"
           }
         },
         "zh-Hans" : {
@@ -979,7 +979,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Movida para a Próxima Semana"
+            "value" : "Para a próxima semana"
           }
         },
         "zh-Hans" : {
@@ -1037,7 +1037,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Movida para Algum Dia"
+            "value" : "Destino: Algum Dia"
           }
         },
         "zh-Hans" : {
@@ -1095,7 +1095,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Movida para Esta Noite"
+            "value" : "Para esta noite"
           }
         },
         "zh-Hans" : {
@@ -1153,7 +1153,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Movida para Hoje"
+            "value" : "Para hoje"
           }
         },
         "zh-Hans" : {
@@ -1211,7 +1211,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Movida para Amanhã"
+            "value" : "Para amanhã"
           }
         },
         "zh-Hans" : {
@@ -1269,7 +1269,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Movida para o Fim de Semana"
+            "value" : "Para o fim de semana"
           }
         },
         "zh-Hans" : {

@@ -2787,7 +2787,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Movida para %@"
+            "value" : "Novo destino: %@"
           }
         },
         "zh-Hans" : {
@@ -4702,7 +4702,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Removida do projeto"
+            "value" : "Sem projeto"
           }
         },
         "zh-Hans" : {

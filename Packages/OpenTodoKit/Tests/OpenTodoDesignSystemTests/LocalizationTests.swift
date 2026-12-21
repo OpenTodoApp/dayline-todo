@@ -109,6 +109,13 @@ struct LocalizationTests {
     func brazilianPortugueseCatalog() {
         #expect(Localizer.catalogLanguage(for: Locale(identifier: "pt_BR")) == "pt-BR")
         #expect(Localizer.catalogLanguage(for: Locale(identifier: "pt_PT")) == "pt")
+        #expect(Localizer(locale: Locale(identifier: "pt_BR"))(.complete) == "Concluir")
+    }
+
+    @Test("Japanese and Korean locales load the task action from the bundled catalog")
+    func japaneseAndKoreanCatalogs() {
+        #expect(Localizer(locale: Locale(identifier: "ja_JP"))(.complete) == "完了にする")
+        #expect(Localizer(locale: Locale(identifier: "ko_KR"))(.complete) == "완료하기")
     }
 
     @Test("An unsupported language falls back to a supported one")

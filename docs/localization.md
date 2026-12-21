@@ -98,9 +98,9 @@ Inspetor), iniciar sessão / sair for sign in / sign out, and the feature names 
 (a done task is *concluída*), projeto project, seção section, etiqueta label, Entrada Inbox,
 Hoje Today, Próximas Upcoming, Algum Dia Someday, Esta Noite This Evening, prazo deadline,
 Quando When, Onde Where, Adição Rápida Quick Add, Entrada Rápida Quick Entry, período time
-sector. A monthly weekday rule reads “Todo mês, segunda-feira da primeira semana”, so the
-weekday's gender never matters. The same web app terms and repeat-rule grammar as in Spanish
-stay in English.
+sector. Ordinal weekdays count occurrences of the weekday in a month. Use “primeira
+ocorrência” to accommodate weekday names of either gender. The same web app terms and
+repeat-rule grammar as in Spanish stay in English.
 
 Conventions for Japanese: polite です／ます sentences and short labels, Apple's ja terms
 (設定 Settings, システム設定 and ログイン項目 on the Mac, ショートカット Shortcuts, Spotlight,

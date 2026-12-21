@@ -4,7 +4,7 @@ import OpenTodoFeatures
 import OpenTodoModel
 
 /// The Repeat menu (issue #312): the web app's presets for a base day, which one a stored
-/// rule is, and a rule in words in English and German from the `Repeat` String Catalog
+/// rule is, and the localized wording of a rule from the `Repeat` String Catalog
 /// (App/Shared/Repeat/Repeat.xcstrings), read from the repository.
 @Suite("Repeat choices")
 struct RepeatChoicesTests {
@@ -102,6 +102,24 @@ struct RepeatChoicesTests {
         ])
     func german(rule: String, expected: String) throws {
         #expect(try words(rule, language: "de", locale: "de_DE") == expected)
+    }
+
+    @Test("Annual rules put the ordinal weekday and month in local order")
+    func ordinalWeekday() throws {
+        let rule = "every 4th thursday of november"
+        let portuguese = try words(rule, language: "pt-BR", locale: "pt_BR")
+        #expect(portuguese == "Todo ano em novembro: quarta ocorrência de quinta-feira")
+        #expect(try words(rule, language: "ja", locale: "ja_JP") == "毎年11月の第4木曜日")
+        #expect(try words(rule, language: "ko", locale: "ko_KR") == "매년 11월 네 번째 목요일")
+    }
+
+    @Test("Monthly rules count occurrences of a weekday, including the last one")
+    func monthlyOrdinalWeekday() throws {
+        let rule = "every last friday"
+        let portuguese = try words(rule, language: "pt-BR", locale: "pt_BR")
+        #expect(portuguese == "Última ocorrência de sexta-feira de cada mês")
+        #expect(try words(rule, language: "ja", locale: "ja_JP") == "毎月最終金曜日")
+        #expect(try words(rule, language: "ko", locale: "ko_KR") == "매월 마지막 금요일")
     }
 
     @Test("An end date reads as a date in the language")
