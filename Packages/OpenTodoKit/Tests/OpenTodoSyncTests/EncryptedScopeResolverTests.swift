@@ -178,6 +178,24 @@ struct EncryptedScopeResolverTests {
         #expect(resolution.decision(for: task("t")) == .blocked(.malformedRelationship))
     }
 
+    @Test(
+        "An invalid creation timestamp cannot establish ownership",
+        arguments: [JSONValue.object([:]), .string("yesterday"), .number(1.5), .bool(true), .null])
+    func malformedCreation(_ value: JSONValue) throws {
+        let resolution = try resolve([op("task", "t", "created_at", value), op("task", "t", "project_id", .null)])
+        #expect(resolution.blocked == [.ownershipNotProven])
+    }
+
+    @Test("Excessive nesting stops before exhausting the stack")
+    func deepHierarchy() throws {
+        var evidence = known
+        for index in 0..<100 {
+            evidence.confirmed[task("t" + String(index))] = ["parent_id": .string("t" + String(index + 1))]
+        }
+        let resolution = try resolve([op("task", "t0", "title", .string("x"))], evidence)
+        #expect(resolution.blocked == [.relationshipTooDeep])
+    }
+
     @Test("Sections follow their project, comments their task")
     func sectionsAndComments() throws {
         var evidence = known
@@ -387,7 +405,7 @@ struct EncryptedScopeResolverTests {
         resolution = try await EncryptedScopeResolver.resolve(ops, owner: "user-1", in: store)
         #expect(resolution.decision(for: task("t")) == .blocked(.crossesScopes))
 
-        // Sent with the request, the move is read from the request instead and still blocks.
+        // Sent with the request, the move still blocks.
         let withMove = [op("task", "t", "project_id", .string("s"), opID: "queued-move")] + ops
         resolution = try await EncryptedScopeResolver.resolve(withMove, owner: "user-1", in: store)
         #expect(resolution.decision(for: task("t")) == .blocked(.crossesScopes))
@@ -424,11 +442,11 @@ struct EncryptedScopeResolverTests {
         }
         #expect(sealed.hasPrefix("enc:v1:"))
         #expect(titles["ours"] == .string("Team"))
-        #expect(resolution.exchangeScopes.count == ops.count)
+        #expect(resolution.isResolved)
 
         let doubtful = ops + [op("task", "ghost", "title", .string("Leak"))]
         let blocked = try resolve(doubtful, known)
-        #expect(blocked.exchangeScopes.isEmpty)
+        #expect(!blocked.isResolved)
         #expect(throws: EncryptedExchange.Failure.unresolvedScope) {
             try exchange.sending(
                 SyncRequest(device: "opentodo-apple:test", cursor: 0, ops: doubtful),

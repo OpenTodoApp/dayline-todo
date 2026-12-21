@@ -1,6 +1,7 @@
 #if canImport(CryptoKit)
 import Foundation
 import OpenTodoAPI
+import OpenTodoModel
 
 /// A wire copy of an exchange. The offline queue retains the original values and op IDs.
 /// Keep this opt-in until the repository can prove scope for every operation in a batch.
@@ -17,6 +18,7 @@ package struct EncryptedExchange: Sendable {
         case unresolvedScope
         case unsupportedWrite
         case invalidContent
+        case valueTooLarge
     }
 
     private enum Field {
@@ -82,7 +84,14 @@ package struct EncryptedExchange: Sendable {
             }
             guard destination == .personal else { return op }
             var wire = op
-            wire.value = .string(try cipher.seal(text, for: op, format: .v1))
+            let sealed = try cipher.seal(text, for: op, format: .v1)
+            let limit =
+                OutboxBatchPlanner.documentFields.contains(op.field)
+                ? OutboxBatchPlanner.maximumDocumentValueBytes : OutboxBatchPlanner.maximumValueBytes
+            // The planner budgets for growth across the batch. One value can still
+            // outgrow its individual limit after sealing. Never submit it unsealed.
+            guard SyncValueSize.fits(sealed, maximumBytes: limit) else { throw Failure.valueTooLarge }
+            wire.value = .string(sealed)
             return wire
         }
         return copy

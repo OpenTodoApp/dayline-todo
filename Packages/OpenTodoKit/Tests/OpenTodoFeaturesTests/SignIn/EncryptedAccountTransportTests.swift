@@ -2,6 +2,8 @@
 import Foundation
 import OpenTodoAPI
 import OpenTodoCredentials
+import OpenTodoModel
+import OpenTodoPersistence
 import OpenTodoSync
 import Testing
 @testable import OpenTodoFeatures
@@ -17,7 +19,7 @@ struct EncryptedAccountTransportTests {
     private let store = InMemoryCredentialStore()
 
     private func session(
-        _ id: AccountID, scope: EncryptedExchange.Scope = .personal
+        _ id: AccountID, database: any LocalStore = InMemoryLocalStore(deviceID: "d"), boundTo: AccountID? = nil
     ) throws -> Session {
         let config = try #require(ServerConfiguration(baseURL: liveServer.url))
         let account = SignedInAccount(server: liveServer, connectionMode: .tunnelOnly, userID: "u")
@@ -33,11 +35,35 @@ struct EncryptedAccountTransportTests {
                 "wrappedByRecovery":"LCFihcp0aqAZBq7Cl9C3ZQbzk03iDPjbEPS6-nUmlKdywd1DzgriFw"}}
                 """))
         return try Session(
-            account: StoredAccount(id: id, account: account, signedInAt: Date()), client: client, credentials: store
-        ) { owner, ops in
-            guard owner == id else { throw Session.Failure.wrongAccount }
-            return Dictionary(uniqueKeysWithValues: ops.map { ($0.id, scope) })
+            account: StoredAccount(id: id, account: account, signedInAt: Date()), client: client, credentials: store,
+            outbox: EncryptedOutbox(accountID: (boundTo ?? id).rawValue, server: liveServer.url, store: database))
+    }
+
+    /// The same SQLite schema, pending values and checkpoint the planner leaves for exchange.
+    private func planned(_ request: SyncRequest, shared: Bool = false) async throws -> SQLiteLocalStore {
+        let database = try SQLiteLocalStore.inMemory()
+        try await database.write { tx in
+            try tx.setSyncCheckpoint(SyncCheckpoint(deviceID: request.device, cursor: request.cursor))
+            try tx.setSyncMetadata(Data("u".utf8), for: "account_user_id")
+            if shared {
+                try tx.setSyncMetadata(JSONEncoder().encode(["s"]), for: "shared_projects")
+                let membership = ProjectMembership(projectID: "s", role: ProjectRole("editor"))
+                try tx.setSyncMetadata(JSONEncoder().encode([membership]), for: "memberships")
+            }
+            try tx.writeFieldRegister(
+                FieldRegister(
+                    entity: .task("t1"), field: "project_id",
+                    value: try JSONEncoder().encode(shared ? JSONValue.string("s") : .null), ts: 1, device: "d"))
+            for op in request.ops {
+                _ = try tx.insertPendingOp(
+                    PendingOp(
+                        id: OpID(op.id), entity: EntityRef(kind: EntityKind(rawValue: op.entity), id: op.entityId),
+                        field: op.field, value: try JSONEncoder().encode(op.value), ts: op.ts, device: op.device,
+                        createdAt: Date()))
+            }
+            try tx.markOpsSent(request.ops.map { OpID($0.id) })
         }
+        return database
     }
 
     private func change(_ field: String, _ value: JSONValue) -> SyncOp {
@@ -125,7 +151,8 @@ struct EncryptedAccountTransportTests {
 
     @Test("The sync body contains ciphertext, public metadata and the original operation IDs on every retry")
     func roundTrip() async throws {
-        let transport = try session(owner)
+        let database = try await planned(request)
+        let transport = try session(owner, database: database)
         try await transport.unlock(recovery)
         wire.on(
             "/api/v1/sync",
@@ -215,7 +242,8 @@ struct EncryptedAccountTransportTests {
 
     @Test("Duplicate operation IDs cannot reuse another operation's scope")
     func duplicateIDs() async throws {
-        let transport = try session(owner)
+        let database = try await planned(request)
+        let transport = try session(owner, database: database)
         try await transport.unlock(recovery)
         var batch = request
         batch.ops[1].id = batch.ops[0].id
@@ -223,15 +251,96 @@ struct EncryptedAccountTransportTests {
         #expect(wire.requests(to: "/api/v1/sync").isEmpty)
     }
 
+    @Test("The account transport rejects a database bound to a different local account")
+    func differentAccount() {
+        #expect(throws: Session.Failure.wrongAccount) {
+            _ = try session(owner, boundTo: AccountID(rawValue: "work"))
+        }
+    }
+
+    @Test("A changed op, stale checkpoint or foreign device cannot reuse the original scope")
+    func replacedOperation() async throws {
+        let database = try await planned(request)
+        let transport = try session(owner, database: database)
+        try await transport.unlock(recovery)
+        let before = try await database.pendingOps(.all, limit: nil)
+        var changed = request
+        changed.ops[0].value = .string("Replacement")
+        var stale = request
+        stale.cursor += 1
+        var foreign = request
+        foreign.device = "another-installation"
+        for attempt in [changed, stale, foreign] {
+            await #expect(throws: EncryptedExchange.Failure.unresolvedScope) {
+                _ = try await transport.exchange(attempt)
+            }
+        }
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+        #expect(try await database.pendingOps(.all, limit: nil) == before)
+        #expect(try await database.syncCheckpoint().cursor == request.cursor)
+    }
+
+    @Test("Cached sharing alone cannot authorize disclosing an offline edit in plaintext")
+    func cachedSharing() async throws {
+        let database = try await planned(request, shared: true)
+        let transport = try session(owner, database: database)
+        try await transport.unlock(recovery)
+        await #expect(throws: EncryptedExchange.Failure.unresolvedScope) {
+            _ = try await transport.exchange(request)
+        }
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+    }
+
+    @Test("A private change stays pending while locked, then syncs once after unlock")
+    func retryFromEngine() async throws {
+        var original = request
+        original.ops = [original.ops[0]]
+        let database = try await planned(original)
+        let transport = try session(owner, database: database)
+        let engine = SyncEngine(store: database, transport: transport, configuration: .init(automaticSync: false))
+        let locked = await engine.sync()
+        #expect(locked.outcome == .credentialsUnavailable)
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+        let queued = try await database.pendingOps(.sendable, limit: nil)
+        #expect(queued.map(\.id.rawValue) == original.ops.map(\.id))
+        #expect(try await database.syncCheckpoint().cursor == original.cursor)
+        try await transport.unlock(recovery)
+        wire.on("/api/v1/sync", Answer.json(200, #"{"applied":1,"cursor":10,"serverTime":100,"ops":[]}"#))
+        let completed = await engine.sync()
+        #expect(completed.outcome == .completed)
+        #expect(try await database.pendingOps(.all, limit: nil).isEmpty)
+        #expect(try await database.syncCheckpoint().cursor == 10)
+        let sent = wire.requests(to: "/api/v1/sync")
+        #expect(sent.count == 1)
+        let data = try #require(sent.first?.body)
+        let body = String(decoding: data, as: UTF8.self)
+        #expect(body.contains("enc:v1:"))
+        #expect(!body.contains("Private dentist visit"))
+    }
+
+    @Test("Sealed values over the server limit stay offline", arguments: ["title", "notes_doc"])
+    func sealedSize(_ field: String) async throws {
+        let count = field == "title" ? 52_000 : 205_000
+        var batch = request
+        batch.ops = [change(field, .string(String(repeating: "a", count: count)))]
+        let database = try await planned(batch)
+        let transport = try session(owner, database: database)
+        try await transport.unlock(recovery)
+        await #expect(throws: EncryptedExchange.Failure.valueTooLarge) { _ = try await transport.exchange(batch) }
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+        #expect(try await database.pendingOps(.sendable, limit: nil).count == 1)
+    }
+
     @Test("Missing scope, unknown writes and invalid object content never start an upload")
     func failClosed() async throws {
-        let blocked = try session(owner, scope: .unresolved)
+        let blocked = try session(owner)
         try await blocked.unlock(recovery)
         await #expect(throws: EncryptedExchange.Failure.unresolvedScope) { _ = try await blocked.exchange(request) }
-        let known = try session(owner)
         for op in [change("new_field", .string("confidential")), change("origin", .string("enc:v9:opaque"))] {
             var batch = request
             batch.ops = [batch.ops[0], op]
+            let database = try await planned(batch)
+            let known = try session(owner, database: database)
             await #expect(throws: EncryptedExchange.Failure.self) { _ = try await known.exchange(batch) }
         }
         #expect(wire.requests(to: "/api/v1/sync").isEmpty)

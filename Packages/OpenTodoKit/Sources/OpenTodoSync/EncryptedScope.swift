@@ -2,23 +2,9 @@ import Foundation
 import OpenTodoAPI
 import OpenTodoPersistence
 
-// Integration notes (issue #81). Nothing in production calls this yet.
-//
-// - Wiring: `EncryptedAccountTransport`'s `resolve` closure maps its `AccountID` to that
-//   account's own `LocalStore` (never the foreground session) and returns
-//   `EncryptedScopeResolver.resolve(ops, owner: <the transport's verified user>, in: store)
-//   .exchangeScopes`. Where the call site can take a per-op closure, prefer
-//   `exchangeScope(for:)`: it also refuses an op that differs from the resolved one.
-// - Timing: resolve after `ExchangePlan.prepare` fixed the batch, for exactly that request,
-//   and again for every retry. A blocked request leaves the outbox untouched.
-// - Open points, all fail closed (they block, never disclose):
-//   - `memberships` lag: a project shared elsewhere counts as personal until an answer
-//     lists it. A pull-only first exchange per encrypted run would close that window.
-//   - A known task without a `project_id` register blocks; confirm upstream whether every
-//     client writes `project_id: null` on create before relaxing it to the Inbox.
-//   - Labels, saved locations and views are taken as account-owned; time entries,
-//     reminders, notes and preferences block. Sub-projects across scopes block.
-//   - Copies into a shared project stay refused by the repository (no decryption here).
+// Encrypted accounts only (issue #81). The staged transport checks the planned request
+// against the same account's outbox on every exchange. Memberships are a local snapshot,
+// not consent to disclose a queued edit. Shared uploads stay blocked in that transport.
 
 /// One entity as the wire names it: `entity` and `entityId` of a ``SyncOp``. Kinds stay
 /// strings, so an entity this client does not model is still named (and refused).
@@ -55,7 +41,7 @@ package protocol ScopeEvidence {
     func confirmedValue(of entity: ScopeEntity, field: String) throws -> JSONValue?
     /// Whether the server confirmed any register of `entity` to this store.
     func isConfirmed(_ entity: ScopeEntity) throws -> Bool
-    /// Values of the outbox ops outside the request being resolved, in outbox order.
+    /// Values from the outbox in local order.
     func queuedValues(of entity: ScopeEntity, field: String) throws -> [JSONValue]
 }
 
@@ -91,6 +77,7 @@ package struct ScopeResolution: Sendable, Equatable {
         case conflictingEvidence
         /// The parent chain leads back to itself.
         case relationshipCycle
+        case relationshipTooDeep
         /// A kind this resolver does not know how to place.
         case unsupportedEntity
         /// Asked about an op that is not the one resolved under that ID.
@@ -133,7 +120,6 @@ package struct ScopeResolution: Sendable, Equatable {
     package func decision(for entity: ScopeEntity) -> Decision? {
         entities[entity]
     }
-
 }
 
 /// Decides, for each op of one outgoing request of an encrypted account, whether its
@@ -159,7 +145,7 @@ package struct ScopeResolution: Sendable, Equatable {
 /// - **Labels, saved locations and saved views** are the account's own (personal).
 /// - Anything else, malformed relationships, cycles and duplicate op IDs block.
 package enum EncryptedScopeResolver {
-    /// The relationship fields read from the outbox outside the request.
+    /// The relationship fields read from the outbox.
     package static let evidenceFields: Set<String> = ["project_id", "parent_id", "task_id", "created_at"]
 
     /// - Parameter owner: the server user ID of the account whose request this is, as its
@@ -197,7 +183,7 @@ package enum EncryptedScopeResolver {
     package static func resolve(
         _ ops: [SyncOp], owner: String, in tx: any LocalStoreTransaction
     ) throws -> ScopeResolution {
-        try resolve(ops, owner: owner, evidence: StoreScopeEvidence(tx, excluding: ops))
+        try resolve(ops, owner: owner, evidence: StoreScopeEvidence(tx))
     }
 
     /// One read transaction of the account's own store.
@@ -246,6 +232,8 @@ package enum EncryptedScopeResolver {
 
         mutating func decision(_ entity: ScopeEntity) throws -> Decision {
             if let known = memo[entity] { return known }
+            // A malformed or unbounded server hierarchy must not exhaust the stack.
+            guard visiting.count < 64 else { return .blocked(.relationshipTooDeep) }
             // A cycle is blocked where it closes; every entity on it inherits that.
             guard visiting.insert(entity).inserted else { return .blocked(.relationshipCycle) }
             defer { visiting.remove(entity) }
@@ -279,7 +267,11 @@ package enum EncryptedScopeResolver {
         private func isCreatedHere(_ entity: ScopeEntity) throws -> Bool {
             var values = sent[entity]?["created_at"] ?? []
             values.append(contentsOf: try evidence.queuedValues(of: entity, field: "created_at"))
-            return values.contains { $0 != .null }
+            return !values.isEmpty
+                && values.allSatisfy {
+                    guard case .number(let ms) = $0 else { return false }
+                    return Int64(exactly: ms) != nil && ms > 0
+                }
         }
 
         private func isProven(_ entity: ScopeEntity) throws -> Bool {
@@ -354,9 +346,8 @@ package enum EncryptedScopeResolver {
     }
 }
 
-/// ``ScopeEvidence`` from one transaction of an account's store. The outbox ops of the
-/// request being resolved are left out of ``queuedValues(of:field:)``; every other op
-/// counts, whatever its status (held, failed and refused ones included).
+/// Include every queued relationship, even held, failed or refused ones. A submitted
+/// value can also occur in the outbox. Identical links agree and conflicting ones block.
 package struct StoreScopeEvidence: ScopeEvidence {
     /// The key `AccountIdentity` (OpenTodoRepository) keeps the server user ID under.
     package static let accountUserIDKey = "account_user_id"
@@ -364,12 +355,11 @@ package struct StoreScopeEvidence: ScopeEvidence {
     private let tx: any LocalStoreTransaction
     private let queued: [ScopeEntity: [String: [JSONValue]]]
 
-    package init(_ tx: any LocalStoreTransaction, excluding request: [SyncOp]) throws {
+    package init(_ tx: any LocalStoreTransaction, pending: [PendingOp]? = nil) throws {
         self.tx = tx
-        let sent = Set(request.map(\.id))
         var queued: [ScopeEntity: [String: [JSONValue]]] = [:]
-        for op in try tx.pendingOps(.all, limit: nil)
-        where !sent.contains(op.id.rawValue) && EncryptedScopeResolver.evidenceFields.contains(op.field) {
+        for op in try pending ?? tx.pendingOps(.all, limit: nil)
+        where EncryptedScopeResolver.evidenceFields.contains(op.field) {
             let entity = ScopeEntity(kind: op.entity.kind.rawValue, id: op.entity.id)
             queued[entity, default: [:]][op.field, default: []].append(Self.decode(op.value))
         }
@@ -426,17 +416,51 @@ extension ScopeResolution {
         case .blocked: return .unresolved
         }
     }
+}
 
-    /// The same by op ID, for a resolver that answers with a dictionary; empty unless
-    /// every op resolved.
-    package var exchangeScopes: [String: EncryptedExchange.Scope] {
-        guard isResolved else { return [:] }
-        return entries.compactMapValues { entry -> EncryptedExchange.Scope? in
-            switch entry.decision {
-            case .personal: return .personal
-            case .shared: return .shared
-            case .blocked: return nil
+/// Bound once when opening an account. No foreground selection or subsequent lookup
+/// can redirect a prepared request to another database.
+package struct EncryptedOutbox: Sendable {
+    package let accountID: String
+    package let server: URL
+    private let store: any LocalStore
+
+    package init(accountID: String, server: URL, store: any LocalStore) {
+        self.accountID = accountID
+        self.server = server
+        self.store = store
+    }
+
+    /// Check the exact pending ops and scope evidence in one read transaction, after
+    /// profile validation. An obsolete plan must not borrow a newer operation's scope.
+    package func resolve(_ request: SyncRequest, user: String) async throws -> ScopeResolution {
+        try await store.read { tx in
+            let checkpoint = try tx.syncCheckpoint()
+            guard request.device == checkpoint.deviceID, request.cursor == checkpoint.cursor else {
+                throw EncryptedExchange.Failure.unresolvedScope
             }
+            let pending = try tx.pendingOps(.all, limit: nil)
+            let evidence = try StoreScopeEvidence(tx, pending: pending)
+            guard !user.isEmpty, try evidence.storeAccountUserID() == user else {
+                throw EncryptedExchange.Failure.unresolvedScope
+            }
+            var expected: [String: SyncOp] = [:]
+            for op in request.ops {
+                guard expected.updateValue(op, forKey: op.id) == nil else {
+                    throw EncryptedExchange.Failure.unresolvedScope
+                }
+            }
+            // HeldOps.current may migrate old rows and cannot run in a read transaction.
+            // Conservatively block an entity with any failed operation.
+            let held = Set(pending.lazy.filter { $0.status.isFailed }.map(\.entity))
+            for op in pending {
+                guard let planned = expected.removeValue(forKey: op.id.rawValue) else { continue }
+                guard op.status.isSendable, op.attempts > 0, !held.contains(op.entity),
+                    OutboxBatchPlanner.wireOp(op, deviceID: checkpoint.deviceID) == planned
+                else { throw EncryptedExchange.Failure.unresolvedScope }
+            }
+            guard expected.isEmpty else { throw EncryptedExchange.Failure.unresolvedScope }
+            return try EncryptedScopeResolver.resolve(request.ops, owner: user, evidence: evidence)
         }
     }
 }

@@ -26,7 +26,7 @@ actor EncryptedAccountTransport: SyncTransport {
     private let user: String
     private let client: OpenTodoClient
     private let credentials: any CredentialStore
-    private let resolve: @Sendable (AccountID, [SyncOp]) async throws -> [String: EncryptedExchange.Scope]
+    private let outbox: EncryptedOutbox
     private var generation = UUID()
     private var closed = false
     // A failed Keychain deletion must still prevent this session from resuming.
@@ -34,16 +34,17 @@ actor EncryptedAccountTransport: SyncTransport {
 
     init(
         account: StoredAccount, client: OpenTodoClient, credentials: any CredentialStore,
-        resolve: @escaping @Sendable (AccountID, [SyncOp]) async throws -> [String: EncryptedExchange.Scope]
+        outbox: EncryptedOutbox
     ) throws {
         guard account.account.server.url == client.server.baseURL,
+            outbox.accountID == account.id.rawValue, outbox.server == client.server.baseURL,
             let user = account.account.userID, !user.isEmpty, !account.id.rawValue.isEmpty
         else { throw Failure.wrongAccount }
         owner = account.id
         self.user = user
         self.client = client
         self.credentials = credentials
-        self.resolve = resolve
+        self.outbox = outbox
     }
 
     private func check(_ ticket: UUID) throws {
@@ -125,15 +126,18 @@ actor EncryptedAccountTransport: SyncTransport {
         let ticket = generation
         try check(ticket)
         let saved = try storedKey()
-        guard Set(request.ops.map(\.id)).count == request.ops.count else {
+        guard try await version(ticket) == saved.version else { throw Failure.profileChanged }
+        let resolution = try await outbox.resolve(request, user: user)
+        try check(ticket)
+        // The last applied memberships cannot prove that a private edit was intended
+        // for sharing. Until we record that intent, do not send any shared batch.
+        guard resolution.isResolved, request.ops.allSatisfy({ resolution.decision(for: $0) == .personal }) else {
             throw EncryptedExchange.Failure.unresolvedScope
         }
-        let scopes = try await resolve(owner, request.ops)
-        guard try await version(ticket) == saved.version else { throw Failure.profileChanged }
         let current = try storedKey()
         guard current.version == saved.version, current.key == saved.key else { throw Failure.profileChanged }
         let exchange = EncryptedExchange(cipher: try EncryptedContent(key: SymmetricKey(data: current.key)))
-        let encrypted = try exchange.sending(request) { scopes[$0.id] ?? .unresolved }
+        let encrypted = try exchange.sending(request, scope: resolution.exchangeScope(for:))
         try check(ticket)
         let response = try await client.sync(encrypted)
         try check(ticket)
