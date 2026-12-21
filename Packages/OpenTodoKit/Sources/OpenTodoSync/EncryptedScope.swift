@@ -8,7 +8,7 @@ import OpenTodoPersistence
 
 /// One entity as the wire names it: `entity` and `entityId` of a ``SyncOp``. Kinds stay
 /// strings, so an entity this client does not model is still named (and refused).
-package struct ScopeEntity: Hashable, Sendable, CustomStringConvertible {
+package struct ScopeEntity: Hashable, Sendable, Codable, CustomStringConvertible {
     package var kind: String
     package var id: String
 
@@ -91,10 +91,14 @@ package struct ScopeResolution: Sendable, Equatable {
 
     private let entries: [String: Entry]
     private let entities: [ScopeEntity: Decision]
+    private let projects: [ScopeEntity: Set<String>]
     /// Every reason an op of the request was blocked; empty when all resolved.
     package let blocked: Set<BlockReason>
 
-    init(ops: [SyncOp], decisions: [Decision], entities: [ScopeEntity: Decision]) {
+    init(
+        ops: [SyncOp], decisions: [Decision], entities: [ScopeEntity: Decision],
+        projects: [ScopeEntity: Set<String>] = [:]
+    ) {
         var entries: [String: Entry] = [:]
         var blocked: Set<BlockReason> = []
         for (op, decision) in zip(ops, decisions) {
@@ -103,6 +107,7 @@ package struct ScopeResolution: Sendable, Equatable {
         }
         self.entries = entries
         self.entities = entities
+        self.projects = projects.filter { entities[$0.key] == .shared }
         self.blocked = blocked
     }
 
@@ -119,6 +124,14 @@ package struct ScopeResolution: Sendable, Equatable {
     /// The decision for an entity of the request, `nil` for one the request does not touch.
     package func decision(for entity: ScopeEntity) -> Decision? {
         entities[entity]
+    }
+
+    /// Every shared project a ``Decision/shared`` entity of the request leads to through
+    /// any confirmed, queued or sent relationship: its own project and, for a project,
+    /// each shared ancestor. Empty for any other entity. Two or more IDs mean the content
+    /// could reach more than one audience (``SharedIntentLedger`` refuses that).
+    package func sharedProjects(for entity: ScopeEntity) -> Set<String> {
+        projects[entity] ?? []
     }
 }
 
@@ -176,7 +189,7 @@ package enum EncryptedScopeResolver {
             }
         }
         let decisions = entities.map { decided[$0] ?? .blocked(.missingRelationship) }
-        return ScopeResolution(ops: ops, decisions: decisions, entities: decided)
+        return ScopeResolution(ops: ops, decisions: decisions, entities: decided, projects: run.projects)
     }
 
     /// Reads the evidence from `tx`, which must be a transaction of the account's own store.
@@ -220,6 +233,8 @@ package enum EncryptedScopeResolver {
         /// The request's values, by entity and field, in request order.
         var sent: [ScopeEntity: [String: [JSONValue]]] = [:]
         var memo: [ScopeEntity: Decision] = [:]
+        /// The shared projects each decided entity leads to (``ScopeResolution/sharedProjects(for:)``).
+        var projects: [ScopeEntity: Set<String>] = [:]
         var visiting: Set<ScopeEntity> = []
 
         init(evidence: Evidence, shared: Set<String>?, ops: [SyncOp]) {
@@ -295,9 +310,11 @@ package enum EncryptedScopeResolver {
             let parents = try candidates(entity, "parent_id")
             if parents.contains(.malformed) { return .blocked(.malformedRelationship) }
             var sources = [own]
+            var reached: Set<String> = own == .shared ? [entity.id] : []
             for parent in parents.compactMap(\.id) {
-                sources.append(try decision(ScopeEntity(kind: "project", id: parent)))
+                sources.append(try lead(to: ScopeEntity(kind: "project", id: parent), reaching: &reached))
             }
+            projects[entity] = reached
             return Self.combine(sources)
         }
 
@@ -308,12 +325,14 @@ package enum EncryptedScopeResolver {
             let parentIDs = parents.compactMap(\.id)
             if projects.isEmpty && parentIDs.isEmpty { return .blocked(.missingRelationship) }
             var sources: [Decision] = []
+            var reached: Set<String> = []
             for project in projects.compactMap(\.id) {
-                sources.append(try decision(ScopeEntity(kind: "project", id: project)))
+                sources.append(try lead(to: ScopeEntity(kind: "project", id: project), reaching: &reached))
             }
             for parent in parentIDs {
-                sources.append(try decision(ScopeEntity(kind: "task", id: parent)))
+                sources.append(try lead(to: ScopeEntity(kind: "task", id: parent), reaching: &reached))
             }
+            self.projects[entity] = reached
             // A subtask follows its parent; only a top-level task without a project is in
             // the Inbox. Any state on the way counts, so a move out of a parent counts too.
             if projects.contains(.none) && (parents.isEmpty || parents.contains(.none)) {
@@ -327,10 +346,19 @@ package enum EncryptedScopeResolver {
             if links.contains(.malformed) { return .blocked(.malformedRelationship) }
             if links.isEmpty || links.contains(.none) { return .blocked(.missingRelationship) }
             var sources: [Decision] = []
+            var reached: Set<String> = []
             for id in links.compactMap(\.id) {
-                sources.append(try decision(ScopeEntity(kind: kind, id: id)))
+                sources.append(try lead(to: ScopeEntity(kind: kind, id: id), reaching: &reached))
             }
+            projects[entity] = reached
             return Self.combine(sources)
+        }
+
+        /// The decision of a related entity, adding the shared projects it leads to.
+        private mutating func lead(to related: ScopeEntity, reaching reached: inout Set<String>) throws -> Decision {
+            let result = try decision(related)
+            reached.formUnion(projects[related] ?? [])
+            return result
         }
 
         /// One scope when all sources agree; the first block otherwise.
@@ -434,34 +462,63 @@ package struct EncryptedOutbox: Sendable {
     /// Check the exact pending ops and scope evidence in one read transaction, after
     /// profile validation. An obsolete plan must not borrow a newer operation's scope.
     package func resolve(_ request: SyncRequest, user: String) async throws -> ScopeResolution {
-        try await store.read { tx in
-            let checkpoint = try tx.syncCheckpoint()
-            guard request.device == checkpoint.deviceID, request.cursor == checkpoint.cursor else {
-                throw EncryptedExchange.Failure.unresolvedScope
-            }
-            let pending = try tx.pendingOps(.all, limit: nil)
-            let evidence = try StoreScopeEvidence(tx, pending: pending)
-            guard !user.isEmpty, try evidence.storeAccountUserID() == user else {
-                throw EncryptedExchange.Failure.unresolvedScope
-            }
-            var expected: [String: SyncOp] = [:]
-            for op in request.ops {
-                guard expected.updateValue(op, forKey: op.id) == nil else {
-                    throw EncryptedExchange.Failure.unresolvedScope
-                }
-            }
-            // HeldOps.current may migrate old rows and cannot run in a read transaction.
-            // Conservatively block an entity with any failed operation.
-            let held = Set(pending.lazy.filter { $0.status.isFailed }.map(\.entity))
-            for op in pending {
-                guard let planned = expected.removeValue(forKey: op.id.rawValue) else { continue }
-                guard op.status.isSendable, op.attempts > 0, !held.contains(op.entity),
-                    OutboxBatchPlanner.wireOp(op, deviceID: checkpoint.deviceID) == planned
-                else { throw EncryptedExchange.Failure.unresolvedScope }
-            }
-            guard expected.isEmpty else { throw EncryptedExchange.Failure.unresolvedScope }
-            return try EncryptedScopeResolver.resolve(request.ops, owner: user, evidence: evidence)
+        try await store.read { tx in try Self.verify(request, user: user, in: tx).resolution }
+    }
+
+    /// ``resolve(_:user:)`` and, in the same read transaction, the recorded sharing intent of
+    /// every shared op (``SharedIntentLedger/authorize(_:resolution:pending:account:observation:now:maximumAge:in:)``).
+    ///
+    /// Nothing here changes what the staged transport sends: it still refuses every request
+    /// that is not fully personal. A caller that adopts this passes
+    /// ``SharedScopeAuthorization/exchangeScope(for:)`` to ``EncryptedExchange/sending(_:scope:)``
+    /// and sends nothing unless ``SharedScopeAuthorization/isAuthorized``.
+    ///
+    /// - Parameters:
+    ///   - observation: the `memberships` of an answer this session received for this account,
+    ///     after the intents were recorded; `nil` refuses every shared op.
+    ///   - now: the time the observation's age is measured against.
+    package func authorizeShared(
+        _ request: SyncRequest, user: String, observation: MembershipObservation?, now: Date = Date()
+    ) async throws -> SharedScopeAuthorization {
+        let account = SharedIntentAccount(accountID: accountID, server: server, user: user)
+        return try await store.read { tx in
+            let verified = try Self.verify(request, user: user, in: tx)
+            return try SharedIntentLedger.authorize(
+                request.ops, resolution: verified.resolution, pending: verified.pending, account: account,
+                observation: observation, now: now, in: tx)
         }
+    }
+
+    private static func verify(
+        _ request: SyncRequest, user: String, in tx: any LocalStoreTransaction
+    ) throws -> (resolution: ScopeResolution, pending: [PendingOp]) {
+        let checkpoint = try tx.syncCheckpoint()
+        guard request.device == checkpoint.deviceID, request.cursor == checkpoint.cursor else {
+            throw EncryptedExchange.Failure.unresolvedScope
+        }
+        let pending = try tx.pendingOps(.all, limit: nil)
+        let evidence = try StoreScopeEvidence(tx, pending: pending)
+        guard !user.isEmpty, try evidence.storeAccountUserID() == user else {
+            throw EncryptedExchange.Failure.unresolvedScope
+        }
+        var expected: [String: SyncOp] = [:]
+        for op in request.ops {
+            guard expected.updateValue(op, forKey: op.id) == nil else {
+                throw EncryptedExchange.Failure.unresolvedScope
+            }
+        }
+        // HeldOps.current may migrate old rows and cannot run in a read transaction.
+        // Conservatively block an entity with any failed operation.
+        let held = Set(pending.lazy.filter { $0.status.isFailed }.map(\.entity))
+        for op in pending {
+            guard let planned = expected.removeValue(forKey: op.id.rawValue) else { continue }
+            guard op.status.isSendable, op.attempts > 0, !held.contains(op.entity),
+                OutboxBatchPlanner.wireOp(op, deviceID: checkpoint.deviceID) == planned
+            else { throw EncryptedExchange.Failure.unresolvedScope }
+        }
+        guard expected.isEmpty else { throw EncryptedExchange.Failure.unresolvedScope }
+        let resolution = try EncryptedScopeResolver.resolve(request.ops, owner: user, evidence: evidence)
+        return (resolution, pending)
     }
 }
 #endif
