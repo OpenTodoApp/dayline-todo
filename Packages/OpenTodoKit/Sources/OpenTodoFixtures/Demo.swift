@@ -20,6 +20,7 @@ public enum DemoLanguage: String, CaseIterable, Sendable {
     case korean = "ko"
     case traditionalChinese = "zh-Hant"
     case arabic = "ar"
+    case hindi = "hi"
 
     /// The demo for an interface in `locale`, or English when the demo isn't written in it.
     /// Chinese follows its script: zh-CN and zh-SG read Simplified, zh-TW, zh-HK and zh-MO
@@ -515,6 +516,39 @@ private struct DemoText {
                 ("خزانة الطرود", "شارع المثال 12، مدينة النموذج"),
                 ("متجر الأدوات", "جادة العيّنة 20، مدينة النموذج"),
                 ("مشتل الحدائق", "طريق الافتراض 8، مدينة النموذج"),
+            ]
+        case .hindi:
+            visit = "Caschys Blog पर जाना"
+            read = "Caschys Blog पर एक लेख पढ़ना"
+            google = "Google पर Caschys Blog को पसंदीदा स्रोत के रूप में जोड़ना"
+            social = "सोशल मीडिया पर Caschys Blog को फ़ॉलो करना"
+            review = "अगली ख़रीदारी से पहले एक रिव्यू पढ़ना"
+            rss = "Caschys Blog को अपने RSS रीडर में जोड़ना"
+            latestArticles = "नवीनतम लेख"
+            chooseSource = "स्रोत चुनें"
+            reviews = "रिव्यू"
+            rssFeed = "RSS फ़ीड"
+            home = "घर"
+            tasks = [
+                .buyMilk: "दूध ख़रीदना", .renewPassport: "पासपोर्ट रिन्यू करवाना",
+                .callPlumber: "रसोई के टपकते नल के लिए प्लंबर को फ़ोन करना", .packGymBag: "जिम बैग तैयार करना",
+                .dentist: "डेंटिस्ट का अपॉइंटमेंट", .libraryBooks: "लाइब्रेरी में किताबें लौटाना",
+                .waterPlants: "पौधों को पानी देना",
+            ]
+            taskLocations = [.renewPassport: "पासपोर्ट कार्यालय", .libraryBooks: "लाइब्रेरी"]
+            labels = [.errands: "बाहर के काम", .phone: "फ़ोन", .waiting: "दूसरों के जवाब की प्रतीक्षा"]
+            places = [
+                .postOffice: ("डाकघर", "उदाहरण मार्ग 1, नमूना नगर"),
+                .gym: ("जिम", "नमूना मार्ग 5, नमूना नगर"),
+                .office: ("ऑफ़िस", "काल्पनिक मार्ग 10, नमूना नगर"),
+                .oldFlat: ("पुराना फ़्लैट", "कल्पना गली 7, नमूना नगर"),
+            ]
+            placeSearch = [
+                ("डाकघर", "उदाहरण मार्ग 1, नमूना नगर"),
+                ("बाज़ार चौक डाकघर", "बाज़ार चौक 3, नमूना नगर"),
+                ("पार्सल लॉकर", "उदाहरण मार्ग 12, नमूना नगर"),
+                ("हार्डवेयर की दुकान", "नमूना मार्ग 20, नमूना नगर"),
+                ("गार्डन सेंटर", "काल्पनिक मार्ग 8, नमूना नगर"),
             ]
         }
     }
