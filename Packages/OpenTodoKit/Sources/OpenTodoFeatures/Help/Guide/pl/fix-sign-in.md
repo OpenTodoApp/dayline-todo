@@ -31,4 +31,12 @@ Wczytaj stronę ponownie w przeglądarce. Możesz też anulować i wybrać **Zal
 
 Jeśli widzisz **Cloudflare blokuje aplikację**, naprawić to może tylko właściciel serwera. Potrzebuje reguły, która przepuszcza API OpenTodo.
 
+## Twoje konto używa szyfrowania end-to-end
+
+Wersja 1.0 loguje, ale w miejscu zaszyfrowanego tekstu pokazuje symbol zastępczy. Zobacz [Co opuszcza Twoje urządzenie](privacy.md).
+
+Wersja 1.1 jest w trakcie tworzenia i nie została jeszcze wydana. Zgodnie z planem po zalogowaniu poprosi o frazę hasła lub klucz odzyskiwania z aplikacji internetowej OpenTodo. Jeśli anulujesz, możesz spróbować ponownie lub się wylogować. Dayline nie może zresetować zapomnianej frazy hasła. Użyj klucza odzyskiwania lub aplikacji internetowej.
+
+Jeśli zaszyfrowane konto było używane we wcześniejszej wersji, przed wylogowaniem i ponownym zalogowaniem poczekaj, aż oczekujące zmiany się zsynchronizują. Nigdy nie usuwaj aplikacji ani jej danych, aby pominąć odblokowanie.
+
 Nadal nie działa? [Uzyskaj pomoc](get-support.md).

@@ -17,7 +17,7 @@ Open **Instellingen** › **Info** en kies **Meld een probleem** of **Stel een f
 Gebruik zonder account, of voor een persoonlijke vraag, de [ondersteuningspagina](https://dayline-todo.app/support).
 
 > [!IMPORTANT]
-> De tracker is openbaar. Plaats nooit tokens, wachtwoorden, het adres van je server of schermafbeeldingen met echte taken. Meld beveiligingsproblemen vertrouwelijk via de ondersteuningspagina.
+> De tracker is openbaar. Plaats nooit tokens, wachtwoorden, wachtwoordzinnen, herstelsleutels, het adres van je server of schermafbeeldingen met echte taken. Meld beveiligingsproblemen vertrouwelijk via de ondersteuningspagina.
 
 ## Problemen met de server zelf
 

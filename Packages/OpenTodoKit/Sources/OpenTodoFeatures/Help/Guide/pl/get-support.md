@@ -17,7 +17,7 @@ Otwórz **Ustawienia** › **To oprogramowanie** i wybierz **Zgłoś problem** l
 Bez konta lub w przypadku prywatnego pytania użyj [strony pomocy](https://dayline-todo.app/support).
 
 > [!IMPORTANT]
-> Lista zgłoszeń jest publiczna. Nigdy nie publikuj tokenów, haseł, adresu swojego serwera ani zrzutów ekranu z prawdziwymi zadaniami. Problemy z bezpieczeństwem zgłaszaj poufnie przez stronę pomocy.
+> Lista zgłoszeń jest publiczna. Nigdy nie publikuj tokenów, haseł, fraz haseł, kluczy odzyskiwania, adresu swojego serwera ani zrzutów ekranu z prawdziwymi zadaniami. Problemy z bezpieczeństwem zgłaszaj poufnie przez stronę pomocy.
 
 ## Problemy z samym serwerem
 

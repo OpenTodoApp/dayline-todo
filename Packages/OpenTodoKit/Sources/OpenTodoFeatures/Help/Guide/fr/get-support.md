@@ -17,7 +17,7 @@ Ouvrez **Réglages** › **À propos** et choisissez **Signaler un problème** o
 Sans compte, ou pour une question privée, utilisez la [page d’assistance](https://dayline-todo.app/support).
 
 > [!IMPORTANT]
-> Le suivi des problèmes est public. Ne publiez jamais de jetons, de mots de passe, l’adresse de votre serveur ni de captures d’écran avec de vraies tâches. Signalez les problèmes de sécurité en privé via la page d’assistance.
+> Le suivi des problèmes est public. Ne publiez jamais de jetons, de mots de passe, de phrases secrètes, de clés de récupération, l’adresse de votre serveur ni de captures d’écran avec de vraies tâches. Signalez les problèmes de sécurité en privé via la page d’assistance.
 
 ## Problèmes avec le serveur lui-même
 

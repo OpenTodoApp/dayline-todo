@@ -31,4 +31,12 @@ Vuelve a cargar la página en el navegador. También puedes cancelar y elegir **
 
 Si ves **Cloudflare está bloqueando la app**, solo el propietario del servidor puede solucionarlo. Necesita una regla que deje pasar la API de OpenTodo.
 
+## Tu cuenta usa cifrado de extremo a extremo
+
+La versión 1.0 inicia sesión, pero muestra un marcador en lugar del texto cifrado. Consulta [Qué sale de tu dispositivo](privacy.md).
+
+La versión 1.1 está en desarrollo y aún no se ha publicado. Está previsto que, tras iniciar sesión, pida la frase de contraseña o la clave de recuperación de la app web de OpenTodo. Si cancelas, puedes volver a intentarlo o cerrar sesión. Dayline no puede restablecer una frase de contraseña olvidada. Usa tu clave de recuperación o la app web.
+
+Si usaste una cuenta cifrada con una versión anterior, deja que se sincronicen los cambios pendientes antes de cerrar sesión y volver a iniciarla. Nunca borres la app ni sus datos para saltarte el desbloqueo.
+
 ¿Sigues sin poder? [Obtén ayuda](get-support.md).

@@ -17,7 +17,7 @@ Bu yardım sorunuzu yanıtlamadıysa bize ne olduğunu anlatın. İyi bir rapor 
 Hesap olmadan ya da özel bir soru için [destek sayfasını](https://dayline-todo.app/support) kullanın.
 
 > [!IMPORTANT]
-> Takip sistemi herkese açıktır. Belirteçleri, parolaları, sunucunuzun adresini ya da gerçek görevler içeren ekran görüntülerini asla paylaşmayın. Güvenlik sorunlarını destek sayfası üzerinden gizli olarak bildirin.
+> Takip sistemi herkese açıktır. Belirteçleri, parolaları, parola ifadelerini, kurtarma anahtarlarını, sunucunuzun adresini ya da gerçek görevler içeren ekran görüntülerini asla paylaşmayın. Güvenlik sorunlarını destek sayfası üzerinden gizli olarak bildirin.
 
 ## Sunucunun kendisiyle ilgili sorunlar
 

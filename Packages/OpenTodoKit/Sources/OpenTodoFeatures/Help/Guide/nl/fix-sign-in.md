@@ -31,4 +31,12 @@ Laad de pagina opnieuw in de browser. Je kunt ook annuleren en **Log in met e-ma
 
 Zie je **Cloudflare blokkeert de app**, dan kan alleen de eigenaar van de server het oplossen. Die heeft een regel nodig die de OpenTodo-API doorlaat.
 
+## Je account gebruikt end-to-end-versleuteling
+
+Versie 1.0 logt in, maar toont een plaatsaanduiding voor versleutelde tekst. Zie [Wat je apparaat verlaat](privacy.md).
+
+Versie 1.1 is in ontwikkeling en nog niet uitgebracht. Het plan is dat deze na het inloggen vraagt om de wachtwoordzin of herstelsleutel uit de OpenTodo-webapp. Als je annuleert, kun je het opnieuw proberen of uitloggen. Dayline kan een vergeten wachtwoordzin niet herstellen. Gebruik je herstelsleutel of de webapp.
+
+Heb je een versleuteld account met een eerdere versie gebruikt, laat wachtende wijzigingen dan eerst synchroniseren voordat je uitlogt en opnieuw inlogt. Verwijder nooit de app of de gegevens ervan om het ontgrendelen over te slaan.
+
 Kom je er nog steeds niet uit? [Vraag om hulp](get-support.md).

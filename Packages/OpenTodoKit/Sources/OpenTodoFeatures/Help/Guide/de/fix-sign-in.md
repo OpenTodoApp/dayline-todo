@@ -1,4 +1,4 @@
-<!-- keywords: anmeldung fehlgeschlagen, login, token ungültig, erneut anmelden, abgelaufen, nicht erreichbar, cloudflare blockiert, sitzung, 401, geht nicht, oidc, passkey, identitätsanbieter, pocketid -->
+<!-- keywords: anmeldung fehlgeschlagen, login, token ungültig, erneut anmelden, abgelaufen, nicht erreichbar, cloudflare blockiert, sitzung, 401, geht nicht, oidc, passkey, identitätsanbieter, pocketid, passphrase, wiederherstellungsschlüssel, entsperren, verschlüsseltes konto -->
 
 # Probleme bei der Anmeldung lösen
 
@@ -30,5 +30,13 @@ Lade die Seite im Browser neu. Du kannst auch abbrechen und **Mit E-Mail-Code an
 ## Cloudflare blockiert die App
 
 Siehst du **Cloudflare blockiert die App**, kann das nur der Betreiber des Servers beheben. Er braucht eine Regel, die Anfragen an die OpenTodo-API durchlässt.
+
+## Dein Konto nutzt Ende-zu-Ende-Verschlüsselung
+
+Version 1.0 meldet dich an, zeigt für verschlüsselte Texte aber einen Platzhalter. Siehe [Was dein Gerät verlässt](privacy.md).
+
+Version 1.1 ist in Entwicklung und noch nicht erschienen. Geplant ist, dass Dayline nach der Anmeldung nach der Passphrase oder dem Wiederherstellungsschlüssel aus der OpenTodo-Web-App fragt. Brichst du ab, kannst du es erneut versuchen oder dich abmelden. Eine vergessene Passphrase kann Dayline nicht zurücksetzen. Nutze deinen Wiederherstellungsschlüssel oder die Web-App.
+
+Hast du ein verschlüsseltes Konto mit einer früheren Version genutzt, lass wartende Änderungen synchronisieren, bevor du dich ab- und wieder anmeldest. Lösche nie die App oder ihre Daten, um am Entsperren vorbeizukommen.
 
 Klappt es immer noch nicht? [Hol dir Hilfe](get-support.md).

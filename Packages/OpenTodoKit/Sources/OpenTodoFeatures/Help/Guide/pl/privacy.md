@@ -24,6 +24,16 @@ Dayline nie może odszyfrować zaszyfrowanego tekstu. W miejscu chronionych tytu
 
 Dayline nie szyfruje nowego tekstu kluczem Twojego konta. Dotyczy to także tekstu dodanego offline i zsynchronizowanego później. Do treści osobistych, w tym kopiowania i przenoszenia między wspólnymi i osobistymi projektami, używaj odblokowanej aplikacji internetowej OpenTodo. Wspólne projekty używają zwykłego tekstu. Jeśli nie masz pewności, czy szyfrowanie jest włączone, sprawdź to w aplikacji internetowej przed wpisaniem tekstu.
 
+## Zaszyfrowane konta w wersji 1.1
+
+Wersja 1.1 jest w trakcie tworzenia i nie została jeszcze wydana. Sekcja powyżej opisuje wersję 1.0. Plany dla wersji 1.1 mogą się jeszcze zmienić:
+
+- Dayline rozpoznaje zaszyfrowane konto podczas logowania. W każdej nowej sesji odblokowujesz je na tym urządzeniu frazą hasła lub kluczem odzyskiwania z aplikacji internetowej OpenTodo.
+- Osobiste tytuły, notatki i nazwy są szyfrowane na urządzeniu przed synchronizacją.
+- Wspólne projekty pozostają zwykłym tekstem. Dayline pyta, zanim osobiste treści trafią do wspólnego projektu, i wstrzymuje zmiany, których nie może bezpiecznie wysłać.
+- Widżety, udostępnianie, Spotlight, Siri, Apple Watch i powiadomienia nie pokazują treści z zaszyfrowanego konta, nawet po odblokowaniu. Rozpoznawanie szybkiego dodawania na serwerze i wyszukiwanie adresów są wyłączone.
+- Włączanie szyfrowania, przenoszenie do niego istniejących zadań oraz zmiana frazy hasła lub klucza odzyskiwania pozostają w aplikacji internetowej.
+
 ## Zatrzymaj tekst szybkiego dodawania na urządzeniu
 
 Wyłącz **Rozpoznawaj daty, priorytety i #projekty** w sekcji **Ustawienia** › **Szybkie dodawanie**. Tekst zostanie wtedy wysłany dopiero po zachowaniu zadania.

@@ -1,4 +1,4 @@
-<!-- keywords: daten, tracking, analyse, sicherheit, standort, kalender, verschlüsselung, dsgvo, datenschutz, wer sieht -->
+<!-- keywords: daten, tracking, analyse, sicherheit, standort, kalender, verschlüsselung, dsgvo, datenschutz, wer sieht, passphrase, wiederherstellungsschlüssel, verschlüsseltes konto -->
 
 # Was dein Gerät verlässt
 
@@ -23,6 +23,16 @@ Steht dein Server hinter Cloudflare, läuft die Verbindung über Cloudflare. Wer
 Dayline kann verschlüsselte Texte nicht entsperren. Für geschützte Aufgabentitel, Notizen und Namen von Projekten, Abschnitten und Labels siehst du einen Platzhalter. Mit den passenden Rechten kannst du weiterhin ein Fälligkeitsdatum ändern oder eine Aufgabe erledigen.
 
 Dayline verschlüsselt neue Texte nicht mit deinem Kontoschlüssel. Das gilt auch für Texte, die du offline erfasst und später synchronisierst. Nutze für persönliche Inhalte die entsperrte OpenTodo-Web-App, auch zum Kopieren und Verschieben zwischen geteilten und persönlichen Projekten. Geteilte Projekte verwenden Klartext. Wenn du unsicher bist, prüfe vor der Eingabe in der Web-App, ob die Verschlüsselung aktiv ist.
+
+## Verschlüsselte Konten in Version 1.1
+
+Version 1.1 ist in Entwicklung und noch nicht erschienen. Der Abschnitt oben beschreibt Version 1.0. Was für 1.1 geplant ist, kann sich noch ändern:
+
+- Dayline erkennt beim Anmelden ein verschlüsseltes Konto. Du entsperrst es in jeder neuen Sitzung auf diesem Gerät mit der Passphrase oder dem Wiederherstellungsschlüssel aus der OpenTodo-Web-App.
+- Persönliche Titel, Notizen und Namen werden auf dem Gerät verschlüsselt, bevor sie synchronisiert werden.
+- Geteilte Projekte bleiben im Klartext. Dayline fragt nach, bevor persönliche Inhalte in ein geteiltes Projekt gelangen, und hält Änderungen zurück, die es nicht sicher senden kann.
+- Widgets, Teilen, Spotlight, Siri, Apple Watch und Mitteilungen zeigen keine Inhalte aus einem verschlüsselten Konto, auch nicht nach dem Entsperren. Die Erkennung der Schnelleingabe auf dem Server und die Adresssuche sind aus.
+- Verschlüsselung einschalten, bestehende Aufgaben umstellen und Passphrase oder Wiederherstellungsschlüssel ändern bleibt in der Web-App.
 
 ## Text der Schnelleingabe auf dem Gerät behalten
 

@@ -31,4 +31,12 @@ Recarregue a página no navegador. Você também pode cancelar e escolher **Inic
 
 Se você vir **O Cloudflare está bloqueando o app**, só o responsável pelo servidor pode resolver. Ele precisa de uma regra que deixe a API do OpenTodo passar.
 
+## Sua conta usa criptografia de ponta a ponta
+
+A versão 1.0 faz login, mas mostra um marcador no lugar do texto criptografado. Veja [O que sai do seu dispositivo](privacy.md).
+
+A versão 1.1 está em desenvolvimento e ainda não foi lançada. Está previsto que ela peça, depois do login, a frase secreta ou a chave de recuperação do app web do OpenTodo. Se você cancelar, pode tentar de novo ou sair. O Dayline não consegue redefinir uma frase secreta esquecida. Use sua chave de recuperação ou o app web.
+
+Se você usou uma conta criptografada com uma versão anterior, deixe as alterações pendentes sincronizarem antes de sair e entrar de novo. Nunca apague o app ou os dados dele para passar do desbloqueio.
+
 Ainda não deu certo? [Obter suporte](get-support.md).

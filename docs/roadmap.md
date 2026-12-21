@@ -82,7 +82,7 @@ Dayline connects to your own OpenTodo server. We compared features with OpenTodo
 
 After version 1.
 
-- Unlock, read and edit personal tasks in accounts that already use end-to-end encryption, including offline. Shared projects stay in plaintext. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/81)) <!-- OpenTodo v0.1.0; gap analysis: "End-to-end encryption, assistant, closed-app push" -->
+- In development: sign in to accounts that already use end-to-end encryption, unlock them on the device with the passphrase or recovery key from the web app, and read and edit personal tasks, also offline. Personal text is encrypted before it syncs. Shared projects stay in plain text, and Dayline asks before personal content goes into one. Widgets, Siri, Spotlight, the Apple Watch and notifications show no encrypted content. Turning on encryption and changing keys stay in the web app. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/81)) <!-- OpenTodo v0.1.0; gap analysis: "End-to-end encryption, assistant, closed-app push" -->
 - Switch between OpenTodo servers and pin projects from different servers together. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/51))
 - Choose which list or project opens in a new window. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/105))
 - See where a task came from and open its original web link. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/113))

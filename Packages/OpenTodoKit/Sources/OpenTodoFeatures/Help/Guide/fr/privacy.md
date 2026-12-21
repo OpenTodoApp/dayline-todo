@@ -24,6 +24,16 @@ Dayline ne peut pas déverrouiller le texte chiffré. Il affiche un texte de rem
 
 Dayline ne chiffre pas le nouveau texte avec la clé de votre compte. Cela inclut le texte ajouté hors ligne et synchronisé plus tard. Utilisez l’app web OpenTodo déverrouillée pour le contenu personnel, y compris les copies et les déplacements entre projets partagés et personnels. Les projets partagés utilisent du texte en clair. Si vous ne savez pas si le chiffrement est activé, vérifiez dans l’app web avant de saisir du texte.
 
+## Comptes chiffrés dans la version 1.1
+
+La version 1.1 est en développement et n’est pas encore sortie. La section précédente décrit la version 1.0. Ce qui est prévu pour la 1.1 peut encore changer :
+
+- Dayline reconnaît un compte chiffré lors de la connexion. Vous le déverrouillez sur cet appareil à chaque nouvelle session avec la phrase secrète ou la clé de récupération de l’app web OpenTodo.
+- Les titres, notes et noms personnels sont chiffrés sur l’appareil avant la synchronisation.
+- Les projets partagés restent en texte clair. Dayline demande avant qu’un contenu personnel n’entre dans un projet partagé et retient les modifications qu’il ne peut pas envoyer en toute sécurité.
+- Les widgets, le partage, Spotlight, Siri, l’Apple Watch et les notifications n’affichent aucun contenu d’un compte chiffré, même déverrouillé. La reconnaissance de l’ajout rapide sur le serveur et la recherche d’adresses sont désactivées.
+- Activer le chiffrement, y faire passer les tâches existantes et changer la phrase secrète ou la clé de récupération restent dans l’app web.
+
 ## Garder le texte de l’ajout rapide sur l’appareil
 
 Désactivez **Reconnaître les dates, priorités et #projets** dans **Réglages** › **Ajout rapide**. Votre texte n’est alors envoyé qu’au moment où vous enregistrez la tâche.

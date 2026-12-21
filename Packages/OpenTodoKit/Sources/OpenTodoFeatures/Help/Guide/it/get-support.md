@@ -17,7 +17,7 @@ Apri **Impostazioni** › **Info** e scegli **Segnala un problema** o **Suggeris
 Senza account, o per una domanda privata, usa la [pagina di assistenza](https://dayline-todo.app/support).
 
 > [!IMPORTANT]
-> Il sistema di segnalazione è pubblico. Non pubblicare mai token, password, l’indirizzo del tuo server o screenshot con attività reali. Segnala i problemi di sicurezza in privato tramite la pagina di assistenza.
+> Il sistema di segnalazione è pubblico. Non pubblicare mai token, password, passphrase, chiavi di recupero, l’indirizzo del tuo server o screenshot con attività reali. Segnala i problemi di sicurezza in privato tramite la pagina di assistenza.
 
 ## Problemi con il server stesso
 

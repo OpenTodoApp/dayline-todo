@@ -31,4 +31,12 @@ Rechargez la page dans le navigateur. Vous pouvez aussi annuler et choisir **Se 
 
 Si vous voyez **Cloudflare bloque l’app**, seul le propriétaire du serveur peut corriger cela. Il lui faut une règle qui laisse passer l’API OpenTodo.
 
+## Votre compte utilise le chiffrement de bout en bout
+
+La version 1.0 vous connecte, mais affiche un texte de remplacement pour le texte chiffré. Voir [Ce qui quitte votre appareil](privacy.md).
+
+La version 1.1 est en développement et n’est pas encore sortie. Il est prévu qu’elle demande, après la connexion, la phrase secrète ou la clé de récupération de l’app web OpenTodo. Si vous annulez, vous pouvez réessayer ou vous déconnecter. Dayline ne peut pas réinitialiser une phrase secrète oubliée. Utilisez votre clé de récupération ou l’app web.
+
+Si vous avez utilisé un compte chiffré avec une version précédente, laissez les modifications en attente se synchroniser avant de vous déconnecter puis de vous reconnecter. Ne supprimez jamais l’app ni ses données pour contourner le déverrouillage.
+
 Toujours bloqué ? [Obtenir de l’aide](get-support.md).

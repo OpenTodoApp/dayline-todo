@@ -17,7 +17,7 @@ Abra **Ajustes** › **Sobre** e escolha **Relatar um Problema** ou **Sugerir um
 Sem conta, ou para uma pergunta privada, use a [página de suporte](https://dayline-todo.app/support).
 
 > [!IMPORTANT]
-> O rastreador é público. Nunca publique tokens, senhas, o endereço do seu servidor ou capturas de tela com tarefas reais. Relate problemas de segurança de forma privada pela página de suporte.
+> O rastreador é público. Nunca publique tokens, senhas, frases secretas, chaves de recuperação, o endereço do seu servidor ou capturas de tela com tarefas reais. Relate problemas de segurança de forma privada pela página de suporte.
 
 ## Problemas com o próprio servidor
 

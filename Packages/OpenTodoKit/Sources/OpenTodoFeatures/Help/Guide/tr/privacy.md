@@ -24,6 +24,16 @@ Dayline şifreli metnin kilidini açamaz. Korunan görev başlıkları, notlar, 
 
 Dayline yeni metni hesap anahtarınızla şifrelemez. Buna çevrimdışı ekleyip daha sonra eşzamanladığınız metin de dahildir. Paylaşılan ve kişisel projeler arasındaki kopyalar ve taşımalar dahil kişisel içerik için kilidi açılmış OpenTodo web uygulamasını kullanın. Paylaşılan projeler düz metin kullanır. Şifrelemenin açık olup olmadığından emin değilseniz metin girmeden önce web uygulamasında kontrol edin.
 
+## Sürüm 1.1’de şifreli hesaplar
+
+Sürüm 1.1 geliştirme aşamasındadır ve henüz yayımlanmadı. Yukarıdaki bölüm sürüm 1.0’ı anlatır. 1.1 için planlananlar hâlâ değişebilir:
+
+- Dayline giriş yaptığınızda şifreli bir hesabı tanır. Her yeni oturumda kilidini bu aygıtta OpenTodo web uygulamasındaki parola ifadesi veya kurtarma anahtarıyla açarsınız.
+- Kişisel başlıklar, notlar ve adlar eşzamanlanmadan önce aygıtta şifrelenir.
+- Paylaşılan projeler düz metin olarak kalır. Dayline, kişisel içerik paylaşılan bir projeye geçmeden önce sorar ve güvenle gönderemediği değişiklikleri bekletir.
+- Widget’lar, Paylaş, Spotlight, Siri, Apple Watch ve bildirimler, kilidi açılmış olsa bile şifreli bir hesabın içeriğini göstermez. Hızlı Ekle’nin sunucuda tanıması ve adres arama kapalıdır.
+- Şifrelemeyi açmak, mevcut görevleri ona taşımak ve parola ifadesini veya kurtarma anahtarını değiştirmek web uygulamasında kalır.
+
 ## Hızlı Ekle metnini aygıtta tutun
 
 **Ayarlar** › **Hızlı Ekle** altında **Tarihleri, öncelikleri ve #projeleri tanı**’yı kapatın. Metniniz o zaman yalnızca görevi kaydettiğinizde gönderilir.

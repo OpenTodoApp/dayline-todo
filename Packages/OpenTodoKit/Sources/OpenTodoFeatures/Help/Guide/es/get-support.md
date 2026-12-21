@@ -17,7 +17,7 @@ Abre **Ajustes** › **Acerca de** y elige **Informar de un problema** o **Suger
 Sin cuenta, o para una pregunta privada, usa la [página de soporte](https://dayline-todo.app/support).
 
 > [!IMPORTANT]
-> El sistema de seguimiento es público. Nunca publiques tokens, contraseñas, la dirección de tu servidor ni capturas de pantalla con tareas reales. Informa de los problemas de seguridad en privado a través de la página de soporte.
+> El sistema de seguimiento es público. Nunca publiques tokens, contraseñas, frases de contraseña, claves de recuperación, la dirección de tu servidor ni capturas de pantalla con tareas reales. Informa de los problemas de seguridad en privado a través de la página de soporte.
 
 ## Problemas con el propio servidor
 

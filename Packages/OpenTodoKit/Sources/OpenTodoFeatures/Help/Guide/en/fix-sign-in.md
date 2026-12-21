@@ -1,4 +1,4 @@
-<!-- keywords: login failed, token invalid, sign in again, expired, unreachable, cloudflare blocking, session, 401, certificate, not working, oidc, passkey, identity provider, pocketid -->
+<!-- keywords: login failed, token invalid, sign in again, expired, unreachable, cloudflare blocking, session, 401, certificate, not working, oidc, passkey, identity provider, pocketid, passphrase, recovery key, unlock, encrypted account -->
 
 # Fix sign-in problems
 
@@ -30,5 +30,13 @@ Reload the page in the browser. You can also cancel and choose **Sign In with Em
 ## Cloudflare blocks the app
 
 If you see **Cloudflare is blocking the app**, only the server's owner can fix it. They need a rule that lets the OpenTodo API through.
+
+## Your account uses end-to-end encryption
+
+Version 1.0 signs in but shows a placeholder for encrypted text. See [What leaves your device](privacy.md).
+
+Version 1.1 is in development and hasn't been released. It's planned to ask for the passphrase or recovery key from the OpenTodo web app after you sign in. If you cancel, you can try again or sign out. Dayline can't reset a forgotten passphrase. Use your recovery key or the web app.
+
+If you used an encrypted account with an earlier version, let waiting changes sync before you sign out and sign in again. Never delete the app or its data to get past the unlock.
 
 Still stuck? [Get support](get-support.md).

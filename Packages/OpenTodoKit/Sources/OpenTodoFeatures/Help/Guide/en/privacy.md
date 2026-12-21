@@ -1,4 +1,4 @@
-<!-- keywords: data, tracking, analytics, security, location, calendar, encryption, gdpr, who can see -->
+<!-- keywords: data, tracking, analytics, security, location, calendar, encryption, gdpr, who can see, passphrase, recovery key, encrypted account -->
 
 # What leaves your device
 
@@ -23,6 +23,16 @@ If your server is behind Cloudflare, the connection runs through Cloudflare. Who
 Dayline can't unlock encrypted text. It shows a placeholder for protected task titles, notes, project names, section names and label names. You can still change a due date or complete a task if you have permission.
 
 Dayline doesn't encrypt new text with your account key. This includes text you add offline and sync later. Use the unlocked OpenTodo web app for personal content, including copies and moves between shared and personal projects. Shared projects use plain text. If you're unsure whether encryption is on, check in the web app before entering text.
+
+## Encrypted accounts in version 1.1
+
+Version 1.1 is in development and hasn't been released. The section above describes version 1.0. What's planned for 1.1 can still change:
+
+- Dayline recognises an encrypted account when you sign in. You unlock it on this device in each new session with the passphrase or recovery key from the OpenTodo web app.
+- Personal titles, notes and names are encrypted on the device before they sync.
+- Shared projects stay in plain text. Dayline asks before personal content goes into a shared project and holds back changes it can't send safely.
+- Widgets, Share, Spotlight, Siri, Apple Watch and notifications show no content from an encrypted account, even when it's unlocked. Quick Add recognition on the server and address search are off.
+- Turning on encryption, moving existing tasks to it and changing the passphrase or recovery key stay in the web app.
 
 ## Keep Quick Add text on the device
 

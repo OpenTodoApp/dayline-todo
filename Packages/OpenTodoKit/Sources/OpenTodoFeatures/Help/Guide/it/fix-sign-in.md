@@ -31,4 +31,12 @@ Ricarica la pagina nel browser. Puoi anche annullare e scegliere **Accedi con co
 
 Se vedi **Cloudflare sta bloccando l’app**, solo il proprietario del server può risolvere. Serve una regola che lasci passare l’API di OpenTodo.
 
+## Il tuo account usa la crittografia end-to-end
+
+La versione 1.0 esegue l’accesso, ma mostra un segnaposto al posto del testo crittografato. Vedi [Cosa lascia il tuo dispositivo](privacy.md).
+
+La versione 1.1 è in sviluppo e non è ancora stata pubblicata. È previsto che, dopo l’accesso, chieda la passphrase o la chiave di recupero dell’app web di OpenTodo. Se annulli, puoi riprovare o uscire. Dayline non può reimpostare una passphrase dimenticata. Usa la chiave di recupero o l’app web.
+
+Se hai usato un account crittografato con una versione precedente, lascia sincronizzare le modifiche in attesa prima di uscire e accedere di nuovo. Non eliminare mai l’app o i suoi dati per superare lo sblocco.
+
 Ancora bloccato? [Ottieni assistenza](get-support.md).

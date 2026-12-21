@@ -24,6 +24,16 @@ Dayline non può sbloccare il testo crittografato. Mostra un segnaposto al posto
 
 Dayline non crittografa il nuovo testo con la chiave del tuo account. Questo vale anche per il testo che aggiungi offline e sincronizzi più tardi. Usa l’app web di OpenTodo sbloccata per i contenuti personali, comprese copie e spostamenti tra progetti condivisi e personali. I progetti condivisi usano testo in chiaro. Se non sai se la crittografia è attiva, controlla nell’app web prima di inserire del testo.
 
+## Account crittografati nella versione 1.1
+
+La versione 1.1 è in sviluppo e non è ancora stata pubblicata. La sezione precedente descrive la versione 1.0. Quanto previsto per la 1.1 può ancora cambiare:
+
+- Dayline riconosce un account crittografato quando accedi. Lo sblocchi su questo dispositivo a ogni nuova sessione con la passphrase o la chiave di recupero dell’app web di OpenTodo.
+- Titoli, note e nomi personali vengono crittografati sul dispositivo prima della sincronizzazione.
+- I progetti condivisi restano in chiaro. Dayline chiede conferma prima che contenuti personali finiscano in un progetto condiviso e trattiene le modifiche che non può inviare in modo sicuro.
+- Widget, condivisione, Spotlight, Siri, Apple Watch e notifiche non mostrano contenuti di un account crittografato, nemmeno dopo lo sblocco. Il riconoscimento dell’aggiunta rapida sul server e la ricerca di indirizzi sono disattivati.
+- Attivare la crittografia, trasferirvi le attività esistenti e cambiare la passphrase o la chiave di recupero restano nell’app web.
+
 ## Tieni il testo dell’aggiunta rapida sul dispositivo
 
 Disattiva **Riconosci date, priorità e #progetti** in **Impostazioni** › **Aggiunta rapida**. Il testo viene allora inviato solo quando salvi l’attività.
