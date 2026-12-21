@@ -8,6 +8,8 @@ import OpenTodoWatchBridge
 struct WatchTaskRoute: Hashable {
     let id: TaskID
     let account: WatchPhoneAccount
+    /// The list next to Today it was opened from (issue #97); `nil` from Today.
+    var list: WatchListID?
 }
 
 /// The Watch Today screen's state for SwiftUI: a ``WatchTodayStore`` (snapshot, change
@@ -83,6 +85,25 @@ final class WatchTodayModel {
         return store.content()
     }
 
+    /// The lists next to Today (issue #97), as ``content``; `nil` when the iPhone sent none.
+    var lists: WatchListsContent? {
+        _ = (snapshot, queue, day, timeZoneID)
+        return store.lists()
+    }
+
+    /// ``lists`` while they are still those of `scope`: a screen left open for a moment after a
+    /// switch shows nothing of another account or workspace.
+    func lists(in scope: WatchListScope) -> WatchListsContent? {
+        lists.flatMap { WatchListScope(account: phoneAccount, lists: $0) == scope ? $0 : nil }
+    }
+
+    /// The row `route` shows now, in the list it was opened from.
+    func row(for route: WatchTaskRoute) -> WatchTodayContent.Row? {
+        guard route.account == phoneAccount else { return nil }
+        guard let list = route.list else { return content.row(for: route.id) }
+        return lists?.list(list)?.row(for: route.id)
+    }
+
     /// Whether the iPhone is reachable right now (shown in the footer when it is not).
     var isPhoneReachable: Bool { link.isPhoneReachable }
 
@@ -128,12 +149,11 @@ final class WatchTodayModel {
     var calendar: Calendar { store.calendar }
 
     func setCompletion(of route: WatchTaskRoute, to completed: Bool) {
-        guard route.account == phoneAccount else { return }
-        setCompletion(of: route.id, to: completed)
+        setCompletion(of: route.id, row: row(for: route), to: completed)
     }
 
     func complete(_ taskID: TaskID) {
-        setCompletion(of: taskID, to: true)
+        setCompletion(of: taskID, row: content.row(for: taskID), to: true)
     }
 
     /// The Complete button of a reminder notification, when watchOS hands it to the Watch
@@ -150,12 +170,12 @@ final class WatchTodayModel {
 
     /// Undo of a completion ("Mark as not done").
     func uncomplete(_ taskID: TaskID) {
-        setCompletion(of: taskID, to: false)
+        setCompletion(of: taskID, row: content.row(for: taskID), to: false)
     }
 
-    /// Both the Today rotor action and the detail button report the local result here.
-    private func setCompletion(of taskID: TaskID, to isCompleted: Bool) {
-        guard let row = content.row(for: taskID), row.isCompleted != isCompleted else { return }
+    /// The rotor actions of the lists and the detail button report the local result here.
+    private func setCompletion(of taskID: TaskID, row: WatchTodayContent.Row?, to isCompleted: Bool) {
+        guard let row, row.isCompleted != isCompleted else { return }
         let queued = isCompleted ? store.complete(taskID) : store.uncomplete(taskID)
         guard queued else { return }
         // The success haptic of an accepted completion, as for a dictated task.
@@ -265,8 +285,10 @@ final class WatchTodayModel {
     private func publish() {
         var changed = false
         if snapshot != store.snapshot {
+            // The complications show nothing of the lists next to Today: a change there alone
+            // costs them no reload.
+            changed = !snapshot.hasSameToday(as: store.snapshot) || snapshot.lists == store.snapshot.lists
             snapshot = store.snapshot
-            changed = true
         }
         if queue != store.queue {
             queue = store.queue

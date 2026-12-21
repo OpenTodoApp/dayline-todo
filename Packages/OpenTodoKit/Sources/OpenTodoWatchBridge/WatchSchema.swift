@@ -78,7 +78,8 @@ public struct WatchEnvelope: Hashable, Sendable {
     /// A snapshot within the sender's byte budget (``WatchSchema/maximumSnapshotBodyBytes``,
     /// issue #405), so the Watch never gets one it would reject as too large. Titles longer
     /// than ``WatchSchema/maximumTitleBytes`` are shortened; if the body is still too
-    /// large, rows are left out: first those of the days ahead, from the last day back
+    /// large, rows are left out: first those of the lists next to Today (which have a budget of
+    /// their own, ``WatchLists/maximumBytes``), then those of the days ahead, from the last day back
     /// (``TodaySnapshot/coveredThrough`` then says how far it still reaches), then from the end of the open ones (they then count as "more on
     /// iPhone": ``TodaySnapshot/totalCount`` stays), then the oldest completed ones. The
     /// total count, the applied command IDs, the account and the day start are never cut.
@@ -201,37 +202,29 @@ extension TodaySnapshot {
     /// longer one is cut between characters and ends with "…".
     func withTitlesWithinWireLimit() -> TodaySnapshot {
         var result = self
-        for index in result.items.indices where !WatchSchema.permitsTitle(result.items[index].title) {
-            result.items[index].title = Self.shortened(result.items[index].title)
+        for index in result.items.indices {
+            result.items[index].title = result.items[index].title.shortened(toBytes: WatchSchema.maximumTitleBytes)
         }
+        result.lists = lists?.withinWireLimit()
         result.ahead = ahead?.map { day in
             var day = day
-            for index in day.items.indices where !WatchSchema.permitsTitle(day.items[index].title) {
-                day.items[index].title = Self.shortened(day.items[index].title)
+            for index in day.items.indices {
+                day.items[index].title = day.items[index].title.shortened(toBytes: WatchSchema.maximumTitleBytes)
             }
             return day
         }
         return result
     }
 
-    private static func shortened(_ title: String) -> String {
-        let ellipsis = "…"
-        let budget = WatchSchema.maximumTitleBytes - ellipsis.utf8.count
-        var kept = Substring()
-        var bytes = 0
-        for character in title {
-            let size = String(character).utf8.count
-            guard bytes + size <= budget else { break }
-            bytes += size
-            kept.append(character)
-        }
-        return String(kept) + ellipsis
-    }
-
-    /// Leaves one row out to make the encoded snapshot smaller: the last one of the days
+    /// Leaves one row out to make the encoded snapshot smaller: one of the lists next to Today
+    /// (and the lists themselves once they hold no row), else the last one of the days
     /// ahead, else the last open one, which then counts as hidden, or without open rows the
     /// first (oldest) completed one. Returns `false` when there is no row left.
     mutating func dropOneItemForWire() -> Bool {
+        if lists != nil {
+            if lists?.dropOneRow() == false { lists = nil }
+            return true
+        }
         if dropLastAheadItem() { return true }
         if let index = items.lastIndex(where: { !$0.isCompleted }) {
             items.remove(at: index)

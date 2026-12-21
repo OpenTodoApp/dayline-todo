@@ -29,6 +29,10 @@ import Synchronization
 ///   transport reports as ``WatchHandoff/accepted`` counts as sent (issue #405). Each
 ///   carries the next number of the app's ``WatchSnapshotSequence``. A Watch that asks
 ///   (``WatchSnapshotRequest``) gets it again even if unchanged, at once when reachable.
+/// - **Lists** (issue #97). The Inbox, the next seven days and the favorite projects
+///   (``WatchListSource``) go along in the same snapshot (``TodaySnapshot/lists``), so they are
+///   always of its account. The first snapshot, and the one after a change to a listed task,
+///   waits for them up to ``Timing/bucketsTimeout``.
 /// - **Account** (issue #149). One bridge serves one account. Its snapshots carry the
 ///   account's opaque key (``TodaySnapshot/accountKey``), and a Watch command tagged with
 ///   another account's key is never performed, acked or recorded: the bridge publishes its
@@ -153,6 +157,28 @@ public actor PhoneWatchBridge {
     private var completedToday: [TaskItem] = []
     /// Set when commands were applied and the Repository's Today update is still due.
     private var awaitingBucketsSince: Date?
+    /// The lists next to Today, once known (issue #97).
+    private var listSource: WatchListSource?
+    /// Rows of those lists completed from the Watch, as ``completedFromWatch``.
+    private var completedInLists: [TaskID: WatchListRow] = [:]
+    /// Set while a first or a changed ``listSource`` is still due.
+    private var awaitingListsSince: Date?
+    /// What the changes just applied will do to the lists. Each list comes on its own, so the
+    /// first one that arrives may be from before the change in another.
+    private var awaitedInLists: [TaskID: AwaitedListChange] = [:]
+
+    private enum AwaitedListChange {
+        /// This open row goes, or changes (a repeating task moves on).
+        case leaves(TaskItem)
+        case joins
+
+        func isDone(_ rows: [TaskItem]) -> Bool {
+            switch self {
+            case let .leaves(old): !rows.contains(old)
+            case .joins: !rows.isEmpty
+            }
+        }
+    }
     private var lastPublishedAt: Date?
     private var publishTask: Task<Void, Never>?
 
@@ -209,8 +235,11 @@ public actor PhoneWatchBridge {
     /// today (`Repository.completedToday()`), so completions made on the iPhone or the Mac
     /// stay visible on the Watch.
     public func run(
-        today: AsyncStream<TodayAhead>, completedToday: AsyncStream<[TaskItem]>?, statusChanges: AsyncStream<Void>
+        today: AsyncStream<TodayAhead>, completedToday: AsyncStream<[TaskItem]>?, statusChanges: AsyncStream<Void>,
+        lists: AsyncStream<WatchListSource>? = nil
     ) async {
+        // Without this wait a relaunched iPhone app would first take the lists off the Watch.
+        if lists != nil, listSource == nil { awaitingListsSince = now() }
         await refreshProgress()
         await withTaskGroup(of: Void.self) { group in
             group.addTask {
@@ -219,6 +248,11 @@ public actor PhoneWatchBridge {
             if let completedToday {
                 group.addTask {
                     for await tasks in completedToday { await self.completedTodayChanged(tasks) }
+                }
+            }
+            if let lists {
+                group.addTask {
+                    for await source in lists { await self.listsChanged(source) }
                 }
             }
             group.addTask {
@@ -397,6 +431,7 @@ public actor PhoneWatchBridge {
     /// Keeps a Today row that the Watch completed in the snapshot, completed, for the
     /// rest of the day.
     private func noteApplied(_ command: WatchCommand) {
+        noteAppliedToLists(command)
         switch command.kind {
         case .complete:
             let current =
@@ -415,6 +450,32 @@ public actor PhoneWatchBridge {
         case .createFromDictation:
             break
         }
+    }
+
+    /// The same for the lists next to Today. A change to a listed task makes the next snapshot
+    /// wait for the lists that show it, so the row does not turn back for a moment.
+    private func noteAppliedToLists(_ command: WatchCommand) {
+        let id = command.taskID
+        switch command.kind {
+        case .complete:
+            guard let listSource, let task = listSource.rows(of: id).first else { return }
+            let places = listSource.places(of: id, after: today(at: now()))
+            guard !places.isEmpty else { return }
+            var item = TodaySnapshot.Item(task, isOverdue: false)
+            item.isCompleted = true
+            item.completedAt = command.issuedAt
+            completedInLists[id] = WatchListRow(item: item, places: places)
+            awaitChange(.leaves(task), of: id)
+        case .uncomplete:
+            if completedInLists.removeValue(forKey: id) != nil { awaitChange(.joins, of: id) }
+        case .createFromDictation:
+            if listSource != nil { awaitChange(.joins, of: id) }
+        }
+    }
+
+    private func awaitChange(_ change: AwaitedListChange, of id: TaskID) {
+        awaitedInLists[id] = change
+        awaitingListsSince = now()
     }
 
     // MARK: - Progress
@@ -482,6 +543,19 @@ public actor PhoneWatchBridge {
         schedulePublish()
     }
 
+    /// New lists next to Today from the Repository (issue #97).
+    public func listsChanged(_ source: WatchListSource) {
+        guard source != listSource else { return }
+        listSource = source
+        awaitedInLists = awaitedInLists.filter { !$1.isDone(source.rows(of: $0)) }
+        if awaitedInLists.isEmpty { awaitingListsSince = nil }
+        schedulePublish()
+    }
+
+    private func today(at date: Date) -> CalendarDay {
+        dayContext(at: date).context.today
+    }
+
     /// The account's day at `date` with the day start the Repository applies now
     /// (``Port/dayStartMinutes``), read once, so the buckets, the completed rows and the day
     /// start the snapshot carries all follow the same one; `minutes` is that day start as
@@ -540,7 +614,8 @@ public actor PhoneWatchBridge {
     private func schedulePublish() -> WatchHandoff? {
         guard !isClosed, latest != nil else { return nil }
         let delay = timing.publishDelay(
-            now: now(), lastPublishedAt: lastPublishedAt, awaitingBucketsSince: awaitingBucketsSince)
+            now: now(), lastPublishedAt: lastPublishedAt,
+            awaitingBucketsSince: [awaitingBucketsSince, awaitingListsSince].compactMap(\.self).max())
         publishGeneration += 1
         publishTask?.cancel()
         publishTask = nil
@@ -563,6 +638,9 @@ public actor PhoneWatchBridge {
     private func publishScheduled(_ generation: Int) {
         guard generation == publishGeneration else { return }
         publishTask = nil
+        // Not coming, or not changed by the command: what is known goes out.
+        awaitingListsSince = nil
+        awaitedInLists = [:]
         publishNow()
     }
 
@@ -625,16 +703,21 @@ public actor PhoneWatchBridge {
             return true
         }
         let appliedIDs = applied.suffix(TodaySnapshot.maximumAppliedCommandCount).map(\.commandID)
+        var snapshot: TodaySnapshot
         switch latest {
         case let .ahead(ahead):
-            return TodaySnapshot(
+            snapshot = TodaySnapshot(
                 at: date, ahead: ahead, calendar: calendar, completed: Array(completed), appliedCommandIDs: appliedIDs,
                 dayStartMinutes: dayStartMinutes, accountKey: accountKey)
         case .buckets:
-            return TodaySnapshot(
+            snapshot = TodaySnapshot(
                 generatedAt: date, buckets: buckets, completed: Array(completed), appliedCommandIDs: appliedIDs,
                 dayStartMinutes: dayStartMinutes, accountKey: accountKey)
         }
+        completedInLists = completedInLists.filter { isToday($1.item) }
+        snapshot.setLists(
+            listSource.map { WatchLists(source: $0, today: today, completed: Array(completedInLists.values)) })
+        return snapshot
     }
 
     /// The most recently completed record of the repeating task `seriesID` among the

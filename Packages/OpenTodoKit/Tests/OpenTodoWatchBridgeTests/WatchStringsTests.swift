@@ -72,4 +72,25 @@ struct WatchStringsTests {
         #expect(catalog["Waiting to sync"]?["de"] == ["Wartet auf Abgleich"])
         #expect(catalog["Not synced"]?["de"] == ["Nicht synchron"])
     }
+
+    /// The languages Dayline ships (docs/localization.md).
+    private static let languages: Set<String> = [
+        "en", "de", "zh-Hans", "es", "fr", "it", "pt-BR", "ja", "ko", "zh-Hant", "ar", "hi", "ru", "tr", "nl", "pl",
+    ]
+
+    @Test("The lists next to Today have their own catalogs, in every language (issue #97)")
+    func lists() throws {
+        var root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+        for _ in 0..<4 { root.deleteLastPathComponent() }
+        for path in ["Watch/Lists/WatchLists.xcstrings", "App/iOS/WatchLink/WatchProjects.xcstrings"] {
+            let data = try Data(contentsOf: root.appendingPathComponent(path))
+            let json = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+            let strings = try #require(json["strings"] as? [String: [String: Any]])
+            #expect(!strings.isEmpty)
+            for (key, entry) in strings {
+                let localizations = try #require(entry["localizations"] as? [String: Any])
+                #expect(Set(localizations.keys) == Self.languages, "\(key) in \(path)")
+            }
+        }
+    }
 }

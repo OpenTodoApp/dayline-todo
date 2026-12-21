@@ -35,6 +35,9 @@ import WatchConnectivity
 /// opens again when the policy allows. ``IntegrationPrivacy/legacy`` (the default) keeps the
 /// 1.0 behavior.
 ///
+/// Next to Today go the Inbox, the next seven days and the favorite projects
+/// (``PhoneWatchLists``, issue #97), in the same snapshot and so under the same rules.
+///
 /// The logic (dedupe, acks, snapshots, accounts) is in `OpenTodoWatchBridge` and tested
 /// there; this type only wires it to WatchConnectivity and the app's Repository.
 @Observable
@@ -119,7 +122,8 @@ final class PhoneWatchLink {
             feeds: PhoneWatchAccountLink.Feeds(
                 today: OthersTasksFilter.todayAhead(of: repository),
                 completedToday: OthersTasksFilter.completedToday(of: repository),
-                statusChanges: Self.ticks(of: repository.status())))
+                statusChanges: Self.ticks(of: repository.status()),
+                lists: PhoneWatchLists.source(of: repository, accountKey: accountKey)))
         connectivity?.activate()
         refreshStatus()
     }

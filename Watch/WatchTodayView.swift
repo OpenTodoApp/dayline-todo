@@ -16,8 +16,10 @@ import SwiftUI
 /// last Today it has. While the iPhone app is signed out it says "Signed out on iPhone"
 /// and offers no capture; changes dropped at a sign-out or account switch are counted
 /// ("2 changes not sent") until dismissed (issue #149). A list of an earlier day says so on
-/// top, and tasks dictated for no account wait under "Not assigned yet": begun before an
-/// account was known, or for one the iPhone left meanwhile (audit G-12).
+/// top. Lists, at the top left, leads to the Inbox, the next seven days and the favorite
+/// projects (issue #97, ``WatchListsView``). Tasks dictated for no account wait under "Not
+/// assigned yet": begun before an account was known, or for one the iPhone left meanwhile
+/// (audit G-12).
 ///
 /// In Always On the system dims the screen and the task titles are redacted
 /// (`watchAppearance()`, audit G-5); the list adds no dimming of its own.
@@ -42,7 +44,7 @@ struct WatchTodayView: View {
     /// was known never goes into one that appeared meanwhile, and one begun for an account
     /// the iPhone left meanwhile is kept for no account (the draft stays open, audit G-12).
     @State private var captureAccount = WatchPhoneAccount.unknown
-    @State private var path: [WatchTaskRoute] = []
+    @State private var path: [WatchRoute] = []
 
     /// The groups of the list, in order. This Evening follows Today (owner decision Q5,
     /// issue #113); with an older iPhone app, whose snapshot does not mark evening tasks,
@@ -92,19 +94,37 @@ struct WatchTodayView: View {
                 }
             }
             .navigationTitle(Text("Today"))
-            .navigationDestination(for: WatchTaskRoute.self) { route in
-                WatchTaskDetailView(model: model, route: route)
+            .navigationDestination(for: WatchRoute.self) { route in
+                switch route {
+                case let .lists(scope): WatchListsView(model: model, scope: scope, path: $path)
+                case let .list(id, scope): WatchListView(model: model, id: id, scope: scope, path: $path)
+                case let .task(route): WatchTaskDetailView(model: model, route: route)
+                }
             }
-            .onChange(of: model.phoneAccount) { _, account in
-                if path.last?.account != account { path = [] }
+            // Another account or workspace, a project no longer shared: its screens close.
+            .onChange(of: WatchRoute.valid(path, account: model.phoneAccount, lists: model.lists)) { _, valid in
+                if valid != path { path = valid }
             }
             .onChange(of: reminders?.pending, initial: true) { _, pending in
                 guard pending != nil, let route = reminders?.take(), route.account == model.phoneAccount else {
                     return
                 }
-                path = [route]
+                path = [.task(route)]
             }
             .toolbar {
+                if let lists = model.lists {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button {
+                            path = [.lists(WatchListScope(account: model.phoneAccount, lists: lists))]
+                        } label: {
+                            Label {
+                                Text("Lists", tableName: "WatchLists")
+                            } icon: {
+                                Image(systemName: "list.bullet")
+                            }
+                        }
+                    }
+                }
                 // No capture while the iPhone app is signed out: there is no account to
                 // add the task to.
                 if model.acceptsChanges {
@@ -304,7 +324,7 @@ struct WatchTodayView: View {
     private func taskLink(_ row: WatchTodayContent.Row, route: WatchTaskRoute) -> some View {
         Button {
             guard route.account == model.phoneAccount else { return }
-            path.append(route)
+            path.append(.task(route))
         } label: {
             WatchTaskRow(row: row, today: model.day)
                 // The text of a row, not of a control: never in the accent.

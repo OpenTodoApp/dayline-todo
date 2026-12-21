@@ -49,9 +49,9 @@ struct WatchDueText: View {
             WatchText("Started")
         case .noDueDate:
             Text("Inbox")
-        case let .dictated(due, dayStartMinutes):
+        case let .dictated(due, dayStartMinutes), let .scheduled(due, dayStartMinutes):
             // The date the words named (audit G-8), as on the review page and the iPhone's
-            // rows: "Friday, 09:30".
+            // rows: "Friday, 09:30". The same for a later day in a list next to Today.
             let presentation = DuePresentation(
                 due: due, now: referenceTime ?? Date(), calendar: calendar, locale: locale,
                 dayStartMinutes: dayStartMinutes)
@@ -63,6 +63,8 @@ struct WatchDueText: View {
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: presentation.accessibilityLabel))
+        case .undated:
+            EmptyView()
         }
     }
 }
@@ -205,6 +207,13 @@ struct WatchTaskSummary: View {
             // Hidden in Always On (`watchAppearance()`, audit G-5), as in the widget. The
             // urgent lines drawn above it name no word of it.
             .privacySensitive()
+            .accessibilityLabel { label in
+                label
+                // Without a due line to follow, the title says the priority.
+                if row.due == .undated, shownPriority == nil, let priority {
+                    Text(verbatim: priority.accessibilityLabel)
+                }
+            }
             // Read first also where it is drawn below the urgent lines.
             .accessibilitySortPriority(isTitleDrawnBelow ? 1 : 0)
         Group {
@@ -244,12 +253,12 @@ struct WatchTaskSummary: View {
 enum WatchSummaryUrgency {
     /// The due line of an open task that says when it is due: overdue, today (at a time), a
     /// deadline, or the date a dictated task's words named. Not "Started" or "Inbox", which
-    /// name no time, and not for a completed task, which is no longer urgent.
+    /// name no time, nor a later day in a list next to Today, and not for a completed task, which is no longer urgent.
     static func leadsWithDue(_ due: WatchDueSummary, isCompleted: Bool) -> Bool {
         guard !isCompleted else { return false }
         switch due {
         case .overdue, .todayAllDay, .today, .deadline, .dictated: return true
-        case .started, .noDueDate: return false
+        case .started, .noDueDate, .scheduled, .undated: return false
         }
     }
 

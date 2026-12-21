@@ -1,0 +1,68 @@
+# Lists on Apple Watch
+
+Issue #97. Next to Today, the Watch shows the Inbox, the next seven days and up to three favorite projects. Today stays the first screen, and the complications show what they showed before.
+
+## Navigation
+
+```
+Today ── Lists (top left) ──┬─ Inbox ─────────┬─ task
+  └─ task                   ├─ Next 7 Days ───┤
+                            └─ up to 3 projects
+```
+
+- **Lists** is a toolbar button on Today. It is there only while the iPhone sends lists, so with an older iPhone app nothing changes. It opens a menu that names the workspace (only for accounts with several) and gives each list's open tasks in words.
+- **Next 7 Days** runs from tomorrow to today + 7, on the account's day, with one section per day. What is due today is in Today.
+- A **task** opens the same screen as from Today, with Complete and Mark as not done. VoiceOver has both as actions on the row.
+- New tasks are added from Today. The list screens have no "+", because a task dictated on the Watch always goes to the Inbox of the default workspace.
+- A tapped reminder and the New Task complication still go to Today first (`path` is replaced).
+- `WatchRoute.valid` cuts the path when its account, workspace or project is gone. A stale screen of another account can't be left open or act.
+
+The favorites are the ones the iPhone already has (`ServerFavorites`). The first three of the current workspace that are not archived or encrypted are used. The project menu offers favorites only with two or more accounts, so **Settings › Apple Watch › Projects on Apple Watch** on the iPhone lets everyone choose them.
+
+## What the iPhone shares
+
+The lists are the optional `lists` field (`WatchLists`) of the `TodaySnapshot` that already goes to the Watch. There is no second message, so account, order, freshness, sign-out and withholding apply to them without rules of their own.
+
+| Field | Content |
+|---|---|
+| `workspace` | ID, name and whether it is the default one; missing with one workspace or none |
+| `tasks` | every listed task once, with the same fields as a Today row |
+| `lists` | `inbox`, `upcoming`, `project:<id>`: a project's name, task IDs (by day in `upcoming`), and the number of open tasks |
+
+Notes, labels, assignees and server addresses are not sent.
+
+**Source.** `WatchListsFeed` reads the account's repository and applies one `WorkspaceScope` to all lists at once, so a workspace switch never mixes two. The workspace is the one chosen on the iPhone. Tasks assigned to others are left out as in Today. `PhoneWatchLists` in the app adds the stored workspace choice and the favorites, and changes neither.
+
+**Compatibility.** The schema version stays 2. An older Watch ignores the field. An older iPhone does not send it. A list kind this build does not know is skipped, and lists that can't be read don't cost the Watch its Today.
+
+## Limits
+
+- 3 projects, 25 rows per list, 5 of them completed on the Watch that day.
+- 24 KiB for all lists, within the 60 KiB of a snapshot. Long titles are shortened, then rows leave from the end of the longest list. If the snapshot is still too big, the lists go before any row of Today.
+- `openCount` always counts every open task; what did not fit reads "3 more on iPhone".
+
+## Privacy
+
+- Signed out, locked, or encrypted without a grant: the snapshot carries no lists. Both `setLists(_:)` and the decoder enforce it, and the Watch replaces its stored copy.
+- In Always On, task titles, project names and the workspace's name are redacted. A navigation title can't be redacted, so a project's screen is then called "Project".
+- The complications and the Smart Stack get nothing of the lists. A change to the lists alone does not reload them.
+- Accounts with encryption have no favorites, so they have no projects here.
+
+## Changes and reconnecting
+
+- Completing a listed task uses the same durable queue as Today, with the same command IDs and account keys. Out of range the row reads "Saved on Watch". The iPhone applies each ID once.
+- The snapshot after a change waits up to two seconds until all lists show it, so a completed row does not turn back for a moment. A relaunched iPhone app waits just as long for its lists before it sends the first snapshot.
+- A row completed on the Watch stays, completed, for the rest of the day, or until the task is open again. The iPhone keeps these rows in memory: if its app is restarted, they leave the lists.
+- A dictated task without a date is in the Watch's Inbox at once. When the iPhone's Inbox has it, that copy takes its place (same task ID).
+- With another account open, its lists replace the old ones. Unsent changes of an account that is still signed in wait unseen, as before.
+- Lists from an earlier day say "As of …" and never "No open tasks". Days that have come leave Next 7 Days; their tasks are in Today.
+
+## Known differences
+
+- Today on the Watch covers all workspaces of the account, as before. The lists cover the current one.
+- The order of the favorites can be changed only in the iPhone's sidebar, which needs two or more accounts.
+
+## Tests and previews
+
+- `WatchListsTests` in `OpenTodoWatchBridgeTests`: wire format, limits, privacy, queue, bridge. `WatchListsFeedTests` in `OpenTodoFeaturesTests`: workspace, favorites, live changes. `WatchListsTests` in `OpenTodoWatchTests`: navigation, model, complications.
+- Previews in `Watch/Lists/WatchListsView.swift` use the fictional fixtures: 40 mm, German at AX3, Always On, an old snapshot, empty. The Debug prototype (`--prototype`) has the lists too.

@@ -25,6 +25,10 @@ public enum WatchDueSummary: Hashable, Sendable {
     /// (``WatchDictation/Recognised``). It is not in Today's list yet, so the view says it as
     /// the iPhone's rows do (any day, "Tomorrow, 15:00"), on the account's days.
     case dictated(Due, dayStartMinutes: Int)
+    /// In a list next to Today (issue #97) and due on a later day.
+    case scheduled(Due, dayStartMinutes: Int)
+    /// In a list next to Today and without a due line: it has no date, or only a later start.
+    case undated
 
     /// - Parameter now: already moved back by the account's day start.
     public init(item: TodaySnapshot.Item, now: Date, calendar: Calendar) {

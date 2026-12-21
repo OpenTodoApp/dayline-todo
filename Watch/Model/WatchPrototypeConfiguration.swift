@@ -85,5 +85,25 @@ enum WatchFixtureFeed {
         let buckets = TodayBucketing.buckets(for: data.tasks, now: now, calendar: calendar)
         return TodaySnapshot(generatedAt: now, buckets: buckets, accountKey: "fixtures")
     }
+
+    /// ``todaySnapshot(language:now:calendar:empty:)`` with the lists next to it (issue #97): the
+    /// fixtures' Inbox, next days and first projects, as if those were the favorites.
+    static func snapshotWithLists(
+        language: FixtureLanguage, now: Date, calendar: Calendar, empty: Bool = false
+    ) -> TodaySnapshot {
+        var snapshot = todaySnapshot(language: language, now: now, calendar: calendar, empty: empty)
+        let data = empty ? nil : Fixtures.sample(language, now: now, calendar: calendar)
+        let open = (data?.tasks ?? []).filter { !$0.isCompleted && !$0.isDeleted }
+        let projects = (data?.projects ?? []).filter { !$0.isArchived }.prefix(WatchLists.maximumProjectCount)
+        let source = WatchListSource(
+            inbox: open.filter(\.isInInbox),
+            upcoming: UpcomingGrouping.days(for: open, now: now, calendar: calendar),
+            projects: projects.map { project in
+                WatchListSource.Project(
+                    id: project.id, name: project.name, tasks: open.filter { $0.projectID == project.id })
+            })
+        snapshot.setLists(WatchLists(source: source, today: CalendarDay(now, in: calendar)))
+        return snapshot
+    }
 }
 #endif

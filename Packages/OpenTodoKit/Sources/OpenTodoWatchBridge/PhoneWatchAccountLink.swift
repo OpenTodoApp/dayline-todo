@@ -58,14 +58,17 @@ public final class PhoneWatchAccountLink {
         public var today: AsyncStream<TodayAhead>
         public var completedToday: AsyncStream<[TaskItem]>?
         public var statusChanges: AsyncStream<Void>
+        /// The lists next to Today (issue #97); `nil`: the Watch shows Today only.
+        public var lists: AsyncStream<WatchListSource>?
 
         public init(
             today: AsyncStream<TodayAhead>, completedToday: AsyncStream<[TaskItem]>?,
-            statusChanges: AsyncStream<Void>
+            statusChanges: AsyncStream<Void>, lists: AsyncStream<WatchListSource>? = nil
         ) {
             self.today = today
             self.completedToday = completedToday
             self.statusChanges = statusChanges
+            self.lists = lists
         }
     }
 
@@ -187,7 +190,8 @@ public final class PhoneWatchAccountLink {
         state = .open(accountKey: account.key)
         running = Task {
             await bridge.run(
-                today: feeds.today, completedToday: feeds.completedToday, statusChanges: feeds.statusChanges)
+                today: feeds.today, completedToday: feeds.completedToday, statusChanges: feeds.statusChanges,
+                lists: feeds.lists)
         }
     }
 

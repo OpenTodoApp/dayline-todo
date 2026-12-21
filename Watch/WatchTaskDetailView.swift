@@ -10,13 +10,19 @@ struct WatchTaskDetailView: View {
     let route: WatchTaskRoute
 
     var body: some View {
-        if route.account == model.phoneAccount, model.content.row(for: route.id) != nil {
+        if model.row(for: route) != nil {
             ScrollView {
                 WatchTaskDetailContent(model: model, route: route)
             }
         } else {
-            WatchText("This task is no longer in Today")
-                .foregroundStyle(.secondary)
+            Group {
+                if route.list == nil {
+                    WatchText("This task is no longer in Today")
+                } else {
+                    WatchText(LocalizedStringResource("This task is no longer in this list", table: "WatchLists"))
+                }
+            }
+            .foregroundStyle(.secondary)
         }
     }
 }
@@ -30,7 +36,7 @@ struct WatchTaskDetailContent: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        if route.account == model.phoneAccount, let row = model.content.row(for: route.id) {
+        if let row = model.row(for: route) {
             VStack(alignment: .leading, spacing: 12) {
                 WatchTaskSummary(row: row, today: model.day, titleFont: .headline)
                 // Standard watchOS button styles: full width and at least 44 pt

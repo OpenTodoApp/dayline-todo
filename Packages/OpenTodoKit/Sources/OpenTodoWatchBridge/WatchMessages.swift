@@ -40,7 +40,8 @@ import OpenTodoModel
 /// (``WatchCommandQueue/discardChanges(notFor:enrolled:now:)``).
 ///
 /// Fields added after the first release (``appliedCommandIDs``, ``dayStartMinutes``,
-/// ``accountKey``, ``enrolledAccountKeys``, ``signedOut``, ``withheld``, ``ahead``, ``coveredThrough``, ``order``, ``Item/deadline``,
+/// ``accountKey``, ``enrolledAccountKeys``, ``signedOut``, ``withheld``, ``ahead``, ``coveredThrough``, ``order``,
+/// ``lists``, ``Item/deadline``,
 /// ``Item/completedAt``, ``Item/priority``, ``Item/isEvening``, ``Item/start``) are optional on the wire: an older Watch ignores
 /// their keys, and a newer Watch reads a missing key from an older iPhone as `nil`
 /// (``WatchSchema``).
@@ -124,6 +125,12 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
     /// app (optional on the wire).
     public var order: Order?
 
+    /// The Inbox, the next seven days and the favorite projects (issue #97, ``WatchLists``).
+    /// `nil` from an older iPhone app, while the iPhone does not know them yet, and always
+    /// without an open account whose content may reach the Watch (optional on the wire). Set
+    /// with ``setLists(_:)``.
+    public internal(set) var lists: WatchLists?
+
     /// The tasks that join Today on one day.
     public struct Day: Hashable, Sendable, Codable {
         public var day: CalendarDay
@@ -185,6 +192,12 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
         enrolledAccountKeys = kept.sorted()
     }
 
+    /// Adds the lists next to Today. A snapshot that names no account, is signed out or withheld
+    /// never carries any.
+    public mutating func setLists(_ lists: WatchLists?) {
+        self.lists = accountKey == nil || isSignedOut || isWithheld ? nil : lists
+    }
+
     /// Leaves out the last task of the last day ahead; the snapshot is then complete only up
     /// to the day before it. `false` when there is none.
     @discardableResult
@@ -201,7 +214,7 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
 
     private enum CodingKeys: String, CodingKey {
         case generatedAt, items, totalCount, appliedCommandIDs, dayStartMinutes, accountKey, signedOut
-        case ahead, coveredThrough, order, withheld, enrolledAccountKeys
+        case ahead, coveredThrough, order, withheld, enrolledAccountKeys, lists
     }
 
     public init(from decoder: any Decoder) throws {
@@ -221,6 +234,8 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
         )
         // One this build cannot read counts as not said: nothing is kept for a closed account.
         setEnrolledAccounts((try? container.decodeIfPresent([String].self, forKey: .enrolledAccountKeys)) ?? nil)
+        // Lists this build cannot read never cost it Today.
+        setLists((try? container.decodeIfPresent(WatchLists.self, forKey: .lists)) ?? nil)
     }
 
     /// A snapshot of the iPhone's Today buckets, plus `completed` items (at most
@@ -313,6 +328,11 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
     /// `true` when two snapshots show the same thing (only ``generatedAt`` and ``order`` may
     /// differ).
     public func hasSameContent(as other: TodaySnapshot) -> Bool {
+        hasSameToday(as: other) && lists == other.lists
+    }
+
+    /// ``hasSameContent(as:)`` but for the ``lists``, which the complications do not show.
+    public func hasSameToday(as other: TodaySnapshot) -> Bool {
         items == other.items && totalCount == other.totalCount && appliedCommandIDs == other.appliedCommandIDs
             && dayStartMinutes == other.dayStartMinutes && accountKey == other.accountKey
             && signedOut == other.signedOut && ahead == other.ahead && coveredThrough == other.coveredThrough

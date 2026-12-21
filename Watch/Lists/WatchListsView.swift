@@ -1,0 +1,283 @@
+import OpenTodoDesignSystem
+import OpenTodoFixtures
+import OpenTodoModel
+import OpenTodoWatchBridge
+import SwiftUI
+
+/// The lists next to Today (issue #97): the Inbox, the next seven days and up to three favorite
+/// projects of the workspace the iPhone shows, each with its open tasks counted in words.
+struct WatchListsView: View {
+    let model: WatchTodayModel
+    let scope: WatchListScope
+    @Binding var path: [WatchRoute]
+
+    var body: some View {
+        List {
+            sections
+        }
+        .textCase(nil)
+        .navigationTitle(Text("Lists", tableName: "WatchLists"))
+    }
+
+    /// Apart from the `List`, as in ``WatchTodayView``, so it can be drawn without one.
+    @ViewBuilder
+    var sections: some View {
+        if let content = model.lists(in: scope) {
+            let projects = content.lists.filter(\.isProject)
+            if !content.isCurrent {
+                WatchListsAgeView(updatedAt: content.updatedAt)
+            }
+            Section {
+                ForEach(content.lists.filter { !$0.isProject }) { link($0, isCurrent: content.isCurrent) }
+            } header: {
+                if let workspace = content.workspace {
+                    Text(verbatim: workspace.name)
+                        .watchKeepsWordsWhole(workspace.name)
+                        .privacySensitive()
+                }
+            }
+            Section {
+                ForEach(projects) { link($0, isCurrent: content.isCurrent) }
+                if projects.isEmpty {
+                    WatchText(
+                        LocalizedStringResource(
+                            "Choose projects in Dayline's settings on your iPhone, under Apple Watch.",
+                            table: "WatchLists")
+                    )
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                }
+            } header: {
+                WatchText(LocalizedStringResource("Projects", table: "WatchLists"))
+            }
+        }
+    }
+
+    private func link(_ list: WatchListsContent.List, isCurrent: Bool) -> some View {
+        Button {
+            path.append(.list(list.id, scope))
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Image(systemName: list.id.symbolName)
+                    .foregroundStyle(.tint)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    WatchListName(list: list)
+                    // An old list is not said to be empty.
+                    if isCurrent || list.openCount > 0 {
+                        WatchOpenCount(count: list.openCount)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .foregroundStyle(Color.primary)
+            .accessibilityElement(children: .combine)
+        }
+    }
+}
+
+/// One of the lists: its open tasks, the next seven days under their days, then how many more are
+/// on the iPhone. A task opens as from Today and is completed there or with VoiceOver's action.
+struct WatchListView: View {
+    let model: WatchTodayModel
+    let id: WatchListID
+    let scope: WatchListScope
+    @Binding var path: [WatchRoute]
+
+    @Environment(\.isLuminanceReduced) private var isLuminanceReduced
+    @Environment(\.redactionReasons) private var redactionReasons
+
+    var body: some View {
+        List {
+            sections
+        }
+        .textCase(nil)
+        .transaction { transaction in
+            if isLuminanceReduced {
+                transaction.animation = nil
+                transaction.disablesAnimations = true
+            }
+        }
+        .navigationTitle(title)
+    }
+
+    /// A title cannot be redacted, so a project's name leaves it where names are hidden.
+    private var title: Text {
+        switch id {
+        case .inbox: return Text("Inbox")
+        case .upcoming: return Text("Next 7 Days", tableName: "WatchLists")
+        case .project:
+            let isHidden = isLuminanceReduced || redactionReasons.contains(.privacy)
+            guard !isHidden, let name = model.lists(in: scope)?.list(id)?.name else {
+                return Text("Project", tableName: "WatchLists")
+            }
+            return Text(verbatim: name)
+        }
+    }
+
+    @ViewBuilder
+    var sections: some View {
+        if let content = model.lists(in: scope), let list = content.list(id) {
+            if !content.isCurrent {
+                WatchListsAgeView(updatedAt: content.updatedAt)
+            }
+            ForEach(list.sections) { section in
+                Section {
+                    ForEach(section.rows) { link($0) }
+                } header: {
+                    if let day = section.day {
+                        WatchDayHeader(day: day, dayStartMinutes: model.snapshot.dayStartMinutes ?? 0)
+                    }
+                }
+            }
+            Section {
+                if content.isCurrent, list.sections.isEmpty, list.hiddenCount == 0 {
+                    WatchLabel(
+                        LocalizedStringResource("No open tasks", table: "WatchLists"), systemImage: "checkmark.circle")
+                }
+            } footer: {
+                WatchFreshnessFooter(
+                    updatedAt: content.updatedAt, hiddenCount: list.hiddenCount,
+                    isPhoneReachable: model.isPhoneReachable)
+            }
+        }
+    }
+
+    private func link(_ row: WatchListsContent.Row) -> some View {
+        let route = WatchTaskRoute(id: row.id, account: scope.account, list: id)
+        return Button {
+            path.append(.task(route))
+        } label: {
+            WatchTaskRow(row: row, today: model.day)
+                .foregroundStyle(Color.primary)
+        }
+        .accessibilityAction(named: row.isCompleted ? Text("Mark as not done") : Text("Complete")) {
+            model.setCompletion(of: route, to: !row.isCompleted)
+        }
+    }
+}
+
+/// The name of a list. A project's is the user's text, hidden in Always On like a task's title.
+private struct WatchListName: View {
+    let list: WatchListsContent.List
+
+    var body: some View {
+        switch list.id {
+        case .inbox: WatchText("Inbox")
+        case .upcoming: WatchText(LocalizedStringResource("Next 7 Days", table: "WatchLists"))
+        case .project:
+            let name = list.name ?? ""
+            Text(verbatim: name)
+                .watchKeepsWordsWhole(name)
+                .privacySensitive()
+        }
+    }
+}
+
+private struct WatchOpenCount: View {
+    let count: Int
+
+    var body: some View {
+        if count == 0 {
+            WatchText(LocalizedStringResource("No open tasks", table: "WatchLists"))
+        } else {
+            WatchText(LocalizedStringResource("\(count) open tasks", table: "WatchLists"))
+        }
+    }
+}
+
+/// "Tomorrow", then the weekday, as the iPhone names a day.
+private struct WatchDayHeader: View {
+    let day: CalendarDay
+    let dayStartMinutes: Int
+
+    @Environment(\.locale) private var locale
+    @Environment(\.calendar) private var calendar
+    @Environment(\.watchReferenceTime) private var referenceTime
+
+    var body: some View {
+        let text = DuePresentation(
+            due: .allDay(day), now: referenceTime ?? Date(), calendar: calendar, locale: locale,
+            dayStartMinutes: dayStartMinutes
+        ).displayText
+        Text(verbatim: text)
+            .watchKeepsWordsWhole(text)
+    }
+}
+
+/// The lists are of an earlier day.
+private struct WatchListsAgeView: View {
+    let updatedAt: Date
+
+    var body: some View {
+        Section {
+            WatchStaleNoticeView(updatedAt: updatedAt, isOutdated: false)
+        }
+    }
+}
+
+extension WatchListsContent.List {
+    fileprivate var isProject: Bool {
+        if case .project = id { return true }
+        return false
+    }
+}
+
+extension WatchListID {
+    fileprivate var symbolName: String {
+        switch self {
+        case .inbox: "tray"
+        case .upcoming: "calendar"
+        case .project: "folder"
+        }
+    }
+}
+
+#if DEBUG
+/// The lists on fictional data; `list` opens one of them.
+@MainActor
+private func listsPreview(
+    _ language: FixtureLanguage = .english, list: Int? = nil, daysOld: Int = 0, empty: Bool = false
+) -> some View {
+    let built = Date().addingTimeInterval(TimeInterval(-daysOld) * 86_400)
+    let link = SimulatedPhoneLink()
+    let snapshot = WatchFixtureFeed.snapshotWithLists(
+        language: language, now: built, calendar: .autoupdatingCurrent, empty: empty)
+    return WatchListsPreview(model: WatchTodayModel(snapshot: snapshot, link: link), list: list)
+        .environment(\.locale, Locale(identifier: language == .german ? "de" : "en"))
+        .watchAppearance()
+}
+
+private struct WatchListsPreview: View {
+    let model: WatchTodayModel
+    let list: Int?
+    @State private var path: [WatchRoute] = []
+
+    var body: some View {
+        if let lists = model.lists {
+            let scope = WatchListScope(account: model.phoneAccount, lists: lists)
+            NavigationStack {
+                if let list, lists.lists.indices.contains(list) {
+                    WatchListView(model: model, id: lists.lists[list].id, scope: scope, path: $path)
+                } else {
+                    WatchListsView(model: model, scope: scope, path: $path)
+                }
+            }
+        }
+    }
+}
+
+#Preview("Lists") { listsPreview() }
+#Preview("Lists, 40 mm", traits: .fixedLayout(width: 162, height: 197)) { listsPreview() }
+#Preview("Listen, 40 mm, AX3", traits: .fixedLayout(width: 162, height: 197)) {
+    listsPreview(.german).dynamicTypeSize(.accessibility3)
+}
+#Preview("Inbox, 40 mm", traits: .fixedLayout(width: 162, height: 197)) { listsPreview(list: 0) }
+#Preview("Next 7 Days, 40 mm", traits: .fixedLayout(width: 162, height: 197)) { listsPreview(list: 1) }
+#Preview("Project") { listsPreview(list: 2) }
+#Preview("Projekt, Always On") { listsPreview(.german, list: 2).environment(\.isLuminanceReduced, true) }
+#Preview("Two days old") { listsPreview(list: 1, daysOld: 2) }
+#Preview("Empty") { listsPreview(list: 0, empty: true) }
+#endif

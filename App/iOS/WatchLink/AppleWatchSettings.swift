@@ -68,6 +68,8 @@ struct AppleWatchSettings: View {
             }
         }
         .task { link.refreshStatus() }
+
+        WatchProjectsSettings()
     }
 
     @ViewBuilder

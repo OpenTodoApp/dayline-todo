@@ -410,6 +410,12 @@ public final class WatchTodayStore {
             snapshot: snapshot.rebucketed(now: date, calendar: calendar), queue: queue,
             freshness: snapshot.freshness(now: date, calendar: calendar), now: date, calendar: calendar)
     }
+
+    /// The lists next to Today (issue #97), with the Watch's own changes on top; `nil` when the
+    /// iPhone sent none.
+    public func lists() -> WatchListsContent? {
+        WatchListsContent(snapshot: snapshot, queue: queue, now: now(), calendar: calendar)
+    }
 }
 
 /// Why the Watch did not take a dictated task (``WatchTodayStore/capture(_:startedFor:)``).
