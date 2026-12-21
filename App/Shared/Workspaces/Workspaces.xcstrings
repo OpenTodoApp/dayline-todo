@@ -64,6 +64,12 @@
             "value" : "%1$lld na Entrada · %2$lld hoje"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Во «Входящих»: %1$lld · сегодня: %2$lld"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -139,6 +145,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Crie e gerencie espaços de trabalho no app web do OpenTodo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создавайте рабочие пространства и управляйте ими в веб-приложении OpenTodo."
           }
         },
         "zh-Hans" : {
@@ -218,6 +230,12 @@
             "value" : "Pessoal"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Личное"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -295,6 +313,12 @@
             "value" : "Mostra as listas, os projetos e as etiquetas de outro espaço de trabalho."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает списки, проекты и метки другого рабочего пространства."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -370,6 +394,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Espaço de trabalho"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рабочее пространство"
           }
         },
         "zh-Hans" : {

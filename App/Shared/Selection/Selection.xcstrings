@@ -63,6 +63,12 @@
             "value" : "%lld Tarefas Selecionadas"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрано задач: %lld"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -137,6 +143,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escolha uma ação no menu Tarefa ou no menu de contexto para aplicá-la a todas elas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите действие в меню «Задача» или в контекстном меню, чтобы применить его ко всем выбранным."
           }
         },
         "zh-Hans" : {
@@ -215,6 +227,12 @@
             "value" : "%lld tarefas concluídas"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выполнено задач: %lld"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -289,6 +307,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Concluir uma tarefa recorrente precisa de conexão com o seu servidor."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для выполнения повторяющейся задачи нужно подключение к вашему серверу."
           }
         },
         "zh-Hans" : {
@@ -367,6 +391,12 @@
             "value" : "Não foi possível salvar %lld alterações"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить изменения: %lld"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -441,6 +471,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld tarefas apagadas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалено задач: %lld"
           }
         },
         "zh-Hans" : {
@@ -519,6 +555,12 @@
             "value" : "%lld tarefas marcadas como não concluídas"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задач отмечено как невыполненные: %lld"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -593,6 +635,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mover %lld tarefas para"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переместить задачи (%lld) в"
           }
         },
         "zh-Hans" : {

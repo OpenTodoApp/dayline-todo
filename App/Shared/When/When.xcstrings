@@ -63,6 +63,12 @@
             "value" : "Aplica o horário ao dia selecionado no calendário"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Применяет время к дню, выбранному в календаре"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -137,6 +143,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancelar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить"
           }
         },
         "zh-Hans" : {
@@ -215,6 +227,12 @@
             "value" : "Escolher uma Data…"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать дату…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -289,6 +307,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Data"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дата"
           }
         },
         "zh-Hans" : {
@@ -367,6 +391,12 @@
             "value" : "OK"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Готово"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -441,6 +471,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Data removida"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Срок удален"
           }
         },
         "zh-Hans" : {
@@ -520,6 +556,12 @@
             "value" : "Incluir Horário"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Указать время"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -594,6 +636,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mover Todas para Hoje"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенести все на сегодня"
           }
         },
         "zh-Hans" : {
@@ -673,6 +721,12 @@
             "value" : "Mover para Data"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенос на дату"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -747,6 +801,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mover para a Próxima Semana"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенести на следующую неделю"
           }
         },
         "zh-Hans" : {
@@ -825,6 +885,12 @@
             "value" : "Mover para Algum Dia"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенести в «Когда-нибудь»"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -899,6 +965,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mover para Esta Noite"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенести на этот вечер"
           }
         },
         "zh-Hans" : {
@@ -977,6 +1049,12 @@
             "value" : "Mover para Hoje"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенести на сегодня"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1053,6 +1131,12 @@
             "value" : "Mover para Amanhã"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенести на завтра"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1127,6 +1211,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mover para o Fim de Semana"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенести на выходные"
           }
         },
         "zh-Hans" : {
@@ -1206,6 +1296,12 @@
             "value" : "Nova data: %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенесено на %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1280,6 +1376,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para a próxima semana"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенесено на следующую неделю"
           }
         },
         "zh-Hans" : {
@@ -1358,6 +1460,12 @@
             "value" : "Destino: Algum Dia"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенесено в «Когда-нибудь»"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1432,6 +1540,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para esta noite"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенесено на этот вечер"
           }
         },
         "zh-Hans" : {
@@ -1510,6 +1624,12 @@
             "value" : "Para hoje"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенесено на сегодня"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1584,6 +1704,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para amanhã"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенесено на завтра"
           }
         },
         "zh-Hans" : {
@@ -1662,6 +1788,12 @@
             "value" : "Para o fim de semana"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенесено на выходные"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1736,6 +1868,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Próxima Semana"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующая неделя"
           }
         },
         "zh-Hans" : {
@@ -1814,6 +1952,12 @@
             "value" : "Sem Data"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без даты"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1888,6 +2032,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planeja todas as tarefas atrasadas de uma vez"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Планирует все просроченные задачи сразу"
           }
         },
         "zh-Hans" : {
@@ -1966,6 +2116,12 @@
             "value" : "Remover Data"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить срок"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2040,6 +2196,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reagendar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенести"
           }
         },
         "zh-Hans" : {
@@ -2118,6 +2280,12 @@
             "value" : "Reagendar Todas…"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенести все…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2192,6 +2360,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rola até o calendário"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прокручивает к календарю"
           }
         },
         "zh-Hans" : {
@@ -2270,6 +2444,12 @@
             "value" : "Definir Data"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задать дату"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2344,6 +2524,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Algum Dia"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда-нибудь"
           }
         },
         "zh-Hans" : {
@@ -2422,6 +2608,12 @@
             "value" : "Algum Dia deixa uma tarefa de lado: ela sai de Hoje e da Entrada até você dar uma data a ela."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Когда-нибудь» откладывает задачу: она уходит из «Сегодня» и «Входящих», пока вы не назначите ей дату."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2496,6 +2688,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esta Noite"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот вечер"
           }
         },
         "zh-Hans" : {
@@ -2574,6 +2772,12 @@
             "value" : "Horário"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2648,6 +2852,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hoje"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодня"
           }
         },
         "zh-Hans" : {
@@ -2726,6 +2936,12 @@
             "value" : "Amanhã"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завтра"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2800,6 +3016,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fim de Semana"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выходные"
           }
         },
         "zh-Hans" : {
@@ -2878,6 +3100,12 @@
             "value" : "Quando"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2952,6 +3180,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quando…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда…"
           }
         },
         "zh-Hans" : {

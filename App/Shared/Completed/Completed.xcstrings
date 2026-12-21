@@ -64,6 +64,12 @@
             "value" : "%lld concluídas"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выполнено: %lld"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -139,6 +145,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Concluídas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выполнено"
           }
         },
         "zh-Hans" : {
@@ -218,6 +230,12 @@
             "value" : "As tarefas concluídas vêm da cópia neste dispositivo, então esta lista também funciona offline."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выполненные задачи берутся из копии на этом устройстве, поэтому список работает и офлайн."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -293,6 +311,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Concluídas, %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выполнено, %lld"
           }
         },
         "zh-Hans" : {
@@ -372,6 +396,12 @@
             "value" : "Marcar como Não Concluída"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отметить как невыполненную"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -447,6 +477,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nenhuma tarefa concluída"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет выполненных задач"
           }
         },
         "zh-Hans" : {
@@ -526,6 +562,12 @@
             "value" : "Nada concluído ainda"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока ничего не выполнено"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -601,6 +643,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar Concluídas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывать выполненные"
           }
         },
         "zh-Hans" : {
@@ -680,6 +728,12 @@
             "value" : "Mostrar Mais"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать еще"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -755,6 +809,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "As tarefas que você concluir aparecem aqui, das mais recentes às mais antigas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выполненные задачи появляются здесь, новые — сверху."
           }
         },
         "zh-Hans" : {
@@ -834,6 +894,12 @@
             "value" : "Esta tarefa não pode ser reaberta aqui."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эту задачу нельзя снова открыть здесь."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -911,6 +977,12 @@
             "value" : "Hoje"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодня"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -986,6 +1058,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ontem"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вчера"
           }
         },
         "zh-Hans" : {

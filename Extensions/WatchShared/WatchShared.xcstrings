@@ -196,6 +196,36 @@
             }
           }
         },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Сегодня %lld открытая задача"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Сегодня %lld открытые задачи"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Сегодня %lld открытых задач"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Сегодня %lld открытой задачи"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -285,6 +315,12 @@
             "value" : "Não foi possível abrir uma nova tarefa. Abra o Dayline e adicione-a lá."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось открыть новую задачу. Откройте Dayline и добавьте ее там."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -360,6 +396,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Às %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Срок: %@"
           }
         },
         "zh-Hans" : {
@@ -439,6 +481,12 @@
             "value" : "Nova Tarefa"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новая задача"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -514,6 +562,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nenhuma tarefa aberta hoje"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На сегодня нет открытых задач"
           }
         },
         "zh-Hans" : {
@@ -593,6 +647,12 @@
             "value" : "Nada em aberto"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего не открыто"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -668,6 +728,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abra o Dayline no iPhone"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте Dayline на iPhone"
           }
         },
         "zh-Hans" : {
@@ -747,6 +813,12 @@
             "value" : "Abre o Dayline para ditar uma tarefa."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывает Dayline, чтобы продиктовать задачу."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -822,6 +894,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Atrasada: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Просрочено: %@"
           }
         },
         "zh-Hans" : {
@@ -901,6 +979,12 @@
             "value" : "Inicie sessão no iPhone"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Войдите на iPhone"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -976,6 +1060,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hoje"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодня"
           }
         },
         "zh-Hans" : {
@@ -1187,6 +1277,36 @@
             }
           }
         },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Сегодня: открыто %lld"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Сегодня: открыто %lld"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Сегодня: открыто %lld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Сегодня: открыто %lld"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -1274,6 +1394,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hoje: nada em aberto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодня: ничего не открыто"
           }
         },
         "zh-Hans" : {

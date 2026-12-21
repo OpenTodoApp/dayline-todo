@@ -195,6 +195,36 @@
             }
           }
         },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld задача"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld задачи"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld задач"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld задачи"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -283,6 +313,12 @@
             "value" : "%lld Aguardando"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ожидают: %lld"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -357,6 +393,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adicionar Tarefa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить задачу"
           }
         },
         "zh-Hans" : {
@@ -435,6 +477,12 @@
             "value" : "Adicionar Tarefa em %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить задачу на %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -509,6 +557,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lista as tarefas deixadas em Algum Dia ou que começam mais tarde."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает задачи, отложенные в «Когда-нибудь» или начинающиеся позже."
           }
         },
         "zh-Hans" : {
@@ -587,6 +641,12 @@
             "value" : "Lista as tarefas em que você pode trabalhar agora."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает задачи, над которыми можно работать сейчас."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -661,6 +721,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nada planejado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего не запланировано"
           }
         },
         "zh-Hans" : {
@@ -739,6 +805,12 @@
             "value" : "Nada planejado para os próximos dias"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На ближайшие дни ничего не запланировано"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -813,6 +885,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar as Tarefas Disponíveis"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать доступные задачи"
           }
         },
         "zh-Hans" : {
@@ -891,6 +969,12 @@
             "value" : "As tarefas com data depois de hoje, ou planejadas para uma semana, um mês ou um trimestre, aparecem aqui."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Здесь появляются задачи с датой после сегодняшнего дня или запланированные на неделю, месяц или квартал."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -965,6 +1049,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Períodos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Периоды"
           }
         },
         "zh-Hans" : {
@@ -1043,6 +1133,12 @@
             "value" : "Amanhã"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завтра"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1117,6 +1213,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Próximas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предстоящие"
           }
         },
         "zh-Hans" : {

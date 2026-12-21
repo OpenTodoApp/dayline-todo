@@ -63,6 +63,12 @@
             "value": "Página inicial"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стартовая страница"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -137,6 +143,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vale para novas janelas neste dispositivo. As janelas existentes reabrem onde você parou."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Применяется к новым окнам на этом устройстве. Существующие окна открываются там, где вы остановились."
           }
         },
         "zh-Hans": {
@@ -215,6 +227,12 @@
             "value": "Compra de teste concluída. Nada foi cobrado."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тестовая покупка выполнена. Деньги не списаны."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -289,6 +307,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Apoie o Dayline"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поддержать Dayline"
           }
         },
         "zh-Hans": {
@@ -367,6 +391,12 @@
             "value": "O Dayline é gratuito e de código aberto. Uma gorjeta única ajuda a financiar o desenvolvimento. Todos os recursos continuam gratuitos."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline — бесплатное приложение с открытым исходным кодом. Разовые чаевые помогают финансировать разработку. Все функции остаются бесплатными."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -441,6 +471,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Obrigado por apoiar o Dayline!"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спасибо за поддержку Dayline!"
           }
         },
         "zh-Hans": {
@@ -519,6 +555,12 @@
             "value": "Sua compra está aguardando aprovação."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваша покупка ожидает одобрения."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -593,6 +635,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Não foi possível verificar a compra. Verifique seu histórico de compras da App Store."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось проверить покупку. Проверьте историю покупок в App Store."
           }
         },
         "zh-Hans": {
@@ -671,6 +719,12 @@
             "value": "Processando compra…"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обработка покупки…"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -745,6 +799,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Não foi possível concluir a compra."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось завершить покупку."
           }
         },
         "zh-Hans": {
@@ -823,6 +883,12 @@
             "value": "As compras dentro do app estão desativadas neste dispositivo."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Встроенные покупки на этом устройстве отключены."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -897,6 +963,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "As gorjetas não estão disponíveis no momento."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чаевые сейчас недоступны."
           }
         },
         "zh-Hans": {
@@ -975,6 +1047,12 @@
             "value": "Tentar Novamente"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повторить попытку"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1049,6 +1127,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esta tarefa compartilhada está aguardando neste dispositivo. Edite-a para caber antes de salvar."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эта общая задача ожидает на этом устройстве. Сократите ее перед сохранением."
           }
         },
         "zh-Hans": {
@@ -1127,6 +1211,12 @@
             "value": "Título da tarefa"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Название задачи"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1201,6 +1291,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Notas da tarefa"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заметки задачи"
           }
         },
         "zh-Hans": {
@@ -1279,6 +1375,12 @@
             "value": "O título é longo demais para sincronizar."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Название слишком длинное для синхронизации."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1353,6 +1455,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "As notas são longas demais para sincronizar."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заметки слишком длинные для синхронизации."
           }
         },
         "zh-Hans": {
@@ -1431,6 +1539,12 @@
             "value": "Copiar Texto"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопировать текст"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1505,6 +1619,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Salvar na Entrada"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить во «Входящие»"
           }
         },
         "zh-Hans": {
@@ -1583,6 +1703,12 @@
             "value": "Revisar Tarefa Compartilhada"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверить общую задачу"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1657,6 +1783,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Não foi possível atualizar a tarefa compartilhada. Copie suas edições antes de sair."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось обновить общую задачу. Скопируйте свои правки, прежде чем уйти."
           }
         },
         "zh-Hans": {
@@ -1735,6 +1867,12 @@
             "value": "Sons do app"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Звуки приложения"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1809,6 +1947,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cortiça"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пробка"
           }
         },
         "zh-Hans": {
@@ -1887,6 +2031,12 @@
             "value": "Pérola"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жемчуг"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1961,6 +2111,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Som de conclusão"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Звук выполнения"
           }
         },
         "zh-Hans": {
@@ -2039,6 +2195,12 @@
             "value": "Retorno tátil"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тактильный отклик"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2111,6 +2273,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ %2$@"
@@ -2192,6 +2360,12 @@
             "value" : "1. No app Atalhos, crie um atalho com a ação “Nova Tarefa” do Dayline."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. В приложении «Быстрые команды» создайте быструю команду с действием Dayline «Новая задача»."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2266,6 +2440,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "2. Abra os detalhes do atalho e escolha Adicionar Atalho de Teclado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Откройте сведения о быстрой команде и выберите «Добавить сочетание клавиш»."
           }
         },
         "zh-Hans" : {
@@ -2344,6 +2524,12 @@
             "value" : "3. Pressione as teclas que quiser, por exemplo ⌃⌥⌘N."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Нажмите нужные клавиши, например ⌃⌥⌘N."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2418,6 +2604,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Um comando de menu do Dayline usa este atalho."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это сочетание использует команда меню Dayline."
           }
         },
         "zh-Hans" : {
@@ -2496,6 +2688,12 @@
             "value" : "Sobre"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "О приложении"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2570,6 +2768,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cor de Destaque"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цвет акцента"
           }
         },
         "zh-Hans" : {
@@ -2648,6 +2852,12 @@
             "value" : "Conta"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учетная запись"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2722,6 +2932,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conta e Servidor"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учетная запись и сервер"
           }
         },
         "zh-Hans" : {
@@ -2800,6 +3016,12 @@
             "value" : "Conta e Ajustes"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учетная запись и настройки"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2874,6 +3096,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Busca de endereços"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск адресов"
           }
         },
         "zh-Hans" : {
@@ -2952,6 +3180,12 @@
             "value" : "O Dayline é um cliente para servidores OpenTodo e faz parte da organização OpenTodo no GitHub. Parte da sua lógica foi adaptada do OpenTodo."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline — клиент для серверов OpenTodo и часть организации OpenTodo на GitHub. Часть его логики заимствована из OpenTodo."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3026,6 +3260,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Outro app já usa este atalho. Escolha outro."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это сочетание уже использует другое приложение. Выберите другое."
           }
         },
         "zh-Hans" : {
@@ -3104,6 +3344,12 @@
             "value" : "Ícone do App"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Значок приложения"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3180,6 +3426,12 @@
             "value" : "Atalhos do App"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Быстрые команды приложения"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3254,6 +3506,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aparência"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оформление"
           }
         },
         "zh-Hans" : {
@@ -3333,6 +3591,12 @@
             "value" : "Mapas da Apple"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Карты"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3404,6 +3668,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch"
+          }
+        },
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Watch"
@@ -3485,6 +3755,12 @@
             "value" : "Os apps usam este atalho para tela cheia."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приложения используют это сочетание для полноэкранного режима."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3559,6 +3835,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Os apps usam este atalho para ocultar outros apps."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приложения используют это сочетание, чтобы скрыть другие приложения."
           }
         },
         "zh-Hans" : {
@@ -3637,6 +3919,12 @@
             "value" : "As alterações nos dados de demonstração não são mantidas quando o Dayline é encerrado. Iniciar sessão no seu servidor os substitui."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменения демоданных не сохраняются после завершения Dayline. Вход на ваш сервер заменяет их."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3711,6 +3999,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limpar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очистить"
           }
         },
         "zh-Hans" : {
@@ -3789,6 +4083,12 @@
             "value" : "É preciso iniciar sessão no Cloudflare"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужен вход через Cloudflare"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3863,6 +4163,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cor"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цвет"
           }
         },
         "zh-Hans" : {
@@ -3941,6 +4247,12 @@
             "value" : "Em Breve"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Появится позже"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4015,6 +4327,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compacto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Компактно"
           }
         },
         "zh-Hans" : {
@@ -4094,6 +4412,12 @@
             "value" : "Concluir subtarefas com a tarefa principal"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выполнять подзадачи вместе с родительской"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4168,6 +4492,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conectar um Servidor…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключить сервер…"
           }
         },
         "zh-Hans" : {
@@ -4246,6 +4576,12 @@
             "value" : "Conectado"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключено"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4320,6 +4656,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conectando…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключение…"
           }
         },
         "zh-Hans" : {
@@ -4398,6 +4740,12 @@
             "value" : "Conexão"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключение"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4472,6 +4820,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copiado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировано"
           }
         },
         "zh-Hans" : {
@@ -4550,6 +4904,12 @@
             "value" : "Copiar Diagnóstico"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать диагностику"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4624,6 +4984,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O dia começa às"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "День начинается в"
           }
         },
         "zh-Hans" : {
@@ -4702,6 +5068,12 @@
             "value" : "Dados de demonstração"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Демоданные"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4776,6 +5148,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diagnóstico"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Диагностика"
           }
         },
         "zh-Hans" : {
@@ -4854,6 +5232,12 @@
             "value" : "Diagnóstico copiado"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Диагностика скопирована"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4928,6 +5312,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Готово"
           }
         },
         "zh-Hans" : {
@@ -5006,6 +5396,12 @@
             "value" : "Todas as cores continuam legíveis nos modos claro e escuro e com Aumentar Contraste. Vermelho, laranja e verde ficam reservados para prioridades, prazos e status de sincronização."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждый цвет остается читаемым в светлом и темном режимах и с функцией «Увеличение контраста». Красный, оранжевый и зеленый зарезервированы для приоритетов, крайних сроков и статуса синхронизации."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5080,6 +5476,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Feedback"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отзывы"
           }
         },
         "zh-Hans" : {
@@ -5158,6 +5560,12 @@
             "value" : "Uva"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виноград"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5232,6 +5640,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Grafite"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Графит"
           }
         },
         "zh-Hans" : {
@@ -5310,6 +5724,12 @@
             "value" : "Instale o Dayline no seu Apple Watch pelo app Watch neste iPhone."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Установите Dayline на Apple Watch в приложении Watch на этом iPhone."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5384,6 +5804,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tarefas de exemplo neste dispositivo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Примеры задач на этом устройстве"
           }
         },
         "zh-Hans" : {
@@ -5462,6 +5888,12 @@
             "value" : "Íris"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ирис"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5536,6 +5968,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Atalho de Teclado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сочетание клавиш"
           }
         },
         "zh-Hans" : {
@@ -5614,6 +6052,12 @@
             "value" : "Atalho de teclado: %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сочетание клавиш: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5688,6 +6132,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Último problema"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последняя проблема"
           }
         },
         "zh-Hans" : {
@@ -5766,6 +6216,12 @@
             "value" : "Último envio"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последняя отправка"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5840,6 +6296,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Última sincronização"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последняя синхронизация"
           }
         },
         "zh-Hans" : {
@@ -5918,6 +6380,12 @@
             "value" : "Licenças"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лицензии"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5992,6 +6460,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Atualizações ao vivo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновления в реальном времени"
           }
         },
         "zh-Hans" : {
@@ -6070,6 +6544,12 @@
             "value" : "Carregando…"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6144,6 +6624,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lembretes por Localização"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напоминания по месту"
           }
         },
         "zh-Hans" : {
@@ -6222,6 +6708,12 @@
             "value" : "É preciso um novo token de API"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужен новый API-токен"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6296,6 +6788,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Novas tarefas vão para"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новые задачи попадают в"
           }
         },
         "zh-Hans" : {
@@ -6374,6 +6872,12 @@
             "value" : "Nenhum Apple Watch emparelhado"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет пары с Apple Watch"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6448,6 +6952,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não conectado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не подключено"
           }
         },
         "zh-Hans" : {
@@ -6526,6 +7036,12 @@
             "value" : "Inacessível"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недоступен"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6600,6 +7116,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sessão não iniciada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вход не выполнен"
           }
         },
         "zh-Hans" : {
@@ -6678,6 +7200,12 @@
             "value" : "Não sincronizado"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не синхронизировано"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6752,6 +7280,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ainda não"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Еще нет"
           }
         },
         "zh-Hans" : {
@@ -6830,6 +7364,12 @@
             "value" : "Notificações"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уведомления"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6904,6 +7444,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oceano"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Океан"
           }
         },
         "zh-Hans" : {
@@ -6982,6 +7528,12 @@
             "value" : "Offline"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Офлайн"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7056,6 +7608,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Neste dispositivo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этом устройстве"
           }
         },
         "zh-Hans" : {
@@ -7134,6 +7692,12 @@
             "value" : "Neste dispositivo até você salvar"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этом устройстве до сохранения"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7208,6 +7772,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Só quando você os copia"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только когда вы их копируете"
           }
         },
         "zh-Hans" : {
@@ -7287,6 +7857,12 @@
             "value" : "Só quando você toca em “Abrir no Mapas” esse único lugar é entregue ao Mapas da Apple. A busca de endereços continua sem usar a Apple."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только когда вы касаетесь «Открыть в Картах», это одно место передается в Apple Карты. Поиск адресов по-прежнему никогда не использует Apple."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7363,6 +7939,12 @@
             "value" : "Abrir Entrada Rápida"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть быстрый ввод"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7437,6 +8019,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir Atalhos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть Быстрые команды"
           }
         },
         "zh-Hans" : {
@@ -7516,6 +8104,12 @@
             "value" : "Abrir no Mapas"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть в Картах"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7590,6 +8184,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre dayline-todo.app no seu navegador."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывает dayline-todo.app в браузере."
           }
         },
         "zh-Hans" : {
@@ -7668,6 +8268,12 @@
             "value" : "Abre o rastreador público de feedback no GitHub no seu navegador. Apenas a versão do app, o tipo de dispositivo e a versão do sistema são preenchidos."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывает публичный трекер отзывов на GitHub в браузере. Заполняются только версия приложения, тип устройства и версия системы."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7742,6 +8348,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O Dayline não está instalado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline не установлен"
           }
         },
         "zh-Hans" : {
@@ -7820,6 +8432,12 @@
             "value" : "Ou com o App Atalhos"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Или с помощью приложения «Быстрые команды»"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7894,6 +8512,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buscar compras do mercado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Купить продукты"
           }
         },
         "zh-Hans" : {
@@ -7972,6 +8596,12 @@
             "value" : "Pressione o atalho em qualquer app para abrir a Entrada Rápida. Durante a gravação, Esc para e Delete remove o atalho."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите сочетание в любом приложении, чтобы открыть быстрый ввод. Во время записи Esc останавливает запись, а Delete удаляет сочетание."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8046,6 +8676,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privacidade"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конфиденциальность"
           }
         },
         "zh-Hans" : {
@@ -8124,6 +8760,12 @@
             "value" : "Política de Privacidade"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Политика конфиденциальности"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8198,6 +8840,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adição Rápida"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Быстрое добавление"
           }
         },
         "zh-Hans" : {
@@ -8276,6 +8924,12 @@
             "value" : "A Adição Rápida começa na lista em que você está: um projeto adiciona a ele, Hoje e Próximas definem o dia, todo o resto vai para a Entrada."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Быстрое добавление начинается в текущем списке: в проекте задача добавляется в него, «Сегодня» и «Предстоящие» задают день, все остальное попадает во «Входящие»."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8347,6 +9001,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ramble"
+          }
+        },
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ramble"
@@ -8428,6 +9088,12 @@
             "value" : "Reconhecer datas, prioridades e #projetos"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Распознавать даты, приоритеты и #проекты"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8502,6 +9168,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gravar Atalho"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записать сочетание"
           }
         },
         "zh-Hans" : {
@@ -8580,6 +9252,12 @@
             "value" : "Os lembretes ao chegar a um lugar ou sair dele ainda não foram criados."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напоминания о прибытии в место или уходе из него еще не готовы."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8654,6 +9332,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remover Cópia Local…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить локальную копию…"
           }
         },
         "zh-Hans" : {
@@ -8732,6 +9416,12 @@
             "value" : "Relatar um Problema"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сообщить о проблеме"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8806,6 +9496,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Restaurar Padrão"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановить по умолчанию"
           }
         },
         "zh-Hans" : {
@@ -8884,6 +9580,12 @@
             "value" : "Repetir Alterações com Falha"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторить неудачные изменения"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8958,6 +9660,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buscar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск"
           }
         },
         "zh-Hans" : {
@@ -9036,6 +9744,12 @@
             "value" : "Enviar Hoje Agora"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправить «Сегодня» сейчас"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9110,6 +9824,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Servidor"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер"
           }
         },
         "zh-Hans" : {
@@ -9188,6 +9908,12 @@
             "value" : "Servidor inacessível"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер недоступен"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9262,6 +9988,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Versão do servidor"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Версия сервера"
           }
         },
         "zh-Hans" : {
@@ -9340,6 +10072,12 @@
             "value" : "Ajustes"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настройки"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9414,6 +10152,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Atalhos e Siri"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Быстрые команды и Siri"
           }
         },
         "zh-Hans" : {
@@ -9492,6 +10236,12 @@
             "value" : "Mostrar Licença…"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать лицензию…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9566,6 +10316,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar Boas-vindas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать приветствие"
           }
         },
         "zh-Hans" : {
@@ -9644,6 +10400,12 @@
             "value" : "Limpar"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очистить"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9718,6 +10480,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ícones da barra lateral"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Значки боковой панели"
           }
         },
         "zh-Hans" : {
@@ -9796,6 +10564,12 @@
             "value" : "Sair…"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выйти…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9870,6 +10644,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sessão iniciada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вход выполнен"
           }
         },
         "zh-Hans" : {
@@ -9948,6 +10728,12 @@
             "value" : "Sessão iniciada como"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вход выполнен как"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10022,6 +10808,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Status"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Статус"
           }
         },
         "zh-Hans" : {
@@ -10100,6 +10892,12 @@
             "value" : "Sugerir um Recurso"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предложить функцию"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10174,6 +10972,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sincronização"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Синхронизация"
           }
         },
         "zh-Hans" : {
@@ -10252,6 +11056,12 @@
             "value" : "Sincronizar Agora"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Синхронизировать"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10328,6 +11138,12 @@
             "value" : "Problema de sincronização"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проблема синхронизации"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10402,6 +11218,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sincronizando…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Синхронизация…"
           }
         },
         "zh-Hans" : {
@@ -10481,6 +11303,12 @@
             "value" : "Tarefas"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задачи"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10555,6 +11383,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verde-azulado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сине-зеленый"
           }
         },
         "zh-Hans" : {
@@ -10633,6 +11467,12 @@
             "value" : "Tamanho do texto das tarefas"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Размер текста задач"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10707,6 +11547,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "As tarefas sincronizam com o seu servidor, pelo Cloudflare se configurado. A Apple cuida das gorjetas opcionais. Sem análises nem rastreamento."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задачи синхронизируются с вашим сервером, через Cloudflare, если это настроено. Apple обрабатывает необязательные чаевые. Никакой аналитики и отслеживания."
           }
         },
         "zh-Hans" : {
@@ -10785,6 +11631,12 @@
             "value" : "A tecla então abre a Adição Rápida sobre qualquer app."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Затем это сочетание открывает быстрое добавление поверх любого приложения."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10859,6 +11711,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A lista em que você está"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текущий список"
           }
         },
         "zh-Hans" : {
@@ -10937,6 +11795,12 @@
             "value" : "As telas que o Dayline mostrou quando você o abriu pela primeira vez."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экраны, которые Dayline показал при первом открытии."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11011,6 +11875,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Estes são dados de exemplo; eles não sincronizam com um servidor."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это примеры данных; они не синхронизируются с сервером."
           }
         },
         "zh-Hans" : {
@@ -11089,6 +11959,12 @@
             "value" : "Hoje e Próximas"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Сегодня» и «Предстоящие»"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11163,6 +12039,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hoje vai para o seu Watch sempre que muda. Envie agora se o seu Watch mostrar uma lista mais antiga."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Сегодня» отправляется на часы при каждом изменении. Отправьте сейчас, если часы показывают старый список."
           }
         },
         "zh-Hans" : {
@@ -11241,6 +12123,12 @@
             "value" : "Hoje no Apple Watch"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Сегодня» на Apple Watch"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11315,6 +12203,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hoje enviado ao Apple Watch"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Сегодня» отправлено на Apple Watch"
           }
         },
         "zh-Hans" : {
@@ -11393,6 +12287,12 @@
             "value" : "Digite o atalho"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите сочетание"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11467,6 +12367,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Digitação na Adição Rápida"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ввод в быстром добавлении"
           }
         },
         "zh-Hans" : {
@@ -11545,6 +12451,12 @@
             "value" : "Conexão não criptografada"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Незашифрованное подключение"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11619,6 +12531,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desconhecido"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неизвестно"
           }
         },
         "zh-Hans" : {
@@ -11697,6 +12615,12 @@
             "value" : "Atualizado"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Актуально"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11771,6 +12695,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Use pelo menos duas de ⌃, ⌥ e ⌘, para que o atalho não digite um caractere nem inicie um comando de menu."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Используйте как минимум две клавиши из ⌃, ⌥ и ⌘, чтобы сочетание не вводило символ и не запускало команду меню."
           }
         },
         "zh-Hans" : {
@@ -11849,6 +12779,12 @@
             "value" : "Versão"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Версия"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11923,6 +12859,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Versões, estado da sincronização e códigos de erro recentes, para um relato de erro. Nunca tokens, cookies, o endereço do seu servidor ou texto das tarefas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Версии, состояние синхронизации и недавние коды ошибок для отчета об ошибке. Никаких токенов, файлов cookie, адреса вашего сервера или текста задач."
           }
         },
         "zh-Hans" : {
@@ -12001,6 +12943,12 @@
             "value" : "Aguardando login"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ожидание входа"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12075,6 +13023,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aguardando envio"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ожидает отправки"
           }
         },
         "zh-Hans" : {
@@ -12153,6 +13107,12 @@
             "value" : "Fim de Semana"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выходные"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12227,6 +13187,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O Que Sai Deste Dispositivo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Что покидает это устройство"
           }
         },
         "zh-Hans" : {
@@ -12305,6 +13271,12 @@
             "value" : "O que você digita em Onde. Nunca a Apple, nunca sua posição."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "То, что вы вводите в поле «Где». Никогда не Apple, никогда не ваше местоположение."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12379,6 +13351,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Com o reconhecimento ativado, seu servidor lê o texto da Adição Rápida quando você está online. Offline, este dispositivo o lê."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда распознавание включено, ваш сервер читает текст быстрого добавления, если вы онлайн. Офлайн его читает это устройство."
           }
         },
         "zh-Hans" : {
@@ -12457,6 +13435,12 @@
             "value" : "Você saiu da sessão. Seu Watch informa isso e não guarda alterações até você iniciar sessão."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы вышли. Часы сообщают об этом и не сохраняют изменений, пока вы не войдете."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12531,6 +13515,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seu Watch mostra Hoje deste iPhone e envia as alterações para cá. Quando está fora de alcance, ambos esperam até ele voltar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Часы показывают «Сегодня» с этого iPhone и отправляют сюда свои изменения. Когда они вне зоны действия, оба устройства ждут восстановления связи."
           }
         },
         "zh-Hans" : {
@@ -12609,6 +13599,12 @@
             "value" : "Seu servidor e o provedor de mapas dele"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш сервер и его картографический сервис"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12683,6 +13679,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seu servidor e este dispositivo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш сервер и это устройство"
           }
         },
         "zh-Hans" : {
@@ -12761,6 +13763,12 @@
             "value" : "Suas tarefas"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваши задачи"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12835,6 +13843,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Suas tarefas ficam no seu servidor. Este dispositivo esquece seu login e a cópia dele; se houver alterações ainda não enviadas, você será consultado antes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваши задачи остаются на вашем сервере. Это устройство забудет ваш вход и свою копию; если изменения еще не отправлены, вас сначала спросят."
           }
         },
         "zh-Hans" : {
@@ -12913,6 +13927,12 @@
             "value" : "Suas tarefas ficam no seu servidor. Este dispositivo esquece seu login e a cópia dele; se houver alterações ainda não enviadas, você será consultado antes."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваши задачи остаются на вашем сервере. Это устройство забудет ваш вход и свою копию; если изменения еще не отправлены, вас сначала спросят."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12987,6 +14007,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O macOS usa este atalho para Emoji e Símbolos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS использует это сочетание для панели «Эмодзи и символы»."
           }
         },
         "zh-Hans" : {
@@ -13065,6 +14091,12 @@
             "value" : "O macOS usa este atalho para um recurso de acessibilidade."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS использует это сочетание для функции универсального доступа."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13139,6 +14171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O macOS usa este atalho para capturas de tela."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS использует это сочетание для снимков экрана."
           }
         },
         "zh-Hans" : {
@@ -13217,6 +14255,12 @@
             "value" : "O macOS usa este atalho para forçar o encerramento de apps."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS использует это сочетание для принудительного завершения приложений."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13291,6 +14335,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O macOS usa este atalho para bloquear a tela."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS использует это сочетание для блокировки экрана."
           }
         },
         "zh-Hans" : {
@@ -13369,6 +14419,12 @@
             "value" : "O macOS usa este atalho para abrir uma janela de busca do Finder."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS использует это сочетание, чтобы открыть окно поиска Finder."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13443,6 +14499,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O macOS usa este atalho para mostrar e ocultar o Dock."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS использует это сочетание, чтобы показать или скрыть Dock."
           }
         },
         "zh-Hans" : {
@@ -13521,6 +14583,12 @@
             "value" : "O macOS usa este atalho para alternar fontes de entrada."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS использует это сочетание для переключения источников ввода."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13595,6 +14663,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“Adicionar Tarefa” adiciona uma tarefa sem abrir o app; “Nova Tarefa” abre a Adição Rápida. Peça à Siri, busque no Spotlight ou coloque uma no Botão de Ação."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Добавить задачу» добавляет задачу, не открывая приложение; «Новая задача» открывает быстрое добавление. Попросите Siri, найдите их в Spotlight или назначьте одну из них на кнопку действия."
           }
         },
         "zh-Hans" : {
@@ -13673,6 +14747,12 @@
             "value" : "“Adicionar Tarefa” adiciona uma tarefa sem abrir o app; “Nova Tarefa” abre a Adição Rápida. Encontre-as no Spotlight e no app Atalhos."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Добавить задачу» добавляет задачу, не открывая приложение; «Новая задача» открывает быстрое добавление. Найдите их в Spotlight и в приложении «Быстрые команды»."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13747,6 +14827,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“Fim de Semana” no seletor Quando move uma tarefa para este dia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Выходные» в окне выбора «Когда» переносит задачу на этот день."
           }
         },
         "zh-Hans" : {

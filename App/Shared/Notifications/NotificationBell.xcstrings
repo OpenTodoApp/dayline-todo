@@ -64,6 +64,12 @@
             "value" : "%lld não lidas"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Непрочитанных: %lld"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -139,6 +145,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uma tarefa com título oculto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задача со скрытым названием"
           }
         },
         "zh-Hans" : {
@@ -218,6 +230,12 @@
             "value" : "Todas"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -292,6 +310,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fechar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрыть"
           }
         },
         "zh-Hans" : {
@@ -370,6 +394,12 @@
             "value" : "Marcar Todas como Lidas"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отметить все как прочитанные"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -444,6 +474,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Marcar como Lida"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отметить как прочитанное"
           }
         },
         "zh-Hans" : {
@@ -522,6 +558,12 @@
             "value" : "Nenhuma notificação"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет уведомлений"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -596,6 +638,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nenhuma notificação não lida"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет непрочитанных уведомлений"
           }
         },
         "zh-Hans" : {
@@ -675,6 +723,12 @@
             "value" : "Notificações"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уведомления"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -750,6 +804,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre a tarefa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывает задачу"
           }
         },
         "zh-Hans" : {
@@ -829,6 +889,12 @@
             "value" : "Lembrete"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напоминание"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -904,6 +970,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lembretes cujo horário já passou e o que outras pessoas fazem em tarefas compartilhadas aparecem aqui."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Здесь появляются напоминания, время которых прошло, и действия других участников в общих задачах."
           }
         },
         "zh-Hans" : {
@@ -983,6 +1055,12 @@
             "value" : "Mostrar"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1058,6 +1136,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ative os lembretes ou as notificações de tarefas compartilhadas em Ajustes › Notificações para vê-los aqui."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включите напоминания или уведомления об общих задачах в разделе «Настройки» › «Уведомления», чтобы видеть их здесь."
           }
         },
         "zh-Hans" : {
@@ -1137,6 +1221,12 @@
             "value" : "Não lida"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не прочитано"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1212,6 +1302,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não lidas (%lld)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Непрочитанные (%lld)"
           }
         },
         "zh-Hans" : {

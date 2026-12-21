@@ -63,6 +63,12 @@
             "value": "Origem"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Источник"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -137,6 +143,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Origem criptografada"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зашифрованный источник"
           }
         },
         "zh-Hans": {
@@ -215,6 +227,12 @@
             "value": "E-mail"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эл. почта"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -289,6 +307,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Importação"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Импорт"
           }
         },
         "zh-Hans": {
@@ -367,6 +391,12 @@
             "value": "Formulário"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Форма"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -441,6 +471,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nota"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заметка"
           }
         },
         "zh-Hans": {
@@ -519,6 +555,12 @@
             "value": "Chamado"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проблема"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -595,6 +637,12 @@
             "value": "Link"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ссылка"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -669,6 +717,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tudo feito por hoje."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На сегодня все сделано."
           }
         },
         "zh-Hans": {
@@ -879,6 +933,36 @@
             }
           }
         },
+        "ru": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld для сортировки"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld для сортировки"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld для сортировки"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld для сортировки"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans": {
           "variations": {
             "plural": {
@@ -967,6 +1051,12 @@
             "value": "Conta"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Учетная запись"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1041,6 +1131,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Conta e Ajustes"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Учетная запись и настройки"
           }
         },
         "zh-Hans": {
@@ -1119,6 +1215,12 @@
             "value": "Concluída: %@"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выполнено: %@"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1193,6 +1295,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Conexão"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключение"
           }
         },
         "zh-Hans": {
@@ -1271,6 +1379,12 @@
             "value": "OK"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Готово"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1345,6 +1459,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Data alterada"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Срок изменен"
           }
         },
         "zh-Hans": {
@@ -1423,6 +1543,12 @@
             "value": "Entrada"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Входящие"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1497,6 +1623,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Talvez tenha sido apagada em outro dispositivo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Возможно, она была удалена на другом устройстве."
           }
         },
         "zh-Hans": {
@@ -1575,6 +1707,12 @@
             "value": "Última sincronização"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Последняя синхронизация"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1649,6 +1787,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Marcada como não concluída: %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отмечено как невыполненное: %@"
           }
         },
         "zh-Hans": {
@@ -1727,6 +1871,12 @@
             "value": "Novo destino: %@"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перемещено: %@"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1801,6 +1951,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ainda não"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Еще нет"
           }
         },
         "zh-Hans": {
@@ -1879,6 +2035,12 @@
             "value": "Notas"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заметки"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1953,6 +2115,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Notas alteradas"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заметки изменены"
           }
         },
         "zh-Hans": {
@@ -2031,6 +2199,12 @@
             "value": "Atrasadas"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Просрочено"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2105,6 +2279,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prioridade removida"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приоритет удален"
           }
         },
         "zh-Hans": {
@@ -2183,6 +2363,12 @@
             "value": "Prioridade definida como %lld"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приоритет: %lld"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2257,6 +2443,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Projetos"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проекты"
           }
         },
         "zh-Hans": {
@@ -2335,6 +2527,12 @@
             "value": "Remova a data desta tarefa recorrente no app web do OpenTodo."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалите дату этой повторяющейся задачи в веб-приложении OpenTodo."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2409,6 +2607,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sem projeto"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалено из проекта"
           }
         },
         "zh-Hans": {
@@ -2487,6 +2691,12 @@
             "value": "Buscar"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поиск"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2561,6 +2771,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Servidor"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер"
           }
         },
         "zh-Hans": {
@@ -2639,6 +2855,12 @@
             "value": "Versão do servidor"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Версия сервера"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2713,6 +2935,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ajustes"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настройки"
           }
         },
         "zh-Hans": {
@@ -2791,6 +3019,12 @@
             "value": "Sair…"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выйти…"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2865,6 +3099,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pular Ocorrência"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропустить повторение"
           }
         },
         "zh-Hans": {
@@ -2943,6 +3183,12 @@
             "value": "Pulada: %@"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропущено: %@"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3017,6 +3263,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sincronização"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Синхронизация"
           }
         },
         "zh-Hans": {
@@ -3095,6 +3347,12 @@
             "value": "Problema de sincronização"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проблема синхронизации"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3169,6 +3427,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tarefa"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Задача"
           }
         },
         "zh-Hans": {
@@ -3247,6 +3511,12 @@
             "value": "Tarefa indisponível"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Задача недоступна"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3321,6 +3591,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Essa data já tem uma ocorrência desta tarefa recorrente."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На эту дату уже есть повторение этой задачи."
           }
         },
         "zh-Hans": {
@@ -3399,6 +3675,12 @@
             "value": "Esta Noite"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот вечер"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3473,6 +3755,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Este app ainda não pode fazer esta alteração."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это приложение пока не может внести это изменение."
           }
         },
         "zh-Hans": {
@@ -3551,6 +3839,12 @@
             "value": "Esta tarefa recorrente não tem data. Conclua-a no app web do OpenTodo."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У этой повторяющейся задачи нет даты. Выполните ее в веб-приложении OpenTodo."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3625,6 +3919,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esta tarefa recorrente ainda tem ocorrências abertas. Altere-a no app web do OpenTodo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У этой повторяющейся задачи еще есть открытые повторения. Измените ее в веб-приложении OpenTodo."
           }
         },
         "zh-Hans": {
@@ -3703,6 +4003,12 @@
             "value": "Título"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Название"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3777,6 +4083,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Título alterado"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Название изменено"
           }
         },
         "zh-Hans": {
@@ -3855,6 +4167,12 @@
             "value": "Hoje"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сегодня"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3929,6 +4247,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Desfazer"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отменить"
           }
         },
         "zh-Hans": {
@@ -4007,6 +4331,12 @@
             "value": "Próximas"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предстоящие"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4081,6 +4411,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Suas tarefas ficam no seu servidor. Este dispositivo esquece seu login e a cópia dele; se houver alterações ainda não enviadas, você será consultado antes."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваши задачи остаются на вашем сервере. Это устройство забудет ваш вход и свою копию; если изменения еще не отправлены, вас сначала спросят."
           }
         },
         "zh-Hans": {

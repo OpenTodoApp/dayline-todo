@@ -64,6 +64,12 @@
             "value" : "%@ · %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -139,6 +145,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ Definir Quando: %@?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Задать «Когда»: %@?"
           }
         },
         "zh-Hans" : {
@@ -217,6 +229,12 @@
             "value" : "Adicionar"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -291,6 +309,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adicionar Comentário"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить комментарий"
           }
         },
         "zh-Hans" : {
@@ -369,6 +393,12 @@
             "value" : "Adicionar Lembrete"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить напоминание"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -443,6 +473,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adicionar Subtarefa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить подзадачу"
           }
         },
         "zh-Hans" : {
@@ -521,6 +557,12 @@
             "value" : "Adicionar um Local…"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить место…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -595,6 +637,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Primeiro adicione um local com um ponto no mapa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сначала добавьте место с точкой на карте."
           }
         },
         "zh-Hans" : {
@@ -673,6 +721,12 @@
             "value" : "Adicionar subtarefa"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить подзадачу"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -747,6 +801,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A busca de endereços está desativada para sua conta ou servidor. Nomes, coordenadas e locais salvos continuam funcionando."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск адресов выключен для вашей учетной записи или сервера. Названия, координаты и сохраненные места по-прежнему работают."
           }
         },
         "zh-Hans" : {
@@ -825,6 +885,12 @@
             "value" : "A busca de endereços não está disponível aqui."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск адресов здесь недоступен."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -899,6 +965,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A busca de endereços precisa de conexão com o seu servidor."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для поиска адресов нужно подключение к вашему серверу."
           }
         },
         "zh-Hans" : {
@@ -977,6 +1049,12 @@
             "value" : "A busca de endereços envia o que você digita ao seu servidor OpenTodo, que o procura com o provedor de mapas dele. Nada vai para a Apple, e sua posição nunca é enviada."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск адресов отправляет введенный текст на ваш сервер OpenTodo, который ищет его через свой картографический сервис. Ничего не отправляется в Apple, а ваше местоположение не передается никогда."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1051,6 +1129,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adiciona data, prazo, regra de repetição, prioridade, etiqueta, local ou lembrete"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавляет дату, крайний срок, правило повтора, приоритет, метку, место или напоминание"
           }
         },
         "zh-Hans" : {
@@ -1129,6 +1213,12 @@
             "value" : "Adiciona data, prazo, regra de repetição, prioridade, etiqueta, local, lembrete ou responsável"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавляет дату, крайний срок, правило повтора, приоритет, метку, место, напоминание или исполнителя"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1203,6 +1293,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adiciona uma subtarefa ao fim da lista"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавляет подзадачу в конец списка"
           }
         },
         "zh-Hans" : {
@@ -1281,6 +1377,12 @@
             "value" : "Ativar Novamente"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить снова"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1355,6 +1457,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ativado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включено"
           }
         },
         "zh-Hans" : {
@@ -1433,6 +1541,12 @@
             "value" : "Em um Lugar"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В месте"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1507,6 +1621,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não pode ser lido neste dispositivo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Невозможно прочитать на этом устройстве"
           }
         },
         "zh-Hans" : {
@@ -1585,6 +1705,12 @@
             "value" : "Cancelar"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1659,6 +1785,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comentário adicionado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Комментарий добавлен"
           }
         },
         "zh-Hans" : {
@@ -1737,6 +1869,12 @@
             "value" : "Comentário apagado"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Комментарий удален"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1811,6 +1949,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Criada %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создано %@"
           }
         },
         "zh-Hans" : {
@@ -1889,6 +2033,12 @@
             "value" : "Data"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дата"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1963,6 +2113,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prazo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Крайний срок"
           }
         },
         "zh-Hans" : {
@@ -2041,6 +2197,12 @@
             "value" : "Alteração do Prazo"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменение крайнего срока"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2115,6 +2277,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prazo alterado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Крайний срок изменен"
           }
         },
         "zh-Hans" : {
@@ -2193,6 +2361,12 @@
             "value" : "Apagar"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2267,6 +2441,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apagar Comentário"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить комментарий"
           }
         },
         "zh-Hans" : {
@@ -2345,6 +2525,12 @@
             "value" : "Ignorar sugestão"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скрыть предложение"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2419,6 +2605,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ignorado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скрыто"
           }
         },
         "zh-Hans" : {
@@ -2497,6 +2689,12 @@
             "value" : "Editar Local…"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить место…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2571,6 +2769,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Editar Lembrete"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить напоминание"
           }
         },
         "zh-Hans" : {
@@ -2649,6 +2853,12 @@
             "value" : "Editar…"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2723,6 +2933,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Criptografado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зашифровано"
           }
         },
         "zh-Hans" : {
@@ -2801,6 +3017,12 @@
             "value" : "Dispara neste dispositivo enquanto Lembretes por Localização estiver ativado em Ajustes › Notificações."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Срабатывает на этом устройстве, пока в разделе «Настройки» › «Уведомления» включены напоминания по месту."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2875,6 +3097,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dispara no seu iPhone"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Срабатывает на вашем iPhone"
           }
         },
         "zh-Hans" : {
@@ -2953,6 +3181,12 @@
             "value" : "Entrada"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Входящие"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3027,6 +3261,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Etiquetas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Метки"
           }
         },
         "zh-Hans" : {
@@ -3105,6 +3345,12 @@
             "value" : "Alteração das Etiquetas"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменение меток"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3179,6 +3425,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Etiquetas alteradas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Метки изменены"
           }
         },
         "zh-Hans" : {
@@ -3257,6 +3509,12 @@
             "value" : "Local"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Место"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3331,6 +3589,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alteração do Local"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменение места"
           }
         },
         "zh-Hans" : {
@@ -3409,6 +3673,12 @@
             "value" : "Lembretes por Localização"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напоминания по месту"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3483,6 +3753,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Local alterado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Место изменено"
           }
         },
         "zh-Hans" : {
@@ -3561,6 +3837,12 @@
             "value" : "Local removido"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Место удалено"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3635,6 +3917,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Move a tarefa para outro projeto ou seção"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перемещает задачу в другой проект или раздел"
           }
         },
         "zh-Hans" : {
@@ -3713,6 +4001,12 @@
             "value" : "Nome, endereço ou coordenadas"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Название, адрес или координаты"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3787,6 +4081,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Novo Lembrete"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новое напоминание"
           }
         },
         "zh-Hans" : {
@@ -3865,6 +4165,12 @@
             "value" : "Próxima Semana"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующая неделя"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3939,6 +4245,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sem Data"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без даты"
           }
         },
         "zh-Hans" : {
@@ -4017,6 +4329,12 @@
             "value" : "Sem Prazo"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без крайнего срока"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4091,6 +4409,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sem Prioridade"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без приоритета"
           }
         },
         "zh-Hans" : {
@@ -4169,6 +4493,12 @@
             "value" : "Sem Seção"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без раздела"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4243,6 +4573,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sem etiquetas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет меток"
           }
         },
         "zh-Hans" : {
@@ -4321,6 +4657,12 @@
             "value" : "Nenhum lugar encontrado"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Места не найдены"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4395,6 +4737,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sem projeto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без проекта"
           }
         },
         "zh-Hans" : {
@@ -4473,6 +4821,12 @@
             "value" : "Nenhum"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4547,6 +4901,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não ativado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не включено"
           }
         },
         "zh-Hans" : {
@@ -4625,6 +4985,12 @@
             "value" : "Não ativado: o local não tem um ponto no mapa"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не включено: у места нет точки на карте"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4701,6 +5067,12 @@
             "value" : "Não ativado: a tarefa não tem local"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не включено: у задачи нет места"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4775,6 +5147,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não ativado: a tarefa está concluída"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не включено: задача выполнена"
           }
         },
         "zh-Hans" : {
@@ -4854,6 +5232,12 @@
             "value" : "Abrir no Mapas"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть в Картах"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4928,6 +5312,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre o seletor Quando"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывает окно выбора «Когда»"
           }
         },
         "zh-Hans" : {
@@ -5006,6 +5396,12 @@
             "value" : "Abre o seletor de prazo"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывает выбор крайнего срока"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5080,6 +5476,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre o editor de local"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывает редактор места"
           }
         },
         "zh-Hans" : {
@@ -5158,6 +5560,12 @@
             "value" : "Abre os lembretes por localização"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывает напоминания по месту"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5232,6 +5640,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Outros lembretes são alterados no app web do OpenTodo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другие напоминания изменяются в веб-приложении OpenTodo."
           }
         },
         "zh-Hans" : {
@@ -5310,6 +5724,12 @@
             "value" : "Outros lembretes: %lld"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другие напоминания: %lld"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5384,6 +5804,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prioridade"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приоритет"
           }
         },
         "zh-Hans" : {
@@ -5462,6 +5888,12 @@
             "value" : "Prioridade %lld"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приоритет %lld"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5536,6 +5968,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Projeto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проект"
           }
         },
         "zh-Hans" : {
@@ -5614,6 +6052,12 @@
             "value" : "Raio"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Радиус"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5688,6 +6132,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Raios Predefinidos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Готовые радиусы"
           }
         },
         "zh-Hans" : {
@@ -5766,6 +6216,12 @@
             "value" : "Lembrar-me"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напомнить"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5840,6 +6296,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lembrete"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напоминание"
           }
         },
         "zh-Hans" : {
@@ -5918,6 +6380,12 @@
             "value" : "Alteração do Lembrete"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменение напоминания"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5992,6 +6460,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lembrete adicionado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напоминание добавлено"
           }
         },
         "zh-Hans" : {
@@ -6070,6 +6544,12 @@
             "value" : "Lembrete ativado novamente"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напоминание снова включено"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6144,6 +6624,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lembrete alterado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напоминание изменено"
           }
         },
         "zh-Hans" : {
@@ -6222,6 +6708,12 @@
             "value" : "Lembrete removido"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напоминание удалено"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6296,6 +6788,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Os lembretes de uma tarefa concluída não disparam."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напоминания выполненной задачи не срабатывают."
           }
         },
         "zh-Hans" : {
@@ -6374,6 +6872,12 @@
             "value" : "Remover %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить «%@»"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6448,6 +6952,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remover Local"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить место"
           }
         },
         "zh-Hans" : {
@@ -6526,6 +7036,12 @@
             "value" : "Remover Lembrete"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить напоминание"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6600,6 +7116,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salvar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить"
           }
         },
         "zh-Hans" : {
@@ -6678,6 +7200,12 @@
             "value" : "Locais Salvos"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохраненные места"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6752,6 +7280,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Resultados da Busca"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Результаты поиска"
           }
         },
         "zh-Hans" : {
@@ -6830,6 +7364,12 @@
             "value" : "Buscando…"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6904,6 +7444,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seção"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раздел"
           }
         },
         "zh-Hans" : {
@@ -6982,6 +7528,12 @@
             "value" : "Definir Quando: %@?"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задать «Когда»: %@?"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7056,6 +7608,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Algum Dia"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда-нибудь"
           }
         },
         "zh-Hans" : {
@@ -7134,6 +7692,12 @@
             "value" : "Começa %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начало: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7208,6 +7772,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Subtarefa adicionada: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подзадача добавлена: %@"
           }
         },
         "zh-Hans" : {
@@ -7286,6 +7856,12 @@
             "value" : "Subtarefas"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подзадачи"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7360,6 +7936,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O local não pode ser lido neste dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Невозможно прочитать место на этом устройстве."
           }
         },
         "zh-Hans" : {
@@ -7438,6 +8020,12 @@
             "value" : "O provedor de mapas não respondeu. Tente novamente mais tarde."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Картографический сервис не ответил. Повторите попытку позже."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7512,6 +8100,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esta Noite"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот вечер"
           }
         },
         "zh-Hans" : {
@@ -7590,6 +8184,12 @@
             "value" : "Hoje"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодня"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7664,6 +8264,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Amanhã"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завтра"
           }
         },
         "zh-Hans" : {
@@ -7742,6 +8348,12 @@
             "value" : "Buscas demais. Aguarde um minuto e tente novamente."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слишком много запросов. Подождите минуту и повторите попытку."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7816,6 +8428,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usar %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использовать %@"
           }
         },
         "zh-Hans" : {
@@ -7894,6 +8512,12 @@
             "value" : "Usar “%@”"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использовать «%@»"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7968,6 +8592,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usa a data do título. O título fica como está."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использует дату из названия. Название остается без изменений."
           }
         },
         "zh-Hans" : {
@@ -8046,6 +8676,12 @@
             "value" : "Quando"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8120,6 +8756,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ao chegar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда я приду"
           }
         },
         "zh-Hans" : {
@@ -8198,6 +8840,12 @@
             "value" : "Ao chegar a %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда я приду в место «%@»"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8272,6 +8920,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ao sair"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда я уйду"
           }
         },
         "zh-Hans" : {
@@ -8350,6 +9004,12 @@
             "value" : "Ao sair de %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда я уйду из места «%@»"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8424,6 +9084,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Onde"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Где"
           }
         },
         "zh-Hans" : {
@@ -8502,6 +9168,12 @@
             "value" : "Num raio de %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В радиусе %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8578,6 +9250,12 @@
             "value" : "Ontem"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вчера"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8652,6 +9330,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "o local da tarefa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "место задачи"
           }
         },
         "zh-Hans" : {

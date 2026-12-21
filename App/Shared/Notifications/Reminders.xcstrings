@@ -63,6 +63,12 @@
             "value" : "Concluir"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выполнить"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -137,6 +143,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "As notificações do Dayline estão desativadas nos Ajustes do sistema."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уведомления для Dayline выключены в системных Настройках."
           }
         },
         "zh-Hans" : {
@@ -215,6 +227,12 @@
             "value" : "Abrir"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -289,6 +307,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lembrete do Dayline"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напоминание Dayline"
           }
         },
         "zh-Hans" : {
@@ -367,6 +391,12 @@
             "value" : "Lembretes"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напоминания"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -441,6 +471,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Os lembretes dos próximos 7 dias chegam como notificações depois que este dispositivo sincronizar. Sem títulos, eles dizem apenas “Lembrete do Dayline” e o horário, e as notificações sobre tarefas compartilhadas dizem apenas “Uma tarefa compartilhada”."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напоминания на ближайшие 7 дней приходят в виде уведомлений, когда это устройство синхронизировано. Без названий в них есть только «Напоминание Dayline» и время, а уведомления об общих задачах сообщают только «Общая задача»."
           }
         },
         "zh-Hans" : {
@@ -519,6 +555,12 @@
             "value" : "Mostrar títulos das tarefas"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывать названия задач"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -593,6 +635,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível concluir “%@”"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось выполнить «%@»"
           }
         },
         "zh-Hans" : {
@@ -671,6 +719,12 @@
             "value" : "Não foi possível concluir a tarefa"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось выполнить задачу"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -745,6 +799,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Concluir uma tarefa recorrente precisa de conexão com o seu servidor. Abra o Dayline para tentar novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для выполнения повторяющейся задачи нужно подключение к вашему серверу. Откройте Dayline, чтобы повторить попытку."
           }
         },
         "zh-Hans" : {
@@ -823,6 +883,12 @@
             "value" : "A ocorrência deste lembrete já foi concluída, pulada ou movida. Nada foi concluído."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторение, к которому относилось это напоминание, уже выполнено, пропущено или перенесено. Ничего не выполнено."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -897,6 +963,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Contagem de Hoje no Dock"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Счетчик «Сегодня» в Dock"
           }
         },
         "zh-Hans" : {
@@ -975,6 +1047,12 @@
             "value" : "Contagem de Hoje no ícone do app"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Счетчик «Сегодня» на значке приложения"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1049,6 +1127,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Permitir Notificações"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить уведомления"
           }
         },
         "zh-Hans" : {
@@ -1127,6 +1211,12 @@
             "value" : "Os indicadores do Dayline estão desativados nos Ajustes do sistema."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Наклейки для Dayline выключены в системных Настройках."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1203,6 +1293,12 @@
             "value" : "A contagem precisa de permissão para notificações. O Dayline pede alertas, sons e indicadores em uma só pergunta."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для счетчика нужно разрешение на уведомления. Dayline запрашивает предупреждения, звуки и наклейки одним вопросом."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1277,6 +1373,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostra quantas tarefas a lista Hoje contém, incluindo as atrasadas. Ela muda a cada alteração e sincronização, e quando um novo dia começa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает, сколько задач в списке «Сегодня», включая просроченные. Обновляется после каждого изменения и синхронизации, а также с началом нового дня."
           }
         },
         "zh-Hans" : {
@@ -1356,6 +1458,12 @@
             "value" : "Adiar 10 min"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отложить на 10 мин"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1431,6 +1539,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adiar 1 Hora"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отложить на 1 час"
           }
         },
         "zh-Hans" : {
@@ -1510,6 +1624,12 @@
             "value" : "Amanhã de Manhã"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завтра утром"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1584,6 +1704,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hoje"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодня"
           }
         },
         "zh-Hans" : {
@@ -1662,6 +1788,12 @@
             "value" : "Amanhã"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завтра"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1736,6 +1868,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entrada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Входящие"
           }
         },
         "zh-Hans" : {

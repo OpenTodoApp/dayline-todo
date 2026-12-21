@@ -63,6 +63,12 @@
             "value" : "Conta"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учетная запись"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -137,6 +143,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Concluir Tarefa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выполнить задачу"
           }
         },
         "zh-Hans" : {
@@ -215,6 +227,12 @@
             "value" : "“%@” foi concluída, mas nem todas as subtarefas puderam ser salvas. Elas continuam abertas."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задача «%@» выполнена, но не все подзадачи удалось сохранить. Они остаются открытыми."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -289,6 +307,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@” foi concluída."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задача «%@» выполнена."
           }
         },
         "zh-Hans" : {
@@ -367,6 +391,12 @@
             "value" : "Concluir uma tarefa recorrente precisa de conexão com o seu servidor. Tente novamente quando estiver online."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для выполнения повторяющейся задачи нужно подключение к вашему серверу. Повторите попытку, когда будете онлайн."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -441,6 +471,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conclusão"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выполнение"
           }
         },
         "zh-Hans" : {
@@ -519,6 +555,12 @@
             "value" : "Não foi possível concluir a tarefa. Abra o Dayline e tente novamente."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось выполнить задачу. Откройте Dayline и повторите попытку."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -593,6 +635,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível reabrir a tarefa. Abra o Dayline e tente novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось снова открыть задачу. Откройте Dayline и повторите попытку."
           }
         },
         "zh-Hans" : {
@@ -671,6 +719,12 @@
             "value" : "O Dayline não consegue abrir suas tarefas agora. Abra o Dayline e tente novamente."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline сейчас не может открыть ваши задачи. Откройте Dayline и повторите попытку."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -745,6 +799,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entrada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Входящие"
           }
         },
         "zh-Hans" : {
@@ -823,6 +883,12 @@
             "value" : "Marca uma tarefa no Dayline como concluída."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отмечает задачу в Dayline как выполненную."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -897,6 +963,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir Entrada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть «Входящие»"
           }
         },
         "zh-Hans" : {
@@ -975,6 +1047,12 @@
             "value" : "Abrir Hoje"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть «Сегодня»"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1049,6 +1127,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre a lista Hoje no Dayline."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывает список «Сегодня» в Dayline."
           }
         },
         "zh-Hans" : {
@@ -1127,6 +1211,12 @@
             "value" : "Abre a Entrada no Dayline."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывает «Входящие» в Dayline."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1201,6 +1291,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reabrir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть снова"
           }
         },
         "zh-Hans" : {
@@ -1279,6 +1375,12 @@
             "value" : "Reabrir Tarefa"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снова открыть задачу"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1353,6 +1455,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@” foi reaberta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задача «%@» снова открыта."
           }
         },
         "zh-Hans" : {
@@ -1431,6 +1539,12 @@
             "value" : "Reabre a tarefa que Concluir Tarefa acabou de concluir."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снова открывает задачу, которую только что выполнило действие «Выполнить задачу»."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1505,6 +1619,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tarefa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задача"
           }
         },
         "zh-Hans" : {
@@ -1583,6 +1703,12 @@
             "value" : "Tarefa concluída, mas nem todas as subtarefas puderam ser salvas. Elas continuam abertas."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задача выполнена, но не все подзадачи удалось сохранить. Они остаются открытыми."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1657,6 +1783,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tarefa concluída."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задача выполнена."
           }
         },
         "zh-Hans" : {
@@ -1735,6 +1867,12 @@
             "value" : "Tarefa reaberta."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задача снова открыта."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1809,6 +1947,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tarefas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задачи"
           }
         },
         "zh-Hans" : {
@@ -1887,6 +2031,12 @@
             "value" : "Essa tarefa já está concluída."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта задача уже выполнена."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1961,6 +2111,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Essa tarefa já está aberta novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта задача уже снова открыта."
           }
         },
         "zh-Hans" : {
@@ -2039,6 +2195,12 @@
             "value" : "Essa tarefa está em outra conta ou foi escolhida em uma versão anterior. Escolha a tarefa novamente."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта задача находится в другой учетной записи или была выбрана в более старой версии. Выберите задачу еще раз."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2113,6 +2275,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Essa tarefa não está mais no Dayline."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этой задачи больше нет в Dayline."
           }
         },
         "zh-Hans" : {
@@ -2191,6 +2359,12 @@
             "value" : "Esta tarefa recorrente não tem data. Conclua-a no app web do OpenTodo."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У этой повторяющейся задачи нет даты. Выполните ее в веб-приложении OpenTodo."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2265,6 +2439,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hoje"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодня"
           }
         },
         "zh-Hans" : {
@@ -2343,6 +2523,12 @@
             "value" : "Qual tarefa?"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Какая задача?"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2417,6 +2603,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Você não iniciou sessão. Abra o Dayline e inicie sessão primeiro."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы не вошли. Сначала откройте Dayline и войдите."
           }
         },
         "zh-Hans" : {
@@ -2495,6 +2687,12 @@
             "value" : "“%@” já está concluída."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задача «%@» уже выполнена."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2571,6 +2769,12 @@
             "value" : "“%@” já está aberta novamente."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задача «%@» уже снова открыта."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2645,6 +2849,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“Concluir Tarefa” é uma ação do app Atalhos: ela marca uma tarefa como concluída sem abrir o app, e o resultado oferece Reabrir. Suas tarefas abertas também aparecem no Spotlight: busque um título e toque nele para abrir a tarefa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Выполнить задачу» — это действие в приложении «Быстрые команды»: оно отмечает задачу как выполненную, не открывая приложение, а в его результате можно открыть ее снова. Ваши открытые задачи также появляются в Spotlight: найдите название и коснитесь его, чтобы открыть задачу."
           }
         },
         "zh-Hans" : {

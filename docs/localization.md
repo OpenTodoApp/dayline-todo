@@ -11,8 +11,9 @@ the Mac); there is no language switch in the app.
 
 - The current build includes English, German, Simplified Chinese (`zh-Hans`, issue #80),
   Spanish (`es`), French (`fr`), Italian (`it`), Brazilian Portuguese (`pt-BR`), Japanese (`ja`),
-  Korean (`ko`), Traditional Chinese (`zh-Hant`), Arabic (`ar`) and Hindi (`hi`).
-- **Planned**: ru, tr, nl, pl. None of them is in a
+  Korean (`ko`), Traditional Chinese (`zh-Hant`), Arabic (`ar`), Hindi (`hi`) and Russian
+  (`ru`).
+- **Planned**: tr, nl, pl. None of them is in a
   catalog yet. A language moves to shipped only together with its complete translation:
   Xcode builds every language any catalog contains, and a half-translated one would show a
   mix of it and English.
@@ -167,6 +168,25 @@ Someday, आज शाम This Evening, नियत तिथि due date, ड�
 covers 0, so it keeps `%lld`. A monthly weekday rule reads “हर महीने पहले %@ को”, the first
 such weekday of the month. The same web app terms and repeat-rule grammar as in Spanish stay
 in English.
+
+Conventions for Russian: вы (lowercase) and polite imperatives (Откройте, Повторите попытку),
+infinitives for buttons and commands (Добавить задачу, Открыть Настройки), Apple's ru terms
+(Настройки Settings, Системные настройки and Объекты входа on the Mac, Быстрые команды
+Shortcuts, Spotlight, связка ключей Keychain, наклейки badges, сочетание клавиш keyboard
+shortcut, Карты / Apple Карты, смарт-стопка Smart Stack, инспектор Inspector, Отменить /
+Повторить Undo / Redo, кнопка действия Action Button, учетная запись account, офлайн /
+онлайн), войти / выйти, «» quotes („“ inside them), е rather than ё, and the feature names
+задача task (Выполнить to complete, выполнено done, Отметить как невыполненную to reopen),
+проект project, раздел section, метка label, Входящие Inbox, Сегодня Today, Предстоящие
+Upcoming, Когда-нибудь Someday, Этот вечер This Evening, срок due date, крайний срок deadline,
+Когда When, Где Where, быстрое добавление Quick Add, быстрый ввод Quick Entry, период time
+sector. Plural entries have `one`, `few`, `many` and `other` (`other` takes the genitive
+singular for fractions, `%lld задачи`). A count outside a plural entry is written so it needs no
+agreement (`Выполнено: %lld`, `Раз в %lld дн.`). A notification title about a member avoids the
+gendered past tense (`%@: задача выполнена`). Weekday names come in the nominative and month
+names in the genitive, so an ordinal weekday rule names the occurrence instead of agreeing
+with the weekday: “Каждый месяц: %@, первый раз за месяц”, “Каждый год: %1$@, первый раз в
+течение %2$@”. The same web app terms and repeat-rule grammar as in Spanish stay in English.
 
 ## Not localized
 

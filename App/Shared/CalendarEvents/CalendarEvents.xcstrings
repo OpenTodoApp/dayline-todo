@@ -64,6 +64,12 @@
             "value" : "%1$lld de %2$lld"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld из %2$lld"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -138,6 +144,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dia inteiro"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Весь день"
           }
         },
         "zh-Hans" : {
@@ -217,6 +229,12 @@
             "value" : "Dia inteiro · Dia %1$lld de %2$lld"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Весь день · День %1$lld из %2$lld"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -291,6 +309,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Permitir Acesso ao Calendário…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить доступ к календарю…"
           }
         },
         "zh-Hans" : {
@@ -370,6 +394,12 @@
             "value" : "Eventos do Calendário"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "События календаря"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -444,6 +474,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O acesso ao calendário não é permitido neste dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доступ к календарю на этом устройстве запрещен."
           }
         },
         "zh-Hans" : {
@@ -523,6 +559,12 @@
             "value" : "Evento do calendário: %1$@, %2$@, calendário %3$@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Событие календаря: %1$@, %2$@, календарь %3$@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -598,6 +640,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eventos do calendário"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "События календаря"
           }
         },
         "zh-Hans" : {
@@ -676,6 +724,12 @@
             "value" : "Calendários"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Календари"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -750,6 +804,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escolha os calendários cujos eventos aparecem em Hoje e Próximas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите календари, события которых будут показаны в разделах «Сегодня» и «Предстоящие»."
           }
         },
         "zh-Hans" : {
@@ -828,6 +888,12 @@
             "value" : "O Dayline só pode adicionar eventos, não lê-los. Permita o acesso total nos Ajustes do sistema."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline может только добавлять события, но не читать их. Разрешите полный доступ в системных Настройках."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -904,6 +970,12 @@
             "value" : "O Dayline não pode ler seus calendários: o acesso ao calendário está desativado. Permita o acesso total nos Ajustes do sistema."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline не может читать ваши календари: доступ к календарю выключен. Разрешите полный доступ в системных Настройках."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -978,6 +1050,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O Dayline precisa de acesso aos seus calendários para mostrar os eventos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline нужен доступ к вашим календарям, чтобы показывать их события."
           }
         },
         "zh-Hans" : {
@@ -1057,6 +1135,12 @@
             "value" : "A partir de %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1131,6 +1215,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nenhum calendário escolhido, então nenhum evento é mostrado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Календари не выбраны, поэтому события не показываются."
           }
         },
         "zh-Hans" : {
@@ -1209,6 +1299,12 @@
             "value" : "Somente neste dispositivo"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только на этом устройстве"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1283,6 +1379,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir Ajustes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть Настройки"
           }
         },
         "zh-Hans" : {
@@ -1361,6 +1463,12 @@
             "value" : "Abre o evento no Calendário"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывает событие в Календаре"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1437,6 +1545,12 @@
             "value" : "Lidos dos calendários deste dispositivo para mostrá-los em Hoje e Próximas. Nunca enviados ao seu servidor."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читаются из календарей этого устройства и показываются в разделах «Сегодня» и «Предстоящие». Никогда не отправляются на ваш сервер."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1511,6 +1625,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar Eventos do Calendário"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывать события календаря"
           }
         },
         "zh-Hans" : {
@@ -1590,6 +1710,12 @@
             "value" : "Até %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "До %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1666,6 +1792,12 @@
             "value" : "Evento sem título"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Событие без названия"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1740,6 +1872,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Os eventos dos seus calendários aparecem acima das suas tarefas em Hoje e Próximas, somente leitura. O Dayline os lê neste dispositivo e nunca os envia a lugar nenhum."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "События ваших календарей показываются над задачами в разделах «Сегодня» и «Предстоящие», только для чтения. Dayline читает их на этом устройстве и никуда не отправляет."
           }
         },
         "zh-Hans" : {

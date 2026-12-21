@@ -65,6 +65,12 @@
             "value" : "Voltar"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назад"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -141,6 +147,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajuda do Dayline"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Справка Dayline"
           }
         },
         "zh-Hans" : {
@@ -221,6 +233,12 @@
             "value" : "Guias e soluções, também offline."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Руководства и решения, также офлайн."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -297,6 +315,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajuda"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Справка"
           }
         },
         "zh-Hans" : {
@@ -377,6 +401,12 @@
             "value" : "A Ajuda não está disponível"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Справка недоступна"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -453,6 +483,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Importante"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Важно"
           }
         },
         "zh-Hans" : {
@@ -533,6 +569,12 @@
             "value" : "Instale o Dayline novamente para restaurá-la."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Установите Dayline заново, чтобы восстановить ее."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -609,6 +651,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Próximo artigo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующая статья"
           }
         },
         "zh-Hans" : {
@@ -689,6 +737,12 @@
             "value" : "Nota"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Примечание"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -765,6 +819,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir a Ajuda do Dayline"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть справку Dayline"
           }
         },
         "zh-Hans" : {
@@ -845,6 +905,12 @@
             "value" : "Buscar na Ajuda"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск в справке"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -921,6 +987,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dica"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Совет"
           }
         },
         "zh-Hans" : {

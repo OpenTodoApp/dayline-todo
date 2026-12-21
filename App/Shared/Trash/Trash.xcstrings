@@ -63,6 +63,12 @@
             "value": "Ações para %@"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Действия для «%@»"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -137,6 +143,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cópia restaurada na Entrada"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Копия восстановлена во «Входящие»"
           }
         },
         "zh-Hans": {
@@ -215,6 +227,12 @@
             "value": "Não foi possível restaurar o item"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось восстановить объект"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -289,6 +307,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ apagado"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалено %@"
           }
         },
         "zh-Hans": {
@@ -367,6 +391,12 @@
             "value": "Item criptografado"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зашифрованный объект"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -441,6 +471,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Item restaurado"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Объект восстановлен"
           }
         },
         "zh-Hans": {
@@ -519,6 +555,12 @@
             "value": "Carregando Lixeira…"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Загрузка корзины…"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -590,6 +632,12 @@
           }
         },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "OK"
@@ -671,6 +719,12 @@
             "value": "Projeto"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проект"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -745,6 +799,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Restaurar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Восстановить"
           }
         },
         "zh-Hans": {
@@ -823,6 +883,12 @@
             "value": "Restaurar uma cópia na Entrada"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Восстановить копию во «Входящие»"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -897,6 +963,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tarefa"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Задача"
           }
         },
         "zh-Hans": {
@@ -975,6 +1047,12 @@
             "value": "Este item não pôde mais ser restaurado. Verifique a Lixeira e tente novamente."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот объект больше нельзя восстановить. Проверьте корзину и повторите попытку."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1049,6 +1127,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lixeira"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Корзина"
           }
         },
         "zh-Hans": {
@@ -1127,6 +1211,12 @@
             "value": "A Lixeira está vazia"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Корзина пуста"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1201,6 +1291,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "A Lixeira não está disponível"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Корзина недоступна"
           }
         },
         "zh-Hans": {
@@ -1279,6 +1375,12 @@
             "value": "Item sem título"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Объект без названия"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1353,6 +1455,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sua função não permite restaurar este item."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваша роль не позволяет восстановить этот объект."
           }
         },
         "zh-Hans": {

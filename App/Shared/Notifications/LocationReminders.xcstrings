@@ -63,6 +63,12 @@
             "value" : "Permitir Acesso à Localização…"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить доступ к геопозиции…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -137,6 +143,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chegando a %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прибытие: %@"
           }
         },
         "zh-Hans" : {
@@ -215,6 +227,12 @@
             "value" : "Chegando a um lugar"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прибытие в место"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -289,6 +307,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continuar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продолжить"
           }
         },
         "zh-Hans" : {
@@ -367,6 +391,12 @@
             "value" : "O Dayline pode lembrar você quando chegar a um lugar ou sair dele, como “Comprar selos” quando você chegar aos Correios."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline может напомнить вам, когда вы приходите в место или покидаете его, например «Купить марки», когда вы подходите к почте."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -441,6 +471,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ignorar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрыть"
           }
         },
         "zh-Hans" : {
@@ -519,6 +555,12 @@
             "value" : "Concluir"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выполнить"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -593,6 +635,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para isso, este dispositivo monitora os lugares dos seus lembretes por localização: no máximo 19 por vez, os mais próximos de onde você está. Quando solicitado, escolha “Permitir Durante o Uso do App” e depois “Mudar para Permitir Sempre”. Apenas com “Durante o Uso do App”, nada é monitorado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для этого устройство отслеживает места ваших напоминаний по месту: не более 19 одновременно, ближайшие к вам. Когда появится запрос, выберите «Разрешить при использовании приложения», затем «Изменить на „Всегда разрешать“». Если выбрано только «При использовании приложения», ничего не отслеживается."
           }
         },
         "zh-Hans" : {
@@ -671,6 +719,12 @@
             "value" : "Saindo de %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уход: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -745,6 +799,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saindo de um lugar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уход из места"
           }
         },
         "zh-Hans" : {
@@ -823,6 +883,12 @@
             "value" : "Lembretes por Localização"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напоминания по месту"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -897,6 +963,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agora Não"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не сейчас"
           }
         },
         "zh-Hans" : {
@@ -975,6 +1047,12 @@
             "value" : "Nada é monitorado: o acesso à localização para o Dayline está desativado. Permita “Sempre” nos Ajustes do sistema."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего не отслеживается: доступ к геопозиции для Dayline выключен. Разрешите «Всегда» в системных Настройках."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1049,6 +1127,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nada é monitorado: o acesso à localização não é permitido neste dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего не отслеживается: доступ к геопозиции на этом устройстве запрещен."
           }
         },
         "zh-Hans" : {
@@ -1127,6 +1211,12 @@
             "value" : "Nada é monitorado: os lembretes por localização precisam do acesso à localização “Sempre”. Com “Durante o Uso do App”, eles não disparam com o Dayline fechado."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего не отслеживается: напоминаниям по месту нужен доступ к геопозиции «Всегда». С доступом «При использовании приложения» они не могут срабатывать, пока Dayline закрыт."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1201,6 +1291,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nada é monitorado: as notificações do Dayline estão desativadas nos Ajustes do sistema."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего не отслеживается: уведомления для Dayline выключены в системных Настройках."
           }
         },
         "zh-Hans" : {
@@ -1279,6 +1375,12 @@
             "value" : "Neste dispositivo"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этом устройстве"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1353,6 +1455,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ativados. Ainda não há lembrete por localização para monitorar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вкл. Напоминаний по месту для отслеживания пока нет."
           }
         },
         "zh-Hans" : {
@@ -1563,6 +1671,36 @@
             }
           }
         },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Вкл. Отслеживается мест: %lld."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Вкл. Отслеживается мест: %lld."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Вкл. Отслеживается мест: %lld."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Вкл. Отслеживается мест: %lld."
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -1651,6 +1789,12 @@
             "value" : "Ativados. Monitorando os %1$lld mais próximos de %2$lld lugares; eles são escolhidos novamente quando você se desloca."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вкл. Отслеживаются ближайшие места: %1$lld из %2$lld; при поездках они выбираются заново."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1725,6 +1869,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Somente neste dispositivo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только на этом устройстве"
           }
         },
         "zh-Hans" : {
@@ -1803,6 +1953,12 @@
             "value" : "Abrir Ajustes"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть Настройки"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1877,6 +2033,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lembretes em um lugar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напоминания по месту"
           }
         },
         "zh-Hans" : {
@@ -1955,6 +2117,12 @@
             "value" : "Os lembretes de quando você chega a um lugar ou sai dele disparam neste dispositivo. Sua posição fica neste dispositivo."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напоминания о прибытии в место или уходе из него срабатывают на этом устройстве. Ваше местоположение остается на этом устройстве."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2029,6 +2197,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usada apenas para lembretes por localização. Nunca enviada ao seu servidor, nunca registrada, fora dos diagnósticos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Используется только для напоминаний по месту. Никогда не отправляется на ваш сервер, не записывается в журнал и не входит в диагностику."
           }
         },
         "zh-Hans" : {
@@ -2107,6 +2281,12 @@
             "value" : "Sua localização"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваше местоположение"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2181,6 +2361,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sua posição fica neste dispositivo. Ela nunca é enviada ao seu servidor, nunca é registrada e nunca faz parte dos diagnósticos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваше местоположение остается на этом устройстве. Оно никогда не отправляется на ваш сервер, не записывается в журнал и не входит в диагностику."
           }
         },
         "zh-Hans" : {

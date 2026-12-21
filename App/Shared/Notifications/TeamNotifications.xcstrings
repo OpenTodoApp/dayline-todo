@@ -64,6 +64,12 @@
             "value" : "%@ atribuiu uma tarefa a você"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: вам назначена задача"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -139,6 +145,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ comentou"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: новый комментарий"
           }
         },
         "zh-Hans" : {
@@ -218,6 +230,12 @@
             "value" : "%@ concluiu uma tarefa"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: задача выполнена"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -295,6 +313,12 @@
             "value" : "%@ reabriu uma tarefa"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: задача снова открыта"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -367,6 +391,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@"
+          }
+        },
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@: %@"
@@ -449,6 +479,12 @@
             "value" : "Uma tarefa compartilhada"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Общая задача"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -524,6 +560,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Atribuídas a mim"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назначенные мне"
           }
         },
         "zh-Hans" : {
@@ -603,6 +645,12 @@
             "value" : "Atribuída a você"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назначено вам"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -678,6 +726,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comentários nas minhas tarefas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Комментарии к моим задачам"
           }
         },
         "zh-Hans" : {
@@ -757,6 +811,12 @@
             "value" : "Concluída por um membro da equipe"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выполнено участником команды"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -832,6 +892,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Concluídas ou reabertas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выполнено или снова открыто"
           }
         },
         "zh-Hans" : {
@@ -911,6 +977,12 @@
             "value" : "Novo comentário"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый комментарий"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -985,6 +1057,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "As notificações do Dayline estão desativadas nos Ajustes do sistema."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уведомления для Dayline выключены в системных Настройках."
           }
         },
         "zh-Hans" : {
@@ -1064,6 +1142,12 @@
             "value" : "Reaberta por um membro da equipe"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снова открыто участником команды"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1141,6 +1225,12 @@
             "value" : "Tarefas Compartilhadas"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Общие задачи"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1216,6 +1306,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quando outra pessoa atribui uma tarefa a você, conclui ou reabre uma tarefa atribuída a você, ou comenta em uma tarefa atribuída a você ou criada por você. Elas chegam quando este dispositivo sincroniza, no máximo uma por tarefa a cada cinco minutos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда кто-то другой назначает вам задачу, выполняет или снова открывает назначенную вам задачу или комментирует задачу, назначенную вам или созданную вами. Уведомления приходят при синхронизации этого устройства, не чаще одного на задачу каждые пять минут."
           }
         },
         "zh-Hans" : {

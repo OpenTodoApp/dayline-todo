@@ -63,6 +63,12 @@
             "value" : "Cancelar"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -138,6 +144,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copiado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировано"
           }
         },
         "zh-Hans" : {
@@ -217,6 +229,12 @@
             "value" : "Copiar Texto"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать текст"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -291,6 +309,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entrada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Входящие"
           }
         },
         "zh-Hans" : {
@@ -370,6 +394,12 @@
             "value" : "Não Salvo"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не сохранено"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -444,6 +474,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sessão Não Iniciada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вход не выполнен"
           }
         },
         "zh-Hans" : {
@@ -523,6 +559,12 @@
             "value" : "Notas"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заметки"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -597,6 +639,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nada para Salvar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нечего сохранять"
           }
         },
         "zh-Hans" : {
@@ -675,6 +723,12 @@
             "value" : "Abra o Dayline Primeiro"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сначала откройте Dayline"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -749,6 +803,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abra o Dayline e inicie sessão para salvar tarefas de outros apps."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте Dayline и войдите, чтобы сохранять задачи из других приложений."
           }
         },
         "zh-Hans" : {
@@ -827,6 +887,12 @@
             "value" : "O Dayline a adiciona à sua Entrada e a sincroniza na próxima vez que for executado."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline добавит ее во «Входящие» и синхронизирует при следующем запуске."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -903,6 +969,12 @@
             "value" : "O Dayline pode salvar textos e páginas da web como tarefas."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline может сохранять текст и веб-страницы как задачи."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -977,6 +1049,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O Dayline foi atualizado. Abra-o uma vez e compartilhe novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline обновлен. Откройте его один раз, затем поделитесь снова."
           }
         },
         "zh-Hans" : {
@@ -1056,6 +1134,12 @@
             "value" : "Salvar"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1131,6 +1215,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salvar como Tarefa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить как задачу"
           }
         },
         "zh-Hans" : {
@@ -1210,6 +1300,12 @@
             "value" : "Salvar em"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить в"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1285,6 +1381,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Encurtar para Caber"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сократить"
           }
         },
         "zh-Hans" : {
@@ -1364,6 +1466,12 @@
             "value" : "Encurtar mantém o começo do texto. Copie-o antes para manter tudo."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При сокращении сохраняется начало текста. Сначала скопируйте его, чтобы сохранить полностью."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1439,6 +1547,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "As notas são longas demais para sincronizar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заметки слишком длинные для синхронизации."
           }
         },
         "zh-Hans" : {
@@ -1518,6 +1632,12 @@
             "value" : "A conta com sessão iniciada mudou enquanto isto estava aberto, então nada foi salvo. Copie o texto e compartilhe novamente."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учетная запись, в которую выполнен вход, изменилась, пока это окно было открыто, поэтому ничего не сохранено. Скопируйте текст и поделитесь снова."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1592,6 +1712,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível salvar a tarefa. Tente novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить задачу. Повторите попытку."
           }
         },
         "zh-Hans" : {
@@ -1671,6 +1797,12 @@
             "value" : "O texto foi encurtado."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текст сокращен."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1746,6 +1878,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O título e as notas são longos demais para sincronizar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Название и заметки слишком длинные для синхронизации."
           }
         },
         "zh-Hans" : {
@@ -1825,6 +1963,12 @@
             "value" : "O título é longo demais para sincronizar."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Название слишком длинное для синхронизации."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1900,6 +2044,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Título"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Название"
           }
         },
         "zh-Hans" : {
