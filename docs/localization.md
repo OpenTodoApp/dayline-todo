@@ -1,0 +1,59 @@
+# Localization
+
+Dayline's texts live in String Catalogs (`*.xcstrings`), one per feature, with English as the
+source language. The app follows the system's preferred language for Dayline (Settings ›
+Dayline › Language on iPhone, System Settings › General › Language & Region › Applications on
+the Mac); there is no language switch in the app.
+
+## Languages
+
+`scripts/l10n/languages.json` lists them:
+
+- **Shipped**: English, German and Simplified Chinese (`zh-Hans`, issue #80).
+- **Planned**: es, fr, it, pt-BR, ja, ko, zh-Hant, ar, hi, ru, tr, nl, pl. None of them is in a
+  catalog yet. A language moves to shipped only together with its complete translation:
+  Xcode builds every language any catalog contains, and a half-translated one would show a
+  mix of it and English.
+- **pendingCatalogs**: while a shipped language is added slice by slice, the catalogs it is
+  not in yet. Those screens show English. A catalog is translated whole, never in part.
+- **internalCatalogs** (DesignLab, Labs) are not in the Release app and are not required.
+
+## Checks
+
+`scripts/ci/localization_coverage.py` runs in lint (`scripts/ci/lint.sh`) and fails on a
+shipped language missing from a catalog, a placeholder that changes position or type, a
+plural category the language doesn't have (or misses one it needs, such as Russian `few`),
+an App Shortcut phrase without `${applicationName}`, a state other than `translated`, an
+empty text, and a planned or unknown language in a catalog. `--report` prints the coverage
+of every language per catalog.
+
+`scripts/ci/intent_texts.py` separately refuses "Apple" in any language of an App Intent text
+(ITMS-90626).
+
+## Adding translations
+
+Translate into a JSON file `{key: text}` per catalog (a plural entry as
+`{"one": …, "other": …}` with the language's categories), then:
+
+```sh
+python3 scripts/l10n/catalog_text.py export <catalog> de      # English, German and comments
+python3 scripts/l10n/catalog_text.py apply <catalog> <language> <file.json>
+python3 scripts/ci/localization_coverage.py --report
+```
+
+`apply` inserts the language as text in each entry, in the layout the file already uses, so
+Xcode's next save and the diff show only the new language.
+
+Conventions for Simplified Chinese: Apple's zh-Hans terms (存储 Save, 拷贝 Copy, 设置
+Settings, 快捷指令 Shortcuts, 聚焦搜索 Spotlight), a space between Chinese and Latin
+letters or numbers (`%lld 个任务`, `OpenTodo 服务器`), full-width punctuation, and the
+feature names 任务 task, 项目 project, 分区 section, 标签 label, 收件箱 Inbox, 今天 Today,
+即将到来 Upcoming, 某天 Someday, 今晚 This Evening, 截止日期 deadline, 时间 When,
+地点 Where. Product names (Dayline, OpenTodo, Ramble, Cloudflare) stay as they are.
+
+## Not localized
+
+- Dayline Help articles (`OpenTodoFeatures/Help/Guide`) exist in English and German only;
+  other languages see English.
+- The demo data and fixtures are English or German.
+- Quick Add's local date grammar reads English and German, as the server's does.
