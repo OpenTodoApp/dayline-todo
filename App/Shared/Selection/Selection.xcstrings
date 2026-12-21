@@ -3,6 +3,12 @@
   "strings" : {
     "%lld Tasks Selected" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المهام المحددة: %lld"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25,6 +31,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld tâches sélectionnées"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld कार्य चुने गए"
           }
         },
         "it" : {
@@ -56,11 +68,23 @@
             "state" : "translated",
             "value" : "已选择 %lld 个任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已選取 %lld 個任務"
+          }
         }
       }
     },
     "Choose an action in the Task menu or the context menu to apply it to all of them." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر إجراءً في قائمة «المهمة» أو في قائمة السياق لتطبيقه عليها جميعًا."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -83,6 +107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choisissez une action dans le menu Tâche ou le menu contextuel pour l’appliquer à toutes."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सभी पर लागू करने के लिए कार्य मेनू या संदर्भ मेनू में कोई कार्रवाई चुनें।"
           }
         },
         "it" : {
@@ -114,11 +144,23 @@
             "state" : "translated",
             "value" : "在“任务”菜单或快捷菜单中选择一个操作，即可将其应用到所有选中的任务。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「任務」選單或快速選單中選擇動作，即可套用到所有任務。"
+          }
         }
       }
     },
     "Completed %lld tasks" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم إكمال %lld من المهام"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -141,6 +183,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld tâches terminées"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld कार्य पूरे किए गए"
           }
         },
         "it" : {
@@ -172,11 +220,23 @@
             "state" : "translated",
             "value" : "已完成 %lld 个任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成 %lld 個任務"
+          }
         }
       }
     },
     "Completing a repeating task needs a connection to your server." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحتاج إكمال مهمة متكررة إلى اتصال بخادمك."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -199,6 +259,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminer une tâche récurrente nécessite une connexion à votre serveur."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दोहराए जाने वाले कार्य को पूरा करने के लिए आपके सर्वर से कनेक्शन चाहिए।"
           }
         },
         "it" : {
@@ -230,11 +296,23 @@
             "state" : "translated",
             "value" : "完成重复任务需要连接到你的服务器。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成重複任務需要連線到你的伺服器。"
+          }
         }
       }
     },
     "Couldn't save %lld changes" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر حفظ %lld من التغييرات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -257,6 +335,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible d’enregistrer %lld modifications"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld बदलाव सहेजे नहीं जा सके"
           }
         },
         "it" : {
@@ -288,11 +372,23 @@
             "state" : "translated",
             "value" : "无法存储 %lld 项更改"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法儲存 %lld 項更改"
+          }
         }
       }
     },
     "Deleted %lld tasks" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم حذف %lld من المهام"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -315,6 +411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld tâches supprimées"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld कार्य डिलीट किए गए"
           }
         },
         "it" : {
@@ -346,11 +448,23 @@
             "state" : "translated",
             "value" : "已删除 %lld 个任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已刪除 %lld 個任務"
+          }
         }
       }
     },
     "Marked %lld tasks as not done" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم وضع علامة على %lld من المهام كغير مكتملة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -373,6 +487,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld tâches marquées comme non terminées"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld कार्य अधूरे मार्क किए गए"
           }
         },
         "it" : {
@@ -404,11 +524,23 @@
             "state" : "translated",
             "value" : "已将 %lld 个任务标记为未完成"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已將 %lld 個任務標示為未完成"
+          }
         }
       }
     },
     "Move %lld tasks to" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نقل %lld من المهام إلى"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -431,6 +563,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déplacer %lld tâches vers"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld कार्यों को यहाँ ले जाएँ"
           }
         },
         "it" : {
@@ -461,6 +599,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "将 %lld 个任务移到"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將 %lld 個任務移至"
           }
         }
       }

@@ -4,6 +4,12 @@
     "%lld completed" : {
       "comment" : "Mac window subtitle on the Completed list: how many completed tasks it shows.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المكتملة: %lld"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -26,6 +32,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld terminées"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld पूरे हुए"
           }
         },
         "it" : {
@@ -57,12 +69,24 @@
             "state" : "translated",
             "value" : "已完成 %lld 个"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 個已完成"
+          }
         }
       }
     },
     "Completed" : {
       "comment" : "Title of the Completed list (completed tasks, newest first), its row under Projects, its Mac sidebar item and a project's Completed heading.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المكتملة"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -85,6 +109,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminées"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरे हुए"
           }
         },
         "it" : {
@@ -116,12 +146,24 @@
             "state" : "translated",
             "value" : "已完成"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成"
+          }
         }
       }
     },
     "Completed tasks come from the copy on this device, so this list also works offline." : {
       "comment" : "Footer under the Completed list: where the rows come from.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تأتي المهام المكتملة من النسخة الموجودة على هذا الجهاز، لذلك تعمل هذه القائمة أيضًا دون اتصال."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -144,6 +186,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les tâches terminées proviennent de la copie sur cet appareil, cette liste fonctionne donc aussi hors ligne."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरे हुए कार्य इस डिवाइस की कॉपी से आते हैं, इसलिए यह सूची ऑफ़लाइन भी काम करती है।"
           }
         },
         "it" : {
@@ -175,12 +223,24 @@
             "state" : "translated",
             "value" : "已完成的任务来自此设备上的副本，因此此列表在离线时也可使用。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成的任務來自此裝置上的副本，因此此列表離線時也能使用。"
+          }
         }
       }
     },
     "Completed, %lld" : {
       "comment" : "VoiceOver: the Completed heading under a project's open tasks, with the number of completed tasks, e.g. \"Completed, 3\".",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المكتملة، %lld"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -203,6 +263,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminées, %lld"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरे हुए, %lld"
           }
         },
         "it" : {
@@ -234,12 +300,24 @@
             "state" : "translated",
             "value" : "已完成，%lld"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成，%lld 個"
+          }
         }
       }
     },
     "Mark as Not Done" : {
       "comment" : "Swipe action on a completed task: reopen it.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وضع علامة كغير مكتملة"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -262,6 +340,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Marquer comme non terminée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अधूरा मार्क करें"
           }
         },
         "it" : {
@@ -293,12 +377,24 @@
             "state" : "translated",
             "value" : "标记为未完成"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標示為未完成"
+          }
         }
       }
     },
     "No completed tasks" : {
       "comment" : "Under a project's open tasks while Show Completed is on and the project has no completed task.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد مهام مكتملة"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -321,6 +417,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune tâche terminée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई पूरा हुआ कार्य नहीं"
           }
         },
         "it" : {
@@ -352,12 +454,24 @@
             "state" : "translated",
             "value" : "没有已完成的任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有已完成的任務"
+          }
         }
       }
     },
     "Nothing completed yet" : {
       "comment" : "Empty Completed list: title.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يكتمل شيء بعد"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -380,6 +494,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rien de terminé pour l’instant"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी तक कुछ पूरा नहीं हुआ"
           }
         },
         "it" : {
@@ -411,12 +531,24 @@
             "state" : "translated",
             "value" : "尚未完成任何任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未完成任何任務"
+          }
         }
       }
     },
     "Show Completed" : {
       "comment" : "Switch in a project's … menu: also show the project's completed tasks below the open ones.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عرض المكتملة"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -439,6 +571,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Afficher les tâches terminées"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरे हुए दिखाएँ"
           }
         },
         "it" : {
@@ -470,12 +608,24 @@
             "state" : "translated",
             "value" : "显示已完成"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示已完成"
+          }
         }
       }
     },
     "Show More" : {
       "comment" : "Button at the end of the Completed list (and a project's completed tasks) that loads the next page of older completed tasks.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عرض المزيد"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -498,6 +648,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Afficher plus"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "और दिखाएँ"
           }
         },
         "it" : {
@@ -529,12 +685,24 @@
             "state" : "translated",
             "value" : "显示更多"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示更多"
+          }
         }
       }
     },
     "Tasks you complete show up here, newest first." : {
       "comment" : "Empty Completed list: description.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تظهر هنا المهام التي تكملها، الأحدث أولًا."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -557,6 +725,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les tâches que vous terminez apparaissent ici, des plus récentes aux plus anciennes."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके पूरे किए गए कार्य यहाँ दिखाई देते हैं, सबसे नए पहले।"
           }
         },
         "it" : {
@@ -588,12 +762,24 @@
             "state" : "translated",
             "value" : "你完成的任务会显示在这里，最新的排在最前。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你完成的任務會顯示在這裡，最新的在最上方。"
+          }
         }
       }
     },
     "This task can't be reopened here." : {
       "comment" : "Under a completed task in the Completed list whose circle is off because this app would refuse to reopen it.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن إعادة فتح هذه المهمة هنا."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -616,6 +802,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cette tâche ne peut pas être rouverte ici."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस कार्य को यहाँ फिर से नहीं खोला जा सकता।"
           }
         },
         "it" : {
@@ -647,12 +839,24 @@
             "state" : "translated",
             "value" : "无法在这里重新打开此任务。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此任務無法在這裡重新打開。"
+          }
         }
       }
     },
     "Today" : {
       "comment" : "Day heading in the Completed list: tasks completed today.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اليوم"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -675,6 +879,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aujourd’hui"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज"
           }
         },
         "it" : {
@@ -706,12 +916,24 @@
             "state" : "translated",
             "value" : "今天"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
+          }
         }
       }
     },
     "Yesterday" : {
       "comment" : "Day heading in the Completed list: tasks completed yesterday.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أمس"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -734,6 +956,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hier"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कल"
           }
         },
         "it" : {
@@ -761,6 +989,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "昨天"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "昨天"

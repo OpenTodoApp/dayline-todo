@@ -3,6 +3,12 @@
   "strings" : {
     "Cancel" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إلغاء"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25,6 +31,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annuler"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रद्द करें"
           }
         },
         "it" : {
@@ -56,12 +68,24 @@
             "state" : "translated",
             "value" : "取消"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
         }
       }
     },
     "Copied" : {
       "comment" : "Copy Text after it was tapped: the title and notes are on the clipboard.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم النسخ"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -84,6 +108,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copié"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कॉपी किया गया"
           }
         },
         "it" : {
@@ -115,12 +145,24 @@
             "state" : "translated",
             "value" : "已拷贝"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已拷貝"
+          }
         }
       }
     },
     "Copy Text" : {
       "comment" : "Button: copies the title and notes of a task that could not be saved.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نسخ النص"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -143,6 +185,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copier le texte"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टेक्स्ट कॉपी करें"
           }
         },
         "it" : {
@@ -174,11 +222,23 @@
             "state" : "translated",
             "value" : "拷贝文本"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拷貝文字"
+          }
         }
       }
     },
     "Inbox" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صندوق الوارد"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -201,6 +261,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Boîte de réception"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इनबॉक्स"
           }
         },
         "it" : {
@@ -232,12 +298,24 @@
             "state" : "translated",
             "value" : "收件箱"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收件匣"
+          }
         }
       }
     },
     "Not Saved" : {
       "comment" : "Section header: the task was not saved because the account changed.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يتم الحفظ"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -260,6 +338,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non enregistrée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सहेजा नहीं गया"
           }
         },
         "it" : {
@@ -291,11 +375,23 @@
             "state" : "translated",
             "value" : "未存储"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未儲存"
+          }
         }
       }
     },
     "Not Signed In" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يتم تسجيل الدخول"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -318,6 +414,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non connecté"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "साइन इन नहीं है"
           }
         },
         "it" : {
@@ -349,12 +451,24 @@
             "state" : "translated",
             "value" : "未登录"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未登入"
+          }
         }
       }
     },
     "Notes" : {
       "comment" : "Placeholder of the task notes field.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الملاحظات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -377,6 +491,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notes"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नोट्स"
           }
         },
         "it" : {
@@ -408,11 +528,23 @@
             "state" : "translated",
             "value" : "备注"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "附註"
+          }
         }
       }
     },
     "Nothing to Save" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا شيء للحفظ"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -435,6 +567,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rien à enregistrer"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सहेजने के लिए कुछ नहीं"
           }
         },
         "it" : {
@@ -466,11 +604,23 @@
             "state" : "translated",
             "value" : "没有可存储的内容"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有可儲存的內容"
+          }
         }
       }
     },
     "Open OpenTodo First" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افتح Dayline أولًا"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -493,6 +643,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrez d’abord Dayline"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पहले Dayline खोलें"
           }
         },
         "it" : {
@@ -524,11 +680,23 @@
             "state" : "translated",
             "value" : "请先打开 Dayline"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請先打開 Dayline"
+          }
         }
       }
     },
     "Open OpenTodo and sign in to save tasks from other apps." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افتح Dayline وسجّل الدخول لحفظ المهام من التطبيقات الأخرى."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -551,6 +719,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrez Dayline et connectez-vous pour enregistrer des tâches depuis d’autres apps."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दूसरी ऐप्स से कार्य सहेजने के लिए Dayline खोलें और साइन इन करें।"
           }
         },
         "it" : {
@@ -582,11 +756,23 @@
             "state" : "translated",
             "value" : "请打开 Dayline 并登录，以便从其他应用存储任务。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開 Dayline 並登入，即可從其他 App 儲存任務。"
+          }
         }
       }
     },
     "OpenTodo adds it to your Inbox and syncs it when it next runs." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يضيفها Dayline إلى صندوق الوارد ويزامنها عند تشغيله في المرة القادمة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -609,6 +795,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline l’ajoute à votre boîte de réception et la synchronise à sa prochaine exécution."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline इसे आपके इनबॉक्स में जोड़ता है और अगली बार चलने पर सिंक करता है।"
           }
         },
         "it" : {
@@ -640,11 +832,23 @@
             "state" : "translated",
             "value" : "Dayline 会将其添加到收件箱，并在下次运行时同步。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 會將它加入你的收件匣，並在下次執行時同步。"
+          }
         }
       }
     },
     "OpenTodo can save text and web pages as tasks." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكن لـ Dayline حفظ النصوص وصفحات الويب كمهام."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -667,6 +871,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline peut enregistrer des textes et des pages web comme tâches."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline टेक्स्ट और वेब पेज को कार्य के रूप में सहेज सकता है।"
           }
         },
         "it" : {
@@ -698,11 +908,23 @@
             "state" : "translated",
             "value" : "Dayline 可以将文本和网页存储为任务。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 可以將文字和網頁儲存為任務。"
+          }
         }
       }
     },
     "OpenTodo was updated. Open it once, then share again." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم تحديث Dayline. افتحه مرة واحدة، ثم شارك مرة أخرى."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -725,6 +947,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline a été mise à jour. Ouvrez-la une fois, puis partagez de nouveau."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline अपडेट हो गया है। इसे एक बार खोलें, फिर से शेयर करें।"
           }
         },
         "it" : {
@@ -756,12 +984,24 @@
             "state" : "translated",
             "value" : "Dayline 已更新。请先打开一次，然后再次共享。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 已更新。請先打開它一次，然後再分享一次。"
+          }
         }
       }
     },
     "Save" : {
       "comment" : "Saves the shared item as a new Inbox task.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حفظ"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -784,6 +1024,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enregistrer"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सहेजें"
           }
         },
         "it" : {
@@ -815,12 +1061,24 @@
             "state" : "translated",
             "value" : "存储"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儲存"
+          }
         }
       }
     },
     "Save as Task" : {
       "comment" : "Title of the Share extension's sheet.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حفظ كمهمة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -843,6 +1101,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enregistrer comme tâche"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य के रूप में सहेजें"
           }
         },
         "it" : {
@@ -874,12 +1138,24 @@
             "state" : "translated",
             "value" : "存储为任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儲存為任務"
+          }
         }
       }
     },
     "Save to" : {
       "comment" : "Label of the destination row; the value is Inbox.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحفظ في"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -902,6 +1178,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enregistrer dans"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यहाँ सहेजें"
           }
         },
         "it" : {
@@ -933,12 +1215,24 @@
             "state" : "translated",
             "value" : "存储到"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儲存到"
+          }
         }
       }
     },
     "Shorten to Fit" : {
       "comment" : "Button: shortens the title or notes that are too long to sync, so the task can be saved. The result stays editable.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختصار ليتناسب"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -961,6 +1255,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Raccourcir pour tenir"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सीमा में लाने के लिए छोटा करें"
           }
         },
         "it" : {
@@ -992,12 +1292,24 @@
             "state" : "translated",
             "value" : "缩短以适应"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "縮短以符合限制"
+          }
         }
       }
     },
     "Shortening keeps the beginning of the text. Copy it first to keep all of it." : {
       "comment" : "Footer under Shorten to Fit and Copy Text when the task's text is too long to sync.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحتفظ الاختصار ببداية النص. انسخه أولًا للاحتفاظ به كاملًا."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1020,6 +1332,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le raccourcissement garde le début du texte. Copiez-le d’abord pour tout conserver."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "छोटा करने पर टेक्स्ट की शुरुआत रहती है। पूरा टेक्स्ट रखने के लिए पहले उसे कॉपी करें।"
           }
         },
         "it" : {
@@ -1051,12 +1369,24 @@
             "state" : "translated",
             "value" : "缩短会保留文本的开头部分。若要保留全部内容，请先拷贝。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "縮短會保留文字的開頭。若要保留全部內容，請先拷貝。"
+          }
         }
       }
     },
     "The notes are too long to sync." : {
       "comment" : "Under the task's title and notes in the share sheet, and announced by VoiceOver: the notes are longer than the server takes, so Save is off.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الملاحظات طويلة جدًا للمزامنة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1079,6 +1409,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les notes sont trop longues pour être synchronisées."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नोट्स सिंक करने के लिए बहुत लंबे हैं।"
           }
         },
         "it" : {
@@ -1110,12 +1446,24 @@
             "state" : "translated",
             "value" : "备注过长，无法同步。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "附註太長，無法同步。"
+          }
         }
       }
     },
     "The signed-in account changed while this was open, so nothing was saved. Copy the text, then share again." : {
       "comment" : "Footer under Copy Text: the account that was signed in when the share sheet opened signed out, or another one signed in.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تغيّر الحساب المسجّل دخوله أثناء فتح هذا، لذلك لم يتم حفظ أي شيء. انسخ النص، ثم شارك مرة أخرى."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1138,6 +1486,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le compte connecté a changé pendant que ceci était ouvert, rien n’a donc été enregistré. Copiez le texte, puis partagez de nouveau."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह खुला रहने के दौरान साइन इन अकाउंट बदल गया, इसलिए कुछ भी सहेजा नहीं गया। टेक्स्ट कॉपी करें, फिर से शेयर करें।"
           }
         },
         "it" : {
@@ -1169,11 +1523,23 @@
             "state" : "translated",
             "value" : "此页面打开期间登录的账户发生了变化，因此没有存储任何内容。请拷贝文本，然后再次共享。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此畫面開啟期間登入的帳號已變更，因此未儲存任何內容。請拷貝文字，然後再分享一次。"
+          }
         }
       }
     },
     "The task could not be saved. Try again." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر حفظ المهمة. حاول مرة أخرى."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1196,6 +1562,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La tâche n’a pas pu être enregistrée. Réessayez."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य सहेजा नहीं जा सका। फिर से कोशिश करें।"
           }
         },
         "it" : {
@@ -1227,12 +1599,24 @@
             "state" : "translated",
             "value" : "无法存储任务。请重试。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法儲存任務。請再試一次。"
+          }
         }
       }
     },
     "The text was shortened." : {
       "comment" : "VoiceOver announcement after Shorten to Fit.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم اختصار النص."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1255,6 +1639,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le texte a été raccourci."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टेक्स्ट छोटा किया गया।"
           }
         },
         "it" : {
@@ -1286,12 +1676,24 @@
             "state" : "translated",
             "value" : "文本已缩短。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文字已縮短。"
+          }
         }
       }
     },
     "The title and notes are too long to sync." : {
       "comment" : "Under the task's title and notes in the share sheet, and announced by VoiceOver: both are longer than the server takes, so Save is off.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "العنوان والملاحظات طويلة جدًا للمزامنة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1314,6 +1716,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le titre et les notes sont trop longs pour être synchronisés."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शीर्षक और नोट्स सिंक करने के लिए बहुत लंबे हैं।"
           }
         },
         "it" : {
@@ -1345,12 +1753,24 @@
             "state" : "translated",
             "value" : "标题和备注过长，无法同步。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標題和附註太長，無法同步。"
+          }
         }
       }
     },
     "The title is too long to sync." : {
       "comment" : "Under the task's title and notes in the share sheet, and announced by VoiceOver: the title is longer than the server takes, so Save is off.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "العنوان طويل جدًا للمزامنة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1373,6 +1793,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le titre est trop long pour être synchronisé."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शीर्षक सिंक करने के लिए बहुत लंबा है।"
           }
         },
         "it" : {
@@ -1404,12 +1830,24 @@
             "state" : "translated",
             "value" : "标题过长，无法同步。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標題太長，無法同步。"
+          }
         }
       }
     },
     "Title" : {
       "comment" : "Placeholder of the task title field.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "العنوان"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1432,6 +1870,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Titre"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शीर्षक"
           }
         },
         "it" : {
@@ -1462,6 +1906,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "标题"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標題"
           }
         }
       }

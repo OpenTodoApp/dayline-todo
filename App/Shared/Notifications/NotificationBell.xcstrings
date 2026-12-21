@@ -4,6 +4,12 @@
     "%lld unread" : {
       "comment" : "The bell's value for VoiceOver.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير المقروءة: %lld"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -26,6 +32,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld non lues"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld अपठित"
           }
         },
         "it" : {
@@ -57,12 +69,24 @@
             "state" : "translated",
             "value" : "%lld 条未读"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 則未讀"
+          }
         }
       }
     },
     "A task with a hidden title" : {
       "comment" : "In place of a task title that can't be shown (encrypted).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مهمة بعنوان مخفي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -85,6 +109,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Une tâche au titre masqué"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "छिपे हुए शीर्षक वाला कार्य"
           }
         },
         "it" : {
@@ -116,12 +146,24 @@
             "state" : "translated",
             "value" : "一个标题已隐藏的任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標題已隱藏的任務"
+          }
         }
       }
     },
     "All" : {
       "comment" : "Filter: every notification.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الكل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -144,6 +186,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toutes"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सभी"
           }
         },
         "it" : {
@@ -175,11 +223,23 @@
             "state" : "translated",
             "value" : "全部"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部"
+          }
         }
       }
     },
     "Close" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إغلاق"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -202,6 +262,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fermer"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बंद करें"
           }
         },
         "it" : {
@@ -233,11 +299,23 @@
             "state" : "translated",
             "value" : "关闭"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉"
+          }
         }
       }
     },
     "Mark All as Read" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وضع علامة على الكل كمقروء"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -260,6 +338,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tout marquer comme lu"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सभी को पढ़ा हुआ मार्क करें"
           }
         },
         "it" : {
@@ -291,11 +375,23 @@
             "state" : "translated",
             "value" : "全部标记为已读"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部標示為已讀"
+          }
         }
       }
     },
     "Mark as Read" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وضع علامة كمقروء"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -318,6 +414,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Marquer comme lue"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पढ़ा हुआ मार्क करें"
           }
         },
         "it" : {
@@ -349,11 +451,23 @@
             "state" : "translated",
             "value" : "标记为已读"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標示為已讀"
+          }
         }
       }
     },
     "No notifications" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد إشعارات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -376,6 +490,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune notification"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई सूचना नहीं"
           }
         },
         "it" : {
@@ -407,11 +527,23 @@
             "state" : "translated",
             "value" : "没有通知"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有通知"
+          }
         }
       }
     },
     "No unread notifications" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد إشعارات غير مقروءة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -434,6 +566,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune notification non lue"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई अपठित सूचना नहीं"
           }
         },
         "it" : {
@@ -465,12 +603,24 @@
             "state" : "translated",
             "value" : "没有未读通知"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有未讀通知"
+          }
         }
       }
     },
     "Notifications" : {
       "comment" : "The bell and its list.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإشعارات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -493,6 +643,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notifications"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सूचनाएँ"
           }
         },
         "it" : {
@@ -524,12 +680,24 @@
             "state" : "translated",
             "value" : "通知"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知"
+          }
         }
       }
     },
     "Opens the task" : {
       "comment" : "VoiceOver hint of an entry.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يفتح المهمة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -552,6 +720,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre la tâche"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य खोलता है"
           }
         },
         "it" : {
@@ -583,12 +757,24 @@
             "state" : "translated",
             "value" : "打开任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開任務"
+          }
         }
       }
     },
     "Reminder" : {
       "comment" : "An entry: a reminder whose time has passed.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تذكير"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -611,6 +797,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rappel"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रिमाइंडर"
           }
         },
         "it" : {
@@ -642,12 +834,24 @@
             "state" : "translated",
             "value" : "提醒"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提醒"
+          }
         }
       }
     },
     "Reminders whose time has passed and what others do in shared tasks appear here." : {
       "comment" : "The empty list.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تظهر هنا التذكيرات التي حان وقتها وما يفعله الآخرون في المهام المشتركة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -670,6 +874,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les rappels dont l’heure est passée et ce que font les autres dans les tâches partagées apparaissent ici."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जिन रिमाइंडर का समय बीत चुका है और शेयर किए गए कार्यों में दूसरे जो करते हैं, वह यहाँ दिखाई देता है।"
           }
         },
         "it" : {
@@ -701,12 +911,24 @@
             "state" : "translated",
             "value" : "已到时间的提醒以及其他人在共享任务中的动态会显示在这里。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "時間已過的提醒以及他人在共享任務中的動作會顯示在這裡。"
+          }
         }
       }
     },
     "Show" : {
       "comment" : "The label of the All and Unread choice.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عرض"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -729,6 +951,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Afficher"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दिखाएँ"
           }
         },
         "it" : {
@@ -760,12 +988,24 @@
             "state" : "translated",
             "value" : "显示"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示"
+          }
         }
       }
     },
     "Turn on reminders or shared task notifications in Settings › Notifications to see them here." : {
       "comment" : "The empty list while every notification switch is off.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شغّل التذكيرات أو إشعارات المهام المشتركة في الإعدادات › الإشعارات لرؤيتها هنا."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -788,6 +1028,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activez les rappels ou les notifications des tâches partagées dans Réglages › Notifications pour les voir ici."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "उन्हें यहाँ देखने के लिए सेटिंग्ज़ › सूचनाएँ में रिमाइंडर या शेयर किए गए कार्यों की सूचनाएँ चालू करें।"
           }
         },
         "it" : {
@@ -819,12 +1065,24 @@
             "state" : "translated",
             "value" : "请在“设置 › 通知”中打开提醒或共享任务通知，以便在这里查看。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「設定」›「通知」中開啟提醒或共享任務通知，即可在這裡看到它們。"
+          }
         }
       }
     },
     "Unread" : {
       "comment" : "An entry's value for VoiceOver.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير مقروء"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -847,6 +1105,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non lue"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपठित"
           }
         },
         "it" : {
@@ -878,12 +1142,24 @@
             "state" : "translated",
             "value" : "未读"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未讀"
+          }
         }
       }
     },
     "Unread (%lld)" : {
       "comment" : "Filter: unread notifications, with their number.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير المقروءة (%lld)"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -906,6 +1182,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non lues (%lld)"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपठित (%lld)"
           }
         },
         "it" : {
@@ -936,6 +1218,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未读（%lld）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未讀（%lld）"
           }
         }
       }

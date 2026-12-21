@@ -4,6 +4,12 @@
     "%lld in Inbox · %lld today" : {
       "comment" : "Workspace switcher menu, under a workspace's name: its open tasks in the Inbox and in Today. Wording of the OpenTodo web app.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صندوق الوارد: %1$lld · اليوم: %2$lld"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -26,6 +32,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld dans la boîte de réception · %2$lld aujourd’hui"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इनबॉक्स में %1$lld · आज %2$lld"
           }
         },
         "it" : {
@@ -57,12 +69,24 @@
             "state" : "translated",
             "value" : "收件箱 %1$lld 个 · 今天 %2$lld 个"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收件匣 %1$lld 個・今天 %2$lld 個"
+          }
         }
       }
     },
     "Create and manage workspaces in the OpenTodo web app." : {
       "comment" : "Workspace switcher menu, last line: the app only switches workspaces; creating, renaming and sharing them happens in the web app.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أنشئ مساحات العمل وأدِرها في تطبيق الويب OpenTodo."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -85,6 +109,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Créez et gérez les espaces de travail dans l’app web OpenTodo."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वर्कस्पेस OpenTodo वेब ऐप में बनाएँ और प्रबंधित करें।"
           }
         },
         "it" : {
@@ -116,12 +146,24 @@
             "state" : "translated",
             "value" : "请在 OpenTodo 网页版中创建和管理工作区。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請在 OpenTodo 網頁 App 中建立和管理工作空間。"
+          }
         }
       }
     },
     "Personal" : {
       "comment" : "Name of the account's default workspace while it has its original name (the web app calls it “Personal”).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شخصي"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -144,6 +186,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Personnel"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "निजी"
           }
         },
         "it" : {
@@ -175,12 +223,24 @@
             "state" : "translated",
             "value" : "个人"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "個人"
+          }
         }
       }
     },
     "Shows the lists, projects and labels of another workspace." : {
       "comment" : "Accessibility hint of the workspace switcher at the top of the Mac sidebar and the iPhone's Projects tab.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يعرض قوائم مساحة عمل أخرى ومشاريعها وتصنيفاتها."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -203,6 +263,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Affiche les listes, projets et étiquettes d’un autre espace de travail."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी दूसरे वर्कस्पेस की सूचियाँ, प्रोजेक्ट और लेबल दिखाता है।"
           }
         },
         "it" : {
@@ -234,12 +300,24 @@
             "state" : "translated",
             "value" : "显示另一个工作区的列表、项目和标签。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示另一個工作空間的列表、專案和標籤。"
+          }
         }
       }
     },
     "Workspace" : {
       "comment" : "Accessibility label of the workspace switcher; its value is the current workspace's name.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مساحة العمل"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -262,6 +340,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Espace de travail"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वर्कस्पेस"
           }
         },
         "it" : {
@@ -292,6 +376,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "工作区"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "工作空間"
           }
         }
       }

@@ -3,6 +3,12 @@
   "strings" : {
     "%lld more" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المزيد: %lld"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25,6 +31,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld de plus"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld और"
           }
         },
         "it" : {
@@ -56,11 +68,23 @@
             "state" : "translated",
             "value" : "还有 %lld 项"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還有 %lld 個"
+          }
         }
       }
     },
     "Account" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحساب"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -83,6 +107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compte"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अकाउंट"
           }
         },
         "it" : {
@@ -114,11 +144,23 @@
             "state" : "translated",
             "value" : "账户"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帳號"
+          }
         }
       }
     },
     "Add Task" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة مهمة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -141,6 +183,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter une tâche"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य जोड़ें"
           }
         },
         "it" : {
@@ -172,11 +220,23 @@
             "state" : "translated",
             "value" : "添加任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增任務"
+          }
         }
       }
     },
     "As of %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اعتبارًا من %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -199,6 +259,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mise à jour : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ तक की स्थिति"
           }
         },
         "it" : {
@@ -230,12 +296,24 @@
             "state" : "translated",
             "value" : "截至%@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "截至 %@"
+          }
         }
       }
     },
     "Buy milk" : {
       "comment" : "An invented task in the widget gallery.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شراء الحليب"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -258,6 +336,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Acheter du lait"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दूध खरीदें"
           }
         },
         "it" : {
@@ -289,12 +373,24 @@
             "state" : "translated",
             "value" : "买牛奶"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "買牛奶"
+          }
         }
       }
     },
     "Call the plumber" : {
       "comment" : "An invented task in the widget gallery.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الاتصال بالسبّاك"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -317,6 +413,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Appeler le plombier"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्लंबर को कॉल करें"
           }
         },
         "it" : {
@@ -348,11 +450,23 @@
             "state" : "translated",
             "value" : "给水管工打电话"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打電話給水電工"
+          }
         }
       }
     },
     "Complete Task" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إكمال المهمة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -375,6 +489,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminer la tâche"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य पूरा करें"
           }
         },
         "it" : {
@@ -406,11 +526,23 @@
             "state" : "translated",
             "value" : "完成任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成任務"
+          }
         }
       }
     },
     "Reopen Task" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعادة فتح المهمة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -433,6 +565,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rouvrir la tâche"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य फिर से खोलें"
           }
         },
         "it" : {
@@ -464,11 +602,23 @@
             "state" : "translated",
             "value" : "重新打开任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新打開任務"
+          }
         }
       }
     },
     "Complete “%@”" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إكمال «%@»"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -491,6 +641,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminer « %@ »"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” पूरा करें"
           }
         },
         "it" : {
@@ -522,11 +678,23 @@
             "state" : "translated",
             "value" : "完成“%@”"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成「%@」"
+          }
         }
       }
     },
     "Completed" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المكتملة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -549,6 +717,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरा हुआ"
           }
         },
         "it" : {
@@ -580,11 +754,23 @@
             "state" : "translated",
             "value" : "已完成"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成"
+          }
         }
       }
     },
     "Mark Task as Not Done" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وضع علامة على المهمة كغير مكتملة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -607,6 +793,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Marquer la tâche comme non terminée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य को अधूरा मार्क करें"
           }
         },
         "it" : {
@@ -638,11 +830,23 @@
             "state" : "translated",
             "value" : "将任务标记为未完成"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將任務標示為未完成"
+          }
         }
       }
     },
     "Mark “%@” as not done" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وضع علامة على «%@» كغير مكتملة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -665,6 +869,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Marquer « %@ » comme non terminée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” को अधूरा मार्क करें"
           }
         },
         "it" : {
@@ -696,11 +906,23 @@
             "state" : "translated",
             "value" : "将“%@”标记为未完成"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將「%@」標示為未完成"
+          }
         }
       }
     },
     "New Task" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مهمة جديدة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -723,6 +945,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nouvelle tâche"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया कार्य"
           }
         },
         "it" : {
@@ -754,11 +982,23 @@
             "state" : "translated",
             "value" : "新任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新任務"
+          }
         }
       }
     },
     "Open OpenTodo to show Today here." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افتح Dayline لعرض «اليوم» هنا."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -781,6 +1021,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrez Dayline pour afficher Aujourd’hui ici."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज को यहाँ दिखाने के लिए Dayline खोलें।"
           }
         },
         "it" : {
@@ -812,11 +1058,23 @@
             "state" : "translated",
             "value" : "打开 Dayline 以在这里显示“今天”。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開 Dayline 以在這裡顯示「今天」。"
+          }
         }
       }
     },
     "Open the app to update Today." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افتح التطبيق لتحديث «اليوم»."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -839,6 +1097,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrez l’app pour mettre à jour Aujourd’hui."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज को अपडेट करने के लिए ऐप खोलें।"
           }
         },
         "it" : {
@@ -870,11 +1134,23 @@
             "state" : "translated",
             "value" : "打开应用以更新“今天”。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開 App 以更新「今天」。"
+          }
         }
       }
     },
     "Opens OpenTodo with a new task ready to type." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يفتح Dayline بمهمة جديدة جاهزة للكتابة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -897,6 +1173,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre Dayline avec une nouvelle tâche prête à être saisie."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline को टाइप करने के लिए तैयार नए कार्य के साथ खोलता है।"
           }
         },
         "it" : {
@@ -928,12 +1210,24 @@
             "state" : "translated",
             "value" : "打开 Dayline 并准备好输入新任务。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開 Dayline 並準備好輸入新任務。"
+          }
         }
       }
     },
     "Plan the week" : {
       "comment" : "An invented task in the widget gallery.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تخطيط الأسبوع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -956,6 +1250,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planifier la semaine"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हफ़्ते की योजना बनाएँ"
           }
         },
         "it" : {
@@ -987,11 +1287,23 @@
             "state" : "translated",
             "value" : "规划本周"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "規劃這一週"
+          }
         }
       }
     },
     "Repeats" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتكرر"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1014,6 +1326,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se répète"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दोहराता है"
           }
         },
         "it" : {
@@ -1045,11 +1363,23 @@
             "state" : "translated",
             "value" : "重复"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重複"
+          }
         }
       }
     },
     "Shows today's tasks and lets you complete them." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يعرض مهام اليوم ويتيح لك إكمالها."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1072,6 +1402,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Affiche les tâches du jour et vous permet de les terminer."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज के कार्य दिखाता है और आपको उन्हें पूरा करने देता है।"
           }
         },
         "it" : {
@@ -1103,11 +1439,23 @@
             "state" : "translated",
             "value" : "显示今天的任务，并让你直接完成它们。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示今天的任務並讓你完成它們。"
+          }
         }
       }
     },
     "Sign in to OpenTodo to see Today." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سجّل الدخول إلى Dayline لرؤية «اليوم»."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1130,6 +1478,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connectez-vous à Dayline pour voir Aujourd’hui."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज देखने के लिए Dayline में साइन इन करें।"
           }
         },
         "it" : {
@@ -1161,11 +1515,23 @@
             "state" : "translated",
             "value" : "登录 Dayline 以查看“今天”。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登入 Dayline 以查看「今天」。"
+          }
         }
       }
     },
     "Task" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المهمة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1188,6 +1554,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tâche"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य"
           }
         },
         "it" : {
@@ -1219,11 +1591,23 @@
             "state" : "translated",
             "value" : "任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任務"
+          }
         }
       }
     },
     "Today" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اليوم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1246,6 +1630,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aujourd’hui"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज"
           }
         },
         "it" : {
@@ -1277,12 +1667,24 @@
             "state" : "translated",
             "value" : "今天"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
+          }
         }
       }
     },
     "Water the plants" : {
       "comment" : "An invented task in the widget gallery.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سقي النباتات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1305,6 +1707,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arroser les plantes"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पौधों को पानी दें"
           }
         },
         "it" : {
@@ -1335,6 +1743,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "给植物浇水"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "幫植物澆水"
           }
         }
       }

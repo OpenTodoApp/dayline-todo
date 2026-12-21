@@ -4,6 +4,48 @@
     "%lld changes not synced" : {
       "comment" : "Status banner title: changes that failed to sync and wait for Retry.",
       "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "لا توجد تغييرات غير متزامنة"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "تغيير واحد غير متزامن"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "تغييران غير متزامنين"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld تغييرات غير متزامنة"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld تغييرًا غير متزامن"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld تغيير غير متزامن"
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "variations" : {
             "plural" : {
@@ -71,6 +113,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld modifications non synchronisées"
+                }
+              }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld बदलाव सिंक नहीं हुआ"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld बदलाव सिंक नहीं हुए"
                 }
               }
             }
@@ -147,12 +207,66 @@
               }
             }
           }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 項更改未同步"
+                }
+              }
+            }
+          }
         }
       }
     },
     "%lld pending changes" : {
       "comment" : "Status banner detail while offline: changes stored on this device, not yet sent.",
       "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "لا توجد تغييرات معلّقة"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "تغيير واحد معلّق"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "تغييران معلّقان"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld تغييرات معلّقة"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld تغييرًا معلّقًا"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld تغيير معلّق"
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "variations" : {
             "plural" : {
@@ -220,6 +334,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld modifications en attente"
+                }
+              }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld लंबित बदलाव"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld लंबित बदलाव"
                 }
               }
             }
@@ -296,12 +428,30 @@
               }
             }
           }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 項待處理的更改"
+                }
+              }
+            }
+          }
         }
       }
     },
     "Completing or skipping a repeating task needs a connection to your server. Nothing was changed." : {
       "comment" : "Failed-write banner detail: completing or skipping a repeating task's occurrence needs the server, which could not be reached.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحتاج إكمال مهمة متكررة أو تخطيها إلى اتصال بخادمك. لم يتم تغيير أي شيء."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -324,6 +474,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminer ou ignorer une tâche récurrente nécessite une connexion à votre serveur. Rien n’a été modifié."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दोहराए जाने वाले कार्य को पूरा करने या छोड़ने के लिए आपके सर्वर से कनेक्शन चाहिए। कुछ भी नहीं बदला गया।"
           }
         },
         "it" : {
@@ -355,12 +511,24 @@
             "state" : "translated",
             "value" : "完成或跳过重复任务需要连接到你的服务器。没有进行任何更改。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成或略過重複任務需要連線到你的伺服器。未進行任何更改。"
+          }
         }
       }
     },
     "Couldn't redo the change" : {
       "comment" : "Failed-write banner title when a redo failed.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّرت إعادة التغيير"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -383,6 +551,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible de rétablir la modification"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बदलाव फिर से नहीं किया जा सका"
           }
         },
         "it" : {
@@ -414,12 +588,24 @@
             "state" : "translated",
             "value" : "无法重做更改"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法重做此更改"
+          }
         }
       }
     },
     "Couldn't save the change" : {
       "comment" : "Failed-write banner title.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر حفظ التغيير"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -442,6 +628,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible d’enregistrer la modification"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बदलाव सहेजा नहीं जा सका"
           }
         },
         "it" : {
@@ -473,12 +665,24 @@
             "state" : "translated",
             "value" : "无法存储更改"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法儲存此更改"
+          }
         }
       }
     },
     "Couldn't undo the change" : {
       "comment" : "Failed-write banner title when an undo failed.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر التراجع عن التغيير"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -501,6 +705,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible d’annuler la modification"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बदलाव पूर्ववत् नहीं किया जा सका"
           }
         },
         "it" : {
@@ -532,12 +742,24 @@
             "state" : "translated",
             "value" : "无法撤销更改"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法還原此更改"
+          }
         }
       }
     },
     "Dismiss" : {
       "comment" : "Button on the failed-write banner: hides it without storing the change.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إغلاق"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -560,6 +782,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ignorer"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खारिज करें"
           }
         },
         "it" : {
@@ -591,12 +819,24 @@
             "state" : "translated",
             "value" : "关闭"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉"
+          }
         }
       }
     },
     "Last synced %@" : {
       "comment" : "Status banner detail while offline. The argument is a time (today) or a date and time.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آخر مزامنة %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -619,6 +859,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dernière synchronisation : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अंतिम सिंक %@"
           }
         },
         "it" : {
@@ -650,12 +896,24 @@
             "state" : "translated",
             "value" : "上次同步：%@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次同步 %@"
+          }
         }
       }
     },
     "Loading" : {
       "comment" : "VoiceOver label of the placeholder rows on first load.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ التحميل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -678,6 +936,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chargement"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लोड हो रहा है"
           }
         },
         "it" : {
@@ -709,12 +973,24 @@
             "state" : "translated",
             "value" : "正在载入"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在載入"
+          }
         }
       }
     },
     "The task changed in the meantime." : {
       "comment" : "Failed-write banner detail when the change no longer fits the task.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تغيّرت المهمة في هذه الأثناء."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -737,6 +1013,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La tâche a changé entre-temps."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस बीच कार्य बदल गया।"
           }
         },
         "it" : {
@@ -768,12 +1050,24 @@
             "state" : "translated",
             "value" : "此任务在此期间已发生更改。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任務在此期間已更改。"
+          }
         }
       }
     },
     "Your role in this shared project doesn't allow this change." : {
       "comment" : "Failed-write banner detail: the server refused the change with 403 forbidden (for example a viewer of a shared project).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يسمح دورك في هذا المشروع المشترك بهذا التغيير."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -796,6 +1090,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Votre rôle dans ce projet partagé ne permet pas cette modification."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस शेयर किए गए प्रोजेक्ट में आपकी भूमिका इस बदलाव की अनुमति नहीं देती।"
           }
         },
         "it" : {
@@ -826,6 +1126,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你在此共享项目中的角色不允许进行此更改。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你在此共享專案中的角色不允許這項更改。"
           }
         }
       }

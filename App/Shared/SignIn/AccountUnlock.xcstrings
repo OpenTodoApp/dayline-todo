@@ -4,6 +4,12 @@
     "Account" : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحساب"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -26,6 +32,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compte"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अकाउंट"
           }
         },
         "it" : {
@@ -57,12 +69,24 @@
             "state" : "translated",
             "value" : "账户"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帳號"
+          }
         }
       }
     },
     "Passphrase" : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عبارة المرور"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -85,6 +109,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Phrase secrète"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पासफ़्रेज़"
           }
         },
         "it" : {
@@ -116,12 +146,24 @@
             "state" : "translated",
             "value" : "密码短语"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密語"
+          }
         }
       }
     },
     "Recovery Key" : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مفتاح الاسترداد"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -144,6 +186,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clé de secours"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रिकवरी की"
           }
         },
         "it" : {
@@ -175,12 +223,24 @@
             "state" : "translated",
             "value" : "恢复密钥"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "復原密鑰"
+          }
         }
       }
     },
     "Unlock With" : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح القفل باستخدام"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -203,6 +263,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déverrouiller avec"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इससे अनलॉक करें"
           }
         },
         "it" : {
@@ -234,12 +300,24 @@
             "state" : "translated",
             "value" : "解锁方式"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解鎖方式"
+          }
         }
       }
     },
     "Encryption protects personal content. Shared projects stay unencrypted. Enter the passphrase or the recovery key you set up in the web app. Dayline doesn’t save either one." : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحمي التشفير المحتوى الشخصي. تبقى المشاريع المشتركة غير مشفّرة. أدخل عبارة المرور أو مفتاح الاسترداد الذي أعددته في تطبيق الويب. لا يحفظ Dayline أيًا منهما."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -262,6 +340,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le chiffrement protège le contenu personnel. Les projets partagés restent non chiffrés. Saisissez la phrase secrète ou la clé de secours configurée dans l’app web. Dayline n’enregistre ni l’une ni l’autre."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एन्क्रिप्शन निजी सामग्री की सुरक्षा करता है। शेयर किए गए प्रोजेक्ट अनएन्क्रिप्टेड रहते हैं। वेब ऐप में सेट किया गया पासफ़्रेज़ या रिकवरी की दर्ज करें। Dayline इनमें से किसी को सहेजता नहीं है।"
           }
         },
         "it" : {
@@ -293,12 +377,24 @@
             "state" : "translated",
             "value" : "加密可保护个人内容。共享项目保持不加密。请输入你在网页版中设置的密码短语或恢复密钥。Dayline 不会存储其中任何一个。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加密會保護個人內容。共享專案會保持未加密。請輸入你在網頁 App 中設定的密語或復原密鑰。Dayline 不會儲存其中任何一個。"
+          }
         }
       }
     },
     "Unlocking…" : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ فتح القفل…"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -321,6 +417,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déverrouillage…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अनलॉक हो रहा है…"
           }
         },
         "it" : {
@@ -352,12 +454,24 @@
             "state" : "translated",
             "value" : "正在解锁…"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在解鎖⋯"
+          }
         }
       }
     },
     "Unlock" : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح القفل"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -380,6 +494,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déverrouiller"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अनलॉक करें"
           }
         },
         "it" : {
@@ -411,12 +531,24 @@
             "state" : "translated",
             "value" : "解锁"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解鎖"
+          }
         }
       }
     },
     "Stop Unlocking" : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إيقاف فتح القفل"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -439,6 +571,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arrêter le déverrouillage"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अनलॉक करना रोकें"
           }
         },
         "it" : {
@@ -470,12 +608,24 @@
             "state" : "translated",
             "value" : "停止解锁"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止解鎖"
+          }
         }
       }
     },
     "Unlock Account" : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح قفل الحساب"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -498,6 +648,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déverrouiller le compte"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अकाउंट अनलॉक करें"
           }
         },
         "it" : {
@@ -529,12 +685,24 @@
             "state" : "translated",
             "value" : "解锁账户"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解鎖帳號"
+          }
         }
       }
     },
     "Cancel" : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إلغاء"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -557,6 +725,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annuler"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रद्द करें"
           }
         },
         "it" : {
@@ -588,12 +762,24 @@
             "state" : "translated",
             "value" : "取消"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
         }
       }
     },
     "Enter your passphrase." : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أدخل عبارة المرور."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -616,6 +802,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saisissez votre phrase secrète."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपना पासफ़्रेज़ दर्ज करें।"
           }
         },
         "it" : {
@@ -647,12 +839,24 @@
             "state" : "translated",
             "value" : "请输入你的密码短语。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輸入你的密語。"
+          }
         }
       }
     },
     "Enter your recovery key." : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أدخل مفتاح الاسترداد."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -675,6 +879,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saisissez votre clé de secours."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपनी रिकवरी की दर्ज करें।"
           }
         },
         "it" : {
@@ -706,12 +916,24 @@
             "state" : "translated",
             "value" : "请输入你的恢复密钥。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輸入你的復原密鑰。"
+          }
         }
       }
     },
     "That passphrase didn’t unlock this account." : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم تفتح عبارة المرور هذه قفل هذا الحساب."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -734,6 +956,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cette phrase secrète n’a pas déverrouillé ce compte."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "उस पासफ़्रेज़ से यह अकाउंट अनलॉक नहीं हुआ।"
           }
         },
         "it" : {
@@ -765,12 +993,24 @@
             "state" : "translated",
             "value" : "该密码短语无法解锁此账户。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "該密語無法解鎖此帳號。"
+          }
         }
       }
     },
     "That recovery key didn’t unlock this account." : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يفتح مفتاح الاسترداد هذا قفل هذا الحساب."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -793,6 +1033,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cette clé de secours n’a pas déverrouillé ce compte."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "उस रिकवरी की से यह अकाउंट अनलॉक नहीं हुआ।"
           }
         },
         "it" : {
@@ -824,12 +1070,24 @@
             "state" : "translated",
             "value" : "该恢复密钥无法解锁此账户。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "該復原密鑰無法解鎖此帳號。"
+          }
         }
       }
     },
     "Check it and try again." : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحقق منه وحاول مرة أخرى."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -852,6 +1110,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vérifiez-la et réessayez."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसे जाँचें और फिर से कोशिश करें।"
           }
         },
         "it" : {
@@ -883,12 +1147,24 @@
             "state" : "translated",
             "value" : "请检查后重试。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請檢查後再試一次。"
+          }
         }
       }
     },
     "The server answered for another account." : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استجاب الخادم لحساب آخر."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -911,6 +1187,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le serveur a répondu pour un autre compte."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सर्वर ने किसी दूसरे अकाउंट के लिए जवाब दिया।"
           }
         },
         "it" : {
@@ -942,12 +1224,24 @@
             "state" : "translated",
             "value" : "服务器返回了另一个账户的响应。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伺服器回應的是另一個帳號。"
+          }
         }
       }
     },
     "Sign in to this account again, then unlock it." : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سجّل الدخول إلى هذا الحساب مرة أخرى، ثم افتح قفله."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -970,6 +1264,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reconnectez-vous à ce compte, puis déverrouillez-le."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस अकाउंट में फिर से साइन इन करें, फिर इसे अनलॉक करें।"
           }
         },
         "it" : {
@@ -1001,12 +1301,24 @@
             "state" : "translated",
             "value" : "请重新登录此账户，然后再解锁。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請重新登入此帳號，然後將其解鎖。"
+          }
         }
       }
     },
     "This account isn’t available." : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا الحساب غير متوفر."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1029,6 +1341,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce compte n’est pas disponible."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह अकाउंट उपलब्ध नहीं है।"
           }
         },
         "it" : {
@@ -1060,12 +1378,24 @@
             "state" : "translated",
             "value" : "此账户不可用。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法使用此帳號。"
+          }
         }
       }
     },
     "It may have been signed out. Close this screen and try again." : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ربما تم تسجيل الخروج منه. أغلق هذه الشاشة وحاول مرة أخرى."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1088,6 +1418,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il a peut-être été déconnecté. Fermez cet écran et réessayez."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हो सकता है इससे साइन आउट हो गया हो। यह स्क्रीन बंद करें और फिर से कोशिश करें।"
           }
         },
         "it" : {
@@ -1119,12 +1455,24 @@
             "state" : "translated",
             "value" : "它可能已退出登录。请关闭此页面后重试。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它可能已被登出。請關閉此畫面並再試一次。"
+          }
         }
       }
     },
     "Encryption changed on the server while unlocking." : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تغيّر التشفير على الخادم أثناء فتح القفل."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1147,6 +1495,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le chiffrement a changé sur le serveur pendant le déverrouillage."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अनलॉक करते समय सर्वर पर एन्क्रिप्शन बदल गया।"
           }
         },
         "it" : {
@@ -1178,12 +1532,24 @@
             "state" : "translated",
             "value" : "解锁期间服务器上的加密设置发生了变化。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解鎖期間伺服器上的加密已更改。"
+          }
         }
       }
     },
     "Try again." : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حاول مرة أخرى."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1206,6 +1572,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Réessayez."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फिर से कोशिश करें।"
           }
         },
         "it" : {
@@ -1237,12 +1609,24 @@
             "state" : "translated",
             "value" : "请重试。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再試一次。"
+          }
         }
       }
     },
     "Unlocking was interrupted." : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمت مقاطعة فتح القفل."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1265,6 +1649,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le déverrouillage a été interrompu."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अनलॉक करना बाधित हुआ।"
           }
         },
         "it" : {
@@ -1296,12 +1686,24 @@
             "state" : "translated",
             "value" : "解锁已中断。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解鎖已中斷。"
+          }
         }
       }
     },
     "Dayline couldn’t unlock this account." : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر على Dayline فتح قفل هذا الحساب."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1324,6 +1726,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline n’a pas pu déverrouiller ce compte."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline यह अकाउंट अनलॉक नहीं कर सका।"
           }
         },
         "it" : {
@@ -1355,12 +1763,24 @@
             "state" : "translated",
             "value" : "Dayline 无法解锁此账户。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 無法解鎖此帳號。"
+          }
         }
       }
     },
     "Account Locked" : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحساب مقفل"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1383,6 +1803,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compte verrouillé"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अकाउंट लॉक है"
           }
         },
         "it" : {
@@ -1414,12 +1840,24 @@
             "state" : "translated",
             "value" : "账户已锁定"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帳號已鎖定"
+          }
         }
       }
     },
     "Unlock this account to see your tasks." : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افتح قفل هذا الحساب لرؤية مهامك."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1442,6 +1880,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déverrouillez ce compte pour voir vos tâches."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपने कार्य देखने के लिए यह अकाउंट अनलॉक करें।"
           }
         },
         "it" : {
@@ -1473,12 +1917,24 @@
             "state" : "translated",
             "value" : "解锁此账户以查看你的任务。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解鎖此帳號以查看你的任務。"
+          }
         }
       }
     },
     "The account or its encryption has changed. Check your account on the server." : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تغيّر الحساب أو تشفيره. تحقق من حسابك على الخادم."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1501,6 +1957,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le compte ou son chiffrement a changé. Vérifiez votre compte sur le serveur."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अकाउंट या उसका एन्क्रिप्शन बदल गया है। सर्वर पर अपना अकाउंट जाँचें।"
           }
         },
         "it" : {
@@ -1532,12 +1994,24 @@
             "state" : "translated",
             "value" : "此账户或其加密设置已更改。请在服务器上检查你的账户。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帳號或其加密已更改。請在伺服器上檢查你的帳號。"
+          }
         }
       }
     },
     "Connect to your server to verify this account." : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اتصل بخادمك للتحقق من هذا الحساب."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1560,6 +2034,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connectez-vous à votre serveur pour vérifier ce compte."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस अकाउंट को सत्यापित करने के लिए अपने सर्वर से कनेक्ट करें।"
           }
         },
         "it" : {
@@ -1591,12 +2071,24 @@
             "state" : "translated",
             "value" : "请连接到你的服务器以验证此账户。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連線到你的伺服器以驗證此帳號。"
+          }
         }
       }
     },
     "Try Again" : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعادة المحاولة"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1619,6 +2111,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Réessayer"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फिर से कोशिश करें"
           }
         },
         "it" : {
@@ -1650,12 +2148,24 @@
             "state" : "translated",
             "value" : "重试"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再試一次"
+          }
         }
       }
     },
     "Sign Out" : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تسجيل الخروج"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1678,6 +2188,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se déconnecter"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "साइन आउट करें"
           }
         },
         "it" : {
@@ -1709,12 +2225,24 @@
             "state" : "translated",
             "value" : "退出登录"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登出"
+          }
         }
       }
     },
     "Encrypted sync paused" : {
       "comment" : "Encrypted sync and sharing in Debug sessions.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم إيقاف المزامنة المشفّرة مؤقتًا"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1737,6 +2265,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Synchronisation chiffrée en pause"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एन्क्रिप्टेड सिंक रुका हुआ है"
           }
         },
         "it" : {
@@ -1768,12 +2302,24 @@
             "state" : "translated",
             "value" : "加密同步已暂停"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加密同步已暫停"
+          }
         }
       }
     },
     "Check project access before sharing these changes." : {
       "comment" : "Encrypted sync and sharing in Debug sessions.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحقق من الوصول إلى المشروع قبل مشاركة هذه التغييرات."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1796,6 +2342,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vérifiez l’accès au projet avant de partager ces modifications."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ये बदलाव शेयर करने से पहले प्रोजेक्ट ऐक्सेस जाँचें।"
           }
         },
         "it" : {
@@ -1827,12 +2379,24 @@
             "state" : "translated",
             "value" : "共享这些更改前，请检查项目的访问权限。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分享這些更改前，請先檢查專案取用權限。"
+          }
         }
       }
     },
     "Encrypted sync does not support this change yet." : {
       "comment" : "Encrypted sync and sharing in Debug sessions.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا تدعم المزامنة المشفّرة هذا التغيير بعد."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1855,6 +2419,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La synchronisation chiffrée ne prend pas encore en charge cette modification."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एन्क्रिप्टेड सिंक अभी इस बदलाव का समर्थन नहीं करता।"
           }
         },
         "it" : {
@@ -1886,12 +2456,24 @@
             "state" : "translated",
             "value" : "加密同步暂不支持此更改。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加密同步尚不支援這項更改。"
+          }
         }
       }
     },
     "Dayline could not verify the encrypted content." : {
       "comment" : "Encrypted sync and sharing in Debug sessions.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر على Dayline التحقق من المحتوى المشفّر."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1914,6 +2496,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline n’a pas pu vérifier le contenu chiffré."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline एन्क्रिप्टेड सामग्री को सत्यापित नहीं कर सका।"
           }
         },
         "it" : {
@@ -1945,12 +2533,24 @@
             "state" : "translated",
             "value" : "Dayline 无法验证加密内容。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 無法驗證加密內容。"
+          }
         }
       }
     },
     "A change is too large to sync after encryption." : {
       "comment" : "Encrypted sync and sharing in Debug sessions.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أحد التغييرات كبير جدًا للمزامنة بعد التشفير."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1973,6 +2573,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Une modification est trop volumineuse pour être synchronisée après chiffrement."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एन्क्रिप्शन के बाद एक बदलाव सिंक करने के लिए बहुत बड़ा है।"
           }
         },
         "it" : {
@@ -2004,12 +2610,24 @@
             "state" : "translated",
             "value" : "有一项更改加密后过大，无法同步。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "某項更改在加密後太大，無法同步。"
+          }
         }
       }
     },
     "Task" : {
       "comment" : "Encrypted sync and sharing in Debug sessions.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المهمة"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2032,6 +2650,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tâche"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य"
           }
         },
         "it" : {
@@ -2063,12 +2687,24 @@
             "state" : "translated",
             "value" : "任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任務"
+          }
         }
       }
     },
     "Shared project" : {
       "comment" : "Encrypted sync and sharing in Debug sessions.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مشروع مشترك"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2091,6 +2727,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Projet partagé"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शेयर किया गया प्रोजेक्ट"
           }
         },
         "it" : {
@@ -2122,12 +2764,24 @@
             "state" : "translated",
             "value" : "共享项目"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共享專案"
+          }
         }
       }
     },
     "Tasks including subtasks" : {
       "comment" : "Encrypted sync and sharing in Debug sessions.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المهام بما فيها المهام الفرعية"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2150,6 +2804,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tâches, sous-tâches comprises"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सबटास्क सहित कार्य"
           }
         },
         "it" : {
@@ -2181,12 +2841,24 @@
             "state" : "translated",
             "value" : "任务总数（含子任务）"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任務（含子任務）"
+          }
         }
       }
     },
     "Project members and the server can read these tasks and their notes without end-to-end encryption." : {
       "comment" : "Encrypted sync and sharing in Debug sessions.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكن لأعضاء المشروع والخادم قراءة هذه المهام وملاحظاتها دون تشفير تام بين الطرفين."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2209,6 +2881,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les membres du projet et le serveur peuvent lire ces tâches et leurs notes sans chiffrement de bout en bout."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट के सदस्य और सर्वर इन कार्यों और उनके नोट्स को एंड-टू-एंड एन्क्रिप्शन के बिना पढ़ सकते हैं।"
           }
         },
         "it" : {
@@ -2240,12 +2918,24 @@
             "state" : "translated",
             "value" : "这些任务及其备注将不再受端到端加密保护，项目成员和服务器均可读取。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "專案成員和伺服器可以在沒有端對端加密的情況下讀取這些任務及其附註。"
+          }
         }
       }
     },
     "Move and Share" : {
       "comment" : "Encrypted sync and sharing in Debug sessions.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نقل ومشاركة"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2268,6 +2958,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déplacer et partager"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ले जाएँ और शेयर करें"
           }
         },
         "it" : {
@@ -2299,12 +2995,24 @@
             "state" : "translated",
             "value" : "移动并共享"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移動並分享"
+          }
         }
       }
     },
     "Share tasks?" : {
       "comment" : "Encrypted sync and sharing in Debug sessions.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هل تريد مشاركة المهام؟"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2327,6 +3035,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Partager les tâches ?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य शेयर करने हैं?"
           }
         },
         "it" : {
@@ -2357,6 +3071,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "共享任务？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要分享任務嗎？"
           }
         }
       }

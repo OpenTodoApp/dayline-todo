@@ -4,6 +4,12 @@
     "%@ (%@)" : {
       "comment" : "A member in the Mac's assignee menu with their role: \"Alex (Owner)\".",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (%@)"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23,6 +29,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (%@)"
+          }
+        },
+        "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ (%@)"
@@ -57,12 +69,24 @@
             "state" : "translated",
             "value" : "%@（%@）"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@（%@）"
+          }
         }
       }
     },
     "Admin" : {
       "comment" : "Member picker: a member's role in a shared project.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مسؤول"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -85,6 +109,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Administrateur"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एडमिन"
           }
         },
         "it" : {
@@ -116,12 +146,24 @@
             "state" : "translated",
             "value" : "管理员"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "管理員"
+          }
         }
       }
     },
     "Assign" : {
       "comment" : "Mac Edit › Undo action name of an assignee change: “Undo Assign”.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تكليف"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -144,6 +186,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Attribution"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "असाइन करें"
           }
         },
         "it" : {
@@ -175,12 +223,24 @@
             "state" : "translated",
             "value" : "指派"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "指派"
+          }
         }
       }
     },
     "Assigned to me" : {
       "comment" : "Built-in list next to Today and Upcoming: open tasks assigned to you. Wording of the OpenTodo web app.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المكلَّفة لي"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -203,6 +263,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Attribuées à moi"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मुझे असाइन किए गए"
           }
         },
         "it" : {
@@ -234,12 +300,24 @@
             "state" : "translated",
             "value" : "指派给我"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "指派給我"
+          }
         }
       }
     },
     "Assignee" : {
       "comment" : "Task detail row and member picker title: who the task is assigned to. Wording of the OpenTodo web app.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المكلَّف"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -262,6 +340,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Responsable"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "असाइनी"
           }
         },
         "it" : {
@@ -293,12 +377,24 @@
             "state" : "translated",
             "value" : "负责人"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "負責人"
+          }
         }
       }
     },
     "Assignee changed" : {
       "comment" : "Undo toast after the task was assigned or unassigned.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم تغيير المكلَّف"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -321,6 +417,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Responsable modifié"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "असाइनी बदला गया"
           }
         },
         "it" : {
@@ -352,12 +454,24 @@
             "state" : "translated",
             "value" : "负责人已更改"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "負責人已更改"
+          }
         }
       }
     },
     "Editor" : {
       "comment" : "Member picker: a member's role in a shared project.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "محرر"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -380,6 +494,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Éditeur"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एडिटर"
           }
         },
         "it" : {
@@ -411,12 +531,24 @@
             "state" : "translated",
             "value" : "编辑者"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編輯者"
+          }
         }
       }
     },
     "In a personal project only you can be assigned." : {
       "comment" : "Member picker footer for a task in the Inbox or a project that is not shared.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في المشروع الشخصي يمكن تكليفك أنت فقط."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -439,6 +571,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dans un projet personnel, vous seul pouvez être attribué."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "निजी प्रोजेक्ट में केवल आपको असाइन किया जा सकता है।"
           }
         },
         "it" : {
@@ -470,12 +608,24 @@
             "state" : "translated",
             "value" : "在个人项目中，只能指派给你自己。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在個人專案中只能指派給你自己。"
+          }
         }
       }
     },
     "Nothing is assigned to you." : {
       "comment" : "Assigned to me, empty. Wording of the OpenTodo web app.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يوجد شيء مكلَّف لك."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -498,6 +648,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rien ne vous est attribué."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपको कुछ भी असाइन नहीं किया गया है।"
           }
         },
         "it" : {
@@ -529,12 +685,24 @@
             "state" : "translated",
             "value" : "没有指派给你的任务。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有指派給你的任務。"
+          }
         }
       }
     },
     "Owner" : {
       "comment" : "Member picker: a member's role in a shared project.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المالك"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -557,6 +725,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Propriétaire"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मालिक"
           }
         },
         "it" : {
@@ -588,12 +762,24 @@
             "state" : "translated",
             "value" : "所有者"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "擁有者"
+          }
         }
       }
     },
     "Shared project" : {
       "comment" : "VoiceOver label of the people symbol next to a shared project's name.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مشروع مشترك"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -616,6 +802,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Projet partagé"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शेयर किया गया प्रोजेक्ट"
           }
         },
         "it" : {
@@ -647,12 +839,24 @@
             "state" : "translated",
             "value" : "共享项目"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共享專案"
+          }
         }
       }
     },
     "Show tasks assigned to others" : {
       "comment" : "Today and Upcoming menu switch: also list tasks assigned to other members. Synced with the account.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عرض المهام المكلَّف بها آخرون"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -675,6 +879,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Afficher les tâches attribuées à d’autres"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दूसरों को असाइन किए गए कार्य दिखाएँ"
           }
         },
         "it" : {
@@ -706,12 +916,24 @@
             "state" : "translated",
             "value" : "显示指派给他人的任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示指派給他人的任務"
+          }
         }
       }
     },
     "Someone else" : {
       "comment" : "Assignee who is not a member of the task's project as last synced.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شخص آخر"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -734,6 +956,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quelqu’un d’autre"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई और"
           }
         },
         "it" : {
@@ -765,11 +993,23 @@
             "state" : "translated",
             "value" : "其他人"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他人"
+          }
         }
       }
     },
     "This project is archived. Restore it to change it." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا المشروع مؤرشف. استعده لتغييره."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -792,6 +1032,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce projet est archivé. Restaurez-le pour le modifier."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह प्रोजेक्ट आर्काइव है। इसे बदलने के लिए रीस्टोर करें।"
           }
         },
         "it" : {
@@ -823,12 +1069,24 @@
             "state" : "translated",
             "value" : "此项目已归档。请恢复后再更改。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此專案已封存。請先回復再更改。"
+          }
         }
       }
     },
     "Unassigned" : {
       "comment" : "Assignee row and member picker: nobody is assigned.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير مكلَّفة"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -851,6 +1109,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non attribuée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "असाइन नहीं किया गया"
           }
         },
         "it" : {
@@ -882,12 +1146,24 @@
             "state" : "translated",
             "value" : "未指派"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未指派"
+          }
         }
       }
     },
     "Viewer" : {
       "comment" : "Member picker: a member's role in a shared project.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مشاهد"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -910,6 +1186,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lecteur"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "व्यूअर"
           }
         },
         "it" : {
@@ -941,12 +1223,24 @@
             "state" : "translated",
             "value" : "查看者"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檢視者"
+          }
         }
       }
     },
     "You" : {
       "comment" : "Assignee row and member picker: the signed-in user.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أنت"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -969,6 +1263,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आप"
           }
         },
         "it" : {
@@ -1000,12 +1300,24 @@
             "state" : "translated",
             "value" : "你"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你"
+          }
         }
       }
     },
     "You can only view this project, so its tasks can't be changed." : {
       "comment" : "Write-failure banner: a change in a project where you are a viewer was refused.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكنك عرض هذا المشروع فقط، لذلك لا يمكن تغيير مهامه."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1028,6 +1340,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous pouvez seulement consulter ce projet, ses tâches ne peuvent donc pas être modifiées."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आप इस प्रोजेक्ट को केवल देख सकते हैं, इसलिए इसके कार्य बदले नहीं जा सकते।"
           }
         },
         "it" : {
@@ -1059,12 +1377,24 @@
             "state" : "translated",
             "value" : "你只能查看此项目，因此无法更改其中的任务。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你只能檢視此專案，因此無法更改其任務。"
+          }
         }
       }
     },
     "You can view this project" : {
       "comment" : "Note at the top of a shared project where you are a viewer: no add field, no editing.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكنك عرض هذا المشروع"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1087,6 +1417,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous pouvez consulter ce projet"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आप यह प्रोजेक्ट देख सकते हैं"
           }
         },
         "it" : {
@@ -1117,6 +1453,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你可以查看此项目"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你可以檢視此專案"
           }
         }
       }

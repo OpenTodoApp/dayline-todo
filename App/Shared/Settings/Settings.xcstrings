@@ -3,6 +3,12 @@
   "strings" : {
     "Start page": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صفحة البدء"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -25,6 +31,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Page de démarrage"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "शुरुआती पेज"
           }
         },
         "it": {
@@ -56,11 +68,23 @@
             "state": "translated",
             "value": "起始页"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "起始頁面"
+          }
         }
       }
     },
     "Applies to new windows on this device. Existing windows reopen where you left off.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ينطبق على النوافذ الجديدة على هذا الجهاز. تُعاد فتح النوافذ الحالية حيث توقفت."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -83,6 +107,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "S’applique aux nouvelles fenêtres sur cet appareil. Les fenêtres existantes se rouvrent là où vous les avez laissées."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस डिवाइस पर नई विंडो पर लागू होता है। मौजूदा विंडो वहीं फिर से खुलती हैं जहाँ आपने छोड़ा था।"
           }
         },
         "it": {
@@ -114,11 +144,23 @@
             "state": "translated",
             "value": "适用于此设备上的新窗口。现有窗口会在你上次离开的位置重新打开。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "套用到此裝置上的新視窗。現有視窗會在你上次離開的地方重新打開。"
+          }
         }
       }
     },
     "Test purchase complete. You haven’t been charged.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اكتمل الشراء التجريبي. لم يتم تحصيل أي مبلغ منك."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -141,6 +183,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Achat test effectué. Vous n’avez pas été débité."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "टेस्ट खरीदारी पूरी हुई। आपसे कोई शुल्क नहीं लिया गया है।"
           }
         },
         "it": {
@@ -172,11 +220,23 @@
             "state": "translated",
             "value": "测试购买已完成。你未被扣费。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "測試購買完成。你尚未被收費。"
+          }
         }
       }
     },
     "Support Dayline": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ادعم Dayline"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -199,6 +259,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Soutenir Dayline"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline को सपोर्ट करें"
           }
         },
         "it": {
@@ -230,11 +296,23 @@
             "state": "translated",
             "value": "支持 Dayline"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支持 Dayline"
+          }
         }
       }
     },
     "Dayline is free and open source. A one-time tip helps fund development. All features stay free.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline مجاني ومفتوح المصدر. يساعد الدعم لمرة واحدة في تمويل التطوير. تبقى جميع الميزات مجانية."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -257,6 +335,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dayline est gratuite et open source. Un pourboire unique aide à financer son développement. Toutes les fonctionnalités restent gratuites."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline मुफ़्त और ओपन सोर्स है। एक बार की टिप डेवलपमेंट को फ़ंड करने में मदद करती है। सभी सुविधाएँ मुफ़्त रहती हैं।"
           }
         },
         "it": {
@@ -288,11 +372,23 @@
             "state": "translated",
             "value": "Dayline 免费且开源。一次性打赏可以帮助支持开发。所有功能都将保持免费。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline 免費且開放原始碼。一次性的小額贊助有助於資助開發。所有功能都會保持免費。"
+          }
         }
       }
     },
     "Thank you for supporting Dayline!": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شكرًا لدعمك Dayline!"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -315,6 +411,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Merci de soutenir Dayline !"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline को सपोर्ट करने के लिए धन्यवाद!"
           }
         },
         "it": {
@@ -346,11 +448,23 @@
             "state": "translated",
             "value": "感谢你支持 Dayline！"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "感謝你支持 Dayline！"
+          }
         }
       }
     },
     "Your purchase is awaiting approval.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عملية الشراء في انتظار الموافقة."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -373,6 +487,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Votre achat est en attente d’approbation."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपकी खरीदारी स्वीकृति की प्रतीक्षा में है।"
           }
         },
         "it": {
@@ -404,11 +524,23 @@
             "state": "translated",
             "value": "你的购买正在等待批准。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的購買正在等待批准。"
+          }
         }
       }
     },
     "The purchase couldn’t be verified. Check your App Store purchase history.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر التحقق من عملية الشراء. تحقق من سجل مشترياتك في App Store."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -431,6 +563,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "L’achat n’a pas pu être vérifié. Consultez votre historique d’achats sur l’App Store."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "खरीदारी सत्यापित नहीं की जा सकी। अपना App Store खरीदारी इतिहास देखें।"
           }
         },
         "it": {
@@ -462,11 +600,23 @@
             "state": "translated",
             "value": "无法验证此次购买。请检查你的 App Store 购买记录。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法驗證此購買項目。請檢查你的 App Store 購買記錄。"
+          }
         }
       }
     },
     "Processing purchase…": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ معالجة عملية الشراء…"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -489,6 +639,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Traitement de l’achat…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "खरीदारी प्रोसेस हो रही है…"
           }
         },
         "it": {
@@ -520,11 +676,23 @@
             "state": "translated",
             "value": "正在处理购买…"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在處理購買⋯"
+          }
         }
       }
     },
     "The purchase couldn’t be completed.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر إتمام عملية الشراء."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -547,6 +715,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "L’achat n’a pas pu être effectué."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "खरीदारी पूरी नहीं की जा सकी।"
           }
         },
         "it": {
@@ -578,11 +752,23 @@
             "state": "translated",
             "value": "无法完成购买。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法完成購買。"
+          }
         }
       }
     },
     "In-app purchases are disabled on this device.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عمليات الشراء داخل التطبيق معطّلة على هذا الجهاز."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -605,6 +791,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les achats intégrés sont désactivés sur cet appareil."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस डिवाइस पर इन-ऐप खरीदारी अक्षम है।"
           }
         },
         "it": {
@@ -636,11 +828,23 @@
             "state": "translated",
             "value": "此设备已停用 App 内购买。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此裝置已停用 App 內購買。"
+          }
         }
       }
     },
     "Tips are currently unavailable.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الدعم غير متوفر حاليًا."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -663,6 +867,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les pourboires sont actuellement indisponibles."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "टिप अभी उपलब्ध नहीं हैं।"
           }
         },
         "it": {
@@ -694,11 +904,23 @@
             "state": "translated",
             "value": "打赏功能当前不可用。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前無法使用贊助。"
+          }
         }
       }
     },
     "Try Again": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعادة المحاولة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -721,6 +943,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Réessayer"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फिर से कोशिश करें"
           }
         },
         "it": {
@@ -752,11 +980,23 @@
             "state": "translated",
             "value": "重试"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再試一次"
+          }
         }
       }
     },
     "This shared task is waiting on this device. Edit it to fit before saving.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذه المهمة المشتركة في الانتظار على هذا الجهاز. حرّرها لتتناسب مع الحدود قبل الحفظ."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -779,6 +1019,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cette tâche partagée attend sur cet appareil. Modifiez-la pour qu’elle tienne avant de l’enregistrer."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह शेयर किया गया कार्य इस डिवाइस पर प्रतीक्षा में है। सहेजने से पहले इसे सीमा में लाने के लिए संपादित करें।"
           }
         },
         "it": {
@@ -810,11 +1056,23 @@
             "state": "translated",
             "value": "这个共享的任务正在此设备上等待处理。请先编辑使其符合要求再存储。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此共享的任務正在此裝置上等待。請先編輯使其符合限制再儲存。"
+          }
         }
       }
     },
     "Task title": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عنوان المهمة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -837,6 +1095,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Titre de la tâche"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कार्य का शीर्षक"
           }
         },
         "it": {
@@ -868,11 +1132,23 @@
             "state": "translated",
             "value": "任务标题"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任務標題"
+          }
         }
       }
     },
     "Task notes": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملاحظات المهمة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -895,6 +1171,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Notes de la tâche"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कार्य के नोट्स"
           }
         },
         "it": {
@@ -926,11 +1208,23 @@
             "state": "translated",
             "value": "任务备注"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任務附註"
+          }
         }
       }
     },
     "The title is too long to sync.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العنوان طويل جدًا للمزامنة."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -953,6 +1247,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le titre est trop long pour être synchronisé."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "शीर्षक सिंक करने के लिए बहुत लंबा है।"
           }
         },
         "it": {
@@ -984,11 +1284,23 @@
             "state": "translated",
             "value": "标题过长，无法同步。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "標題太長，無法同步。"
+          }
         }
       }
     },
     "The notes are too long to sync.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الملاحظات طويلة جدًا للمزامنة."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1011,6 +1323,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les notes sont trop longues pour être synchronisées."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नोट्स सिंक करने के लिए बहुत लंबे हैं।"
           }
         },
         "it": {
@@ -1042,11 +1360,23 @@
             "state": "translated",
             "value": "备注过长，无法同步。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "附註太長，無法同步。"
+          }
         }
       }
     },
     "Copy Text": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسخ النص"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1069,6 +1399,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copier le texte"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "टेक्स्ट कॉपी करें"
           }
         },
         "it": {
@@ -1100,11 +1436,23 @@
             "state": "translated",
             "value": "拷贝文本"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拷貝文字"
+          }
         }
       }
     },
     "Save to Inbox": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حفظ في صندوق الوارد"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1127,6 +1475,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enregistrer dans la boîte de réception"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इनबॉक्स में सहेजें"
           }
         },
         "it": {
@@ -1158,11 +1512,23 @@
             "state": "translated",
             "value": "存储到收件箱"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "儲存到收件匣"
+          }
         }
       }
     },
     "Review Shared Task": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مراجعة المهمة المشتركة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1185,6 +1551,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vérifier la tâche partagée"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "शेयर किए गए कार्य की समीक्षा करें"
           }
         },
         "it": {
@@ -1216,11 +1588,23 @@
             "state": "translated",
             "value": "检查共享的任务"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "檢閱共享的任務"
+          }
         }
       }
     },
     "Couldn’t update the shared task. Copy your edits before leaving.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر تحديث المهمة المشتركة. انسخ تعديلاتك قبل المغادرة."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1243,6 +1627,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Impossible de mettre à jour la tâche partagée. Copiez vos modifications avant de quitter."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "शेयर किया गया कार्य अपडेट नहीं किया जा सका। जाने से पहले अपने संपादन कॉपी कर लें।"
           }
         },
         "it": {
@@ -1274,11 +1664,23 @@
             "state": "translated",
             "value": "无法更新共享的任务。离开前请拷贝你的编辑内容。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法更新共享的任務。離開前請先拷貝你的編輯內容。"
+          }
         }
       }
     },
     "App sounds": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أصوات التطبيق"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1301,6 +1703,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sons de l’app"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ऐप ध्वनियाँ"
           }
         },
         "it": {
@@ -1332,11 +1740,23 @@
             "state": "translated",
             "value": "应用声音"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App 音效"
+          }
         }
       }
     },
     "Cork": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فلين"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1359,6 +1779,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Liège"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कॉर्क"
           }
         },
         "it": {
@@ -1390,11 +1816,23 @@
             "state": "translated",
             "value": "软木"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "軟木塞"
+          }
         }
       }
     },
     "Pearl": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لؤلؤ"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1417,6 +1855,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Perle"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मोती"
           }
         },
         "it": {
@@ -1448,11 +1892,23 @@
             "state": "translated",
             "value": "珍珠"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "珍珠"
+          }
         }
       }
     },
     "Completion sound": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صوت الإكمال"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1475,6 +1931,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Son d’achèvement"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पूरा होने की ध्वनि"
           }
         },
         "it": {
@@ -1506,11 +1968,23 @@
             "state": "translated",
             "value": "完成音效"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成音效"
+          }
         }
       }
     },
     "Haptic feedback": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ردود الفعل اللمسية"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1533,6 +2007,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Retour haptique"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हैप्टिक फ़ीडबैक"
           }
         },
         "it": {
@@ -1564,12 +2044,24 @@
             "state": "translated",
             "value": "触感反馈"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "觸覺回饋"
+          }
         }
       }
     },
     "%@ %@" : {
       "comment" : "A sync line: its symbol inline before its title, e.g. \"Last synced\".",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1589,6 +2081,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ %2$@"
@@ -1623,11 +2121,23 @@
             "state" : "translated",
             "value" : "%1$@ %2$@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
         }
       }
     },
     "1. In the Shortcuts app, make a shortcut with Dayline's “New Task” action." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. في تطبيق الاختصارات، أنشئ اختصارًا باستخدام إجراء «مهمة جديدة» من Dayline."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1650,6 +2160,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1. Dans l’app Raccourcis, créez un raccourci avec l’action « Nouvelle tâche » de Dayline."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. शॉर्टकट्स ऐप में, Dayline की “नया कार्य” कार्रवाई से एक शॉर्टकट बनाएँ।"
           }
         },
         "it" : {
@@ -1681,11 +2197,23 @@
             "state" : "translated",
             "value" : "1. 在“快捷指令” App 中，使用 Dayline 的“新任务”操作创建一个快捷指令。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. 在「捷徑」App 中，使用 Dayline 的「新任務」動作製作捷徑。"
+          }
         }
       }
     },
     "2. Open the shortcut's details and choose Add Keyboard Shortcut." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. افتح تفاصيل الاختصار واختر «إضافة اختصار لوحة مفاتيح»."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1708,6 +2236,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "2. Ouvrez les détails du raccourci et choisissez Ajouter un raccourci clavier."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. शॉर्टकट का विवरण खोलें और “कीबोर्ड शॉर्टकट जोड़ें” चुनें।"
           }
         },
         "it" : {
@@ -1739,11 +2273,23 @@
             "state" : "translated",
             "value" : "2. 打开该快捷指令的详细信息，然后选择“添加键盘快捷键”。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. 打開捷徑的詳細資訊，然後選擇「加入鍵盤快速鍵」。"
+          }
         }
       }
     },
     "3. Press the keys you want, for example ⌃⌥⌘N." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. اضغط على المفاتيح التي تريدها، مثل ⌃⌥⌘N."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1766,6 +2312,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "3. Appuyez sur les touches souhaitées, par exemple ⌃⌥⌘N."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. अपनी पसंद की कुंजियाँ दबाएँ, उदाहरण के लिए ⌃⌥⌘N।"
           }
         },
         "it" : {
@@ -1797,11 +2349,23 @@
             "state" : "translated",
             "value" : "3. 按下你想要的按键，例如 ⌃⌥⌘N。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. 按下你想要的按鍵，例如 ⌃⌥⌘N。"
+          }
         }
       }
     },
     "A Dayline menu command uses this shortcut." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم أمر قائمة في Dayline هذا الاختصار."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1824,6 +2388,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Une commande de menu de Dayline utilise ce raccourci."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline का एक मेनू कमांड इस शॉर्टकट का उपयोग करता है।"
           }
         },
         "it" : {
@@ -1855,11 +2425,23 @@
             "state" : "translated",
             "value" : "Dayline 的某个菜单命令正在使用此快捷键。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 的選單指令使用此快速鍵。"
+          }
         }
       }
     },
     "About" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حول"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1882,6 +2464,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "À propos"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "परिचय"
           }
         },
         "it" : {
@@ -1913,11 +2501,23 @@
             "state" : "translated",
             "value" : "关于"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關於"
+          }
         }
       }
     },
     "Accent colour" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لون التمييز"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1940,6 +2540,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couleur d’accentuation"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऐक्सेंट रंग"
           }
         },
         "it" : {
@@ -1971,11 +2577,23 @@
             "state" : "translated",
             "value" : "强调色"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "強調色"
+          }
         }
       }
     },
     "Account" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحساب"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1998,6 +2616,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compte"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अकाउंट"
           }
         },
         "it" : {
@@ -2029,11 +2653,23 @@
             "state" : "translated",
             "value" : "账户"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帳號"
+          }
         }
       }
     },
     "Account & Server" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحساب والخادم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2056,6 +2692,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compte et serveur"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अकाउंट और सर्वर"
           }
         },
         "it" : {
@@ -2087,11 +2729,23 @@
             "state" : "translated",
             "value" : "账户与服务器"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帳號與伺服器"
+          }
         }
       }
     },
     "Account and Settings" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحساب والإعدادات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2114,6 +2768,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compte et réglages"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अकाउंट और सेटिंग्ज़"
           }
         },
         "it" : {
@@ -2145,11 +2805,23 @@
             "state" : "translated",
             "value" : "账户与设置"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帳號與設定"
+          }
         }
       }
     },
     "Address search" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البحث عن العناوين"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2172,6 +2844,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recherche d’adresses"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पता खोज"
           }
         },
         "it" : {
@@ -2203,11 +2881,23 @@
             "state" : "translated",
             "value" : "地址搜索"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "地址搜尋"
+          }
         }
       }
     },
     "Dayline is a client for OpenTodo servers and part of the OpenTodo organisation on GitHub. Some of its logic is adapted from OpenTodo." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline هو عميل لخوادم OpenTodo وجزء من مؤسسة OpenTodo على GitHub. بعض منطقه مقتبس من OpenTodo."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2230,6 +2920,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline est un client pour les serveurs OpenTodo et fait partie de l’organisation OpenTodo sur GitHub. Une partie de sa logique est adaptée d’OpenTodo."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline OpenTodo सर्वरों के लिए एक क्लाइंट है और GitHub पर OpenTodo संगठन का हिस्सा है। इसका कुछ लॉजिक OpenTodo से लिया गया है।"
           }
         },
         "it" : {
@@ -2261,11 +2957,23 @@
             "state" : "translated",
             "value" : "Dayline 是 OpenTodo 服务器的客户端，也是 GitHub 上 OpenTodo 组织的一部分。其部分逻辑改编自 OpenTodo。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 是 OpenTodo 伺服器的用戶端，也是 GitHub 上 OpenTodo 組織的一部分。其部分邏輯改編自 OpenTodo。"
+          }
         }
       }
     },
     "Another app already uses this shortcut. Choose another one." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم تطبيق آخر هذا الاختصار بالفعل. اختر اختصارًا آخر."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2288,6 +2996,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Une autre app utilise déjà ce raccourci. Choisissez-en un autre."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई दूसरा ऐप पहले से इस शॉर्टकट का उपयोग करता है। कोई दूसरा चुनें।"
           }
         },
         "it" : {
@@ -2319,11 +3033,23 @@
             "state" : "translated",
             "value" : "另一个应用已在使用此快捷键。请另选一个。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另一個 App 已使用此快速鍵。請選擇其他快速鍵。"
+          }
         }
       }
     },
     "App Icon" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أيقونة التطبيق"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2346,6 +3072,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Icône de l’app"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऐप आइकन"
           }
         },
         "it" : {
@@ -2377,11 +3109,23 @@
             "state" : "translated",
             "value" : "应用图标"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 圖像"
+          }
         }
       }
     },
     "App Shortcuts" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختصارات التطبيق"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2404,6 +3148,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Raccourcis de l’app"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऐप शॉर्टकट्स"
           }
         },
         "it" : {
@@ -2435,11 +3185,23 @@
             "state" : "translated",
             "value" : "应用快捷指令"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 捷徑"
+          }
         }
       }
     },
     "Appearance" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المظهر"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2462,6 +3224,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apparence"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रूप"
           }
         },
         "it" : {
@@ -2493,12 +3261,24 @@
             "state" : "translated",
             "value" : "外观"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外觀"
+          }
         }
       }
     },
     "Apple Maps" : {
       "comment" : "Settings › Privacy: where Open in Maps sends a place.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خرائط Apple"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2521,6 +3301,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plans"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple मैप्स"
           }
         },
         "it" : {
@@ -2552,11 +3338,23 @@
             "state" : "translated",
             "value" : "Apple 地图"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 地圖"
+          }
         }
       }
     },
     "Apple Watch" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2576,6 +3374,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch"
+          }
+        },
+        "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Watch"
@@ -2610,11 +3414,23 @@
             "state" : "translated",
             "value" : "Apple Watch"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch"
+          }
         }
       }
     },
     "Apps use this shortcut for full screen." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تستخدم التطبيقات هذا الاختصار لملء الشاشة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2637,6 +3453,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les apps utilisent ce raccourci pour le plein écran."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऐप्स इस शॉर्टकट का उपयोग फ़ुल स्क्रीन के लिए करती हैं।"
           }
         },
         "it" : {
@@ -2668,11 +3490,23 @@
             "state" : "translated",
             "value" : "应用使用此快捷键进入全屏。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 使用此快速鍵進入全螢幕。"
+          }
         }
       }
     },
     "Apps use this shortcut to hide other apps." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تستخدم التطبيقات هذا الاختصار لإخفاء التطبيقات الأخرى."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2695,6 +3529,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les apps utilisent ce raccourci pour masquer les autres apps."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऐप्स इस शॉर्टकट का उपयोग दूसरी ऐप्स छिपाने के लिए करती हैं।"
           }
         },
         "it" : {
@@ -2726,11 +3566,23 @@
             "state" : "translated",
             "value" : "应用使用此快捷键隐藏其他应用。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 使用此快速鍵隱藏其他 App。"
+          }
         }
       }
     },
     "Changes to the demo data aren't kept when Dayline quits. Signing in to your server replaces it." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يتم الاحتفاظ بالتغييرات على البيانات التجريبية عند إنهاء Dayline. يؤدي تسجيل الدخول إلى خادمك إلى استبدالها."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2753,6 +3605,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les modifications des données de démonstration ne sont pas conservées lorsque Dayline quitte. Se connecter à votre serveur les remplace."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline बंद होने पर डेमो डेटा में किए गए बदलाव नहीं रखे जाते। अपने सर्वर में साइन इन करने पर यह बदल जाता है।"
           }
         },
         "it" : {
@@ -2784,11 +3642,23 @@
             "state" : "translated",
             "value" : "Dayline 退出后不会保留对演示数据的更改。登录你的服务器后，演示数据将被替换。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 結束時不會保留對展示資料的更改。登入你的伺服器後會取代展示資料。"
+          }
         }
       }
     },
     "Clear" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مسح"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2811,6 +3681,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Effacer"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "साफ़ करें"
           }
         },
         "it" : {
@@ -2842,11 +3718,23 @@
             "state" : "translated",
             "value" : "清除"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除"
+          }
         }
       }
     },
     "Cloudflare sign-in needed" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يلزم تسجيل الدخول إلى Cloudflare"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2869,6 +3757,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connexion Cloudflare requise"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cloudflare साइन-इन ज़रूरी है"
           }
         },
         "it" : {
@@ -2900,11 +3794,23 @@
             "state" : "translated",
             "value" : "需要登录 Cloudflare"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要 Cloudflare 登入"
+          }
         }
       }
     },
     "Colour" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اللون"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2927,6 +3833,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couleur"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रंग"
           }
         },
         "it" : {
@@ -2958,11 +3870,23 @@
             "state" : "translated",
             "value" : "颜色"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顏色"
+          }
         }
       }
     },
     "Coming later" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قريبًا"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2985,6 +3909,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prochainement"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बाद में आएगा"
           }
         },
         "it" : {
@@ -3016,11 +3946,23 @@
             "state" : "translated",
             "value" : "即将推出"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "稍後推出"
+          }
         }
       }
     },
     "Compact" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مضغوط"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3043,6 +3985,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compact"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कॉम्पैक्ट"
           }
         },
         "it" : {
@@ -3074,12 +4022,24 @@
             "state" : "translated",
             "value" : "紧凑"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "緊湊"
+          }
         }
       }
     },
     "Complete subtasks with parent" : {
       "comment" : "The switch for the account's choice what completing a parent does to its open subtasks (synced to every device); wording of the web app.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إكمال المهام الفرعية مع المهمة الرئيسية"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3102,6 +4062,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminer les sous-tâches avec la tâche parente"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पैरेंट के साथ सबटास्क पूरे करें"
           }
         },
         "it" : {
@@ -3133,11 +4099,23 @@
             "state" : "translated",
             "value" : "完成父任务时一并完成子任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "子任務隨上層任務完成"
+          }
         }
       }
     },
     "Connect a Server…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الاتصال بخادم…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3160,6 +4138,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connecter un serveur…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सर्वर कनेक्ट करें…"
           }
         },
         "it" : {
@@ -3191,11 +4175,23 @@
             "state" : "translated",
             "value" : "连接服务器…"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連接伺服器⋯"
+          }
         }
       }
     },
     "Connected" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متصل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3218,6 +4214,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connecté"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कनेक्टेड"
           }
         },
         "it" : {
@@ -3249,11 +4251,23 @@
             "state" : "translated",
             "value" : "已连接"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已連線"
+          }
         }
       }
     },
     "Connecting…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ الاتصال…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3276,6 +4290,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connexion…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कनेक्ट हो रहा है…"
           }
         },
         "it" : {
@@ -3307,11 +4327,23 @@
             "state" : "translated",
             "value" : "正在连接…"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在連線⋯"
+          }
         }
       }
     },
     "Connection" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الاتصال"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3334,6 +4366,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connexion"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कनेक्शन"
           }
         },
         "it" : {
@@ -3365,11 +4403,23 @@
             "state" : "translated",
             "value" : "连接"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連線"
+          }
         }
       }
     },
     "Copied" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم النسخ"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3392,6 +4442,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copié"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कॉपी किया गया"
           }
         },
         "it" : {
@@ -3423,11 +4479,23 @@
             "state" : "translated",
             "value" : "已拷贝"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已拷貝"
+          }
         }
       }
     },
     "Copy Diagnostics" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نسخ بيانات التشخيص"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3450,6 +4518,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copier les diagnostics"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डायग्नोस्टिक्स कॉपी करें"
           }
         },
         "it" : {
@@ -3481,11 +4555,23 @@
             "state" : "translated",
             "value" : "拷贝诊断信息"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拷貝診斷資料"
+          }
         }
       }
     },
     "Day starts at" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يبدأ اليوم في"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3508,6 +4594,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La journée commence à"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दिन शुरू होता है"
           }
         },
         "it" : {
@@ -3539,11 +4631,23 @@
             "state" : "translated",
             "value" : "一天开始于"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一天開始於"
+          }
         }
       }
     },
     "Demo data" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البيانات التجريبية"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3566,6 +4670,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Données de démonstration"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डेमो डेटा"
           }
         },
         "it" : {
@@ -3597,11 +4707,23 @@
             "state" : "translated",
             "value" : "演示数据"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "展示資料"
+          }
         }
       }
     },
     "Diagnostics" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التشخيص"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3624,6 +4746,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diagnostics"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डायग्नोस्टिक्स"
           }
         },
         "it" : {
@@ -3655,11 +4783,23 @@
             "state" : "translated",
             "value" : "诊断"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "診斷資料"
+          }
         }
       }
     },
     "Diagnostics copied" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم نسخ بيانات التشخيص"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3682,6 +4822,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diagnostics copiés"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डायग्नोस्टिक्स कॉपी किए गए"
           }
         },
         "it" : {
@@ -3713,11 +4859,23 @@
             "state" : "translated",
             "value" : "已拷贝诊断信息"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已拷貝診斷資料"
+          }
         }
       }
     },
     "Done" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3740,6 +4898,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हो गया"
           }
         },
         "it" : {
@@ -3771,11 +4935,23 @@
             "state" : "translated",
             "value" : "完成"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
+          }
         }
       }
     },
     "Every colour stays readable in light and dark mode and with Increase Contrast. Red, orange and green are kept for priorities, deadlines and sync status." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يبقى كل لون مقروءًا في الوضعين الفاتح والداكن ومع «زيادة التباين». الأحمر والبرتقالي والأخضر محجوزة للأولويات والمواعيد النهائية وحالة المزامنة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3798,6 +4974,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chaque couleur reste lisible en mode clair et sombre et avec Augmenter le contraste. Le rouge, l’orange et le vert sont réservés aux priorités, aux échéances et à l’état de synchronisation."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर रंग लाइट और डार्क मोड में और “कंट्रास्ट बढ़ाएँ” के साथ पढ़ने योग्य रहता है। लाल, नारंगी और हरा प्राथमिकताओं, डेडलाइन और सिंक स्थिति के लिए रखे गए हैं।"
           }
         },
         "it" : {
@@ -3829,11 +5011,23 @@
             "state" : "translated",
             "value" : "每种颜色在浅色模式、深色模式以及开启“增强对比度”时都清晰可读。红色、橙色和绿色保留给优先级、截止日期和同步状态使用。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每種顏色在淺色和深色模式以及「增加對比」下都能清楚辨識。紅色、橙色和綠色保留給優先順序、截止日期和同步狀態。"
+          }
         }
       }
     },
     "Feedback" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الملاحظات والاقتراحات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3856,6 +5050,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Commentaires"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ीडबैक"
           }
         },
         "it" : {
@@ -3887,11 +5087,23 @@
             "state" : "translated",
             "value" : "反馈"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "意見回饋"
+          }
         }
       }
     },
     "Grape" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عنبي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3914,6 +5126,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Raisin"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अंगूरी"
           }
         },
         "it" : {
@@ -3945,11 +5163,23 @@
             "state" : "translated",
             "value" : "葡萄"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "葡萄"
+          }
         }
       }
     },
     "Graphite" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جرافيت"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3972,6 +5202,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Graphite"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ग्रेफ़ाइट"
           }
         },
         "it" : {
@@ -4003,11 +5239,23 @@
             "state" : "translated",
             "value" : "石墨"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "石墨"
+          }
         }
       }
     },
     "Install OpenTodo on your Apple Watch in the Watch app on this iPhone." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ثبّت Dayline على Apple Watch من تطبيق Watch على هذا الـ iPhone."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4030,6 +5278,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Installez Dayline sur votre Apple Watch dans l’app Watch de cet iPhone."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस iPhone पर Watch ऐप में अपनी Apple Watch पर Dayline इंस्टॉल करें।"
           }
         },
         "it" : {
@@ -4061,11 +5315,23 @@
             "state" : "translated",
             "value" : "请在此 iPhone 上的 Watch App 中，将 Dayline 安装到你的 Apple Watch 上。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此 iPhone 上的 Watch App 中，將 Dayline 安裝到你的 Apple Watch。"
+          }
         }
       }
     },
     "Sample tasks on this device" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مهام نموذجية على هذا الجهاز"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4088,6 +5354,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tâches d’exemple sur cet appareil"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस डिवाइस पर नमूना कार्य"
           }
         },
         "it" : {
@@ -4119,11 +5391,23 @@
             "state" : "translated",
             "value" : "此设备上的示例任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此裝置上的範例任務"
+          }
         }
       }
     },
     "Iris" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سوسني"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4146,6 +5430,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Iris"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आइरिस"
           }
         },
         "it" : {
@@ -4177,11 +5467,23 @@
             "state" : "translated",
             "value" : "鸢尾"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鳶尾"
+          }
         }
       }
     },
     "Keyboard shortcut" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختصار لوحة المفاتيح"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4204,6 +5506,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Raccourci clavier"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कीबोर्ड शॉर्टकट"
           }
         },
         "it" : {
@@ -4235,11 +5543,23 @@
             "state" : "translated",
             "value" : "键盘快捷键"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鍵盤快速鍵"
+          }
         }
       }
     },
     "Keyboard shortcut: %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختصار لوحة المفاتيح: %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4262,6 +5582,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Raccourci clavier : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कीबोर्ड शॉर्टकट: %@"
           }
         },
         "it" : {
@@ -4293,11 +5619,23 @@
             "state" : "translated",
             "value" : "键盘快捷键：%@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鍵盤快速鍵：%@"
+          }
         }
       }
     },
     "Last problem" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آخر مشكلة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4320,6 +5658,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dernier problème"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अंतिम समस्या"
           }
         },
         "it" : {
@@ -4351,11 +5695,23 @@
             "state" : "translated",
             "value" : "最近的问题"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次問題"
+          }
         }
       }
     },
     "Last sent" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آخر إرسال"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4378,6 +5734,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dernier envoi"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अंतिम बार भेजा गया"
           }
         },
         "it" : {
@@ -4409,11 +5771,23 @@
             "state" : "translated",
             "value" : "上次发送"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次傳送"
+          }
         }
       }
     },
     "Last synced" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آخر مزامنة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4436,6 +5810,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dernière synchronisation"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अंतिम सिंक"
           }
         },
         "it" : {
@@ -4467,11 +5847,23 @@
             "state" : "translated",
             "value" : "上次同步"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次同步"
+          }
         }
       }
     },
     "Licences" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التراخيص"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4494,6 +5886,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Licences"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लाइसेंस"
           }
         },
         "it" : {
@@ -4525,11 +5923,23 @@
             "state" : "translated",
             "value" : "许可"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "授權條款"
+          }
         }
       }
     },
     "Live updates" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التحديثات المباشرة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4552,6 +5962,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mises à jour en direct"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लाइव अपडेट"
           }
         },
         "it" : {
@@ -4583,11 +5999,23 @@
             "state" : "translated",
             "value" : "实时更新"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "即時更新"
+          }
         }
       }
     },
     "Loading…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ التحميل…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4610,6 +6038,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chargement…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लोड हो रहा है…"
           }
         },
         "it" : {
@@ -4641,11 +6075,23 @@
             "state" : "translated",
             "value" : "正在载入…"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在載入⋯"
+          }
         }
       }
     },
     "Location Reminders" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تذكيرات الموقع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4668,6 +6114,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rappels de lieu"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लोकेशन रिमाइंडर"
           }
         },
         "it" : {
@@ -4699,11 +6151,23 @@
             "state" : "translated",
             "value" : "位置提醒"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置提醒"
+          }
         }
       }
     },
     "New API token needed" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يلزم رمز API جديد"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4726,6 +6190,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nouveau jeton d’API requis"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया API टोकन ज़रूरी है"
           }
         },
         "it" : {
@@ -4757,11 +6227,23 @@
             "state" : "translated",
             "value" : "需要新的 API 令牌"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要新的 API 權杖"
+          }
         }
       }
     },
     "New tasks go to" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تذهب المهام الجديدة إلى"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4784,6 +6266,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les nouvelles tâches vont dans"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नए कार्य यहाँ जाते हैं"
           }
         },
         "it" : {
@@ -4815,11 +6303,23 @@
             "state" : "translated",
             "value" : "新任务放入"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新任務放入"
+          }
         }
       }
     },
     "No Apple Watch paired" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد Apple Watch مقترنة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4842,6 +6342,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune Apple Watch jumelée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई Apple Watch पेयर नहीं है"
           }
         },
         "it" : {
@@ -4873,11 +6379,23 @@
             "state" : "translated",
             "value" : "未配对 Apple Watch"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未配對 Apple Watch"
+          }
         }
       }
     },
     "Not connected" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير متصل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4900,6 +6418,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non connecté"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कनेक्टेड नहीं"
           }
         },
         "it" : {
@@ -4931,11 +6455,23 @@
             "state" : "translated",
             "value" : "未连接"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未連線"
+          }
         }
       }
     },
     "Not reachable" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتعذّر الوصول إليه"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4958,6 +6494,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Injoignable"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पहुँच से बाहर"
           }
         },
         "it" : {
@@ -4989,11 +6531,23 @@
             "state" : "translated",
             "value" : "无法访问"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法連線"
+          }
         }
       }
     },
     "Not signed in" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يتم تسجيل الدخول"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5016,6 +6570,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Session non ouverte"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "साइन इन नहीं है"
           }
         },
         "it" : {
@@ -5047,11 +6607,23 @@
             "state" : "translated",
             "value" : "未登录"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未登入"
+          }
         }
       }
     },
     "Not synced" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير متزامن"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5074,6 +6646,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non synchronisé"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सिंक नहीं हुआ"
           }
         },
         "it" : {
@@ -5105,11 +6683,23 @@
             "state" : "translated",
             "value" : "未同步"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未同步"
+          }
         }
       }
     },
     "Not yet" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ليس بعد"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5132,6 +6722,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pas encore"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी नहीं"
           }
         },
         "it" : {
@@ -5163,11 +6759,23 @@
             "state" : "translated",
             "value" : "尚未"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未"
+          }
         }
       }
     },
     "Notifications" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإشعارات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5190,6 +6798,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notifications"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सूचनाएँ"
           }
         },
         "it" : {
@@ -5221,11 +6835,23 @@
             "state" : "translated",
             "value" : "通知"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知"
+          }
         }
       }
     },
     "Ocean" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "محيطي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5248,6 +6874,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Océan"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "समुद्री"
           }
         },
         "it" : {
@@ -5279,11 +6911,23 @@
             "state" : "translated",
             "value" : "海洋"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "海洋"
+          }
         }
       }
     },
     "Offline" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير متصل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5306,6 +6950,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hors ligne"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऑफ़लाइन"
           }
         },
         "it" : {
@@ -5337,11 +6987,23 @@
             "state" : "translated",
             "value" : "离线"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "離線"
+          }
         }
       }
     },
     "On this device" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "على هذا الجهاز"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5364,6 +7026,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sur cet appareil"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस डिवाइस पर"
           }
         },
         "it" : {
@@ -5395,11 +7063,23 @@
             "state" : "translated",
             "value" : "在此设备上"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此裝置上"
+          }
         }
       }
     },
     "On this device until you save" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "على هذا الجهاز حتى تحفظ"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5422,6 +7102,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sur cet appareil jusqu’à l’enregistrement"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सहेजे जाने तक इस डिवाइस पर"
           }
         },
         "it" : {
@@ -5453,11 +7139,23 @@
             "state" : "translated",
             "value" : "存储前保留在此设备上"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儲存前保留在此裝置上"
+          }
         }
       }
     },
     "Only when you copy them" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فقط عند نسخها"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5480,6 +7178,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uniquement quand vous les copiez"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "केवल जब आप उन्हें कॉपी करें"
           }
         },
         "it" : {
@@ -5511,12 +7215,24 @@
             "state" : "translated",
             "value" : "仅在你拷贝时"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只在你拷貝時"
+          }
         }
       }
     },
     "Only when you tap “Open in Maps” is that one place handed to Apple Maps. Address search still never uses Apple." : {
       "comment" : "Settings › Privacy: what Open in Maps hands to Apple Maps (owner decision 2026-12-10).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يُسلَّم ذلك المكان الواحد إلى خرائط Apple إلا عند الضغط على «فتح في الخرائط». ولا يستخدم البحث عن العناوين Apple أبدًا."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5539,6 +7255,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "C’est seulement lorsque vous touchez « Ouvrir dans Plans » que ce lieu précis est transmis à Plans. La recherche d’adresses n’utilise toujours jamais Apple."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "केवल जब आप “मैप्स में खोलें” पर टैप करते हैं, तब वह एक जगह Apple मैप्स को दी जाती है। पता खोज फिर भी कभी Apple का उपयोग नहीं करती।"
           }
         },
         "it" : {
@@ -5570,11 +7292,23 @@
             "state" : "translated",
             "value" : "只有当你轻点“在地图中打开”时，才会将该地点交给 Apple 地图。地址搜索始终不会使用 Apple 的服务。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有在你點一下「在地圖中打開」時，才會將該地點交給 Apple 地圖。地址搜尋仍絕不使用 Apple。"
+          }
         }
       }
     },
     "Open Quick Entry" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح الإدخال السريع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5597,6 +7331,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrir la saisie rapide"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "क्विक एंट्री खोलें"
           }
         },
         "it" : {
@@ -5628,11 +7368,23 @@
             "state" : "translated",
             "value" : "打开快速输入"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開快速輸入"
+          }
         }
       }
     },
     "Open Shortcuts" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح الاختصارات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5655,6 +7407,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrir Raccourcis"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शॉर्टकट्स खोलें"
           }
         },
         "it" : {
@@ -5686,12 +7444,24 @@
             "state" : "translated",
             "value" : "打开快捷指令"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開「捷徑」"
+          }
         }
       }
     },
     "Open in Maps" : {
       "comment" : "Settings › Privacy: the row for the task detail's Open in Maps (Apple Maps is called Karten in German).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح في الخرائط"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5714,6 +7484,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrir dans Plans"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मैप्स में खोलें"
           }
         },
         "it" : {
@@ -5745,11 +7521,23 @@
             "state" : "translated",
             "value" : "在地图中打开"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在地圖中打開"
+          }
         }
       }
     },
     "Opens dayline-todo.app in your browser." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يفتح dayline-todo.app في متصفحك."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5772,6 +7560,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre dayline-todo.app dans votre navigateur."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके ब्राउज़र में dayline-todo.app खोलता है।"
           }
         },
         "it" : {
@@ -5803,11 +7597,23 @@
             "state" : "translated",
             "value" : "在浏览器中打开 dayline-todo.app。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你的瀏覽器中打開 dayline-todo.app。"
+          }
         }
       }
     },
     "Opens the public feedback tracker on GitHub in your browser. Only the app version, the kind of device and the system version are filled in." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يفتح أداة تتبّع الملاحظات العامة على GitHub في متصفحك. تُملأ فقط نسخة التطبيق ونوع الجهاز وإصدار النظام."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5830,6 +7636,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre le suivi public des retours sur GitHub dans votre navigateur. Seuls la version de l’app, le type d’appareil et la version du système sont renseignés."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके ब्राउज़र में GitHub पर सार्वजनिक फ़ीडबैक ट्रैकर खोलता है। केवल ऐप वर्शन, डिवाइस का प्रकार और सिस्टम वर्शन भरे जाते हैं।"
           }
         },
         "it" : {
@@ -5861,11 +7673,23 @@
             "state" : "translated",
             "value" : "在浏览器中打开 GitHub 上的公开反馈追踪页面。只会预先填写应用版本、设备类型和系统版本。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你的瀏覽器中打開 GitHub 上的公開意見回饋追蹤器。只會填入 App 版本、裝置類型和系統版本。"
+          }
         }
       }
     },
     "OpenTodo isn't installed" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline غير مثبّت"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5888,6 +7712,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline n’est pas installée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline इंस्टॉल नहीं है"
           }
         },
         "it" : {
@@ -5919,11 +7749,23 @@
             "state" : "translated",
             "value" : "未安装 Dayline"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未安裝 Dayline"
+          }
         }
       }
     },
     "Or with the Shortcuts app" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أو باستخدام تطبيق الاختصارات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5946,6 +7788,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ou avec l’app Raccourcis"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "या शॉर्टकट्स ऐप से"
           }
         },
         "it" : {
@@ -5977,11 +7825,23 @@
             "state" : "translated",
             "value" : "或使用“快捷指令” App"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "或使用「捷徑」App"
+          }
         }
       }
     },
     "Pick up groceries" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إحضار البقالة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6004,6 +7864,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Faire les courses"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किराने का सामान लाएँ"
           }
         },
         "it" : {
@@ -6035,11 +7901,23 @@
             "state" : "translated",
             "value" : "去买菜"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "去買菜"
+          }
         }
       }
     },
     "Press the shortcut in any app to open Quick Entry. While recording, Esc stops and Delete removes the shortcut." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اضغط على الاختصار في أي تطبيق لفتح الإدخال السريع. أثناء التسجيل، يوقف Esc التسجيل ويزيل Delete الاختصار."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6062,6 +7940,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Appuyez sur le raccourci dans n’importe quelle app pour ouvrir la saisie rapide. Pendant l’enregistrement, Échap arrête et Supprimer retire le raccourci."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "क्विक एंट्री खोलने के लिए किसी भी ऐप में शॉर्टकट दबाएँ। रिकॉर्डिंग के दौरान Esc रोकता है और Delete शॉर्टकट हटाता है।"
           }
         },
         "it" : {
@@ -6093,11 +7977,23 @@
             "state" : "translated",
             "value" : "在任意应用中按下此快捷键即可打开快速输入。录制时，按 Esc 停止，按 Delete 移除快捷键。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在任何 App 中按下快速鍵即可打開快速輸入。錄製時，按 Esc 停止，按 Delete 移除快速鍵。"
+          }
         }
       }
     },
     "Privacy" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الخصوصية"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6120,6 +8016,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Confidentialité"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "गोपनीयता"
           }
         },
         "it" : {
@@ -6151,11 +8053,23 @@
             "state" : "translated",
             "value" : "隐私"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隱私權"
+          }
         }
       }
     },
     "Privacy Policy" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سياسة الخصوصية"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6178,6 +8092,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Politique de confidentialité"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "गोपनीयता नीति"
           }
         },
         "it" : {
@@ -6209,11 +8129,23 @@
             "state" : "translated",
             "value" : "隐私政策"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隱私權政策"
+          }
         }
       }
     },
     "Quick Add" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإضافة السريعة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6236,6 +8168,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajout rapide"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "क्विक ऐड"
           }
         },
         "it" : {
@@ -6267,11 +8205,23 @@
             "state" : "translated",
             "value" : "快速添加"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速新增"
+          }
         }
       }
     },
     "Quick Add starts in the list you're in: a project adds to it, Today and Upcoming set the day, everything else goes to the Inbox." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تبدأ الإضافة السريعة في القائمة التي أنت فيها: يضيف المشروع إليه، ويحدد «اليوم» و«القادمة» اليوم، وكل ما عدا ذلك يذهب إلى صندوق الوارد."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6294,6 +8244,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’ajout rapide démarre dans la liste où vous êtes : un projet y ajoute la tâche, Aujourd’hui et À venir fixent le jour, tout le reste va dans la boîte de réception."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "क्विक ऐड उस सूची में शुरू होता है जिसमें आप हैं: प्रोजेक्ट में उसी में जोड़ता है, आज और आगामी दिन सेट करते हैं, बाकी सब इनबॉक्स में जाता है।"
           }
         },
         "it" : {
@@ -6325,11 +8281,23 @@
             "state" : "translated",
             "value" : "快速添加会从你当前所在的列表开始：在项目中会添加到该项目，在“今天”和“即将到来”中会设定日期，其他情况则放入收件箱。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速新增會從你所在的列表開始：在專案中會新增到該專案，「今天」和「即將到來」會設定日期，其他列表則會放入收件匣。"
+          }
         }
       }
     },
     "Ramble" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ramble"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6349,6 +8317,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ramble"
+          }
+        },
+        "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ramble"
@@ -6383,11 +8357,23 @@
             "state" : "translated",
             "value" : "Ramble"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ramble"
+          }
         }
       }
     },
     "Recognise dates, priorities and #projects" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التعرف على التواريخ والأولويات و#المشاريع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6410,6 +8396,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reconnaître les dates, priorités et #projets"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तिथियाँ, प्राथमिकताएँ और #प्रोजेक्ट पहचानें"
           }
         },
         "it" : {
@@ -6441,11 +8433,23 @@
             "state" : "translated",
             "value" : "识别日期、优先级和 #项目"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "辨識日期、優先順序和 #專案"
+          }
         }
       }
     },
     "Record Shortcut" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تسجيل اختصار"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6468,6 +8472,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enregistrer le raccourci"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शॉर्टकट रिकॉर्ड करें"
           }
         },
         "it" : {
@@ -6499,11 +8509,23 @@
             "state" : "translated",
             "value" : "录制快捷键"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "錄製快速鍵"
+          }
         }
       }
     },
     "Reminders when you arrive or leave a place aren't built yet." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التذكيرات عند الوصول إلى مكان أو مغادرته لم تُنجز بعد."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6526,6 +8548,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les rappels à l’arrivée dans un lieu ou au départ ne sont pas encore disponibles."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी जगह पहुँचने या वहाँ से निकलने पर रिमाइंडर अभी बने नहीं हैं।"
           }
         },
         "it" : {
@@ -6557,11 +8585,23 @@
             "state" : "translated",
             "value" : "到达或离开某地时的提醒尚未推出。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你抵達或離開某地點時的提醒尚未推出。"
+          }
         }
       }
     },
     "Remove Local Copy…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إزالة النسخة المحلية…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6584,6 +8624,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprimer la copie locale…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लोकल कॉपी हटाएँ…"
           }
         },
         "it" : {
@@ -6615,11 +8661,23 @@
             "state" : "translated",
             "value" : "移除本地副本…"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除本機副本⋯"
+          }
         }
       }
     },
     "Report a Problem" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإبلاغ عن مشكلة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6642,6 +8700,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Signaler un problème"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "समस्या रिपोर्ट करें"
           }
         },
         "it" : {
@@ -6673,11 +8737,23 @@
             "state" : "translated",
             "value" : "报告问题"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回報問題"
+          }
         }
       }
     },
     "Restore Default" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استعادة الافتراضي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6700,6 +8776,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rétablir la valeur par défaut"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डिफ़ॉल्ट पर लौटाएँ"
           }
         },
         "it" : {
@@ -6731,11 +8813,23 @@
             "state" : "translated",
             "value" : "恢复默认"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回復預設值"
+          }
         }
       }
     },
     "Retry Failed Changes" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعادة محاولة التغييرات الفاشلة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6758,6 +8852,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Réessayer les modifications échouées"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "विफल बदलावों को फिर से आज़माएँ"
           }
         },
         "it" : {
@@ -6789,11 +8889,23 @@
             "state" : "translated",
             "value" : "重试失败的更改"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重試失敗的更改"
+          }
         }
       }
     },
     "Search" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البحث"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6816,6 +8928,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rechercher"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खोजें"
           }
         },
         "it" : {
@@ -6847,11 +8965,23 @@
             "state" : "translated",
             "value" : "搜索"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋"
+          }
         }
       }
     },
     "Send Today Now" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إرسال «اليوم» الآن"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6874,6 +9004,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Envoyer Aujourd’hui maintenant"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज अभी भेजें"
           }
         },
         "it" : {
@@ -6905,11 +9041,23 @@
             "state" : "translated",
             "value" : "立即发送“今天”"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立即傳送「今天」"
+          }
         }
       }
     },
     "Server" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الخادم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6932,6 +9080,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Serveur"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सर्वर"
           }
         },
         "it" : {
@@ -6963,11 +9117,23 @@
             "state" : "translated",
             "value" : "服务器"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伺服器"
+          }
         }
       }
     },
     "Server unreachable" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتعذّر الوصول إلى الخادم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6990,6 +9156,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Serveur injoignable"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सर्वर पहुँच से बाहर"
           }
         },
         "it" : {
@@ -7021,11 +9193,23 @@
             "state" : "translated",
             "value" : "无法访问服务器"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法連線到伺服器"
+          }
         }
       }
     },
     "Server version" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إصدار الخادم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7048,6 +9232,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Version du serveur"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सर्वर वर्शन"
           }
         },
         "it" : {
@@ -7079,11 +9269,23 @@
             "state" : "translated",
             "value" : "服务器版本"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伺服器版本"
+          }
         }
       }
     },
     "Settings" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإعدادات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7106,6 +9308,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Réglages"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेटिंग्ज़"
           }
         },
         "it" : {
@@ -7137,11 +9345,23 @@
             "state" : "translated",
             "value" : "设置"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定"
+          }
         }
       }
     },
     "Shortcuts & Siri" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الاختصارات وSiri"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7164,6 +9384,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Raccourcis et Siri"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शॉर्टकट्स और Siri"
           }
         },
         "it" : {
@@ -7195,11 +9421,23 @@
             "state" : "translated",
             "value" : "快捷指令与 Siri"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "捷徑與 Siri"
+          }
         }
       }
     },
     "Show Licence…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عرض الترخيص…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7222,6 +9460,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Afficher la licence…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लाइसेंस दिखाएँ…"
           }
         },
         "it" : {
@@ -7253,11 +9497,23 @@
             "state" : "translated",
             "value" : "显示许可…"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示授權條款⋯"
+          }
         }
       }
     },
     "Show Welcome" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عرض الترحيب"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7280,6 +9536,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Afficher l’accueil"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्वागत स्क्रीन दिखाएँ"
           }
         },
         "it" : {
@@ -7311,11 +9573,23 @@
             "state" : "translated",
             "value" : "显示欢迎页"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示歡迎畫面"
+          }
         }
       }
     },
     "SidebarStyle.clear" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مسح"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7338,6 +9612,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Effacer"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "साफ़ करें"
           }
         },
         "it" : {
@@ -7369,11 +9649,23 @@
             "state" : "translated",
             "value" : "透明"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除"
+          }
         }
       }
     },
     "Sidebar icons" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أيقونات الشريط الجانبي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7396,6 +9688,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Icônes de la barre latérale"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "साइडबार आइकन"
           }
         },
         "it" : {
@@ -7427,11 +9725,23 @@
             "state" : "translated",
             "value" : "边栏图标"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "側邊欄圖像"
+          }
         }
       }
     },
     "Sign Out…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تسجيل الخروج…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7454,6 +9764,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se déconnecter…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "साइन आउट करें…"
           }
         },
         "it" : {
@@ -7485,11 +9801,23 @@
             "state" : "translated",
             "value" : "退出登录…"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登出⋯"
+          }
         }
       }
     },
     "Signed in" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم تسجيل الدخول"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7512,6 +9840,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connecté"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "साइन इन है"
           }
         },
         "it" : {
@@ -7543,11 +9877,23 @@
             "state" : "translated",
             "value" : "已登录"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已登入"
+          }
         }
       }
     },
     "Signed in as" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم تسجيل الدخول باسم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7570,6 +9916,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connecté en tant que"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस रूप में साइन इन"
           }
         },
         "it" : {
@@ -7601,11 +9953,23 @@
             "state" : "translated",
             "value" : "登录身份"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登入身分"
+          }
         }
       }
     },
     "Status" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحالة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7628,6 +9992,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "État"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्थिति"
           }
         },
         "it" : {
@@ -7659,11 +10029,23 @@
             "state" : "translated",
             "value" : "状态"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "狀態"
+          }
         }
       }
     },
     "Suggest a Feature" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اقتراح ميزة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7686,6 +10068,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Suggérer une fonctionnalité"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुविधा सुझाएँ"
           }
         },
         "it" : {
@@ -7717,11 +10105,23 @@
             "state" : "translated",
             "value" : "建议新功能"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "建議功能"
+          }
         }
       }
     },
     "Sync" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المزامنة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7744,6 +10144,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Synchronisation"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सिंक"
           }
         },
         "it" : {
@@ -7775,11 +10181,23 @@
             "state" : "translated",
             "value" : "同步"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步"
+          }
         }
       }
     },
     "Sync Now" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المزامنة الآن"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7802,6 +10220,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Synchroniser maintenant"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी सिंक करें"
           }
         },
         "it" : {
@@ -7833,11 +10257,23 @@
             "state" : "translated",
             "value" : "立即同步"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立即同步"
+          }
         }
       }
     },
     "Sync problem" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مشكلة في المزامنة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7860,6 +10296,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Problème de synchronisation"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सिंक समस्या"
           }
         },
         "it" : {
@@ -7891,11 +10333,23 @@
             "state" : "translated",
             "value" : "同步问题"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步問題"
+          }
         }
       }
     },
     "Syncing…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ المزامنة…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7918,6 +10372,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Synchronisation…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सिंक हो रहा है…"
           }
         },
         "it" : {
@@ -7949,12 +10409,24 @@
             "state" : "translated",
             "value" : "正在同步…"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在同步⋯"
+          }
         }
       }
     },
     "Tasks" : {
       "comment" : "Header of the section with the Complete subtasks with parent switch on the iPhone.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المهام"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7977,6 +10449,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tâches"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य"
           }
         },
         "it" : {
@@ -8008,11 +10486,23 @@
             "state" : "translated",
             "value" : "任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任務"
+          }
         }
       }
     },
     "Teal" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أزرق مخضر"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8035,6 +10525,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bleu canard"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टील"
           }
         },
         "it" : {
@@ -8066,11 +10562,23 @@
             "state" : "translated",
             "value" : "水鸭蓝"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "藍綠"
+          }
         }
       }
     },
     "Task text size" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حجم نص المهام"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8093,6 +10601,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Taille du texte des tâches"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य टेक्स्ट का आकार"
           }
         },
         "it" : {
@@ -8124,11 +10638,23 @@
             "state" : "translated",
             "value" : "任务文字大小"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任務文字大小"
+          }
         }
       }
     },
     "Tasks sync with your server, through Cloudflare if configured. Apple handles optional tips. No analytics or tracking." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تتم مزامنة المهام مع خادمك، عبر Cloudflare إذا تم إعداده. تتولى Apple الدعم الاختياري. لا تحليلات ولا تتبّع."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8151,6 +10677,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les tâches se synchronisent avec votre serveur, via Cloudflare si c’est configuré. Apple gère les pourboires facultatifs. Aucune analyse ni aucun pistage."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य आपके सर्वर के साथ सिंक होते हैं, कॉन्फ़िगर होने पर Cloudflare के ज़रिए। वैकल्पिक टिप Apple संभालता है। कोई एनालिटिक्स या ट्रैकिंग नहीं।"
           }
         },
         "it" : {
@@ -8182,11 +10714,23 @@
             "state" : "translated",
             "value" : "任务会与你的服务器同步（若已配置，则经由 Cloudflare）。可选的打赏由 Apple 处理。没有分析或跟踪。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任務會與你的伺服器同步，如有設定則透過 Cloudflare。Apple 處理選擇性的贊助。沒有分析或追蹤。"
+          }
         }
       }
     },
     "The key then opens Quick Add over any app." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بعد ذلك يفتح المفتاح الإضافة السريعة فوق أي تطبيق."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8209,6 +10753,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La touche ouvre alors l’ajout rapide par-dessus n’importe quelle app."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसके बाद यह कुंजी किसी भी ऐप के ऊपर क्विक ऐड खोलती है।"
           }
         },
         "it" : {
@@ -8240,11 +10790,23 @@
             "state" : "translated",
             "value" : "之后按下该按键即可在任意应用上方打开快速添加。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "之後按下該按鍵，即可在任何 App 上方打開快速新增。"
+          }
         }
       }
     },
     "The list you're in" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "القائمة التي أنت فيها"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8267,6 +10829,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La liste où vous êtes"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वह सूची जिसमें आप हैं"
           }
         },
         "it" : {
@@ -8298,11 +10866,23 @@
             "state" : "translated",
             "value" : "当前所在的列表"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你所在的列表"
+          }
         }
       }
     },
     "The screens Dayline showed when you first opened it." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الشاشات التي عرضها Dayline عند فتحه لأول مرة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8325,6 +10905,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les écrans que Dayline a affichés à sa première ouverture."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वे स्क्रीन जो Dayline ने पहली बार खोलने पर दिखाई थीं।"
           }
         },
         "it" : {
@@ -8356,11 +10942,23 @@
             "state" : "translated",
             "value" : "你首次打开 Dayline 时看到的页面。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你第一次打開 Dayline 時看到的畫面。"
+          }
         }
       }
     },
     "This is sample data; it doesn't sync with a server." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذه بيانات نموذجية؛ ولا تتم مزامنتها مع أي خادم."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8383,6 +10981,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce sont des données d’exemple ; elles ne se synchronisent avec aucun serveur."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह नमूना डेटा है; यह किसी सर्वर के साथ सिंक नहीं होता।"
           }
         },
         "it" : {
@@ -8414,11 +11018,23 @@
             "state" : "translated",
             "value" : "这是示例数据，不会与服务器同步。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這是範例資料，不會與伺服器同步。"
+          }
         }
       }
     },
     "Today & Upcoming" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اليوم والقادمة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8441,6 +11057,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aujourd’hui et À venir"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज और आगामी"
           }
         },
         "it" : {
@@ -8472,11 +11094,23 @@
             "state" : "translated",
             "value" : "今天与即将到来"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天與即將到來"
+          }
         }
       }
     },
     "Today goes to your Watch whenever it changes. Send it now if your Watch shows an older list." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يُرسل «اليوم» إلى ساعتك كلما تغيّر. أرسله الآن إذا كانت ساعتك تعرض قائمة أقدم."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8499,6 +11133,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aujourd’hui est envoyé à votre Watch à chaque changement. Envoyez-le maintenant si votre Watch affiche une liste ancienne."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज बदलने पर हर बार आपकी वॉच पर भेजा जाता है। अगर आपकी वॉच पुरानी सूची दिखा रही है, तो इसे अभी भेजें।"
           }
         },
         "it" : {
@@ -8530,11 +11170,23 @@
             "state" : "translated",
             "value" : "每当“今天”发生变化时，都会发送到你的手表。如果手表上显示的是旧列表，请立即发送。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「今天」每次更改時都會傳送到你的手錶。如果你的手錶顯示的是較舊的列表，請立即傳送。"
+          }
         }
       }
     },
     "Today on Apple Watch" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«اليوم» على Apple Watch"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8557,6 +11209,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aujourd’hui sur l’Apple Watch"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch पर आज"
           }
         },
         "it" : {
@@ -8588,11 +11246,23 @@
             "state" : "translated",
             "value" : "Apple Watch 上的“今天”"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch 上的「今天」"
+          }
         }
       }
     },
     "Today sent to Apple Watch" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم إرسال «اليوم» إلى Apple Watch"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8615,6 +11285,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aujourd’hui envoyé à l’Apple Watch"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज Apple Watch पर भेजा गया"
           }
         },
         "it" : {
@@ -8646,11 +11322,23 @@
             "state" : "translated",
             "value" : "已将“今天”发送到 Apple Watch"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已將「今天」傳送到 Apple Watch"
+          }
         }
       }
     },
     "Type the shortcut" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اكتب الاختصار"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8673,6 +11361,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saisissez le raccourci"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शॉर्टकट टाइप करें"
           }
         },
         "it" : {
@@ -8704,11 +11398,23 @@
             "state" : "translated",
             "value" : "输入快捷键"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輸入快速鍵"
+          }
         }
       }
     },
     "Typing in Quick Add" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الكتابة في الإضافة السريعة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8731,6 +11437,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saisie dans l’ajout rapide"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "क्विक ऐड में टाइप करना"
           }
         },
         "it" : {
@@ -8762,11 +11474,23 @@
             "state" : "translated",
             "value" : "在快速添加中输入"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在快速新增中輸入"
+          }
         }
       }
     },
     "Unencrypted connection" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اتصال غير مشفّر"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8789,6 +11513,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connexion non chiffrée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अनएन्क्रिप्टेड कनेक्शन"
           }
         },
         "it" : {
@@ -8820,11 +11550,23 @@
             "state" : "translated",
             "value" : "未加密的连接"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未加密的連線"
+          }
         }
       }
     },
     "Unknown" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير معروف"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8847,6 +11589,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inconnu"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अज्ञात"
           }
         },
         "it" : {
@@ -8878,11 +11626,23 @@
             "state" : "translated",
             "value" : "未知"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未知"
+          }
         }
       }
     },
     "Up to date" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "محدَّث"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8905,6 +11665,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "À jour"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अप टू डेट"
           }
         },
         "it" : {
@@ -8936,11 +11702,23 @@
             "state" : "translated",
             "value" : "已是最新"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已是最新狀態"
+          }
         }
       }
     },
     "Use at least two of ⌃, ⌥ and ⌘, so the shortcut doesn't type a character or start a menu command." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استخدم اثنين على الأقل من ⌃ و⌥ و⌘، حتى لا يكتب الاختصار حرفًا أو يبدأ أمر قائمة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8963,6 +11741,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Utilisez au moins deux des touches ⌃, ⌥ et ⌘, pour que le raccourci ne saisisse pas de caractère et ne lance pas de commande de menu."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌃, ⌥ और ⌘ में से कम से कम दो का उपयोग करें, ताकि शॉर्टकट कोई अक्षर टाइप न करे या कोई मेनू कमांड शुरू न करे।"
           }
         },
         "it" : {
@@ -8994,11 +11778,23 @@
             "state" : "translated",
             "value" : "请至少使用 ⌃、⌥ 和 ⌘ 中的两个，以免快捷键输入字符或触发菜单命令。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請至少使用 ⌃、⌥ 和 ⌘ 中的兩個，讓快速鍵不會輸入字元或觸發選單指令。"
+          }
         }
       }
     },
     "Version" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإصدار"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9021,6 +11817,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Version"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वर्शन"
           }
         },
         "it" : {
@@ -9052,11 +11854,23 @@
             "state" : "translated",
             "value" : "版本"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本"
+          }
         }
       }
     },
     "Versions, sync state and recent error codes, for a bug report. Never tokens, cookies, your server's address or task text." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإصدارات وحالة المزامنة ورموز الأخطاء الأخيرة، لتقرير الأخطاء. لا تتضمن أبدًا الرموز المميزة أو ملفات تعريف الارتباط أو عنوان خادمك أو نص المهام."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9079,6 +11893,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Versions, état de synchronisation et codes d’erreur récents, pour un rapport de bug. Jamais de jetons, de cookies, l’adresse de votre serveur ni le texte des tâches."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बग रिपोर्ट के लिए वर्शन, सिंक स्थिति और हाल के एरर कोड। कभी टोकन, कुकी, आपके सर्वर का पता या कार्य का टेक्स्ट नहीं।"
           }
         },
         "it" : {
@@ -9110,11 +11930,23 @@
             "state" : "translated",
             "value" : "版本、同步状态和最近的错误代码，用于提交错误报告。绝不包含令牌、Cookie、服务器地址或任务文本。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本、同步狀態和最近的錯誤代碼，用於錯誤回報。絕不包含權杖、Cookie、你的伺服器位址或任務文字。"
+          }
         }
       }
     },
     "Waiting for sign-in" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في انتظار تسجيل الدخول"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9137,6 +11969,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En attente de connexion"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "साइन-इन की प्रतीक्षा"
           }
         },
         "it" : {
@@ -9168,11 +12006,23 @@
             "state" : "translated",
             "value" : "等待登录"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待登入"
+          }
         }
       }
     },
     "Waiting to send" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في انتظار الإرسال"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9195,6 +12045,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En attente d’envoi"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "भेजे जाने की प्रतीक्षा"
           }
         },
         "it" : {
@@ -9226,11 +12082,23 @@
             "state" : "translated",
             "value" : "等待发送"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待傳送"
+          }
         }
       }
     },
     "Weekend" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عطلة نهاية الأسبوع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9253,6 +12121,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Week-end"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सप्ताहांत"
           }
         },
         "it" : {
@@ -9284,11 +12158,23 @@
             "state" : "translated",
             "value" : "周末"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "週末"
+          }
         }
       }
     },
     "What leaves this device" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ما يغادر هذا الجهاز"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9311,6 +12197,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce qui quitte cet appareil"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "क्या इस डिवाइस से बाहर जाता है"
           }
         },
         "it" : {
@@ -9342,11 +12234,23 @@
             "state" : "translated",
             "value" : "哪些内容会离开此设备"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "哪些資料會離開此裝置"
+          }
         }
       }
     },
     "What you type in Where. Never Apple, never your position." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ما تكتبه في «أين». لا يذهب أبدًا إلى Apple، ولا يتضمن موقعك أبدًا."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9369,6 +12273,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce que vous saisissez dans Où. Jamais Apple, jamais votre position."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आप “कहाँ” में जो टाइप करते हैं। कभी Apple को नहीं, कभी आपकी लोकेशन नहीं।"
           }
         },
         "it" : {
@@ -9400,11 +12310,23 @@
             "state" : "translated",
             "value" : "你在“地点”中输入的内容。绝不会发送给 Apple，也绝不包含你的位置。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你在「地點」中輸入的內容。絕不交給 Apple，也絕不包含你的位置。"
+          }
         }
       }
     },
     "With recognition on, your server reads your Quick Add text when you're online. Offline, this device reads it." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عند تشغيل التعرف، يقرأ خادمك نص الإضافة السريعة عندما تكون متصلًا. دون اتصال، يقرأه هذا الجهاز."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9427,6 +12349,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avec la reconnaissance activée, votre serveur lit le texte de l’ajout rapide quand vous êtes en ligne. Hors ligne, c’est cet appareil qui le lit."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पहचान चालू होने पर, ऑनलाइन रहते हुए आपका सर्वर आपका क्विक ऐड टेक्स्ट पढ़ता है। ऑफ़लाइन होने पर यह डिवाइस उसे पढ़ता है।"
           }
         },
         "it" : {
@@ -9458,11 +12386,23 @@
             "state" : "translated",
             "value" : "开启识别后，联网时由你的服务器读取快速添加的文本；离线时由此设备读取。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟辨識時，你連線期間伺服器會讀取你在快速新增中輸入的文字。離線時則由此裝置讀取。"
+          }
         }
       }
     },
     "You're signed out. Your Watch says so and keeps no changes until you sign in." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لقد سجّلت الخروج. تعرض ساعتك ذلك ولا تحتفظ بأي تغييرات حتى تسجّل الدخول."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9485,6 +12425,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous êtes déconnecté. Votre Watch l’indique et ne conserve aucune modification jusqu’à votre connexion."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आप साइन आउट हैं। आपकी वॉच यही दिखाती है और आपके साइन इन करने तक कोई बदलाव नहीं रखती।"
           }
         },
         "it" : {
@@ -9516,11 +12462,23 @@
             "state" : "translated",
             "value" : "你已退出登录。你的手表会显示这一状态，并且在你登录之前不会保留任何更改。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你已登出。你的手錶會顯示此狀態，且在你登入之前不會保留任何更改。"
+          }
         }
       }
     },
     "Your Watch shows Today from this iPhone and sends its changes here. When it's out of range, both wait until it's back." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعرض ساعتك «اليوم» من هذا الـ iPhone وترسل تغييراتها إليه. عندما تكون خارج النطاق، ينتظر كلاهما حتى تعود."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9543,6 +12501,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Votre Watch affiche Aujourd’hui depuis cet iPhone et lui envoie ses modifications. Hors de portée, les deux attendent son retour."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी वॉच इस iPhone से आज दिखाती है और अपने बदलाव यहाँ भेजती है। रेंज से बाहर होने पर दोनों उसके वापस आने तक प्रतीक्षा करते हैं।"
           }
         },
         "it" : {
@@ -9574,11 +12538,23 @@
             "state" : "translated",
             "value" : "你的手表会显示此 iPhone 上的“今天”，并将更改发送到这里。超出范围时，两者都会等待重新连接。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手錶會顯示此 iPhone 上的「今天」，並將其更改傳送到這裡。超出範圍時，兩者會等待直到重新連線。"
+          }
         }
       }
     },
     "Your server and its map provider" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خادمك ومزوّد الخرائط الخاص به"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9601,6 +12577,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Votre serveur et son fournisseur de cartes"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपका सर्वर और उसका मैप प्रदाता"
           }
         },
         "it" : {
@@ -9632,11 +12614,23 @@
             "state" : "translated",
             "value" : "你的服务器及其地图服务提供商"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的伺服器及其地圖服務供應商"
+          }
         }
       }
     },
     "Your server and this device" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خادمك وهذا الجهاز"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9659,6 +12653,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Votre serveur et cet appareil"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपका सर्वर और यह डिवाइस"
           }
         },
         "it" : {
@@ -9690,11 +12690,23 @@
             "state" : "translated",
             "value" : "你的服务器和此设备"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的伺服器和此裝置"
+          }
         }
       }
     },
     "Your tasks" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مهامك"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9717,6 +12729,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vos tâches"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके कार्य"
           }
         },
         "it" : {
@@ -9748,11 +12766,23 @@
             "state" : "translated",
             "value" : "你的任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的任務"
+          }
         }
       }
     },
     "Your tasks stay on your server. This device forgets your sign-in and its copy; if changes haven't been sent yet, you're asked first." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تبقى مهامك على خادمك. ينسى هذا الجهاز تسجيل دخولك ونسخته؛ وإذا كانت هناك تغييرات لم تُرسل بعد، فسيُطلب منك التأكيد أولًا."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9775,6 +12805,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vos tâches restent sur votre serveur. Cet appareil oublie votre connexion et sa copie ; si des modifications n’ont pas encore été envoyées, la question vous est d’abord posée."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके कार्य आपके सर्वर पर रहते हैं। यह डिवाइस आपका साइन-इन और अपनी कॉपी भूल जाता है; अगर कुछ बदलाव अभी भेजे नहीं गए हैं, तो पहले आपसे पूछा जाता है।"
           }
         },
         "it" : {
@@ -9805,12 +12841,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的任务会保留在服务器上。此设备会清除你的登录信息及其本地副本；如果有尚未发送的更改，会先询问你。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的任務會保留在你的伺服器上。此裝置會忘記你的登入資訊及其副本；如果還有尚未傳送的更改，系統會先詢問你。"
           }
         }
       }
     },
     "Your tasks stay on your server. This iPhone forgets your sign-in and its copy; if changes haven't been sent yet, you're asked first." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تبقى مهامك على خادمك. ينسى هذا الجهاز تسجيل دخولك ونسخته؛ وإذا كانت هناك تغييرات لم تُرسل بعد، فسيُطلب منك التأكيد أولًا."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9833,6 +12881,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vos tâches restent sur votre serveur. Cet appareil oublie votre connexion et sa copie ; si des modifications n’ont pas encore été envoyées, la question vous est d’abord posée."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके कार्य आपके सर्वर पर रहते हैं। यह डिवाइस आपका साइन-इन और अपनी कॉपी भूल जाता है; अगर कुछ बदलाव अभी भेजे नहीं गए हैं, तो पहले आपसे पूछा जाता है।"
           }
         },
         "it" : {
@@ -9864,11 +12918,23 @@
             "state" : "translated",
             "value" : "你的任务会保留在服务器上。此设备会清除你的登录信息及其本地副本；如果有尚未发送的更改，会先询问你。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的任務會保留在你的伺服器上。此裝置會忘記你的登入資訊及其副本；如果還有尚未傳送的更改，系統會先詢問你。"
+          }
         }
       }
     },
     "macOS uses this shortcut for Emoji & Symbols." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم macOS هذا الاختصار للرموز التعبيرية والرموز."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9891,6 +12957,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS utilise ce raccourci pour Emoji et symboles."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS इस शॉर्टकट का उपयोग इमोजी और प्रतीकों के लिए करता है।"
           }
         },
         "it" : {
@@ -9922,11 +12994,23 @@
             "state" : "translated",
             "value" : "macOS 将此快捷键用于“表情与符号”。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 使用此快速鍵打開「表情符號與符號」。"
+          }
         }
       }
     },
     "macOS uses this shortcut for an accessibility feature." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم macOS هذا الاختصار لميزة من ميزات تسهيلات الاستخدام."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9949,6 +13033,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS utilise ce raccourci pour une fonctionnalité d’accessibilité."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS इस शॉर्टकट का उपयोग एक ऐक्सेसिबिलिटी सुविधा के लिए करता है।"
           }
         },
         "it" : {
@@ -9980,11 +13070,23 @@
             "state" : "translated",
             "value" : "macOS 将此快捷键用于某项辅助功能。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 使用此快速鍵執行輔助使用功能。"
+          }
         }
       }
     },
     "macOS uses this shortcut for screenshots." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم macOS هذا الاختصار للقطات الشاشة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10007,6 +13109,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS utilise ce raccourci pour les captures d’écran."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS इस शॉर्टकट का उपयोग स्क्रीनशॉट के लिए करता है।"
           }
         },
         "it" : {
@@ -10038,11 +13146,23 @@
             "state" : "translated",
             "value" : "macOS 将此快捷键用于截屏。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 使用此快速鍵截取螢幕畫面。"
+          }
         }
       }
     },
     "macOS uses this shortcut to force quit apps." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم macOS هذا الاختصار لفرض إنهاء التطبيقات."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10065,6 +13185,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS utilise ce raccourci pour forcer à quitter les apps."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS इस शॉर्टकट का उपयोग ऐप्स को बलपूर्वक बंद करने के लिए करता है।"
           }
         },
         "it" : {
@@ -10096,11 +13222,23 @@
             "state" : "translated",
             "value" : "macOS 将此快捷键用于强制退出应用。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 使用此快速鍵強制結束 App。"
+          }
         }
       }
     },
     "macOS uses this shortcut to lock the screen." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم macOS هذا الاختصار لقفل الشاشة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10123,6 +13261,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS utilise ce raccourci pour verrouiller l’écran."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS इस शॉर्टकट का उपयोग स्क्रीन लॉक करने के लिए करता है।"
           }
         },
         "it" : {
@@ -10154,11 +13298,23 @@
             "state" : "translated",
             "value" : "macOS 将此快捷键用于锁定屏幕。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 使用此快速鍵鎖定螢幕。"
+          }
         }
       }
     },
     "macOS uses this shortcut to open a Finder search window." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم macOS هذا الاختصار لفتح نافذة بحث في Finder."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10181,6 +13337,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS utilise ce raccourci pour ouvrir une fenêtre de recherche du Finder."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS इस शॉर्टकट का उपयोग Finder खोज विंडो खोलने के लिए करता है।"
           }
         },
         "it" : {
@@ -10212,11 +13374,23 @@
             "state" : "translated",
             "value" : "macOS 将此快捷键用于打开“访达”搜索窗口。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 使用此快速鍵打開 Finder 搜尋視窗。"
+          }
         }
       }
     },
     "macOS uses this shortcut to show and hide the Dock." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم macOS هذا الاختصار لإظهار Dock وإخفائه."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10239,6 +13413,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS utilise ce raccourci pour afficher et masquer le Dock."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS इस शॉर्टकट का उपयोग Dock दिखाने और छिपाने के लिए करता है।"
           }
         },
         "it" : {
@@ -10270,11 +13450,23 @@
             "state" : "translated",
             "value" : "macOS 将此快捷键用于显示和隐藏程序坞。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 使用此快速鍵顯示和隱藏 Dock。"
+          }
         }
       }
     },
     "macOS uses this shortcut to switch input sources." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم macOS هذا الاختصار للتبديل بين مصادر الإدخال."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10297,6 +13489,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS utilise ce raccourci pour changer de source de saisie."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS इस शॉर्टकट का उपयोग इनपुट स्रोत बदलने के लिए करता है।"
           }
         },
         "it" : {
@@ -10328,11 +13526,23 @@
             "state" : "translated",
             "value" : "macOS 将此快捷键用于切换输入法。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 使用此快速鍵切換輸入方式。"
+          }
         }
       }
     },
     "“Add Task” adds a task without opening the app; “New Task” opens Quick Add. Ask Siri, search in Spotlight or put one on the Action Button." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يضيف «إضافة مهمة» مهمة دون فتح التطبيق؛ ويفتح «مهمة جديدة» الإضافة السريعة. اطلب من Siri، أو ابحث في Spotlight، أو ضع أحدهما على زر الإجراء."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10355,6 +13565,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "« Ajouter une tâche » ajoute une tâche sans ouvrir l’app ; « Nouvelle tâche » ouvre l’ajout rapide. Demandez à Siri, cherchez dans Spotlight ou attribuez-en une au bouton Action."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“कार्य जोड़ें” ऐप खोले बिना कार्य जोड़ता है; “नया कार्य” क्विक ऐड खोलता है। Siri से कहें, Spotlight में खोजें या किसी एक को ऐक्शन बटन पर रखें।"
           }
         },
         "it" : {
@@ -10386,11 +13602,23 @@
             "state" : "translated",
             "value" : "“添加任务”无需打开应用即可添加任务；“新任务”会打开快速添加。你可以询问 Siri、在聚焦搜索中搜索，或将其设置到操作按钮上。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「新增任務」會在不打開 App 的情況下新增任務；「新任務」會打開快速新增。你可以詢問 Siri、在 Spotlight 中搜尋，或將其設定到動作按鈕。"
+          }
         }
       }
     },
     "“Add Task” adds a task without opening the app; “New Task” opens Quick Add. Find them in Spotlight and the Shortcuts app." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يضيف «إضافة مهمة» مهمة دون فتح التطبيق؛ ويفتح «مهمة جديدة» الإضافة السريعة. تجدهما في Spotlight وتطبيق الاختصارات."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10413,6 +13641,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "« Ajouter une tâche » ajoute une tâche sans ouvrir l’app ; « Nouvelle tâche » ouvre l’ajout rapide. Retrouvez-les dans Spotlight et l’app Raccourcis."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“कार्य जोड़ें” ऐप खोले बिना कार्य जोड़ता है; “नया कार्य” क्विक ऐड खोलता है। इन्हें Spotlight और शॉर्टकट्स ऐप में ढूँढें।"
           }
         },
         "it" : {
@@ -10444,11 +13678,23 @@
             "state" : "translated",
             "value" : "“添加任务”无需打开应用即可添加任务；“新任务”会打开快速添加。你可以在聚焦搜索和“快捷指令” App 中找到它们。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「新增任務」會在不打開 App 的情況下新增任務；「新任務」會打開快速新增。你可以在 Spotlight 和「捷徑」App 中找到它們。"
+          }
         }
       }
     },
     "“Weekend” in the When picker moves a task to this day." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ينقل «عطلة نهاية الأسبوع» في منتقي «متى» المهمة إلى هذا اليوم."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10471,6 +13717,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "« Week-end » dans le sélecteur Quand déplace une tâche à ce jour."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“कब” पिकर में “सप्ताहांत” कार्य को इस दिन पर ले जाता है।"
           }
         },
         "it" : {
@@ -10501,6 +13753,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“时间”选择器中的“周末”会将任务移到这一天。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "時間選擇器中的「週末」會將任務移到這一天。"
           }
         }
       }

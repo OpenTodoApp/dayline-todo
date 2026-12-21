@@ -3,6 +3,12 @@
   "strings" : {
     "Allow Location Access…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "السماح بالوصول إلى الموقع…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25,6 +31,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Autoriser l’accès à la position…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लोकेशन ऐक्सेस की अनुमति दें…"
           }
         },
         "it" : {
@@ -56,11 +68,23 @@
             "state" : "translated",
             "value" : "允许访问位置…"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許取用位置⋯"
+          }
         }
       }
     },
     "Arriving at %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عند الوصول إلى %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -83,6 +107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En arrivant à %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ पहुँचने पर"
           }
         },
         "it" : {
@@ -114,11 +144,23 @@
             "state" : "translated",
             "value" : "到达%@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "抵達 %@ 時"
+          }
         }
       }
     },
     "Arriving at a place" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عند الوصول إلى مكان"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -141,6 +183,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En arrivant dans un lieu"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी जगह पहुँचने पर"
           }
         },
         "it" : {
@@ -172,11 +220,23 @@
             "state" : "translated",
             "value" : "到达某地"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "抵達某地點時"
+          }
         }
       }
     },
     "Continue" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متابعة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -199,6 +259,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continuer"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जारी रखें"
           }
         },
         "it" : {
@@ -230,11 +296,23 @@
             "state" : "translated",
             "value" : "继续"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "繼續"
+          }
         }
       }
     },
     "Dayline can remind you when you arrive at a place or leave it, like “Buy stamps” when you get to the post office." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكن لـ Dayline تذكيرك عند وصولك إلى مكان أو مغادرته، مثل «شراء طوابع» عندما تصل إلى مكتب البريد."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -257,6 +335,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline peut vous rappeler quelque chose quand vous arrivez dans un lieu ou le quittez, comme « Acheter des timbres » en arrivant à la poste."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline आपको किसी जगह पहुँचने या वहाँ से निकलने पर याद दिला सकता है, जैसे डाकघर पहुँचने पर “टिकट खरीदें”।"
           }
         },
         "it" : {
@@ -288,11 +372,23 @@
             "state" : "translated",
             "value" : "Dayline 可以在你到达或离开某地时提醒你，例如在你到达邮局时提醒“买邮票”。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 可以在你抵達或離開某地點時提醒你，例如到郵局時提醒「買郵票」。"
+          }
         }
       }
     },
     "Dismiss" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إغلاق"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -315,6 +411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ignorer"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खारिज करें"
           }
         },
         "it" : {
@@ -346,11 +448,23 @@
             "state" : "translated",
             "value" : "关闭"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉"
+          }
         }
       }
     },
     "Done" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إكمال"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -373,6 +487,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminer"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरा करें"
           }
         },
         "it" : {
@@ -404,11 +524,23 @@
             "state" : "translated",
             "value" : "完成"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
+          }
         }
       }
     },
     "For that, this iPhone watches the places of your location reminders: at most 19 at a time, the nearest to where you are. When iOS asks, choose “Allow While Using App”, then “Change to Always Allow”. With “While Using the App” only, nothing is watched." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لذلك، يراقب هذا الجهاز أماكن تذكيرات موقعك: 19 مكانًا كحد أقصى في المرة الواحدة، وهي الأقرب إلى مكانك. عند السؤال، اختر «السماح أثناء استخدام التطبيق»، ثم «التغيير إلى السماح دائمًا». مع «أثناء استخدام التطبيق» فقط، لا تتم مراقبة أي شيء."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -431,6 +563,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pour cela, cet appareil surveille les lieux de vos rappels de lieu : 19 au maximum à la fois, les plus proches de l’endroit où vous êtes. Lorsque la question est posée, choisissez « Autoriser lorsque l’app est active », puis « Toujours autoriser ». Avec seulement « Lorsque l’app est active », rien n’est surveillé."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसके लिए यह डिवाइस आपके लोकेशन रिमाइंडर की जगहों पर नज़र रखता है: एक बार में अधिकतम 19, जो आपके सबसे पास हों। पूछे जाने पर “ऐप का उपयोग करते समय अनुमति दें” चुनें, फिर “हमेशा अनुमति दें में बदलें”। केवल “ऐप का उपयोग करते समय” के साथ किसी पर नज़र नहीं रखी जाती।"
           }
         },
         "it" : {
@@ -462,11 +600,23 @@
             "state" : "translated",
             "value" : "为此，此设备会监测你位置提醒中的地点：一次最多 19 个，即离你最近的那些。系统询问时，请选择“使用 App 时允许”，然后选择“更改为始终允许”。如果只允许“使用 App 期间”，则不会监测任何地点。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為此，此裝置會監看你位置提醒中的地點：一次最多 19 個，以距離你最近的為主。系統詢問時，請選擇「使用 App 期間允許」，然後選擇「更改為永遠允許」。若只選擇「使用 App 期間」，就不會監看任何地點。"
+          }
         }
       }
     },
     "Leaving %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عند مغادرة %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -489,6 +639,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En quittant %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ से निकलने पर"
           }
         },
         "it" : {
@@ -520,11 +676,23 @@
             "state" : "translated",
             "value" : "离开%@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "離開 %@ 時"
+          }
         }
       }
     },
     "Leaving a place" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عند مغادرة مكان"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -547,6 +715,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En quittant un lieu"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी जगह से निकलने पर"
           }
         },
         "it" : {
@@ -578,11 +752,23 @@
             "state" : "translated",
             "value" : "离开某地"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "離開某地點時"
+          }
         }
       }
     },
     "Location Reminders" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تذكيرات الموقع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -605,6 +791,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rappels de lieu"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लोकेशन रिमाइंडर"
           }
         },
         "it" : {
@@ -636,11 +828,23 @@
             "state" : "translated",
             "value" : "位置提醒"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置提醒"
+          }
         }
       }
     },
     "Not Now" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ليس الآن"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -663,6 +867,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plus tard"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी नहीं"
           }
         },
         "it" : {
@@ -694,11 +904,23 @@
             "state" : "translated",
             "value" : "以后"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "稍後再說"
+          }
         }
       }
     },
     "Nothing is watched: location access for Dayline is off. Allow “Always” in the system Settings." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا تتم مراقبة أي شيء: الوصول إلى الموقع متوقف لـ Dayline. اسمح بـ «دائمًا» في «الإعدادات» بالنظام."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -721,6 +943,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rien n’est surveillé : l’accès à la position pour Dayline est désactivé. Autorisez « Toujours » dans les Réglages du système."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी पर नज़र नहीं रखी जा रही: Dayline के लिए लोकेशन ऐक्सेस बंद है। सिस्टम सेटिंग्ज़ में “हमेशा” की अनुमति दें।"
           }
         },
         "it" : {
@@ -752,11 +980,23 @@
             "state" : "translated",
             "value" : "未监测任何地点：Dayline 的位置访问已关闭。请在系统“设置”中允许“始终”。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未監看任何地點：Dayline 的位置取用權限已關閉。請在系統「設定」中允許「永遠」。"
+          }
         }
       }
     },
     "Nothing is watched: location access is not allowed on this iPhone." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا تتم مراقبة أي شيء: الوصول إلى الموقع غير مسموح به على هذا الجهاز."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -779,6 +1019,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rien n’est surveillé : l’accès à la position n’est pas autorisé sur cet appareil."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी पर नज़र नहीं रखी जा रही: इस डिवाइस पर लोकेशन ऐक्सेस की अनुमति नहीं है।"
           }
         },
         "it" : {
@@ -810,11 +1056,23 @@
             "state" : "translated",
             "value" : "未监测任何地点：此设备不允许访问位置。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未監看任何地點：此裝置不允許取用位置。"
+          }
         }
       }
     },
     "Nothing is watched: location reminders need location access “Always”. With “While Using the App” they can't fire while Dayline is closed." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا تتم مراقبة أي شيء: تحتاج تذكيرات الموقع إلى إذن الوصول إلى الموقع «دائمًا». مع «أثناء استخدام التطبيق» لا يمكنها التنبيه بينما Dayline مغلق."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -837,6 +1095,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rien n’est surveillé : les rappels de lieu ont besoin de l’accès à la position « Toujours ». Avec « Lorsque l’app est active », ils ne peuvent pas se déclencher quand Dayline est fermée."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी पर नज़र नहीं रखी जा रही: लोकेशन रिमाइंडर को “हमेशा” लोकेशन ऐक्सेस चाहिए। “ऐप का उपयोग करते समय” के साथ वे Dayline बंद होने पर नहीं चल सकते।"
           }
         },
         "it" : {
@@ -868,11 +1132,23 @@
             "state" : "translated",
             "value" : "未监测任何地点：位置提醒需要“始终”位置访问权限。若为“使用 App 期间”，则在 Dayline 关闭时无法触发。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未監看任何地點：位置提醒需要「永遠」位置取用權限。若只選擇「使用 App 期間」，Dayline 關閉時就無法觸發提醒。"
+          }
         }
       }
     },
     "Nothing is watched: notifications for Dayline are off in the system Settings." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا تتم مراقبة أي شيء: الإشعارات متوقفة لـ Dayline في «الإعدادات» بالنظام."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -895,6 +1171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rien n’est surveillé : les notifications de Dayline sont désactivées dans les Réglages du système."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी पर नज़र नहीं रखी जा रही: सिस्टम सेटिंग्ज़ में Dayline के लिए सूचनाएँ बंद हैं।"
           }
         },
         "it" : {
@@ -926,11 +1208,23 @@
             "state" : "translated",
             "value" : "未监测任何地点：Dayline 的通知已在系统“设置”中关闭。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未監看任何地點：系統「設定」中已關閉 Dayline 的通知。"
+          }
         }
       }
     },
     "On this phone" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "على هذا الجهاز"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -953,6 +1247,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sur cet appareil"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस डिवाइस पर"
           }
         },
         "it" : {
@@ -984,11 +1284,23 @@
             "state" : "translated",
             "value" : "在此设备上"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此裝置上"
+          }
         }
       }
     },
     "On. No location reminder to watch yet." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قيد التشغيل. لا يوجد تذكير موقع لمراقبته بعد."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1011,6 +1323,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activés. Aucun rappel de lieu à surveiller pour l’instant."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चालू। नज़र रखने के लिए अभी कोई लोकेशन रिमाइंडर नहीं है।"
           }
         },
         "it" : {
@@ -1042,11 +1360,59 @@
             "state" : "translated",
             "value" : "已开启。暂无需要监测的位置提醒。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已開啟。尚無要監看的位置提醒。"
+          }
         }
       }
     },
     "On. Watching %lld places." : {
       "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "قيد التشغيل. لا تتم مراقبة أي مكان."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "قيد التشغيل. تتم مراقبة مكان واحد."
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "قيد التشغيل. تتم مراقبة مكانين."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "قيد التشغيل. تتم مراقبة %lld أماكن."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "قيد التشغيل. تتم مراقبة %lld مكانًا."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "قيد التشغيل. تتم مراقبة %lld مكان."
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "variations" : {
             "plural" : {
@@ -1114,6 +1480,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Activés. %lld lieux surveillés."
+                }
+              }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "चालू। %lld जगह पर नज़र रखी जा रही है।"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "चालू। %lld जगहों पर नज़र रखी जा रही है।"
                 }
               }
             }
@@ -1190,11 +1574,29 @@
               }
             }
           }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "已開啟。正在監看 %lld 個地點。"
+                }
+              }
+            }
+          }
         }
       }
     },
     "On. Watching the %lld nearest of %lld places; they are picked again when you travel." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قيد التشغيل. تتم مراقبة الأماكن الأقرب (%1$lld من أصل %2$lld)؛ ويُعاد اختيارها عند تنقلك."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1217,6 +1619,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activés. Surveillance des %1$lld lieux les plus proches sur %2$lld ; ils sont choisis de nouveau quand vous vous déplacez."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चालू। %2$lld जगहों में से सबसे पास की %1$lld पर नज़र रखी जा रही है; आपके यात्रा करने पर उन्हें फिर से चुना जाता है।"
           }
         },
         "it" : {
@@ -1248,11 +1656,23 @@
             "state" : "translated",
             "value" : "已开启。正在监测 %2$lld 个地点中最近的 %1$lld 个；你移动时会重新选择。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已開啟。正在監看 %2$lld 個地點中最近的 %1$lld 個；你移動時會重新選擇。"
+          }
         }
       }
     },
     "Only on this iPhone" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "على هذا الجهاز فقط"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1275,6 +1695,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uniquement sur cet appareil"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "केवल इस डिवाइस पर"
           }
         },
         "it" : {
@@ -1306,11 +1732,23 @@
             "state" : "translated",
             "value" : "仅在此设备上"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅限此裝置"
+          }
         }
       }
     },
     "Open Settings" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح الإعدادات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1333,6 +1771,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrir Réglages"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेटिंग्ज़ खोलें"
           }
         },
         "it" : {
@@ -1364,11 +1808,23 @@
             "state" : "translated",
             "value" : "打开设置"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開「設定」"
+          }
         }
       }
     },
     "Reminders at a place" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التذكيرات في مكان"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1391,6 +1847,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rappels dans un lieu"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी जगह पर रिमाइंडर"
           }
         },
         "it" : {
@@ -1422,11 +1884,23 @@
             "state" : "translated",
             "value" : "地点提醒"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在某地點提醒"
+          }
         }
       }
     },
     "Reminders when you arrive at a place or leave it fire on this iPhone. Your position stays on this iPhone." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تُنبّهك التذكيرات عند وصولك إلى مكان أو مغادرته على هذا الجهاز. يبقى موقعك على هذا الجهاز."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1449,6 +1923,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les rappels à l’arrivée dans un lieu ou au départ se déclenchent sur cet appareil. Votre position reste sur cet appareil."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी जगह पहुँचने या वहाँ से निकलने पर रिमाइंडर इसी डिवाइस पर चलते हैं। आपकी लोकेशन इसी डिवाइस पर रहती है।"
           }
         },
         "it" : {
@@ -1480,11 +1960,23 @@
             "state" : "translated",
             "value" : "到达或离开某地时的提醒会在此设备上触发。你的位置会保留在此设备上。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你抵達或離開某地點時的提醒會在此裝置上觸發。你的位置會保留在此裝置上。"
+          }
         }
       }
     },
     "Used for location reminders only. Never sent to your server, never logged, not in diagnostics." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يُستخدم لتذكيرات الموقع فقط. لا يُرسل أبدًا إلى خادمك، ولا يُسجَّل أبدًا، وليس ضمن بيانات التشخيص."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1507,6 +1999,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Utilisée uniquement pour les rappels de lieu. Jamais envoyée à votre serveur, jamais journalisée, absente des diagnostics."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "केवल लोकेशन रिमाइंडर के लिए उपयोग की जाती है। आपके सर्वर पर कभी नहीं भेजी जाती, कभी लॉग नहीं की जाती, डायग्नोस्टिक्स में शामिल नहीं होती।"
           }
         },
         "it" : {
@@ -1538,11 +2036,23 @@
             "state" : "translated",
             "value" : "仅用于位置提醒。绝不会发送到你的服务器，绝不会被记录，也不会包含在诊断信息中。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅用於位置提醒。絕不會傳送到你的伺服器、絕不記錄，也不包含在診斷資料中。"
+          }
         }
       }
     },
     "Your location" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "موقعك"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1565,6 +2075,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Votre position"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी लोकेशन"
           }
         },
         "it" : {
@@ -1596,11 +2112,23 @@
             "state" : "translated",
             "value" : "你的位置"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的位置"
+          }
         }
       }
     },
     "Your position stays on this iPhone. It is never sent to your server, never logged and never part of diagnostics." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يبقى موقعك على هذا الجهاز. لا يُرسل أبدًا إلى خادمك، ولا يُسجَّل أبدًا، ولا يكون أبدًا جزءًا من بيانات التشخيص."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1623,6 +2151,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Votre position reste sur cet appareil. Elle n’est jamais envoyée à votre serveur, jamais journalisée et ne fait jamais partie des diagnostics."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी लोकेशन इसी डिवाइस पर रहती है। यह आपके सर्वर पर कभी नहीं भेजी जाती, कभी लॉग नहीं की जाती और कभी डायग्नोस्टिक्स का हिस्सा नहीं होती।"
           }
         },
         "it" : {
@@ -1653,6 +2187,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的位置会保留在此设备上。它绝不会发送到你的服务器，绝不会被记录，也绝不会包含在诊断信息中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的位置會保留在此裝置上。它絕不會傳送到你的伺服器、絕不記錄，也絕不會成為診斷資料的一部分。"
           }
         }
       }

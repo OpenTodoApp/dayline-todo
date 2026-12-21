@@ -3,6 +3,12 @@
   "strings" : {
     "Applies the time to the day selected in the calendar" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يطبّق الوقت على اليوم المحدد في التقويم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25,6 +31,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Applique l’heure au jour sélectionné dans le calendrier"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कैलेंडर में चुने गए दिन पर समय लागू करता है"
           }
         },
         "it" : {
@@ -56,11 +68,23 @@
             "state" : "translated",
             "value" : "将时间应用到日历中选中的日期"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將時間套用到在行事曆中選取的日期"
+          }
         }
       }
     },
     "Cancel" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إلغاء"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -83,6 +107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annuler"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रद्द करें"
           }
         },
         "it" : {
@@ -114,11 +144,23 @@
             "state" : "translated",
             "value" : "取消"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
         }
       }
     },
     "Choose a Date…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختيار تاريخ…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -141,6 +183,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choisir une date…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तिथि चुनें…"
           }
         },
         "it" : {
@@ -172,11 +220,23 @@
             "state" : "translated",
             "value" : "选择日期…"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇日期⋯"
+          }
         }
       }
     },
     "Date" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التاريخ"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -199,6 +259,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Date"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तिथि"
           }
         },
         "it" : {
@@ -230,11 +296,23 @@
             "state" : "translated",
             "value" : "日期"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日期"
+          }
         }
       }
     },
     "Done" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -257,6 +335,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हो गया"
           }
         },
         "it" : {
@@ -288,11 +372,23 @@
             "state" : "translated",
             "value" : "完成"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
+          }
         }
       }
     },
     "Due date removed" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمت إزالة تاريخ الاستحقاق"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -315,6 +411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Date retirée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नियत तिथि हटाई गई"
           }
         },
         "it" : {
@@ -346,12 +448,24 @@
             "state" : "translated",
             "value" : "已移除到期日期"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移除到期日"
+          }
         }
       }
     },
     "Include Time" : {
       "comment" : "The When picker's switch above the Time row: on, the day gets a time.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تضمين الوقت"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -374,6 +488,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inclure l’heure"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "समय शामिल करें"
           }
         },
         "it" : {
@@ -405,11 +525,23 @@
             "state" : "translated",
             "value" : "包含时间"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "包含時間"
+          }
         }
       }
     },
     "Move All to Today" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نقل الكل إلى اليوم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -432,6 +564,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tout déplacer vers Aujourd’hui"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सभी को आज पर ले जाएँ"
           }
         },
         "it" : {
@@ -463,12 +601,24 @@
             "state" : "translated",
             "value" : "全部移到今天"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部移到今天"
+          }
         }
       }
     },
     "Move to Date" : {
       "comment" : "Edit › Undo Move to Date (Mac): the undo action name after a day picked in the calendar.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نقل إلى تاريخ"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -491,6 +641,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déplacer à une date"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तिथि पर ले जाएँ"
           }
         },
         "it" : {
@@ -522,11 +678,23 @@
             "state" : "translated",
             "value" : "移到日期"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移至日期"
+          }
         }
       }
     },
     "Move to Next Week" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نقل إلى الأسبوع القادم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -549,6 +717,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déplacer à la semaine prochaine"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगले हफ़्ते पर ले जाएँ"
           }
         },
         "it" : {
@@ -580,11 +754,23 @@
             "state" : "translated",
             "value" : "移到下周"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移到下週"
+          }
         }
       }
     },
     "Move to Someday" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نقل إلى «يومًا ما»"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -607,6 +793,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déplacer vers Un jour"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी दिन पर ले जाएँ"
           }
         },
         "it" : {
@@ -638,11 +830,23 @@
             "state" : "translated",
             "value" : "移到某天"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移到某天"
+          }
         }
       }
     },
     "Move to This Evening" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نقل إلى هذا المساء"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -665,6 +869,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déplacer vers Ce soir"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज शाम पर ले जाएँ"
           }
         },
         "it" : {
@@ -696,11 +906,23 @@
             "state" : "translated",
             "value" : "移到今晚"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移到今晚"
+          }
         }
       }
     },
     "Move to Today" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نقل إلى اليوم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -723,6 +945,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déplacer vers Aujourd’hui"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज पर ले जाएँ"
           }
         },
         "it" : {
@@ -754,11 +982,23 @@
             "state" : "translated",
             "value" : "移到今天"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移到今天"
+          }
         }
       }
     },
     "Move to Tomorrow" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نقل إلى الغد"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -781,6 +1021,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déplacer à demain"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कल पर ले जाएँ"
           }
         },
         "it" : {
@@ -812,11 +1058,23 @@
             "state" : "translated",
             "value" : "移到明天"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移到明天"
+          }
         }
       }
     },
     "Move to the Weekend" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نقل إلى عطلة نهاية الأسبوع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -839,6 +1097,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déplacer au week-end"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सप्ताहांत पर ले जाएँ"
           }
         },
         "it" : {
@@ -870,12 +1134,24 @@
             "state" : "translated",
             "value" : "移到周末"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移到週末"
+          }
         }
       }
     },
     "Moved to %@" : {
       "comment" : "Undo toast after tasks were planned for a day picked in the calendar. The argument is the short date, e.g. Tue 8 Dec.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم النقل إلى %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -898,6 +1174,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nouvelle date : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ पर ले जाया गया"
           }
         },
         "it" : {
@@ -929,11 +1211,23 @@
             "state" : "translated",
             "value" : "已移到%@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移至 %@"
+          }
         }
       }
     },
     "Moved to Next Week" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم النقل إلى الأسبوع القادم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -956,6 +1250,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pour la semaine prochaine"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगले हफ़्ते पर ले जाया गया"
           }
         },
         "it" : {
@@ -987,11 +1287,23 @@
             "state" : "translated",
             "value" : "已移到下周"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移到下週"
+          }
         }
       }
     },
     "Moved to Someday" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم النقل إلى «يومًا ما»"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1014,6 +1326,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Destination : Un jour"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी दिन पर ले जाया गया"
           }
         },
         "it" : {
@@ -1045,11 +1363,23 @@
             "state" : "translated",
             "value" : "已移到某天"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移到某天"
+          }
         }
       }
     },
     "Moved to This Evening" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم النقل إلى هذا المساء"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1072,6 +1402,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pour ce soir"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज शाम पर ले जाया गया"
           }
         },
         "it" : {
@@ -1103,11 +1439,23 @@
             "state" : "translated",
             "value" : "已移到今晚"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移到今晚"
+          }
         }
       }
     },
     "Moved to Today" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم النقل إلى اليوم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1130,6 +1478,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pour aujourd’hui"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज पर ले जाया गया"
           }
         },
         "it" : {
@@ -1161,11 +1515,23 @@
             "state" : "translated",
             "value" : "已移到今天"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移到今天"
+          }
         }
       }
     },
     "Moved to Tomorrow" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم النقل إلى الغد"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1188,6 +1554,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pour demain"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कल पर ले जाया गया"
           }
         },
         "it" : {
@@ -1219,11 +1591,23 @@
             "state" : "translated",
             "value" : "已移到明天"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移到明天"
+          }
         }
       }
     },
     "Moved to the Weekend" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم النقل إلى عطلة نهاية الأسبوع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1246,6 +1630,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pour le week-end"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सप्ताहांत पर ले जाया गया"
           }
         },
         "it" : {
@@ -1277,11 +1667,23 @@
             "state" : "translated",
             "value" : "已移到周末"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移到週末"
+          }
         }
       }
     },
     "Next Week" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأسبوع القادم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1304,6 +1706,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Semaine prochaine"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगला हफ़्ता"
           }
         },
         "it" : {
@@ -1335,11 +1743,23 @@
             "state" : "translated",
             "value" : "下周"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下週"
+          }
         }
       }
     },
     "No Date" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بلا تاريخ"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1362,6 +1782,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sans date"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई तिथि नहीं"
           }
         },
         "it" : {
@@ -1393,11 +1819,23 @@
             "state" : "translated",
             "value" : "无日期"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無日期"
+          }
         }
       }
     },
     "Plans every overdue task at once" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يخطط لكل المهام المتأخرة دفعة واحدة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1420,6 +1858,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planifie toutes les tâches en retard en une fois"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "समय बीत चुके सभी कार्यों की योजना एक साथ बनाता है"
           }
         },
         "it" : {
@@ -1451,11 +1895,23 @@
             "state" : "translated",
             "value" : "一次性安排所有逾期任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一次規劃所有已逾期的任務"
+          }
         }
       }
     },
     "Remove Due Date" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إزالة تاريخ الاستحقاق"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1478,6 +1934,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retirer la date"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नियत तिथि हटाएँ"
           }
         },
         "it" : {
@@ -1509,11 +1971,23 @@
             "state" : "translated",
             "value" : "移除到期日期"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除到期日"
+          }
         }
       }
     },
     "Reschedule" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعادة الجدولة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1536,6 +2010,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Replanifier"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फिर से शेड्यूल करें"
           }
         },
         "it" : {
@@ -1567,11 +2047,23 @@
             "state" : "translated",
             "value" : "重新安排"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新排程"
+          }
         }
       }
     },
     "Reschedule All…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعادة جدولة الكل…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1594,6 +2086,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tout replanifier…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सभी को फिर से शेड्यूल करें…"
           }
         },
         "it" : {
@@ -1625,11 +2123,23 @@
             "state" : "translated",
             "value" : "全部重新安排…"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部重新排程⋯"
+          }
         }
       }
     },
     "Scrolls to the calendar" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ينتقل إلى التقويم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1652,6 +2162,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fait défiler jusqu’au calendrier"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कैलेंडर तक स्क्रॉल करता है"
           }
         },
         "it" : {
@@ -1683,11 +2199,23 @@
             "state" : "translated",
             "value" : "滚动到日历"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "捲動到行事曆"
+          }
         }
       }
     },
     "Set Date" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعيين التاريخ"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1710,6 +2238,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Définir la date"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तिथि सेट करें"
           }
         },
         "it" : {
@@ -1741,11 +2275,23 @@
             "state" : "translated",
             "value" : "设定日期"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定日期"
+          }
         }
       }
     },
     "Someday" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يومًا ما"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1768,6 +2314,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un jour"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी दिन"
           }
         },
         "it" : {
@@ -1799,11 +2351,23 @@
             "state" : "translated",
             "value" : "某天"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "某天"
+          }
         }
       }
     },
     "Someday parks a task: it leaves Today and the Inbox until you give it a date." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تركن «يومًا ما» المهمة جانبًا: تغادر «اليوم» وصندوق الوارد حتى تحدد لها تاريخًا."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1826,6 +2390,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un jour met une tâche de côté : elle quitte Aujourd’hui et la boîte de réception jusqu’à ce que vous lui donniez une date."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“किसी दिन” कार्य को अलग रख देता है: यह आज और इनबॉक्स से तब तक हट जाता है जब तक आप इसे कोई तिथि नहीं देते।"
           }
         },
         "it" : {
@@ -1857,11 +2427,23 @@
             "state" : "translated",
             "value" : "“某天”会暂时搁置任务：在你为它设定日期之前，它不会出现在“今天”和收件箱中。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「某天」會暫放任務：任務會離開「今天」和收件匣，直到你為它指定日期。"
+          }
         }
       }
     },
     "This Evening" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا المساء"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1884,6 +2466,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce soir"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज शाम"
           }
         },
         "it" : {
@@ -1915,11 +2503,23 @@
             "state" : "translated",
             "value" : "今晚"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今晚"
+          }
         }
       }
     },
     "Time" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الوقت"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1942,6 +2542,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Heure"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "समय"
           }
         },
         "it" : {
@@ -1973,11 +2579,23 @@
             "state" : "translated",
             "value" : "时间"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "時間"
+          }
         }
       }
     },
     "Today" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اليوم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2000,6 +2618,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aujourd’hui"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज"
           }
         },
         "it" : {
@@ -2031,11 +2655,23 @@
             "state" : "translated",
             "value" : "今天"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
+          }
         }
       }
     },
     "Tomorrow" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غدًا"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2058,6 +2694,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Demain"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कल"
           }
         },
         "it" : {
@@ -2089,11 +2731,23 @@
             "state" : "translated",
             "value" : "明天"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明天"
+          }
         }
       }
     },
     "Weekend" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عطلة نهاية الأسبوع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2116,6 +2770,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Week-end"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सप्ताहांत"
           }
         },
         "it" : {
@@ -2147,11 +2807,23 @@
             "state" : "translated",
             "value" : "周末"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "週末"
+          }
         }
       }
     },
     "When" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متى"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2174,6 +2846,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quand"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कब"
           }
         },
         "it" : {
@@ -2205,11 +2883,23 @@
             "state" : "translated",
             "value" : "时间"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "時間"
+          }
         }
       }
     },
     "When…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متى…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2232,6 +2922,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quand…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कब…"
           }
         },
         "it" : {
@@ -2262,6 +2958,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "时间…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "時間⋯"
           }
         }
       }

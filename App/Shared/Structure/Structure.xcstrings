@@ -3,6 +3,12 @@
   "strings" : {
     "A label named “%@” already exists." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يوجد بالفعل تصنيف باسم «%@»."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25,6 +31,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Une étiquette nommée « %@ » existe déjà."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” नाम का लेबल पहले से मौजूद है।"
           }
         },
         "it" : {
@@ -56,11 +68,23 @@
             "state" : "translated",
             "value" : "名为“%@”的标签已存在。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已有名為「%@」的標籤。"
+          }
         }
       }
     },
     "Add" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -83,6 +107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जोड़ें"
           }
         },
         "it" : {
@@ -114,11 +144,23 @@
             "state" : "translated",
             "value" : "添加"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增"
+          }
         }
       }
     },
     "Add Label" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة تصنيف"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -141,6 +183,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter une étiquette"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेबल जोड़ें"
           }
         },
         "it" : {
@@ -172,11 +220,23 @@
             "state" : "translated",
             "value" : "添加标签"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增標籤"
+          }
         }
       }
     },
     "Add Project" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة مشروع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -199,6 +259,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter un projet"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट जोड़ें"
           }
         },
         "it" : {
@@ -230,11 +296,23 @@
             "state" : "translated",
             "value" : "添加项目"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增專案"
+          }
         }
       }
     },
     "Add Section" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة قسم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -257,6 +335,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter une section"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेक्शन जोड़ें"
           }
         },
         "it" : {
@@ -288,11 +372,23 @@
             "state" : "translated",
             "value" : "添加分区"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增區段"
+          }
         }
       }
     },
     "Add to Note" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة إلى الملاحظة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -315,6 +411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter à la note"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नोट में जोड़ें"
           }
         },
         "it" : {
@@ -346,11 +448,23 @@
             "state" : "translated",
             "value" : "添加到备注"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入附註"
+          }
         }
       }
     },
     "Add to Note…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة إلى الملاحظة…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -373,6 +487,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter à la note…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नोट में जोड़ें…"
           }
         },
         "it" : {
@@ -404,11 +524,23 @@
             "state" : "translated",
             "value" : "添加到备注…"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入附註⋯"
+          }
         }
       }
     },
     "Archive Project" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أرشفة المشروع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -431,6 +563,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Archiver le projet"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट आर्काइव करें"
           }
         },
         "it" : {
@@ -462,11 +600,23 @@
             "state" : "translated",
             "value" : "归档项目"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "封存專案"
+          }
         }
       }
     },
     "Archive “%@”?" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هل تريد أرشفة «%@»؟"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -489,6 +639,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Archiver « %@ » ?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” आर्काइव करना है?"
           }
         },
         "it" : {
@@ -520,11 +676,23 @@
             "state" : "translated",
             "value" : "要归档“%@”吗？"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要封存「%@」嗎？"
+          }
         }
       }
     },
     "Archive…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أرشفة…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -547,6 +715,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Archiver…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आर्काइव करें…"
           }
         },
         "it" : {
@@ -578,11 +752,23 @@
             "state" : "translated",
             "value" : "归档…"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "封存⋯"
+          }
         }
       }
     },
     "Blue" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أزرق"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -605,6 +791,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bleu"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नीला"
           }
         },
         "it" : {
@@ -636,11 +828,23 @@
             "state" : "translated",
             "value" : "蓝色"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "藍色"
+          }
         }
       }
     },
     "Cancel" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إلغاء"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -663,6 +867,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annuler"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रद्द करें"
           }
         },
         "it" : {
@@ -694,11 +904,23 @@
             "state" : "translated",
             "value" : "取消"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
         }
       }
     },
     "Colour" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اللون"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -721,6 +943,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couleur"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रंग"
           }
         },
         "it" : {
@@ -752,11 +980,23 @@
             "state" : "translated",
             "value" : "颜色"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顏色"
+          }
         }
       }
     },
     "Couldn't Make the Change" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر إجراء التغيير"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -779,6 +1019,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible d’effectuer la modification"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बदलाव नहीं किया जा सका"
           }
         },
         "it" : {
@@ -810,11 +1056,23 @@
             "state" : "translated",
             "value" : "无法进行更改"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法進行更改"
+          }
         }
       }
     },
     "Cyan" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سماوي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -837,6 +1095,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cyan"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सियान"
           }
         },
         "it" : {
@@ -868,11 +1132,23 @@
             "state" : "translated",
             "value" : "青色"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "青色"
+          }
         }
       }
     },
     "Delete" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -895,6 +1171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprimer"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डिलीट करें"
           }
         },
         "it" : {
@@ -926,11 +1208,23 @@
             "state" : "translated",
             "value" : "删除"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除"
+          }
         }
       }
     },
     "Delete Label" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف التصنيف"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -953,6 +1247,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprimer l’étiquette"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेबल डिलीट करें"
           }
         },
         "it" : {
@@ -984,11 +1284,23 @@
             "state" : "translated",
             "value" : "删除标签"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除標籤"
+          }
         }
       }
     },
     "Delete Project" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف المشروع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1011,6 +1323,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprimer le projet"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट डिलीट करें"
           }
         },
         "it" : {
@@ -1042,11 +1360,23 @@
             "state" : "translated",
             "value" : "删除项目"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除專案"
+          }
         }
       }
     },
     "Delete Section" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف القسم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1069,6 +1399,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprimer la section"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेक्शन डिलीट करें"
           }
         },
         "it" : {
@@ -1100,11 +1436,23 @@
             "state" : "translated",
             "value" : "删除分区"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除區段"
+          }
         }
       }
     },
     "Delete label “%@”?" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هل تريد حذف التصنيف «%@»؟"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1127,6 +1475,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprimer l’étiquette « %@ » ?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेबल “%@” डिलीट करना है?"
           }
         },
         "it" : {
@@ -1158,11 +1512,23 @@
             "state" : "translated",
             "value" : "要删除标签“%@”吗？"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要刪除標籤「%@」嗎？"
+          }
         }
       }
     },
     "Delete section “%@”?" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هل تريد حذف القسم «%@»؟"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1185,6 +1551,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprimer la section « %@ » ?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेक्शन “%@” डिलीट करना है?"
           }
         },
         "it" : {
@@ -1216,11 +1588,23 @@
             "state" : "translated",
             "value" : "要删除分区“%@”吗？"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要刪除區段「%@」嗎？"
+          }
         }
       }
     },
     "Delete “%@”?" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هل تريد حذف «%@»؟"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1243,6 +1627,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprimer « %@ » ?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” डिलीट करना है?"
           }
         },
         "it" : {
@@ -1274,11 +1664,23 @@
             "state" : "translated",
             "value" : "要删除“%@”吗？"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要刪除「%@」嗎？"
+          }
         }
       }
     },
     "Delete…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1301,6 +1703,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprimer…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डिलीट करें…"
           }
         },
         "it" : {
@@ -1332,11 +1740,23 @@
             "state" : "translated",
             "value" : "删除…"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除⋯"
+          }
         }
       }
     },
     "Done" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1359,6 +1779,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हो गया"
           }
         },
         "it" : {
@@ -1390,11 +1816,23 @@
             "state" : "translated",
             "value" : "完成"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
+          }
         }
       }
     },
     "Edit Label" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحرير التصنيف"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1417,6 +1855,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modifier l’étiquette"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेबल संपादित करें"
           }
         },
         "it" : {
@@ -1448,11 +1892,23 @@
             "state" : "translated",
             "value" : "编辑标签"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編輯標籤"
+          }
         }
       }
     },
     "Edit Project" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحرير المشروع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1475,6 +1931,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modifier le projet"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट संपादित करें"
           }
         },
         "it" : {
@@ -1506,11 +1968,23 @@
             "state" : "translated",
             "value" : "编辑项目"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編輯專案"
+          }
         }
       }
     },
     "Edit…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحرير…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1533,6 +2007,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modifier…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "संपादित करें…"
           }
         },
         "it" : {
@@ -1564,11 +2044,23 @@
             "state" : "translated",
             "value" : "编辑…"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編輯⋯"
+          }
         }
       }
     },
     "Enter a name." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أدخل اسمًا."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1591,6 +2083,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saisissez un nom."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक नाम दर्ज करें।"
           }
         },
         "it" : {
@@ -1622,11 +2120,23 @@
             "state" : "translated",
             "value" : "请输入名称。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請輸入名稱。"
+          }
         }
       }
     },
     "Green" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أخضر"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1649,6 +2159,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vert"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हरा"
           }
         },
         "it" : {
@@ -1680,11 +2196,23 @@
             "state" : "translated",
             "value" : "绿色"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "綠色"
+          }
         }
       }
     },
     "Indigo" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نيلي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1707,6 +2235,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Indigo"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इंडिगो"
           }
         },
         "it" : {
@@ -1738,11 +2272,23 @@
             "state" : "translated",
             "value" : "靛蓝色"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "靛藍色"
+          }
         }
       }
     },
     "Inside “%@”" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "داخل «%@»"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1765,6 +2311,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dans « %@ »"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” के अंदर"
           }
         },
         "it" : {
@@ -1796,11 +2348,23 @@
             "state" : "translated",
             "value" : "在“%@”中"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「%@」中"
+          }
         }
       }
     },
     "It can't move any further." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن نقله أكثر من ذلك."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1823,6 +2387,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elle ne peut pas aller plus loin."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह और आगे नहीं जा सकता।"
           }
         },
         "it" : {
@@ -1854,11 +2424,23 @@
             "state" : "translated",
             "value" : "它无法再移动了。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法再移動了。"
+          }
         }
       }
     },
     "It goes at the end of the note. The note itself is edited in the OpenTodo web app." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يُضاف إلى نهاية الملاحظة. تُحرَّر الملاحظة نفسها في تطبيق الويب OpenTodo."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1881,6 +2463,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le texte est ajouté à la fin de la note. La note elle-même se modifie dans l’app web OpenTodo."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह नोट के अंत में जुड़ता है। नोट को खुद OpenTodo वेब ऐप में संपादित किया जाता है।"
           }
         },
         "it" : {
@@ -1912,11 +2500,23 @@
             "state" : "translated",
             "value" : "它会添加到备注末尾。备注本身请在 OpenTodo 网页版中编辑。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "會加到附註的結尾。附註本身請在 OpenTodo 網頁 App 中編輯。"
+          }
         }
       }
     },
     "It is archived for every member." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تتم أرشفته لجميع الأعضاء."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1939,6 +2539,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il est archivé pour tous les membres."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह सभी सदस्यों के लिए आर्काइव हो जाता है।"
           }
         },
         "it" : {
@@ -1970,11 +2576,23 @@
             "state" : "translated",
             "value" : "它将对所有成员归档。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它會為所有成員封存。"
+          }
         }
       }
     },
     "It is deleted for every member. Copies of its open tasks go to your Inbox, and its sub-projects move up a level." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يُحذف لجميع الأعضاء. تذهب نسخ من مهامه المفتوحة إلى صندوق الوارد، وترتفع مشاريعه الفرعية مستوى واحدًا."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1997,6 +2615,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il est supprimé pour tous les membres. Des copies de ses tâches ouvertes vont dans votre boîte de réception, et ses sous-projets remontent d’un niveau."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह सभी सदस्यों के लिए डिलीट हो जाता है। इसके खुले कार्यों की कॉपी आपके इनबॉक्स में जाती है, और इसके सब-प्रोजेक्ट एक स्तर ऊपर चले जाते हैं।"
           }
         },
         "it" : {
@@ -2028,11 +2652,23 @@
             "state" : "translated",
             "value" : "它将对所有成员删除。其未完成任务的副本会放入你的收件箱，其子项目会上移一级。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它會為所有成員刪除。其未完成任務的副本會放入你的收件匣，其子專案會上移一層。"
+          }
         }
       }
     },
     "It is taken off every task that carries it." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تتم إزالته من كل مهمة تحمله."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2055,6 +2691,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elle est retirée de toutes les tâches qui la portent."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसे उन सभी कार्यों से हटा दिया जाता है जिन पर यह लगा है।"
           }
         },
         "it" : {
@@ -2086,11 +2728,23 @@
             "state" : "translated",
             "value" : "它将从所有带有它的任务中移除。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它會從所有帶有它的任務上移除。"
+          }
         }
       }
     },
     "It moves to Archived. Its tasks stay as they are and can't be changed until you restore it." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ينتقل إلى «المؤرشفة». تبقى مهامه كما هي ولا يمكن تغييرها حتى تستعيده."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2113,6 +2767,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il passe dans Archivés. Ses tâches restent telles quelles et ne peuvent pas être modifiées tant que vous ne le restaurez pas."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह “आर्काइव किए गए” में चला जाता है। इसके कार्य जैसे हैं वैसे रहते हैं और आपके रीस्टोर करने तक बदले नहीं जा सकते।"
           }
         },
         "it" : {
@@ -2144,11 +2804,23 @@
             "state" : "translated",
             "value" : "它将移到“已归档”。其任务保持原样，在你恢复它之前无法更改。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它會移至「已封存」。其任務會保持原狀，在你回復之前無法更改。"
+          }
         }
       }
     },
     "It moves to the Trash with its tasks, and its sub-projects move up a level. You can restore it from the Trash." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ينتقل إلى سلة المهملات مع مهامه، وترتفع مشاريعه الفرعية مستوى واحدًا. يمكنك استعادته من سلة المهملات."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2171,6 +2843,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il passe à la corbeille avec ses tâches, et ses sous-projets remontent d’un niveau. Vous pouvez le restaurer depuis la corbeille."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह अपने कार्यों के साथ ट्रैश में चला जाता है, और इसके सब-प्रोजेक्ट एक स्तर ऊपर चले जाते हैं। आप इसे ट्रैश से रीस्टोर कर सकते हैं।"
           }
         },
         "it" : {
@@ -2202,11 +2880,23 @@
             "state" : "translated",
             "value" : "它会连同其任务一起移到废纸篓，其子项目会上移一级。你可以从废纸篓中恢复它。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它會連同其任務移到垃圾桶，其子專案會上移一層。你可以從垃圾桶回復它。"
+          }
         }
       }
     },
     "It's no longer there. It may have been deleted on another device." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يعد موجودًا. ربما تم حذفه على جهاز آخر."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2229,6 +2919,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il n’est plus là. Il a peut-être été supprimé sur un autre appareil."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह अब मौजूद नहीं है। हो सकता है इसे किसी दूसरे डिवाइस पर डिलीट कर दिया गया हो।"
           }
         },
         "it" : {
@@ -2260,11 +2956,23 @@
             "state" : "translated",
             "value" : "它已不存在。它可能已在另一台设备上被删除。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它已不存在。它可能已在其他裝置上被刪除。"
+          }
         }
       }
     },
     "Its open tasks stay in the project, under No section." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تبقى مهامه المفتوحة في المشروع، تحت «بلا قسم»."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2287,6 +2995,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ses tâches ouvertes restent dans le projet, sous Sans section."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसके खुले कार्य प्रोजेक्ट में “कोई सेक्शन नहीं” के अंतर्गत रहते हैं।"
           }
         },
         "it" : {
@@ -2318,11 +3032,23 @@
             "state" : "translated",
             "value" : "其未完成的任务会留在项目中，归入“无分区”。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其未完成任務會留在專案中，位於「無區段」下。"
+          }
         }
       }
     },
     "Its sub-projects are archived too. You restore each project on its own." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تتم أرشفة مشاريعه الفرعية أيضًا. تستعيد كل مشروع على حدة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2345,6 +3071,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ses sous-projets sont aussi archivés. Chaque projet se restaure séparément."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसके सब-प्रोजेक्ट भी आर्काइव हो जाते हैं। आप हर प्रोजेक्ट को अलग से रीस्टोर करते हैं।"
           }
         },
         "it" : {
@@ -2376,11 +3108,23 @@
             "state" : "translated",
             "value" : "其子项目也会被归档。你需要逐个恢复每个项目。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其子專案也會被封存。每個專案需要個別回復。"
+          }
         }
       }
     },
     "Label added: %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمت إضافة التصنيف: %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2403,6 +3147,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Étiquette ajoutée : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेबल जोड़ा गया: %@"
           }
         },
         "it" : {
@@ -2434,11 +3184,23 @@
             "state" : "translated",
             "value" : "已添加标签：%@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已新增標籤：%@"
+          }
         }
       }
     },
     "Label changed: %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم تغيير التصنيف: %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2461,6 +3223,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Étiquette modifiée : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेबल बदला गया: %@"
           }
         },
         "it" : {
@@ -2492,11 +3260,23 @@
             "state" : "translated",
             "value" : "已更改标签：%@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已更改標籤：%@"
+          }
         }
       }
     },
     "Label deleted: %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم حذف التصنيف: %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2519,6 +3299,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Étiquette supprimée : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेबल डिलीट किया गया: %@"
           }
         },
         "it" : {
@@ -2550,11 +3336,23 @@
             "state" : "translated",
             "value" : "已删除标签：%@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已刪除標籤：%@"
+          }
         }
       }
     },
     "Label moved: %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم نقل التصنيف: %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2577,6 +3375,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Étiquette déplacée : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेबल ले जाया गया: %@"
           }
         },
         "it" : {
@@ -2608,11 +3412,23 @@
             "state" : "translated",
             "value" : "已移动标签：%@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移動標籤：%@"
+          }
         }
       }
     },
     "Labels" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التصنيفات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2635,6 +3451,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Étiquettes"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेबल"
           }
         },
         "it" : {
@@ -2666,11 +3488,23 @@
             "state" : "translated",
             "value" : "标签"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標籤"
+          }
         }
       }
     },
     "Labels…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التصنيفات…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2693,6 +3527,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Étiquettes…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेबल…"
           }
         },
         "it" : {
@@ -2724,11 +3564,23 @@
             "state" : "translated",
             "value" : "标签…"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標籤⋯"
+          }
         }
       }
     },
     "Lime" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ليموني"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2751,6 +3603,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Citron vert"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लाइम"
           }
         },
         "it" : {
@@ -2782,11 +3640,23 @@
             "state" : "translated",
             "value" : "青柠色"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "萊姆綠"
+          }
         }
       }
     },
     "Move Down" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نقل لأسفل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2809,6 +3679,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Descendre"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नीचे ले जाएँ"
           }
         },
         "it" : {
@@ -2840,11 +3716,23 @@
             "state" : "translated",
             "value" : "下移"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下移"
+          }
         }
       }
     },
     "Move Label" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نقل التصنيف"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2867,6 +3755,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déplacer l’étiquette"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेबल ले जाएँ"
           }
         },
         "it" : {
@@ -2898,11 +3792,23 @@
             "state" : "translated",
             "value" : "移动标签"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移動標籤"
+          }
         }
       }
     },
     "Move Project" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نقل المشروع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2925,6 +3831,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déplacer le projet"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट ले जाएँ"
           }
         },
         "it" : {
@@ -2956,11 +3868,23 @@
             "state" : "translated",
             "value" : "移动项目"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移動專案"
+          }
         }
       }
     },
     "Move Section" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نقل القسم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2983,6 +3907,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déplacer la section"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेक्शन ले जाएँ"
           }
         },
         "it" : {
@@ -3014,11 +3944,23 @@
             "state" : "translated",
             "value" : "移动分区"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移動區段"
+          }
         }
       }
     },
     "Move Up" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نقل لأعلى"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3041,6 +3983,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Monter"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऊपर ले जाएँ"
           }
         },
         "it" : {
@@ -3072,11 +4020,23 @@
             "state" : "translated",
             "value" : "上移"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上移"
+          }
         }
       }
     },
     "Name" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الاسم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3099,6 +4059,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nom"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नाम"
           }
         },
         "it" : {
@@ -3130,11 +4096,23 @@
             "state" : "translated",
             "value" : "名称"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名稱"
+          }
         }
       }
     },
     "New Label" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تصنيف جديد"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3157,6 +4135,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nouvelle étiquette"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया लेबल"
           }
         },
         "it" : {
@@ -3188,11 +4172,23 @@
             "state" : "translated",
             "value" : "新标签"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新標籤"
+          }
         }
       }
     },
     "New Label…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تصنيف جديد…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3215,6 +4211,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nouvelle étiquette…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया लेबल…"
           }
         },
         "it" : {
@@ -3246,11 +4248,23 @@
             "state" : "translated",
             "value" : "新标签…"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新標籤⋯"
+          }
         }
       }
     },
     "New Project" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مشروع جديد"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3273,6 +4287,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nouveau projet"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया प्रोजेक्ट"
           }
         },
         "it" : {
@@ -3304,11 +4324,23 @@
             "state" : "translated",
             "value" : "新项目"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新專案"
+          }
         }
       }
     },
     "New Project…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مشروع جديد…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3331,6 +4363,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nouveau projet…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया प्रोजेक्ट…"
           }
         },
         "it" : {
@@ -3362,11 +4400,23 @@
             "state" : "translated",
             "value" : "新项目…"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新專案⋯"
+          }
         }
       }
     },
     "New Section" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قسم جديد"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3389,6 +4439,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nouvelle section"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया सेक्शन"
           }
         },
         "it" : {
@@ -3420,11 +4476,23 @@
             "state" : "translated",
             "value" : "新分区"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新區段"
+          }
         }
       }
     },
     "New Sub-project" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مشروع فرعي جديد"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3447,6 +4515,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nouveau sous-projet"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया सब-प्रोजेक्ट"
           }
         },
         "it" : {
@@ -3478,11 +4552,23 @@
             "state" : "translated",
             "value" : "新子项目"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新子專案"
+          }
         }
       }
     },
     "New Sub-project…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مشروع فرعي جديد…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3505,6 +4591,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nouveau sous-projet…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया सब-प्रोजेक्ट…"
           }
         },
         "it" : {
@@ -3536,11 +4628,23 @@
             "state" : "translated",
             "value" : "新子项目…"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新子專案⋯"
+          }
         }
       }
     },
     "No Labels" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بلا تصنيفات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3563,6 +4667,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune étiquette"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई लेबल नहीं"
           }
         },
         "it" : {
@@ -3594,11 +4704,23 @@
             "state" : "translated",
             "value" : "没有标签"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無標籤"
+          }
         }
       }
     },
     "Not synced yet" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم تتم المزامنة بعد"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3621,6 +4743,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pas encore synchronisé"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी सिंक नहीं हुआ"
           }
         },
         "it" : {
@@ -3652,11 +4780,23 @@
             "state" : "translated",
             "value" : "尚未同步"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未同步"
+          }
         }
       }
     },
     "OK" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حسنًا"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3679,6 +4819,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ठीक है"
           }
         },
         "it" : {
@@ -3710,11 +4856,23 @@
             "state" : "translated",
             "value" : "好"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "好"
+          }
         }
       }
     },
     "Orange" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برتقالي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3737,6 +4895,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Orange"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नारंगी"
           }
         },
         "it" : {
@@ -3768,11 +4932,23 @@
             "state" : "translated",
             "value" : "橙色"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "橙色"
+          }
         }
       }
     },
     "Pink" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وردي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3795,6 +4971,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rose"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "गुलाबी"
           }
         },
         "it" : {
@@ -3826,11 +5008,23 @@
             "state" : "translated",
             "value" : "粉色"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "粉紅色"
+          }
         }
       }
     },
     "Project added: %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمت إضافة المشروع: %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3853,6 +5047,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Projet ajouté : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट जोड़ा गया: %@"
           }
         },
         "it" : {
@@ -3884,11 +5084,23 @@
             "state" : "translated",
             "value" : "已添加项目：%@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已新增專案：%@"
+          }
         }
       }
     },
     "Project archived: %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمت أرشفة المشروع: %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3911,6 +5123,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Projet archivé : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट आर्काइव किया गया: %@"
           }
         },
         "it" : {
@@ -3942,11 +5160,23 @@
             "state" : "translated",
             "value" : "已归档项目：%@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已封存專案：%@"
+          }
         }
       }
     },
     "Project changed: %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم تغيير المشروع: %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3969,6 +5199,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Projet modifié : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट बदला गया: %@"
           }
         },
         "it" : {
@@ -4000,11 +5236,23 @@
             "state" : "translated",
             "value" : "已更改项目：%@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已更改專案：%@"
+          }
         }
       }
     },
     "Project deleted" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم حذف المشروع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4027,6 +5275,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Projet supprimé"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट डिलीट किया गया"
           }
         },
         "it" : {
@@ -4058,11 +5312,23 @@
             "state" : "translated",
             "value" : "项目已删除"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已刪除專案"
+          }
         }
       }
     },
     "Project deleted: %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم حذف المشروع: %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4085,6 +5351,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Projet supprimé : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट डिलीट किया गया: %@"
           }
         },
         "it" : {
@@ -4116,11 +5388,23 @@
             "state" : "translated",
             "value" : "已删除项目：%@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已刪除專案：%@"
+          }
         }
       }
     },
     "Project moved: %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم نقل المشروع: %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4143,6 +5427,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Projet déplacé : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट ले जाया गया: %@"
           }
         },
         "it" : {
@@ -4174,11 +5464,23 @@
             "state" : "translated",
             "value" : "已移动项目：%@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移動專案：%@"
+          }
         }
       }
     },
     "Project restored: %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمت استعادة المشروع: %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4201,6 +5503,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Projet restauré : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट रीस्टोर किया गया: %@"
           }
         },
         "it" : {
@@ -4232,11 +5540,23 @@
             "state" : "translated",
             "value" : "已恢复项目：%@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已回復專案：%@"
+          }
         }
       }
     },
     "Red" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أحمر"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4259,6 +5579,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rouge"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लाल"
           }
         },
         "it" : {
@@ -4290,11 +5616,23 @@
             "state" : "translated",
             "value" : "红色"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "紅色"
+          }
         }
       }
     },
     "Rename" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعادة تسمية"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4317,6 +5655,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Renommer"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नाम बदलें"
           }
         },
         "it" : {
@@ -4348,11 +5692,23 @@
             "state" : "translated",
             "value" : "重命名"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新命名"
+          }
         }
       }
     },
     "Rename Section" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعادة تسمية القسم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4375,6 +5731,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Renommer la section"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेक्शन का नाम बदलें"
           }
         },
         "it" : {
@@ -4406,11 +5768,23 @@
             "state" : "translated",
             "value" : "重命名分区"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新命名區段"
+          }
         }
       }
     },
     "Restore" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استعادة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4433,6 +5807,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Restaurer"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रीस्टोर करें"
           }
         },
         "it" : {
@@ -4464,11 +5844,23 @@
             "state" : "translated",
             "value" : "恢复"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回復"
+          }
         }
       }
     },
     "Restore Project" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استعادة المشروع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4491,6 +5883,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Restaurer le projet"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट रीस्टोर करें"
           }
         },
         "it" : {
@@ -4522,11 +5920,23 @@
             "state" : "translated",
             "value" : "恢复项目"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回復專案"
+          }
         }
       }
     },
     "Save" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حفظ"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4549,6 +5959,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enregistrer"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सहेजें"
           }
         },
         "it" : {
@@ -4580,11 +5996,23 @@
             "state" : "translated",
             "value" : "存储"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儲存"
+          }
         }
       }
     },
     "Section added: %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمت إضافة القسم: %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4607,6 +6035,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Section ajoutée : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेक्शन जोड़ा गया: %@"
           }
         },
         "it" : {
@@ -4638,11 +6072,23 @@
             "state" : "translated",
             "value" : "已添加分区：%@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已新增區段：%@"
+          }
         }
       }
     },
     "Section changed: %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم تغيير القسم: %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4665,6 +6111,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Section modifiée : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेक्शन बदला गया: %@"
           }
         },
         "it" : {
@@ -4696,11 +6148,23 @@
             "state" : "translated",
             "value" : "已更改分区：%@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已更改區段：%@"
+          }
         }
       }
     },
     "Section deleted: %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم حذف القسم: %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4723,6 +6187,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Section supprimée : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेक्शन डिलीट किया गया: %@"
           }
         },
         "it" : {
@@ -4754,11 +6224,23 @@
             "state" : "translated",
             "value" : "已删除分区：%@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已刪除區段：%@"
+          }
         }
       }
     },
     "Section moved: %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم نقل القسم: %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4781,6 +6263,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Section déplacée : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेक्शन ले जाया गया: %@"
           }
         },
         "it" : {
@@ -4812,11 +6300,23 @@
             "state" : "translated",
             "value" : "已移动分区：%@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移動區段：%@"
+          }
         }
       }
     },
     "Sections" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأقسام"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4839,6 +6339,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sections"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेक्शन"
           }
         },
         "it" : {
@@ -4870,11 +6376,23 @@
             "state" : "translated",
             "value" : "分区"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "區段"
+          }
         }
       }
     },
     "Sections…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأقسام…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4897,6 +6415,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sections…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेक्शन…"
           }
         },
         "it" : {
@@ -4928,11 +6452,23 @@
             "state" : "translated",
             "value" : "分区…"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "區段⋯"
+          }
         }
       }
     },
     "Slate" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رمادي أردوازي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4955,6 +6491,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ardoise"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्लेटी"
           }
         },
         "it" : {
@@ -4986,11 +6528,23 @@
             "state" : "translated",
             "value" : "石板灰"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "石板灰"
+          }
         }
       }
     },
     "Teal" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أزرق مخضر"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5013,6 +6567,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bleu canard"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टील"
           }
         },
         "it" : {
@@ -5044,11 +6604,23 @@
             "state" : "translated",
             "value" : "水鸭蓝"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "藍綠色"
+          }
         }
       }
     },
     "Text to add" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "النص المراد إضافته"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5071,6 +6643,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Texte à ajouter"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जोड़ने के लिए टेक्स्ट"
           }
         },
         "it" : {
@@ -5102,11 +6680,23 @@
             "state" : "translated",
             "value" : "要添加的文本"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要加入的文字"
+          }
         }
       }
     },
     "The change couldn't be saved on this device." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر حفظ التغيير على هذا الجهاز."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5129,6 +6719,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La modification n’a pas pu être enregistrée sur cet appareil."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बदलाव इस डिवाइस पर सहेजा नहीं जा सका।"
           }
         },
         "it" : {
@@ -5160,11 +6756,23 @@
             "state" : "translated",
             "value" : "无法在此设备上存储此更改。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此更改無法儲存在此裝置上。"
+          }
         }
       }
     },
     "The task can't move there." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن نقل المهمة إلى هناك."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5187,6 +6795,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La tâche ne peut pas être déplacée à cet endroit."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य वहाँ नहीं ले जाया जा सकता।"
           }
         },
         "it" : {
@@ -5218,11 +6832,23 @@
             "state" : "translated",
             "value" : "任务无法移到那里。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任務無法移到那裡。"
+          }
         }
       }
     },
     "The text is too long to add." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "النص طويل جدًا لإضافته."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5245,6 +6871,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le texte est trop long pour être ajouté."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टेक्स्ट जोड़ने के लिए बहुत लंबा है।"
           }
         },
         "it" : {
@@ -5276,11 +6908,23 @@
             "state" : "translated",
             "value" : "文本过长，无法添加。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文字太長，無法加入。"
+          }
         }
       }
     },
     "This name starts like encrypted text. Choose a different beginning." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يبدأ هذا الاسم مثل نص مشفّر. اختر بداية مختلفة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5303,6 +6947,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce nom commence comme un texte chiffré. Choisissez un autre début."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह नाम एन्क्रिप्टेड टेक्स्ट की तरह शुरू होता है। कोई दूसरी शुरुआत चुनें।"
           }
         },
         "it" : {
@@ -5334,11 +6984,23 @@
             "state" : "translated",
             "value" : "此名称的开头与加密文本相似。请换一个开头。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此名稱的開頭看起來像加密文字。請換一個開頭。"
+          }
         }
       }
     },
     "This note is end-to-end encrypted. Add to it in the OpenTodo web app." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذه الملاحظة مشفّرة تشفيرًا تامًا بين الطرفين. أضف إليها في تطبيق الويب OpenTodo."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5361,6 +7023,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cette note est chiffrée de bout en bout. Complétez-la dans l’app web OpenTodo."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह नोट एंड-टू-एंड एन्क्रिप्टेड है। इसमें OpenTodo वेब ऐप में जोड़ें।"
           }
         },
         "it" : {
@@ -5392,11 +7060,23 @@
             "state" : "translated",
             "value" : "此备注经过端到端加密。请在 OpenTodo 网页版中添加内容。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此附註已經過端對端加密。請在 OpenTodo 網頁 App 中加入內容。"
+          }
         }
       }
     },
     "This project has no sections yet." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد أقسام في هذا المشروع بعد."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5419,6 +7099,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce projet n’a pas encore de sections."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस प्रोजेक्ट में अभी कोई सेक्शन नहीं है।"
           }
         },
         "it" : {
@@ -5450,11 +7136,23 @@
             "state" : "translated",
             "value" : "此项目还没有分区。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此專案尚無區段。"
+          }
         }
       }
     },
     "Violet" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بنفسجي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5477,6 +7175,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Violet"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बैंगनी"
           }
         },
         "it" : {
@@ -5508,11 +7212,23 @@
             "state" : "translated",
             "value" : "紫罗兰色"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "紫羅蘭色"
+          }
         }
       }
     },
     "Without a choice, the label gets the first colour no other label uses." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بدون اختيار، يحصل التصنيف على أول لون لا يستخدمه أي تصنيف آخر."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5535,6 +7251,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sans choix, l’étiquette reçoit la première couleur qu’aucune autre étiquette n’utilise."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई चुनाव न होने पर लेबल को पहला ऐसा रंग मिलता है जिसका उपयोग कोई दूसरा लेबल नहीं करता।"
           }
         },
         "it" : {
@@ -5566,11 +7288,23 @@
             "state" : "translated",
             "value" : "如果不选择，标签将使用第一个尚未被其他标签使用的颜色。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "若未選擇，標籤會使用第一個未被其他標籤使用的顏色。"
+          }
         }
       }
     },
     "Yellow" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أصفر"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5593,6 +7327,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jaune"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पीला"
           }
         },
         "it" : {
@@ -5624,11 +7364,23 @@
             "state" : "translated",
             "value" : "黄色"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "黃色"
+          }
         }
       }
     },
     "You can restore it from the Trash." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكنك استعادته من سلة المهملات."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5651,6 +7403,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous pouvez le restaurer depuis la corbeille."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आप इसे ट्रैश से रीस्टोर कर सकते हैं।"
           }
         },
         "it" : {
@@ -5682,11 +7440,23 @@
             "state" : "translated",
             "value" : "你可以从废纸篓中恢复它。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你可以從垃圾桶回復它。"
+          }
         }
       }
     },
     "Your role in this shared project doesn't allow this change." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يسمح دورك في هذا المشروع المشترك بهذا التغيير."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5709,6 +7479,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Votre rôle dans ce projet partagé ne permet pas cette modification."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस शेयर किए गए प्रोजेक्ट में आपकी भूमिका इस बदलाव की अनुमति नहीं देती।"
           }
         },
         "it" : {
@@ -5739,6 +7515,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你在此共享项目中的角色不允许进行此更改。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你在此共享專案中的角色不允許這項更改。"
           }
         }
       }

@@ -4,6 +4,12 @@
     "Couldn't open a new task. Open Dayline and add it there." : {
       "comment" : "Error of the New Task control when its request could not reach the app (no App Group, or the shared folder could not be written).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر فتح مهمة جديدة. افتح Dayline وأضفها هناك."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -26,6 +32,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible d’ouvrir une nouvelle tâche. Ouvrez Dayline et ajoutez-la là-bas."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया कार्य नहीं खोला जा सका। Dayline खोलें और उसे वहाँ जोड़ें।"
           }
         },
         "it" : {
@@ -57,11 +69,23 @@
             "state" : "translated",
             "value" : "无法打开新任务。请打开 Dayline 并在其中添加。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法打開新任務。請打開 Dayline 並在其中新增。"
+          }
         }
       }
     },
     "New Task" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مهمة جديدة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -84,6 +108,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nouvelle tâche"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया कार्य"
           }
         },
         "it" : {
@@ -115,11 +145,23 @@
             "state" : "translated",
             "value" : "新任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新任務"
+          }
         }
       }
     },
     "Opens OpenTodo with a new task ready to type." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يفتح Dayline بمهمة جديدة جاهزة للكتابة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -142,6 +184,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre Dayline avec une nouvelle tâche prête à être saisie."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline को टाइप करने के लिए तैयार नए कार्य के साथ खोलता है।"
           }
         },
         "it" : {
@@ -172,6 +220,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "打开 Dayline 并准备好输入新任务。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開 Dayline 並準備好輸入新任務。"
           }
         }
       }

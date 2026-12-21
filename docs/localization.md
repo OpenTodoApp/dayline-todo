@@ -10,9 +10,9 @@ the Mac); there is no language switch in the app.
 `scripts/l10n/languages.json` lists them:
 
 - The current build includes English, German, Simplified Chinese (`zh-Hans`, issue #80),
-  Spanish (`es`), French (`fr`), Italian (`it`), Brazilian Portuguese (`pt-BR`), Japanese (`ja`)
-  and Korean (`ko`).
-- **Planned**: zh-Hant, ar, hi, ru, tr, nl, pl. None of them is in a
+  Spanish (`es`), French (`fr`), Italian (`it`), Brazilian Portuguese (`pt-BR`), Japanese (`ja`),
+  Korean (`ko`), Traditional Chinese (`zh-Hant`), Arabic (`ar`) and Hindi (`hi`).
+- **Planned**: ru, tr, nl, pl. None of them is in a
   catalog yet. A language moves to shipped only together with its complete translation:
   Xcode builds every language any catalog contains, and a half-translated one would show a
   mix of it and English.
@@ -124,6 +124,49 @@ Stack, 인스펙터, 실행 취소 / 실행 복귀 Undo / Redo, 미리 알림 re
 기한 due date, 마감일 deadline, 일정 When, 장소 Where, 빠른 추가 Quick Add, 빠른 입력 Quick
 Entry, 기간 time sector. Korean has only the `other` plural form. The same web app terms and
 repeat-rule grammar as in Spanish stay in English.
+
+Conventions for Traditional Chinese: terms natural in Taiwan and Apple's zh-Hant (Taiwan)
+terms (設定 Settings, 系統設定 and 登入項目 on the Mac, 捷徑 Shortcuts, Spotlight, 鑰匙圈
+Keychain, 標記 badges, 鍵盤快速鍵, 地圖 / Apple 地圖, 智慧型堆疊 Smart Stack, 檢閱器 Inspector,
+拷貝 Copy, 儲存 Save, 還原 / 重做 Undo / Redo, 回復 to restore a deleted or archived item),
+帳號 account, 裝置 device, 伺服器 server, 權杖 token, 登入 / 登出, 你 for the user, full-width
+punctuation and 「」 quotes, a space between Chinese and Latin letters or numbers as in
+zh-Hans, and the feature names 任務 task (完成 to complete, 已完成 done, 標示為未完成 to
+reopen), 專案 project, 區段 section, 標籤 label, 收件匣 Inbox, 今天 Today, 即將到來 Upcoming,
+某天 Someday, 今晚 This Evening, 到期日 due date, 截止日期 deadline, 時間 When, 地點 Where,
+快速新增 Quick Add, 快速輸入 Quick Entry, 時段 time sector. Chinese has only the `other`
+plural form. The same web app terms and repeat-rule grammar as in Spanish stay in English.
+
+Conventions for Arabic: Modern Standard Arabic, written right to left, with verbal nouns for
+buttons and commands (إضافة مهمة, فتح الإعدادات, إلغاء) and imperatives in App Shortcut
+phrases, Apple's ar terms (الإعدادات Settings, إعدادات النظام and عناصر تسجيل الدخول on the
+Mac, الاختصارات Shortcuts, Spotlight, سلسلة المفاتيح Keychain, الشارات badges, اختصار لوحة
+المفاتيح, الخرائط / خرائط Apple, المكدس الذكي Smart Stack, المفتش Inspector, تراجع / إعادة
+Undo / Redo, زر الإجراء Action Button), تسجيل الدخول / تسجيل الخروج, Arabic punctuation
+(، ؛ ؟) and «» quotes, Latin product names and placeholders left as they are inside the
+Arabic text, and the feature names مهمة task (إكمال to complete, مكتملة done, وضع علامة
+كغير مكتملة to reopen), مشروع project, قسم section, تصنيف label, صندوق الوارد Inbox, اليوم
+Today, القادمة Upcoming, يومًا ما Someday, هذا المساء This Evening, تاريخ الاستحقاق due date,
+الموعد النهائي deadline, متى When, أين Where, الإضافة السريعة Quick Add, الإدخال السريع Quick
+Entry, الفترة الزمنية time sector. Every plural entry has all six forms (`zero`, `one`, `two`,
+`few`, `many`, `other`); a count outside a plural entry is written so it needs no agreement
+(`المكتملة: %lld`, `%lld من المهام`). A monthly weekday rule reads “كل شهر في %@ الأول”, the
+first such weekday of the month. The same web app terms and repeat-rule grammar as in Spanish
+stay in English.
+
+Conventions for Hindi: Devanagari with the English loanwords Apple's hi interface uses, आप
+and polite imperatives (जोड़ें, खोलें, रद्द करें), Apple's hi terms (सेटिंग्ज़ Settings, सिस्टम
+सेटिंग्ज़ and लॉगिन आइटम on the Mac, शॉर्टकट्स Shortcuts, Spotlight, कीचेन Keychain, बैज
+badges, कीबोर्ड शॉर्टकट, मैप्स / Apple मैप्स, स्मार्ट स्टैक Smart Stack, इंस्पेक्टर Inspector,
+पूर्ववत् करें / फिर से करें Undo / Redo, ऐक्शन बटन Action Button, सूचनाएँ notifications),
+साइन इन / साइन आउट, the danda (।) at the end of a sentence and “ ” quotes, and the feature
+names कार्य task (पूरा करें to complete, पूरा हुआ done, अधूरा मार्क करें to reopen), प्रोजेक्ट
+project, सेक्शन section, लेबल label, इनबॉक्स Inbox, आज Today, आगामी Upcoming, किसी दिन
+Someday, आज शाम This Evening, नियत तिथि due date, डेडलाइन deadline, कब When, कहाँ Where,
+क्विक ऐड Quick Add, क्विक एंट्री Quick Entry, समय खंड time sector. Hindi's `one` form also
+covers 0, so it keeps `%lld`. A monthly weekday rule reads “हर महीने पहले %@ को”, the first
+such weekday of the month. The same web app terms and repeat-rule grammar as in Spanish stay
+in English.
 
 ## Not localized
 

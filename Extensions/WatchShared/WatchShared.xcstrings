@@ -4,6 +4,48 @@
     "%lld open tasks today" : {
       "comment" : "VoiceOver label of the Today complication: how many tasks are open today.",
       "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "لا توجد مهام مفتوحة اليوم"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "مهمة مفتوحة واحدة اليوم"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "مهمتان مفتوحتان اليوم"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld مهام مفتوحة اليوم"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld مهمة مفتوحة اليوم"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld مهمة مفتوحة اليوم"
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "variations" : {
             "plural" : {
@@ -71,6 +113,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld tâches ouvertes aujourd’hui"
+                }
+              }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "आज %lld खुला कार्य"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "आज %lld खुले कार्य"
                 }
               }
             }
@@ -147,12 +207,30 @@
               }
             }
           }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "今天有 %lld 個未完成的任務"
+                }
+              }
+            }
+          }
         }
       }
     },
     "Couldn't open a new task. Open Dayline and add it there." : {
       "comment" : "Error of the Watch's New Task control when its request could not reach the Watch app (no App Group, or the shared folder could not be written).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر فتح مهمة جديدة. افتح Dayline وأضفها هناك."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -175,6 +253,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible d’ouvrir une nouvelle tâche. Ouvrez Dayline et ajoutez-la là-bas."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया कार्य नहीं खोला जा सका। Dayline खोलें और उसे वहाँ जोड़ें।"
           }
         },
         "it" : {
@@ -206,12 +290,24 @@
             "state" : "translated",
             "value" : "无法打开新任务。请打开 Dayline 并在其中添加。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法打開新任務。請打開 Dayline 並在其中新增。"
+          }
         }
       }
     },
     "Due %@" : {
       "comment" : "Smart Stack card of a task due at a time; the placeholder is the time, e.g. 15:00.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مستحقة %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -234,6 +330,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prévue à %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नियत %@"
           }
         },
         "it" : {
@@ -265,12 +367,24 @@
             "state" : "translated",
             "value" : "%@ 到期"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 到期"
+          }
         }
       }
     },
     "New Task" : {
       "comment" : "Name of the Watch's New Task control's action.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مهمة جديدة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -293,6 +407,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nouvelle tâche"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया कार्य"
           }
         },
         "it" : {
@@ -324,12 +444,24 @@
             "state" : "translated",
             "value" : "新任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新任務"
+          }
         }
       }
     },
     "No open tasks today" : {
       "comment" : "VoiceOver label of the Today complication when nothing is left today.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد مهام مفتوحة اليوم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -352,6 +484,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune tâche ouverte aujourd’hui"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज कोई खुला कार्य नहीं"
           }
         },
         "it" : {
@@ -383,12 +521,24 @@
             "state" : "translated",
             "value" : "今天没有未完成的任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天沒有未完成的任務"
+          }
         }
       }
     },
     "Nothing open" : {
       "comment" : "Rectangular complication, under the header Today, when nothing is left today.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا شيء مفتوح"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -411,6 +561,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rien d’ouvert"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कुछ भी खुला नहीं"
           }
         },
         "it" : {
@@ -442,12 +598,24 @@
             "state" : "translated",
             "value" : "没有未完成的任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有未完成的任務"
+          }
         }
       }
     },
     "Open Dayline on iPhone" : {
       "comment" : "Complication before the iPhone sent Today, or when the Today it sent is too old.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افتح Dayline على iPhone"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -470,6 +638,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrez Dayline sur l’iPhone"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone पर Dayline खोलें"
           }
         },
         "it" : {
@@ -501,12 +675,24 @@
             "state" : "translated",
             "value" : "在 iPhone 上打开 Dayline"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 iPhone 上打開 Dayline"
+          }
         }
       }
     },
     "Opens Dayline to dictate a task." : {
       "comment" : "Description of the Watch's New Task control's action.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يفتح Dayline لإملاء مهمة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -529,6 +715,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre Dayline pour dicter une tâche."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य बोलकर लिखवाने के लिए Dayline खोलता है।"
           }
         },
         "it" : {
@@ -560,12 +752,24 @@
             "state" : "translated",
             "value" : "打开 Dayline 以口述任务。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開 Dayline 以口述任務。"
+          }
         }
       }
     },
     "Overdue: %@" : {
       "comment" : "VoiceOver label of an overdue task in the rectangular complication; the placeholder is its title.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متأخرة: %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -588,6 +792,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En retard : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "समय बीत चुका: %@"
           }
         },
         "it" : {
@@ -619,12 +829,24 @@
             "state" : "translated",
             "value" : "已逾期：%@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已逾期：%@"
+          }
         }
       }
     },
     "Sign in on iPhone" : {
       "comment" : "Complication while the iPhone app is signed out or shows its sample data.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سجّل الدخول على iPhone"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -647,6 +869,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connectez-vous sur l’iPhone"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone पर साइन इन करें"
           }
         },
         "it" : {
@@ -678,12 +906,24 @@
             "state" : "translated",
             "value" : "在 iPhone 上登录"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 iPhone 上登入"
+          }
         }
       }
     },
     "Today" : {
       "comment" : "Header of the rectangular complication and label of the corner complication.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اليوم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -706,6 +946,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aujourd’hui"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज"
           }
         },
         "it" : {
@@ -737,12 +983,60 @@
             "state" : "translated",
             "value" : "今天"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
+          }
         }
       }
     },
     "Today: %lld open" : {
       "comment" : "Inline complication: how many tasks are open today. No noun, so both forms read the same.",
       "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "اليوم: %lld مفتوحة"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "اليوم: %lld مفتوحة"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "اليوم: %lld مفتوحة"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "اليوم: %lld مفتوحة"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "اليوم: %lld مفتوحة"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "اليوم: %lld مفتوحة"
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "variations" : {
             "plural" : {
@@ -810,6 +1104,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Aujourd’hui : %lld ouvertes"
+                }
+              }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "आज: %lld खुला"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "आज: %lld खुले"
                 }
               }
             }
@@ -886,12 +1198,30 @@
               }
             }
           }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "今天：%lld 個未完成"
+                }
+              }
+            }
+          }
         }
       }
     },
     "Today: nothing open" : {
       "comment" : "Inline complication when nothing is left today.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اليوم: لا شيء مفتوح"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -914,6 +1244,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aujourd’hui : rien d’ouvert"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज: कुछ भी खुला नहीं"
           }
         },
         "it" : {
@@ -944,6 +1280,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今天：没有未完成的任务"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天：沒有未完成的任務"
           }
         }
       }

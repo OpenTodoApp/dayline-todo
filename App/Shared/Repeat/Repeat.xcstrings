@@ -5,6 +5,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ بعد الإكمال"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -27,6 +33,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ après achèvement"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरा होने के बाद %@"
           }
         },
         "it" : {
@@ -58,6 +70,12 @@
             "state" : "translated",
             "value" : "完成后%@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成後 %@"
+          }
         }
       }
     },
@@ -65,6 +83,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ و%2$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -87,6 +111,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ et %2$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ और %2$@"
           }
         },
         "it" : {
@@ -118,6 +148,12 @@
             "state" : "translated",
             "value" : "%1$@和%2$@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@和%2$@"
+          }
         }
       }
     },
@@ -125,6 +161,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ حتى %2$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -147,6 +189,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ jusqu’au %2$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ तक %1$@"
           }
         },
         "it" : {
@@ -178,6 +226,12 @@
             "state" : "translated",
             "value" : "%1$@，直到%2$@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，直到 %2$@"
+          }
         }
       }
     },
@@ -185,6 +239,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@، عدد المرات: %2$lld"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -207,6 +267,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$lld fois"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$lld बार"
           }
         },
         "it" : {
@@ -238,6 +304,12 @@
             "state" : "translated",
             "value" : "%1$@，共 %2$lld 次"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，%2$lld 次"
+          }
         }
       }
     },
@@ -245,6 +317,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@، مرة واحدة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -267,6 +345,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, 1 fois"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, 1 बार"
           }
         },
         "it" : {
@@ -298,11 +382,23 @@
             "state" : "translated",
             "value" : "%@，共 1 次"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，1 次"
+          }
         }
       }
     },
     "Cancel" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إلغاء"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -325,6 +421,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annuler"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रद्द करें"
           }
         },
         "it" : {
@@ -356,6 +458,12 @@
             "state" : "translated",
             "value" : "取消"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
         }
       }
     },
@@ -363,6 +471,12 @@
       "comment" : "The undo status after completing one occurrence of a repeating task (UndoActionText in OpenTodoFeatures, issue #410): the title, the occurrence's day and the next day; looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم الإكمال: %1$@ (%2$@). التالي: %3$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -385,6 +499,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminée : %1$@ (%2$@). Suivante : %3$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरा हुआ: %1$@ (%2$@)। अगला: %3$@"
           }
         },
         "it" : {
@@ -416,6 +536,12 @@
             "state" : "translated",
             "value" : "已完成：%1$@（%2$@）。下一次：%3$@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成：%1$@（%2$@）。下一次：%3$@"
+          }
         }
       }
     },
@@ -423,6 +549,12 @@
       "comment" : "The undo status after completing one occurrence of a repeating task (UndoActionText in OpenTodoFeatures, issue #410): the title, the occurrence's day and the next day; looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم الإكمال: %1$@ (%2$@). كان هذا الأخير."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -445,6 +577,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminée : %1$@ (%2$@). C’était la dernière."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरा हुआ: %1$@ (%2$@)। वह आख़िरी था।"
           }
         },
         "it" : {
@@ -476,11 +614,23 @@
             "state" : "translated",
             "value" : "已完成：%1$@（%2$@）。这是最后一次。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成：%1$@（%2$@）。這是最後一次。"
+          }
         }
       }
     },
     "Custom Repeat" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تكرار مخصص"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -503,6 +653,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Répétition personnalisée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कस्टम दोहराव"
           }
         },
         "it" : {
@@ -534,11 +690,23 @@
             "state" : "translated",
             "value" : "自定义重复"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自訂重複"
+          }
         }
       }
     },
     "Custom…" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مخصص…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -561,6 +729,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Personnaliser…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कस्टम…"
           }
         },
         "it" : {
@@ -592,11 +766,23 @@
             "state" : "translated",
             "value" : "自定义…"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自訂⋯"
+          }
         }
       }
     },
     "Done" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -619,6 +805,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हो गया"
           }
         },
         "it" : {
@@ -650,6 +842,12 @@
             "state" : "translated",
             "value" : "完成"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
+          }
         }
       }
     },
@@ -657,6 +855,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل %lld يوم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -679,6 +883,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les %lld jours"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर %lld दिन"
           }
         },
         "it" : {
@@ -710,6 +920,12 @@
             "state" : "translated",
             "value" : "每 %lld 天"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每 %lld 天"
+          }
         }
       }
     },
@@ -717,6 +933,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل %lld شهر"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -739,6 +961,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les %lld mois"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर %lld महीने"
           }
         },
         "it" : {
@@ -770,6 +998,12 @@
             "state" : "translated",
             "value" : "每 %lld 个月"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每 %lld 個月"
+          }
         }
       }
     },
@@ -777,6 +1011,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل %lld أسبوع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -799,6 +1039,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toutes les %lld semaines"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर %lld हफ़्ते"
           }
         },
         "it" : {
@@ -830,6 +1076,12 @@
             "state" : "translated",
             "value" : "每 %lld 周"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每 %lld 週"
+          }
         }
       }
     },
@@ -837,6 +1089,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل %1$lld أسبوع، %2$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -859,6 +1117,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toutes les %1$lld semaines le %2$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर %1$lld हफ़्ते %2$@ को"
           }
         },
         "it" : {
@@ -890,6 +1154,12 @@
             "state" : "translated",
             "value" : "每 %1$lld 周的%2$@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每 %1$lld 週的%2$@"
+          }
         }
       }
     },
@@ -897,6 +1167,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل %lld سنة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -919,6 +1195,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les %lld ans"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर %lld साल"
           }
         },
         "it" : {
@@ -950,6 +1232,12 @@
             "state" : "translated",
             "value" : "每 %lld 年"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每 %lld 年"
+          }
         }
       }
     },
@@ -957,6 +1245,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل يوم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -979,6 +1273,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les jours"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर दिन"
           }
         },
         "it" : {
@@ -1010,6 +1310,12 @@
             "state" : "translated",
             "value" : "每天"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每天"
+          }
         }
       }
     },
@@ -1017,6 +1323,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل شهر"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1039,6 +1351,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les mois"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर महीने"
           }
         },
         "it" : {
@@ -1070,6 +1388,12 @@
             "state" : "translated",
             "value" : "每月"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每月"
+          }
         }
       }
     },
@@ -1077,6 +1401,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل شهر في اليوم %lld"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1099,6 +1429,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les mois le %lld"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर महीने की %lld तारीख़ को"
           }
         },
         "it" : {
@@ -1130,6 +1466,12 @@
             "state" : "translated",
             "value" : "每月 %lld 日"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每月 %lld 日"
+          }
         }
       }
     },
@@ -1137,6 +1479,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل شهر في %@ الأول"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1159,6 +1507,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les mois le premier %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर महीने पहले %@ को"
           }
         },
         "it" : {
@@ -1190,6 +1544,12 @@
             "state" : "translated",
             "value" : "每月第一个%@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每月第一個%@"
+          }
         }
       }
     },
@@ -1197,6 +1557,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل شهر في أول يوم عمل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1219,6 +1585,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les mois le premier jour ouvré"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर महीने पहले कार्यदिवस को"
           }
         },
         "it" : {
@@ -1250,6 +1622,12 @@
             "state" : "translated",
             "value" : "每月第一个工作日"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每月第一個工作日"
+          }
         }
       }
     },
@@ -1257,6 +1635,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل شهر في %@ الرابع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1279,6 +1663,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les mois le quatrième %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर महीने चौथे %@ को"
           }
         },
         "it" : {
@@ -1310,6 +1700,12 @@
             "state" : "translated",
             "value" : "每月第四个%@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每月第四個%@"
+          }
         }
       }
     },
@@ -1317,6 +1713,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل شهر في رابع يوم عمل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1339,6 +1741,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les mois le quatrième jour ouvré"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर महीने चौथे कार्यदिवस को"
           }
         },
         "it" : {
@@ -1370,6 +1778,12 @@
             "state" : "translated",
             "value" : "每月第四个工作日"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每月第四個工作日"
+          }
         }
       }
     },
@@ -1377,6 +1791,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل شهر في %@ الأخير"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1399,6 +1819,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les mois le dernier %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर महीने आख़िरी %@ को"
           }
         },
         "it" : {
@@ -1430,6 +1856,12 @@
             "state" : "translated",
             "value" : "每月最后一个%@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每月最後一個%@"
+          }
         }
       }
     },
@@ -1437,6 +1869,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل شهر في آخر يوم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1459,6 +1897,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les mois le dernier jour"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर महीने आख़िरी दिन को"
           }
         },
         "it" : {
@@ -1490,6 +1934,12 @@
             "state" : "translated",
             "value" : "每月最后一天"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每月最後一天"
+          }
         }
       }
     },
@@ -1497,6 +1947,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل شهر في آخر يوم عمل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1519,6 +1975,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les mois le dernier jour ouvré"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर महीने आख़िरी कार्यदिवस को"
           }
         },
         "it" : {
@@ -1550,6 +2012,12 @@
             "state" : "translated",
             "value" : "每月最后一个工作日"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每月最後一個工作日"
+          }
         }
       }
     },
@@ -1557,6 +2025,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل شهر في %@ الثاني"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1579,6 +2053,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les mois le deuxième %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर महीने दूसरे %@ को"
           }
         },
         "it" : {
@@ -1610,6 +2090,12 @@
             "state" : "translated",
             "value" : "每月第二个%@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每月第二個%@"
+          }
         }
       }
     },
@@ -1617,6 +2103,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل شهر في ثاني يوم عمل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1639,6 +2131,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les mois le deuxième jour ouvré"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर महीने दूसरे कार्यदिवस को"
           }
         },
         "it" : {
@@ -1670,6 +2168,12 @@
             "state" : "translated",
             "value" : "每月第二个工作日"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每月第二個工作日"
+          }
         }
       }
     },
@@ -1677,6 +2181,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل شهر في %@ الثالث"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1699,6 +2209,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les mois le troisième %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर महीने तीसरे %@ को"
           }
         },
         "it" : {
@@ -1730,6 +2246,12 @@
             "state" : "translated",
             "value" : "每月第三个%@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每月第三個%@"
+          }
         }
       }
     },
@@ -1737,6 +2259,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل شهر في ثالث يوم عمل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1759,6 +2287,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les mois le troisième jour ouvré"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर महीने तीसरे कार्यदिवस को"
           }
         },
         "it" : {
@@ -1790,6 +2324,12 @@
             "state" : "translated",
             "value" : "每月第三个工作日"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每月第三個工作日"
+          }
         }
       }
     },
@@ -1797,6 +2337,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل أسبوع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1819,6 +2365,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toutes les semaines"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर हफ़्ते"
           }
         },
         "it" : {
@@ -1850,6 +2402,12 @@
             "state" : "translated",
             "value" : "每周"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每週"
+          }
         }
       }
     },
@@ -1857,6 +2415,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل أسبوع، %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1879,6 +2443,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toutes les semaines le %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर हफ़्ते %@ को"
           }
         },
         "it" : {
@@ -1910,6 +2480,12 @@
             "state" : "translated",
             "value" : "每周的%@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每週%@"
+          }
         }
       }
     },
@@ -1917,6 +2493,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل يوم عمل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1939,6 +2521,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les jours ouvrés"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर कार्यदिवस"
           }
         },
         "it" : {
@@ -1970,6 +2558,12 @@
             "state" : "translated",
             "value" : "每个工作日"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每個工作日"
+          }
         }
       }
     },
@@ -1977,6 +2571,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل سنة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1999,6 +2599,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les ans"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर साल"
           }
         },
         "it" : {
@@ -2030,6 +2636,12 @@
             "state" : "translated",
             "value" : "每年"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每年"
+          }
         }
       }
     },
@@ -2037,6 +2649,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل سنة في %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2059,6 +2677,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les ans le %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर साल %@ को"
           }
         },
         "it" : {
@@ -2090,6 +2714,12 @@
             "state" : "translated",
             "value" : "每年%@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每年 %@"
+          }
         }
       }
     },
@@ -2097,6 +2727,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل سنة في %1$@ الأول من %2$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2119,6 +2755,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les ans le premier %1$@ de %2$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर साल %2$@ के पहले %1$@ को"
           }
         },
         "it" : {
@@ -2150,6 +2792,12 @@
             "state" : "translated",
             "value" : "每年%2$@的第一个%1$@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每年%2$@的第一個%1$@"
+          }
         }
       }
     },
@@ -2157,6 +2805,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل سنة في %1$@ الرابع من %2$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2179,6 +2833,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les ans le quatrième %1$@ de %2$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर साल %2$@ के चौथे %1$@ को"
           }
         },
         "it" : {
@@ -2210,6 +2870,12 @@
             "state" : "translated",
             "value" : "每年%2$@的第四个%1$@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每年%2$@的第四個%1$@"
+          }
         }
       }
     },
@@ -2217,6 +2883,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل سنة في %1$@ الأخير من %2$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2239,6 +2911,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les ans le dernier %1$@ de %2$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर साल %2$@ के आख़िरी %1$@ को"
           }
         },
         "it" : {
@@ -2270,6 +2948,12 @@
             "state" : "translated",
             "value" : "每年%2$@的最后一个%1$@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每年%2$@的最後一個%1$@"
+          }
         }
       }
     },
@@ -2277,6 +2961,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل سنة في %1$@ الثاني من %2$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2299,6 +2989,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les ans le deuxième %1$@ de %2$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर साल %2$@ के दूसरे %1$@ को"
           }
         },
         "it" : {
@@ -2330,6 +3026,12 @@
             "state" : "translated",
             "value" : "每年%2$@的第二个%1$@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每年%2$@的第二個%1$@"
+          }
         }
       }
     },
@@ -2337,6 +3039,12 @@
       "comment" : "A repeat rule in words (RepeatWords in OpenTodoFeatures); looked up by key at run time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل سنة في %1$@ الثالث من %2$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2359,6 +3067,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les ans le troisième %1$@ de %2$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर साल %2$@ के तीसरे %1$@ को"
           }
         },
         "it" : {
@@ -2390,11 +3104,23 @@
             "state" : "translated",
             "value" : "每年%2$@的第三个%1$@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每年%2$@的第三個%1$@"
+          }
         }
       }
     },
     "Never" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أبدًا"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2417,6 +3143,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jamais"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कभी नहीं"
           }
         },
         "it" : {
@@ -2448,11 +3180,23 @@
             "state" : "translated",
             "value" : "永不"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "永不"
+          }
         }
       }
     },
     "Not a rule I understand" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قاعدة غير مفهومة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2475,6 +3219,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Règle non comprise"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह नियम समझ में नहीं आया"
           }
         },
         "it" : {
@@ -2506,11 +3256,23 @@
             "state" : "translated",
             "value" : "无法识别的规则"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法理解的規則"
+          }
         }
       }
     },
     "Opens the repeat choices" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يفتح خيارات التكرار"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2533,6 +3295,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre les options de répétition"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दोहराव के विकल्प खोलता है"
           }
         },
         "it" : {
@@ -2564,11 +3332,23 @@
             "state" : "translated",
             "value" : "打开重复选项"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開重複選項"
+          }
         }
       }
     },
     "Remove repetition" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إزالة التكرار"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2591,6 +3371,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retirer la répétition"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दोहराव हटाएँ"
           }
         },
         "it" : {
@@ -2622,11 +3408,23 @@
             "state" : "translated",
             "value" : "移除重复"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除重複"
+          }
         }
       }
     },
     "Repeat" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التكرار"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2649,6 +3447,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Répéter"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दोहराएँ"
           }
         },
         "it" : {
@@ -2680,11 +3484,23 @@
             "state" : "translated",
             "value" : "重复"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重複"
+          }
         }
       }
     },
     "Repeat Change" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تغيير التكرار"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2707,6 +3523,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modification de la répétition"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दोहराव बदलाव"
           }
         },
         "it" : {
@@ -2738,11 +3560,23 @@
             "state" : "translated",
             "value" : "重复更改"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重複更改"
+          }
         }
       }
     },
     "Repeat changed" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم تغيير التكرار"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2765,6 +3599,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Répétition modifiée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दोहराव बदला गया"
           }
         },
         "it" : {
@@ -2796,11 +3636,23 @@
             "state" : "translated",
             "value" : "重复已更改"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重複已更改"
+          }
         }
       }
     },
     "Repeat stopped" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم إيقاف التكرار"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2823,6 +3675,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Répétition arrêtée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दोहराव रोका गया"
           }
         },
         "it" : {
@@ -2854,11 +3712,23 @@
             "state" : "translated",
             "value" : "已停止重复"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已停止重複"
+          }
         }
       }
     },
     "Repeat: %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التكرار: %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2881,6 +3751,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Répétition : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दोहराव: %@"
           }
         },
         "it" : {
@@ -2912,11 +3788,23 @@
             "state" : "translated",
             "value" : "重复：%@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重複：%@"
+          }
         }
       }
     },
     "Rule" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "القاعدة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2939,6 +3827,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Règle"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नियम"
           }
         },
         "it" : {
@@ -2970,11 +3864,23 @@
             "state" : "translated",
             "value" : "规则"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "規則"
+          }
         }
       }
     },
     "Rules are written in English, as in the web app: every day, every 2 weeks on monday, every 15th, every last friday, every 3 days after completion, every week for 10 times." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تُكتب القواعد بالإنجليزية، كما في تطبيق الويب: every day، every 2 weeks on monday، every 15th، every last friday، every 3 days after completion، every week for 10 times."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2997,6 +3903,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les règles s’écrivent en anglais, comme dans l’app web : every day, every 2 weeks on monday, every 15th, every last friday, every 3 days after completion, every week for 10 times."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नियम अंग्रेज़ी में लिखे जाते हैं, जैसे वेब ऐप में: every day, every 2 weeks on monday, every 15th, every last friday, every 3 days after completion, every week for 10 times।"
           }
         },
         "it" : {
@@ -3028,11 +3940,23 @@
             "state" : "translated",
             "value" : "规则需用英文书写，与网页版相同：every day、every 2 weeks on monday、every 15th、every last friday、every 3 days after completion、every week for 10 times。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "規則以英文撰寫，與網頁 App 相同：every day、every 2 weeks on monday、every 15th、every last friday、every 3 days after completion、every week for 10 times。"
+          }
         }
       }
     },
     "Stop Repeating" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إيقاف التكرار"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3055,6 +3979,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arrêter la répétition"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दोहराना बंद करें"
           }
         },
         "it" : {
@@ -3086,11 +4016,23 @@
             "state" : "translated",
             "value" : "停止重复"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止重複"
+          }
         }
       }
     },
     "every 2 weeks on monday" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "every 2 weeks on monday"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3110,6 +4052,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "every 2 weeks on monday"
+          }
+        },
+        "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "every 2 weeks on monday"
@@ -3140,6 +4088,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "every 2 weeks on monday"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "every 2 weeks on monday"

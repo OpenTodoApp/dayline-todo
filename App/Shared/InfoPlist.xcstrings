@@ -5,6 +5,12 @@
       "comment" : "The app's name on the home screen, in the Dock and in Siri (issue #170). The app target and Swift module stay OpenTodo.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -24,6 +30,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline"
@@ -54,6 +66,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline"
@@ -65,6 +83,12 @@
       "comment" : "The app's name in the Mac's app menu (About, Hide, Quit) and About window (issue #170). Keep this in sync with PRODUCT_NAME for Finder and the Dock.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -84,6 +108,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline"
@@ -118,12 +148,24 @@
             "state" : "translated",
             "value" : "Dayline"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
         }
       }
     },
     "NSCalendarsFullAccessUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يعرض Dayline أحداث تقاويمك فوق مهامك في «اليوم» و«القادمة». إنه يقرأها فقط، على هذا الجهاز، ولا يرسلها إلى أي مكان أبدًا."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -146,6 +188,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline affiche les événements de vos calendriers au-dessus de vos tâches dans Aujourd’hui et À venir. Elle ne fait que les lire, sur cet appareil, et ne les envoie jamais nulle part."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline आज और आगामी में आपके कार्यों के ऊपर आपके कैलेंडर के इवेंट दिखाता है। यह उन्हें केवल इसी डिवाइस पर पढ़ता है और उन्हें कहीं नहीं भेजता।"
           }
         },
         "it" : {
@@ -177,12 +225,24 @@
             "state" : "translated",
             "value" : "Dayline 会在“今天”和“即将到来”中，将你日历中的日程显示在任务上方。它只在此设备上读取这些日程，绝不会将其发送到任何地方。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 會在「今天」和「即將到來」中，於你的任務上方顯示行事曆活動。它只在此裝置上讀取，絕不會傳送到任何地方。"
+          }
         }
       }
     },
     "NSLocalNetworkUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتصل Dayline بخادم OpenTodo الذي تختاره على شبكتك المحلية لمزامنة مهامك."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -205,6 +265,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline se connecte au serveur OpenTodo que vous choisissez sur votre réseau local pour synchroniser vos tâches."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके कार्य सिंक करने के लिए Dayline आपके लोकल नेटवर्क पर आपके चुने हुए OpenTodo सर्वर से कनेक्ट होता है।"
           }
         },
         "it" : {
@@ -236,12 +302,24 @@
             "state" : "translated",
             "value" : "Dayline 会连接你在本地网络中选择的 OpenTodo 服务器，以同步你的任务。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 會連線到你在區域網路上選擇的 OpenTodo 伺服器以同步你的任務。"
+          }
         }
       }
     },
     "NSLocationAlwaysAndWhenInUseUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحتاج تذكيرات الموقع إلى إذن «دائمًا» لتنبيهك عند وصولك إلى مكان أو مغادرته بينما Dayline مغلق. يبقى موقعك على هذا الجهاز ولا يُرسل أبدًا إلى خادمك."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -264,6 +342,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les rappels de lieu ont besoin de « Toujours » pour se déclencher quand vous arrivez dans un lieu ou le quittez alors que Dayline est fermée. Votre position reste sur cet appareil et n’est jamais envoyée à votre serveur."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline बंद होने पर किसी जगह पहुँचने या वहाँ से निकलने पर लोकेशन रिमाइंडर चलाने के लिए “हमेशा” की अनुमति चाहिए। आपकी लोकेशन इसी डिवाइस पर रहती है और आपके सर्वर पर कभी नहीं भेजी जाती।"
           }
         },
         "it" : {
@@ -295,12 +379,24 @@
             "state" : "translated",
             "value" : "位置提醒需要“始终”权限，才能在 Dayline 关闭时于你到达或离开某地时触发。你的位置会保留在此设备上，绝不会发送到你的服务器。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置提醒需要「永遠」權限，才能在 Dayline 關閉時於你抵達或離開某地點時觸發。你的位置會保留在此裝置上，絕不會傳送到你的伺服器。"
+          }
         }
       }
     },
     "NSLocationWhenInUseUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم Dayline موقعك لتذكيرات الموقع فقط، لملاحظة وصولك إلى مكان أو مغادرته. يبقى موقعك على هذا الجهاز."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -323,6 +419,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline utilise votre position uniquement pour les rappels de lieu, afin de remarquer quand vous arrivez dans un lieu ou le quittez. Votre position reste sur cet appareil."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline आपकी लोकेशन का उपयोग केवल लोकेशन रिमाइंडर के लिए करता है, यह पता लगाने के लिए कि आप किसी जगह पहुँचे या वहाँ से निकले। आपकी लोकेशन इसी डिवाइस पर रहती है।"
           }
         },
         "it" : {
@@ -353,6 +455,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline 仅将你的位置用于位置提醒，以便察觉你何时到达或离开某地。你的位置会保留在此设备上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 只會將你的位置用於位置提醒，以察覺你何時抵達或離開某地點。你的位置會保留在此裝置上。"
           }
         }
       }

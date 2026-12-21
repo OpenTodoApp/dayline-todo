@@ -3,6 +3,12 @@
   "strings": {
     "Actions for %@": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إجراءات لـ %@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -25,6 +31,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Actions pour %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ के लिए कार्रवाइयाँ"
           }
         },
         "it": {
@@ -56,11 +68,23 @@
             "state": "translated",
             "value": "%@的操作"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」的動作"
+          }
         }
       }
     },
     "Copy restored to Inbox": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمت استعادة نسخة إلى صندوق الوارد"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -83,6 +107,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copie restaurée dans la boîte de réception"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कॉपी इनबॉक्स में रीस्टोर की गई"
           }
         },
         "it": {
@@ -114,11 +144,23 @@
             "state": "translated",
             "value": "副本已恢复到收件箱"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已將副本回復到收件匣"
+          }
         }
       }
     },
     "Couldn’t restore item": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّرت استعادة العنصر"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -141,6 +183,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Impossible de restaurer l’élément"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आइटम रीस्टोर नहीं किया जा सका"
           }
         },
         "it": {
@@ -172,11 +220,23 @@
             "state": "translated",
             "value": "无法恢复此项"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法回復項目"
+          }
         }
       }
     },
     "Deleted %@": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم حذف %@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -199,6 +259,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ supprimé"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ डिलीट किया गया"
           }
         },
         "it": {
@@ -230,11 +296,23 @@
             "state": "translated",
             "value": "删除于%@"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已刪除 %@"
+          }
         }
       }
     },
     "Encrypted item": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عنصر مشفّر"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -257,6 +335,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Élément chiffré"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एन्क्रिप्टेड आइटम"
           }
         },
         "it": {
@@ -288,11 +372,23 @@
             "state": "translated",
             "value": "已加密的项"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加密的項目"
+          }
         }
       }
     },
     "Item restored": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمت استعادة العنصر"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -315,6 +411,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Élément restauré"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आइटम रीस्टोर किया गया"
           }
         },
         "it": {
@@ -346,11 +448,23 @@
             "state": "translated",
             "value": "已恢复此项"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已回復項目"
+          }
         }
       }
     },
     "Loading Trash…": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ تحميل سلة المهملات…"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -373,6 +487,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chargement de la corbeille…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ट्रैश लोड हो रहा है…"
           }
         },
         "it": {
@@ -404,11 +524,23 @@
             "state": "translated",
             "value": "正在载入废纸篓…"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在載入垃圾桶⋯"
+          }
         }
       }
     },
     "OK": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حسنًا"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -431,6 +563,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "OK"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ठीक है"
           }
         },
         "it": {
@@ -462,11 +600,23 @@
             "state": "translated",
             "value": "好"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "好"
+          }
         }
       }
     },
     "Project": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المشروع"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -489,6 +639,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Projet"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "प्रोजेक्ट"
           }
         },
         "it": {
@@ -520,11 +676,23 @@
             "state": "translated",
             "value": "项目"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "專案"
+          }
         }
       }
     },
     "Restore": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استعادة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -547,6 +715,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Restaurer"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रीस्टोर करें"
           }
         },
         "it": {
@@ -578,11 +752,23 @@
             "state": "translated",
             "value": "恢复"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回復"
+          }
         }
       }
     },
     "Restore a copy to Inbox": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استعادة نسخة إلى صندوق الوارد"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -605,6 +791,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Restaurer une copie dans la boîte de réception"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एक कॉपी इनबॉक्स में रीस्टोर करें"
           }
         },
         "it": {
@@ -636,11 +828,23 @@
             "state": "translated",
             "value": "将副本恢复到收件箱"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將副本回復到收件匣"
+          }
         }
       }
     },
     "Task": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المهمة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -663,6 +867,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tâche"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कार्य"
           }
         },
         "it": {
@@ -694,11 +904,23 @@
             "state": "translated",
             "value": "任务"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任務"
+          }
         }
       }
     },
     "This item could no longer be restored. Check Trash and try again.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يعد من الممكن استعادة هذا العنصر. تحقق من سلة المهملات وحاول مرة أخرى."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -721,6 +943,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cet élément n’a plus pu être restauré. Vérifiez la corbeille et réessayez."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह आइटम अब रीस्टोर नहीं किया जा सकता। ट्रैश जाँचें और फिर से कोशिश करें।"
           }
         },
         "it": {
@@ -752,11 +980,23 @@
             "state": "translated",
             "value": "此项已无法恢复。请检查废纸篓后重试。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此項目已無法回復。請檢查垃圾桶並再試一次。"
+          }
         }
       }
     },
     "Trash": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سلة المهملات"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -779,6 +1019,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Corbeille"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ट्रैश"
           }
         },
         "it": {
@@ -810,11 +1056,23 @@
             "state": "translated",
             "value": "废纸篓"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "垃圾桶"
+          }
         }
       }
     },
     "Trash is empty": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سلة المهملات فارغة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -837,6 +1095,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "La corbeille est vide"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ट्रैश खाली है"
           }
         },
         "it": {
@@ -868,11 +1132,23 @@
             "state": "translated",
             "value": "废纸篓为空"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "垃圾桶是空的"
+          }
         }
       }
     },
     "Trash is unavailable": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سلة المهملات غير متوفرة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -895,6 +1171,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "La corbeille n’est pas disponible"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ट्रैश उपलब्ध नहीं है"
           }
         },
         "it": {
@@ -926,11 +1208,23 @@
             "state": "translated",
             "value": "废纸篓不可用"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法使用垃圾桶"
+          }
         }
       }
     },
     "Untitled item": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عنصر بلا عنوان"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -953,6 +1247,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Élément sans titre"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बिना शीर्षक का आइटम"
           }
         },
         "it": {
@@ -984,11 +1284,23 @@
             "state": "translated",
             "value": "未命名项"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未命名項目"
+          }
         }
       }
     },
     "Your role doesn’t allow you to restore this item.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يسمح لك دورك باستعادة هذا العنصر."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1011,6 +1323,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Votre rôle ne vous permet pas de restaurer cet élément."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपकी भूमिका आपको यह आइटम रीस्टोर करने की अनुमति नहीं देती।"
           }
         },
         "it": {
@@ -1041,6 +1359,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "你的角色不允许恢复此项。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的角色不允許你回復此項目。"
           }
         }
       }

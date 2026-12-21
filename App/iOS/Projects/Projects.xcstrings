@@ -4,6 +4,12 @@
     "%@, %@" : {
       "comment" : "VoiceOver: a project, label or section heading with its count, e.g. \"Work, 10 open tasks\".",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@، %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23,6 +29,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@"
@@ -57,12 +69,60 @@
             "state" : "translated",
             "value" : "%1$@，%2$@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，%2$@"
+          }
         }
       }
     },
     "%lld more sub-projects" : {
       "comment" : "Under a sub-project in the Projects list: deeper sub-projects, listed on its own screen.",
       "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "لا توجد مشاريع فرعية أخرى"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "مشروع فرعي آخر"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "مشروعان فرعيان آخران"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld مشاريع فرعية أخرى"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld مشروعًا فرعيًا آخر"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld مشروع فرعي آخر"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -130,6 +190,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld autres sous-projets"
+                }
+              }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld और सब-प्रोजेक्ट"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld और सब-प्रोजेक्ट"
                 }
               }
             }
@@ -206,12 +284,66 @@
               }
             }
           }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "還有 %lld 個子專案"
+                }
+              }
+            }
+          }
         }
       }
     },
     "%lld open tasks" : {
       "comment" : "A project's, label's or section's open tasks, read by VoiceOver after its name (so the zero form is lowercase).",
       "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "لا توجد مهام مفتوحة"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "مهمة مفتوحة واحدة"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "مهمتان مفتوحتان"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld مهام مفتوحة"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld مهمة مفتوحة"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld مهمة مفتوحة"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -303,6 +435,30 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld tâches ouvertes"
+                }
+              }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "कोई खुला कार्य नहीं"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld खुला कार्य"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld खुले कार्य"
                 }
               }
             }
@@ -409,11 +565,35 @@
               }
             }
           }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "沒有未完成的任務"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 個未完成的任務"
+                }
+              }
+            }
+          }
         }
       }
     },
     "Archived" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المؤرشفة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -436,6 +616,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Archivés"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आर्काइव किए गए"
           }
         },
         "it" : {
@@ -467,12 +653,24 @@
             "state" : "translated",
             "value" : "已归档"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已封存"
+          }
         }
       }
     },
     "Date" : {
       "comment" : "Sort order: earliest due date first.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التاريخ"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -495,6 +693,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Date"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तिथि"
           }
         },
         "it" : {
@@ -526,11 +730,23 @@
             "state" : "translated",
             "value" : "日期"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日期"
+          }
         }
       }
     },
     "Hide Archived Projects" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إخفاء المشاريع المؤرشفة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -553,6 +769,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Masquer les projets archivés"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आर्काइव किए गए प्रोजेक्ट छिपाएँ"
           }
         },
         "it" : {
@@ -584,11 +806,23 @@
             "state" : "translated",
             "value" : "隐藏已归档的项目"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隱藏已封存的專案"
+          }
         }
       }
     },
     "Hide Sub-projects of %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إخفاء المشاريع الفرعية لـ %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -611,6 +845,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Masquer les sous-projets de %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ के सब-प्रोजेक्ट छिपाएँ"
           }
         },
         "it" : {
@@ -642,11 +882,23 @@
             "state" : "translated",
             "value" : "隐藏%@的子项目"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隱藏「%@」的子專案"
+          }
         }
       }
     },
     "It may have been deleted on another device." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ربما تم حذفه على جهاز آخر."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -669,6 +921,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elle a peut-être été supprimée sur un autre appareil."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हो सकता है इसे किसी दूसरे डिवाइस पर डिलीट कर दिया गया हो।"
           }
         },
         "it" : {
@@ -700,12 +958,24 @@
             "state" : "translated",
             "value" : "它可能已在另一台设备上被删除。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它可能已在其他裝置上被刪除。"
+          }
         }
       }
     },
     "Label" : {
       "comment" : "Title of a label's screen while its name is unknown.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التصنيف"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -728,6 +998,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Étiquette"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेबल"
           }
         },
         "it" : {
@@ -759,11 +1035,23 @@
             "state" : "translated",
             "value" : "标签"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標籤"
+          }
         }
       }
     },
     "Label not available" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التصنيف غير متوفر"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -786,6 +1074,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Étiquette indisponible"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेबल उपलब्ध नहीं है"
           }
         },
         "it" : {
@@ -817,12 +1111,24 @@
             "state" : "translated",
             "value" : "标签不可用"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法使用標籤"
+          }
         }
       }
     },
     "Labels" : {
       "comment" : "Section of the Projects tab.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التصنيفات"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -845,6 +1151,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Étiquettes"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेबल"
           }
         },
         "it" : {
@@ -876,12 +1188,24 @@
             "state" : "translated",
             "value" : "标签"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標籤"
+          }
         }
       }
     },
     "Manual" : {
       "comment" : "Sort order: the order from the server.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يدوي"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -904,6 +1228,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Manuel"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मैन्युअल"
           }
         },
         "it" : {
@@ -935,12 +1265,24 @@
             "state" : "translated",
             "value" : "手动"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手動"
+          }
         }
       }
     },
     "More" : {
       "comment" : "The \"…\" menu of a project's screen.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المزيد"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -963,6 +1305,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plus"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "और"
           }
         },
         "it" : {
@@ -994,12 +1342,24 @@
             "state" : "translated",
             "value" : "更多"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更多"
+          }
         }
       }
     },
     "No Section" : {
       "comment" : "Move to… menu item: the project's tasks that are in no section.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بلا قسم"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1022,6 +1382,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sans section"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई सेक्शन नहीं"
           }
         },
         "it" : {
@@ -1053,11 +1419,23 @@
             "state" : "translated",
             "value" : "无分区"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無區段"
+          }
         }
       }
     },
     "No open tasks" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد مهام مفتوحة"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1080,6 +1458,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune tâche ouverte"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई खुला कार्य नहीं"
           }
         },
         "it" : {
@@ -1111,11 +1495,23 @@
             "state" : "translated",
             "value" : "没有未完成的任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有未完成的任務"
+          }
         }
       }
     },
     "No projects" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد مشاريع"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1138,6 +1534,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun projet"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई प्रोजेक्ट नहीं"
           }
         },
         "it" : {
@@ -1169,12 +1571,24 @@
             "state" : "translated",
             "value" : "没有项目"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有專案"
+          }
         }
       }
     },
     "No section" : {
       "comment" : "Heading of a project's tasks that are in no section.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بلا قسم"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1197,6 +1611,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sans section"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई सेक्शन नहीं"
           }
         },
         "it" : {
@@ -1228,11 +1648,23 @@
             "state" : "translated",
             "value" : "无分区"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無區段"
+          }
         }
       }
     },
     "Open tasks in this project show up here." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تظهر هنا المهام المفتوحة في هذا المشروع."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1255,6 +1687,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les tâches ouvertes de ce projet apparaissent ici."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस प्रोजेक्ट के खुले कार्य यहाँ दिखाई देते हैं।"
           }
         },
         "it" : {
@@ -1286,11 +1724,23 @@
             "state" : "translated",
             "value" : "此项目中未完成的任务会显示在这里。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此專案中的未完成任務會顯示在這裡。"
+          }
         }
       }
     },
     "Open tasks with this label show up here." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تظهر هنا المهام المفتوحة التي تحمل هذا التصنيف."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1313,6 +1763,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les tâches ouvertes avec cette étiquette apparaissent ici."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस लेबल वाले खुले कार्य यहाँ दिखाई देते हैं।"
           }
         },
         "it" : {
@@ -1344,12 +1800,24 @@
             "state" : "translated",
             "value" : "带有此标签的未完成任务会显示在这里。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帶有此標籤的未完成任務會顯示在這裡。"
+          }
         }
       }
     },
     "Priority" : {
       "comment" : "Sort order: priority 1 first.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأولوية"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1372,6 +1840,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Priorité"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्राथमिकता"
           }
         },
         "it" : {
@@ -1403,12 +1877,24 @@
             "state" : "translated",
             "value" : "优先级"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "優先順序"
+          }
         }
       }
     },
     "Project" : {
       "comment" : "Title of a project's screen while its name is unknown.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المشروع"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1431,6 +1917,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Projet"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट"
           }
         },
         "it" : {
@@ -1462,11 +1954,23 @@
             "state" : "translated",
             "value" : "项目"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "專案"
+          }
         }
       }
     },
     "Project not available" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المشروع غير متوفر"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1489,6 +1993,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Projet indisponible"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट उपलब्ध नहीं है"
           }
         },
         "it" : {
@@ -1520,12 +2030,24 @@
             "state" : "translated",
             "value" : "项目不可用"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法使用專案"
+          }
         }
       }
     },
     "Projects" : {
       "comment" : "Title of the Projects tab and its project section.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المشاريع"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1548,6 +2070,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Projets"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट"
           }
         },
         "it" : {
@@ -1579,11 +2107,23 @@
             "state" : "translated",
             "value" : "项目"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "專案"
+          }
         }
       }
     },
     "Projects and labels you create in OpenTodo show up here." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تظهر هنا المشاريع والتصنيفات التي تنشئها في OpenTodo."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1606,6 +2146,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les projets et étiquettes que vous créez dans OpenTodo apparaissent ici."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आप OpenTodo में जो प्रोजेक्ट और लेबल बनाते हैं, वे यहाँ दिखाई देते हैं।"
           }
         },
         "it" : {
@@ -1637,11 +2183,23 @@
             "state" : "translated",
             "value" : "你在 OpenTodo 中创建的项目和标签会显示在这里。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你在 OpenTodo 中建立的專案和標籤會顯示在這裡。"
+          }
         }
       }
     },
     "Projects, sections and labels come from your OpenTodo server." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تأتي المشاريع والأقسام والتصنيفات من خادم OpenTodo الخاص بك."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1664,6 +2222,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les projets, sections et étiquettes proviennent de votre serveur OpenTodo."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट, सेक्शन और लेबल आपके OpenTodo सर्वर से आते हैं।"
           }
         },
         "it" : {
@@ -1695,11 +2259,23 @@
             "state" : "translated",
             "value" : "项目、分区和标签来自你的 OpenTodo 服务器。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "專案、區段和標籤來自你的 OpenTodo 伺服器。"
+          }
         }
       }
     },
     "Show Archived Projects" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عرض المشاريع المؤرشفة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1722,6 +2298,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Afficher les projets archivés"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आर्काइव किए गए प्रोजेक्ट दिखाएँ"
           }
         },
         "it" : {
@@ -1753,11 +2335,23 @@
             "state" : "translated",
             "value" : "显示已归档的项目"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示已封存的專案"
+          }
         }
       }
     },
     "Show Sub-projects of %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عرض المشاريع الفرعية لـ %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1780,6 +2374,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Afficher les sous-projets de %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ के सब-प्रोजेक्ट दिखाएँ"
           }
         },
         "it" : {
@@ -1811,11 +2411,23 @@
             "state" : "translated",
             "value" : "显示%@的子项目"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示「%@」的子專案"
+          }
         }
       }
     },
     "Sort by" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الفرز حسب"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1838,6 +2450,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trier par"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसके अनुसार क्रमबद्ध करें"
           }
         },
         "it" : {
@@ -1869,12 +2487,24 @@
             "state" : "translated",
             "value" : "排序方式"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "排序方式"
+          }
         }
       }
     },
     "Sub-project of %@" : {
       "comment" : "VoiceOver hint of a sub-project; %@ is the parent project's name.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مشروع فرعي من %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1897,6 +2527,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sous-projet de %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ का सब-प्रोजेक्ट"
           }
         },
         "it" : {
@@ -1928,12 +2564,24 @@
             "state" : "translated",
             "value" : "%@ 的子项目"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」的子專案"
+          }
         }
       }
     },
     "Sub-projects" : {
       "comment" : "Heading of the sub-projects on a project's screen.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المشاريع الفرعية"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1956,6 +2604,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sous-projets"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सब-प्रोजेक्ट"
           }
         },
         "it" : {
@@ -1986,6 +2640,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "子项目"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "子專案"
           }
         }
       }

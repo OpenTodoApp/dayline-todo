@@ -3,6 +3,48 @@
   "strings": {
     "%lld changes haven't been sent to your server yet. If you sign out now, they're lost. Any unsaved note drafts will be lost.": {
       "localizations": {
+        "ar": {
+          "variations": {
+            "plural": {
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "عدد التغييرات التي لم تُرسل إلى خادمك بعد: %lld. إذا سجّلت الخروج الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "لم يُرسل تغيير واحد إلى خادمك بعد. إذا سجّلت الخروج الآن، فسيُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "لم يُرسل تغييران إلى خادمك بعد. إذا سجّلت الخروج الآن، فسيُفقدان. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "لم تُرسل %lld تغييرات إلى خادمك بعد. إذا سجّلت الخروج الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "لم يُرسل %lld تغييرًا إلى خادمك بعد. إذا سجّلت الخروج الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "عدد التغييرات التي لم تُرسل إلى خادمك بعد: %lld. إذا سجّلت الخروج الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                }
+              }
+            }
+          }
+        },
         "de": {
           "variations": {
             "plural": {
@@ -70,6 +112,24 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld modifications n’ont pas encore été envoyées à votre serveur. Si vous vous déconnectez maintenant, elles seront perdues. Les brouillons de notes non enregistrés seront perdus."
+                }
+              }
+            }
+          }
+        },
+        "hi": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld बदलाव अभी आपके सर्वर पर नहीं भेजा गया है। अगर आप अभी साइन आउट करते हैं, तो वह खो जाएगा। सहेजे नहीं गए सभी नोट ड्राफ़्ट खो जाएँगे।"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld बदलाव अभी आपके सर्वर पर नहीं भेजे गए हैं। अगर आप अभी साइन आउट करते हैं, तो वे खो जाएँगे। सहेजे नहीं गए सभी नोट ड्राफ़्ट खो जाएँगे।"
                 }
               }
             }
@@ -146,11 +206,29 @@
               }
             }
           }
+        },
+        "zh-Hant": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld 項更改尚未傳送到你的伺服器。如果你現在登出，這些更改將會遺失。任何未儲存的附註草稿都將遺失。"
+                }
+              }
+            }
+          }
         }
       }
     },
     "You’re still signed in": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا تزال مسجّل الدخول"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -173,6 +251,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vous êtes toujours connecté"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आप अभी भी साइन इन हैं"
           }
         },
         "it": {
@@ -204,11 +288,23 @@
             "state": "translated",
             "value": "你仍处于登录状态"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你仍在登入狀態"
+          }
         }
       }
     },
     "Dayline couldn’t stop new saves from Share and widgets. Try signing out again later.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر على Dayline إيقاف عمليات الحفظ الجديدة من المشاركة والأدوات. حاول تسجيل الخروج مرة أخرى لاحقًا."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -231,6 +327,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dayline n’a pas pu bloquer les nouveaux enregistrements depuis Partager et les widgets. Réessayez de vous déconnecter plus tard."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline शेयर और विजेट से होने वाले नए सेव रोक नहीं सका। बाद में फिर से साइन आउट करने की कोशिश करें।"
           }
         },
         "it": {
@@ -262,11 +364,23 @@
             "state": "translated",
             "value": "Dayline 无法阻止来自共享和小组件的新存储。请稍后再次尝试退出登录。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline 無法停止來自分享和小工具的新儲存。請稍後再嘗試登出。"
+          }
         }
       }
     },
     "API Token": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رمز API"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -291,6 +405,12 @@
             "value": "Jeton d’API"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API टोकन"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -320,11 +440,23 @@
             "state": "translated",
             "value": "API 令牌"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API 權杖"
+          }
         }
       }
     },
     "API token": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رمز API"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -349,6 +481,12 @@
             "value": "Jeton d’API"
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API टोकन"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -378,11 +516,23 @@
             "state": "translated",
             "value": "API 令牌"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API 權杖"
+          }
         }
       }
     },
     "Account: %@": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الحساب: %@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -405,6 +555,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Compte : %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अकाउंट: %@"
           }
         },
         "it": {
@@ -436,11 +592,23 @@
             "state": "translated",
             "value": "账户：%@"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帳號：%@"
+          }
         }
       }
     },
     "Back": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رجوع"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -463,6 +631,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Retour"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "वापस"
           }
         },
         "it": {
@@ -494,11 +668,23 @@
             "state": "translated",
             "value": "返回"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回"
+          }
         }
       }
     },
     "Back to the Login Choices": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العودة إلى خيارات تسجيل الدخول"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -521,6 +707,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Retour aux choix de connexion"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "लॉगिन विकल्पों पर वापस जाएँ"
           }
         },
         "it": {
@@ -552,11 +744,23 @@
             "state": "translated",
             "value": "返回登录方式选择"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回登入選項"
+          }
         }
       }
     },
     "Cancel": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إلغاء"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -579,6 +783,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Annuler"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रद्द करें"
           }
         },
         "it": {
@@ -610,11 +820,23 @@
             "state": "translated",
             "value": "取消"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消"
+          }
         }
       }
     },
     "Checking the service token…": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ التحقق من رمز الخدمة…"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -637,6 +859,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vérification du jeton de service…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सर्विस टोकन जाँचा जा रहा है…"
           }
         },
         "it": {
@@ -668,11 +896,23 @@
             "state": "translated",
             "value": "正在检查服务令牌…"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在檢查服務權杖⋯"
+          }
         }
       }
     },
     "Checking your server…": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ التحقق من خادمك…"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -695,6 +935,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vérification de votre serveur…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपका सर्वर जाँचा जा रहा है…"
           }
         },
         "it": {
@@ -726,11 +972,23 @@
             "state": "translated",
             "value": "正在检查你的服务器…"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在檢查你的伺服器⋯"
+          }
         }
       }
     },
     "Checking your token…": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ التحقق من رمزك…"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -753,6 +1011,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vérification de votre jeton…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपका टोकन जाँचा जा रहा है…"
           }
         },
         "it": {
@@ -784,11 +1048,23 @@
             "state": "translated",
             "value": "正在检查你的令牌…"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在檢查你的權杖⋯"
+          }
         }
       }
     },
     "Choose how this device gets past it.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر كيف يتجاوزه هذا الجهاز."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -811,6 +1087,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Choisissez comment cet appareil le franchit."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "चुनें कि यह डिवाइस इसे कैसे पार करे।"
           }
         },
         "it": {
@@ -842,11 +1124,23 @@
             "state": "translated",
             "value": "请选择此设备的通过方式。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇此裝置要如何通過它。"
+          }
         }
       }
     },
     "Client ID": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "معرّف العميل"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -869,6 +1163,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ID client"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "क्लाइंट ID"
           }
         },
         "it": {
@@ -900,11 +1200,23 @@
             "state": "translated",
             "value": "客户端 ID"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用戶端 ID"
+          }
         }
       }
     },
     "Client Secret": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سر العميل"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -927,6 +1239,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Secret client"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "क्लाइंट सीक्रेट"
           }
         },
         "it": {
@@ -958,11 +1276,23 @@
             "state": "translated",
             "value": "客户端密钥"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用戶端密鑰"
+          }
         }
       }
     },
     "Cloudflare Access": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Access"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -982,6 +1312,12 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Access"
+          }
+        },
+        "hi": {
           "stringUnit": {
             "state": "translated",
             "value": "Cloudflare Access"
@@ -1016,11 +1352,23 @@
             "state": "translated",
             "value": "Cloudflare Access"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Access"
+          }
         }
       }
     },
     "Cloudflare Access service token": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رمز خدمة Cloudflare Access"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1043,6 +1391,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jeton de service Cloudflare Access"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Access सर्विस टोकन"
           }
         },
         "it": {
@@ -1074,11 +1428,23 @@
             "state": "translated",
             "value": "Cloudflare Access 服务令牌"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Access 服務權杖"
+          }
         }
       }
     },
     "Connected directly": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متصل مباشرةً"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1101,6 +1467,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connecté directement"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सीधे कनेक्टेड"
           }
         },
         "it": {
@@ -1132,11 +1504,23 @@
             "state": "translated",
             "value": "直接连接"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已直接連線"
+          }
         }
       }
     },
     "Connected through a Cloudflare Access service token": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متصل عبر رمز خدمة Cloudflare Access"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1159,6 +1543,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connecté via un jeton de service Cloudflare Access"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Access सर्विस टोकन के ज़रिए कनेक्टेड"
           }
         },
         "it": {
@@ -1190,11 +1580,23 @@
             "state": "translated",
             "value": "通过 Cloudflare Access 服务令牌连接"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已透過 Cloudflare Access 服務權杖連線"
+          }
         }
       }
     },
     "Connected through your Cloudflare Access login": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متصل عبر تسجيل دخولك إلى Cloudflare Access"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1217,6 +1619,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connecté via votre connexion Cloudflare Access"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके Cloudflare Access लॉगिन के ज़रिए कनेक्टेड"
           }
         },
         "it": {
@@ -1248,11 +1656,23 @@
             "state": "translated",
             "value": "通过你的 Cloudflare Access 登录连接"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已透過你的 Cloudflare Access 登入連線"
+          }
         }
       }
     },
     "Continue": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متابعة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1275,6 +1695,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Continuer"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जारी रखें"
           }
         },
         "it": {
@@ -1306,11 +1732,23 @@
             "state": "translated",
             "value": "继续"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "繼續"
+          }
         }
       }
     },
     "Continue in Browser": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المتابعة في المتصفح"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1333,6 +1771,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Continuer dans le navigateur"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ब्राउज़र में जारी रखें"
           }
         },
         "it": {
@@ -1364,11 +1808,23 @@
             "state": "translated",
             "value": "在浏览器中继续"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在瀏覽器中繼續"
+          }
         }
       }
     },
     "Create a service token in Cloudflare Zero Trust. Your server's owner must allow it in the Access policy. The secret isn't shown again after you continue.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنشئ رمز خدمة في Cloudflare Zero Trust. يجب أن يسمح به مالك خادمك في سياسة Access. لن يُعرض السر مرة أخرى بعد المتابعة."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1391,6 +1847,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Créez un jeton de service dans Cloudflare Zero Trust. Le propriétaire de votre serveur doit l’autoriser dans la politique Access. Le secret n’est plus affiché une fois que vous continuez."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Zero Trust में एक सर्विस टोकन बनाएँ। आपके सर्वर के मालिक को Access नीति में इसकी अनुमति देनी होगी। जारी रखने के बाद सीक्रेट फिर से नहीं दिखाया जाता।"
           }
         },
         "it": {
@@ -1422,11 +1884,23 @@
             "state": "translated",
             "value": "请在 Cloudflare Zero Trust 中创建服务令牌。服务器所有者必须在 Access 策略中允许它。继续之后，密钥将不会再次显示。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Cloudflare Zero Trust 中建立服務權杖。你的伺服器擁有者必須在 Access 政策中允許它。你繼續後將不會再顯示密鑰。"
+          }
         }
       }
     },
     "Dayline can’t read encrypted text. New text won’t be end-to-end encrypted. Use the OpenTodo web app for personal tasks.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يمكن لـ Dayline قراءة النص المشفّر. لن يكون النص الجديد مشفّرًا تشفيرًا تامًا بين الطرفين. استخدم تطبيق الويب OpenTodo للمهام الشخصية."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1449,6 +1923,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dayline ne peut pas lire le texte chiffré. Le nouveau texte ne sera pas chiffré de bout en bout. Utilisez l’app web OpenTodo pour les tâches personnelles."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline एन्क्रिप्टेड टेक्स्ट नहीं पढ़ सकता। नया टेक्स्ट एंड-टू-एंड एन्क्रिप्टेड नहीं होगा। निजी कार्यों के लिए OpenTodo वेब ऐप का उपयोग करें।"
           }
         },
         "it": {
@@ -1480,11 +1960,23 @@
             "state": "translated",
             "value": "Dayline 无法读取加密的文本。新文本不会进行端到端加密。个人任务请使用 OpenTodo 网页版。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline 無法讀取加密的文字。新的文字不會經過端對端加密。個人任務請使用 OpenTodo 網頁 App。"
+          }
         }
       }
     },
     "End-to-end encryption is on": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التشفير التام بين الطرفين قيد التشغيل"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1507,6 +1999,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le chiffrement de bout en bout est activé"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एंड-टू-एंड एन्क्रिप्शन चालू है"
           }
         },
         "it": {
@@ -1538,11 +2036,23 @@
             "state": "translated",
             "value": "端到端加密已开启"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已開啟端對端加密"
+          }
         }
       }
     },
     "Enter both the Client ID and the Client Secret.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أدخل معرّف العميل وسر العميل كليهما."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1565,6 +2075,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Saisissez l’ID client et le secret client."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "क्लाइंट ID और क्लाइंट सीक्रेट दोनों दर्ज करें।"
           }
         },
         "it": {
@@ -1596,11 +2112,23 @@
             "state": "translated",
             "value": "请同时输入客户端 ID 和客户端密钥。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請輸入用戶端 ID 和用戶端密鑰。"
+          }
         }
       }
     },
     "Enter your server's address.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أدخل عنوان خادمك."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1623,6 +2151,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Saisissez l’adresse de votre serveur."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपने सर्वर का पता दर्ज करें।"
           }
         },
         "it": {
@@ -1654,11 +2188,23 @@
             "state": "translated",
             "value": "请输入服务器地址。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "輸入你的伺服器位址。"
+          }
         }
       }
     },
     "Finish signing in in your browser. Dayline continues on its own.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أكمل تسجيل الدخول في متصفحك. سيتابع Dayline من تلقاء نفسه."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1681,6 +2227,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Terminez la connexion dans votre navigateur. Dayline continue toute seule."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपने ब्राउज़र में साइन इन पूरा करें। Dayline अपने आप जारी रहेगा।"
           }
         },
         "it": {
@@ -1712,11 +2264,23 @@
             "state": "translated",
             "value": "请在浏览器中完成登录。Dayline 会自动继续。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請在瀏覽器中完成登入。Dayline 會自動繼續。"
+          }
         }
       }
     },
     "Is the browser page stuck? Reload it with ⇧⌘R, and once more after you approve the sign-in.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل صفحة المتصفح عالقة؟ أعد تحميلها باستخدام ⇧⌘R، ومرة أخرى بعد الموافقة على تسجيل الدخول."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1739,6 +2303,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "La page du navigateur est bloquée ? Rechargez-la avec ⇧⌘R, puis encore une fois après avoir approuvé la connexion."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ब्राउज़र पेज अटक गया है? ⇧⌘R से इसे रीलोड करें, और साइन-इन स्वीकृत करने के बाद एक बार और।"
           }
         },
         "it": {
@@ -1770,11 +2340,23 @@
             "state": "translated",
             "value": "浏览器页面卡住了？请按 ⇧⌘R 重新载入，并在批准登录后再重新载入一次。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "瀏覽器頁面卡住了嗎？請按 ⇧⌘R 重新載入，並在你批准登入後再重新載入一次。"
+          }
         }
       }
     },
     "Is the browser page stuck? Pull down to reload it or tap the reload button, and once more after you approve the sign-in.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل صفحة المتصفح عالقة؟ اسحب لأسفل لإعادة تحميلها أو اضغط على زر إعادة التحميل، ومرة أخرى بعد الموافقة على تسجيل الدخول."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1797,6 +2379,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "La page du navigateur est bloquée ? Balayez vers le bas pour la recharger ou touchez le bouton de rechargement, puis encore une fois après avoir approuvé la connexion."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ब्राउज़र पेज अटक गया है? इसे रीलोड करने के लिए नीचे खींचें या रीलोड बटन पर टैप करें, और साइन-इन स्वीकृत करने के बाद एक बार और।"
           }
         },
         "it": {
@@ -1828,11 +2416,23 @@
             "state": "translated",
             "value": "浏览器页面卡住了？请下拉或轻点重新载入按钮来重新载入，并在批准登录后再重新载入一次。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "瀏覽器頁面卡住了嗎？請向下拉以重新載入或點一下重新載入按鈕，並在你批准登入後再重新載入一次。"
+          }
         }
       }
     },
     "Opening your tasks…": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ فتح مهامك…"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1855,6 +2455,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ouverture de vos tâches…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके कार्य खुल रहे हैं…"
           }
         },
         "it": {
@@ -1886,11 +2492,23 @@
             "state": "translated",
             "value": "正在打开你的任务…"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在打開你的任務⋯"
+          }
         }
       }
     },
     "Works with every sign-in method of your server, such as Google, GitHub, passkeys or your own identity provider. You may already be signed in there.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يعمل مع كل طرق تسجيل الدخول في خادمك، مثل Google أو GitHub أو مفاتيح المرور أو مزوّد الهوية الخاص بك. ربما تكون مسجّل الدخول هناك بالفعل."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1913,6 +2531,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fonctionne avec toutes les méthodes de connexion de votre serveur, comme Google, GitHub, les clés d’identification ou votre propre fournisseur d’identité. Vous y êtes peut-être déjà connecté."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके सर्वर के हर साइन-इन तरीके के साथ काम करता है, जैसे Google, GitHub, पासकी या आपका अपना पहचान प्रदाता। हो सकता है आप वहाँ पहले से साइन इन हों।"
           }
         },
         "it": {
@@ -1944,11 +2568,23 @@
             "state": "translated",
             "value": "支持服务器的所有登录方式，例如 Google、GitHub、通行密钥或你自己的身份提供商。你可能已经在那里登录。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "適用於你伺服器的所有登入方式，例如 Google、GitHub、通行密鑰或你自己的身分提供者。你可能已經在那裡登入。"
+          }
         }
       }
     },
     "You can also cancel and choose “Sign In with Email Code” to sign in inside the app.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكنك أيضًا الإلغاء واختيار «تسجيل الدخول برمز البريد الإلكتروني» لتسجيل الدخول داخل التطبيق."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1971,6 +2607,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vous pouvez aussi annuler et choisir « Se connecter avec un code par e-mail » pour vous connecter dans l’app."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आप रद्द करके ऐप के अंदर साइन इन करने के लिए “ईमेल कोड से साइन इन करें” भी चुन सकते हैं।"
           }
         },
         "it": {
@@ -2002,11 +2644,23 @@
             "state": "translated",
             "value": "你也可以取消，然后选择“使用电子邮件验证码登录”，在应用内登录。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你也可以取消並選擇「使用電子郵件代碼登入」，在 App 內登入。"
+          }
         }
       }
     },
     "Google doesn't allow signing in inside apps. Choose another way to sign in, for example a one-time PIN sent by email.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا تسمح Google بتسجيل الدخول داخل التطبيقات. اختر طريقة أخرى لتسجيل الدخول، مثل رمز PIN لمرة واحدة يُرسل عبر البريد الإلكتروني."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2029,6 +2683,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Google n’autorise pas la connexion dans les apps. Choisissez un autre mode de connexion, par exemple un code PIN à usage unique envoyé par e-mail."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google ऐप्स के अंदर साइन इन की अनुमति नहीं देता। साइन इन का कोई दूसरा तरीका चुनें, उदाहरण के लिए ईमेल से भेजा गया एक बार का PIN।"
           }
         },
         "it": {
@@ -2060,11 +2720,23 @@
             "state": "translated",
             "value": "Google 不允许在应用内登录。请选择其他登录方式，例如通过电子邮件发送的一次性 PIN 码。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google 不允許在 App 內登入。請選擇其他登入方式，例如透過電子郵件傳送的一次性 PIN 碼。"
+          }
         }
       }
     },
     "If this sign-in asks for a passkey, continue in your browser.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إذا طلب تسجيل الدخول هذا مفتاح مرور، فتابع في متصفحك."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2087,6 +2759,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Si cette connexion demande une clé d’identification, continuez dans votre navigateur."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अगर यह साइन-इन पासकी माँगता है, तो अपने ब्राउज़र में जारी रखें।"
           }
         },
         "it": {
@@ -2118,11 +2796,23 @@
             "state": "translated",
             "value": "如果此登录要求使用通行密钥，请在浏览器中继续。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果此登入要求使用通行密鑰，請在瀏覽器中繼續。"
+          }
         }
       }
     },
     "In the OpenTodo web app, open Settings › Integrations › API tokens and create a new token with Full access. Copy it and paste it here.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في تطبيق الويب OpenTodo، افتح Settings › Integrations › API tokens وأنشئ رمزًا جديدًا مع Full access. انسخه والصقه هنا."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2145,6 +2835,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dans l’app web OpenTodo, ouvrez Settings › Integrations › API tokens et créez un nouveau jeton avec Full access. Copiez-le et collez-le ici."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo वेब ऐप में Settings › Integrations › API tokens खोलें और Full access वाला नया टोकन बनाएँ। उसे कॉपी करके यहाँ पेस्ट करें।"
           }
         },
         "it": {
@@ -2176,11 +2872,23 @@
             "state": "translated",
             "value": "在 OpenTodo 网页版中，打开“设置 › 集成 › API 令牌”，创建一个拥有“完全访问”权限的新令牌。拷贝后粘贴到这里。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 OpenTodo 網頁 App 中，打開 Settings › Integrations › API tokens，並建立一個具有 Full access 的新權杖。拷貝後貼到這裡。"
+          }
         }
       }
     },
     "Loading the Cloudflare login…": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ تحميل تسجيل الدخول إلى Cloudflare…"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2203,6 +2911,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chargement de la connexion Cloudflare…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare लॉगिन लोड हो रहा है…"
           }
         },
         "it": {
@@ -2234,11 +2948,23 @@
             "state": "translated",
             "value": "正在载入 Cloudflare 登录…"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在載入 Cloudflare 登入⋯"
+          }
         }
       }
     },
     "No tasks on this device yet": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا توجد مهام على هذا الجهاز بعد"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2261,6 +2987,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aucune tâche sur cet appareil pour l’instant"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस डिवाइस पर अभी कोई कार्य नहीं"
           }
         },
         "it": {
@@ -2292,11 +3024,23 @@
             "state": "translated",
             "value": "此设备上还没有任务"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此裝置上尚無任務"
+          }
         }
       }
     },
     "Open Browser Again": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فتح المتصفح مرة أخرى"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2319,6 +3063,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rouvrir le navigateur"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ब्राउज़र फिर से खोलें"
           }
         },
         "it": {
@@ -2350,11 +3100,23 @@
             "state": "translated",
             "value": "再次打开浏览器"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再次打開瀏覽器"
+          }
         }
       }
     },
     "OpenTodo API token": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رمز API لـ OpenTodo"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2377,6 +3139,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jeton d’API OpenTodo"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo API टोकन"
           }
         },
         "it": {
@@ -2408,11 +3176,23 @@
             "state": "translated",
             "value": "OpenTodo API 令牌"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo API 權杖"
+          }
         }
       }
     },
     "Opens the login page inside the app, for a one-time PIN by email or GitHub. Google and passkeys work only in the browser.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يفتح صفحة تسجيل الدخول داخل التطبيق، لرمز PIN لمرة واحدة عبر البريد الإلكتروني أو GitHub. تعمل Google ومفاتيح المرور في المتصفح فقط."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2435,6 +3215,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ouvre la page de connexion dans l’app, pour un code PIN à usage unique par e-mail ou GitHub. Google et les clés d’identification fonctionnent uniquement dans le navigateur."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ऐप के अंदर लॉगिन पेज खोलता है, ईमेल से एक बार के PIN या GitHub के लिए। Google और पासकी केवल ब्राउज़र में काम करते हैं।"
           }
         },
         "it": {
@@ -2466,11 +3252,23 @@
             "state": "translated",
             "value": "在应用内打开登录页面，可使用电子邮件一次性 PIN 码或 GitHub 登录。Google 和通行密钥只能在浏览器中使用。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 App 內打開登入頁面，用於透過電子郵件取得一次性 PIN 碼或使用 GitHub。Google 和通行密鑰只能在瀏覽器中使用。"
+          }
         }
       }
     },
     "Paste a Client ID and Client Secret from Cloudflare Zero Trust; best for background sync, and your server's owner must allow it.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصق معرّف العميل وسر العميل من Cloudflare Zero Trust؛ الأفضل للمزامنة في الخلفية، ويجب أن يسمح بذلك مالك خادمك."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2493,6 +3291,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Collez un ID client et un secret client de Cloudflare Zero Trust ; idéal pour la synchronisation en arrière-plan, et le propriétaire de votre serveur doit l’autoriser."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Zero Trust से क्लाइंट ID और क्लाइंट सीक्रेट पेस्ट करें; बैकग्राउंड सिंक के लिए सबसे अच्छा, और आपके सर्वर के मालिक को इसकी अनुमति देनी होगी।"
           }
         },
         "it": {
@@ -2524,11 +3328,23 @@
             "state": "translated",
             "value": "粘贴来自 Cloudflare Zero Trust 的客户端 ID 和客户端密钥；最适合后台同步，并且需要服务器所有者允许。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "貼上 Cloudflare Zero Trust 的用戶端 ID 和用戶端密鑰；最適合背景同步，且需要你的伺服器擁有者允許。"
+          }
         }
       }
     },
     "Paste your OpenTodo API token.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصق رمز API الخاص بـ OpenTodo."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2551,6 +3367,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Collez votre jeton d’API OpenTodo."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपना OpenTodo API टोकन पेस्ट करें।"
           }
         },
         "it": {
@@ -2582,11 +3404,23 @@
             "state": "translated",
             "value": "请粘贴你的 OpenTodo API 令牌。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "貼上你的 OpenTodo API 權杖。"
+          }
         }
       }
     },
     "Paste your token": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصق رمزك"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2609,6 +3443,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Collez votre jeton"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपना टोकन पेस्ट करें"
           }
         },
         "it": {
@@ -2640,11 +3480,23 @@
             "state": "translated",
             "value": "粘贴你的令牌"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "貼上你的權杖"
+          }
         }
       }
     },
     "Server address": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عنوان الخادم"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2667,6 +3519,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Adresse du serveur"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सर्वर का पता"
           }
         },
         "it": {
@@ -2698,11 +3556,23 @@
             "state": "translated",
             "value": "服务器地址"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "伺服器位址"
+          }
         }
       }
     },
     "Server: %@": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخادم: %@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2725,6 +3595,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Serveur : %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सर्वर: %@"
           }
         },
         "it": {
@@ -2756,11 +3632,23 @@
             "state": "translated",
             "value": "服务器：%@"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "伺服器：%@"
+          }
         }
       }
     },
     "Sign In": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسجيل الدخول"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2783,6 +3671,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Se connecter"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "साइन इन करें"
           }
         },
         "it": {
@@ -2814,11 +3708,23 @@
             "state": "translated",
             "value": "登录"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登入"
+          }
         }
       }
     },
     "Sign In with Email Code": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسجيل الدخول برمز البريد الإلكتروني"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2841,6 +3747,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Se connecter avec un code par e-mail"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ईमेल कोड से साइन इन करें"
           }
         },
         "it": {
@@ -2872,11 +3784,23 @@
             "state": "translated",
             "value": "使用电子邮件验证码登录"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用電子郵件代碼登入"
+          }
         }
       }
     },
     "Sign Out": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسجيل الخروج"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2899,6 +3823,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Se déconnecter"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "साइन आउट करें"
           }
         },
         "it": {
@@ -2930,11 +3860,23 @@
             "state": "translated",
             "value": "退出登录"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登出"
+          }
         }
       }
     },
     "Sign Out and Discard Changes": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسجيل الخروج وتجاهل التغييرات"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -2957,6 +3899,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Se déconnecter et supprimer les modifications"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "साइन आउट करें और बदलाव हटाएँ"
           }
         },
         "it": {
@@ -2988,11 +3936,23 @@
             "state": "translated",
             "value": "退出登录并丢弃更改"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登出並捨棄更改"
+          }
         }
       }
     },
     "Sign In with Cloudflare": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسجيل الدخول باستخدام Cloudflare"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3015,6 +3975,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Se connecter avec Cloudflare"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare से साइन इन करें"
           }
         },
         "it": {
@@ -3046,11 +4012,23 @@
             "state": "translated",
             "value": "使用 Cloudflare 登录"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用 Cloudflare 登入"
+          }
         }
       }
     },
     "Sign In with Cloudflare Instead": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسجيل الدخول باستخدام Cloudflare بدلًا من ذلك"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3073,6 +4051,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Se connecter plutôt avec Cloudflare"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इसके बजाय Cloudflare से साइन इन करें"
           }
         },
         "it": {
@@ -3104,11 +4088,23 @@
             "state": "translated",
             "value": "改用 Cloudflare 登录"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改用 Cloudflare 登入"
+          }
         }
       }
     },
     "Sign in with the account your server's owner gave access to. Dayline never reads your browser's data.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجّل الدخول بالحساب الذي منحه مالك خادمك حق الوصول. لا يقرأ Dayline بيانات متصفحك أبدًا."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3131,6 +4127,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connectez-vous avec le compte auquel le propriétaire de votre serveur a donné accès. Dayline ne lit jamais les données de votre navigateur."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "उस अकाउंट से साइन इन करें जिसे आपके सर्वर के मालिक ने ऐक्सेस दिया है। Dayline कभी आपके ब्राउज़र का डेटा नहीं पढ़ता।"
           }
         },
         "it": {
@@ -3162,11 +4164,23 @@
             "state": "translated",
             "value": "请使用服务器所有者授予访问权限的账户登录。Dayline 绝不会读取你浏览器中的数据。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用你的伺服器擁有者授予取用權限的帳號登入。Dayline 絕不會讀取你瀏覽器的資料。"
+          }
         }
       }
     },
     "Sign in with the account your server's owner gave access to. The login page opens inside the app. Dayline never reads your browser's data, and forgets this login when you sign out.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجّل الدخول بالحساب الذي منحه مالك خادمك حق الوصول. تُفتح صفحة تسجيل الدخول داخل التطبيق. لا يقرأ Dayline بيانات متصفحك أبدًا، وينسى تسجيل الدخول هذا عند تسجيل الخروج."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3189,6 +4203,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connectez-vous avec le compte auquel le propriétaire de votre serveur a donné accès. La page de connexion s’ouvre dans l’app. Dayline ne lit jamais les données de votre navigateur et oublie cette connexion lorsque vous vous déconnectez."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "उस अकाउंट से साइन इन करें जिसे आपके सर्वर के मालिक ने ऐक्सेस दिया है। लॉगिन पेज ऐप के अंदर खुलता है। Dayline कभी आपके ब्राउज़र का डेटा नहीं पढ़ता, और साइन आउट करने पर यह लॉगिन भूल जाता है।"
           }
         },
         "it": {
@@ -3220,11 +4240,23 @@
             "state": "translated",
             "value": "请使用服务器所有者授予访问权限的账户登录。登录页面会在应用内打开。Dayline 绝不会读取你浏览器中的数据，并会在你退出登录时清除此次登录信息。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用你的伺服器擁有者授予取用權限的帳號登入。登入頁面會在 App 內打開。Dayline 絕不會讀取你瀏覽器的資料，並會在你登出時忘記此登入。"
+          }
         }
       }
     },
     "Sign in with your own account, in your browser or inside the app; you sign in again when the session ends.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجّل الدخول بحسابك الخاص، في متصفحك أو داخل التطبيق؛ ستسجّل الدخول مرة أخرى عند انتهاء الجلسة."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3247,6 +4279,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connectez-vous avec votre propre compte, dans votre navigateur ou dans l’app ; vous vous reconnectez à la fin de la session."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपने अकाउंट से साइन इन करें, अपने ब्राउज़र में या ऐप के अंदर; सेशन खत्म होने पर आप फिर से साइन इन करते हैं।"
           }
         },
         "it": {
@@ -3278,11 +4316,23 @@
             "state": "translated",
             "value": "在浏览器或应用内使用你自己的账户登录；会话结束后需要重新登录。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在瀏覽器或 App 內使用你自己的帳號登入；工作階段結束時需要重新登入。"
+          }
         }
       }
     },
     "Sign out of OpenTodo?": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل تريد تسجيل الخروج من Dayline؟"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3305,6 +4355,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Se déconnecter de Dayline ?"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline से साइन आउट करना है?"
           }
         },
         "it": {
@@ -3336,11 +4392,23 @@
             "state": "translated",
             "value": "要退出 Dayline 的登录吗？"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要登出 Dayline 嗎？"
+          }
         }
       }
     },
     "Signed In": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم تسجيل الدخول"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3363,6 +4431,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connecté"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "साइन इन है"
           }
         },
         "it": {
@@ -3394,11 +4468,23 @@
             "state": "translated",
             "value": "已登录"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已登入"
+          }
         }
       }
     },
     "Start Using Dayline": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بدء استخدام Dayline"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3421,6 +4507,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Commencer à utiliser Dayline"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline का उपयोग शुरू करें"
           }
         },
         "it": {
@@ -3452,11 +4544,23 @@
             "state": "translated",
             "value": "开始使用 Dayline"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始使用 Dayline"
+          }
         }
       }
     },
     "Switch Account": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تبديل الحساب"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3479,6 +4583,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Changer de compte"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अकाउंट बदलें"
           }
         },
         "it": {
@@ -3510,11 +4620,23 @@
             "state": "translated",
             "value": "切换账户"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切換帳號"
+          }
         }
       }
     },
     "Switch and Discard Changes": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التبديل وتجاهل التغييرات"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3537,6 +4659,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Changer et supprimer les modifications"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बदलें और बदलाव हटाएँ"
           }
         },
         "it": {
@@ -3568,11 +4696,23 @@
             "state": "translated",
             "value": "切换并丢弃更改"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切換並捨棄更改"
+          }
         }
       }
     },
     "Switch to another account?": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل تريد التبديل إلى حساب آخر؟"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3595,6 +4735,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Passer à un autre compte ?"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "किसी दूसरे अकाउंट पर जाना है?"
           }
         },
         "it": {
@@ -3626,11 +4772,23 @@
             "state": "translated",
             "value": "要切换到另一个账户吗？"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要切換到另一個帳號嗎？"
+          }
         }
       }
     },
     "Syncing your tasks needs Full access: a read-only token can't save your changes.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحتاج مزامنة مهامك إلى Full access: لا يمكن لرمز القراءة فقط حفظ تغييراتك."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3653,6 +4811,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "La synchronisation de vos tâches nécessite Full access : un jeton en lecture seule ne peut pas enregistrer vos modifications."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके कार्य सिंक करने के लिए Full access चाहिए: केवल पढ़ने वाला टोकन आपके बदलाव नहीं सहेज सकता।"
           }
         },
         "it": {
@@ -3684,11 +4848,23 @@
             "state": "translated",
             "value": "同步任务需要“完全访问”权限：只读令牌无法存储你的更改。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同步你的任務需要 Full access：唯讀權杖無法儲存你的更改。"
+          }
         }
       }
     },
     "The address you open OpenTodo at in your browser. HTTPS is the default.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العنوان الذي تفتح به OpenTodo في متصفحك. HTTPS هو الافتراضي."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3711,6 +4887,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "L’adresse à laquelle vous ouvrez OpenTodo dans votre navigateur. HTTPS est la valeur par défaut."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "वह पता जिस पर आप अपने ब्राउज़र में OpenTodo खोलते हैं। HTTPS डिफ़ॉल्ट है।"
           }
         },
         "it": {
@@ -3742,11 +4924,23 @@
             "state": "translated",
             "value": "你在浏览器中打开 OpenTodo 时使用的地址。默认使用 HTTPS。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你在瀏覽器中打開 OpenTodo 時使用的位址。預設為 HTTPS。"
+          }
         }
       }
     },
     "There's no copy of your tasks on this device yet. They appear as soon as your server can be reached.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا توجد نسخة من مهامك على هذا الجهاز بعد. ستظهر بمجرد إمكانية الوصول إلى خادمك."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3769,6 +4963,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Il n’y a pas encore de copie de vos tâches sur cet appareil. Elles apparaissent dès que votre serveur est joignable."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस डिवाइस पर अभी आपके कार्यों की कोई कॉपी नहीं है। आपके सर्वर तक पहुँचते ही वे दिखाई देंगे।"
           }
         },
         "it": {
@@ -3800,11 +5000,23 @@
             "state": "translated",
             "value": "此设备上还没有你任务的副本。一旦可以访问服务器，任务就会显示出来。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此裝置上尚無你的任務副本。只要能連線到你的伺服器，任務就會出現。"
+          }
         }
       }
     },
     "This connection is not encrypted. Use it only in a network you trust.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا الاتصال غير مشفّر. استخدمه فقط في شبكة تثق بها."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3827,6 +5039,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cette connexion n’est pas chiffrée. Utilisez-la uniquement sur un réseau de confiance."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह कनेक्शन एन्क्रिप्टेड नहीं है। इसका उपयोग केवल उसी नेटवर्क में करें जिस पर आपको भरोसा हो।"
           }
         },
         "it": {
@@ -3858,11 +5076,23 @@
             "state": "translated",
             "value": "此连接未加密。请仅在你信任的网络中使用。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此連線未加密。請只在你信任的網路中使用。"
+          }
         }
       }
     },
     "This device's copy of your tasks couldn't be read, so it may hold changes that haven't been sent to your server yet. If you sign out now, they're lost. Any unsaved note drafts will be lost.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّرت قراءة نسخة مهامك على هذا الجهاز، لذلك قد تحتوي على تغييرات لم تُرسل إلى خادمك بعد. إذا سجّلت الخروج الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3885,6 +5115,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "La copie de vos tâches sur cet appareil n’a pas pu être lue ; elle peut donc contenir des modifications qui n’ont pas encore été envoyées à votre serveur. Si vous vous déconnectez maintenant, elles seront perdues. Les brouillons de notes non enregistrés seront perdus."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस डिवाइस पर आपके कार्यों की कॉपी पढ़ी नहीं जा सकी, इसलिए इसमें ऐसे बदलाव हो सकते हैं जो अभी आपके सर्वर पर नहीं भेजे गए हैं। अगर आप अभी साइन आउट करते हैं, तो वे खो जाएँगे। सहेजे नहीं गए सभी नोट ड्राफ़्ट खो जाएँगे।"
           }
         },
         "it": {
@@ -3916,11 +5152,23 @@
             "state": "translated",
             "value": "无法读取此设备上你任务的副本，因此其中可能包含尚未发送到服务器的更改。如果现在退出登录，这些更改将会丢失。所有未存储的备注草稿也将丢失。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法讀取此裝置上的任務副本，因此其中可能有尚未傳送到你伺服器的更改。如果你現在登出，這些更改將會遺失。任何未儲存的附註草稿都將遺失。"
+          }
         }
       }
     },
     "This isn't a server address. Example: opentodo.example.com": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا ليس عنوان خادم. مثال: opentodo.example.com"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -3943,6 +5191,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ce n’est pas une adresse de serveur. Exemple : opentodo.example.com"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह सर्वर का पता नहीं है। उदाहरण: opentodo.example.com"
           }
         },
         "it": {
@@ -3974,11 +5228,23 @@
             "state": "translated",
             "value": "这不是服务器地址。示例：opentodo.example.com"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這不是伺服器位址。範例：opentodo.example.com"
+          }
         }
       }
     },
     "This server is protected by Cloudflare Access": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا الخادم محمي بواسطة Cloudflare Access"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4001,6 +5267,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ce serveur est protégé par Cloudflare Access"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह सर्वर Cloudflare Access से सुरक्षित है"
           }
         },
         "it": {
@@ -4032,11 +5304,23 @@
             "state": "translated",
             "value": "此服务器受 Cloudflare Access 保护"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此伺服器受 Cloudflare Access 保護"
+          }
         }
       }
     },
     "This draft is only available in this window. Copy it before closing the window or quitting the app.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذه المسودة متوفرة في هذه النافذة فقط. انسخها قبل إغلاق النافذة أو إنهاء التطبيق."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4059,6 +5343,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ce brouillon n’est disponible que dans cette fenêtre. Copiez-le avant de fermer la fenêtre ou de quitter l’app."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह ड्राफ़्ट केवल इस विंडो में उपलब्ध है। विंडो बंद करने या ऐप छोड़ने से पहले इसे कॉपी कर लें।"
           }
         },
         "it": {
@@ -4090,11 +5380,23 @@
             "state": "translated",
             "value": "此草稿仅在此窗口中可用。请在关闭窗口或退出应用前拷贝它。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此草稿只能在此視窗中使用。關閉視窗或結束 App 前請先拷貝。"
+          }
         }
       }
     },
     "This draft is kept on this device until you decide. Signing out deletes it.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتم الاحتفاظ بهذه المسودة على هذا الجهاز حتى تقرر. يؤدي تسجيل الخروج إلى حذفها."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4117,6 +5419,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ce brouillon est conservé sur cet appareil jusqu’à votre décision. La déconnexion le supprime."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके निर्णय लेने तक यह ड्राफ़्ट इस डिवाइस पर रखा जाता है। साइन आउट करने से यह डिलीट हो जाता है।"
           }
         },
         "it": {
@@ -4148,11 +5456,23 @@
             "state": "translated",
             "value": "在你做出决定之前，此草稿会保留在此设备上。退出登录会将其删除。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此草稿會保留在此裝置上，直到你決定為止。登出會將其刪除。"
+          }
         }
       }
     },
     "This token belongs to another OpenTodo account. This device’s copy of your tasks couldn’t be read. Switching deletes that copy and any unsent changes. Any unsaved note drafts will be lost.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ينتمي هذا الرمز إلى حساب OpenTodo آخر. تعذّرت قراءة نسخة مهامك على هذا الجهاز. يؤدي التبديل إلى حذف تلك النسخة وأي تغييرات غير مرسلة. ستُفقد أي مسودات ملاحظات غير محفوظة."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4175,6 +5495,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ce jeton appartient à un autre compte OpenTodo. La copie de vos tâches sur cet appareil n’a pas pu être lue. Changer supprime cette copie et toutes les modifications non envoyées. Les brouillons de notes non enregistrés seront perdus."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह टोकन किसी दूसरे OpenTodo अकाउंट का है। इस डिवाइस पर आपके कार्यों की कॉपी पढ़ी नहीं जा सकी। अकाउंट बदलने से वह कॉपी और भेजे नहीं गए सभी बदलाव डिलीट हो जाते हैं। सहेजे नहीं गए सभी नोट ड्राफ़्ट खो जाएँगे।"
           }
         },
         "it": {
@@ -4206,11 +5532,23 @@
             "state": "translated",
             "value": "此令牌属于另一个 OpenTodo 账户。无法读取此设备上你任务的副本。切换将删除该副本以及所有未发送的更改。所有未存储的备注草稿也将丢失。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此權杖屬於另一個 OpenTodo 帳號。無法讀取此裝置上的任務副本。切換會刪除該副本及任何未傳送的更改。任何未儲存的附註草稿都將遺失。"
+          }
         }
       }
     },
     "This token belongs to another OpenTodo account. Switching signs this device out of the current account and deletes its local copy. Its tasks stay on your server. Any unsaved note drafts will be lost.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ينتمي هذا الرمز إلى حساب OpenTodo آخر. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي وحذف نسخته المحلية. تبقى مهامه على خادمك. ستُفقد أي مسودات ملاحظات غير محفوظة."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4233,6 +5571,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ce jeton appartient à un autre compte OpenTodo. Changer déconnecte cet appareil du compte actuel et supprime sa copie locale. Ses tâches restent sur votre serveur. Les brouillons de notes non enregistrés seront perdus."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह टोकन किसी दूसरे OpenTodo अकाउंट का है। अकाउंट बदलने से यह डिवाइस मौजूदा अकाउंट से साइन आउट हो जाता है और उसकी लोकल कॉपी डिलीट हो जाती है। उसके कार्य आपके सर्वर पर रहते हैं। सहेजे नहीं गए सभी नोट ड्राफ़्ट खो जाएँगे।"
           }
         },
         "it": {
@@ -4264,11 +5608,59 @@
             "state": "translated",
             "value": "此令牌属于另一个 OpenTodo 账户。切换会使此设备退出当前账户并删除其本地副本。该账户的任务会保留在服务器上。所有未存储的备注草稿也将丢失。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此權杖屬於另一個 OpenTodo 帳號。切換會將此裝置登出目前的帳號，並刪除其本機副本。其任務會保留在你的伺服器上。任何未儲存的附註草稿都將遺失。"
+          }
         }
       }
     },
     "This token belongs to another OpenTodo account. Switching signs this device out of the current account. %lld changes haven't been sent to your server yet. If you switch now, they're lost. Any unsaved note drafts will be lost.": {
       "localizations": {
+        "ar": {
+          "variations": {
+            "plural": {
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "ينتمي هذا الرمز إلى حساب OpenTodo آخر. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. عدد التغييرات التي لم تُرسل إلى خادمك بعد: %lld. إذا بدّلت الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "ينتمي هذا الرمز إلى حساب OpenTodo آخر. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. لم يُرسل تغيير واحد إلى خادمك بعد. إذا بدّلت الآن، فسيُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "ينتمي هذا الرمز إلى حساب OpenTodo آخر. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. لم يُرسل تغييران إلى خادمك بعد. إذا بدّلت الآن، فسيُفقدان. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "ينتمي هذا الرمز إلى حساب OpenTodo آخر. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. لم تُرسل %lld تغييرات إلى خادمك بعد. إذا بدّلت الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "ينتمي هذا الرمز إلى حساب OpenTodo آخر. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. لم يُرسل %lld تغييرًا إلى خادمك بعد. إذا بدّلت الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "ينتمي هذا الرمز إلى حساب OpenTodo آخر. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. عدد التغييرات التي لم تُرسل إلى خادمك بعد: %lld. إذا بدّلت الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                }
+              }
+            }
+          }
+        },
         "de": {
           "variations": {
             "plural": {
@@ -4336,6 +5728,24 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "Ce jeton appartient à un autre compte OpenTodo. Changer déconnecte cet appareil du compte actuel. %lld modifications n’ont pas encore été envoyées à votre serveur. Si vous changez maintenant, elles seront perdues. Les brouillons de notes non enregistrés seront perdus."
+                }
+              }
+            }
+          }
+        },
+        "hi": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "यह टोकन किसी दूसरे OpenTodo अकाउंट का है। अकाउंट बदलने से यह डिवाइस मौजूदा अकाउंट से साइन आउट हो जाता है। %lld बदलाव अभी आपके सर्वर पर नहीं भेजा गया है। अगर आप अभी अकाउंट बदलते हैं, तो वह खो जाएगा। सहेजे नहीं गए सभी नोट ड्राफ़्ट खो जाएँगे।"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "यह टोकन किसी दूसरे OpenTodo अकाउंट का है। अकाउंट बदलने से यह डिवाइस मौजूदा अकाउंट से साइन आउट हो जाता है। %lld बदलाव अभी आपके सर्वर पर नहीं भेजे गए हैं। अगर आप अभी अकाउंट बदलते हैं, तो वे खो जाएँगे। सहेजे नहीं गए सभी नोट ड्राफ़्ट खो जाएँगे।"
                 }
               }
             }
@@ -4412,11 +5822,29 @@
               }
             }
           }
+        },
+        "zh-Hant": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "此權杖屬於另一個 OpenTodo 帳號。切換會將此裝置登出目前的帳號。%lld 項更改尚未傳送到你的伺服器。如果你現在切換，這些更改將會遺失。任何未儲存的附註草稿都將遺失。"
+                }
+              }
+            }
+          }
         }
       }
     },
     "This token can't sync your tasks. Create a token with Full access in OpenTodo and paste it here.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يمكن لهذا الرمز مزامنة مهامك. أنشئ رمزًا مع Full access في OpenTodo والصقه هنا."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4439,6 +5867,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ce jeton ne peut pas synchroniser vos tâches. Créez un jeton avec Full access dans OpenTodo et collez-le ici."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह टोकन आपके कार्य सिंक नहीं कर सकता। OpenTodo में Full access वाला टोकन बनाएँ और उसे यहाँ पेस्ट करें।"
           }
         },
         "it": {
@@ -4470,11 +5904,23 @@
             "state": "translated",
             "value": "此令牌无法同步你的任务。请在 OpenTodo 中创建一个拥有“完全访问”权限的令牌，并粘贴到这里。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此權杖無法同步你的任務。請在 OpenTodo 中建立具有 Full access 的權杖並貼到這裡。"
+          }
         }
       }
     },
     "This token couldn't be confirmed as the account signed in on this device. This device’s copy of your tasks couldn’t be read. Switching deletes that copy and any unsent changes. Any unsaved note drafts will be lost.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر التأكد من أن هذا الرمز يخص الحساب المسجّل دخوله على هذا الجهاز. تعذّرت قراءة نسخة مهامك على هذا الجهاز. يؤدي التبديل إلى حذف تلك النسخة وأي تغييرات غير مرسلة. ستُفقد أي مسودات ملاحظات غير محفوظة."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4497,6 +5943,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ce jeton n’a pas pu être confirmé comme celui du compte connecté sur cet appareil. La copie de vos tâches sur cet appareil n’a pas pu être lue. Changer supprime cette copie et toutes les modifications non envoyées. Les brouillons de notes non enregistrés seront perdus."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस टोकन की पुष्टि इस डिवाइस पर साइन इन अकाउंट के रूप में नहीं हो सकी। इस डिवाइस पर आपके कार्यों की कॉपी पढ़ी नहीं जा सकी। अकाउंट बदलने से वह कॉपी और भेजे नहीं गए सभी बदलाव डिलीट हो जाते हैं। सहेजे नहीं गए सभी नोट ड्राफ़्ट खो जाएँगे।"
           }
         },
         "it": {
@@ -4528,11 +5980,23 @@
             "state": "translated",
             "value": "无法确认此令牌属于此设备上已登录的账户。无法读取此设备上你任务的副本。切换将删除该副本以及所有未发送的更改。所有未存储的备注草稿也将丢失。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法確認此權杖屬於此裝置上登入的帳號。無法讀取此裝置上的任務副本。切換會刪除該副本及任何未傳送的更改。任何未儲存的附註草稿都將遺失。"
+          }
         }
       }
     },
     "This token couldn't be confirmed as the account signed in on this device. Switching signs this device out of the current account and deletes its local copy. Its tasks stay on your server. Any unsaved note drafts will be lost.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر التأكد من أن هذا الرمز يخص الحساب المسجّل دخوله على هذا الجهاز. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي وحذف نسخته المحلية. تبقى مهامه على خادمك. ستُفقد أي مسودات ملاحظات غير محفوظة."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4555,6 +6019,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ce jeton n’a pas pu être confirmé comme celui du compte connecté sur cet appareil. Changer déconnecte cet appareil du compte actuel et supprime sa copie locale. Ses tâches restent sur votre serveur. Les brouillons de notes non enregistrés seront perdus."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस टोकन की पुष्टि इस डिवाइस पर साइन इन अकाउंट के रूप में नहीं हो सकी। अकाउंट बदलने से यह डिवाइस मौजूदा अकाउंट से साइन आउट हो जाता है और उसकी लोकल कॉपी डिलीट हो जाती है। उसके कार्य आपके सर्वर पर रहते हैं। सहेजे नहीं गए सभी नोट ड्राफ़्ट खो जाएँगे।"
           }
         },
         "it": {
@@ -4586,11 +6056,59 @@
             "state": "translated",
             "value": "无法确认此令牌属于此设备上已登录的账户。切换会使此设备退出当前账户并删除其本地副本。该账户的任务会保留在服务器上。所有未存储的备注草稿也将丢失。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法確認此權杖屬於此裝置上登入的帳號。切換會將此裝置登出目前的帳號，並刪除其本機副本。其任務會保留在你的伺服器上。任何未儲存的附註草稿都將遺失。"
+          }
         }
       }
     },
     "This token couldn't be confirmed as the account signed in on this device. Switching signs this device out of the current account. %lld changes haven't been sent to your server yet. If you switch now, they're lost. Any unsaved note drafts will be lost.": {
       "localizations": {
+        "ar": {
+          "variations": {
+            "plural": {
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "تعذّر التأكد من أن هذا الرمز يخص الحساب المسجّل دخوله على هذا الجهاز. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. عدد التغييرات التي لم تُرسل إلى خادمك بعد: %lld. إذا بدّلت الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "تعذّر التأكد من أن هذا الرمز يخص الحساب المسجّل دخوله على هذا الجهاز. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. لم يُرسل تغيير واحد إلى خادمك بعد. إذا بدّلت الآن، فسيُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "تعذّر التأكد من أن هذا الرمز يخص الحساب المسجّل دخوله على هذا الجهاز. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. لم يُرسل تغييران إلى خادمك بعد. إذا بدّلت الآن، فسيُفقدان. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "تعذّر التأكد من أن هذا الرمز يخص الحساب المسجّل دخوله على هذا الجهاز. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. لم تُرسل %lld تغييرات إلى خادمك بعد. إذا بدّلت الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "تعذّر التأكد من أن هذا الرمز يخص الحساب المسجّل دخوله على هذا الجهاز. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. لم يُرسل %lld تغييرًا إلى خادمك بعد. إذا بدّلت الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "تعذّر التأكد من أن هذا الرمز يخص الحساب المسجّل دخوله على هذا الجهاز. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. عدد التغييرات التي لم تُرسل إلى خادمك بعد: %lld. إذا بدّلت الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                }
+              }
+            }
+          }
+        },
         "de": {
           "variations": {
             "plural": {
@@ -4658,6 +6176,24 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "Ce jeton n’a pas pu être confirmé comme celui du compte connecté sur cet appareil. Changer déconnecte cet appareil du compte actuel. %lld modifications n’ont pas encore été envoyées à votre serveur. Si vous changez maintenant, elles seront perdues. Les brouillons de notes non enregistrés seront perdus."
+                }
+              }
+            }
+          }
+        },
+        "hi": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "इस टोकन की पुष्टि इस डिवाइस पर साइन इन अकाउंट के रूप में नहीं हो सकी। अकाउंट बदलने से यह डिवाइस मौजूदा अकाउंट से साइन आउट हो जाता है। %lld बदलाव अभी आपके सर्वर पर नहीं भेजा गया है। अगर आप अभी अकाउंट बदलते हैं, तो वह खो जाएगा। सहेजे नहीं गए सभी नोट ड्राफ़्ट खो जाएँगे।"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "इस टोकन की पुष्टि इस डिवाइस पर साइन इन अकाउंट के रूप में नहीं हो सकी। अकाउंट बदलने से यह डिवाइस मौजूदा अकाउंट से साइन आउट हो जाता है। %lld बदलाव अभी आपके सर्वर पर नहीं भेजे गए हैं। अगर आप अभी अकाउंट बदलते हैं, तो वे खो जाएँगे। सहेजे नहीं गए सभी नोट ड्राफ़्ट खो जाएँगे।"
                 }
               }
             }
@@ -4734,11 +6270,29 @@
               }
             }
           }
+        },
+        "zh-Hant": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "無法確認此權杖屬於此裝置上登入的帳號。切換會將此裝置登出目前的帳號。%lld 項更改尚未傳送到你的伺服器。如果你現在切換，這些更改將會遺失。任何未儲存的附註草稿都將遺失。"
+                }
+              }
+            }
+          }
         }
       }
     },
     "Use a Service Token Instead": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استخدام رمز خدمة بدلًا من ذلك"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4761,6 +6315,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Utiliser plutôt un jeton de service"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इसके बजाय सर्विस टोकन का उपयोग करें"
           }
         },
         "it": {
@@ -4792,11 +6352,23 @@
             "state": "translated",
             "value": "改用服务令牌"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改用服務權杖"
+          }
         }
       }
     },
     "Public server addresses need https://. Use http:// only for a server in your local network.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحتاج عناوين الخوادم العامة إلى https://. استخدم http:// فقط لخادم في شبكتك المحلية."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4819,6 +6391,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les adresses de serveurs publics nécessitent https://. Utilisez http:// uniquement pour un serveur de votre réseau local."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सार्वजनिक सर्वर पतों के लिए https:// ज़रूरी है। http:// का उपयोग केवल अपने लोकल नेटवर्क के सर्वर के लिए करें।"
           }
         },
         "it": {
@@ -4850,11 +6428,23 @@
             "state": "translated",
             "value": "公共服务器地址需要使用 https://。仅对本地网络中的服务器使用 http://。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "公開的伺服器位址需要 https://。http:// 只能用於你區域網路中的伺服器。"
+          }
         }
       }
     },
     "Use Service Token": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استخدام رمز الخدمة"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4877,6 +6467,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Utiliser un jeton de service"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सर्विस टोकन का उपयोग करें"
           }
         },
         "it": {
@@ -4908,11 +6504,23 @@
             "state": "translated",
             "value": "使用服务令牌"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用服務權杖"
+          }
         }
       }
     },
     "Waiting for Cloudflare sign-in…": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في انتظار تسجيل الدخول إلى Cloudflare…"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4935,6 +6543,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "En attente de la connexion Cloudflare…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare साइन-इन की प्रतीक्षा…"
           }
         },
         "it": {
@@ -4966,11 +6580,23 @@
             "state": "translated",
             "value": "正在等待 Cloudflare 登录…"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在等待 Cloudflare 登入⋯"
+          }
         }
       }
     },
     "Waiting for the sign-in in your browser…": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في انتظار تسجيل الدخول في متصفحك…"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -4993,6 +6619,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "En attente de la connexion dans votre navigateur…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके ब्राउज़र में साइन-इन की प्रतीक्षा…"
           }
         },
         "it": {
@@ -5024,11 +6656,23 @@
             "state": "translated",
             "value": "正在等待你在浏览器中登录…"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在等待你在瀏覽器中登入⋯"
+          }
         }
       }
     },
     "You're signed in": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لقد سجّلت الدخول"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5051,6 +6695,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vous êtes connecté"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आप साइन इन हैं"
           }
         },
         "it": {
@@ -5082,11 +6732,23 @@
             "state": "translated",
             "value": "你已登录"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你已登入"
+          }
         }
       }
     },
     "Your OpenTodo server": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خادم OpenTodo الخاص بك"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5109,6 +6771,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Votre serveur OpenTodo"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपका OpenTodo सर्वर"
           }
         },
         "it": {
@@ -5140,11 +6808,23 @@
             "state": "translated",
             "value": "你的 OpenTodo 服务器"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的 OpenTodo 伺服器"
+          }
         }
       }
     },
     "Your tasks appear here once you've signed in again.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ستظهر مهامك هنا بعد تسجيل الدخول مرة أخرى."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5167,6 +6847,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vos tâches apparaîtront ici une fois reconnecté."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फिर से साइन इन करने के बाद आपके कार्य यहाँ दिखाई देंगे।"
           }
         },
         "it": {
@@ -5198,11 +6884,23 @@
             "state": "translated",
             "value": "重新登录后，你的任务会显示在这里。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新登入後，你的任務就會顯示在這裡。"
+          }
         }
       }
     },
     "Your tasks stay on your server. This device forgets your sign-in and its local copy. Any unsaved note drafts will be lost.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تبقى مهامك على خادمك. ينسى هذا الجهاز تسجيل دخولك ونسخته المحلية. ستُفقد أي مسودات ملاحظات غير محفوظة."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5225,6 +6923,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vos tâches restent sur votre serveur. Cet appareil oublie votre connexion et sa copie locale. Les brouillons de notes non enregistrés seront perdus."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके कार्य आपके सर्वर पर रहते हैं। यह डिवाइस आपका साइन-इन और अपनी लोकल कॉपी भूल जाता है। सहेजे नहीं गए सभी नोट ड्राफ़्ट खो जाएँगे।"
           }
         },
         "it": {
@@ -5256,11 +6960,23 @@
             "state": "translated",
             "value": "你的任务会保留在服务器上。此设备会清除你的登录信息及其本地副本。所有未存储的备注草稿也将丢失。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的任務會保留在你的伺服器上。此裝置會忘記你的登入資訊及其本機副本。任何未儲存的附註草稿都將遺失。"
+          }
         }
       }
     },
     "Allow Unencrypted Connection to %@": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السماح بالاتصال غير المشفّر بـ %@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5283,6 +6999,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Autoriser la connexion non chiffrée à %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ के साथ अनएन्क्रिप्टेड कनेक्शन की अनुमति दें"
           }
         },
         "it": {
@@ -5314,11 +7036,23 @@
             "state": "translated",
             "value": "允许与 %@ 建立未加密连接"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允許與 %@ 的未加密連線"
+          }
         }
       }
     },
     "Allow the unencrypted connection to sign in.": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسمح بالاتصال غير المشفّر لتسجيل الدخول."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -5341,6 +7075,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Autorisez la connexion non chiffrée pour vous connecter."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "साइन इन करने के लिए अनएन्क्रिप्टेड कनेक्शन की अनुमति दें।"
           }
         },
         "it": {
@@ -5371,6 +7111,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "请允许未加密连接以登录。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允許未加密的連線以登入。"
           }
         }
       }

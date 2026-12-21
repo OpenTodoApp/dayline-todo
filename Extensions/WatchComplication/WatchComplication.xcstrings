@@ -4,6 +4,12 @@
     "A task due soon, in the Smart Stack." : {
       "comment" : "Description of the Smart Stack card of a task due at a time.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مهمة مستحقة قريبًا، في المكدس الذكي."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -26,6 +32,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Une tâche bientôt due, dans la Pile intelligente."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जल्द नियत कार्य, स्मार्ट स्टैक में।"
           }
         },
         "it" : {
@@ -57,12 +69,24 @@
             "state" : "translated",
             "value" : "在智能叠放中显示即将到期的任务。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "即將到期的任務，顯示在智慧型堆疊中。"
+          }
         }
       }
     },
     "Book the train" : {
       "comment" : "An example task in the complication's preview in the face gallery.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حجز القطار"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -85,6 +109,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Réserver le train"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ट्रेन बुक करें"
           }
         },
         "it" : {
@@ -116,12 +146,24 @@
             "state" : "translated",
             "value" : "预订火车票"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "訂火車票"
+          }
         }
       }
     },
     "Dictate a task for your Inbox." : {
       "comment" : "Description of the Watch complication in the face editor.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أملِ مهمة إلى صندوق الوارد."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -144,6 +186,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dictez une tâche pour votre boîte de réception."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपने इनबॉक्स के लिए कार्य बोलकर लिखवाएँ।"
           }
         },
         "it" : {
@@ -175,12 +223,24 @@
             "state" : "translated",
             "value" : "口述一个任务放入收件箱。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "口述一個任務到你的收件匣。"
+          }
         }
       }
     },
     "Dictate to Inbox" : {
       "comment" : "Second line of the rectangular complication.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إملاء إلى صندوق الوارد"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -203,6 +263,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dicter dans la boîte de réception"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इनबॉक्स में बोलकर लिखवाएँ"
           }
         },
         "it" : {
@@ -234,12 +300,24 @@
             "state" : "translated",
             "value" : "口述到收件箱"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "口述到收件匣"
+          }
         }
       }
     },
     "Due" : {
       "comment" : "Parameter of the Smart Stack card: when its task is due. Not shown in the app.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الاستحقاق"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -262,6 +340,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Échéance"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नियत"
           }
         },
         "it" : {
@@ -293,12 +377,24 @@
             "state" : "translated",
             "value" : "到期"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到期"
+          }
         }
       }
     },
     "Due Soon" : {
       "comment" : "Name of the Smart Stack card of a task due at a time.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مستحقة قريبًا"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -321,6 +417,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bientôt dues"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जल्द नियत"
           }
         },
         "it" : {
@@ -352,12 +454,24 @@
             "state" : "translated",
             "value" : "即将到期"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "即將到期"
+          }
         }
       }
     },
     "New Task" : {
       "comment" : "Name of the Watch complication and its label.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مهمة جديدة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -380,6 +494,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nouvelle tâche"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया कार्य"
           }
         },
         "it" : {
@@ -411,12 +531,24 @@
             "state" : "translated",
             "value" : "新任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新任務"
+          }
         }
       }
     },
     "Task" : {
       "comment" : "Parameter of the Smart Stack card: which task it shows. Not shown in the app.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المهمة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -439,6 +571,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tâche"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य"
           }
         },
         "it" : {
@@ -470,12 +608,24 @@
             "state" : "translated",
             "value" : "任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任務"
+          }
         }
       }
     },
     "Today" : {
       "comment" : "Name of the Today complication in the face editor.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اليوم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -498,6 +648,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aujourd’hui"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज"
           }
         },
         "it" : {
@@ -529,12 +685,24 @@
             "state" : "translated",
             "value" : "今天"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
+          }
         }
       }
     },
     "Water the plants" : {
       "comment" : "An example task in the complication's preview in the face gallery.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سقي النباتات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -557,6 +725,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arroser les plantes"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पौधों को पानी दें"
           }
         },
         "it" : {
@@ -588,12 +762,24 @@
             "state" : "translated",
             "value" : "给植物浇水"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "幫植物澆水"
+          }
         }
       }
     },
     "Your open tasks for today." : {
       "comment" : "Description of the Today complication in the face editor.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مهامك المفتوحة لليوم."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -616,6 +802,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vos tâches ouvertes du jour."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज के आपके खुले कार्य।"
           }
         },
         "it" : {
@@ -646,6 +838,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你今天未完成的任务。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你今天的未完成任務。"
           }
         }
       }

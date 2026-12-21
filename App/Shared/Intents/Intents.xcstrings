@@ -3,6 +3,12 @@
   "strings" : {
     "Account" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحساب"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25,6 +31,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compte"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अकाउंट"
           }
         },
         "it" : {
@@ -56,11 +68,23 @@
             "state" : "translated",
             "value" : "账户"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帳號"
+          }
         }
       }
     },
     "Complete Task" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إكمال المهمة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -83,6 +107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminer la tâche"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य पूरा करें"
           }
         },
         "it" : {
@@ -114,11 +144,23 @@
             "state" : "translated",
             "value" : "完成任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成任務"
+          }
         }
       }
     },
     "Completed “%@”, but not every subtask could be saved. Those stay open." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم إكمال «%@»، لكن تعذّر حفظ بعض المهام الفرعية. ستبقى تلك مفتوحة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -141,6 +183,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "« %@ » terminée, mais certaines sous-tâches n’ont pas pu être enregistrées. Elles restent ouvertes."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” पूरा हुआ, लेकिन सभी सबटास्क सहेजे नहीं जा सके। वे खुले रहेंगे।"
           }
         },
         "it" : {
@@ -172,11 +220,23 @@
             "state" : "translated",
             "value" : "已完成“%@”，但并非所有子任务都能存储。这些子任务仍保持未完成。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成「%@」，但並非所有子任務都能儲存。那些子任務會保持未完成。"
+          }
         }
       }
     },
     "Completed “%@”." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم إكمال «%@»."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -199,6 +259,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "« %@ » terminée."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” पूरा हुआ।"
           }
         },
         "it" : {
@@ -230,11 +296,23 @@
             "state" : "translated",
             "value" : "已完成“%@”。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成「%@」。"
+          }
         }
       }
     },
     "Completing a repeating task needs a connection to your server. Try again when you're online." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحتاج إكمال مهمة متكررة إلى اتصال بخادمك. حاول مرة أخرى عندما تكون متصلًا."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -257,6 +335,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminer une tâche récurrente nécessite une connexion à votre serveur. Réessayez une fois en ligne."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दोहराए जाने वाले कार्य को पूरा करने के लिए आपके सर्वर से कनेक्शन चाहिए। ऑनलाइन होने पर फिर से कोशिश करें।"
           }
         },
         "it" : {
@@ -288,11 +372,23 @@
             "state" : "translated",
             "value" : "完成重复任务需要连接到你的服务器。请在联网后重试。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成重複任務需要連線到你的伺服器。請在連線後再試一次。"
+          }
         }
       }
     },
     "Completion" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإكمال"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -315,6 +411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Achèvement"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरा होना"
           }
         },
         "it" : {
@@ -346,11 +448,23 @@
             "state" : "translated",
             "value" : "完成情况"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
+          }
         }
       }
     },
     "Couldn't complete the task. Open OpenTodo and try again." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر إكمال المهمة. افتح Dayline وحاول مرة أخرى."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -373,6 +487,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible de terminer la tâche. Ouvrez Dayline et réessayez."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य पूरा नहीं किया जा सका। Dayline खोलें और फिर से कोशिश करें।"
           }
         },
         "it" : {
@@ -404,11 +524,23 @@
             "state" : "translated",
             "value" : "无法完成任务。请打开 Dayline 后重试。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法完成任務。請打開 Dayline 再試一次。"
+          }
         }
       }
     },
     "Couldn't reopen the task. Open OpenTodo and try again." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّرت إعادة فتح المهمة. افتح Dayline وحاول مرة أخرى."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -431,6 +563,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible de rouvrir la tâche. Ouvrez Dayline et réessayez."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य फिर से नहीं खोला जा सका। Dayline खोलें और फिर से कोशिश करें।"
           }
         },
         "it" : {
@@ -462,11 +600,23 @@
             "state" : "translated",
             "value" : "无法重新打开任务。请打开 Dayline 后重试。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法重新打開任務。請打開 Dayline 再試一次。"
+          }
         }
       }
     },
     "Dayline can't open your tasks right now. Open Dayline and try again." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن لـ Dayline فتح مهامك الآن. افتح Dayline وحاول مرة أخرى."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -489,6 +639,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline ne peut pas ouvrir vos tâches pour le moment. Ouvrez Dayline et réessayez."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline अभी आपके कार्य नहीं खोल सकता। Dayline खोलें और फिर से कोशिश करें।"
           }
         },
         "it" : {
@@ -520,11 +676,23 @@
             "state" : "translated",
             "value" : "Dayline 当前无法打开你的任务。请打开 Dayline 后重试。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 目前無法打開你的任務。請打開 Dayline 再試一次。"
+          }
         }
       }
     },
     "Inbox" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صندوق الوارد"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -547,6 +715,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Boîte de réception"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इनबॉक्स"
           }
         },
         "it" : {
@@ -578,11 +752,23 @@
             "state" : "translated",
             "value" : "收件箱"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收件匣"
+          }
         }
       }
     },
     "Marks a task in OpenTodo as done." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يضع علامة على مهمة في Dayline كمكتملة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -605,6 +791,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Marque une tâche de Dayline comme terminée."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline में किसी कार्य को पूरा मार्क करता है।"
           }
         },
         "it" : {
@@ -636,11 +828,23 @@
             "state" : "translated",
             "value" : "将 Dayline 中的任务标记为已完成。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將 Dayline 中的任務標示為完成。"
+          }
         }
       }
     },
     "Open Inbox" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح صندوق الوارد"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -663,6 +867,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrir la boîte de réception"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इनबॉक्स खोलें"
           }
         },
         "it" : {
@@ -694,11 +904,23 @@
             "state" : "translated",
             "value" : "打开收件箱"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開收件匣"
+          }
         }
       }
     },
     "Open Today" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح «اليوم»"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -721,6 +943,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrir Aujourd’hui"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज खोलें"
           }
         },
         "it" : {
@@ -752,11 +980,23 @@
             "state" : "translated",
             "value" : "打开今天"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開「今天」"
+          }
         }
       }
     },
     "Opens OpenTodo on Today." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يفتح قائمة «اليوم» في Dayline."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -779,6 +1019,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre la liste Aujourd’hui dans Dayline."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline में आज की सूची खोलता है।"
           }
         },
         "it" : {
@@ -810,11 +1056,23 @@
             "state" : "translated",
             "value" : "在 Dayline 中打开“今天”列表。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Dayline 中打開「今天」列表。"
+          }
         }
       }
     },
     "Opens OpenTodo on the Inbox." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يفتح صندوق الوارد في Dayline."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -837,6 +1095,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre la boîte de réception dans Dayline."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline में इनबॉक्स खोलता है।"
           }
         },
         "it" : {
@@ -868,11 +1132,23 @@
             "state" : "translated",
             "value" : "在 Dayline 中打开收件箱。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Dayline 中打開收件匣。"
+          }
         }
       }
     },
     "Reopen" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعادة فتح"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -895,6 +1171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rouvrir"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फिर से खोलें"
           }
         },
         "it" : {
@@ -926,11 +1208,23 @@
             "state" : "translated",
             "value" : "重新打开"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新打開"
+          }
         }
       }
     },
     "Reopen Task" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعادة فتح المهمة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -953,6 +1247,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rouvrir la tâche"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य फिर से खोलें"
           }
         },
         "it" : {
@@ -984,11 +1284,23 @@
             "state" : "translated",
             "value" : "重新打开任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新打開任務"
+          }
         }
       }
     },
     "Reopened “%@”." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمت إعادة فتح «%@»."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1011,6 +1323,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "« %@ » rouverte."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” फिर से खोला गया।"
           }
         },
         "it" : {
@@ -1042,11 +1360,23 @@
             "state" : "translated",
             "value" : "已重新打开“%@”。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已重新打開「%@」。"
+          }
         }
       }
     },
     "Reopens the task that Complete Task just completed." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يعيد فتح المهمة التي أكملها «إكمال المهمة» للتو."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1069,6 +1399,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rouvre la tâche que Terminer la tâche vient de terminer."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "उस कार्य को फिर से खोलता है जिसे “कार्य पूरा करें” ने अभी पूरा किया।"
           }
         },
         "it" : {
@@ -1100,11 +1436,23 @@
             "state" : "translated",
             "value" : "重新打开“完成任务”刚刚完成的任务。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新打開「完成任務」剛完成的任務。"
+          }
         }
       }
     },
     "Task" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المهمة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1127,6 +1475,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tâche"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य"
           }
         },
         "it" : {
@@ -1158,11 +1512,23 @@
             "state" : "translated",
             "value" : "任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任務"
+          }
         }
       }
     },
     "Task completed, but not every subtask could be saved. Those stay open." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم إكمال المهمة، لكن تعذّر حفظ بعض المهام الفرعية. ستبقى تلك مفتوحة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1185,6 +1551,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tâche terminée, mais certaines sous-tâches n’ont pas pu être enregistrées. Elles restent ouvertes."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य पूरा हुआ, लेकिन सभी सबटास्क सहेजे नहीं जा सके। वे खुले रहेंगे।"
           }
         },
         "it" : {
@@ -1216,11 +1588,23 @@
             "state" : "translated",
             "value" : "任务已完成，但并非所有子任务都能存储。这些子任务仍保持未完成。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任務已完成，但並非所有子任務都能儲存。那些子任務會保持未完成。"
+          }
         }
       }
     },
     "Task completed." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم إكمال المهمة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1243,6 +1627,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tâche terminée."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य पूरा हुआ।"
           }
         },
         "it" : {
@@ -1274,11 +1664,23 @@
             "state" : "translated",
             "value" : "任务已完成。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任務已完成。"
+          }
         }
       }
     },
     "Task reopened." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمت إعادة فتح المهمة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1301,6 +1703,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tâche rouverte."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य फिर से खोला गया।"
           }
         },
         "it" : {
@@ -1332,11 +1740,23 @@
             "state" : "translated",
             "value" : "任务已重新打开。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任務已重新打開。"
+          }
         }
       }
     },
     "Tasks" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المهام"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1359,6 +1779,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tâches"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य"
           }
         },
         "it" : {
@@ -1390,11 +1816,23 @@
             "state" : "translated",
             "value" : "任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任務"
+          }
         }
       }
     },
     "That task is already completed." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذه المهمة مكتملة بالفعل."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1417,6 +1855,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cette tâche est déjà terminée."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वह कार्य पहले ही पूरा हो चुका है।"
           }
         },
         "it" : {
@@ -1448,11 +1892,23 @@
             "state" : "translated",
             "value" : "该任务已完成。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "該任務已完成。"
+          }
         }
       }
     },
     "That task is already open again." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذه المهمة مفتوحة مرة أخرى بالفعل."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1475,6 +1931,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cette tâche est déjà rouverte."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वह कार्य पहले ही फिर से खुला है।"
           }
         },
         "it" : {
@@ -1506,11 +1968,23 @@
             "state" : "translated",
             "value" : "该任务已重新打开。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "該任務已重新打開。"
+          }
         }
       }
     },
     "That task is in another account or was picked in an older version. Pick the task again." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذه المهمة في حساب آخر أو تم اختيارها في إصدار أقدم. اختر المهمة مرة أخرى."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1533,6 +2007,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cette tâche se trouve dans un autre compte ou a été choisie dans une version antérieure. Choisissez de nouveau la tâche."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वह कार्य किसी दूसरे अकाउंट में है या पुराने वर्शन में चुना गया था। कार्य फिर से चुनें।"
           }
         },
         "it" : {
@@ -1564,11 +2044,23 @@
             "state" : "translated",
             "value" : "该任务属于另一个账户，或是在旧版本中选取的。请重新选取任务。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "該任務屬於其他帳號，或是在較舊的版本中選取的。請重新選擇任務。"
+          }
         }
       }
     },
     "That task isn't in OpenTodo anymore." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم تعد هذه المهمة موجودة في Dayline."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1591,6 +2083,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cette tâche n’est plus dans Dayline."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वह कार्य अब Dayline में नहीं है।"
           }
         },
         "it" : {
@@ -1622,11 +2120,23 @@
             "state" : "translated",
             "value" : "该任务已不在 Dayline 中。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "該任務已不在 Dayline 中。"
+          }
         }
       }
     },
     "This repeating task has no date. Complete it in the OpenTodo web app." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذه المهمة المتكررة ليس لها تاريخ. أكملها في تطبيق الويب OpenTodo."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1649,6 +2159,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cette tâche récurrente n’a pas de date. Terminez-la dans l’app web OpenTodo."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस दोहराए जाने वाले कार्य की कोई तिथि नहीं है। इसे OpenTodo वेब ऐप में पूरा करें।"
           }
         },
         "it" : {
@@ -1680,11 +2196,23 @@
             "state" : "translated",
             "value" : "此重复任务没有日期。请在 OpenTodo 网页版中完成它。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此重複任務沒有日期。請在 OpenTodo 網頁 App 中完成它。"
+          }
         }
       }
     },
     "Today" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اليوم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1707,6 +2235,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aujourd’hui"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज"
           }
         },
         "it" : {
@@ -1738,11 +2272,23 @@
             "state" : "translated",
             "value" : "今天"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
+          }
         }
       }
     },
     "Which task?" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أي مهمة؟"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1765,6 +2311,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quelle tâche ?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कौन-सा कार्य?"
           }
         },
         "it" : {
@@ -1796,11 +2348,23 @@
             "state" : "translated",
             "value" : "哪个任务？"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "哪個任務？"
+          }
         }
       }
     },
     "You're not signed in. Open OpenTodo and sign in first." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم تسجّل الدخول. افتح Dayline وسجّل الدخول أولًا."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1823,6 +2387,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous n’êtes pas connecté. Ouvrez Dayline et connectez-vous d’abord."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आप साइन इन नहीं हैं। पहले Dayline खोलें और साइन इन करें।"
           }
         },
         "it" : {
@@ -1854,11 +2424,23 @@
             "state" : "translated",
             "value" : "你尚未登录。请先打开 Dayline 并登录。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你尚未登入。請先打開 Dayline 並登入。"
+          }
         }
       }
     },
     "“%@” is already completed." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» مكتملة بالفعل."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1881,6 +2463,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "« %@ » est déjà terminée."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” पहले ही पूरा हो चुका है।"
           }
         },
         "it" : {
@@ -1912,11 +2500,23 @@
             "state" : "translated",
             "value" : "“%@”已完成。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」已完成。"
+          }
         }
       }
     },
     "“%@” is already open again." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» مفتوحة مرة أخرى بالفعل."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1939,6 +2539,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "« %@ » est déjà rouverte."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” पहले ही फिर से खुला है।"
           }
         },
         "it" : {
@@ -1970,11 +2576,23 @@
             "state" : "translated",
             "value" : "“%@”已重新打开。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」已重新打開。"
+          }
         }
       }
     },
     "“Complete Task” is an action in the Shortcuts app: it marks a task as done without opening the app, and its result offers Reopen. Your open tasks also appear in Spotlight: search for a title and tap it to open the task." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«إكمال المهمة» إجراء في تطبيق الاختصارات: يضع علامة على المهمة كمكتملة دون فتح التطبيق، وتعرض نتيجته «إعادة فتح». تظهر مهامك المفتوحة أيضًا في Spotlight: ابحث عن عنوان واضغط عليه لفتح المهمة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1997,6 +2615,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "« Terminer la tâche » est une action de l’app Raccourcis : elle marque une tâche comme terminée sans ouvrir l’app, et son résultat propose Rouvrir. Vos tâches ouvertes apparaissent aussi dans Spotlight : recherchez un titre et touchez-le pour ouvrir la tâche."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“कार्य पूरा करें” शॉर्टकट्स ऐप की एक कार्रवाई है: यह ऐप खोले बिना किसी कार्य को पूरा मार्क करती है, और इसके परिणाम में “फिर से खोलें” का विकल्प मिलता है। आपके खुले कार्य Spotlight में भी दिखाई देते हैं: कोई शीर्षक खोजें और कार्य खोलने के लिए उस पर टैप करें।"
           }
         },
         "it" : {
@@ -2027,6 +2651,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“完成任务”是“快捷指令” App 中的一个操作：它无需打开应用即可将任务标记为已完成，其结果还提供“重新打开”。你的未完成任务也会出现在聚焦搜索中：搜索标题并轻点即可打开该任务。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「完成任務」是「捷徑」App 中的動作：它會在不打開 App 的情況下將任務標示為完成，其結果提供「重新打開」。你的未完成任務也會出現在 Spotlight 中：搜尋標題並點一下即可打開任務。"
           }
         }
       }

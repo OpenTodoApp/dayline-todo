@@ -4,6 +4,12 @@
     "%@ assigned you a task" : {
       "comment" : "A notification title: the member named (issue #334) assigned the user a task.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كلّفك %@ بمهمة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -26,6 +32,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ vous a attribué une tâche"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ने आपको एक कार्य असाइन किया"
           }
         },
         "it" : {
@@ -57,12 +69,24 @@
             "state" : "translated",
             "value" : "%@ 给你指派了一个任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 指派了一個任務給你"
+          }
         }
       }
     },
     "%@ commented" : {
       "comment" : "A notification title: the member named commented on the user's task.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "علّق %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -85,6 +109,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ a commenté"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ने टिप्पणी की"
           }
         },
         "it" : {
@@ -116,12 +146,24 @@
             "state" : "translated",
             "value" : "%@ 发表了评论"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 留言了"
+          }
         }
       }
     },
     "%@ completed a task" : {
       "comment" : "A notification title: the member named completed a task assigned to the user.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أكمل %@ مهمة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -144,6 +186,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ a terminé une tâche"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ने एक कार्य पूरा किया"
           }
         },
         "it" : {
@@ -175,12 +223,24 @@
             "state" : "translated",
             "value" : "%@ 完成了一个任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 完成了一個任務"
+          }
         }
       }
     },
     "%@ reopened a task" : {
       "comment" : "A notification title: the member named reopened a task assigned to the user.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أعاد %@ فتح مهمة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -203,6 +263,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ a rouvert une tâche"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ने एक कार्य फिर से खोला"
           }
         },
         "it" : {
@@ -234,12 +300,24 @@
             "state" : "translated",
             "value" : "%@ 重新打开了一个任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 重新打開了一個任務"
+          }
         }
       }
     },
     "%@: %@" : {
       "comment" : "A comment notification's text: the task's title, then the start of the comment.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -262,6 +340,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@"
           }
         },
         "it" : {
@@ -293,12 +377,24 @@
             "state" : "translated",
             "value" : "%@：%@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@：%@"
+          }
         }
       }
     },
     "A shared task" : {
       "comment" : "A notification's text in place of a task title that can't be shown (encrypted).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مهمة مشتركة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -321,6 +417,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Une tâche partagée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक शेयर किया गया कार्य"
           }
         },
         "it" : {
@@ -352,12 +454,24 @@
             "state" : "translated",
             "value" : "一个共享任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共享的任務"
+          }
         }
       }
     },
     "Assigned to me" : {
       "comment" : "Settings › Notifications › Shared Tasks: a switch.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المكلَّفة لي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -380,6 +494,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Attribuées à moi"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मुझे असाइन किए गए"
           }
         },
         "it" : {
@@ -411,12 +531,24 @@
             "state" : "translated",
             "value" : "指派给我"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "指派給我"
+          }
         }
       }
     },
     "Assigned to you" : {
       "comment" : "A notification's title: someone else assigned the user a task.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مكلَّفة لك"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -439,6 +571,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Attribuée à vous"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपको असाइन किया गया"
           }
         },
         "it" : {
@@ -470,12 +608,24 @@
             "state" : "translated",
             "value" : "已指派给你"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已指派給你"
+          }
         }
       }
     },
     "Comments on my tasks" : {
       "comment" : "Settings › Notifications › Shared Tasks: a switch.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التعليقات على مهامي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -498,6 +648,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Commentaires sur mes tâches"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मेरे कार्यों पर टिप्पणियाँ"
           }
         },
         "it" : {
@@ -529,12 +685,24 @@
             "state" : "translated",
             "value" : "我的任务收到的评论"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我的任務的留言"
+          }
         }
       }
     },
     "Completed by a team member" : {
       "comment" : "A notification's title: someone else completed a task assigned to the user.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أكملها عضو في الفريق"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -557,6 +725,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminée par un membre de l’équipe"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टीम के सदस्य ने पूरा किया"
           }
         },
         "it" : {
@@ -588,12 +762,24 @@
             "state" : "translated",
             "value" : "由团队成员完成"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已由團隊成員完成"
+          }
         }
       }
     },
     "Completed or reopened" : {
       "comment" : "Settings › Notifications › Shared Tasks: a switch.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مكتملة أو أعيد فتحها"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -616,6 +802,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminées ou rouvertes"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरा हुआ या फिर से खोला गया"
           }
         },
         "it" : {
@@ -647,12 +839,24 @@
             "state" : "translated",
             "value" : "已完成或已重新打开"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成或重新打開"
+          }
         }
       }
     },
     "New comment" : {
       "comment" : "A notification's title: someone else commented on the user's task.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعليق جديد"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -675,6 +879,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nouveau commentaire"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नई टिप्पणी"
           }
         },
         "it" : {
@@ -706,11 +916,23 @@
             "state" : "translated",
             "value" : "新评论"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新留言"
+          }
         }
       }
     },
     "Notifications for Dayline are off in the system Settings." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإشعارات متوقفة لـ Dayline في «الإعدادات» بالنظام."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -733,6 +955,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les notifications de Dayline sont désactivées dans les Réglages du système."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सिस्टम सेटिंग्ज़ में Dayline के लिए सूचनाएँ बंद हैं।"
           }
         },
         "it" : {
@@ -764,12 +992,24 @@
             "state" : "translated",
             "value" : "Dayline 的通知已在系统“设置”中关闭。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系統「設定」中已關閉 Dayline 的通知。"
+          }
         }
       }
     },
     "Reopened by a team member" : {
       "comment" : "A notification's title: someone else reopened a task assigned to the user.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أعاد فتحها عضو في الفريق"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -792,6 +1032,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rouverte par un membre de l’équipe"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टीम के सदस्य ने फिर से खोला"
           }
         },
         "it" : {
@@ -823,12 +1069,24 @@
             "state" : "translated",
             "value" : "由团队成员重新打开"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已由團隊成員重新打開"
+          }
         }
       }
     },
     "Shared Tasks" : {
       "comment" : "Settings › Notifications: the section of the team notifications.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المهام المشتركة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -851,6 +1109,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tâches partagées"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शेयर किए गए कार्य"
           }
         },
         "it" : {
@@ -882,12 +1146,24 @@
             "state" : "translated",
             "value" : "共享任务"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共享的任務"
+          }
         }
       }
     },
     "When someone else assigns you a task, completes or reopens a task assigned to you, or comments on a task assigned to you or created by you. They arrive when this device syncs, at most one per task every five minutes." : {
       "comment" : "Settings › Notifications › Shared Tasks: the footer.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عندما يكلّفك شخص آخر بمهمة، أو يكمل أو يعيد فتح مهمة مكلَّفة لك، أو يعلّق على مهمة مكلَّفة لك أو أنشأتها أنت. تصل عند مزامنة هذا الجهاز، بحد أقصى إشعار واحد لكل مهمة كل خمس دقائق."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -910,6 +1186,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quand quelqu’un d’autre vous attribue une tâche, termine ou rouvre une tâche qui vous est attribuée, ou commente une tâche qui vous est attribuée ou que vous avez créée. Elles arrivent quand cet appareil se synchronise, au maximum une par tâche toutes les cinq minutes."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जब कोई और आपको कोई कार्य असाइन करे, आपको असाइन किए गए कार्य को पूरा करे या फिर से खोले, या आपको असाइन किए गए या आपके बनाए कार्य पर टिप्पणी करे। ये इस डिवाइस के सिंक होने पर आती हैं, हर कार्य के लिए हर पाँच मिनट में अधिकतम एक।"
           }
         },
         "it" : {
@@ -940,6 +1222,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "当其他人给你指派任务、完成或重新打开指派给你的任务，或者对指派给你或由你创建的任务发表评论时通知你。通知会在此设备同步时送达，每个任务每五分钟最多一条。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "當其他人指派任務給你、完成或重新打開指派給你的任務，或在指派給你或由你建立的任務上留言時。通知會在此裝置同步時送達，每個任務每五分鐘最多一則。"
           }
         }
       }

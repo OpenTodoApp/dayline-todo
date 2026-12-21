@@ -5,6 +5,12 @@
       "comment" : "Mac help window: goes back to the article shown before.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رجوع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -27,6 +33,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retour"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वापस"
           }
         },
         "it" : {
@@ -58,6 +70,12 @@
             "state" : "translated",
             "value" : "返回"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "返回"
+          }
         }
       }
     },
@@ -65,6 +83,12 @@
       "comment" : "Help menu command and title of the help window.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مساعدة Dayline"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -87,6 +111,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aide Dayline"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline सहायता"
           }
         },
         "it" : {
@@ -118,6 +148,12 @@
             "state" : "translated",
             "value" : "Dayline 帮助"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 說明"
+          }
         }
       }
     },
@@ -125,6 +161,12 @@
       "comment" : "Settings › About on the Mac, below Open Dayline Help.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أدلة وحلول، حتى دون اتصال."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -147,6 +189,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guides et solutions, même hors ligne."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "गाइड और समाधान, ऑफ़लाइन भी।"
           }
         },
         "it" : {
@@ -178,6 +226,12 @@
             "state" : "translated",
             "value" : "使用指南和问题解决方法，离线时也可查看。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "指南與問題排解，離線也可使用。"
+          }
         }
       }
     },
@@ -185,6 +239,12 @@
       "comment" : "Settings row on iPhone and its screen's title.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المساعدة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -207,6 +267,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aide"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सहायता"
           }
         },
         "it" : {
@@ -238,6 +304,12 @@
             "state" : "translated",
             "value" : "帮助"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "說明"
+          }
         }
       }
     },
@@ -245,6 +317,12 @@
       "comment" : "Shown if the bundled help can't be read.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المساعدة غير متوفرة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -267,6 +345,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’aide n’est pas disponible"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सहायता उपलब्ध नहीं है"
           }
         },
         "it" : {
@@ -298,6 +382,12 @@
             "state" : "translated",
             "value" : "帮助不可用"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法使用說明"
+          }
         }
       }
     },
@@ -305,6 +395,12 @@
       "comment" : "Label of a highlighted note in a help article.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مهم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -327,6 +423,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Important"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "महत्वपूर्ण"
           }
         },
         "it" : {
@@ -358,6 +460,12 @@
             "state" : "translated",
             "value" : "重要"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重要"
+          }
         }
       }
     },
@@ -365,6 +473,12 @@
       "comment" : "Below “Help isn't available”.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ثبّت Dayline مرة أخرى لاستعادتها."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -387,6 +501,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Réinstallez Dayline pour la restaurer."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसे वापस लाने के लिए Dayline को फिर से इंस्टॉल करें।"
           }
         },
         "it" : {
@@ -418,6 +538,12 @@
             "state" : "translated",
             "value" : "请重新安装 Dayline 以恢复。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新安裝 Dayline 即可回復。"
+          }
         }
       }
     },
@@ -425,6 +551,12 @@
       "comment" : "Above the title of the following help article.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المقال التالي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -447,6 +579,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Article suivant"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगला लेख"
           }
         },
         "it" : {
@@ -478,6 +616,12 @@
             "state" : "translated",
             "value" : "下一篇文章"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一篇文章"
+          }
         }
       }
     },
@@ -485,6 +629,12 @@
       "comment" : "Label of a highlighted note in a help article.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ملاحظة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -507,6 +657,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remarque"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नोट"
           }
         },
         "it" : {
@@ -538,6 +694,12 @@
             "state" : "translated",
             "value" : "注"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "附註"
+          }
         }
       }
     },
@@ -545,6 +707,12 @@
       "comment" : "Settings › About on the Mac.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح مساعدة Dayline"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -567,6 +735,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrir l’aide Dayline"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline सहायता खोलें"
           }
         },
         "it" : {
@@ -598,6 +772,12 @@
             "state" : "translated",
             "value" : "打开 Dayline 帮助"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開 Dayline 說明"
+          }
         }
       }
     },
@@ -605,6 +785,12 @@
       "comment" : "Prompt of the search field.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البحث في المساعدة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -627,6 +813,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rechercher dans l’aide"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सहायता में खोजें"
           }
         },
         "it" : {
@@ -658,6 +850,12 @@
             "state" : "translated",
             "value" : "搜索帮助"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋說明"
+          }
         }
       }
     },
@@ -665,6 +863,12 @@
       "comment" : "Label of a highlighted note in a help article.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تلميح"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -687,6 +891,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Astuce"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुझाव"
           }
         },
         "it" : {
@@ -714,6 +924,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提示"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "提示"
