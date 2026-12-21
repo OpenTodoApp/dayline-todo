@@ -82,7 +82,13 @@ final class ContentKeyLedger: Sendable {
     /// Expires every lease on `account`'s key in `store` (sign-out), without touching the
     /// stored item: the caller deletes the account's credentials.
     func retire(_ account: AccountID, in store: any CredentialStore) {
-        _ = open(account, in: store)
+        let owner = store as AnyObject
+        let slot = Slot(store: ObjectIdentifier(owner), account: account)
+        entries.withLock { entries in
+            guard var entry = entries[slot], entry.owner.object === owner else { return }
+            entry.latest += 1
+            entries[slot] = entry
+        }
     }
 
     /// Whether `lease` is the newest one on its slot.
@@ -101,7 +107,10 @@ final class ContentKeyLedger: Sendable {
                 entries[lease.slot] = entry
                 return nil
             }
-            guard let stored = try lease.store.credential(.contentKey, for: lease.account),
+            // The keychain can refuse both overwriting and deleting a key while locked.
+            // Even after a restart, an old key alone must never unlock a new session.
+            guard entry.writer == lease.epoch,
+                let stored = try lease.store.credential(.contentKey, for: lease.account),
                 stored != Self.tombstone
             else { return nil }
             return stored

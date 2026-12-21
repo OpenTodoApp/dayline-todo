@@ -123,6 +123,12 @@ actor EncryptedAccountTransport: MembershipAwareTransport {
         try lock()
     }
 
+    /// Check the lease before allowing even the local database to bind to this user.
+    func hasSessionKey() throws -> Bool {
+        guard !closed, !explicitlyLocked else { return false }
+        return try ledger.read(lease) != nil
+    }
+
     private func storedKey() throws -> StoredKey {
         guard !explicitlyLocked, let item = try ledger.read(lease),
             let data = Data(base64Encoded: item.value),

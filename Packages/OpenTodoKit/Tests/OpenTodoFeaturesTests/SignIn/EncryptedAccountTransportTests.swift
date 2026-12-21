@@ -263,6 +263,24 @@ struct EncryptedAccountTransportTests {
         #expect(wire.requests(to: "/api/v1/sync").isEmpty)
     }
 
+    @Test("A previous session's key cannot unlock a relaunch even if the entire Keychain was unavailable")
+    func unavailableAtCloseAndRelaunch() async throws {
+        let first = try session(owner, ledger: ContentKeyLedger())
+        try await first.unlock(recovery)
+        store.setFailure(.keychain(status: -25308))
+        await #expect(throws: CredentialStoreError.self) { try await first.close() }
+        store.setFailure(nil)
+        try #require(store.itemCount == 1)
+        let relaunched = try session(owner, ledger: ContentKeyLedger())
+        #expect(try await !relaunched.hasSessionKey())
+        await #expect(throws: Session.Failure.locked) { _ = try await relaunched.exchange(request) }
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+        try await relaunched.unlock(recovery)
+        #expect(try await relaunched.hasSessionKey())
+        try await relaunched.close()
+        #expect(store.itemCount == 0)
+    }
+
     @Test("An interrupted deletion leaves a tombstone that keeps the next launch locked")
     func tombstoneAfterRelaunch() async throws {
         let keychain = RemovalFailingStore()
@@ -315,6 +333,7 @@ struct EncryptedAccountTransportTests {
         let old = try session(owner)
         try await old.unlock(recovery)
         let reopened = try session(owner)
+        #expect(try await !reopened.hasSessionKey())
         try await old.close()
         #expect(store.itemCount == 0)
         await #expect(throws: Session.Failure.locked) { _ = try await reopened.exchange(request) }
@@ -531,6 +550,7 @@ struct EncryptedAccountTransportTests {
             batch.ops = [batch.ops[0], op]
             let database = try await planned(batch)
             let known = try session(owner, database: database)
+            try await known.unlock(recovery)
             await #expect(throws: EncryptedExchange.Failure.self) { _ = try await known.exchange(batch) }
         }
         #expect(wire.requests(to: "/api/v1/sync").isEmpty)

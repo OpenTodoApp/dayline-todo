@@ -183,9 +183,9 @@ actor EncryptedSessionTransport: MembershipAwareTransport {
         // An enabled flag without a key version leaves nothing to check a key against.
         guard keyVersion != nil else { throw Failure.unverified }
         // Nothing is written, sent or pulled before this device holds a key for the account.
-        // A tombstone left by an interrupted removal is none (ContentKeyLedger).
-        guard let stored = try credentials.credential(.contentKey, for: owner), stored != ContentKeyLedger.tombstone
-        else {
+        let hasKey = try await unlocking.hasSessionKey()
+        try ensureOpen()
+        guard hasKey else {
             channel.publish(.locked)
             throw EncryptedAccountTransport.Failure.locked
         }
