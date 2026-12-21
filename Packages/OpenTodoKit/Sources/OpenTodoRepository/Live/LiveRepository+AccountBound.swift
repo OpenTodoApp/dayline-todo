@@ -83,14 +83,16 @@ extension LiveRepository {
         accountID: String,
         client: OpenTodoClient,
         userID: UserID? = nil,
+        confirmDisclosure: (any SharedDisclosureConfirming)? = nil,
         transport makeTransport: (AccountBoundDatabase) throws -> any SyncTransport
     ) throws -> LiveRepository {
         try accountBound(
             store: try openStore(at: fileURL), accountID: accountID, client: client, userID: userID,
-            avatarFolder: avatarFolder(forDatabaseAt: fileURL), transport: makeTransport)
+            avatarFolder: avatarFolder(forDatabaseAt: fileURL), confirmDisclosure: confirmDisclosure,
+            transport: makeTransport)
     }
 
-    /// ``openAccountBound(databaseAt:accountID:client:userID:transport:)`` on a store that is
+    /// ``openAccountBound(databaseAt:accountID:client:userID:confirmDisclosure:transport:)`` on a store that is
     /// already open (tests use an in-memory one).
     package static func accountBound(
         store: any LocalStore,
@@ -99,15 +101,31 @@ extension LiveRepository {
         userID: UserID? = nil,
         avatarFolder: URL? = nil,
         options: Options = Options(),
+        clock: LiveRepositoryClock = .system,
+        confirmDisclosure: (any SharedDisclosureConfirming)? = nil,
         transport makeTransport: (AccountBoundDatabase) throws -> any SyncTransport
     ) throws -> LiveRepository {
         let database = AccountBoundDatabase(
             outbox: EncryptedOutbox(accountID: accountID, server: client.server.baseURL, store: store), store: store)
         let transport = try makeTransport(database)
         return LiveRepository(
-            store: store, transport: transport, versionCheck: client, clock: .system, options: options,
+            store: store, transport: transport, versionCheck: client, clock: clock, options: options,
             dayChanges: nil, occurrences: nil, placeSearch: nil, quickAddParse: nil, identity: client, userID: userID,
-            avatars: client, avatarFolder: avatarFolder)
+            avatars: client, avatarFolder: avatarFolder,
+            disclosureGate: disclosureGate(confirmDisclosure, transport: transport, accountID: accountID))
+    }
+
+    /// The gate for `presenter`, bound to the account `transport` proved (issue #81). Without a
+    /// membership-aware transport there is no proven account, and moves into shared projects
+    /// stay unrecorded: the encrypted outbox keeps them blocked.
+    static func disclosureGate(
+        _ presenter: (any SharedDisclosureConfirming)?, transport: any SyncTransport, accountID: String
+    ) -> SharedDisclosureGate? {
+        guard let presenter, let aware = transport as? any MembershipAwareTransport else { return nil }
+        let account = aware.intentAccount
+        guard account.accountID == accountID, !account.user.isEmpty else { return nil }
+        return SharedDisclosureGate(
+            accountID: account.accountID, server: account.server, user: account.user, presenter: presenter)
     }
 }
 #endif

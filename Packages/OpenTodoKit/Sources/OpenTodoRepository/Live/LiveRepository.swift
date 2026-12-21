@@ -232,6 +232,9 @@ public actor LiveRepository: Repository {
     /// Asks the server for the account's ID (`GET /api/v1/me`) when it is unknown; `nil`
     /// never asks (tests of other parts).
     let identityTransport: (any AccountIdentityTransport)?
+    /// Asks the user before a move discloses a task to a shared project (issue #81). Set
+    /// only for an opt-in encrypted Debug session; `nil` keeps every move as it was.
+    let disclosureGate: SharedDisclosureGate?
     /// The account's profile pictures (issue #397, LiveRepository+Avatars.swift).
     nonisolated let avatars: AvatarStore
     /// Sends Quick Add's parse requests (issue #313); `nil` recognises nothing.
@@ -301,8 +304,10 @@ public actor LiveRepository: Repository {
         identity: (any AccountIdentityTransport)? = nil,
         userID: UserID? = nil,
         avatars: (any AvatarTransport)? = nil,
-        avatarFolder: URL? = nil
+        avatarFolder: URL? = nil,
+        disclosureGate: SharedDisclosureGate? = nil
     ) {
+        self.disclosureGate = disclosureGate
         self.avatars = AvatarStore(transport: avatars, folder: avatarFolder, now: clock.now)
         self.occurrences = occurrences
         self.placeSearch = placeSearch
@@ -1082,6 +1087,7 @@ public actor LiveRepository: Repository {
         // Issue #334: a move into another sharing scope is a copy plus tombstones, planned
         // and undone like a structure change.
         if case let .move(_, taskID, _, to) = command, try await isMoveAcrossSharing(command) {
+            // An encrypted session asks first (``performStructureNow(_:)``, issue #81).
             return try await performStructureNow(
                 StructureCommand(.moveTaskAcrossScopes(taskID, to: to), id: command.id))
         }

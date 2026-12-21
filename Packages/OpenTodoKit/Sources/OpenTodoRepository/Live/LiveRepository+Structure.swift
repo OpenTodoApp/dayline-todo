@@ -36,6 +36,18 @@ extension LiveRepository {
     /// The run of ``perform(_:)-(StructureCommand)`` and of a move across sharing scopes
     /// (``perform(_:)-(Command)``), whose ID is reserved: the step is recorded once written.
     func performStructureNow(_ command: StructureCommand) async throws -> Bool {
+        #if canImport(CryptoKit)
+        // Issue #81: an encrypted session discloses a task to a shared project only with
+        // the user's confirmation of exactly this move, recorded with its ops.
+        if case .moveTaskAcrossScopes = command.intent, let disclosureGate {
+            return try await performDisclosingMove(command, gate: disclosureGate)
+        }
+        #endif
+        return try await performStructureWrite(command)
+    }
+
+    /// Writes `command` as planned on the store and records its step.
+    func performStructureWrite(_ command: StructureCommand) async throws -> Bool {
         let now = clock.now()
         let me = identity.current
         let writes = try await store.write { tx in
