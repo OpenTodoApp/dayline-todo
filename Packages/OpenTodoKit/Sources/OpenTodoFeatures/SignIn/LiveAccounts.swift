@@ -36,7 +36,7 @@ public enum LiveAccounts {
     /// so launching on fixtures never touches the Keychain).
     public static func hasStoredAccount(in directory: URL? = try? defaultDirectory()) -> Bool {
         guard let directory, let list = try? registry(in: directory).load() else { return false }
-        return list.current != nil
+        return !list.accounts.isEmpty
     }
 
     /// The live session: Keychain credentials (access group from the Info.plist key
@@ -116,7 +116,10 @@ public enum LiveAccounts {
             registry: registry(inAvailable: directory), credentials: credentials, presenter: presenter,
             browserPresenter: browserPresenter,
             transport: network,
-            dataDirectory: directory?.appendingPathComponent("Accounts", isDirectory: true))
+            dataDirectory: directory?.appendingPathComponent("Accounts", isDirectory: true),
+            // Several accounts, one of them open at a time (issue #54). The Debug opt-in's
+            // separate store keeps to one.
+            allowsMultipleAccounts: !opensEncryptedSessions)
         return AccountSession.openingInBackground(
             manager: manager,
             signInService: LiveSignInService(

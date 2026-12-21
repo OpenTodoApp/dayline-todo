@@ -56,6 +56,13 @@ public enum AccountChangeError: Error, Hashable, Sendable {
     /// The account list cannot be read (``AccountManager/isStoreAvailable``), so nothing
     /// says who is stored already.
     case storeUnavailable
+    /// Another confirmed user of the same server is stored under this ID. The server's Access
+    /// login web data is shared, so the app offers one account per server
+    /// (``AccountManager/enrol(_:)``).
+    case serverInUse(AccountID)
+    /// The change could not be written, and was taken back (``AccountManager/enrol(_:)``,
+    /// ``AccountManager/switchCurrent(to:)``).
+    case notStored(AccountStorageError)
 }
 
 /// Stores accounts and their credentials, and runs what changes them: sign-in, the
@@ -72,9 +79,9 @@ public enum AccountChangeError: Error, Hashable, Sendable {
 ///   OpenTodo user (``isAnotherAccount(_:)``, only possible through the token flow of "Sign
 ///   in again") replaces the stored account after the app's warning, and sign-out leaves no
 ///   account. A second account left by an earlier build is forgotten at launch.
-/// - **More than one account only when enabled** (``allowsMultipleAccounts``, issue #53,
-///   off by default): ``add(_:)`` enrols a further account, ``renew(_:with:)`` stores new
-///   credentials for a stored one, ``select(_:)`` changes which one the UI shows and
+/// - **More than one account only when enabled** (``allowsMultipleAccounts``, issue #53;
+///   ``LiveAccounts`` enables it for ordinary sessions, issue #54): ``add(_:)`` enrols a
+///   further account, ``renew(_:with:)`` stores new credentials for a stored one, ``select(_:)`` changes which one the UI shows and
 ///   ``remove(_:)`` deletes exactly one. None of them touches another account's
 ///   credentials, data folder or unsent changes, and ``store(_:)`` and ``beginSignOut(_:)``
 ///   stop signing other accounts out. Accounts an earlier build left behind in a
@@ -154,7 +161,8 @@ public final class AccountManager: Sendable {
     public var isStoreAvailable: Bool { state.withLock { $0.isAvailable } }
 
     /// Whether more than one account may be stored (issue #53). Off by default: one
-    /// account per device (owner decision D7), exactly as before.
+    /// account per device (owner decision D7), exactly as before. The live app's ordinary
+    /// sessions turn it on (``LiveAccounts``).
     public let allowsMultipleAccounts: Bool
 
     private let registry: any AccountRegistry
@@ -493,9 +501,54 @@ public final class AccountManager: Sendable {
     private func write(
         _ result: SignInResult, as existing: StoredAccount?, selecting: Bool
     ) -> (account: StoredAccount, problem: AccountStorageError?) {
+        let (stored, token, access) = prepare(result, as: existing)
+        authProvider(for: stored.id).update(token: token, access: access)
+        let multiple = allowsMultipleAccounts
+        let place: (inout AccountList) -> Void = { list in
+            if multiple {
+                Self.place(stored, in: &list)
+            } else {
+                list.accounts = [stored]
+            }
+            if selecting { list.currentID = stored.id }
+        }
+        guard isStoreAvailable else {
+            state.withLock { place(&$0.list) }
+            // In memory only. Its folder is marked, so the launch that can read the list
+            // again does not delete it, with its unsent changes, as left over.
+            markUnsavedSignIn(stored)
+            return (stored, .registry)
+        }
+        var problem: AccountStorageError?
+        do {
+            try setCredentials(token: token, access: access, for: stored.id)
+        } catch {
+            problem = .credentials(error)
+        }
+        do {
+            try update(place)
+            if multiple {
+                // On the list now: no longer an unsaved sign-in. Other users' stay.
+                removeUnsavedMark(of: stored.id)
+            } else {
+                // On the list now: no longer an unsaved sign-in, and nobody else's is kept.
+                removeUnsavedSignIns(sparing: nil)
+            }
+        } catch {
+            problem = problem ?? error
+            markUnsavedSignIn(stored)
+        }
+        return (stored, problem)
+    }
+
+    /// What `result` is stored as, and its credentials; writes neither. What an earlier
+    /// sign-out left goes first, and the new account's own server keeps its login web data.
+    private func prepare(
+        _ result: SignInResult, as existing: StoredAccount?
+    ) -> (stored: StoredAccount, token: StoredCredential, access: StoredCredential?) {
         let now = environment.now()
         // The replaced account and whatever an earlier sign-out left go before the new
-        // credentials are stored. The new account's own server keeps its login web data.
+        // credentials are stored.
         if hasPendingSignOut {
             persist()
             retryPendingSignOuts(sparing: result.account.server)
@@ -519,53 +572,39 @@ public final class AccountManager: Sendable {
             statusChange: AccountStatusChange(.signedIn, at: now))
         let token = StoredCredential(value: result.credentials.apiToken.revealedValue, acceptedAt: now)
         let access = result.credentials.access.flatMap { Self.storedAccess($0, acceptedAt: now) }
-        authProvider(for: stored.id).update(token: token, access: access)
-        let multiple = allowsMultipleAccounts
-        let place: (inout AccountList) -> Void = { list in
-            if multiple {
-                list[stored.id] = stored
-                // From the second account on, in the format older builds cannot prune.
-                if list.accounts.count > 1 { list.format = .multiple }
-            } else {
-                list.accounts = [stored]
-            }
-            if selecting { list.currentID = stored.id }
-        }
-        guard isStoreAvailable else {
-            state.withLock { place(&$0.list) }
-            // In memory only. Its folder is marked, so the launch that can read the list
-            // again does not delete it, with its unsent changes, as left over.
-            markUnsavedSignIn(stored)
-            return (stored, .registry)
-        }
-        var problem: AccountStorageError?
+        return (stored, token, access)
+    }
+
+    /// Adds or updates `account` on a list of several: from the second account on, in the
+    /// format older builds cannot prune.
+    private static func place(_ account: StoredAccount, in list: inout AccountList) {
+        list[account.id] = account
+        if list.accounts.count > 1 { list.format = .multiple }
+    }
+
+    private func setCredentials(
+        token: StoredCredential?, access: StoredCredential?, for account: AccountID
+    ) throws(CredentialStoreError) {
         do {
-            try credentials.setCredential(token, .openTodoToken, for: stored.id)
-            if let access {
-                try credentials.setCredential(access, .accessToken, for: stored.id)
+            if let token {
+                try credentials.setCredential(token, .openTodoToken, for: account)
             } else {
-                try credentials.removeCredential(.accessToken, for: stored.id)
+                try credentials.removeCredential(.openTodoToken, for: account)
+            }
+            if let access {
+                try credentials.setCredential(access, .accessToken, for: account)
+            } else {
+                try credentials.removeCredential(.accessToken, for: account)
             }
         } catch {
             state.withLock { $0.lastCredentialError = error }
-            problem = .credentials(error)
+            throw error
         }
-        do {
-            try update(place)
-            if multiple {
-                // On the list now: no longer an unsaved sign-in. Other users' stay.
-                if let folder = dataFolder(for: stored.id) {
-                    try? FileManager.default.removeItem(at: folder.unsavedSignIn)
-                }
-            } else {
-                // On the list now: no longer an unsaved sign-in, and nobody else's is kept.
-                removeUnsavedSignIns(sparing: nil)
-            }
-        } catch {
-            problem = problem ?? error
-            markUnsavedSignIn(stored)
-        }
-        return (stored, problem)
+    }
+
+    private func removeUnsavedMark(of account: AccountID) {
+        guard let folder = dataFolder(for: account) else { return }
+        try? FileManager.default.removeItem(at: folder.unsavedSignIn)
     }
 
     // MARK: - Several accounts (issue #53)
@@ -618,6 +657,80 @@ public final class AccountManager: Sendable {
         }
         guard isStoreAvailable || accounts.isEmpty else { throw .storeUnavailable }
         return write(result, as: nil, selecting: true)
+    }
+
+    /// Why `result` cannot be stored next to the accounts there are (issue #54): nothing
+    /// confirms that it is not one of them, or its server has another user's account
+    /// already. `nil` for a stored account's own new sign-in and for a new server.
+    package func conflict(of result: SignInResult) -> AccountChangeError? {
+        switch enrolment(of: result) {
+        case .renewal: return nil
+        case .unconfirmed: return .unconfirmedIdentity
+        case .new:
+            return accounts.first { $0.account.server == result.account.server }.map { .serverInUse($0.id) }
+        }
+    }
+
+    /// Stores `result` next to the accounts there are, all or nothing, and selects it: a new
+    /// server's account (``add(_:)``), or the new sign-in of exactly the stored account it
+    /// is (``renew(_:with:)``), which keeps its ID, data and unsent changes.
+    ///
+    /// Unlike those two it needs a confirmed user ID, keeps one account per server
+    /// (``conflict(of:)``), and never leaves a half-stored account in memory: when the
+    /// Keychain or the list refuses, the credentials are put back as they were, the
+    /// selection stays, and ``AccountChangeError/notStored(_:)`` is thrown. No other
+    /// account is touched either way.
+    package func enrol(_ result: SignInResult) throws(AccountChangeError) -> (account: StoredAccount, isNew: Bool) {
+        profileChange.lock()
+        defer { profileChange.unlock() }
+        guard allowsMultipleAccounts else { throw .multipleAccountsDisabled }
+        guard reloadStore() else { throw .storeUnavailable }
+        guard Self.confirmedUserID(result.account) != nil else { throw .unconfirmedIdentity }
+        if let conflict = conflict(of: result) { throw conflict }
+        let existing = accounts.first { Self.isSameAccount($0.account, result.account) }
+        // What a refusal puts back. Unreadable credentials could not be, so nothing is tried.
+        var old: (token: StoredCredential?, access: StoredCredential?)
+        do {
+            if let existing {
+                old.token = try credentials.credential(.openTodoToken, for: existing.id)
+                old.access = try credentials.credential(.accessToken, for: existing.id)
+            }
+        } catch {
+            state.withLock { $0.lastCredentialError = error }
+            throw .notStored(.credentials(error))
+        }
+        let (stored, token, access) = prepare(result, as: existing)
+        do {
+            try setCredentials(token: token, access: access, for: stored.id)
+        } catch {
+            // Should this fail too, a new account's leftovers go at the next launch.
+            try? setCredentials(token: old.token, access: old.access, for: stored.id)
+            throw .notStored(.credentials(error))
+        }
+        let written = commit { list in
+            Self.place(stored, in: &list)
+            list.currentID = stored.id
+        }
+        guard written else {
+            try? setCredentials(token: old.token, access: old.access, for: stored.id)
+            throw .notStored(.registry)
+        }
+        // Its clients use the new credentials only now that they are stored.
+        authProvider(for: stored.id).update(token: token, access: access)
+        removeUnsavedMark(of: stored.id)
+        return (stored, existing == nil)
+    }
+
+    /// ``select(_:)``, but all or nothing: a selection that cannot be written is not made,
+    /// so the account on screen and the one the next launch opens never differ.
+    package func switchCurrent(to account: AccountID) throws(AccountChangeError) -> StoredAccount {
+        profileChange.lock()
+        defer { profileChange.unlock() }
+        guard isStoreAvailable else { throw .storeUnavailable }
+        guard let selected = state.withLock({ $0.list[account] }) else { throw .unknownAccount }
+        guard commit({ $0.currentID = account }) else { throw .notStored(.registry) }
+        checkCurrentAccount()
+        return state.withLock { $0.list[account] } ?? selected
     }
 
     /// Stores a new sign-in of the stored `account`: its credentials and profile, under the
@@ -1206,6 +1319,19 @@ public final class AccountManager: Sendable {
             // list an earlier build left with more accounts is never written as enrolled.
             if state.list.accounts.count <= 1 { state.list.format = .single }
             return (try? registry.save(state.list)) != nil
+        }
+    }
+
+    /// Makes `change` only if the changed list can be written.
+    private func commit(_ change: (inout AccountList) -> Void) -> Bool {
+        state.withLock { state in
+            guard state.isAvailable else { return false }
+            var list = state.list
+            change(&list)
+            if list.accounts.count <= 1 { list.format = .single }
+            guard (try? registry.save(list)) != nil else { return false }
+            state.list = list
+            return true
         }
     }
 
