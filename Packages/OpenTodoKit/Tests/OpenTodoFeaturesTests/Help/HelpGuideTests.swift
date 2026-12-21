@@ -158,6 +158,10 @@ struct HelpGuideTests {
         .traditionalChinese: ["家", "花園", "園藝俱樂部"],
         .arabic: ["المنزل", "الحديقة", "نادي البستنة"],
         .hindi: ["घर", "बगीचा", "बागवानी क्लब"],
+        .russian: ["Дом", "Сад", "Садовый клуб"],
+        .turkish: ["Ev", "Bahçe", "Bahçe Kulübü"],
+        .dutch: ["Thuis", "Tuin", "Tuinclub"],
+        .polish: ["Dom", "Ogród", "Klub ogrodniczy"],
     ]
 
     @Test("The other examples of phrases to type are recognised")
@@ -201,6 +205,18 @@ struct HelpGuideTests {
             (.hindi, "repeating-tasks", ["every weekday", "every 2 weeks on monday"]),
             (.hindi, "first-steps", ["Call the plumber tomorrow at 9", "tomorrow at 9"]),
             (.hindi, "quick-add", ["morgen um 9", "पौधों को पानी देना every monday p3 #बगीचा"]),
+            (.russian, "repeating-tasks", ["every weekday", "every 2 weeks on monday"]),
+            (.russian, "first-steps", ["Call the plumber tomorrow at 9", "tomorrow at 9"]),
+            (.russian, "quick-add", ["morgen um 9", "Полить цветы every monday p3 #Сад"]),
+            (.turkish, "repeating-tasks", ["every weekday", "every 2 weeks on monday"]),
+            (.turkish, "first-steps", ["Call the plumber tomorrow at 9", "tomorrow at 9"]),
+            (.turkish, "quick-add", ["morgen um 9", "Bitkileri sula every monday p3 #Bahçe"]),
+            (.dutch, "repeating-tasks", ["every weekday", "every 2 weeks on monday"]),
+            (.dutch, "first-steps", ["Call the plumber tomorrow at 9", "tomorrow at 9"]),
+            (.dutch, "quick-add", ["morgen um 9", "Planten water geven every monday p3 #Tuin"]),
+            (.polish, "repeating-tasks", ["every weekday", "every 2 weeks on monday"]),
+            (.polish, "first-steps", ["Call the plumber tomorrow at 9", "tomorrow at 9"]),
+            (.polish, "quick-add", ["morgen um 9", "Podlać kwiaty every monday p3 #Ogród"]),
         ]
         #expect(Set(examples.map(\.0)) == Set(HelpLanguage.allCases))
         for (language, id, examples) in examples {

@@ -67,7 +67,7 @@ struct HelpLibraryTests {
         arguments: [
             ("de_AT", HelpLanguage.german), ("en_GB", .english), ("de", .german),
             ("zh_CN", .simplifiedChinese), ("zh-Hans", .simplifiedChinese), ("zh-Hans-SG", .simplifiedChinese),
-            ("zh", .simplifiedChinese), ("zh_SG", .simplifiedChinese), ("ru_RU", .english),
+            ("zh", .simplifiedChinese), ("zh_SG", .simplifiedChinese), ("sv_SE", .english),
             ("es_MX", .spanish),
             ("es-419", .spanish),
             ("es_ES", .spanish),
@@ -92,6 +92,17 @@ struct HelpLibraryTests {
             ("ar", .arabic),
             ("hi_IN", .hindi),
             ("hi", .hindi),
+            ("ru_RU", .russian),
+            ("ru_UA", .russian),
+            ("ru", .russian),
+            ("tr_TR", .turkish),
+            ("tr_CY", .turkish),
+            ("tr", .turkish),
+            ("nl_NL", .dutch),
+            ("nl_BE", .dutch),
+            ("nl", .dutch),
+            ("pl_PL", .polish),
+            ("pl", .polish),
         ])
     func language(_ identifier: String, _ expected: HelpLanguage) {
         #expect(HelpLanguage(locale: Locale(identifier: identifier)) == expected)
@@ -163,6 +174,30 @@ struct HelpLibraryTests {
             (.hindi, "क्विक एंट्री", "quick-entry"),
             (.hindi, "ट्रैश", "complete-and-undo"),
             (.hindi, "दोहराव", "repeating-tasks"),
+            (.russian, "раздел", "sections"),
+            (.russian, "офлайн", "sync-and-offline"),
+            (.russian, "токен", "connect-server"),
+            (.russian, "быстрый ввод", "quick-entry"),
+            (.russian, "корзина", "complete-and-undo"),
+            (.russian, "повтор", "repeating-tasks"),
+            (.turkish, "bölüm", "sections"),
+            (.turkish, "cevrimdışı", "sync-and-offline"),
+            (.turkish, "belirteç", "connect-server"),
+            (.turkish, "hızlı giriş", "quick-entry"),
+            (.turkish, "çöp kutusu", "complete-and-undo"),
+            (.turkish, "yinelenen", "repeating-tasks"),
+            (.dutch, "sectie", "sections"),
+            (.dutch, "offline", "sync-and-offline"),
+            (.dutch, "token", "connect-server"),
+            (.dutch, "snelle invoer", "quick-entry"),
+            (.dutch, "prullenmand", "complete-and-undo"),
+            (.dutch, "terugkerend", "repeating-tasks"),
+            (.polish, "sekcj", "sections"),
+            (.polish, "offline", "sync-and-offline"),
+            (.polish, "token", "connect-server"),
+            (.polish, "szybki wpis", "quick-entry"),
+            (.polish, "kosz", "complete-and-undo"),
+            (.polish, "cykliczne", "repeating-tasks"),
         ])
     func search(_ language: HelpLanguage, _ query: String, _ expected: String) throws {
         let results = try HelpLibrary.bundled(language).search(query)
@@ -216,6 +251,10 @@ struct HelpLibraryTests {
         #expect(HelpKeys.spoken("按下 `⌥⌘↓`。", in: .traditionalChinese) == "按下 Option Command 向下鍵。")
         #expect(HelpKeys.spoken("اضغط على `⌥⌘↑`.", in: .arabic) == "اضغط على Option Command سهم لأعلى.")
         #expect(HelpKeys.spoken("`⌥⌘↓` दबाएँ।", in: .hindi) == "Option Command नीचे तीर दबाएँ।")
+        #expect(HelpKeys.spoken("Нажмите `⌥⌘↑`.", in: .russian) == "Нажмите Option Command Стрелка вверх.")
+        #expect(HelpKeys.spoken("`⌥⌘↓` tuşlarına basın.", in: .turkish) == "Option Command Aşağı Ok tuşlarına basın.")
+        #expect(HelpKeys.spoken("Druk op `⌥⌘↑`.", in: .dutch) == "Druk op Option Command Pijl omhoog.")
+        #expect(HelpKeys.spoken("Naciśnij `⌥⌘↓`.", in: .polish) == "Naciśnij Option Command Strzałka w dół.")
     }
 
     @Test("Every language names every key, each differently", arguments: HelpLanguage.allCases)

@@ -1,0 +1,23 @@
+<!-- keywords: zoeken, vinden, filter, opzoeken, spotlight, offline zoeken -->
+
+# Een taak of project vinden
+
+Zoeken doorzoekt de titels en notities van je taken en de namen van je projecten. Het werkt offline, en wat je typt blijft op je apparaat.
+
+## Zoek in Dayline
+
+- Open op de iPhone **Zoek**.
+- Druk op de Mac op `⌘F`.
+
+Selecteer een resultaat om het te openen. Op de iPhone maakt de laatste rij van je zoekopdracht een nieuwe taak.
+
+## Zoek vanuit het systeem
+
+Je open taken verschijnen ook in Spotlight. Veeg omlaag op het beginscherm van de iPhone of druk op de Mac op `⌘Spatie` en typ een deel van de titel.
+
+## Als er iets ontbreekt
+
+- Controleer of de juiste **Werkruimte** is gekozen.
+- Taken die je hebt verwijderd, staan in de **Prullenmand**.
+- Titels en notities met end-to-end-versleuteling kunnen hier niet worden gelezen.
+- Een taak die je net op een ander apparaat hebt toegevoegd, verschijnt na de volgende synchronisatie. Zie [Synchroniseren en offline werken](sync-and-offline.md).

@@ -21,6 +21,10 @@ public enum DemoLanguage: String, CaseIterable, Sendable {
     case traditionalChinese = "zh-Hant"
     case arabic = "ar"
     case hindi = "hi"
+    case russian = "ru"
+    case turkish = "tr"
+    case dutch = "nl"
+    case polish = "pl"
 
     /// The demo for an interface in `locale`, or English when the demo isn't written in it.
     /// Chinese follows its script: zh-CN and zh-SG read Simplified, zh-TW, zh-HK and zh-MO
@@ -549,6 +553,138 @@ private struct DemoText {
                 ("पार्सल लॉकर", "उदाहरण मार्ग 12, नमूना नगर"),
                 ("हार्डवेयर की दुकान", "नमूना मार्ग 20, नमूना नगर"),
                 ("गार्डन सेंटर", "काल्पनिक मार्ग 8, नमूना नगर"),
+            ]
+        case .russian:
+            visit = "Зайти в Caschys Blog"
+            read = "Прочитать статью в Caschys Blog"
+            google = "Добавить Caschys Blog в предпочитаемые источники Google"
+            social = "Подписаться на Caschys Blog в соцсетях"
+            review = "Прочитать обзор перед следующей покупкой"
+            rss = "Добавить Caschys Blog в RSS-ридер"
+            latestArticles = "Последние статьи"
+            chooseSource = "Выбрать источник"
+            reviews = "Обзоры"
+            rssFeed = "RSS-лента"
+            home = "Дом"
+            tasks = [
+                .buyMilk: "Купить молоко", .renewPassport: "Продлить паспорт",
+                .callPlumber: "Позвонить сантехнику насчет протекающего крана на кухне",
+                .packGymBag: "Собрать сумку в спортзал", .dentist: "Прием у стоматолога",
+                .libraryBooks: "Вернуть книги в библиотеку", .waterPlants: "Полить цветы",
+            ]
+            taskLocations = [.renewPassport: "Паспортный стол", .libraryBooks: "Библиотека"]
+            labels = [.errands: "Дела в городе", .phone: "Звонки", .waiting: "Жду ответа от других"]
+            places = [
+                .postOffice: ("Почта", "ул. Примерная, 1, г. Образцовск"),
+                .gym: ("Спортзал", "пр. Образцовый, 5, г. Образцовск"),
+                .office: ("Офис", "ул. Условная, 10, г. Образцовск"),
+                .oldFlat: ("Старая квартира", "пер. Вымышленный, 7, г. Образцовск"),
+            ]
+            placeSearch = [
+                ("Почта", "ул. Примерная, 1, г. Образцовск"),
+                ("Почта на Рыночной площади", "Рыночная пл., 3, г. Образцовск"),
+                ("Постамат", "ул. Примерная, 12, г. Образцовск"),
+                ("Хозяйственный магазин", "пр. Образцовый, 20, г. Образцовск"),
+                ("Садовый центр", "ул. Условная, 8, г. Образцовск"),
+            ]
+        case .turkish:
+            visit = "Caschys Blog’u ziyaret et"
+            read = "Caschys Blog’da bir makale oku"
+            google = "Caschys Blog’u Google’da tercih edilen kaynak olarak ekle"
+            social = "Caschys Blog’u sosyal medyada takip et"
+            review = "Bir sonraki alışverişten önce bir inceleme oku"
+            rss = "Caschys Blog’u RSS okuyucuma ekle"
+            latestArticles = "Son makaleler"
+            chooseSource = "Kaynak seç"
+            reviews = "İncelemeler"
+            rssFeed = "RSS beslemesi"
+            home = "Ev"
+            tasks = [
+                .buyMilk: "Süt al", .renewPassport: "Pasaportu yenile",
+                .callPlumber: "Damlayan mutfak musluğu için tesisatçıyı ara", .packGymBag: "Spor çantasını hazırla",
+                .dentist: "Diş hekimi randevusu", .libraryBooks: "Kitapları kütüphaneye iade et",
+                .waterPlants: "Bitkileri sula",
+            ]
+            taskLocations = [.renewPassport: "Pasaport şubesi", .libraryBooks: "Kütüphane"]
+            labels = [.errands: "Dış işler", .phone: "Telefon", .waiting: "Başkalarından yanıt bekleniyor"]
+            places = [
+                .postOffice: ("Postane", "Örnek Sokak No: 1, Örnekşehir"),
+                .gym: ("Spor salonu", "Numune Caddesi No: 5, Örnekşehir"),
+                .office: ("Ofis", "Varsayım Yolu No: 10, Örnekşehir"),
+                .oldFlat: ("Eski daire", "Hayal Sokağı No: 7, Örnekşehir"),
+            ]
+            placeSearch = [
+                ("Postane", "Örnek Sokak No: 1, Örnekşehir"),
+                ("Pazar Meydanı Postanesi", "Pazar Meydanı No: 3, Örnekşehir"),
+                ("Kargo dolabı", "Örnek Sokak No: 12, Örnekşehir"),
+                ("Nalbur", "Numune Caddesi No: 20, Örnekşehir"),
+                ("Bahçe merkezi", "Varsayım Yolu No: 8, Örnekşehir"),
+            ]
+        case .dutch:
+            visit = "Caschys Blog bezoeken"
+            read = "Een artikel op Caschys Blog lezen"
+            google = "Caschys Blog als voorkeursbron toevoegen in Google"
+            social = "Caschys Blog volgen op sociale media"
+            review = "Een review lezen voor mijn volgende aankoop"
+            rss = "Caschys Blog toevoegen aan mijn RSS-lezer"
+            latestArticles = "Nieuwste artikelen"
+            chooseSource = "Kies bron"
+            reviews = "Reviews"
+            rssFeed = "RSS-feed"
+            home = "Thuis"
+            tasks = [
+                .buyMilk: "Melk kopen", .renewPassport: "Paspoort verlengen",
+                .callPlumber: "Loodgieter bellen over de lekkende keukenkraan", .packGymBag: "Sporttas inpakken",
+                .dentist: "Afspraak bij de tandarts", .libraryBooks: "Boeken terugbrengen naar de bibliotheek",
+                .waterPlants: "Planten water geven",
+            ]
+            taskLocations = [.renewPassport: "Gemeentehuis", .libraryBooks: "Bibliotheek"]
+            labels = [.errands: "Boodschappen", .phone: "Bellen", .waiting: "Wachten op anderen"]
+            places = [
+                .postOffice: ("Postkantoor", "Voorbeeldstraat 1, Voorbeeldstad"),
+                .gym: ("Sportschool", "Proeflaan 5, Voorbeeldstad"),
+                .office: ("Kantoor", "Fictieweg 10, Voorbeeldstad"),
+                .oldFlat: ("Oude flat", "Verzinsteeg 7, Voorbeeldstad"),
+            ]
+            placeSearch = [
+                ("Postkantoor", "Voorbeeldstraat 1, Voorbeeldstad"),
+                ("Postkantoor Marktplein", "Marktplein 3, Voorbeeldstad"),
+                ("Pakketautomaat", "Voorbeeldstraat 12, Voorbeeldstad"),
+                ("IJzerhandel", "Proeflaan 20, Voorbeeldstad"),
+                ("Tuincentrum", "Fictieweg 8, Voorbeeldstad"),
+            ]
+        case .polish:
+            visit = "Odwiedzić Caschys Blog"
+            read = "Przeczytać artykuł na Caschys Blog"
+            google = "Dodać Caschys Blog jako preferowane źródło w Google"
+            social = "Obserwować Caschys Blog w mediach społecznościowych"
+            review = "Przeczytać recenzję przed następnym zakupem"
+            rss = "Dodać Caschys Blog do czytnika RSS"
+            latestArticles = "Najnowsze artykuły"
+            chooseSource = "Wybierz źródło"
+            reviews = "Recenzje"
+            rssFeed = "Kanał RSS"
+            home = "Dom"
+            tasks = [
+                .buyMilk: "Kupić mleko", .renewPassport: "Wyrobić nowy paszport",
+                .callPlumber: "Zadzwonić do hydraulika w sprawie cieknącego kranu w kuchni",
+                .packGymBag: "Spakować torbę na siłownię", .dentist: "Wizyta u dentysty",
+                .libraryBooks: "Oddać książki do biblioteki", .waterPlants: "Podlać kwiaty",
+            ]
+            taskLocations = [.renewPassport: "Biuro paszportowe", .libraryBooks: "Biblioteka"]
+            labels = [.errands: "Sprawy na mieście", .phone: "Telefony", .waiting: "Czekam na odpowiedź innych"]
+            places = [
+                .postOffice: ("Poczta", "ul. Przykładowa 1, Wzorowo"),
+                .gym: ("Siłownia", "al. Wzorcowa 5, Wzorowo"),
+                .office: ("Biuro", "ul. Umowna 10, Wzorowo"),
+                .oldFlat: ("Stare mieszkanie", "ul. Zmyślona 7, Wzorowo"),
+            ]
+            placeSearch = [
+                ("Poczta", "ul. Przykładowa 1, Wzorowo"),
+                ("Poczta przy Rynku", "Rynek 3, Wzorowo"),
+                ("Paczkomat", "ul. Przykładowa 12, Wzorowo"),
+                ("Sklep żelazny", "al. Wzorcowa 20, Wzorowo"),
+                ("Centrum ogrodnicze", "ul. Umowna 8, Wzorowo"),
             ]
         }
     }

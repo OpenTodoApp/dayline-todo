@@ -241,8 +241,8 @@ terms and repeat-rule grammar as in Spanish stay in English.
 
 The [27 offline articles](help/README.md) and onboarding demo follow the interface
 language in English, German, Simplified Chinese, Traditional Chinese, Spanish, French,
-Italian, Brazilian Portuguese, Japanese, Korean, Arabic and Hindi. Other languages
-fall back to English.
+Italian, Brazilian Portuguese, Japanese, Korean, Arabic, Hindi, Russian, Turkish, Dutch
+and Polish. Other languages fall back to English.
 
 An explicit Chinese script takes priority. When only a region is available, Taiwan,
 Hong Kong and Macao use Traditional Chinese. Mainland China and Singapore use
