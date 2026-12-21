@@ -858,7 +858,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "كل %lld يوم"
+            "value" : "الفاصل بالأيام: %lld"
           }
         },
         "de" : {
@@ -936,7 +936,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "كل %lld شهر"
+            "value" : "الفاصل بالأشهر: %lld"
           }
         },
         "de" : {
@@ -1014,7 +1014,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "كل %lld أسبوع"
+            "value" : "الفاصل بالأسابيع: %lld"
           }
         },
         "de" : {
@@ -1092,7 +1092,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "كل %1$lld أسبوع، %2$@"
+            "value" : "%2$@، الفاصل بالأسابيع: %1$lld"
           }
         },
         "de" : {
@@ -1170,7 +1170,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "كل %lld سنة"
+            "value" : "الفاصل بالسنوات: %lld"
           }
         },
         "de" : {

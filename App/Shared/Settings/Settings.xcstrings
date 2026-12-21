@@ -9587,7 +9587,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "مسح"
+            "value" : "شفاف"
           }
         },
         "de" : {
@@ -9605,43 +9605,43 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Borrar"
+            "value" : "Transparente"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Effacer"
+            "value" : "Transparent"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "साफ़ करें"
+            "value" : "पारदर्शी"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cancella"
+            "value" : "Trasparente"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "消去"
+            "value" : "透明"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "지우기"
+            "value" : "투명"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Limpar"
+            "value" : "Transparente"
           }
         },
         "zh-Hans" : {
@@ -9653,7 +9653,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "清除"
+            "value" : "透明"
           }
         }
       }

@@ -105,6 +105,22 @@ struct LocalizationTests {
         #expect(chinese(.overdueForDays, 3) == "已逾期 3 天")
     }
 
+    @Test("Chinese script overrides the region, which otherwise selects the catalog")
+    func chineseScripts() {
+        for identifier in ["zh_TW", "zh_HK", "zh-Hant_CN"] {
+            #expect(Localizer(locale: Locale(identifier: identifier))(.undoSkip) == "還原略過")
+        }
+        for identifier in ["zh_CN", "zh-Hans_TW"] {
+            #expect(Localizer(locale: Locale(identifier: identifier))(.undoSkip) == "撤销跳过")
+        }
+    }
+
+    @Test("Arabic and Hindi load localized task actions")
+    func arabicAndHindiCatalogs() {
+        #expect(Localizer(locale: Locale(identifier: "ar_EG"))(.complete) == "إكمال")
+        #expect(Localizer(locale: Locale(identifier: "hi_IN"))(.complete) == "पूरा करें")
+    }
+
     @Test("Brazilian Portuguese uses its regional catalog")
     func brazilianPortugueseCatalog() {
         #expect(Localizer.catalogLanguage(for: Locale(identifier: "pt_BR")) == "pt-BR")

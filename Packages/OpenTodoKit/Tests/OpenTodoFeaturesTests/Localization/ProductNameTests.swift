@@ -45,6 +45,15 @@ struct ProductNameTests {
         "OpenTodo 서버", "OpenTodo 웹 앱", "OpenTodo 계정", "OpenTodo 토큰", "OpenTodo 조직",
         "OpenTodo에서 가져왔습니다", "브라우저에서 OpenTodo를 열", "OpenTodo에서 Full access",
         "OpenTodo에서 모든 작업 공간", "OpenTodo에서 만든 프로젝트",
+        "OpenTodo 伺服器", "OpenTodo 網頁 App", "OpenTodo 帳號", "OpenTodo 權杖", "OpenTodo 組織",
+        "改編自 OpenTodo", "在瀏覽器中打開 OpenTodo", "在 OpenTodo 中建立",
+        "خادم OpenTodo", "خوادم OpenTodo", "حساب OpenTodo", "تطبيق الويب OpenTodo",
+        "رمز OpenTodo", "رمز API لـ OpenTodo", "رمز API الخاص بـ OpenTodo", "مؤسسة OpenTodo",
+        "مقتبس من OpenTodo", "تفتح به OpenTodo في متصفحك", "Full access في OpenTodo",
+        "مساحات العمل في OpenTodo", "تنشئها في OpenTodo",
+        "OpenTodo सर्वर", "OpenTodo वेब ऐप", "OpenTodo अकाउंट", "OpenTodo टोकन",
+        "OpenTodo संगठन", "लॉजिक OpenTodo से लिया", "ब्राउज़र में OpenTodo खोलते",
+        "OpenTodo में Full access", "OpenTodo में सभी वर्कस्पेस", "OpenTodo में जो प्रोजेक्ट",
     ]
 
     private struct Entry {

@@ -168,9 +168,16 @@ covers 0, so it keeps `%lld`. A monthly weekday rule reads “हर मही�
 such weekday of the month. The same web app terms and repeat-rule grammar as in Spanish stay
 in English.
 
-## Not localized
+## Help and demo data
 
-- Dayline Help articles (`OpenTodoFeatures/Help/Guide`) exist in English and German only;
-  other languages see English.
-- The demo data and fixtures are English or German.
-- Quick Add's local date grammar reads English and German, as the server's does.
+The [27 offline articles](help/README.md) and onboarding demo follow the interface
+language in English, German, Simplified Chinese, Spanish, French and Italian. Other
+languages fall back to English. Chinese selection respects the script, so a Traditional
+Chinese interface currently gets English articles and demo data.
+
+The demo keeps the same dates, task relationships and links in every language. Linked
+blog posts are in German. Automated sample fixtures remain in English and German.
+
+Quick Add's local parser recognizes English and German date expressions. The translated
+guides keep working expressions in the examples and translate the surrounding instructions
+and project names. `HelpGuideTests` checks the examples against the parser.

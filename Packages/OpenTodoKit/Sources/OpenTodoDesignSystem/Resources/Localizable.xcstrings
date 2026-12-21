@@ -929,7 +929,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "منذ %lld يوم"
+            "value": "منذ %lld من الأيام"
           }
         },
         "de": {
@@ -1083,7 +1083,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "متأخرة %lld يوم"
+            "value": "أيام التأخير: %lld"
           }
         },
         "de": {
@@ -2931,7 +2931,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الموعد النهائي بعد %lld يوم"
+            "value": "الأيام المتبقية حتى الموعد النهائي: %lld"
           }
         },
         "de": {
@@ -3008,7 +3008,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "انقضى الموعد النهائي منذ %lld يوم"
+            "value": "انقضى الموعد النهائي منذ %lld من الأيام"
           }
         },
         "de": {
@@ -3855,7 +3855,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "بعد %lld يوم"
+            "value": "الأيام المتبقية: %lld"
           }
         },
         "de": {
@@ -5087,7 +5087,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "متأخرة منذ %lld يوم"
+            "value": "متأخرة منذ %lld من الأيام"
           }
         },
         "de": {
@@ -5318,7 +5318,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "انقضى منذ %lld يوم"
+            "value": "انقضى منذ %lld من الأيام"
           }
         },
         "de": {
