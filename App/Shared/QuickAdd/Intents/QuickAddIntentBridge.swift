@@ -29,6 +29,8 @@ final class QuickAddIntentBridge {
     static let shared = QuickAddIntentBridge()
 
     @ObservationIgnored private var target = FollowedRepository()
+    /// How often an open account's repository was closed or replaced by another account's.
+    @ObservationIgnored private var closings = 0
     /// Increases with every request to open Quick Add; windows observe it.
     private(set) var openRequestCount = 0
     @ObservationIgnored private var hasPendingOpenRequest = false
@@ -94,9 +96,17 @@ final class QuickAddIntentBridge {
     /// ``intentTarget`` once it is known whether there is one: the system starts the app for
     /// an intent, which then runs while the account's database is still opening. That is not
     /// "signed out".
+    ///
+    /// An intent never moves on to another account while it waits (issue #60): `nil` when the
+    /// account open at its start is not the open one any more, or when one opened and closed
+    /// meanwhile. An account whose database was still opening at the start is used.
     func readyTarget() async -> IntentTarget? {
+        let started = intentTarget?.owner
+        let closings = closings
         await waitForAccount?()
-        return intentTarget
+        guard let target = intentTarget else { return nil }
+        if let started { return target.owner == started ? target : nil }
+        return closings == self.closings ? target : nil
     }
 
     /// Queries may suspend while the database opens or the local copy is read. Do not
@@ -127,6 +137,7 @@ final class QuickAddIntentBridge {
     /// repository, or `nil` while signed out. `owner` is whose data it holds. Called by the
     /// app.
     func follow(_ repository: (any Repository)?, owner: RouteOwner = .fixtures) {
+        if let open = target.target, repository == nil || open.owner != owner { closings += 1 }
         target.follow(repository, owner: owner)
         onRepositoryChange?()
     }

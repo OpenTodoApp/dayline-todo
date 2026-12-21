@@ -255,6 +255,9 @@ public final class ReminderResponseHandler {
     private var repository: (any Repository)?
     private var sync: (@MainActor () async -> Void)?
     private var hasFollowed = false
+    /// Counts the changes of ``account``: an account closed and opened again is another
+    /// opening, with another repository.
+    private var opening = 0
     private var waitingForAccount: [UUID: CheckedContinuation<Void, Never>] = [:]
     private let center: any ReminderNotificationCenter
     private let reschedule: @MainActor () async -> Void
@@ -309,6 +312,7 @@ public final class ReminderResponseHandler {
     ) {
         let account = repository == nil ? nil : account
         if account != self.account {
+            opening += 1
             router.clear()
             if hasFollowed, let followUps {
                 let previous = followUpRemoval
@@ -456,14 +460,16 @@ public final class ReminderResponseHandler {
         _ request: ReminderNotificationRequest, of account: AccountID, in repository: any Repository
     ) async -> (ReminderResponseOutcome, TaskItem?) {
         let taskID = request.taskID
+        let current = opening
         guard let task = try? await repository.currentTask(taskID), !task.isDeleted else {
             return (.ignored(.taskGone), nil)
         }
-        return (await complete(task, request: request, of: account, in: repository), task)
+        return (await complete(task, request: request, of: account, in: repository, opening: current), task)
     }
 
     private func complete(
-        _ task: TaskItem, request: ReminderNotificationRequest, of account: AccountID, in repository: any Repository
+        _ task: TaskItem, request: ReminderNotificationRequest, of account: AccountID, in repository: any Repository,
+        opening current: Int
     ) async -> ReminderResponseOutcome {
         let taskID = task.id
         if task.isCompleted {
@@ -481,9 +487,10 @@ public final class ReminderResponseHandler {
             guard stillFires else { return .ignored(.occurrenceMoved) }
         }
         let date = now()
-        guard let commands = try? await SubtreeCompletion.commands(completing: task, at: date, repository: repository),
-            self.account == account
+        guard let commands = try? await SubtreeCompletion.commands(completing: task, at: date, repository: repository)
         else { return .ignored(.notStored) }
+        // Closed (or another account opened) while the task was read: nothing is written.
+        guard current == opening else { return .ignored(.otherAccount) }
         // The task first; when it is not stored, none of its subtasks is completed (the
         // same rule as the list's checkmark). A subtask that fails stays open.
         for (index, command) in commands.enumerated() {
@@ -524,7 +531,12 @@ public final class ReminderResponseHandler {
         await makeRoom(for: snooze)
         guard request.accountID == account else { return .ignored(.otherAccount) }
         await center.addSnooze(showsTitles() ? snooze : snooze.hidingTask())
-        guard request.accountID == account else { return .ignored(.otherAccount) }
+        guard request.accountID == account else {
+            // Its account closed while the system took it, after that account's pending
+            // notifications were removed: it would fire for an account that is not open.
+            await center.removePending([snooze.identifier])
+            return .ignored(.otherAccount)
+        }
         await reschedule()
         return .snoozed(taskID, until: until)
     }
@@ -573,6 +585,8 @@ extension ReminderResponseHandler {
             return
         }
         follow(repository, account: account) { @MainActor in
+            // The session's sync is the open account's: never another one's for this button.
+            guard session.account?.id == account else { return }
             guard BackgroundSyncGate.mayRun(isAttached: session.sync.isAttached, status: session.account?.status)
             else { return }
             // A notification's action is not the user's sync request: it waits for the

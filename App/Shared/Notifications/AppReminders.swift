@@ -61,6 +61,9 @@ final class AppReminders {
     private(set) var privacy = IntegrationPrivacy.legacy
     /// The session of the last ``follow(_:session:)``, followed again when ``privacy`` changes.
     private var followedSession: AccountSession?
+    /// Whose repository ``repository`` is: the session names the next account before its
+    /// repository is followed.
+    private var followedAccount: String?
     /// Whether the follow-ups, team and location notifications may name tasks, projects and
     /// places: off while ``privacy`` redacts, whatever Show Task Titles says.
     private let titleGate: NotificationTitleGate
@@ -196,6 +199,7 @@ final class AppReminders {
     func follow(_ repository: (any Repository)?, session: AccountSession?) {
         self.repository = repository
         followedSession = session
+        followedAccount = repository == nil ? nil : session?.account?.id.rawValue
         // Issue #81: what the policy allows for the open account. Without a repository there
         // is nothing to show either way.
         let disclosure: IntegrationPrivacy.Disclosure =
@@ -237,7 +241,7 @@ final class AppReminders {
     /// the team, follow-up and location notifications delivered under the previous policy
     /// (the reminders' own are removed by ``ReminderCoordinator``).
     func applyPrivacy(_ privacy: IntegrationPrivacy) {
-        let account = followedSession?.account?.id.rawValue
+        let account = followedAccount
         let previous = self.privacy.disclosure(for: account)
         self.privacy = privacy
         let next = privacy.disclosure(for: account)
@@ -249,6 +253,9 @@ final class AppReminders {
             location.follow(nil)
             #endif
         }
+        // A switch is under way: this repository is not the session's account's, and must not
+        // be followed under its name. The next account is followed under the new policy.
+        guard followedSession?.account?.id.rawValue == followedAccount else { return }
         follow(repository, session: followedSession)
     }
 

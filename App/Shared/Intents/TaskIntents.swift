@@ -329,10 +329,12 @@ struct OpenInboxIntent: AppIntent {
 extension QuickAddIntentBridge {
     /// ``readyTarget()``, or the reason there is none: no account is signed in
     /// (``TaskIntentError/signedOut``), or the signed-in account's data can't be opened right
-    /// now (``TaskIntentError/accountUnavailable``, December 2026 audit, D-3).
+    /// now (``TaskIntentError/accountUnavailable``, December 2026 audit, D-3), also when
+    /// another account opened while the intent waited (issue #60).
     func requiredTarget() async throws -> IntentTarget {
         if let target = await readyTarget() { return target }
-        throw isAccountDataPending?() == true ? TaskIntentError.accountUnavailable : TaskIntentError.signedOut
+        let isSignedIn = isAccountDataPending?() == true || intentTarget != nil
+        throw isSignedIn ? TaskIntentError.accountUnavailable : TaskIntentError.signedOut
     }
 }
 

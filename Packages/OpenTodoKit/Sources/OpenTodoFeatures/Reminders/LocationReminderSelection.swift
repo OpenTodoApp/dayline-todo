@@ -1,4 +1,5 @@
 import Foundation
+import OpenTodoCredentials
 import OpenTodoModel
 
 // Location reminders on the iPhone (WP-46, issue #93): which `arrive` and `leave` reminders
@@ -58,6 +59,8 @@ public struct WatchedRegion: Hashable, Sendable {
     /// Every region identifier this client uses starts with it.
     public static let identifierPrefix = "opentodo.region."
 
+    /// The account whose reminder it is (issue #60); `nil` only without a known account.
+    public var accountID: AccountID?
     public var reminderID: ReminderID
     public var taskID: TaskID
     public var direction: LocationReminderDirection
@@ -73,8 +76,9 @@ public struct WatchedRegion: Hashable, Sendable {
 
     public init(
         reminderID: ReminderID, taskID: TaskID, direction: LocationReminderDirection, center: Coordinate,
-        radiusMeters: Int, taskTitle: String? = nil, placeName: String? = nil
+        radiusMeters: Int, taskTitle: String? = nil, placeName: String? = nil, accountID: AccountID? = nil
     ) {
+        self.accountID = accountID
         self.reminderID = reminderID
         self.taskID = taskID
         self.direction = direction
@@ -84,18 +88,41 @@ public struct WatchedRegion: Hashable, Sendable {
         self.placeName = placeName
     }
 
-    /// `opentodo.region.<reminder id>`: one region per reminder, because each reminder
-    /// has its own radius. Reminder IDs never contain a character that needs escaping.
-    public var identifier: String { Self.identifier(for: reminderID) }
+    /// `opentodo.region.a1.<account>.<reminder id>`: one region per reminder, because each
+    /// reminder has its own radius. It names the account (issue #60): two accounts can hold
+    /// the same reminder ID, and the system may report a crossing of one's circle once the
+    /// other is open. Without an account, as earlier builds wrote it,
+    /// `opentodo.region.<reminder id>`.
+    public var identifier: String { Self.identifier(for: reminderID, account: accountID) }
 
-    public static func identifier(for reminderID: ReminderID) -> String {
-        identifierPrefix + reminderID.rawValue
+    /// The start of an identifier that names its account, after ``identifierPrefix``.
+    private static let ownedMark = "a1."
+
+    public static func identifier(for reminderID: ReminderID, account: AccountID? = nil) -> String {
+        guard let account else { return identifierPrefix + reminderID.rawValue }
+        // Base64 has no dot, so the first one ends the account.
+        let owner = Data(account.rawValue.utf8).base64EncodedString()
+        return identifierPrefix + ownedMark + owner + "." + reminderID.rawValue
     }
 
     /// The reminder a region identifier names, or `nil` when it is not one of this client's.
     public static func reminderID(fromIdentifier identifier: String) -> ReminderID? {
-        guard identifier.hasPrefix(identifierPrefix), identifier.count > identifierPrefix.count else { return nil }
-        return ReminderID(String(identifier.dropFirst(identifierPrefix.count)))
+        target(fromIdentifier: identifier)?.reminderID
+    }
+
+    /// The reminder a region identifier names and its account; no account in an earlier
+    /// build's identifier. `nil` when it is not one of this client's, or damaged.
+    public static func target(fromIdentifier identifier: String) -> (accountID: AccountID?, reminderID: ReminderID)? {
+        guard identifier.hasPrefix(identifierPrefix) else { return nil }
+        let rest = identifier.dropFirst(identifierPrefix.count)
+        guard !rest.isEmpty else { return nil }
+        guard rest.hasPrefix(ownedMark) else { return (nil, ReminderID(String(rest))) }
+        let owned = rest.dropFirst(ownedMark.count)
+        let parts = owned.split(separator: ".", maxSplits: 1, omittingEmptySubsequences: false)
+        guard parts.count == 2, !parts[1].isEmpty, let data = Data(base64Encoded: String(parts[0])), !data.isEmpty,
+            let owner = String(data: data, encoding: .utf8)
+        else { return nil }
+        return (AccountID(rawValue: owner), ReminderID(String(parts[1])))
     }
 
     /// The circle as the monitor holds it.
@@ -164,8 +191,8 @@ public enum LocationReminderSelection {
     /// (a valid `arrive` or `leave` reminder, not deleted, not dismissed, on an open task
     /// that is not deleted, with a readable point) and the task's project chain not in the
     /// Trash and not archived (``ReminderSelection/isProjectChainShown(_:projects:)``). One region per
-    /// reminder, ordered by reminder ID.
-    public static func armed(_ snapshot: ReminderSnapshot) -> [WatchedRegion] {
+    /// reminder, ordered by reminder ID; each names `account`, whose snapshot it is.
+    public static func armed(_ snapshot: ReminderSnapshot, account: AccountID? = nil) -> [WatchedRegion] {
         let tasks = Dictionary(snapshot.tasks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let projects = Dictionary(snapshot.projects.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let places = Dictionary(snapshot.places.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
@@ -179,7 +206,8 @@ public enum LocationReminderSelection {
             else { return nil }
             return WatchedRegion(
                 reminderID: reminder.id, taskID: task.id, direction: direction, center: center, radiusMeters: radius,
-                taskTitle: task.isTitleEncrypted ? nil : task.title, placeName: location.name ?? location.address)
+                taskTitle: task.isTitleEncrypted ? nil : task.title, placeName: location.name ?? location.address,
+                accountID: account)
         }
         return regions.sorted { $0.reminderID < $1.reminderID }
     }

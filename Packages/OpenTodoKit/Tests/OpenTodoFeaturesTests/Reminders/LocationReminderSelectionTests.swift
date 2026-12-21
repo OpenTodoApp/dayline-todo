@@ -1,4 +1,5 @@
 import Foundation
+import OpenTodoCredentials
 import OpenTodoModel
 import Testing
 @testable import OpenTodoFeatures
@@ -39,6 +40,24 @@ struct LocationReminderSelectionTests {
         #expect(leave?.placeName == "Post office")
         #expect(leave?.taskTitle == "Task t")
         #expect(leave?.identifier == "opentodo.region.leave")
+    }
+
+    @Test("A circle's identifier names its account and reminder; an earlier build's names no account")
+    func identifiers() {
+        let account = AccountID(rawValue: "local.1/ä")
+        let owned = WatchedRegion.identifier(for: "r.1", account: account)
+        #expect(owned != WatchedRegion.identifier(for: "r.1", account: AccountID(rawValue: "local-2")))
+        let target = WatchedRegion.target(fromIdentifier: owned)
+        #expect(target?.accountID == account)
+        #expect(target?.reminderID == "r.1")
+        #expect(WatchedRegion.reminderID(fromIdentifier: owned) == "r.1")
+        let unowned = WatchedRegion.target(fromIdentifier: "opentodo.region.r1")
+        #expect(unowned?.accountID == nil)
+        #expect(unowned?.reminderID == "r1")
+        for damaged in ["", "a1.", "a1.%%.r", "a1.YQ==."] {
+            #expect(WatchedRegion.reminderID(fromIdentifier: WatchedRegion.identifierPrefix + damaged) == nil)
+        }
+        #expect(WatchedRegion.reminderID(fromIdentifier: "other.r1") == nil)
     }
 
     @Test("A task in a project in the Trash, or an unknown project, is not watched")

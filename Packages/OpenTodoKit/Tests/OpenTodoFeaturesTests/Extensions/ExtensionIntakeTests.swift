@@ -179,7 +179,7 @@ struct ExtensionIntakeTests {
         #expect((await currentValue(of: repository.search("Buy stamps")) ?? []).count == 1)
     }
 
-    @Test("Commands of another account, unknown tasks, repeating tasks and empty titles are dropped, reopens too")
+    @Test("Commands of a signed-out account, unknown tasks, repeating tasks and empty titles are dropped, reopens too")
     func dropped() async throws {
         let folders = Folders()
         defer { folders.cleanUp() }
@@ -189,9 +189,6 @@ struct ExtensionIntakeTests {
         series.serverFacts.recurrence = "every day"
         #expect(series.canChangeCompletion)
         let repository = makeIntakeRepository(extra: [series])
-        // The widgets show this account: nobody else can take another account's command in.
-        try folders.container.writeState(
-            SharedTodayState(account: SharedAccount(id: account), today: TodaySnapshot(generatedAt: now, items: [])))
         let commands = [
             complete(T.callPlumber.en, account: "someone-else"),
             complete("unknown-task"),
@@ -201,6 +198,14 @@ struct ExtensionIntakeTests {
             ExtensionCommand(accountID: account, action: .reopen("series"), issuedAt: now, source: .widget),
         ]
         for command in commands { try folders.container.enqueue(command) }
+        // Signed out: nobody can take its command in any more. The copy is one left over from
+        // an earlier build, for retiring removes the queued ones.
+        let file = "\(commands[0].id.rawValue).json"
+        let copy = try Data(contentsOf: folders.container.url.appendingPathComponent("completions/\(file)"))
+        #expect(try folders.container.retire("someone-else") { _ in true })
+        let queue = folders.container.url.appendingPathComponent("queue", isDirectory: true)
+        try FileManager.default.createDirectory(at: queue, withIntermediateDirectories: true)
+        try copy.write(to: queue.appendingPathComponent(file))
 
         let report = await intake(folders, repository).takeIn()
         #expect(Set(report.dropped) == Set(commands.map(\.id)))
@@ -210,7 +215,7 @@ struct ExtensionIntakeTests {
         #expect(await currentValue(of: repository.task("series"))??.isCompleted == false)
     }
 
-    @Test("Two accounts with the same task ID: a completion queued for A is never performed on B, nor replayed")
+    @Test("Two accounts with the same task ID: a completion queued for A waits for A and is never performed on B")
     func identicalIDsAcrossAccounts() async throws {
         let folders = Folders()
         defer { folders.cleanUp() }
@@ -229,20 +234,22 @@ struct ExtensionIntakeTests {
         let intakeB = ExtensionCommandIntake(
             container: folders.container, accountID: "account-b", repository: b, ledgerFile: ledgerB, now: { now })
         let report = await intakeB.takeIn()
-        #expect(report.dropped == [forA.id])
+        #expect(report.dropped.isEmpty, "A is still enrolled: its save is not lost (issue #60)")
         #expect(report.stored == [forB.id])
         #expect(await b.task(T.callPlumber.en)?.isCompleted == false, "B's task with A's task ID stays open")
         #expect(await b.task(T.buyMilk.en)?.isCompleted == true)
         #expect(await intakeB.takenInCommandIDs == [forB.id], "A's command is not in B's ledger")
-        #expect(folders.container.queuedCommands().isEmpty)
+        #expect(folders.container.queuedCommands() == [forA])
 
-        // Back on A: the stale completion is gone, not kept for A's return; B's is not A's.
+        // Back on A: its completion is taken in, once, on A only; B's is not A's.
         let back = await ExtensionCommandIntake(
             container: folders.container, accountID: "account-a", repository: a, ledgerFile: folders.ledger,
             now: { now }
         ).takeIn()
-        #expect(back == ExtensionIntakeReport())
-        #expect(await a.task(T.callPlumber.en)?.isCompleted == false)
+        #expect(back.stored == [forA.id])
+        #expect(folders.container.queuedCommands().isEmpty)
+        #expect(await a.task(T.callPlumber.en)?.isCompleted == true)
+        #expect(await b.task(T.callPlumber.en)?.isCompleted == false)
         #expect(await a.task(T.buyMilk.en)?.isCompleted == false)
     }
 

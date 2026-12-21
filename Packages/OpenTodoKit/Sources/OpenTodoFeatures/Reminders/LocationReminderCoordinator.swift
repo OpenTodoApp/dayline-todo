@@ -93,9 +93,12 @@ public enum LocationReminderActionOutcome: Hashable, Sendable {
 /// (``LocationCrossing``); the reminder is read again from the local copy at that moment,
 /// so one completed, dismissed or deleted meanwhile never fires.
 ///
-/// **Accounts.** ``follow(_:)`` with another account picks for it (the other
-/// account's circles go, since none of its reminders is armed here); with `nil` (signed
-/// out, fixture data) every circle and every delivered location notification is removed.
+/// **Accounts.** ``follow(_:)`` with another account picks for it: the other account's
+/// circles go, since each names its account (``WatchedRegion/identifier``), and so do its
+/// delivered notifications. A crossing counts only for the account its circle names, also
+/// when it is reported late or waited while no account was open (issue #60). With `nil`
+/// (signed out, fixture data) every circle and every delivered location notification is
+/// removed.
 /// ``pause()`` keeps the circles while the account is stored but its data cannot be read
 /// yet (a launch before the first unlock): reports wait until it opens.
 ///
@@ -132,8 +135,16 @@ public final class LocationReminderCoordinator {
     private var waitingPick: Task<Void, Never>?
     private var reminderChanges: Task<Void, Never>?
     private var generation = 0
+    /// Counts the changes of the open account. Following the same account again (a changed
+    /// privacy policy) is not one.
+    private var opening = 0
     private var lastArmed: [WatchedRegion]?
     private var forcePick = false
+    /// The last account followed, also while paused: another one removes its notifications.
+    private var lastAccountID: AccountID?
+    /// Whether a circle of an earlier build, which names no account, can still be reported:
+    /// until the first pick of this launch replaced them.
+    private var acceptsUnownedEvents = true
 
     public init(
         settings: LocationReminderSettingsModel, monitor: any LocationRegionMonitor,
@@ -158,12 +169,14 @@ public final class LocationReminderCoordinator {
     /// was open are handled first for the new one, then the places are picked.
     public func follow(_ account: LocationReminderAccount?) {
         generation += 1
+        if account == nil || self.account == nil || account?.id != self.account?.id { opening += 1 }
         self.account = account
         reminderChanges?.cancel()
         reminderChanges = nil
         waitingPick = nil
         lastArmed = nil
         guard let account else {
+            lastAccountID = nil
             pendingEvents = []
             lastPosition = nil
             pick = LocationReminderPick()
@@ -171,6 +184,10 @@ public final class LocationReminderCoordinator {
             enqueue { coordinator in await coordinator.stopWatching(removingNotifications: true) }
             return
         }
+        if let lastAccountID, lastAccountID != account.id {
+            enqueue { coordinator in await coordinator.notifications.removeAll() }
+        }
+        lastAccountID = account.id
         let waiting = pendingEvents
         pendingEvents = []
         for event in waiting {
@@ -190,6 +207,7 @@ public final class LocationReminderCoordinator {
     /// reports wait for ``follow(_:)``.
     public func pause() {
         generation += 1
+        opening += 1
         account = nil
         reminderChanges?.cancel()
         reminderChanges = nil
@@ -299,7 +317,7 @@ public final class LocationReminderCoordinator {
         guard let snapshot = try? await account.source.reminderSnapshot(), current == generation,
             settings.status.isWatching
         else { return }
-        let armed = LocationReminderSelection.armed(snapshot)
+        let armed = LocationReminderSelection.armed(snapshot, account: account.id)
         guard force || armed != lastArmed else { return }
         lastArmed = armed
         settings.setArmedCount(armed.count)
@@ -311,14 +329,24 @@ public final class LocationReminderCoordinator {
         let position = lastPosition
         let pick = LocationReminderSelection.nearest(armed, to: position)
         self.pick = pick
-        let plan = LocationRegionPlan.diff(
-            monitored: await monitor.monitoredRegions(), wanted: pick.watched, position: position)
+        let monitored = await monitor.monitoredRegions()
+        let plan = LocationRegionPlan.diff(monitored: monitored, wanted: pick.watched, position: position)
         guard current == generation else { return }
         if !plan.remove.isEmpty { await monitor.remove(plan.remove) }
         if !plan.add.isEmpty { await monitor.add(plan.add) }
+        // An earlier build's circles are gone from here on.
+        let replacesUnowned = acceptsUnownedEvents
+        acceptsUnownedEvents = false
         var log = account.firings.load()
         for addition in plan.add {
             guard let id = WatchedRegion.reminderID(fromIdentifier: addition.region.identifier) else { continue }
+            // The same circle under an earlier build's identifier: the side last seen still
+            // counts when the position does not tell.
+            if replacesUnowned, addition.assumed == nil {
+                var unowned = addition.region
+                unowned.identifier = WatchedRegion.identifier(for: id)
+                if monitored.contains(where: { $0.isSameCircle(as: unowned) }) { continue }
+            }
             log.setState(addition.assumed, for: id)
         }
         log.prune(watched: Set(pick.watched.map(\.reminderID)), now: now())
@@ -341,7 +369,13 @@ public final class LocationReminderCoordinator {
             pendingEvents.append(event)
             return
         }
-        guard let reminderID = WatchedRegion.reminderID(fromIdentifier: event.identifier) else { return }
+        guard let (owner, reminderID) = WatchedRegion.target(fromIdentifier: event.identifier) else { return }
+        // Another account's circle: reported late, or kept while no account was open.
+        if owner != account.id {
+            // An earlier build named no account. Its circle can only be the open account's
+            // when that account watched this reminder before.
+            guard owner == nil, acceptsUnownedEvents, account.firings.load().state(reminderID) != nil else { return }
+        }
         let current = generation
         await settings.refresh()
         guard current == generation else { return }
@@ -351,7 +385,7 @@ public final class LocationReminderCoordinator {
         let snapshot = settings.status.isWatching ? try? await account.source.reminderSnapshot() : nil
         guard current == generation else { return }
         let region = snapshot.flatMap { snapshot in
-            LocationReminderSelection.armed(snapshot).first { $0.reminderID == reminderID }
+            LocationReminderSelection.armed(snapshot, account: account.id).first { $0.reminderID == reminderID }
         }
         var outcome = LocationCrossing.Outcome.ignored
         if let region, settings.status.isWatching {
@@ -374,11 +408,12 @@ public final class LocationReminderCoordinator {
         occurrence: CalendarDay?
     ) async -> LocationReminderActionOutcome {
         guard let repository = account?.repository else { return .notFound }
+        // Another account (or none) opened while the button's work waited: nothing is written.
+        let current = opening
         switch action {
         case .done:
-            let current = generation
-            let (outcome, task) = await complete(taskID, occurrence: occurrence, in: repository)
-            if current == generation,
+            let (outcome, task) = await complete(taskID, occurrence: occurrence, in: repository, opening: current)
+            if current == opening,
                 var followUp = ReminderFollowUpRequest(after: outcome, task: task, showsTitles: showsTitles())
             {
                 followUp.accountID = account?.id
@@ -391,6 +426,7 @@ public final class LocationReminderCoordinator {
                 return .notFound
             }
             guard let command = Command.dismissReminder(reminder, at: now()) else { return .unchanged }
+            guard current == opening else { return .notFound }
             do {
                 _ = try await repository.perform(command)
                 return .dismissed
@@ -402,20 +438,20 @@ public final class LocationReminderCoordinator {
 
     /// The outcome, and the task as stored when Done was used (for the follow-up).
     private func complete(
-        _ taskID: TaskID, occurrence: CalendarDay?, in repository: any Repository
+        _ taskID: TaskID, occurrence: CalendarDay?, in repository: any Repository, opening: Int
     ) async -> (LocationReminderActionOutcome, TaskItem?) {
         let stored: TaskItem?
         do { stored = try await repository.currentTask(taskID) } catch { return (.notStored, nil) }
         guard let task = stored, !task.isDeleted else {
             return (.notFound, nil)
         }
-        return (await complete(task, occurrence: occurrence, in: repository), task)
+        return (await complete(task, occurrence: occurrence, in: repository, opening: opening), task)
     }
 
     /// The same commands as completing in a list (``SubtreeCompletion``); a repeating
     /// task's `complete` goes to the server as an occurrence action (issue #221).
     private func complete(
-        _ task: TaskItem, occurrence: CalendarDay?, in repository: any Repository
+        _ task: TaskItem, occurrence: CalendarDay?, in repository: any Repository, opening current: Int
     ) async -> LocationReminderActionOutcome {
         if task.isCompleted { return .unchanged }
         if task.isRecurring {
@@ -425,6 +461,7 @@ public final class LocationReminderCoordinator {
         let date = now()
         guard let commands = try? await SubtreeCompletion.commands(completing: task, at: date, repository: repository)
         else { return .notStored }
+        guard current == opening else { return .notFound }
         var stored = 0
         for command in commands {
             do {

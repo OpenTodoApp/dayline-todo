@@ -16,15 +16,19 @@ struct FailingWritesRepository: Repository {
     let error: any Error & Sendable
     /// Awaited before every write.
     let beforeWrite: @Sendable (Command) async -> Void
+    /// Awaited after a task was read, before the reader gets it.
+    let afterRead: @Sendable (TaskID) async -> Void
 
     init(
         base: FixtureRepository, error: any Error & Sendable = AppError.offline,
         beforeWrite: @escaping @Sendable (Command) async -> Void = { _ in },
+        afterRead: @escaping @Sendable (TaskID) async -> Void = { _ in },
         fails: @escaping @Sendable (Command) -> Bool
     ) {
         self.base = base
         self.error = error
         self.beforeWrite = beforeWrite
+        self.afterRead = afterRead
         self.fails = fails
     }
 
@@ -36,6 +40,12 @@ struct FailingWritesRepository: Repository {
         await beforeWrite(command)
         if fails(command) { throw error }
         return try await base.perform(command)
+    }
+
+    func currentTask(_ id: TaskID) async throws -> TaskItem? {
+        let task = try await base.currentTask(id)
+        await afterRead(id)
+        return task
     }
 
     func today() -> AsyncStream<TodayBuckets> { base.today() }

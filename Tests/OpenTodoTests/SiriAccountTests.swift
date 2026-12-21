@@ -44,6 +44,46 @@ struct SiriAccountTests {
         #expect(target.repository as? FixtureRepository === repository)
     }
 
+    /// Issue #60: a task said while one account was open is never added to the next one.
+    @Test func waitingIntentNeverMovesToAnotherAccount() async throws {
+        let bridge = QuickAddIntentBridge()
+        let ownerA = try #require(RouteOwner(storageValue: "account:a"))
+        let ownerB = try #require(RouteOwner(storageValue: "account:b"))
+        let (a, b) = (FixtureRepository(projects: [], tasks: []), FixtureRepository(projects: [], tasks: []))
+        bridge.follow(a, owner: ownerA)
+        bridge.waitForAccount = { [unowned bridge] in
+            bridge.follow(nil)
+            bridge.follow(b, owner: ownerB)
+        }
+        await #expect(throws: TaskIntentError.accountUnavailable) { try await bridge.requiredTarget() }
+
+        // Nothing open at the start, then A opened and closed: B is not what was meant either.
+        bridge.waitForAccount = nil
+        bridge.follow(nil)
+        bridge.waitForAccount = { [unowned bridge] in
+            bridge.follow(a, owner: ownerA)
+            bridge.follow(b, owner: ownerB)
+        }
+        await #expect(throws: TaskIntentError.accountUnavailable) { try await bridge.requiredTarget() }
+
+        // An intent started now is B's.
+        bridge.waitForAccount = nil
+        #expect(try await bridge.requiredTarget().owner == ownerB)
+    }
+
+    /// At launch the app says "nothing open yet" more than once: that closes no account.
+    @Test func pendingLaunchStillOpens() async throws {
+        let bridge = QuickAddIntentBridge()
+        let owner = try #require(RouteOwner(storageValue: "account:a"))
+        let repository = FixtureRepository(projects: [], tasks: [])
+        bridge.waitForAccount = { [unowned bridge] in
+            bridge.follow(nil)
+            bridge.follow(nil)
+            bridge.follow(repository, owner: owner)
+        }
+        #expect(try await bridge.requiredTarget().owner == owner)
+    }
+
     @Test func pendingDataSaysWhatToDo() {
         let text = String(localized: TaskIntentError.accountUnavailable.localizedStringResource)
         #expect(!text.isEmpty)

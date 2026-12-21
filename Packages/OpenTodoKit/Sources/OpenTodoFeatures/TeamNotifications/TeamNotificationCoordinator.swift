@@ -167,6 +167,9 @@ public final class TeamNotificationCoordinator {
         let requests = TeamNotificationRules.requests(
             for: candidates, me: account.serverID, account: account.id, preferences: settings.preferences, now: date,
             log: &log, excerpts: excerpts, team: team)
+        // Another account opened while the comments and names were read: its opening removed
+        // this one's log and notifications, and nothing brings them back.
+        guard self.account?.id == accountID else { return }
         logs.save(log, for: accountID)
         guard !requests.isEmpty else { return }
         await poster.post(requests)

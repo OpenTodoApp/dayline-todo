@@ -417,7 +417,7 @@ struct ExtensionIntakeRecoveryTests {
         #expect(await base.pendingCommands().map(\.taskID) == [parentID])
     }
 
-    @Test("Another account's saves are removed only once it signed out, or by the account the widgets show")
+    @Test("Another account's saves are removed only once it signed out, whatever the widgets show")
     func foreignSaves() async throws {
         let folders = Folders()
         defer { folders.cleanUp() }
@@ -434,16 +434,84 @@ struct ExtensionIntakeRecoveryTests {
         try FileManager.default.createDirectory(at: queue, withIntermediateDirectories: true)
         try copy.write(to: queue.appendingPathComponent("\(retired.id.rawValue).json"))
 
-        // Not the account the widgets show (they show nobody yet): only the retired one goes.
+        // Only the retired one goes.
         let first = await intake(folders, base).takeIn()
         #expect(first.dropped == [retired.id])
         #expect(folders.container.queuedCommands().map(\.id) == [unknown.id])
 
-        // Once the widgets show this account, nobody else can take the other one in.
+        // The widgets show this account now; the other one is still enrolled (issue #60).
         try folders.container.writeState(showing(account))
         let second = await intake(folders, base).takeIn()
-        #expect(second.dropped == [unknown.id])
-        #expect(folders.container.queuedCommands().isEmpty)
+        #expect(second.dropped.isEmpty)
+        #expect(folders.container.queuedCommands() == [unknown])
         #expect(await base.pendingCommands().isEmpty)
+    }
+
+    /// Issue #60: a switch retires nobody, so the app closes the intake.
+    @Test(
+        "Switched A to B and back during A's write: that write is noted, the rest waits, and nothing is written twice",
+        .timeLimit(.minutes(1)))
+    func closedBySwitch() async throws {
+        let folders = Folders()
+        defer { folders.cleanUp() }
+        let (a, b) = (await makeRepository(), await makeRepository())
+        let gate = WriteGate()
+        let held = FailingWritesRepository(base: a, beforeWrite: { _ in await gate.pass() }, fails: { _ in false })
+        let first = completion(T.buyMilk.en, account: "account-a")
+        var second = completion(T.longTitle.en, account: "account-a")
+        second.issuedAt = first.issuedAt.addingTimeInterval(1)
+        for command in [first, second] { try folders.container.enqueue(command) }
+
+        let intakeA = intake(folders, held, accountID: "account-a")
+        let running = Task { await intakeA.takeIn() }
+        await gate.reached()
+        // The switch: A's intake is closed in the middle of its first write.
+        intakeA.close()
+        let intakeB = ExtensionCommandIntake(
+            container: folders.container, accountID: "account-b", repository: b,
+            ledgerFile: folders.root.appendingPathComponent("AccountB/Extensions/intake-ledger.json"),
+            after: intakeA, now: { now })
+        let runningB = Task { await intakeB.takeIn() }
+        // And back, before anything of that is done.
+        intakeB.close()
+        let back = ExtensionCommandIntake(
+            container: folders.container, accountID: "account-a", repository: a, ledgerFile: folders.ledger,
+            after: intakeB, now: { now })
+        let runningBack = Task { await back.takeIn() }
+        await gate.open()
+
+        let report = await running.value
+        #expect(report.stored == [first.id], "Handed to the repository before the switch")
+        #expect(report.stoppedEarly)
+        #expect(await runningB.value.stored.isEmpty)
+        #expect(await runningBack.value.stored == [second.id])
+        #expect(await back.takenInCommandIDs == [first.id, second.id], "Reads the ledger the closed intake wrote")
+        #expect(await writes(of: T.buyMilk.en, in: a) == 1)
+        #expect(await writes(of: T.longTitle.en, in: a) == 1)
+        #expect(await b.pendingCommands().isEmpty)
+        #expect(folders.container.queuedCommands().isEmpty)
+    }
+
+    @Test("Closed while the task is read: nothing is written, and the save waits for the account")
+    func closedDuringRead() async throws {
+        let folders = Folders()
+        defer { folders.cleanUp() }
+        let base = await makeRepository()
+        let gate = WriteGate()
+        let held = FailingWritesRepository(base: base, afterRead: { _ in await gate.pass() }, fails: { _ in false })
+        let share = ExtensionCommand(
+            accountID: account, action: .create(taskID: .generate(), title: "Buy stamps", notes: nil), issuedAt: now,
+            source: .share)
+        try folders.container.enqueue(share)
+        let app = intake(folders, held)
+        let running = Task { await app.takeIn() }
+        await gate.reached()
+        app.close()
+        await gate.open()
+        #expect(await running.value.stoppedEarly)
+        #expect(await base.pendingCommands().isEmpty)
+        #expect(folders.container.queuedCommands() == [share])
+        #expect(await app.takeIn().stoppedEarly, "Closed for good")
+        #expect(await intake(folders, base).takeIn().stored == [share.id])
     }
 }

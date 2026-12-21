@@ -49,6 +49,8 @@ final class FakeNotificationCenter: ReminderNotificationCenter {
     }
 
     let state = Mutex(State())
+    /// Awaited before a snooze is added, as the system takes its time.
+    let beforeSnooze = Mutex<(@Sendable () async -> Void)?>(nil)
 
     init(authorization: ReminderAuthorization = .authorized, answer: Bool = true) {
         state.withLock { state in
@@ -139,6 +141,8 @@ final class FakeNotificationCenter: ReminderNotificationCenter {
     }
 
     func addSnooze(_ request: SnoozedReminderRequest) async {
+        let hold = beforeSnooze.withLock { $0 }
+        await hold?()
         state.withLock { state in
             state.calls.append("addSnooze \(request.identifier)")
             state.snoozes[request.identifier] = request

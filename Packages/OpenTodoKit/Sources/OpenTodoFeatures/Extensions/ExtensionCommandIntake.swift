@@ -2,6 +2,7 @@ import Foundation
 import OpenTodoExtensionBridge
 import OpenTodoModel
 import OpenTodoRepository
+import Synchronization
 
 /// What one intake did (``ExtensionCommandIntake/takeIn()``).
 public struct ExtensionIntakeReport: Hashable, Sendable {
@@ -64,11 +65,18 @@ public struct ExtensionIntakeReport: Hashable, Sendable {
 /// (``Repository/keepsOpenSubtasks()``, as set now).
 ///
 /// **Only the open account.** A command of another account is never taken in. It is removed
-/// once nobody can take it in: its account signed out on this device (``SharedContainer/isRetired(_:)``),
-/// or the widgets show this intake's account (an account ID is never signed in again).
+/// only once that account signed out on this device (``SharedContainer/isRetired(_:)``):
+/// until then the account may be enrolled and open again later, and its saves wait for it
+/// (issue #60).
 /// An intake whose account signed out stops (audit 1): one still running after a sign-out or
 /// an account switch never takes the next account's saves away. The app runs no intake while
 /// signed out; sign-out removes the account's commands.
+///
+/// **An account switch.** The account stays enrolled, so nothing is retired: the app closes
+/// the intake instead (``close()``). It finishes a write already handed to the repository
+/// (and notes it in the ledger), starts no other, and leaves the rest queued. The next
+/// intake is made `after` it and waits for that, so an account opened again never has two
+/// intakes with ledgers of their own.
 public actor ExtensionCommandIntake {
     private let container: SharedContainer
     private let accountID: String
@@ -80,6 +88,11 @@ public actor ExtensionCommandIntake {
     /// in, is never replaced.
     private var hasReadLedger: Bool
     private let now: @Sendable () -> Date
+    /// Set by ``close()``, from outside the actor, so it counts at once.
+    nonisolated private let closed = Mutex(false)
+    /// The intake before this one, until the first pass waited for it.
+    private var previous: ExtensionCommandIntake?
+    private var idleWaiters: [CheckedContinuation<Void, Never>] = []
     private var isRunning = false
     private var runAgain = false
     /// The calls that came while an intake ran: they wait for its extra pass and get its report.
@@ -91,14 +104,17 @@ public actor ExtensionCommandIntake {
     ///   - repository: the open account's repository.
     ///   - ledgerFile: where the IDs taken in are kept (``AccountDataFolder/extensionCommandLedger``);
     ///     `nil` keeps them in memory (tests).
+    ///   - previous: the intake the app closed before this one, of any account. The first
+    ///     pass waits until it is done, then reads the ledger file again.
     public init(
         container: SharedContainer, accountID: String, repository: any Repository, ledgerFile: URL?,
-        now: @escaping @Sendable () -> Date = { Date() }
+        after previous: ExtensionCommandIntake? = nil, now: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.container = container
         self.accountID = accountID
         self.repository = repository
         self.ledgerFile = ledgerFile
+        self.previous = previous
         self.now = now
         var ledger = ExtensionCommandLedger()
         var hasReadLedger = true
@@ -127,6 +143,7 @@ public actor ExtensionCommandIntake {
             return await withCheckedContinuation { followers.append($0) }
         }
         isRunning = true
+        await waitForPrevious()
         var report = ExtensionIntakeReport()
         repeat {
             runAgain = false
@@ -138,7 +155,41 @@ public actor ExtensionCommandIntake {
         let waiting = followers
         followers.removeAll()
         for follower in waiting { follower.resume(returning: report) }
+        let idle = idleWaiters
+        idleWaiters.removeAll()
+        for waiter in idle { waiter.resume() }
         return report
+    }
+
+    /// The account is no longer the open one (a switch) or accepts no writes now: from here
+    /// on nothing more is written, and what is not taken in yet stays queued. A write the
+    /// repository already has finishes and is noted. Never opened again; the account's
+    /// return gets a new intake.
+    nonisolated public func close() {
+        closed.withLock { $0 = true }
+    }
+
+    nonisolated private var isClosed: Bool { closed.withLock { $0 } }
+
+    /// Whether this intake may still write: open, and its account not signed out.
+    private var mayWrite: Bool { !isClosed && !container.isRetired(accountID) }
+
+    /// Returns once no pass runs, also none of the intakes before this one.
+    func waitUntilIdle() async {
+        if isRunning {
+            await withCheckedContinuation { idleWaiters.append($0) }
+        } else if let previous {
+            await previous.waitUntilIdle()
+        }
+    }
+
+    /// Before the first pass: the previous intake may be of the same account (switched away
+    /// and back) and still noting its last write, so the ledger is read after it.
+    private func waitForPrevious() async {
+        guard let previous else { return }
+        await previous.waitUntilIdle()
+        self.previous = nil
+        if ledgerFile != nil { hasReadLedger = false }
     }
 
     /// The IDs of every command taken in, oldest first (tests, diagnostics).
@@ -149,7 +200,7 @@ public actor ExtensionCommandIntake {
     public private(set) var shareForReview: ExtensionCommand?
 
     public func reviseShare(_ original: ExtensionCommand, with draft: SharedTaskDraft) throws -> Bool {
-        guard shareForReview == original,
+        guard !isClosed, shareForReview == original,
             try container.reviseShare(original, for: accountID, with: draft)
         else { return false }
         shareForReview = nil
@@ -162,7 +213,7 @@ public actor ExtensionCommandIntake {
     private func pass(into report: inout ExtensionIntakeReport) async {
         shareForReview = nil
         report.needsEditing.removeAll()
-        guard readLedgerIfNeeded() else {
+        guard !isClosed, readLedgerIfNeeded() else {
             report.stoppedEarly = true
             return
         }
@@ -171,21 +222,17 @@ public actor ExtensionCommandIntake {
         // that could not finish is tried again by the next pass. Nothing is taken in twice:
         // both folders are one queue.
         container.moveLegacyCompletions()
-        let queued = container.queuedCommands()
-        // The account whose list the widgets show, read once and after the queue: whatever
-        // the queue holds was queued before they showed it (audit 1).
-        var shownAccount: String?
-        var hasReadShownAccount = false
-        for command in queued {
+        for command in container.queuedCommands() {
             // Signed out (or switched) while this intake ran: nothing more, not even another
             // account's command is touched (audit 1).
             guard !container.isRetired(accountID) else { return }
+            guard !isClosed else {
+                report.stoppedEarly = true
+                return
+            }
             guard command.accountID == accountID else {
-                if !hasReadShownAccount {
-                    shownAccount = container.readState()?.account?.id
-                    hasReadShownAccount = true
-                }
-                if container.isRetired(command.accountID) || shownAccount == accountID {
+                // An enrolled account's command waits for its return (issue #60).
+                if container.isRetired(command.accountID) {
                     container.removeCommand(ifMatching: command)
                     report.dropped.append(command.id)
                 }
@@ -200,6 +247,12 @@ public actor ExtensionCommandIntake {
             }
             let outcome = await perform(command)
             guard !container.isRetired(accountID) else { return }
+            if isClosed, outcome != .stored, outcome != .partiallyStored {
+                // Closed meanwhile: only a write that happened counts. Whatever else was
+                // found may come from a repository that is closing.
+                report.stoppedEarly = true
+                return
+            }
             switch outcome {
             case .needsEditing:
                 // Never discard an older share as refused or block unrelated saves.
@@ -283,6 +336,7 @@ public actor ExtensionCommandIntake {
                 if command.source == .share, !draft.fieldsTooLongToSync.isEmpty { return .needsEditing }
                 guard draft.canSave else { return .refused }
                 let task = TaskItem(draft: draft, id: taskID, createdAt: command.issuedAt)
+                guard mayWrite else { return .notStored }
                 try await repository.perform(.create(id: command.id, task: task))
                 return .stored
             } catch CommandError.taskAlreadyExists(_) {
@@ -481,7 +535,7 @@ public actor ExtensionCommandIntake {
     }
 
     private func write(_ command: Command, expected: CompletionRevision? = nil) async -> Write {
-        guard !Task.isCancelled, !container.isRetired(accountID) else { return .failed }
+        guard !Task.isCancelled, mayWrite else { return .failed }
         do {
             if let expected {
                 guard try await repository.performCompletion(command, ifUnchangedSince: expected) else {
@@ -515,6 +569,7 @@ public actor ExtensionCommandIntake {
         guard let completedAt = task.completedAt, completedAt <= tappedAt,
             let command = Command.uncomplete(task, id: commandID)
         else { return .nothingToDo }
+        guard mayWrite else { return .notStored }
         do {
             try await repository.perform(command)
             return .stored
