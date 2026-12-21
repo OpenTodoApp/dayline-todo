@@ -410,7 +410,7 @@ extension LiveSharedDisclosureTests {
 
     @Test(
         "Undo of an attempted shared creation fails atomically when the task or account changed",
-        arguments: ["title", "project", "deleted", "user", "owner"])
+        arguments: ["title", "notes", "priority", "completed", "project", "deleted", "user", "owner"])
     func staleAttemptedCreation(change: String) async throws {
         let confirmer = Confirmer { _ in true }
         let (h, repository) = try await session(confirmer)
@@ -419,6 +419,9 @@ extension LiveSharedDisclosureTests {
             var task = try #require(try tx.task("new"))
             switch change {
             case "title": task.title = "Renamed elsewhere"
+            case "notes": task.notes = "Edited by another member"
+            case "priority": task.priority = 1
+            case "completed": task.completedAt = Fixtures.referenceDate
             case "project": task.projectID = "garden"
             case "deleted": task.deletedAt = Fixtures.referenceDate
             default: break

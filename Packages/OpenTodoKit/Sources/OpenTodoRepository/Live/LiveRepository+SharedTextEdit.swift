@@ -202,7 +202,7 @@ enum SharedCreationUndo {
     }
 
     /// Checks before the deletion is planned, in the transaction that writes it: the task
-    /// still stands, unchanged in place and title, in the confirmed project and owner, and
+    /// still stands, unchanged in every modelled field, in the confirmed project and owner, and
     /// the store still belongs to the confirmed user.
     static func check(
         _ original: Command, destination: (project: ProjectID, owner: String), gate: SharedDisclosureGate,
@@ -214,7 +214,9 @@ enum SharedCreationUndo {
             let current = try WriteSafety.current(original.taskID, in: tx),
             !current.isDeleted, current.parentID == nil,
             current.projectID == destination.project, created.projectID == destination.project,
-            current.title.utf8.elementsEqual(created.title.utf8),
+            current.serverFacts == created.serverFacts,
+            TaskField.allCases.allSatisfy({ $0.value(of: current) == $0.value(of: created) }),
+            try tx.pendingOps(.entity(.task(created.id)), limit: nil).allSatisfy({ $0.commandID == original.id }),
             let membership = try TeamDirectory.read(tx).first(where: { $0.projectID == destination.project }),
             membership.ownerID?.rawValue == destination.owner
         else { throw SharedDisclosureError.changed }
@@ -228,6 +230,7 @@ enum SharedCreationUndo {
     ) throws {
         guard queued.count == 1, let op = queued.first, op.commandID == inverse.id,
             op.entity == .task(inverse.taskID), op.field == TaskField.deletedAt.rawValue,
+            let timestamp = try? JSONDecoder().decode(Int64.self, from: op.value), timestamp > 0,
             CommandOps.fields(of: inverse) == [.deletedAt]
         else { throw SharedDisclosureError.changed }
         let account = SharedIntentAccount(accountID: gate.accountID, server: gate.server, user: gate.user)

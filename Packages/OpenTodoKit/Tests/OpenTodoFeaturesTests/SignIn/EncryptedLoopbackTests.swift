@@ -30,6 +30,7 @@ struct EncryptedLoopbackTests {
         let task: TaskID
         let destination: String
         let user: String
+        let undoTask: TaskID
         let createdTask: TaskID
         let editedTask: TaskID
         let titles: Set<String>
@@ -38,6 +39,9 @@ struct EncryptedLoopbackTests {
             guard request.user == user, request.destinationProjectID.rawValue == destination,
                 request.taskCount == 1, request.destinationName == "Synthetic shared project"
             else { return false }
+            if request.taskID == undoTask {
+                return request.operation == .createSharedTask(notes: "Temporary note") && request.title == "Temporary"
+            }
             if request.taskID == createdTask {
                 return (request.operation == .createSharedTask(notes: "Shared note") && request.title == "New task")
                     || (request.operation == .editTaskText(notes: nil) && request.title == "Updated task")
@@ -59,7 +63,8 @@ struct EncryptedLoopbackTests {
         var engine: SyncEngine { repository.syncEngine }
 
         init(
-            server: ServerAddress, client: OpenTodoClient, user: String, confirmation: ConfirmFixture? = nil
+            server: ServerAddress, client: OpenTodoClient, user: String, confirmation: ConfirmFixture? = nil,
+            batchSize: Int = 500
         ) async throws {
             let store = try SQLiteLocalStore.inMemory()
             let owner = AccountID(rawValue: UUID().uuidString)
@@ -67,7 +72,8 @@ struct EncryptedLoopbackTests {
             var opened: EncryptedSessionTransport?
             repository = try LiveRepository.accountBound(
                 store: store, accountID: owner.rawValue, client: client,
-                userID: UserID(user), options: .init(autoSync: false), confirmDisclosure: confirmation
+                userID: UserID(user), options: .init(autoSync: false, batchSize: batchSize),
+                confirmDisclosure: confirmation
             ) { database in
                 let session = try EncryptedSessionTransport(
                     account: StoredAccount(id: owner, account: account, signedInAt: Date()), client: client,
@@ -100,11 +106,12 @@ struct EncryptedLoopbackTests {
         let offline = "Revoked offline edit " + UUID().uuidString
         let confirmation = ConfirmFixture(
             task: id, destination: fixture.sharedProject, user: fixture.user,
+            undoTask: TaskID(UUID().uuidString.lowercased()),
             createdTask: TaskID(UUID().uuidString.lowercased()), editedTask: TaskID(fixture.sharedTask),
             titles: [shared, offline])
         let first = try await Device(
             server: server, client: firstClient, user: fixture.user, confirmation: confirmation)
-        let second = try await Device(server: server, client: secondClient, user: fixture.user)
+        let second = try await Device(server: server, client: secondClient, user: fixture.user, batchSize: 1)
         let title = "Synthetic private trip " + UUID().uuidString
         let note = "Synthetic private note " + UUID().uuidString
         let task = TaskItem(id: id, title: title, notes: note, createdAt: Date())
@@ -162,7 +169,9 @@ struct EncryptedLoopbackTests {
         let updated = try await first.database.fieldRegisters().first { $0.entity == .task(id) && $0.field == "title" }
         let data = try #require(updated?.value)
         try #require(try JSONDecoder().decode(String.self, from: data) == revised)
-        try await checkOversizedEdit(first, second, task: id, note: note)
+        // The second device can plan only one op, so its replacement cannot
+        // appear in the same request as the oversized note.
+        try await checkOversizedEdit(second, first, task: id, note: note)
         // The server should expose the copy, and only the copy, to the project owner.
         let owner = client(fixture.ownerToken)
         let destination = TaskPlacement(projectID: ProjectID(fixture.sharedProject))
@@ -208,6 +217,7 @@ struct EncryptedLoopbackTests {
             try #require((changes[0].value != .null) == withdrawing)
             cursor = delta.cursor
         }
+        try await checkSharedUndo(confirmation, owner: owner, member: first)
         try await checkPrivateMove(confirmation, owner: owner, member: first, second: second, rawClient: secondClient)
         try await checkSharing(fixture, owner: owner, member: first, shared: shared, offline: offline)
         await first.session.close()
@@ -236,6 +246,28 @@ struct EncryptedLoopbackTests {
         let received = await second.engine.sync()
         try #require(received.outcome == .completed)
         try #require(try await second.database.task(task)?.notes == short)
+    }
+
+    private func checkSharedUndo(_ fixture: ConfirmFixture, owner: OpenTodoClient, member: Device) async throws {
+        let task = TaskItem(
+            id: fixture.undoTask, title: "Temporary", notes: "Temporary note",
+            projectID: ProjectID(fixture.destination), createdAt: Date())
+        let creation = try await member.repository.perform(.create(id: .generate(), task: task))
+        let uploaded = await member.engine.sync()
+        try #require(uploaded.outcome == .completed)
+        try #require(try await owner.task(id: task.id).notes == task.notes)
+        let device = UUID().uuidString
+        let before = try await owner.sync(SyncRequest(device: device, cursor: 0, ops: []))
+        try #require(!before.hasMore)
+        let deletion = try await member.repository.undo(creation)
+        let sent = await member.engine.sync()
+        try #require(sent.outcome == .completed && sent.opsSent == 1)
+        let after = try await owner.sync(SyncRequest(device: device, cursor: before.cursor, ops: []))
+        let changes = after.ops.filter { $0.entityId == task.id.rawValue }
+        try #require(!after.hasMore && changes.count == 1)
+        try #require(changes[0].field == "deleted_at" && changes[0].value != .null)
+        await #expect(throws: SharedDisclosureError.inverseUnsupported) { try await member.repository.undo(deletion) }
+        try #require(try await member.database.pendingOps(.all, limit: nil).isEmpty)
     }
 
     private func checkPrivateMove(

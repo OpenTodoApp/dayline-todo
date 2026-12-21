@@ -53,7 +53,7 @@ struct LaterOversizedCorrectionTests {
 
     @discardableResult
     private func enqueue(
-        _ id: String, _ entity: EntityRef? = nil, field: String = "title", _ value: JSONValue, ts: Int64,
+        _ id: String, entity: EntityRef? = nil, field: String = "title", _ value: JSONValue, ts: Int64,
         device: String? = nil, command: String = "command", in store: InMemoryLocalStore
     ) async throws -> OpID {
         let entity = entity ?? task
@@ -90,8 +90,8 @@ struct LaterOversizedCorrectionTests {
             request, user: "user-1", exchange: exchange, observation: observation)
     }
 
-    private func pending(_ store: InMemoryLocalStore) async throws -> [PendingOp] {
-        try await store.pendingOps(.all, limit: nil)
+    private func pending(_ store: InMemoryLocalStore) async -> [PendingOp] {
+        await store.pendingOps(.all, limit: nil)
     }
 
     /// The oversized original, planned, and its correction, queued behind it.
@@ -112,13 +112,13 @@ struct LaterOversizedCorrectionTests {
         let store = try await makeStore()
         let (old, latest, request) = try await originalAndCorrection(store)
         #expect(try await retire(request, store: store))
-        let left = try await pending(store)
+        let left = await pending(store)
         #expect(left.map(\.id) == [latest])
         #expect(!left.contains { $0.id == old })
         // Neither sent nor acknowledged: still pending and never attempted.
         #expect(left.first?.status == .pending)
         #expect(left.first?.attempts == 0)
-        #expect(try await store.syncCheckpoint().cursor == 9)
+        #expect(await store.syncCheckpoint().cursor == 9)
     }
 
     @Test("A description correction outside the batch is retired the same way")
@@ -136,7 +136,7 @@ struct LaterOversizedCorrectionTests {
             in: seeded)
         let request = try await plan([old], in: seeded)
         #expect(try await retire(request, store: seeded))
-        #expect(try await pending(seeded).map(\.id) == [latest])
+        #expect(await pending(seeded).map(\.id) == [latest])
     }
 
     // MARK: - Negative
@@ -147,7 +147,7 @@ struct LaterOversizedCorrectionTests {
         let store = try await makeStore(rowTitle: big)
         let (old, latest, request) = try await originalAndCorrection(store, correction: big)
         #expect(try await !retire(request, store: store))
-        #expect(Set(try await pending(store).map(\.id)) == [old, latest])
+        #expect(Set(await pending(store).map(\.id)) == [old, latest])
     }
 
     @Test("A row that no longer shows the correction keeps the original queued")
@@ -155,7 +155,7 @@ struct LaterOversizedCorrectionTests {
         let store = try await makeStore(rowTitle: "Something else")
         let (old, latest, request) = try await originalAndCorrection(store)
         #expect(try await !retire(request, store: store))
-        #expect(Set(try await pending(store).map(\.id)) == [old, latest])
+        #expect(Set(await pending(store).map(\.id)) == [old, latest])
     }
 
     @Test("A correction from another device is not used")
@@ -163,7 +163,7 @@ struct LaterOversizedCorrectionTests {
         let store = try await makeStore()
         let (old, latest, request) = try await originalAndCorrection(store, device: "opentodo-apple:other")
         #expect(try await !retire(request, store: store))
-        #expect(Set(try await pending(store).map(\.id)) == [old, latest])
+        #expect(Set(await pending(store).map(\.id)) == [old, latest])
     }
 
     @Test("A refused correction is not used")
@@ -172,7 +172,7 @@ struct LaterOversizedCorrectionTests {
         let (old, latest, request) = try await originalAndCorrection(store)
         try await store.markOpsRejected([OpRejection(opID: latest, reason: "forbidden")])
         #expect(try await !retire(request, store: store))
-        #expect(Set(try await pending(store).map(\.id)) == [old, latest])
+        #expect(Set(await pending(store).map(\.id)) == [old, latest])
     }
 
     @Test("A held change of the task refuses the request before anything is retired")
@@ -184,7 +184,7 @@ struct LaterOversizedCorrectionTests {
         await #expect(throws: EncryptedExchange.Failure.unresolvedScope) {
             _ = try await retire(request, store: store)
         }
-        #expect(Set(try await pending(store).map(\.id)) == [held, old, latest])
+        #expect(Set(await pending(store).map(\.id)) == [held, old, latest])
     }
 
     @Test("A queued move of the task into a shared project keeps the original queued")
@@ -194,7 +194,30 @@ struct LaterOversizedCorrectionTests {
         let move = try await enqueue(
             "move", field: "project_id", .string("s"), ts: 1_766_000_000_200, command: "move", in: store)
         #expect(try await !retire(request, store: store))
-        #expect(Set(try await pending(store).map(\.id)) == [old, latest, move])
+        #expect(Set(await pending(store).map(\.id)) == [old, latest, move])
+    }
+
+    @Test("A correction recorded while shared cannot supersede a private original after revocation")
+    func formerlySharedCorrection() async throws {
+        let store = try await makeStore()
+        let (old, latest, request) = try await originalAndCorrection(store)
+        let account = SharedIntentAccount(accountID: "home", server: Self.server, user: "user-1")
+        try await store.write { tx in
+            let previous = try TeamDirectory.read(tx)
+            let team = ProjectMembership(
+                projectID: ProjectID("p"), role: ProjectRole("editor"), ownerID: UserID("owner-1"))
+            try SyncMetadata(sharedProjects: ["s", "p"]).write(tx)
+            try tx.setSyncMetadata(JSONCoding.encode(previous + [team]), for: TeamDirectory.key)
+            try SharedIntentLedger.record(
+                [latest], in: "p", origin: .shared, account: account, at: Date().addingTimeInterval(-30), tx: tx)
+            try SyncMetadata(sharedProjects: ["s"]).write(tx)
+            try tx.setSyncMetadata(JSONCoding.encode(previous), for: TeamDirectory.key)
+        }
+        let outbox = EncryptedOutbox(accountID: "home", server: Self.server, store: store)
+        let original = try await outbox.authorizeShared(request, user: account.user, observation: nil)
+        try #require(original.isAuthorized)
+        #expect(try await !retire(request, store: store))
+        #expect(await pending(store).map(\.id) == [old, latest])
     }
 
     @Test("An intermediate edit that ties with the correction is ambiguous")
@@ -206,7 +229,7 @@ struct LaterOversizedCorrectionTests {
             "latest", .string(corrected), ts: 1_766_000_000_100, command: "later", in: store)
         let request = try await plan([old], in: store)
         #expect(try await !retire(request, store: store))
-        #expect(Set(try await pending(store).map(\.id)) == [old, tie, latest])
+        #expect(Set(await pending(store).map(\.id)) == [old, tie, latest])
     }
 
     @Test("A request that also carries shared content is not replanned around a later correction")
@@ -216,13 +239,13 @@ struct LaterOversizedCorrectionTests {
         let edited = Date().addingTimeInterval(-60)
         let shared = [
             try await enqueue(
-                "team.created", other, field: "created_at", .number(1_766_000_000_000), ts: 1_766_000_000_000,
+                "team.created", entity: other, field: "created_at", .number(1_766_000_000_000), ts: 1_766_000_000_000,
                 command: "team", in: store),
             try await enqueue(
-                "team.project", other, field: "project_id", .string("s"), ts: 1_766_000_000_000,
+                "team.project", entity: other, field: "project_id", .string("s"), ts: 1_766_000_000_000,
                 command: "team", in: store),
             try await enqueue(
-                "team.title", other, field: "title", .string("For the team"), ts: 1_766_000_000_000,
+                "team.title", entity: other, field: "title", .string("For the team"), ts: 1_766_000_000_000,
                 command: "team", in: store),
         ]
         let account = SharedIntentAccount(accountID: "home", server: Self.server, user: "user-1")
@@ -237,8 +260,11 @@ struct LaterOversizedCorrectionTests {
             user: "user-1",
             memberships: [SyncResponse.Membership(projectId: "s", role: "editor", ownerId: "owner-1")],
             observedAt: Date().addingTimeInterval(-5))
+        let outbox = EncryptedOutbox(accountID: "home", server: Self.server, store: store)
+        let approval = try await outbox.authorizeShared(request, user: account.user, observation: observation)
+        try #require(approval.isAuthorized)
         #expect(try await !retire(request, store: store, observation: observation))
-        #expect(Set(try await pending(store).map(\.id)) == Set(shared + [old, latest]))
+        #expect(Set(await pending(store).map(\.id)) == Set(shared + [old, latest]))
     }
 }
 #endif

@@ -490,7 +490,7 @@ package struct EncryptedOutbox: Sendable {
     }
 
     /// Replan only when a later local edit has already replaced an unsendable
-    /// private value. Both operations must still be in the exact authorized batch.
+    /// private value. Recheck a correction outside the batch independently.
     /// No operation is acknowledged, rewritten or transferred here.
     package func retireOversizedText(
         _ request: SyncRequest, user: String, exchange: EncryptedExchange, observation: MembershipObservation?
@@ -544,7 +544,7 @@ package struct EncryptedOutbox: Sendable {
                     guard
                         try Self.isLaterCorrectionSafe(
                             old: old, latest: latest, edits: edits, op: op, replacement: replacement,
-                            request: request, user: user, verified: verified, in: tx)
+                            request: request, account: account, verified: verified, in: tx)
                     else { return false }
                     do {
                         _ = try exchange.sending(single) { $0 == replacement ? .personal : .unresolved }
@@ -569,7 +569,8 @@ package struct EncryptedOutbox: Sendable {
     /// edit of the field. Any doubt keeps the original queued.
     private static func isLaterCorrectionSafe(
         old: PendingOp, latest: PendingOp, edits: [PendingOp], op: SyncOp, replacement: SyncOp,
-        request: SyncRequest, user: String, verified: (resolution: ScopeResolution, pending: [PendingOp]),
+        request: SyncRequest, account: SharedIntentAccount,
+        verified: (resolution: ScopeResolution, pending: [PendingOp]),
         in tx: any LocalStoreTransaction
     ) throws -> Bool {
         let entity = old.entity
@@ -584,10 +585,18 @@ package struct EncryptedOutbox: Sendable {
         }
         let evidence = try StoreScopeEvidence(tx, pending: verified.pending)
         for single in [op, replacement] {
-            let alone = try EncryptedScopeResolver.resolve([single], owner: user, evidence: evidence)
+            let alone = try EncryptedScopeResolver.resolve([single], owner: account.user, evidence: evidence)
             guard alone.isResolved, alone.decision(for: single) == .personal,
                 alone.sharedProjects(for: ScopeEntity(single)).isEmpty
             else { return false }
+            // A previously shared edit can look personal after revocation. Check
+            // the ledger even though this value is only being measured locally.
+            if single.id == replacement.id {
+                let checked = try SharedIntentLedger.authorize(
+                    [single], resolution: alone, pending: verified.pending, account: account,
+                    observation: nil, now: Date(), in: tx)
+                guard checked.isAuthorized else { return false }
+            }
         }
         return true
     }
