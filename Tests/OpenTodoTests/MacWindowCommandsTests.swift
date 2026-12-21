@@ -85,8 +85,8 @@ struct MacWindowCommandsTests {
         covered.showsCompleted = false
         commands.update(covered) { ran.commands.append($0) }
         let guarded: [MacWindowCommand] = [
-            .newTask, .newProject, .manageLabels, .focusSearch, .show(.inbox), .show(.today), .show(.upcoming),
-            .show(.completed), .toggleShowsCompleted, .toggleInspector,
+            .newTask, .newProject, .manageLabels, .focusSearch, .commandPalette, .show(.inbox), .show(.today),
+            .show(.upcoming), .show(.completed), .toggleShowsCompleted, .toggleInspector,
         ]
         for command in guarded {
             #expect(!commands.menu.allows(command), "\(command)")

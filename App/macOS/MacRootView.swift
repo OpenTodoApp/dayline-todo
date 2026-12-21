@@ -82,6 +82,10 @@ struct MacShell: View {
     @State private var pendingProject: ProjectID?
     /// The tasks Move to Project… (⇧⌘M) is moving, while its sheet is open.
     @State private var movingTasks: MovingTasks?
+    /// The tasks the command palette (⌘K) was opened for, while it is open.
+    @State private var palette: MacCommandPaletteRequest?
+    /// The keyboard goes to the list when the palette closes; else it stays where it was.
+    @State private var paletteReturnsToList = false
     /// Managing projects, sections and labels (issue #320): the open sheet or dialog.
     @State private var structureEditor: StructureEditorRoute?
     @State private var structureDeletion: StructureDeletion?
@@ -224,6 +228,13 @@ struct MacShell: View {
         .sheet(item: $movingTasks, onDismiss: focusList) { moving in
             MacMoveToProjectSheet(tasks: moving.tasks, projects: lists.moveTargets) { projectID in
                 move(moving.tasks, toProject: projectID)
+            }
+        }
+        .sheet(item: $palette) {
+            if paletteReturnsToList { focusList() }
+        } content: { request in
+            MacCommandPalette(state: paletteState(for: request)) { command, query in
+                runFromPalette(command, query: query, for: request)
             }
         }
         .sheet(item: $structureEditor) { route in
@@ -791,6 +802,8 @@ struct MacShell: View {
             MacSelectionKeys.perform { showsLabels = true }
         case .focusSearch:
             MacSelectionKeys.perform { searchFocused = true }
+        case .commandPalette:
+            MacSelectionKeys.perform(openPalette)
         case let .show(item):
             // View › Inbox / Today / Upcoming / Completed: show the list and put the
             // keyboard in it.
@@ -897,8 +910,8 @@ struct MacShell: View {
 
     /// Quick Add or one of the window's sheets is in front of the list.
     private var isCovered: Bool {
-        quickAdd.isPresented || movingTasks != nil || structureEditor != nil || sectionsProject != nil
-            || showsLabels || structureDeletion != nil || structureFailure != nil
+        quickAdd.isPresented || movingTasks != nil || palette != nil || structureEditor != nil
+            || sectionsProject != nil || showsLabels || structureDeletion != nil || structureFailure != nil
     }
 
     /// The tasks the Task menu acts on: the selected one, or the selected ones the list
@@ -906,8 +919,44 @@ struct MacShell: View {
     /// and while Quick Add or a sheet hides the list. A task in the inspector that no list
     /// shows counts too: one Reporting opened, a subtask under a collapsed task (audit F-1).
     private var menuSelection: [TaskItem]? {
-        let rows = shownTasks.menuRows(visibleTasks, selection: selection)
-        return BulkSelection(selection, in: rows).menuTasks(in: lists.team.team, isCovered: isCovered)
+        shownSelection.menuTasks(in: lists.team.team, isCovered: isCovered)
+    }
+
+    /// The selected tasks the window shows, in a list or only in the inspector.
+    private var shownSelection: BulkSelection {
+        BulkSelection(selection, in: shownTasks.menuRows(visibleTasks, selection: selection))
+    }
+
+    // MARK: - Command palette
+
+    private func openPalette() {
+        paletteReturnsToList = focus == .list
+        palette = MacCommandPaletteRequest(taskIDs: Set(shownSelection.tasks.map(\.id)))
+    }
+
+    private func paletteState(for request: MacCommandPaletteRequest) -> MacCommandPaletteState {
+        MacCommandPaletteState(
+            opened: request.taskIDs, selection: shownSelection, team: lists.team.team, commands: selectionCommands)
+    }
+
+    /// Runs a command the palette chose, worked out from the window's state at this moment;
+    /// `false` when the selection changed under the palette, or the window closed or
+    /// changed accounts.
+    private func runFromPalette(
+        _ command: MacPaletteCommand, query: String, for request: MacCommandPaletteRequest
+    ) -> Bool {
+        guard palette?.id == request.id, commands.undo != nil else { return false }
+        switch command {
+        case let .task(command):
+            let state = paletteState(for: request)
+            guard state.allows(command) else { return false }
+            selectionCommands(for: state.tasks).run(command)
+        case .search:
+            search(query)
+            lists.search.submit()
+            paletteReturnsToList = true
+        }
+        return true
     }
 
     /// The Task menu's and the context menu's actions on one task, or on several (issue

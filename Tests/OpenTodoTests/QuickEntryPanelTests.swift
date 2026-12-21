@@ -65,6 +65,37 @@ struct QuickEntryPanelTests {
         #expect(controller.shownContent == .form)
     }
 
+    /// Invoked a second time, the panel keeps what was typed: while it is open the same form
+    /// comes to the front, and after closing the draft is there again (issue #47).
+    @Test func secondInvocationKeepsTheDraft() async throws {
+        let bridge = QuickAddIntentBridge()
+        bridge.follow(FixtureRepository(projects: [], tasks: []))
+        let controller = makeController(bridge)
+        defer {
+            controller.close()
+            bridge.follow(nil)
+        }
+        await controller.present(from: .globalShortcut)
+        let panel = try #require(controller.panel)
+        let model = try #require(controller.session?.model)
+        model.title = "Water the herbs"
+        model.priority = 2
+        let form = panel.contentViewController
+
+        await controller.present(from: .globalShortcut)
+        #expect(panel.isVisible)
+        #expect(panel.contentViewController === form, "The same form, not a new one")
+        #expect(controller.session?.model === model)
+        #expect(model.title == "Water the herbs")
+        #expect(model.priority == 2)
+
+        controller.close()
+        #expect(!panel.isVisible)
+        await controller.present(from: .menu)
+        #expect(controller.session?.model.title == "Water the herbs")
+        #expect(controller.session?.model.priority == 2)
+    }
+
     // MARK: - Screens (U4, issue #47)
 
     /// A long title from Services on a small screen (a zoomed display, a large Dock): the
