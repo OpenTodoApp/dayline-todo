@@ -5,21 +5,33 @@ import OpenTodoPersistence
 import OpenTodoSync
 
 extension LiveRepository {
-    /// An update carries no evidence of where its editor opened. Never infer consent from
+    /// Asks before a direct change to a shared task of an encrypted session is queued: a new
+    /// task in a shared project, an update of its title, notes, priority or due date, or
+    /// its completion (issue #81). Any other command, or one with unsupported content,
+    /// returns `nil` and its ops stay unrecorded, so they are never sent.
+    ///
+    /// A command carries no evidence of where its editor opened. Never infer consent from
     /// the task's current project alone. In particular, a draft may predate a share.
     func confirmSharedTextEdit(_ command: Command, now: Date) async throws -> SharedTextApproval? {
-        guard let gate = disclosureGate, case .update(_, _, let changes) = command,
-            changes.title != nil || changes.notes != nil,
-            changes == TaskChanges(title: changes.title, notes: changes.notes)
-        else { return nil }
+        guard let gate = disclosureGate, SharedTextApproval.isCandidate(command) else { return nil }
         let request = try await store.read { tx -> SharedDisclosureRequest? in
-            guard try tx.syncMetadata(AccountBoundDatabase.encryptionMarker) != nil,
-                let task = try WriteSafety.current(command.taskID, in: tx),
-                let project = task.projectID,
-                try TeamDirectory.read(tx).contains(where: { $0.projectID == project })
-            else { return nil }
-            let updated = try command.apply(to: task, at: now)
-            return try SharedTextApproval.request(command, previous: task, updated: updated, gate: gate, in: tx)
+            guard try tx.syncMetadata(AccountBoundDatabase.encryptionMarker) != nil else { return nil }
+            let current = try WriteSafety.current(command.taskID, in: tx)
+            let project: ProjectID?
+            if case let .create(_, task) = command {
+                guard current == nil else { return nil }
+                project = task.projectID
+            } else {
+                project = current?.projectID
+            }
+            guard let project, try TeamDirectory.read(tx).contains(where: { $0.projectID == project }) else {
+                return nil
+            }
+            // The write path performs the command as resolved against the stored task.
+            let resolved = command.resolved(current: current)
+            guard SharedTextApproval.isSupported(resolved, previous: current) else { return nil }
+            let updated = try resolved.apply(to: current, at: now)
+            return try SharedTextApproval.request(resolved, previous: current, updated: updated, gate: gate, in: tx)
         }
         guard let request else { return nil }
         guard await gate.presenter.confirm(request) else { throw SharedDisclosureError.declined }
@@ -28,42 +40,123 @@ extension LiveRepository {
     }
 }
 
-/// Short-lived approval only for the exact text fields shown. Other command types, mixed
-/// edits and undo never inherit it. The sync engine independently checks current access.
+/// Short-lived approval only for the exact fields and values shown, of one task in one
+/// shared project. Other commands, moves, copies, relationships and undo never inherit
+/// it. The sync engine independently checks current access.
 struct SharedTextApproval: Sendable {
     let gate: SharedDisclosureGate
     let confirmed: SharedDisclosureRequest
 
+    /// Fields a new shared task may write. Each must carry the task's own value or the
+    /// schema default checked in ``isSupported(_:previous:)``.
+    private static let creationFields: Set<TaskField> = [
+        .title, .description, .due, .priority, .labels, .projectID, .sectionID, .parentID, .position, .createdAt,
+        .completedAt, .deletedAt, .workspaceID, .assigneeID,
+    ]
+    /// Fields an update may write: the edited ones and those a due date resolves with
+    /// (``Command/bringingBackFromSomeday(current:)``, ``Command/clearingSector(current:)``).
+    private static let updateFields: Set<TaskField> = [.title, .description, .priority, .due, .start, .sector]
+
+    /// Whether `command` is of a kind that may ask at all.
+    static func isCandidate(_ command: Command) -> Bool {
+        switch command {
+        case .create, .update, .complete, .uncomplete: true
+        default: false
+        }
+    }
+
+    /// Whether `command`, resolved against `previous`, is a direct change this approval can
+    /// cover. Anything else stays unrecorded.
+    static func isSupported(_ command: Command, previous: TaskItem?) -> Bool {
+        switch command {
+        case let .create(_, task):
+            return previous == nil && task.parentID == nil && task.labelIDs.isEmpty && task.assigneeID == nil
+                && task.location == nil && task.completedAt == nil && task.deletedAt == nil && !task.isRecurring
+                && !task.isOccurrence && CommandOps.fields(of: command).allSatisfy(creationFields.contains)
+        case let .complete(_, _, _, occurrence):
+            guard let previous, occurrence == nil else { return false }
+            return !previous.isRecurring && !previous.isOccurrence && previous.completedAt == nil
+        case .uncomplete:
+            guard let previous else { return false }
+            return !previous.isRecurring && !previous.isOccurrence && previous.completedAt != nil
+        case let .update(_, _, changes):
+            guard let previous,
+                changes
+                    == TaskChanges(
+                        title: changes.title, notes: changes.notes, due: changes.due, priority: changes.priority,
+                        start: changes.start, sector: changes.sector),
+                changes.title != nil || changes.notes != nil || changes.priority != nil || changes.due != nil
+            else { return false }
+            if changes.due != nil, previous.isRecurring || previous.isOccurrence { return false }
+            // Start and sector only move with the due date, between Someday and none.
+            if let start = changes.start {
+                guard changes.due != nil, start.old == nil || start.old == .someday,
+                    start.new == nil || start.new == .someday
+                else { return false }
+            }
+            if changes.sector != nil, changes.due == nil { return false }
+            return CommandOps.fields(of: command).allSatisfy(updateFields.contains)
+        default:
+            return false
+        }
+    }
+
     static func request(
-        _ command: Command, previous: TaskItem, updated: TaskItem, gate: SharedDisclosureGate,
+        _ command: Command, previous: TaskItem?, updated: TaskItem, gate: SharedDisclosureGate,
         in tx: any LocalStoreTransaction
     ) throws -> SharedDisclosureRequest {
-        guard case .update(_, let id, let changes) = command,
-            let project = previous.projectID, updated.projectID == project,
+        let id = command.taskID
+        guard isSupported(command, previous: previous), updated.id == id,
+            let project = updated.projectID, previous == nil || previous?.projectID == project,
             let membership = try TeamDirectory.read(tx).first(where: { $0.projectID == project }),
             let owner = membership.ownerID, !owner.rawValue.isEmpty,
             let name = try tx.project(project)?.name, !name.isEmpty,
             try tx.syncMetadata(AccountIdentity.key) == Data(gate.user.utf8)
         else { throw SharedDisclosureError.changed }
-        if let title = changes.title, !previous.title.utf8.elementsEqual(title.old.utf8) {
-            throw SharedDisclosureError.changed
-        }
-        if let notes = changes.notes, JSONCoding.encode(notes.old) != JSONCoding.encode(previous.notes) {
+        let operation: SharedDisclosureRequest.Operation
+        switch command {
+        case .create:
+            if let section = updated.sectionID {
+                guard let row = try tx.section(section), row.deletedAt == nil, row.projectID == project else {
+                    throw SharedDisclosureError.changed
+                }
+            }
+            operation = .createSharedTask(notes: updated.notes)
+        case let .update(_, _, changes):
+            // The editor's old values must still be the stored ones.
+            guard let previous else { throw SharedDisclosureError.changed }
+            if let title = changes.title, !previous.title.utf8.elementsEqual(title.old.utf8) {
+                throw SharedDisclosureError.changed
+            }
+            if let notes = changes.notes, JSONCoding.encode(notes.old) != JSONCoding.encode(previous.notes) {
+                throw SharedDisclosureError.changed
+            }
+            if let priority = changes.priority, priority.old != previous.priority {
+                throw SharedDisclosureError.changed
+            }
+            if let due = changes.due, JSONCoding.encode(due.old) != JSONCoding.encode(previous.due) {
+                throw SharedDisclosureError.changed
+            }
+            if let start = changes.start, start.old != previous.start { throw SharedDisclosureError.changed }
+            if let sector = changes.sector, sector.old != previous.sector { throw SharedDisclosureError.changed }
+            operation = .editTaskText(notes: changes.notes?.new)
+        case .complete, .uncomplete:
+            operation = .editTaskText(notes: nil)
+        default:
             throw SharedDisclosureError.changed
         }
         let fields = CommandOps.fields(of: command)
-        guard !fields.isEmpty, fields.allSatisfy({ $0 == .title || $0 == .description }) else {
-            throw SharedDisclosureError.changed
-        }
-        let writes = fields.map {
+        guard !fields.isEmpty, Set(fields).count == fields.count else { throw SharedDisclosureError.changed }
+        let writes = fields.map { field in
             FieldWrite(
-                .task, id.rawValue, $0.rawValue, .json($0.value(of: updated)), previous: .json($0.value(of: previous)))
+                .task, id.rawValue, field.rawValue, .json(field.value(of: updated)),
+                previous: previous.map { .json(field.value(of: $0)) })
         }
         return SharedDisclosureRequest(
-            operation: .editTaskText(notes: changes.notes?.new), accountID: gate.accountID, server: gate.server,
-            user: gate.user, commandID: command.id, taskID: id, sourceProjectID: project,
-            destinationProjectID: project, ownerID: owner.rawValue, title: updated.title, taskCount: 1,
-            destinationName: name, contentRevision: writes)
+            operation: operation, accountID: gate.accountID, server: gate.server, user: gate.user,
+            commandID: command.id, taskID: id, sourceProjectID: project, destinationProjectID: project,
+            ownerID: owner.rawValue, title: updated.title, taskCount: 1, destinationName: name,
+            contentRevision: writes)
     }
 
     /// The caller is still in the transaction that changed the row and enqueued its ops.
@@ -72,13 +165,16 @@ struct SharedTextApproval: Sendable {
         _ command: Command, previous: TaskItem?, updated: TaskItem, queued: [PendingOp], at date: Date,
         in tx: any LocalStoreTransaction
     ) throws {
-        guard let previous, try tx.syncMetadata(AccountBoundDatabase.encryptionMarker) != nil,
+        guard try tx.syncMetadata(AccountBoundDatabase.encryptionMarker) != nil,
+            command.id == confirmed.commandID,
             try Self.request(command, previous: previous, updated: updated, gate: gate, in: tx) == confirmed,
             queued.count == confirmed.contentRevision.count
         else { throw SharedDisclosureError.changed }
-        for (op, write) in zip(queued, confirmed.contentRevision) {
+        let writes = Dictionary(confirmed.contentRevision.map { ($0.field, $0) }, uniquingKeysWith: { a, _ in a })
+        guard writes.count == queued.count else { throw SharedDisclosureError.changed }
+        for op in queued {
             guard op.commandID == command.id, op.entity == .task(confirmed.taskID),
-                op.field == write.field, write.value == .json(op.value)
+                let write = writes[op.field], write.value == .json(op.value)
             else { throw SharedDisclosureError.changed }
         }
         let account = SharedIntentAccount(accountID: gate.accountID, server: gate.server, user: gate.user)

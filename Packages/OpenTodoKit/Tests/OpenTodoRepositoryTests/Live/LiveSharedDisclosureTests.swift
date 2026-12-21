@@ -287,10 +287,132 @@ extension LiveSharedDisclosureTests {
         try await enableEncryption(h)
         let personal = TaskChanges(title: .init(old: "Private dentist visit", new: "Private"))
         try await repository.perform(.update(id: .generate(), taskID: "own", changes: personal))
-        let mixed = TaskChanges(title: .init(old: "Paint door", new: "Different"), priority: .init(old: 1, new: 2))
+        let mixed = TaskChanges(title: .init(old: "Paint door", new: "Different"), position: .init(old: 0, new: 5))
         try await repository.perform(.update(id: .generate(), taskID: "theirs", changes: mixed))
         #expect(await confirmer.requests.isEmpty)
         #expect(try await intents(h).isEmpty)
+    }
+}
+
+extension LiveSharedDisclosureTests {
+    private static let day = CalendarDay(year: 2026, month: 3, day: 11)
+
+    @Test("A mixed update of a shared task asks once and records exactly its fields")
+    func confirmedMixedUpdate() async throws {
+        let confirmer = Confirmer { _ in true }
+        let (h, repository) = try await session(confirmer)
+        try await enableEncryption(h)
+        let changes = TaskChanges(
+            title: .init(old: "Paint", new: "Paint door"), due: .init(old: nil, new: Due(date: Self.day)),
+            priority: .init(old: TaskItem.defaultPriority, new: 3))
+        try await repository.perform(.update(id: .generate(), taskID: "theirs", changes: changes))
+        let requests = await confirmer.requests
+        try #require(requests.count == 1)
+        #expect(requests[0].operation == .editTaskText(notes: nil))
+        #expect(Set(requests[0].contentRevision.map(\.field)) == ["title", "due", "priority"])
+        let ops = try await h.outbox()
+        #expect(Set(ops.map(\.field)) == ["title", "due", "priority"])
+        #expect(Set(try await intents(h).map(\.opID)) == Set(ops.map(\.id.rawValue)))
+    }
+
+    @Test("Undo cancels an unsent mixed update locally")
+    func cancelLocalMixedUpdate() async throws {
+        let confirmer = Confirmer { _ in true }
+        let (h, repository) = try await session(confirmer)
+        try await enableEncryption(h)
+        let changes = TaskChanges(
+            notes: .init(old: nil, new: "Blue"), priority: .init(old: TaskItem.defaultPriority, new: 3))
+        let id = try await repository.perform(.update(id: .generate(), taskID: "theirs", changes: changes))
+        try await repository.undo(id)
+        #expect(await confirmer.requests.count == 1)
+        #expect(try await h.outbox().isEmpty)
+        #expect(try await intents(h).isEmpty)
+        #expect(try await h.task("theirs")?.priority == TaskItem.defaultPriority)
+    }
+
+    @Test("A new task in a shared project asks with its notes and records every queued op")
+    func confirmedCreation() async throws {
+        let confirmer = Confirmer { _ in true }
+        let (h, repository) = try await session(confirmer)
+        try await enableEncryption(h)
+        let task = TaskItem(
+            id: "new", title: "Buy primer", notes: "White", projectID: "renovation", createdAt: Fixtures.referenceDate)
+        try await repository.perform(.create(id: .generate(), task: task))
+        let requests = await confirmer.requests
+        try #require(requests.count == 1)
+        #expect(requests[0].operation == .createSharedTask(notes: "White"))
+        #expect(requests[0].title == "Buy primer")
+        #expect(requests[0].destinationProjectID == "renovation")
+        #expect(requests[0].contentRevision.allSatisfy { $0.previous == nil && $0.id == "new" })
+        let ops = try await h.outbox()
+        #expect(!ops.isEmpty)
+        #expect(ops.allSatisfy { $0.entity == .task("new") })
+        #expect(Set(try await intents(h).map(\.opID)) == Set(ops.map(\.id.rawValue)))
+    }
+
+    @Test("Declining a shared creation writes nothing")
+    func declinedCreation() async throws {
+        let (h, repository) = try await session(Confirmer { _ in false })
+        try await enableEncryption(h)
+        let task = TaskItem(id: "new", title: "Buy primer", projectID: "renovation", createdAt: Fixtures.referenceDate)
+        await #expect(throws: SharedDisclosureError.declined) {
+            try await repository.perform(.create(id: .generate(), task: task))
+        }
+        #expect(try await h.task("new") == nil)
+        #expect(try await h.outbox().isEmpty)
+        #expect(try await intents(h).isEmpty)
+    }
+
+    @Test("Subtasks, labels and personal creations are not asked and stay unrecorded")
+    func unsupportedCreation() async throws {
+        let confirmer = Confirmer { _ in true }
+        let (h, repository) = try await session(confirmer)
+        try await enableEncryption(h)
+        let subtask = TaskItem(
+            id: "sub", title: "Sand", projectID: "renovation", parentID: "theirs", createdAt: Fixtures.referenceDate)
+        try await repository.perform(.create(id: .generate(), task: subtask))
+        let personal = TaskItem(id: "mine", title: "Dentist", projectID: "garden", createdAt: Fixtures.referenceDate)
+        try await repository.perform(.create(id: .generate(), task: personal))
+        let dated = TaskItem(
+            id: "dated", title: "Later", start: .someday, projectID: "renovation", createdAt: Fixtures.referenceDate)
+        try await repository.perform(.create(id: .generate(), task: dated))
+        #expect(await confirmer.requests.isEmpty)
+        #expect(try await intents(h).isEmpty)
+    }
+
+    @Test("Completing a shared task asks, and undo of a sent completion asks again")
+    func confirmedCompletion() async throws {
+        let confirmer = Confirmer { _ in true }
+        let (h, repository) = try await session(confirmer)
+        try await enableEncryption(h)
+        let id = try await repository.perform(
+            .complete(id: .generate(), taskID: "theirs", completedAt: Fixtures.referenceDate))
+        var requests = await confirmer.requests
+        try #require(requests.count == 1)
+        #expect(requests[0].contentRevision.map(\.field) == ["completed_at"])
+        #expect(try await intents(h).count == 1)
+        try await h.store.write { tx in
+            try tx.incrementAttempts(ofOps: tx.pendingOps(.command(id), limit: nil).map(\.id))
+        }
+        let undo = try await repository.undo(id)
+        requests = await confirmer.requests
+        #expect(requests.count == 2)
+        #expect(requests.last?.commandID == undo)
+        #expect(try await intents(h).count == 2)
+        #expect(try await h.task("theirs")?.completedAt == nil)
+    }
+
+    @Test("An update whose old values are stale fails before asking")
+    func staleMixedUpdate() async throws {
+        let confirmer = Confirmer { _ in true }
+        let (h, repository) = try await session(confirmer)
+        try await enableEncryption(h)
+        let changes = TaskChanges(priority: .init(old: 3, new: 2))
+        await #expect(throws: SharedDisclosureError.changed) {
+            try await repository.perform(.update(id: .generate(), taskID: "theirs", changes: changes))
+        }
+        #expect(await confirmer.requests.isEmpty)
+        #expect(try await h.outbox().isEmpty)
     }
 }
 

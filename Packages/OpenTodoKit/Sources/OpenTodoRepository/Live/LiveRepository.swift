@@ -143,7 +143,7 @@ public actor LiveRepository: Repository {
         /// its batch (a new time or zone carried to them, issue #223). Undo takes back
         /// those still as they were written (``CarryPlan/restore(_:)``).
         var carried: [Command] = []
-        /// Only a confirmed shared text edit may ask to publish an inverse as shared.
+        /// Only a confirmed shared update or completion may ask to publish an inverse as shared.
         var textDestination: (project: ProjectID, owner: String)?
     }
 
@@ -1162,7 +1162,9 @@ public actor LiveRepository: Repository {
         }
         log[command.id] = LogEntry(command: keepingLoggedNotes(resolved), carried: carried)
         #if canImport(CryptoKit)
-        if let request = approval?.confirmed {
+        // A confirmed creation is undone as before: an unsent copy is cancelled locally,
+        // a sent one is trashed by an unrecorded delete that stays blocked (issue #81).
+        if let request = approval?.confirmed, resolved.kind != .create {
             log[command.id]?.textDestination = (request.destinationProjectID, request.ownerID)
         }
         #endif
