@@ -525,9 +525,7 @@ package struct EncryptedOutbox: Sendable {
                     latest.sequence > old.sequence, latest.ts > old.ts,
                     latest.device == request.device, old.device == request.device,
                     old.status == .pending, latest.status == .pending,
-                    planned.contains(latest.id.rawValue),
                     let replacement = OutboxBatchPlanner.wireOp(latest, deviceID: request.device),
-                    approval.exchangeScope(for: replacement) == .personal,
                     let task = try tx.task(TaskID(op.entityId)), !task.isDeleted,
                     TaskField(rawValue: op.field)?.value(of: task) == latest.value
                 else { return false }
@@ -537,7 +535,23 @@ package struct EncryptedOutbox: Sendable {
                     return false
                 }
                 single.ops = [replacement]
-                _ = try exchange.sending(single, scope: approval.exchangeScope(for:))
+                if planned.contains(latest.id.rawValue) {
+                    guard approval.exchangeScope(for: replacement) == .personal else { return false }
+                    _ = try exchange.sending(single, scope: approval.exchangeScope(for:))
+                } else {
+                    // The correction waits for a later batch: it is sealed here only to
+                    // prove it fits, and stays queued, unsent and unacknowledged.
+                    guard
+                        try Self.isLaterCorrectionSafe(
+                            old: old, latest: latest, edits: edits, op: op, replacement: replacement,
+                            request: request, user: user, verified: verified, in: tx)
+                    else { return false }
+                    do {
+                        _ = try exchange.sending(single) { $0 == replacement ? .personal : .unresolved }
+                    } catch EncryptedExchange.Failure.valueTooLarge {
+                        return false
+                    }
+                }
                 obsolete.append(old.id)
                 if let command = old.commandID { commands.insert(command) }
             }
@@ -547,6 +561,35 @@ package struct EncryptedOutbox: Sendable {
             try tx.cancelIfEmpty(commands)
             return true
         }
+    }
+
+    /// For a correction outside the planned batch only: both edits come from this device,
+    /// are pending and individually personal; the request holds no shared op; nothing of the
+    /// task is held or refused; and the correction is the sole winner of every other queued
+    /// edit of the field. Any doubt keeps the original queued.
+    private static func isLaterCorrectionSafe(
+        old: PendingOp, latest: PendingOp, edits: [PendingOp], op: SyncOp, replacement: SyncOp,
+        request: SyncRequest, user: String, verified: (resolution: ScopeResolution, pending: [PendingOp]),
+        in tx: any LocalStoreTransaction
+    ) throws -> Bool {
+        let entity = old.entity
+        guard old.status.isSendable, latest.status.isSendable, latest.attempts == 0,
+            !verified.pending.contains(where: { $0.entity == entity && !$0.status.isSendable }),
+            verified.resolution.sharedProjects(for: ScopeEntity(op)).isEmpty,
+            !request.ops.contains(where: { verified.resolution.decision(for: $0) == .shared })
+        else { return false }
+        for other in edits where other.id != latest.id {
+            guard other.device == request.device, latest.ts > other.ts, latest.register.wins(over: other.register)
+            else { return false }
+        }
+        let evidence = try StoreScopeEvidence(tx, pending: verified.pending)
+        for single in [op, replacement] {
+            let alone = try EncryptedScopeResolver.resolve([single], owner: user, evidence: evidence)
+            guard alone.isResolved, alone.decision(for: single) == .personal,
+                alone.sharedProjects(for: ScopeEntity(single)).isEmpty
+            else { return false }
+        }
+        return true
     }
 
     private static func verify(
