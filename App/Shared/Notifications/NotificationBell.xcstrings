@@ -15,6 +15,12 @@
             "state" : "translated",
             "value" : "%lld unread"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 条未读"
+          }
         }
       }
     },
@@ -31,6 +37,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A task with a hidden title"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一个标题已隐藏的任务"
           }
         }
       }
@@ -49,6 +61,12 @@
             "state" : "translated",
             "value" : "All"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部"
+          }
         }
       }
     },
@@ -64,6 +82,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Close"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭"
           }
         }
       }
@@ -81,6 +105,12 @@
             "state" : "translated",
             "value" : "Mark All as Read"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部标记为已读"
+          }
         }
       }
     },
@@ -96,6 +126,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mark as Read"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标记为已读"
           }
         }
       }
@@ -113,6 +149,12 @@
             "state" : "translated",
             "value" : "No notifications"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有通知"
+          }
         }
       }
     },
@@ -128,6 +170,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No unread notifications"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有未读通知"
           }
         }
       }
@@ -146,6 +194,12 @@
             "state" : "translated",
             "value" : "Notifications"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知"
+          }
         }
       }
     },
@@ -162,6 +216,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opens the task"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开任务"
           }
         }
       }
@@ -180,6 +240,12 @@
             "state" : "translated",
             "value" : "Reminder"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提醒"
+          }
         }
       }
     },
@@ -196,6 +262,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reminders whose time has passed and what others do in shared tasks appear here."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已到时间的提醒以及其他人在共享任务中的动态会显示在这里。"
           }
         }
       }
@@ -214,6 +286,12 @@
             "state" : "translated",
             "value" : "Show"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示"
+          }
         }
       }
     },
@@ -230,6 +308,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turn on reminders or shared task notifications in Settings › Notifications to see them here."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在“设置 › 通知”中打开提醒或共享任务通知，以便在这里查看。"
           }
         }
       }
@@ -248,6 +332,12 @@
             "state" : "translated",
             "value" : "Unread"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未读"
+          }
         }
       }
     },
@@ -264,6 +354,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unread (%lld)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未读（%lld）"
           }
         }
       }

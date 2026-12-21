@@ -15,6 +15,12 @@
             "state" : "translated",
             "value" : "%@ (%@)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@（%@）"
+          }
         }
       }
     },
@@ -31,6 +37,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Admin"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "管理员"
           }
         }
       }
@@ -49,6 +61,12 @@
             "state" : "translated",
             "value" : "Zuweisen"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "指派"
+          }
         }
       }
     },
@@ -65,6 +83,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mir zugewiesen"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "指派给我"
           }
         }
       }
@@ -83,6 +107,12 @@
             "state" : "translated",
             "value" : "Zuständige Person"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "负责人"
+          }
         }
       }
     },
@@ -99,6 +129,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zuständige Person geändert"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "负责人已更改"
           }
         }
       }
@@ -117,6 +153,12 @@
             "state" : "translated",
             "value" : "Bearbeiter"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑者"
+          }
         }
       }
     },
@@ -133,6 +175,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In einem persönlichen Projekt kannst nur du zugewiesen werden."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在个人项目中，只能指派给你自己。"
           }
         }
       }
@@ -151,6 +199,12 @@
             "state" : "translated",
             "value" : "Dir ist nichts zugewiesen."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有指派给你的任务。"
+          }
         }
       }
     },
@@ -167,6 +221,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eigentümer"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有者"
           }
         }
       }
@@ -185,6 +245,12 @@
             "state" : "translated",
             "value" : "Geteiltes Projekt"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共享项目"
+          }
         }
       }
     },
@@ -201,6 +267,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aufgaben anderer anzeigen"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示指派给他人的任务"
           }
         }
       }
@@ -219,6 +291,12 @@
             "state" : "translated",
             "value" : "Jemand anderes"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他人"
+          }
         }
       }
     },
@@ -234,6 +312,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This project is archived. Restore it to change it."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此项目已归档。请恢复后再更改。"
           }
         }
       }
@@ -252,6 +336,12 @@
             "state" : "translated",
             "value" : "Nicht zugewiesen"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未指派"
+          }
         }
       }
     },
@@ -268,6 +358,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Betrachter"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看者"
           }
         }
       }
@@ -286,6 +382,12 @@
             "state" : "translated",
             "value" : "Du"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你"
+          }
         }
       }
     },
@@ -303,6 +405,12 @@
             "state" : "translated",
             "value" : "Du kannst dieses Projekt nur ansehen, darum lassen sich seine Aufgaben nicht ändern."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你只能查看此项目，因此无法更改其中的任务。"
+          }
         }
       }
     },
@@ -319,6 +427,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Du kannst dieses Projekt ansehen"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你可以查看此项目"
           }
         }
       }

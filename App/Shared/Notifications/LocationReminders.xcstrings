@@ -14,6 +14,12 @@
             "state" : "translated",
             "value" : "Allow Location Access…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许访问位置…"
+          }
         }
       }
     },
@@ -29,6 +35,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arriving at %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到达%@"
           }
         }
       }
@@ -46,6 +58,12 @@
             "state" : "translated",
             "value" : "Arriving at a place"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到达某地"
+          }
         }
       }
     },
@@ -61,6 +79,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continue"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "继续"
           }
         }
       }
@@ -78,6 +102,12 @@
             "state" : "translated",
             "value" : "Dayline can remind you when you arrive at a place or leave it, like “Buy stamps” when you get to the post office."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 可以在你到达或离开某地时提醒你，例如在你到达邮局时提醒“买邮票”。"
+          }
         }
       }
     },
@@ -93,6 +123,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dismiss"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭"
           }
         }
       }
@@ -110,6 +146,12 @@
             "state" : "translated",
             "value" : "Complete"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
+          }
         }
       }
     },
@@ -125,6 +167,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "For that, this device watches the places of your location reminders: at most 19 at a time, the nearest to where you are. When asked, choose “Allow While Using App”, then “Change to Always Allow”. With “While Using the App” only, nothing is watched."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为此，此设备会监测你位置提醒中的地点：一次最多 19 个，即离你最近的那些。系统询问时，请选择“使用 App 时允许”，然后选择“更改为始终允许”。如果只允许“使用 App 期间”，则不会监测任何地点。"
           }
         }
       }
@@ -142,6 +190,12 @@
             "state" : "translated",
             "value" : "Leaving %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "离开%@"
+          }
         }
       }
     },
@@ -157,6 +211,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leaving a place"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "离开某地"
           }
         }
       }
@@ -174,6 +234,12 @@
             "state" : "translated",
             "value" : "Location Reminders"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置提醒"
+          }
         }
       }
     },
@@ -189,6 +255,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not Now"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以后"
           }
         }
       }
@@ -206,6 +278,12 @@
             "state" : "translated",
             "value" : "Nothing is watched: location access for Dayline is off. Allow “Always” in the system Settings."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未监测任何地点：Dayline 的位置访问已关闭。请在系统“设置”中允许“始终”。"
+          }
         }
       }
     },
@@ -221,6 +299,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nothing is watched: location access is not allowed on this device."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未监测任何地点：此设备不允许访问位置。"
           }
         }
       }
@@ -238,6 +322,12 @@
             "state" : "translated",
             "value" : "Nothing is watched: location reminders need location access “Always”. With “While Using the App” they can't fire while Dayline is closed."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未监测任何地点：位置提醒需要“始终”位置访问权限。若为“使用 App 期间”，则在 Dayline 关闭时无法触发。"
+          }
         }
       }
     },
@@ -253,6 +343,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nothing is watched: notifications for Dayline are off in the system Settings."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未监测任何地点：Dayline 的通知已在系统“设置”中关闭。"
           }
         }
       }
@@ -270,6 +366,12 @@
             "state" : "translated",
             "value" : "On this device"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此设备上"
+          }
         }
       }
     },
@@ -285,6 +387,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "On. No location reminder to watch yet."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已开启。暂无需要监测的位置提醒。"
           }
         }
       }
@@ -326,6 +434,18 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "已开启。正在监测 %lld 个地点。"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -341,6 +461,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "On. Watching the %1$lld nearest of %2$lld places; they are picked again when you travel."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已开启。正在监测 %2$lld 个地点中最近的 %1$lld 个；你移动时会重新选择。"
           }
         }
       }
@@ -358,6 +484,12 @@
             "state" : "translated",
             "value" : "Only on this device"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅在此设备上"
+          }
         }
       }
     },
@@ -373,6 +505,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Settings"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开设置"
           }
         }
       }
@@ -390,6 +528,12 @@
             "state" : "translated",
             "value" : "Reminders at a place"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "地点提醒"
+          }
         }
       }
     },
@@ -405,6 +549,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reminders when you arrive at a place or leave it fire on this device. Your position stays on this device."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到达或离开某地时的提醒会在此设备上触发。你的位置会保留在此设备上。"
           }
         }
       }
@@ -422,6 +572,12 @@
             "state" : "translated",
             "value" : "Used for location reminders only. Never sent to your server, never logged, not in diagnostics."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅用于位置提醒。绝不会发送到你的服务器，绝不会被记录，也不会包含在诊断信息中。"
+          }
         }
       }
     },
@@ -438,6 +594,12 @@
             "state" : "translated",
             "value" : "Your location"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的位置"
+          }
         }
       }
     },
@@ -453,6 +615,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your position stays on this device. It is never sent to your server, never logged and never part of diagnostics."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的位置会保留在此设备上。它绝不会发送到你的服务器，绝不会被记录，也绝不会包含在诊断信息中。"
           }
         }
       }

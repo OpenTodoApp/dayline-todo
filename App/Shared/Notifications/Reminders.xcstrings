@@ -14,6 +14,12 @@
             "state" : "translated",
             "value" : "Complete"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
+          }
         }
       }
     },
@@ -29,6 +35,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notifications for Dayline are off in the system Settings."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 的通知已在系统“设置”中关闭。"
           }
         }
       }
@@ -46,6 +58,12 @@
             "state" : "translated",
             "value" : "Open"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开"
+          }
         }
       }
     },
@@ -61,6 +79,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline reminder"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 提醒"
           }
         }
       }
@@ -78,6 +102,12 @@
             "state" : "translated",
             "value" : "Reminders"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提醒"
+          }
         }
       }
     },
@@ -93,6 +123,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reminders of the next 7 days arrive as notifications once this device has synced. Without titles, they say only “Dayline reminder” and the due time, and notifications about shared tasks say only “A shared task”."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此设备同步后，未来 7 天的提醒会以通知形式送达。若不显示标题，提醒只会显示“Dayline 提醒”和到期时间，有关共享任务的通知只会显示“一个共享任务”。"
           }
         }
       }
@@ -110,6 +146,12 @@
             "state" : "translated",
             "value" : "Show task titles"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示任务标题"
+          }
         }
       }
     },
@@ -125,6 +167,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't complete “%@”"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法完成“%@”"
           }
         }
       }
@@ -142,6 +190,12 @@
             "state" : "translated",
             "value" : "Couldn't complete the task"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法完成任务"
+          }
         }
       }
     },
@@ -157,6 +211,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Completing a repeating task needs a connection to your server. Open Dayline to try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成重复任务需要连接到你的服务器。请打开 Dayline 重试。"
           }
         }
       }
@@ -174,6 +234,12 @@
             "state" : "translated",
             "value" : "The occurrence this reminder was for has already been completed, skipped or moved. Nothing was completed."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此提醒对应的那次重复已被完成、跳过或移动。没有完成任何任务。"
+          }
         }
       }
     },
@@ -189,6 +255,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Today count in the Dock"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在程序坞中显示“今天”数量"
           }
         }
       }
@@ -206,6 +278,12 @@
             "state" : "translated",
             "value" : "Today count on app icon"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在应用图标上显示“今天”数量"
+          }
         }
       }
     },
@@ -221,6 +299,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Allow Notifications"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许通知"
           }
         }
       }
@@ -238,6 +322,12 @@
             "state" : "translated",
             "value" : "Badges for Dayline are off in the system Settings."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 的标记已在系统“设置”中关闭。"
+          }
         }
       }
     },
@@ -254,6 +344,12 @@
             "state" : "translated",
             "value" : "The count needs permission for notifications. Dayline asks for alerts, sounds and badges in one question."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示数量需要通知权限。Dayline 会在一次询问中同时请求提醒、声音和标记权限。"
+          }
         }
       }
     },
@@ -269,6 +365,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shows how many tasks Today lists, overdue ones included. It changes after every change and sync, and when a new day begins."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示“今天”中列出的任务数量，包括已逾期的任务。每次更改和同步后以及新的一天开始时都会更新。"
           }
         }
       }
@@ -287,6 +389,12 @@
             "state" : "translated",
             "value" : "Snooze 10 Min"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10 分钟后再提醒"
+          }
         }
       }
     },
@@ -303,6 +411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Snooze 1 Hour"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 小时后再提醒"
           }
         }
       }
@@ -321,6 +435,12 @@
             "state" : "translated",
             "value" : "Tomorrow Morning"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明天上午"
+          }
         }
       }
     },
@@ -336,6 +456,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Today"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
           }
         }
       }
@@ -353,6 +479,12 @@
             "state" : "translated",
             "value" : "Tomorrow"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明天"
+          }
         }
       }
     },
@@ -368,6 +500,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inbox"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收件箱"
           }
         }
       }

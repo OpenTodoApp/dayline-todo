@@ -15,6 +15,12 @@
             "state" : "translated",
             "value" : "%1$lld of %2$lld"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld/%2$lld"
+          }
         }
       }
     },
@@ -30,6 +36,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "All day"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全天"
           }
         }
       }
@@ -48,6 +60,12 @@
             "state" : "translated",
             "value" : "All day · Day %1$lld of %2$lld"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全天 · 第 %1$lld 天，共 %2$lld 天"
+          }
         }
       }
     },
@@ -63,6 +81,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Allow Calendar Access…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许访问日历…"
           }
         }
       }
@@ -81,6 +105,12 @@
             "state" : "translated",
             "value" : "Calendar Events"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日历日程"
+          }
         }
       }
     },
@@ -96,6 +126,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Calendar access isn't allowed on this device."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此设备不允许访问日历。"
           }
         }
       }
@@ -114,6 +150,12 @@
             "state" : "translated",
             "value" : "Calendar event: %1$@, %2$@, calendar %3$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日历日程：%1$@，%2$@，日历“%3$@”"
+          }
         }
       }
     },
@@ -131,6 +173,12 @@
             "state" : "translated",
             "value" : "Calendar events"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日历日程"
+          }
         }
       }
     },
@@ -146,6 +194,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Calendars"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日历"
           }
         }
       }
@@ -163,6 +217,12 @@
             "state" : "translated",
             "value" : "Choose the calendars whose events appear in Today and Upcoming."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择要在“今天”和“即将到来”中显示其日程的日历。"
+          }
         }
       }
     },
@@ -178,6 +238,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline can only add events, not read them. Allow full access in the system Settings."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 只能添加日程，无法读取日程。请在系统“设置”中允许完全访问。"
           }
         }
       }
@@ -195,6 +261,12 @@
             "state" : "translated",
             "value" : "Dayline can't read your calendars: calendar access is off. Allow full access in the system Settings."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 无法读取你的日历：日历访问已关闭。请在系统“设置”中允许完全访问。"
+          }
         }
       }
     },
@@ -210,6 +282,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline needs access to your calendars to show their events."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 需要访问你的日历才能显示其中的日程。"
           }
         }
       }
@@ -228,6 +306,12 @@
             "state" : "translated",
             "value" : "From %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 开始"
+          }
         }
       }
     },
@@ -243,6 +327,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No calendar is chosen, so no events are shown."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未选择日历，因此不显示任何日程。"
           }
         }
       }
@@ -260,6 +350,12 @@
             "state" : "translated",
             "value" : "Only on this device"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅在此设备上"
+          }
         }
       }
     },
@@ -275,6 +371,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Settings"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开设置"
           }
         }
       }
@@ -292,6 +394,12 @@
             "state" : "translated",
             "value" : "Opens the event in Calendar"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在“日历”中打开此日程"
+          }
         }
       }
     },
@@ -308,6 +416,12 @@
             "state" : "translated",
             "value" : "Read from this device's calendars to show them in Today and Upcoming. Never sent to your server."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从此设备的日历中读取，以显示在“今天”和“即将到来”中。绝不会发送到你的服务器。"
+          }
         }
       }
     },
@@ -323,6 +437,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show Calendar Events"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示日历日程"
           }
         }
       }
@@ -341,6 +461,12 @@
             "state" : "translated",
             "value" : "Until %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "至 %@"
+          }
         }
       }
     },
@@ -357,6 +483,12 @@
             "state" : "translated",
             "value" : "Untitled event"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未命名日程"
+          }
         }
       }
     },
@@ -372,6 +504,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your calendars' events appear above your tasks in Today and Upcoming, read-only. Dayline reads them on this device and never sends them anywhere."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你日历中的日程会以只读方式显示在“今天”和“即将到来”中的任务上方。Dayline 只在此设备上读取它们，绝不会将其发送到任何地方。"
           }
         }
       }

@@ -14,6 +14,12 @@
             "state": "translated",
             "value": "%@ (guest)"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@（访客）"
+          }
         }
       }
     },
@@ -29,6 +35,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ tracked"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已记录 %@"
           }
         }
       }
@@ -66,6 +78,18 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld added"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "已添加 %lld 个"
                 }
               }
             }
@@ -110,6 +134,18 @@
               }
             }
           }
+        },
+        "zh-Hans": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld 项更改"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -150,6 +186,18 @@
               }
             }
           }
+        },
+        "zh-Hans": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld 条评论"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -165,6 +213,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld completed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已完成 %lld 个"
           }
         }
       }
@@ -182,6 +236,12 @@
             "state": "translated",
             "value": "%lld selected"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已选择 %lld 项"
+          }
         }
       }
     },
@@ -197,6 +257,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Activity is not available for this workspace"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此工作区没有可用的活动"
           }
         }
       }
@@ -214,6 +280,12 @@
             "state": "translated",
             "value": "Activity needs a new sign-in"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看活动需要重新登录"
+          }
         }
       }
     },
@@ -229,6 +301,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Added"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已添加"
           }
         }
       }
@@ -246,6 +324,12 @@
             "state": "translated",
             "value": "All Projects"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有项目"
+          }
         }
       }
     },
@@ -261,6 +345,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "All Types"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有类型"
           }
         }
       }
@@ -278,6 +368,12 @@
             "state": "translated",
             "value": "All changes"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有更改"
+          }
         }
       }
     },
@@ -293,6 +389,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Archived"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已归档"
           }
         }
       }
@@ -310,6 +412,12 @@
             "state": "translated",
             "value": "Assigned"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已指派"
+          }
         }
       }
     },
@@ -325,6 +433,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Assigned to %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已指派给%@"
           }
         }
       }
@@ -342,6 +456,12 @@
             "state": "translated",
             "value": "Assigned to you"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已指派给你"
+          }
         }
       }
     },
@@ -357,6 +477,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Assignment removed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已取消指派"
           }
         }
       }
@@ -374,6 +500,12 @@
             "state": "translated",
             "value": "Assignments"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "指派"
+          }
         }
       }
     },
@@ -389,6 +521,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Automation"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动化"
           }
         }
       }
@@ -406,6 +544,12 @@
             "state": "translated",
             "value": "Changed"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已更改"
+          }
         }
       }
     },
@@ -421,6 +565,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Comment added"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已添加评论"
           }
         }
       }
@@ -438,6 +588,12 @@
             "state": "translated",
             "value": "Comment deleted"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "评论已删除"
+          }
         }
       }
     },
@@ -453,6 +609,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Comment edited"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "评论已编辑"
           }
         }
       }
@@ -470,6 +632,12 @@
             "state": "translated",
             "value": "Comments"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "评论"
+          }
         }
       }
     },
@@ -485,6 +653,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Completed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已完成"
           }
         }
       }
@@ -502,6 +676,12 @@
             "state": "translated",
             "value": "Couldn’t load the server’s activity"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法载入服务器上的活动"
+          }
         }
       }
     },
@@ -517,6 +697,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Custom"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自定义"
           }
         }
       }
@@ -534,6 +720,12 @@
             "state": "translated",
             "value": "Deleted"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已删除"
+          }
         }
       }
     },
@@ -549,6 +741,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dependencies changed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "依赖关系已更改"
           }
         }
       }
@@ -566,6 +764,12 @@
             "state": "translated",
             "value": "Edited"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已编辑"
+          }
         }
       }
     },
@@ -581,6 +785,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Encrypted"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已加密"
           }
         }
       }
@@ -598,6 +808,12 @@
             "state": "translated",
             "value": "Encrypted project"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已加密的项目"
+          }
         }
       }
     },
@@ -613,6 +829,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Everyone"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有人"
           }
         }
       }
@@ -630,6 +852,12 @@
             "state": "translated",
             "value": "From"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从"
+          }
         }
       }
     },
@@ -645,6 +873,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Guest"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "访客"
           }
         }
       }
@@ -662,6 +896,12 @@
             "state": "translated",
             "value": "Inbox"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收件箱"
+          }
         }
       }
     },
@@ -677,6 +917,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "It was deleted, or you no longer have access to its project."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "它已被删除，或者你已无权访问它所在的项目。"
           }
         }
       }
@@ -694,6 +940,12 @@
             "state": "translated",
             "value": "Last 30 Days"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "过去 30 天"
+          }
         }
       }
     },
@@ -709,6 +961,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Last 7 Days"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "过去 7 天"
           }
         }
       }
@@ -726,6 +984,12 @@
             "state": "translated",
             "value": "Load Older Activity"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "载入更早的活动"
+          }
         }
       }
     },
@@ -741,6 +1005,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Loading activity…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在载入活动…"
           }
         }
       }
@@ -758,6 +1028,12 @@
             "state": "translated",
             "value": "Marked as not done"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已标记为未完成"
+          }
         }
       }
     },
@@ -773,6 +1049,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Moved"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已移动"
           }
         }
       }
@@ -790,6 +1072,12 @@
             "state": "translated",
             "value": "No activity"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有活动"
+          }
         }
       }
     },
@@ -805,6 +1093,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No server activity here"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这里没有服务器活动"
           }
         }
       }
@@ -822,6 +1116,12 @@
             "state": "translated",
             "value": "Nothing in this period matches the filters."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此期间内没有符合过滤条件的内容。"
+          }
         }
       }
     },
@@ -837,6 +1137,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "OK"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "好"
           }
         }
       }
@@ -854,6 +1160,12 @@
             "state": "translated",
             "value": "Offline"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "离线"
+          }
         }
       }
     },
@@ -869,6 +1181,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Older activity couldn’t be loaded."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法载入更早的活动。"
           }
         }
       }
@@ -886,6 +1204,12 @@
             "state": "translated",
             "value": "Only the activity loaded so far is counted."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅统计目前已载入的活动。"
+          }
         }
       }
     },
@@ -901,6 +1225,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Opens the task"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开任务"
           }
         }
       }
@@ -918,6 +1248,12 @@
             "state": "translated",
             "value": "Other changes"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他更改"
+          }
         }
       }
     },
@@ -933,6 +1269,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Period"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "期间"
           }
         }
       }
@@ -950,6 +1292,12 @@
             "state": "translated",
             "value": "Person"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "人员"
+          }
         }
       }
     },
@@ -965,6 +1313,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Person not recorded"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未记录人员"
           }
         }
       }
@@ -982,6 +1336,12 @@
             "state": "translated",
             "value": "Project"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "项目"
+          }
         }
       }
     },
@@ -997,6 +1357,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Project added"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已添加项目"
           }
         }
       }
@@ -1014,6 +1380,12 @@
             "state": "translated",
             "value": "Project deleted"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "项目已删除"
+          }
         }
       }
     },
@@ -1029,6 +1401,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Public link"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "公开链接"
           }
         }
       }
@@ -1046,6 +1424,12 @@
             "state": "translated",
             "value": "Reporting"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "报告"
+          }
         }
       }
     },
@@ -1061,6 +1445,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rescheduled"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已重新安排"
           }
         }
       }
@@ -1078,6 +1468,12 @@
             "state": "translated",
             "value": "Restored"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已恢复"
+          }
         }
       }
     },
@@ -1093,6 +1489,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Someone else"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他人"
           }
         }
       }
@@ -1110,6 +1512,12 @@
             "state": "translated",
             "value": "Summary"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "摘要"
+          }
         }
       }
     },
@@ -1125,6 +1533,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Task not on this device"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任务不在此设备上"
           }
         }
       }
@@ -1142,6 +1556,12 @@
             "state": "translated",
             "value": "Team"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "团队"
+          }
         }
       }
     },
@@ -1157,6 +1577,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "These changes were loaded earlier. Newer ones are missing until the server answers."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这些更改是之前载入的。在服务器响应之前，较新的更改不会显示。"
           }
         }
       }
@@ -1174,6 +1600,12 @@
             "state": "translated",
             "value": "This list is incomplete. It shows only what this device stores: tasks and projects added or deleted, tasks completed, and comments. Other changes and some names are missing."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此列表不完整。它仅显示此设备存储的内容：已添加或删除的任务和项目、已完成的任务以及评论。其他更改和部分名称不会显示。"
+          }
         }
       }
     },
@@ -1189,6 +1621,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Time tracked"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已记录时间"
           }
         }
       }
@@ -1206,6 +1644,12 @@
             "state": "translated",
             "value": "To"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "到"
+          }
         }
       }
     },
@@ -1221,6 +1665,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Today"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天"
           }
         }
       }
@@ -1238,6 +1688,12 @@
             "state": "translated",
             "value": "Tracked %@"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已记录 %@"
+          }
         }
       }
     },
@@ -1253,6 +1709,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tracked time changed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已记录的时间已更改"
           }
         }
       }
@@ -1270,6 +1732,12 @@
             "state": "translated",
             "value": "Try Again"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重试"
+          }
         }
       }
     },
@@ -1285,6 +1753,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Type"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "类型"
           }
         }
       }
@@ -1302,6 +1776,12 @@
             "state": "translated",
             "value": "Unarchived"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已取消归档"
+          }
         }
       }
     },
@@ -1317,6 +1797,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Untitled"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未命名"
           }
         }
       }
@@ -1334,6 +1820,12 @@
             "state": "translated",
             "value": "Without a person"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无人员"
+          }
         }
       }
     },
@@ -1350,6 +1842,12 @@
             "state": "translated",
             "value": "Yesterday"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "昨天"
+          }
         }
       }
     },
@@ -1365,6 +1863,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "You"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你"
           }
         }
       }

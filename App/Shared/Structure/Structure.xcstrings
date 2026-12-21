@@ -14,6 +14,12 @@
             "state" : "translated",
             "value" : "A label named “%@” already exists."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名为“%@”的标签已存在。"
+          }
         }
       }
     },
@@ -29,6 +35,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加"
           }
         }
       }
@@ -46,6 +58,12 @@
             "state" : "translated",
             "value" : "Add Label"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加标签"
+          }
         }
       }
     },
@@ -61,6 +79,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add Project"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加项目"
           }
         }
       }
@@ -78,6 +102,12 @@
             "state" : "translated",
             "value" : "Add Section"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加分区"
+          }
         }
       }
     },
@@ -93,6 +123,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add to Note"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加到备注"
           }
         }
       }
@@ -110,6 +146,12 @@
             "state" : "translated",
             "value" : "Add to Note…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加到备注…"
+          }
         }
       }
     },
@@ -125,6 +167,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Archive Project"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "归档项目"
           }
         }
       }
@@ -142,6 +190,12 @@
             "state" : "translated",
             "value" : "Archive “%@”?"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要归档“%@”吗？"
+          }
         }
       }
     },
@@ -157,6 +211,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Archive…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "归档…"
           }
         }
       }
@@ -174,6 +234,12 @@
             "state" : "translated",
             "value" : "Blue"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "蓝色"
+          }
         }
       }
     },
@@ -189,6 +255,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancel"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
           }
         }
       }
@@ -206,6 +278,12 @@
             "state" : "translated",
             "value" : "Colour"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "颜色"
+          }
         }
       }
     },
@@ -221,6 +299,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't Make the Change"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法进行更改"
           }
         }
       }
@@ -238,6 +322,12 @@
             "state" : "translated",
             "value" : "Cyan"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "青色"
+          }
         }
       }
     },
@@ -253,6 +343,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delete"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除"
           }
         }
       }
@@ -270,6 +366,12 @@
             "state" : "translated",
             "value" : "Delete Label"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除标签"
+          }
         }
       }
     },
@@ -285,6 +387,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delete Project"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除项目"
           }
         }
       }
@@ -302,6 +410,12 @@
             "state" : "translated",
             "value" : "Delete Section"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除分区"
+          }
         }
       }
     },
@@ -317,6 +431,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delete label “%@”?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要删除标签“%@”吗？"
           }
         }
       }
@@ -334,6 +454,12 @@
             "state" : "translated",
             "value" : "Delete section “%@”?"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要删除分区“%@”吗？"
+          }
         }
       }
     },
@@ -349,6 +475,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delete “%@”?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要删除“%@”吗？"
           }
         }
       }
@@ -366,6 +498,12 @@
             "state" : "translated",
             "value" : "Delete…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除…"
+          }
         }
       }
     },
@@ -381,6 +519,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Done"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
           }
         }
       }
@@ -398,6 +542,12 @@
             "state" : "translated",
             "value" : "Edit Label"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑标签"
+          }
         }
       }
     },
@@ -413,6 +563,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Edit Project"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑项目"
           }
         }
       }
@@ -430,6 +586,12 @@
             "state" : "translated",
             "value" : "Edit…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑…"
+          }
         }
       }
     },
@@ -445,6 +607,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enter a name."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请输入名称。"
           }
         }
       }
@@ -462,6 +630,12 @@
             "state" : "translated",
             "value" : "Green"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "绿色"
+          }
         }
       }
     },
@@ -477,6 +651,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Indigo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "靛蓝色"
           }
         }
       }
@@ -494,6 +674,12 @@
             "state" : "translated",
             "value" : "Inside “%@”"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在“%@”中"
+          }
         }
       }
     },
@@ -509,6 +695,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "It can't move any further."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它无法再移动了。"
           }
         }
       }
@@ -526,6 +718,12 @@
             "state" : "translated",
             "value" : "It goes at the end of the note. The note itself is edited in the OpenTodo web app."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它会添加到备注末尾。备注本身请在 OpenTodo 网页版中编辑。"
+          }
         }
       }
     },
@@ -541,6 +739,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "It is archived for every member."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它将对所有成员归档。"
           }
         }
       }
@@ -558,6 +762,12 @@
             "state" : "translated",
             "value" : "It is deleted for every member. Copies of its open tasks go to your Inbox, and its sub-projects move up a level."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它将对所有成员删除。其未完成任务的副本会放入你的收件箱，其子项目会上移一级。"
+          }
         }
       }
     },
@@ -573,6 +783,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "It is taken off every task that carries it."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它将从所有带有它的任务中移除。"
           }
         }
       }
@@ -590,6 +806,12 @@
             "state" : "translated",
             "value" : "It moves to Archived. Its tasks stay as they are and can't be changed until you restore it."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它将移到“已归档”。其任务保持原样，在你恢复它之前无法更改。"
+          }
         }
       }
     },
@@ -605,6 +827,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "It moves to the Trash with its tasks, and its sub-projects move up a level. You can restore it from the Trash."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它会连同其任务一起移到废纸篓，其子项目会上移一级。你可以从废纸篓中恢复它。"
           }
         }
       }
@@ -622,6 +850,12 @@
             "state" : "translated",
             "value" : "It's no longer there. It may have been deleted on another device."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它已不存在。它可能已在另一台设备上被删除。"
+          }
         }
       }
     },
@@ -637,6 +871,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Its open tasks stay in the project, under No section."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其未完成的任务会留在项目中，归入“无分区”。"
           }
         }
       }
@@ -654,6 +894,12 @@
             "state" : "translated",
             "value" : "Its sub-projects are archived too. You restore each project on its own."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其子项目也会被归档。你需要逐个恢复每个项目。"
+          }
         }
       }
     },
@@ -669,6 +915,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Label added: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已添加标签：%@"
           }
         }
       }
@@ -686,6 +938,12 @@
             "state" : "translated",
             "value" : "Label changed: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已更改标签：%@"
+          }
         }
       }
     },
@@ -701,6 +959,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Label deleted: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已删除标签：%@"
           }
         }
       }
@@ -718,6 +982,12 @@
             "state" : "translated",
             "value" : "Label moved: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移动标签：%@"
+          }
         }
       }
     },
@@ -733,6 +1003,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Labels"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标签"
           }
         }
       }
@@ -750,6 +1026,12 @@
             "state" : "translated",
             "value" : "Labels…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标签…"
+          }
         }
       }
     },
@@ -765,6 +1047,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lime"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "青柠色"
           }
         }
       }
@@ -782,6 +1070,12 @@
             "state" : "translated",
             "value" : "Move Down"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下移"
+          }
         }
       }
     },
@@ -797,6 +1091,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Move Label"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移动标签"
           }
         }
       }
@@ -814,6 +1114,12 @@
             "state" : "translated",
             "value" : "Move Project"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移动项目"
+          }
         }
       }
     },
@@ -829,6 +1135,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Move Section"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移动分区"
           }
         }
       }
@@ -846,6 +1158,12 @@
             "state" : "translated",
             "value" : "Move Up"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上移"
+          }
         }
       }
     },
@@ -861,6 +1179,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Name"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名称"
           }
         }
       }
@@ -878,6 +1202,12 @@
             "state" : "translated",
             "value" : "New Label"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新标签"
+          }
         }
       }
     },
@@ -893,6 +1223,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New Label…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新标签…"
           }
         }
       }
@@ -910,6 +1246,12 @@
             "state" : "translated",
             "value" : "New Project"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新项目"
+          }
         }
       }
     },
@@ -925,6 +1267,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New Project…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新项目…"
           }
         }
       }
@@ -942,6 +1290,12 @@
             "state" : "translated",
             "value" : "New Section"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新分区"
+          }
         }
       }
     },
@@ -957,6 +1311,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New Sub-project"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新子项目"
           }
         }
       }
@@ -974,6 +1334,12 @@
             "state" : "translated",
             "value" : "New Sub-project…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新子项目…"
+          }
         }
       }
     },
@@ -989,6 +1355,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No Labels"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有标签"
           }
         }
       }
@@ -1006,6 +1378,12 @@
             "state" : "translated",
             "value" : "Not synced yet"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未同步"
+          }
         }
       }
     },
@@ -1021,6 +1399,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "好"
           }
         }
       }
@@ -1038,6 +1422,12 @@
             "state" : "translated",
             "value" : "Orange"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "橙色"
+          }
         }
       }
     },
@@ -1053,6 +1443,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pink"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "粉色"
           }
         }
       }
@@ -1070,6 +1466,12 @@
             "state" : "translated",
             "value" : "Project added: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已添加项目：%@"
+          }
         }
       }
     },
@@ -1085,6 +1487,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Project archived: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已归档项目：%@"
           }
         }
       }
@@ -1102,6 +1510,12 @@
             "state" : "translated",
             "value" : "Project changed: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已更改项目：%@"
+          }
         }
       }
     },
@@ -1117,6 +1531,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Project deleted"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "项目已删除"
           }
         }
       }
@@ -1134,6 +1554,12 @@
             "state" : "translated",
             "value" : "Project deleted: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已删除项目：%@"
+          }
         }
       }
     },
@@ -1149,6 +1575,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Project moved: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移动项目：%@"
           }
         }
       }
@@ -1166,6 +1598,12 @@
             "state" : "translated",
             "value" : "Project restored: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已恢复项目：%@"
+          }
         }
       }
     },
@@ -1181,6 +1619,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Red"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "红色"
           }
         }
       }
@@ -1198,6 +1642,12 @@
             "state" : "translated",
             "value" : "Rename"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重命名"
+          }
         }
       }
     },
@@ -1213,6 +1663,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rename Section"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重命名分区"
           }
         }
       }
@@ -1230,6 +1686,12 @@
             "state" : "translated",
             "value" : "Restore"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复"
+          }
         }
       }
     },
@@ -1245,6 +1707,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Restore Project"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复项目"
           }
         }
       }
@@ -1262,6 +1730,12 @@
             "state" : "translated",
             "value" : "Save"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存储"
+          }
         }
       }
     },
@@ -1277,6 +1751,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Section added: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已添加分区：%@"
           }
         }
       }
@@ -1294,6 +1774,12 @@
             "state" : "translated",
             "value" : "Section changed: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已更改分区：%@"
+          }
         }
       }
     },
@@ -1309,6 +1795,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Section deleted: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已删除分区：%@"
           }
         }
       }
@@ -1326,6 +1818,12 @@
             "state" : "translated",
             "value" : "Section moved: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移动分区：%@"
+          }
         }
       }
     },
@@ -1341,6 +1839,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sections"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分区"
           }
         }
       }
@@ -1358,6 +1862,12 @@
             "state" : "translated",
             "value" : "Sections…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分区…"
+          }
         }
       }
     },
@@ -1373,6 +1883,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Slate"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "石板灰"
           }
         }
       }
@@ -1390,6 +1906,12 @@
             "state" : "translated",
             "value" : "Teal"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水鸭蓝"
+          }
         }
       }
     },
@@ -1405,6 +1927,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Text to add"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要添加的文本"
           }
         }
       }
@@ -1422,6 +1950,12 @@
             "state" : "translated",
             "value" : "The change couldn't be saved on this device."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法在此设备上存储此更改。"
+          }
         }
       }
     },
@@ -1437,6 +1971,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The task can't move there."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任务无法移到那里。"
           }
         }
       }
@@ -1454,6 +1994,12 @@
             "state" : "translated",
             "value" : "The text is too long to add."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文本过长，无法添加。"
+          }
         }
       }
     },
@@ -1469,6 +2015,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This name starts like encrypted text. Choose a different beginning."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此名称的开头与加密文本相似。请换一个开头。"
           }
         }
       }
@@ -1486,6 +2038,12 @@
             "state" : "translated",
             "value" : "This note is end-to-end encrypted. Add to it in the OpenTodo web app."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此备注经过端到端加密。请在 OpenTodo 网页版中添加内容。"
+          }
         }
       }
     },
@@ -1501,6 +2059,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This project has no sections yet."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此项目还没有分区。"
           }
         }
       }
@@ -1518,6 +2082,12 @@
             "state" : "translated",
             "value" : "Violet"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "紫罗兰色"
+          }
         }
       }
     },
@@ -1533,6 +2103,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Without a choice, the label gets the first colour no other label uses."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果不选择，标签将使用第一个尚未被其他标签使用的颜色。"
           }
         }
       }
@@ -1550,6 +2126,12 @@
             "state" : "translated",
             "value" : "Yellow"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "黄色"
+          }
         }
       }
     },
@@ -1566,6 +2148,12 @@
             "state" : "translated",
             "value" : "You can restore it from the Trash."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你可以从废纸篓中恢复它。"
+          }
         }
       }
     },
@@ -1581,6 +2169,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your role in this shared project doesn't allow this change."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你在此共享项目中的角色不允许进行此更改。"
           }
         }
       }

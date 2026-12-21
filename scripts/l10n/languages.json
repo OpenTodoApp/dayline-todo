@@ -27,21 +27,5 @@
     "App/Shared/Labs/MultiServer.xcstrings",
     "App/Shared/LabsAccess/LabsAccess.xcstrings"
   ],
-  "pendingCatalogs": {
-    "zh-Hans": [
-      "App/Shared/CalendarEvents/CalendarEvents.xcstrings",
-      "App/Shared/Filters/Filters.xcstrings",
-      "App/Shared/Help/Help.xcstrings",
-      "App/Shared/Notifications/LocationReminders.xcstrings",
-      "App/Shared/Notifications/NotificationBell.xcstrings",
-      "App/Shared/Notifications/Reminders.xcstrings",
-      "App/Shared/Notifications/TeamNotifications.xcstrings",
-      "App/Shared/Reporting/Reporting.xcstrings",
-      "App/Shared/SignIn/AccountUnlock.xcstrings",
-      "App/Shared/SignIn/SignIn.xcstrings",
-      "App/Shared/Structure/Structure.xcstrings",
-      "App/Shared/Teams/Teams.xcstrings",
-      "App/Shared/Trash/Trash.xcstrings"
-    ]
-  }
+  "pendingCatalogs": {}
 }

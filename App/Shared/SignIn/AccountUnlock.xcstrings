@@ -15,6 +15,12 @@
             "state" : "translated",
             "value" : "Konto"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "账户"
+          }
         }
       }
     },
@@ -31,6 +37,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Passphrase"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密码短语"
           }
         }
       }
@@ -49,6 +61,12 @@
             "state" : "translated",
             "value" : "Wiederherstellungsschlüssel"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复密钥"
+          }
         }
       }
     },
@@ -65,6 +83,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entsperren mit"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解锁方式"
           }
         }
       }
@@ -83,6 +107,12 @@
             "state" : "translated",
             "value" : "Die Verschlüsselung schützt persönliche Inhalte. Geteilte Projekte bleiben unverschlüsselt. Gib die Passphrase oder den Wiederherstellungsschlüssel ein, den du in der Web-App eingerichtet hast. Dayline speichert beides nicht."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加密可保护个人内容。共享项目保持不加密。请输入你在网页版中设置的密码短语或恢复密钥。Dayline 不会存储其中任何一个。"
+          }
         }
       }
     },
@@ -99,6 +129,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wird entsperrt …"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在解锁…"
           }
         }
       }
@@ -117,6 +153,12 @@
             "state" : "translated",
             "value" : "Entsperren"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解锁"
+          }
         }
       }
     },
@@ -133,6 +175,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entsperren abbrechen"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止解锁"
           }
         }
       }
@@ -151,6 +199,12 @@
             "state" : "translated",
             "value" : "Konto entsperren"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解锁账户"
+          }
         }
       }
     },
@@ -167,6 +221,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abbrechen"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
           }
         }
       }
@@ -185,6 +245,12 @@
             "state" : "translated",
             "value" : "Gib deine Passphrase ein."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请输入你的密码短语。"
+          }
         }
       }
     },
@@ -201,6 +267,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gib deinen Wiederherstellungsschlüssel ein."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请输入你的恢复密钥。"
           }
         }
       }
@@ -219,6 +291,12 @@
             "state" : "translated",
             "value" : "Mit dieser Passphrase ließ sich das Konto nicht entsperren."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该密码短语无法解锁此账户。"
+          }
         }
       }
     },
@@ -235,6 +313,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mit diesem Wiederherstellungsschlüssel ließ sich das Konto nicht entsperren."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该恢复密钥无法解锁此账户。"
           }
         }
       }
@@ -253,6 +337,12 @@
             "state" : "translated",
             "value" : "Prüfe die Eingabe und versuche es erneut."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请检查后重试。"
+          }
         }
       }
     },
@@ -269,6 +359,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Der Server hat für ein anderes Konto geantwortet."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器返回了另一个账户的响应。"
           }
         }
       }
@@ -287,6 +383,12 @@
             "state" : "translated",
             "value" : "Melde dich erneut bei diesem Konto an und entsperre es dann."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请重新登录此账户，然后再解锁。"
+          }
         }
       }
     },
@@ -303,6 +405,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dieses Konto ist nicht verfügbar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此账户不可用。"
           }
         }
       }
@@ -321,6 +429,12 @@
             "state" : "translated",
             "value" : "Möglicherweise wurde es abgemeldet. Schließe diesen Bildschirm und versuche es erneut."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它可能已退出登录。请关闭此页面后重试。"
+          }
         }
       }
     },
@@ -337,6 +451,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Verschlüsselung wurde während des Entsperrens auf dem Server geändert."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解锁期间服务器上的加密设置发生了变化。"
           }
         }
       }
@@ -355,6 +475,12 @@
             "state" : "translated",
             "value" : "Versuche es erneut."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请重试。"
+          }
         }
       }
     },
@@ -371,6 +497,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Das Entsperren wurde unterbrochen."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解锁已中断。"
           }
         }
       }
@@ -389,6 +521,12 @@
             "state" : "translated",
             "value" : "Dayline konnte dieses Konto nicht entsperren."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 无法解锁此账户。"
+          }
         }
       }
     },
@@ -405,6 +543,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Konto gesperrt"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "账户已锁定"
           }
         }
       }
@@ -423,6 +567,12 @@
             "state" : "translated",
             "value" : "Entsperre dieses Konto, um deine Aufgaben zu sehen."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解锁此账户以查看你的任务。"
+          }
         }
       }
     },
@@ -439,6 +589,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Das Konto oder seine Verschlüsselung hat sich geändert. Prüfe dein Konto auf dem Server."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此账户或其加密设置已更改。请在服务器上检查你的账户。"
           }
         }
       }
@@ -457,6 +613,12 @@
             "state" : "translated",
             "value" : "Verbinde dich mit deinem Server, um dieses Konto zu überprüfen."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请连接到你的服务器以验证此账户。"
+          }
         }
       }
     },
@@ -474,6 +636,12 @@
             "state" : "translated",
             "value" : "Erneut versuchen"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重试"
+          }
         }
       }
     },
@@ -490,6 +658,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abmelden"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出登录"
           }
         }
       }
