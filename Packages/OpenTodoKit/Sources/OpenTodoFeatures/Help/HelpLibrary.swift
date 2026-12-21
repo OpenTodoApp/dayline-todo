@@ -146,6 +146,9 @@ public enum HelpKeys {
              "Pfeil nach unten", "Komma", "Fragezeichen"]
         case .simplifiedChinese:
             ["Control", "Option", "Shift", "Command", "Return", "Delete", "上箭头", "下箭头", "逗号", "问号"]
+        case .spanish:
+            ["Control", "Opción", "Mayúsculas", "Comando", "Retorno", "Eliminar", "Flecha arriba", "Flecha abajo",
+             "Coma", "Signo de interrogación"]
         }
     }
 

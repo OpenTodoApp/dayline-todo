@@ -115,7 +115,8 @@ struct DemoTests {
         "The interface language picks the demo, with its script; anything else is English",
         arguments: [
             ("de_CH", DemoLanguage.german), ("en_US", .english), ("zh_CN", .simplifiedChinese),
-            ("zh-Hans-SG", .simplifiedChinese), ("zh_TW", .english), ("zh-Hant", .english), ("ja_JP", .english),
+            ("zh-Hans-SG", .simplifiedChinese), ("es_MX", .spanish), ("zh_TW", .english), ("zh-Hant", .english),
+            ("ja_JP", .english),
         ])
     func language(_ identifier: String, _ expected: DemoLanguage) {
         #expect(DemoLanguage(locale: Locale(identifier: identifier)) == expected)

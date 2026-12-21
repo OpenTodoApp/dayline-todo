@@ -149,6 +149,7 @@ struct HelpGuideTests {
     private static let quickAddProjects: [HelpLanguage: [String]] = [
         .english: ["Home", "Garden", "Garden Club"], .german: ["Zuhause", "Garten", "Balkon"],
         .simplifiedChinese: ["家", "花园", "园艺俱乐部"],
+        .spanish: ["Casa", "Jardín", "Club de jardinería"],
     ]
 
     @Test("The other examples of phrases to type are recognised")
@@ -165,6 +166,9 @@ struct HelpGuideTests {
             (.simplifiedChinese, "repeating-tasks", ["every weekday", "every 2 weeks on monday"]),
             (.simplifiedChinese, "first-steps", ["Call the plumber tomorrow at 9", "tomorrow at 9"]),
             (.simplifiedChinese, "quick-add", ["morgen um 9", "浇花 every monday p3 #花园"]),
+            (.spanish, "repeating-tasks", ["every weekday", "every 2 weeks on monday"]),
+            (.spanish, "first-steps", ["Call the plumber tomorrow at 9", "tomorrow at 9"]),
+            (.spanish, "quick-add", ["morgen um 9", "Regar las plantas every monday p3 #Jardín"]),
         ]
         #expect(Set(examples.map(\.0)) == Set(HelpLanguage.allCases))
         for (language, id, examples) in examples {

@@ -4,7 +4,7 @@ Guides for iPhone, iPad, Mac and Apple Watch. The same articles are built into t
 
 Anleitungen für iPhone, iPad, Mac und Apple Watch. Dieselben Artikel stecken in der App und funktionieren offline: auf dem iPhone und iPad unter **Einstellungen › Hilfe**, auf dem Mac unter **Hilfe › Dayline-Hilfe** (`⌘?`).
 
-The app shows the help in the interface language: English, German, Simplified Chinese ([`zh-Hans`](../../Packages/OpenTodoKit/Sources/OpenTodoFeatures/Help/Guide/zh-Hans)), and English for any other language.
+The app shows the help in the interface language: English, German, Simplified Chinese ([`zh-Hans`](../../Packages/OpenTodoKit/Sources/OpenTodoFeatures/Help/Guide/zh-Hans)), Spanish ([`es`](../../Packages/OpenTodoKit/Sources/OpenTodoFeatures/Help/Guide/es)), and English for any other language.
 
 ## Get started · Erste Schritte
 

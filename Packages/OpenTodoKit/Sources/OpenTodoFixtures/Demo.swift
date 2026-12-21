@@ -12,6 +12,7 @@ public enum DemoLanguage: String, CaseIterable, Sendable {
     case english = "en"
     case german = "de"
     case simplifiedChinese = "zh-Hans"
+    case spanish = "es"
 
     /// The demo for an interface in `locale`, or English when the demo isn't written in it.
     /// Chinese has to be in simplified script.
@@ -249,6 +250,42 @@ private struct DemoText {
             placeSearch = [
                 ("邮局", "示例市示例路 1 号"), ("市场广场邮局", "示例市市场广场 3 号"), ("快递柜", "示例市示例路 12 号"),
                 ("五金店", "示例市样板路 20 号"), ("园艺中心", "示例市占位大道 8 号"),
+            ]
+        case .spanish:
+            visit = "Visitar el blog de Caschy"
+            read = "Leer un artículo en el blog de Caschy"
+            google = "Añadir el blog de Caschy como fuente preferida en Google"
+            social = "Seguir el blog de Caschy en redes sociales"
+            review = "Leer una reseña antes de mi próxima compra"
+            rss = "Añadir el blog de Caschy a mi lector de RSS"
+            latestArticles = "Últimos artículos"
+            chooseSource = "Elegir fuente"
+            reviews = "Reseñas"
+            rssFeed = "Feed RSS"
+            home = "Casa"
+            tasks = [
+                .buyMilk: "Comprar leche",
+                .renewPassport: "Renovar el pasaporte",
+                .callPlumber: "Llamar al fontanero por el grifo de la cocina que gotea",
+                .packGymBag: "Preparar la bolsa del gimnasio",
+                .dentist: "Cita con el dentista",
+                .libraryBooks: "Devolver los libros a la biblioteca",
+                .waterPlants: "Regar las plantas",
+            ]
+            taskLocations = [.renewPassport: "Oficina de pasaportes", .libraryBooks: "Biblioteca"]
+            labels = [.errands: "Recados", .phone: "Teléfono", .waiting: "Esperando la respuesta de otra persona"]
+            places = [
+                .postOffice: ("Correos", "Calle Ejemplo 1, Villaejemplo"),
+                .gym: ("Gimnasio", "Avenida Muestra 5, Villaejemplo"),
+                .office: ("Oficina", "Paseo Ficticio 10, Villaejemplo"),
+                .oldFlat: ("Piso antiguo", "Calle Inventada 7, Villaejemplo"),
+            ]
+            placeSearch = [
+                ("Correos", "Calle Ejemplo 1, Villaejemplo"),
+                ("Correos de la Plaza Mayor", "Plaza Mayor 3, Villaejemplo"),
+                ("Taquilla de paquetes", "Calle Ejemplo 12, Villaejemplo"),
+                ("Ferretería", "Avenida Muestra 20, Villaejemplo"),
+                ("Vivero", "Paseo Ficticio 8, Villaejemplo"),
             ]
         }
     }

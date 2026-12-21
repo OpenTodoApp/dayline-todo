@@ -69,6 +69,9 @@ struct HelpLibraryTests {
             ("zh_CN", .simplifiedChinese), ("zh-Hans", .simplifiedChinese), ("zh-Hans-SG", .simplifiedChinese),
             ("zh", .simplifiedChinese), ("zh_TW", .english), ("zh-Hant", .english), ("zh-Hant-HK", .english),
             ("zh_HK", .english), ("pt_BR", .english), ("ja_JP", .english),
+            ("es_MX", .spanish),
+            ("es-419", .spanish),
+            ("es_ES", .spanish),
         ])
     func language(_ identifier: String, _ expected: HelpLanguage) {
         #expect(HelpLanguage(locale: Locale(identifier: identifier)) == expected)
@@ -86,6 +89,12 @@ struct HelpLibraryTests {
             (.simplifiedChinese, "分区", "sections"), (.simplifiedChinese, "离线", "sync-and-offline"),
             (.simplifiedChinese, "令牌", "connect-server"), (.simplifiedChinese, "快速输入", "quick-entry"),
             (.simplifiedChinese, "废纸篓", "complete-and-undo"), (.simplifiedChinese, "spotlight", "search"),
+            (.spanish, "seccion", "sections"),
+            (.spanish, "sin conexion", "sync-and-offline"),
+            (.spanish, "token", "connect-server"),
+            (.spanish, "entrada rapida", "quick-entry"),
+            (.spanish, "papelera", "complete-and-undo"),
+            (.spanish, "recurrente", "repeating-tasks"),
         ])
     func search(_ language: HelpLanguage, _ query: String, _ expected: String) throws {
         let results = try HelpLibrary.bundled(language).search(query)
