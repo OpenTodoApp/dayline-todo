@@ -151,6 +151,26 @@ struct KeychainCredentialStoreTests {
     }
 
     #if os(macOS)
+    @Test("Content keys never use the Debug login keychain fallback")
+    func protectedContentKey() throws {
+        let store = KeychainCredentialStore(
+            service: "Dayline content key tests \(UUID().uuidString)", loginKeychainFallback: .development)
+        defer { try? store.removeAll(for: account) }
+        let key = StoredCredential(value: "synthetic content key")
+        try store.setCredential(token, .openTodoToken, for: account)
+        if store.usesDataProtectionKeychain {
+            try store.setCredential(key, .contentKey, for: account)
+            #expect(try store.credential(.contentKey, for: account) == key)
+            try store.removeCredential(.contentKey, for: account)
+            #expect(try store.credential(.contentKey, for: account) == nil)
+        } else {
+            let missing = CredentialStoreError.keychain(status: LoginKeychainFallback.missingEntitlementStatus)
+            #expect(throws: missing) { try store.setCredential(key, .contentKey, for: account) }
+            #expect(throws: missing) { _ = try store.credential(.contentKey, for: account) }
+        }
+        #expect(try store.credential(.openTodoToken, for: account) == token)
+    }
+
     @Test("Without the fallback (a Release build) the login keychain is never used")
     func releaseNeverFallsBack() throws {
         let store = KeychainCredentialStore(

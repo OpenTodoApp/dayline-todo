@@ -4,6 +4,11 @@ import OpenTodoModel
 import OpenTodoPersistence
 import Synchronization
 
+/// The transport rejected the complete encoded body before submitting any operations.
+package enum SyncPreflightError: Error {
+    case bodyTooLarge
+}
+
 /// Sends one exchange (`POST /api/v1/sync`). ``OpenTodoClient`` is the real one.
 public protocol SyncTransport: Sendable {
     /// - Throws: `AppError`, `OpenTodoRefusal`, `CancellationError`, or what the client's
@@ -64,6 +69,7 @@ public enum SyncTrigger: Hashable, Sendable {
 /// Tuning of a ``SyncEngine``. Defaults follow the official web app (docs/sync.md
 /// v1.15.0, "Exchange" and "Limits").
 public struct SyncEngineConfiguration: Sendable {
+    public static let defaultBytesPerRequest = 2_000_000
     /// Ops per request: "about 500 ops per request and never more than 1,000".
     public var opsPerRequest: Int
     /// Estimated bytes per request: "never more than … 2 MB (each value counted in UTF-8
@@ -101,7 +107,7 @@ public struct SyncEngineConfiguration: Sendable {
 
     public init(
         opsPerRequest: Int = 500,
-        bytesPerRequest: Int = 2_000_000,
+        bytesPerRequest: Int = SyncEngineConfiguration.defaultBytesPerRequest,
         localChangeDelay: TimeInterval = 0.25,
         localChangeMaximumDelay: TimeInterval = 2,
         automaticSync: Bool = true,

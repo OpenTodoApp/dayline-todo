@@ -836,6 +836,7 @@ public actor SyncEngine {
     private func runLoop(manual: Bool) async -> (SyncRunReport, OpenTodoErrorCode?) {
         var report = SyncRunReport()
         var opLimit = configuration.opsPerRequest
+        var byteLimit = configuration.bytesPerRequest
         var restampRounds = 0
         // Held ops are released once per run, so a block that is still there stops it.
         var mayRelease = releaseNotBefore.map { clock.monotonicNow() >= $0 } ?? true
@@ -862,7 +863,7 @@ public actor SyncEngine {
             let plan: ExchangePlan
             do {
                 let limit = opLimit
-                let bytes = configuration.bytesPerRequest
+                let bytes = byteLimit
                 let zone = configuration.timeZone()
                 let now = clock.now()
                 plan = try await commit { tx in
@@ -888,6 +889,17 @@ public actor SyncEngine {
             let response: SyncResponse
             do {
                 response = try await transport.exchange(plan.request)
+            } catch SyncPreflightError.bodyTooLarge {
+                // Nothing went on the wire. Replan in outbox order, even when all
+                // ops belong to a single entity (which ignores the soft op limit).
+                report.opsSent -= plan.sent.count
+                guard plan.sent.count > 1 else {
+                    report.outcome = .stopped(.contract())
+                    return (report, nil)
+                }
+                let estimate = plan.sent.reduce(0) { $0 + OutboxBatchPlanner.estimatedBytes($1) }
+                byteLimit = max(1, estimate / 2)
+                continue
             } catch let error as AppError {
                 // Not a verdict on the ops: kept as failed and held until an exchange succeeds.
                 if HeldOps.holds(error), !(await hold(plan.sent, error: error)) {
@@ -970,6 +982,7 @@ public actor SyncEngine {
             report.diagnostics += result.diagnostics
             signals.send(result.signals)
             opLimit = configuration.opsPerRequest
+            byteLimit = configuration.bytesPerRequest
 
             if let temporary = result.temporary {
                 report.outcome = .stopped(temporary)

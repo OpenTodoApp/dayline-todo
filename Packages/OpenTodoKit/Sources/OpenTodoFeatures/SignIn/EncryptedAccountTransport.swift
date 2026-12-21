@@ -139,7 +139,13 @@ actor EncryptedAccountTransport: SyncTransport {
         let exchange = EncryptedExchange(cipher: try EncryptedContent(key: SymmetricKey(data: current.key)))
         let encrypted = try exchange.sending(request, scope: resolution.exchangeScope(for:))
         try check(ticket)
-        let response = try await client.sync(encrypted)
+        // The planner estimates growth. Check the complete envelope too, without
+        // splitting the batch behind the engine's back or acknowledging a prefix.
+        let response = try await client.sync(encrypted) { bytes in
+            guard bytes <= SyncEngineConfiguration.defaultBytesPerRequest else {
+                throw SyncPreflightError.bodyTooLarge
+            }
+        }
         try check(ticket)
         let active = try storedKey()
         guard active.version == saved.version, active.key == current.key else { throw Failure.locked }

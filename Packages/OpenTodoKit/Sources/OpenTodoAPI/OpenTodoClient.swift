@@ -301,9 +301,18 @@ public final class OpenTodoClient: Sendable {
     /// `POST /api/v1/sync`: one exchange. Safe to retry because the server deduplicates
     /// ops by their client-generated IDs (server-contract.md, "Client ids and idempotency").
     public func sync(_ request: SyncRequest) async throws -> SyncResponse {
-        try await send(
+        try await sync(request, validateBodySize: { _ in })
+    }
+
+    /// Validate the exact bytes that will be sent, before authentication or retries.
+    package func sync(
+        _ request: SyncRequest, validateBodySize: @Sendable (Int) throws -> Void
+    ) async throws -> SyncResponse {
+        let body = try Self.encode(request)
+        try validateBodySize(body.count)
+        return try await send(
             Endpoint(
-                method: .post, path: "/api/v1/sync", body: try Self.encode(request), safeToRetry: true,
+                method: .post, path: "/api/v1/sync", body: body, safeToRetry: true,
                 decode: { try Self.json(SyncResponse.self, from: $0) }))
     }
 

@@ -331,6 +331,42 @@ struct EncryptedAccountTransportTests {
         #expect(try await database.pendingOps(.sendable, limit: nil).count == 1)
     }
 
+    @Test("Individually valid fields that exceed the request budget together stay queued")
+    func sealedBatchSize() async throws {
+        var batch = request
+        let value = String(repeating: "a", count: 48_000)
+        batch.ops = (0..<32).map { change("fields.note\($0)", .string(value)) }
+        let originalSize = try JSONEncoder().encode(batch).count
+        try #require(originalSize < SyncEngineConfiguration().bytesPerRequest)
+        let database = try await planned(batch)
+        let transport = try session(owner, database: database)
+        try await transport.unlock(recovery)
+        await #expect(throws: SyncPreflightError.bodyTooLarge) { _ = try await transport.exchange(batch) }
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+        #expect(try await database.pendingOps(.sendable, limit: nil).count == batch.ops.count)
+        #expect(try await database.syncCheckpoint().cursor == batch.cursor)
+
+        // Force an optimistic first plan. Only the two replanned halves reach the wire.
+        wire.on("/api/v1/sync", Answer.json(200, #"{"applied":16,"cursor":10,"serverTime":100,"ops":[]}"#))
+        let engine = SyncEngine(
+            store: database, transport: transport,
+            configuration: .init(bytesPerRequest: 4_000_000, automaticSync: false))
+        let report = await engine.sync()
+        #expect(report.outcome == .completed)
+        #expect(report.opsSent == batch.ops.count)
+        let requests = wire.requests(to: "/api/v1/sync")
+        #expect(requests.count == 2)
+        let ids = try requests.flatMap { request -> [String] in
+            let data = try #require(request.body)
+            #expect(data.count <= SyncEngineConfiguration.defaultBytesPerRequest)
+            let json = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+            let ops = try #require(json["ops"] as? [[String: Any]])
+            return ops.compactMap { $0["id"] as? String }
+        }
+        #expect(ids == batch.ops.map(\.id))
+        #expect(try await database.pendingOps(.all, limit: nil).isEmpty)
+    }
+
     @Test("Missing scope, unknown writes and invalid object content never start an upload")
     func failClosed() async throws {
         let blocked = try session(owner)
