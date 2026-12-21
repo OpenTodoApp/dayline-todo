@@ -3,7 +3,7 @@ import OpenTodoModel
 import OpenTodoPersistence
 import OpenTodoSync
 
-/// What the user is asked to confirm before a move discloses a task, in plaintext, to the
+/// What the user is asked to confirm before disclosing task content in plaintext to the
 /// members of a shared project (issue #81, opt-in encrypted Debug sessions only).
 ///
 /// Every field binds the answer: the repository rebuilds the request in the write
@@ -11,9 +11,10 @@ import OpenTodoSync
 /// account, owner, destination, source, or content). A confirmation is never inferred from
 /// the destination alone.
 package struct SharedDisclosureRequest: Hashable, Sendable {
-    /// The operation being confirmed. Only moves across sharing scopes ask for now.
-    package enum Operation: String, Hashable, Sendable {
+    /// The operation being confirmed. Edits show only the notes being sent.
+    package enum Operation: Hashable, Sendable {
         case moveTaskAcrossScopes
+        case editTaskText(notes: String?)
     }
 
     package var operation: Operation

@@ -1106,6 +1106,9 @@ public actor LiveRepository: Repository {
         // sector, a series keeps its dates together or ends without one, judged on the
         // stored task with its server facts (``Command/resolved(current:)``); the log
         // keeps the resolved command so that undo restores every field.
+        #if canImport(CryptoKit)
+        let approval = try await confirmSharedTextEdit(command, now: now)
+        #endif
         let (resolved, carried) = try await store.write { tx in
             let current = try WriteSafety.current(command.taskID, in: tx)
             // Recheck inside the write transaction, after all suspensions.
@@ -1145,10 +1148,13 @@ public actor LiveRepository: Repository {
                 resolved = command.resolved(current: current)
             }
             let plan = try Self.plan(resolved, now: now, calendar: calendar, carry: .derive, in: tx)
-            try tx.applyLocalChange(
+            let queued = try tx.applyLocalChange(
                 LocalChange(
                     commandID: command.id, tasks: [plan.updated] + plan.records, reminders: plan.reminders,
                     comments: plan.comments, ops: plan.ops, now: now))
+            #if canImport(CryptoKit)
+            try approval?.record(resolved, previous: current, updated: plan.updated, queued: queued, at: now, in: tx)
+            #endif
             try WriteSafety.refreshReminderRows(touchedBy: plan.ops, except: resolved.reminderID, in: tx)
             return (resolved, plan.carried)
         }

@@ -434,10 +434,16 @@ private struct DisclosureHost: ViewModifier {
                             } label: {
                                 Text("Shared project", tableName: "AccountUnlock")
                             }
-                            LabeledContent {
-                                Text(request.count, format: .number)
-                            } label: {
-                                Text("Tasks including subtasks", tableName: "AccountUnlock")
+                            if request.isTextEdit {
+                                if let notes = request.editedNotes, !notes.isEmpty {
+                                    Text(verbatim: notes).privacySensitive()
+                                }
+                            } else {
+                                LabeledContent {
+                                    Text(request.count, format: .number)
+                                } label: {
+                                    Text("Tasks including subtasks", tableName: "AccountUnlock")
+                                }
                             }
                         }
                         Section {
@@ -447,13 +453,21 @@ private struct DisclosureHost: ViewModifier {
                             Button(role: .destructive) {
                                 prompt.answer(request, confirmed: true)
                             } label: {
-                                Text("Move and Share", tableName: "AccountUnlock")
+                                if request.isTextEdit {
+                                    Text("Share Changes", tableName: "AccountUnlock")
+                                } else {
+                                    Text("Move and Share", tableName: "AccountUnlock")
+                                }
                             }
                             .accessibilityIdentifier("accountDisclosure.confirm")
                         }
                     }
                     .formStyle(.grouped)
-                    .navigationTitle(Text("Share tasks?", tableName: "AccountUnlock"))
+                    .navigationTitle(
+                        request.isTextEdit
+                            ? Text("Share changes?", tableName: "AccountUnlock")
+                            : Text("Share tasks?", tableName: "AccountUnlock")
+                    )
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
                             Button(role: .cancel) {

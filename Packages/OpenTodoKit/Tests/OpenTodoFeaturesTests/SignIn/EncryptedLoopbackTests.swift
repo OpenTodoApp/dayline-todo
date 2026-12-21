@@ -25,16 +25,24 @@ struct EncryptedLoopbackTests {
         var customMirror: Mirror { Mirror(self, children: [:]) }
     }
 
-    /// Only authorize this fixture's explicit move. No general auto-confirmation.
-    private struct ConfirmMove: SharedDisclosureConfirming {
+    /// Only authorize this fixture's explicit move and two named edits. No general auto-confirmation.
+    private struct ConfirmFixture: SharedDisclosureConfirming {
         let task: TaskID
         let destination: String
         let user: String
+        let editedTask: TaskID
+        let titles: Set<String>
 
         func confirm(_ request: SharedDisclosureRequest) async -> Bool {
-            request.taskID == task && request.user == user && request.sourceProjectID == nil
-                && request.destinationProjectID.rawValue == destination && request.taskCount == 1
-                && request.destinationName == "Synthetic shared project"
+            guard request.user == user, request.destinationProjectID.rawValue == destination,
+                request.taskCount == 1, request.destinationName == "Synthetic shared project"
+            else { return false }
+            if case .editTaskText(notes: nil) = request.operation {
+                return request.taskID == editedTask && request.sourceProjectID?.rawValue == destination
+                    && titles.contains(request.title)
+            }
+            return request.operation == .moveTaskAcrossScopes && request.taskID == task
+                && request.sourceProjectID == nil
         }
     }
 
@@ -46,7 +54,7 @@ struct EncryptedLoopbackTests {
         var engine: SyncEngine { repository.syncEngine }
 
         init(
-            server: ServerAddress, client: OpenTodoClient, user: String, confirmation: ConfirmMove? = nil
+            server: ServerAddress, client: OpenTodoClient, user: String, confirmation: ConfirmFixture? = nil
         ) async throws {
             let store = try SQLiteLocalStore.inMemory()
             let owner = AccountID(rawValue: UUID().uuidString)
@@ -83,7 +91,11 @@ struct EncryptedLoopbackTests {
         let firstClient = client(fixture.firstToken)
         let secondClient = client(fixture.secondToken)
         let id = TaskID(UUID().uuidString.lowercased())
-        let confirmation = ConfirmMove(task: id, destination: fixture.sharedProject, user: fixture.user)
+        let shared = "Approved shared edit " + UUID().uuidString
+        let offline = "Revoked offline edit " + UUID().uuidString
+        let confirmation = ConfirmFixture(
+            task: id, destination: fixture.sharedProject, user: fixture.user,
+            editedTask: TaskID(fixture.sharedTask), titles: [shared, offline])
         let first = try await Device(
             server: server, client: firstClient, user: fixture.user, confirmation: confirmation)
         let second = try await Device(server: server, client: secondClient, user: fixture.user)
@@ -162,7 +174,7 @@ struct EncryptedLoopbackTests {
         try #require(sharedCopy.title == revised && sharedCopy.notes == note)
         let ownerPage = try await owner.sync(SyncRequest(device: UUID().uuidString, cursor: 0, ops: []))
         try #require(!ownerPage.ops.contains { $0.entityId == id.rawValue })
-        try await checkSharing(fixture, owner: owner, member: first)
+        try await checkSharing(fixture, owner: owner, member: first, shared: shared, offline: offline)
         await first.session.close()
         await second.session.close()
         try #require(first.session.currentStatus == .blocked(.closed))
@@ -171,30 +183,25 @@ struct EncryptedLoopbackTests {
         try Data("passed".utf8).write(to: file.appendingPathExtension("result"))
     }
 
-    /// Simulate an explicit edit inside the shared project, then revoke access while
-    /// the editor is offline. The project owner's copy must retain only the first edit.
-    private func checkSharing(_ fixture: Fixture, owner: OpenTodoClient, member: Device) async throws {
+    /// Go through the same repository as the editor, including confirmation and recording.
+    /// Revoke access while the next change is queued. Only the first edit may reach the owner.
+    private func checkSharing(
+        _ fixture: Fixture, owner: OpenTodoClient, member: Device, shared: String, offline: String
+    ) async throws {
         let task = TaskID(fixture.sharedTask)
         let project = fixture.sharedProject
-        let account = member.session.intentAccount
         func queue(_ title: String) async throws {
-            try await member.database.write { tx in
-                let date = Date()
-                let edits = try tx.enqueue(
-                    [LocalOp(entity: .task(task), field: "title", value: JSONCoding.encode(title))],
-                    commandID: .generate(), now: date)
-                try SharedIntentLedger.record(
-                    edits.map(\.id), in: project, origin: .shared, account: account, at: date, tx: tx)
-            }
+            let previous = try #require(try await member.database.task(task))
+            let changes = TaskChanges(title: .init(old: previous.title, new: title))
+            try await member.repository.perform(.update(id: .generate(), taskID: task, changes: changes))
         }
-        let shared = "Approved shared edit " + UUID().uuidString
         try await queue(shared)
         let sent = await member.engine.sync()
         try #require(sent.outcome == .completed && sent.opsSent == 1)
         let visible = try await owner.task(id: task)
         try #require(visible.title == shared)
 
-        try await queue("Revoked offline edit " + UUID().uuidString)
+        try await queue(offline)
         try await owner.send(
             Endpoint(
                 method: .delete, path: "/api/v1/projects/\(project)/members/\(fixture.user)",

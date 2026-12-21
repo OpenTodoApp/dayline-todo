@@ -151,6 +151,98 @@ struct LiveSharedDisclosureTests {
     }
 }
 
+extension LiveSharedDisclosureTests {
+    private func enableEncryption(_ h: Harness) async throws {
+        try await h.store.write { tx in
+            try tx.setSyncMetadata(Data([1]), for: AccountBoundDatabase.encryptionMarker)
+        }
+    }
+
+    private func editText() -> Command {
+        .update(
+            id: .generate(), taskID: "theirs",
+            changes: TaskChanges(title: .init(old: "Paint", new: "Paint door"), notes: .init(old: nil, new: "Blue")))
+    }
+
+    @Test("Only the selected shared task's confirmed text fields receive records")
+    func confirmedText() async throws {
+        let confirmer = Confirmer { _ in true }
+        let (h, repository) = try await session(confirmer)
+        try await enableEncryption(h)
+        let command = editText()
+        try await repository.perform(command)
+        try await repository.perform(command)
+        let requests = await confirmer.requests
+        try #require(requests.count == 1)
+        #expect(requests[0].operation == .editTaskText(notes: "Blue"))
+        #expect(requests[0].title == "Paint door")
+        #expect(requests[0].destinationName == "Renovation")
+        let ops = try await h.outbox()
+        #expect(Set(ops.map(\.field)) == ["title", "description"])
+        let records = try await intents(h)
+        #expect(Set(records.map(\.opID)) == Set(ops.map(\.id.rawValue)))
+        #expect(records.allSatisfy { $0.origin == .shared && $0.projectID == "renovation" })
+    }
+
+    @Test("Declining a shared text edit leaves both the stored task and outbox alone")
+    func declinedText() async throws {
+        let confirmer = Confirmer { _ in false }
+        let (h, repository) = try await session(confirmer)
+        try await enableEncryption(h)
+        let command = editText()
+        await #expect(throws: SharedDisclosureError.declined) { try await repository.perform(command) }
+        #expect(try await h.task("theirs")?.title == "Paint")
+        #expect(try await h.outbox().isEmpty)
+        #expect(try await intents(h).isEmpty)
+    }
+
+    @Test("A concurrent change supersedes the shared edit while confirmation is open")
+    func staleText() async throws {
+        let holder = HarnessBox()
+        let confirmer = Confirmer { _ in
+            guard let h = holder.harness else { return false }
+            h.server.write("theirs", "title", .string("New title"), ts: 50)
+            await h.repository.refresh()
+            return true
+        }
+        let (h, repository) = try await session(confirmer)
+        holder.harness = h
+        try await enableEncryption(h)
+        let command = editText()
+        await #expect(throws: SharedDisclosureError.changed) { try await repository.perform(command) }
+        #expect(try await h.task("theirs")?.title == "New title")
+        #expect(try await h.outbox().isEmpty)
+        #expect(try await intents(h).isEmpty)
+    }
+
+    @Test("A ledger failure rolls back the edit and the queued operations together")
+    func textRollback() async throws {
+        let (h, repository) = try await session(Confirmer { _ in true })
+        try await enableEncryption(h)
+        try await h.store.write { tx in
+            try tx.setSyncMetadata(Data("bad".utf8), for: SharedIntentLedger.key)
+        }
+        let command = editText()
+        await #expect(throws: SharedIntentLedger.Failure.ledgerUnreadable) { try await repository.perform(command) }
+        #expect(try await h.task("theirs")?.title == "Paint")
+        #expect(try await h.outbox().isEmpty)
+    }
+
+    @Test("Personal tasks, ordinary accounts and mixed commands do not acquire text approval")
+    func noTextAuthorization() async throws {
+        let confirmer = Confirmer { _ in false }
+        let (h, repository) = try await session(confirmer)
+        try await repository.perform(editText())
+        try await enableEncryption(h)
+        let personal = TaskChanges(title: .init(old: "Private dentist visit", new: "Private"))
+        try await repository.perform(.update(id: .generate(), taskID: "own", changes: personal))
+        let mixed = TaskChanges(title: .init(old: "Paint door", new: "Different"), priority: .init(old: 1, new: 2))
+        try await repository.perform(.update(id: .generate(), taskID: "theirs", changes: mixed))
+        #expect(await confirmer.requests.isEmpty)
+        #expect(try await intents(h).isEmpty)
+    }
+}
+
 /// Hands the harness to a confirmer made before it.
 private final class HarnessBox: @unchecked Sendable {
     private let lock = NSLock()

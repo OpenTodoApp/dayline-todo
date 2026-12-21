@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import OpenTodoRepository
 
-/// Asks the user, one move at a time, whether a task of their encrypted account may go,
+/// Asks the user, one change at a time, whether a task of their encrypted account may go,
 /// unencrypted, to the members of a shared project (issue #81). Only the opt-in encrypted
 /// Debug session injects it into its repository
 /// (``LiveRepository/openAccountBound(databaseAt:accountID:client:userID:confirmDisclosure:transport:)``).
@@ -24,6 +24,8 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         public let title: String
         public let project: String
         public let count: Int
+        public let isTextEdit: Bool
+        public let editedNotes: String?
     }
 
     private var presentation: Presentation?
@@ -61,7 +63,18 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
     package func confirm(_ request: SharedDisclosureRequest) async -> Bool {
         guard !closed, let window = windows.last, pending == nil, waiting == nil, !Task.isCancelled
         else { return false }
-        let shown = Presentation(title: request.title, project: request.destinationName, count: request.taskCount)
+        let editedNotes: String?
+        let isTextEdit: Bool
+        if case .editTaskText(let notes) = request.operation {
+            editedNotes = notes
+            isTextEdit = true
+        } else {
+            editedNotes = nil
+            isTextEdit = false
+        }
+        let shown = Presentation(
+            title: request.title, project: request.destinationName, count: request.taskCount,
+            isTextEdit: isTextEdit, editedNotes: editedNotes)
         return await withTaskCancellationHandler {
             await withCheckedContinuation { continuation in
                 presentingWindow = window
