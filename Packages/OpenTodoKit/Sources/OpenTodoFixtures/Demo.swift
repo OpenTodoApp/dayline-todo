@@ -15,6 +15,9 @@ public enum DemoLanguage: String, CaseIterable, Sendable {
     case spanish = "es"
     case french = "fr"
     case italian = "it"
+    case brazilianPortuguese = "pt-BR"
+    case japanese = "ja"
+    case korean = "ko"
 
     /// The demo for an interface in `locale`, or English when the demo isn't written in it.
     /// Chinese has to be in simplified script.
@@ -360,6 +363,97 @@ private struct DemoText {
                 ("Armadietto pacchi", "Via Esempio 12, Paese Esempio"),
                 ("Ferramenta", "Viale Campione 20, Paese Esempio"),
                 ("Vivaio", "Corso Fittizio 8, Paese Esempio"),
+            ]
+        case .brazilianPortuguese:
+            visit = "Visitar o blog do Caschy"
+            read = "Ler um artigo no blog do Caschy"
+            google = "Adicionar o blog do Caschy como fonte preferida no Google"
+            social = "Seguir o blog do Caschy nas redes sociais"
+            review = "Ler uma análise antes da minha próxima compra"
+            rss = "Adicionar o blog do Caschy ao meu leitor de RSS"
+            latestArticles = "Artigos mais recentes"
+            chooseSource = "Escolher fonte"
+            reviews = "Análises"
+            rssFeed = "Feed RSS"
+            home = "Casa"
+            tasks = [
+                .buyMilk: "Comprar leite",
+                .renewPassport: "Renovar o passaporte",
+                .callPlumber: "Ligar para o encanador por causa da torneira da cozinha pingando",
+                .packGymBag: "Arrumar a mochila da academia",
+                .dentist: "Consulta no dentista",
+                .libraryBooks: "Devolver os livros na biblioteca",
+                .waterPlants: "Regar as plantas",
+            ]
+            taskLocations = [.renewPassport: "Posto de emissão de passaportes", .libraryBooks: "Biblioteca"]
+            labels = [.errands: "Tarefas na rua", .phone: "Telefone", .waiting: "Aguardando a resposta de outra pessoa"]
+            places = [
+                .postOffice: ("Correios", "Rua Exemplo, 1, Cidade Exemplo"),
+                .gym: ("Academia", "Avenida Modelo, 5, Cidade Exemplo"),
+                .office: ("Escritório", "Alameda Fictícia, 10, Cidade Exemplo"),
+                .oldFlat: ("Apartamento antigo", "Travessa Imaginária, 7, Cidade Exemplo"),
+            ]
+            placeSearch = [
+                ("Correios", "Rua Exemplo, 1, Cidade Exemplo"),
+                ("Agência dos Correios da Praça do Mercado", "Praça do Mercado, 3, Cidade Exemplo"),
+                ("Armário de encomendas", "Rua Exemplo, 12, Cidade Exemplo"),
+                ("Loja de ferragens", "Avenida Modelo, 20, Cidade Exemplo"),
+                ("Viveiro de plantas", "Alameda Fictícia, 8, Cidade Exemplo"),
+            ]
+        case .japanese:
+            visit = "Caschys Blog にアクセスする"
+            read = "Caschys Blog の記事を読む"
+            google = "Google で Caschys Blog を優先ソースに追加する"
+            social = "SNS で Caschys Blog をフォローする"
+            review = "次の買い物の前にレビューを読む"
+            rss = "Caschys Blog を RSS リーダーに追加する"
+            latestArticles = "最新の記事"
+            chooseSource = "ソースを選択"
+            reviews = "レビュー"
+            rssFeed = "RSS フィード"
+            home = "自宅"
+            tasks = [
+                .buyMilk: "牛乳を買う", .renewPassport: "パスポートを更新する",
+                .callPlumber: "台所の水漏れする蛇口のことで水道業者に電話する", .packGymBag: "ジムのバッグを用意する",
+                .dentist: "歯医者の予約", .libraryBooks: "図書館に本を返す", .waterPlants: "植物に水をやる",
+            ]
+            taskLocations = [.renewPassport: "パスポートセンター", .libraryBooks: "図書館"]
+            labels = [.errands: "用事", .phone: "電話", .waiting: "ほかの人の返事待ち"]
+            places = [
+                .postOffice: ("郵便局", "サンプル市見本町 1-1"), .gym: ("ジム", "サンプル市模範通り 5"),
+                .office: ("オフィス", "サンプル市架空大通り 10"), .oldFlat: ("前のアパート", "サンプル市想像横丁 7"),
+            ]
+            placeSearch = [
+                ("郵便局", "サンプル市見本町 1-1"), ("市場広場郵便局", "サンプル市市場広場 3"),
+                ("宅配ボックス", "サンプル市見本町 1-12"), ("ホームセンター", "サンプル市模範通り 20"),
+                ("園芸店", "サンプル市架空大通り 8"),
+            ]
+        case .korean:
+            visit = "Caschys Blog 방문하기"
+            read = "Caschys Blog에서 기사 읽기"
+            google = "Google에서 Caschys Blog를 선호 소스로 추가하기"
+            social = "소셜 미디어에서 Caschys Blog 팔로우하기"
+            review = "다음 구매 전에 리뷰 읽기"
+            rss = "RSS 리더에 Caschys Blog 추가하기"
+            latestArticles = "최신 기사"
+            chooseSource = "소스 선택"
+            reviews = "리뷰"
+            rssFeed = "RSS 피드"
+            home = "집"
+            tasks = [
+                .buyMilk: "우유 사기", .renewPassport: "여권 갱신하기",
+                .callPlumber: "물이 새는 주방 수도꼭지 때문에 배관공에게 전화하기", .packGymBag: "운동 가방 챙기기",
+                .dentist: "치과 예약", .libraryBooks: "도서관에 책 반납하기", .waterPlants: "화분에 물 주기",
+            ]
+            taskLocations = [.renewPassport: "여권 민원실", .libraryBooks: "도서관"]
+            labels = [.errands: "볼일", .phone: "전화", .waiting: "다른 사람의 답변 대기 중"]
+            places = [
+                .postOffice: ("우체국", "예시시 예시로 1"), .gym: ("헬스장", "예시시 견본대로 5"),
+                .office: ("사무실", "예시시 가상길 10"), .oldFlat: ("예전 아파트", "예시시 상상골목 7"),
+            ]
+            placeSearch = [
+                ("우체국", "예시시 예시로 1"), ("시장광장 우체국", "예시시 시장광장 3"), ("택배 보관함", "예시시 예시로 12"),
+                ("철물점", "예시시 견본대로 20"), ("원예 센터", "예시시 가상길 8"),
             ]
         }
     }

@@ -1,0 +1,23 @@
+<!-- keywords: buscar, encontrar, filtrar, procurar, spotlight, busca offline, pesquisa -->
+
+# Encontrar uma tarefa ou um projeto
+
+A busca percorre os títulos e as notas das suas tarefas e os nomes dos seus projetos. Ela funciona offline, e o que você digita fica no seu dispositivo.
+
+## Busque no Dayline
+
+- No iPhone, abra **Buscar**.
+- No Mac, pressione `⌘F`.
+
+Selecione um resultado para abri-lo. No iPhone, a última linha transforma a sua busca em uma nova tarefa.
+
+## Busque pelo sistema
+
+As suas tarefas abertas também aparecem no Spotlight. Passe o dedo para baixo na Tela de Início do iPhone, ou pressione `⌘Espaço` no Mac, e digite parte do título.
+
+## Se algo estiver faltando
+
+- Verifique se o **Espaço de trabalho** certo está escolhido.
+- As tarefas que você apagou estão na **Lixeira**.
+- Títulos e notas com criptografia de ponta a ponta não podem ser lidos aqui.
+- Uma tarefa que você acabou de adicionar em outro dispositivo aparece após a próxima sincronização. Veja [Sincronizar e trabalhar offline](sync-and-offline.md).

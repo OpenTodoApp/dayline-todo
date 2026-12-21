@@ -1,0 +1,25 @@
+<!-- keywords: notas, subtarefa, lista de verificação, localização, comentário, markdown, descrição, editar, onde -->
+
+# Notas, subtarefas e locais
+
+Abra uma tarefa para ver tudo sobre ela. As alterações são salvas enquanto você as faz, então não há botão Salvar.
+
+## Adicione detalhes
+
+Abaixo das notas, você vê o que já está definido. Selecione o sinal de mais para adicionar mais: uma data, **Prazo**, **Repetir**, **Prioridade**, **Etiquetas**, um local em **Onde** ou um **Lembrete**. Em projetos compartilhados, você também pode atribuir uma pessoa.
+
+## Escreva notas
+
+Selecione as notas para editá-las. Cabeçalhos, listas, links e texto em negrito aparecem formatados quando você termina. As notas que foram transformadas em documento no app web do OpenTodo são somente leitura aqui. Use **Adicionar à Nota…** para adicionar texto no final.
+
+## Divida uma tarefa em subtarefas
+
+Escolha **Adicionar subtarefa** e pressione Return após cada uma. Nas listas, a seta em uma tarefa mostra ou oculta as subtarefas abertas dela. A fração ao lado diz quantas estão concluídas.
+
+## Adicione um local
+
+Selecione o sinal de mais, escolha **Onde** e digite um nome, um endereço ou coordenadas. A busca de endereços consulta o seu próprio servidor. **Abrir no Mapas** passa o local para o Apple Mapas, e só quando você escolhe.
+
+## Datas no título
+
+Se você digitar uma data no título de uma tarefa existente, o Dayline oferece defini-la. O título fica como você o escreveu.
