@@ -1344,6 +1344,17 @@ public actor LiveRepository: Repository {
         var restore: (creation: CommandID, deletedAt: Data)?
         do {
             #if canImport(CryptoKit)
+            // A discarded encrypted edit is refused before any approval is asked for; the
+            // write below checks again in case it was discarded while the user was asked.
+            if original.kind == .update {
+                let now = clock.now()
+                let sharedText = entry.textDestination != nil
+                if try await store.read({
+                    try Self.isRetiredUpdate(original, inverse: inverse, sharedText: sharedText, now: now, in: $0)
+                }) {
+                    throw CommandError.alreadyUndone(commandID)
+                }
+            }
             // A confirmed restore of a shared creation is only ever taken back by a new recorded
             // deletion, even unsent, so every later restore asks again (SharedCreationRedo).
             let restoresCreation = original.kind == .create && !entry.creationChain.isEmpty
@@ -1383,10 +1394,11 @@ public actor LiveRepository: Repository {
             let now = clock.now()
             let result = try await store.write { tx -> ([Command], Data?) in
                 #if canImport(CryptoKit)
-                // A size preflight may have retired this edit after it entered our in-memory
-                // undo history. Its inverse must not overwrite subsequent edits.
-                if original.kind == .update, try tx.syncMetadata(AccountBoundDatabase.encryptionMarker) != nil,
-                    try tx.commandRecord(commandID).outcome == .cancelled
+                // A size preflight or an explicit discard may have retired this edit after it
+                // entered our in-memory undo history, even while the user was asked above.
+                // Its inverse must not overwrite subsequent edits or be queued.
+                if try Self.isRetiredUpdate(
+                    original, inverse: inverse, sharedText: entry.textDestination != nil, now: now, in: tx)
                 {
                     throw CommandError.alreadyUndone(commandID)
                 }
@@ -1464,7 +1476,8 @@ public actor LiveRepository: Repository {
             carried = result.0
             if let deletedAt = result.1 { restore = (original.id, deletedAt) }
         } catch {
-            log[commandID]?.isUndone = false
+            // A retired edit stays undone: asking again would only reach the same refusal.
+            if (error as? CommandError) != .alreadyUndone(commandID) { log[commandID]?.isUndone = false }
             throw error
         }
         log[inverse.id] = LogEntry(
@@ -1634,6 +1647,37 @@ public actor LiveRepository: Repository {
         else { return nil }
         return update.inverse
     }
+
+    #if canImport(CryptoKit)
+    /// Whether `original`, an update in an encrypted session, was retired locally: a size
+    /// preflight or an explicit discard of a revoked shared edit removed its ops and
+    /// recorded it as ``CommandOutcome/cancelled``. Its inverse must neither be asked for
+    /// nor queued. Ordinary sessions (no encryption marker) are never affected.
+    ///
+    /// The outcome lives in the store's bounded outcome log (1,000 entries), so after
+    /// many later outcomes in one session a cancelled edit and an acknowledged one whose
+    /// confirmation aged out look alike: no ops, no outcome. For a shared text edit that
+    /// state counts as retired only when the stored task already holds every value the
+    /// inverse would write, as the discard restored it; such an undo would change nothing
+    /// but would still ask and publish the old text again. An acknowledged edit whose
+    /// values are still in place, or whose outcome is still logged, is undone as before.
+    /// A retired edit whose row has changed again since cannot be told from an aged-out
+    /// acknowledged one here; it is left to the approval and the write's checks.
+    static func isRetiredUpdate(
+        _ original: Command, inverse: Command, sharedText: Bool, now: Date, in tx: any LocalStoreTransaction
+    ) throws -> Bool {
+        guard original.kind == .update, try tx.syncMetadata(AccountBoundDatabase.encryptionMarker) != nil else {
+            return false
+        }
+        let record = try tx.commandRecord(original.id)
+        if record.outcome == .cancelled { return true }
+        guard sharedText, record.ops.isEmpty, record.outcome == nil,
+            let current = try WriteSafety.current(original.taskID, in: tx),
+            let restored = try? inverse.apply(to: current, at: now)
+        else { return false }
+        return TaskField.allCases.allSatisfy { $0.value(of: restored) == $0.value(of: current) }
+    }
+    #endif
 
     /// `true` when undoing `command` may drop its ops: they are all still unsent (never
     /// handed to the network, not refused), and no later op of the same task (for a

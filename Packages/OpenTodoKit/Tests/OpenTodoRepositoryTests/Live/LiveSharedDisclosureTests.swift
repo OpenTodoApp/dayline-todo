@@ -917,6 +917,146 @@ extension LiveSharedDisclosureTests {
 }
 
 /// Hands out answers in order, then `false`.
+/// A shared text edit retired locally after it entered the undo history: an explicit discard
+/// of a revoked edit (or a size preflight) removes its ops, records it as cancelled and puts
+/// the stored text back. Simulated with the store's own primitives, no sync involved.
+extension LiveSharedDisclosureTests {
+    private func discard(_ h: Harness, _ id: CommandID) async throws {
+        try await h.store.write { tx in
+            try tx.removePendingOps(tx.pendingOps(.command(id), limit: nil).map(\.id))
+            try tx.cancelIfEmpty([id])
+            var task = try #require(try tx.task("theirs"))
+            task.title = "Paint"
+            task.notes = nil
+            try tx.upsertTask(task)
+        }
+    }
+
+    /// Records as many later outcomes as the store keeps, so `id`'s outcome ages out.
+    private func ageOutOutcome(_ h: Harness, of id: CommandID) async throws {
+        try await h.store.write { tx in
+            try tx.cancelIfEmpty(Set((0..<1_000).map { _ in CommandID.generate() }))
+        }
+        #expect(try await h.store.commandRecord(id) == CommandRecord())
+    }
+
+    @Test("Undo of a discarded shared edit is refused before any approval", arguments: [false, true])
+    func discardedEditRefusedBeforeAsking(attempted: Bool) async throws {
+        let confirmer = Confirmer { _ in true }
+        let (h, repository) = try await session(confirmer)
+        try await enableEncryption(h)
+        let id = try await repository.perform(editText())
+        if attempted {
+            try await h.store.write { tx in
+                try tx.incrementAttempts(ofOps: tx.pendingOps(.command(id), limit: nil).map(\.id))
+            }
+        }
+        try await discard(h, id)
+        let recorded = try await intents(h)
+        for _ in 0..<2 {
+            await #expect(throws: CommandError.alreadyUndone(id)) { try await repository.undo(id) }
+        }
+        #expect(await confirmer.requests.count == 1)
+        #expect(try await h.outbox().isEmpty)
+        #expect(try await intents(h) == recorded)
+        #expect(try await h.task("theirs")?.title == "Paint")
+        #expect(try await h.store.commandRecord(id).syncState == .cancelled)
+    }
+
+    @Test("A discard while the undo is being approved is refused in the writing transaction")
+    func discardedWhileAsked() async throws {
+        let holder = DiscardBox()
+        let confirmer = Confirmer { request in
+            if request.title == "Paint", let h = holder.harness, let id = holder.command {
+                try? await h.store.write { tx in
+                    try tx.removePendingOps(tx.pendingOps(.command(id), limit: nil).map(\.id))
+                    try tx.cancelIfEmpty([id])
+                }
+            }
+            return true
+        }
+        let (h, repository) = try await session(confirmer)
+        holder.harness = h
+        try await enableEncryption(h)
+        let id = try await repository.perform(editText())
+        holder.command = id
+        try await h.store.write { tx in
+            try tx.incrementAttempts(ofOps: tx.pendingOps(.command(id), limit: nil).map(\.id))
+        }
+        let recorded = try await intents(h)
+
+        await #expect(throws: CommandError.alreadyUndone(id)) { try await repository.undo(id) }
+        #expect(await confirmer.requests.count == 2)
+        #expect(try await h.outbox().isEmpty, "no inverse was queued")
+        #expect(try await intents(h) == recorded)
+        await #expect(throws: CommandError.alreadyUndone(id)) { try await repository.undo(id) }
+        #expect(await confirmer.requests.count == 2)
+    }
+
+    @Test("A discarded shared edit whose cancelled outcome aged out is still refused before asking")
+    func discardedEditAgedOut() async throws {
+        let confirmer = Confirmer { _ in true }
+        let (h, repository) = try await session(confirmer)
+        try await enableEncryption(h)
+        let id = try await repository.perform(editText())
+        try await discard(h, id)
+        try await ageOutOutcome(h, of: id)
+
+        await #expect(throws: CommandError.alreadyUndone(id)) { try await repository.undo(id) }
+        #expect(await confirmer.requests.count == 1)
+        #expect(try await h.outbox().isEmpty)
+    }
+
+    @Test("An acknowledged shared edit whose outcome aged out still asks and queues its inverse")
+    func acknowledgedEditAgedOut() async throws {
+        let confirmer = Confirmer { _ in true }
+        let (h, repository) = try await session(confirmer)
+        try await enableEncryption(h)
+        let id = try await repository.perform(editText())
+        try await h.store.write { tx in
+            try tx.acknowledgeOps(tx.pendingOps(.command(id), limit: nil).map(\.id))
+        }
+        try await ageOutOutcome(h, of: id)
+
+        let undo = try await repository.undo(id)
+        let requests = await confirmer.requests
+        #expect(requests.count == 2)
+        #expect(requests.last?.commandID == undo)
+        #expect(try await h.outbox().contains { $0.field == "title" && $0.commandID == undo })
+        #expect(try await h.task("theirs")?.title == "Paint")
+    }
+
+    @Test("Ordinary sessions keep undoing an edit whose outcome reads cancelled")
+    func ordinarySessionUnaffected() async throws {
+        let confirmer = Confirmer { _ in true }
+        let (h, repository) = try await session(confirmer)
+        let changes = TaskChanges(title: .init(old: "Private dentist visit", new: "Dentist"))
+        let command = Command.update(id: .generate(), taskID: "own", changes: changes)
+        let id = try await repository.perform(command)
+        try await h.store.write { tx in
+            try tx.acknowledgeOps(tx.pendingOps(.command(id), limit: nil).map(\.id))
+            try tx.cancelIfEmpty([id])
+        }
+        let undo = try await repository.undo(id)
+        #expect(try await h.outbox().contains { $0.commandID == undo })
+        #expect(try await h.task("own")?.title == "Private dentist visit")
+        #expect(await confirmer.requests.isEmpty)
+    }
+}
+
+private final class DiscardBox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var stored: (harness: Harness?, command: CommandID?) = (nil, nil)
+    var harness: Harness? {
+        get { lock.withLock { stored.harness } }
+        set { lock.withLock { stored.harness = newValue } }
+    }
+    var command: CommandID? {
+        get { lock.withLock { stored.command } }
+        set { lock.withLock { stored.command = newValue } }
+    }
+}
+
 private final class AnswerBox: @unchecked Sendable {
     private let lock = NSLock()
     private var answers: [Bool]
