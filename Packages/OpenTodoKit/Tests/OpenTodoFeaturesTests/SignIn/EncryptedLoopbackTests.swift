@@ -10,7 +10,7 @@ import Testing
 @testable import OpenTodoFeatures
 
 /// Run through scripts/qa/encrypted_loopback.py. The disposable server accepts only
-/// a synthetic account. No URL, existing profile, login Keychain or real token is used.
+/// synthetic accounts. No existing profile, login Keychain or real token is used.
 @Suite(.enabled(if: ProcessInfo.processInfo.environment["DAYLINE_E2EE_FIXTURE"] != nil))
 struct EncryptedLoopbackTests {
     private struct Fixture: Decodable, CustomReflectable {
@@ -18,6 +18,9 @@ struct EncryptedLoopbackTests {
         let firstToken: String
         let secondToken: String
         let user: String
+        let ownerToken: String
+        let sharedProject: String
+        let sharedTask: String
 
         var customMirror: Mirror { Mirror(self, children: [:]) }
     }
@@ -124,12 +127,50 @@ struct EncryptedLoopbackTests {
         let updated = try await first.database.fieldRegisters().first { $0.entity == .task(id) && $0.field == "title" }
         let data = try #require(updated?.value)
         try #require(try JSONDecoder().decode(String.self, from: data) == revised)
+        try await checkSharing(fixture, owner: client(fixture.ownerToken), member: first)
         await first.session.close()
         await second.session.close()
         try #require(first.session.currentStatus == .blocked(.closed))
         try #require(second.session.currentStatus == .blocked(.closed))
         // The launcher distinguishes success from a skipped suite or a filter matching no tests.
         try Data("passed".utf8).write(to: file.appendingPathExtension("result"))
+    }
+
+    /// Simulate an explicit edit inside the shared project, then revoke access while
+    /// the editor is offline. The project owner's copy must retain only the first edit.
+    private func checkSharing(_ fixture: Fixture, owner: OpenTodoClient, member: Device) async throws {
+        let task = TaskID(fixture.sharedTask)
+        let project = fixture.sharedProject
+        let account = member.session.intentAccount
+        func queue(_ title: String) async throws {
+            try await member.database.write { tx in
+                let date = Date()
+                let edits = try tx.enqueue(
+                    [LocalOp(entity: .task(task), field: "title", value: JSONCoding.encode(title))],
+                    commandID: .generate(), now: date)
+                try SharedIntentLedger.record(
+                    edits.map(\.id), in: project, origin: .shared, account: account, at: date, tx: tx)
+            }
+        }
+        let shared = "Approved shared edit " + UUID().uuidString
+        try await queue(shared)
+        let sent = await member.engine.sync()
+        try #require(sent.outcome == .completed && sent.opsSent == 1)
+        let visible = try await owner.task(id: task)
+        try #require(visible.title == shared)
+
+        try await queue("Revoked offline edit " + UUID().uuidString)
+        try await owner.send(
+            Endpoint(
+                method: .delete, path: "/api/v1/projects/\(project)/members/\(fixture.user)",
+                expectsJSON: false, decode: { _ in }))
+        let revoked = await member.engine.sync()
+        try #require(revoked.opsSent == 0)
+        let unchanged = try await owner.task(id: task)
+        try #require(unchanged.title == shared)
+        try #require(try await member.database.pendingOps(.all, limit: nil).isEmpty)
+        try #require(try await member.database.read { try PurgedUnsentChanges.count($0) } == 1)
+        try #require(try await member.database.read { try $0.syncMetadata(SharedIntentLedger.key) } == nil)
     }
 }
 #endif

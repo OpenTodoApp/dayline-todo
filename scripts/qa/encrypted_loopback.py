@@ -14,6 +14,7 @@ import socket
 import subprocess
 import tempfile
 import time
+import urllib.parse
 import urllib.request
 
 
@@ -34,7 +35,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def provision(base, setup):
+def session(base):
     client = urllib.request.build_opener(
         urllib.request.ProxyHandler({}), NoRedirect,
         urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()),
@@ -50,15 +51,35 @@ def provision(base, setup):
                 raise RuntimeError(f"Expected a new resource for {path}")
             return json.load(response)
 
+    return create
+
+
+def provision(base, setup):
+    owner = session(base)
+    owner("auth/register", {
+        "email": "owner@example.test", "name": "Project Owner",
+        "password": secrets.token_urlsafe(32), "setupToken": setup,
+    })
+    project = owner("projects", {"name": "Synthetic shared project"})["id"]
+    task = owner("tasks", {"title": "Shared original", "project_id": project})["id"]
+    invite = owner(f"projects/{project}/invites", {
+        "role": "editor", "email": "dayline@example.test", "send": False,
+    })
+    link = urllib.parse.urlsplit(invite["link"])
+    code = link.path.rstrip("/").rsplit("/", 1)[-1]
+    create = session(base)
     registration = create("auth/register", {
         "email": "dayline@example.test", "name": "Dayline Test",
-        "password": secrets.token_urlsafe(32), "setupToken": setup,
+        "password": secrets.token_urlsafe(32), "projectInvite": code,
     })
     create("encryption/keys", RECORD, "PUT")
     def token(name):
         return create("tokens", {"name": name, "scope": "full"})["secret"]
 
     return {
+        "ownerToken": owner("tokens", {"name": "Dayline owner", "scope": "full"})["secret"],
+        "sharedTask": task,
+        "sharedProject": project,
         "user": registration["user"]["id"],
         "firstToken": token("Dayline first client"),
         "secondToken": token("Dayline second client"),
