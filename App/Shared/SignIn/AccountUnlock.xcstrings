@@ -5252,6 +5252,309 @@
           }
         }
       }
+    },
+    "Sharing permission changed. This edit is still on this device." : {
+      "comment" : "Review and discard a local offline title or notes edit in a shared project after a loss of write permission invalidated its approval (development only, issue #81).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تغيّر إذن المشاركة. لا يزال هذا التعديل على هذا الجهاز."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Berechtigung zum Teilen hat sich geändert. Diese Änderung ist noch auf diesem Gerät."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sharing permission changed. This edit is still on this device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El permiso para compartir ha cambiado. Este cambio sigue en este dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’autorisation de partage a changé. Cette modification est toujours sur cet appareil."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शेयर करने की अनुमति बदल गई है। यह बदलाव अभी भी इस डिवाइस पर है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’autorizzazione alla condivisione è cambiata. Questa modifica è ancora su questo dispositivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共有の権限が変更されました。この編集はまだこのデバイスにあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유 권한이 변경되었습니다. 이 편집은 아직 이 기기에 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De toestemming om te delen is gewijzigd. Deze wijziging staat nog op dit apparaat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uprawnienia do udostępniania zostały zmienione. Ta zmiana nadal jest na tym urządzeniu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A permissão de compartilhamento mudou. Esta alteração ainda está neste dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Права на совместный доступ изменились. Это изменение все еще на этом устройстве."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paylaşım izni değişti. Bu düzenleme hâlâ bu cihazda."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共享权限已更改。此编辑仍保存在这台设备上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分享權限已變更。此編輯仍保留在這部裝置上。"
+          }
+        }
+      }
+    },
+    "Discarding this edit only changes the local copy. It won’t remove any version already shared." : {
+      "comment" : "Review and discard a local offline title or notes edit in a shared project after a loss of write permission invalidated its approval (development only, issue #81).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يؤدي تجاهل هذا التعديل إلى تغيير النسخة المحلية فقط. ولن يزيل أي نسخة تمت مشاركتها بالفعل."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du diese Änderung verwirfst, ändert sich nur die lokale Kopie. Bereits geteilte Versionen werden nicht entfernt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discarding this edit only changes the local copy. It won’t remove any version already shared."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartar este cambio solo modifica la copia local. No eliminará ninguna versión ya compartida."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abandonner cette modification ne change que la copie locale. Aucune version déjà partagée ne sera supprimée."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस बदलाव को हटाने से सिर्फ़ लोकल कॉपी बदलेगी। पहले से शेयर किया गया कोई भी वर्शन नहीं हटेगा।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scartare questa modifica cambia solo la copia locale. Non rimuoverà nessuna versione già condivisa."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この編集を破棄しても、変更されるのはローカルのコピーだけです。すでに共有されたバージョンは削除されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 편집을 폐기해도 로컬 사본만 변경됩니다. 이미 공유된 버전은 삭제되지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als je deze wijziging weggooit, verandert alleen de lokale kopie. Versies die al gedeeld zijn, worden niet verwijderd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odrzucenie tej zmiany zmienia tylko kopię lokalną. Nie usunie żadnej wersji, która została już udostępniona."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartar esta alteração muda apenas a cópia local. Nenhuma versão já compartilhada será removida."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отмена этого изменения затрагивает только локальную копию. Версии, которыми уже поделились, не будут удалены."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu düzenlemeden vazgeçmek yalnızca yerel kopyayı değiştirir. Daha önce paylaşılmış hiçbir sürümü kaldırmaz."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "丢弃此编辑只会更改本地副本，不会移除任何已共享的版本。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "捨棄此編輯只會變更本機副本，不會移除任何已分享的版本。"
+          }
+        }
+      }
+    },
+    "Unsynced text" : {
+      "comment" : "Review and discard a local offline title or notes edit in a shared project after a loss of write permission invalidated its approval (development only, issue #81).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نص غير متزامن"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht synchronisierter Text"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unsynced text"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texto sin sincronizar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texte non synchronisé"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बिना सिंक किया गया टेक्स्ट"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testo non sincronizzato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未同期のテキスト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동기화되지 않은 텍스트"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet-gesynchroniseerde tekst"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niezsynchronizowany tekst"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texto não sincronizado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Несинхронизированный текст"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eşzamanlanmamış metin"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未同步的文本"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未同步的文字"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
