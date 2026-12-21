@@ -13,7 +13,6 @@ import OpenTodoAPI
 private actor UnlockProbe {
     enum Event: Equatable {
         case unlock(AccountID, AccountUnlockModel.Method, String)
-        case discard(AccountID)
     }
 
     private(set) var events: [Event] = []
@@ -35,8 +34,10 @@ private actor UnlockProbe {
         try result.get()
     }
 
-    func discard(_ account: AccountID) {
-        record(.discard(account))
+    private(set) var commits: [AccountID] = []
+
+    func commit(_ account: AccountID) {
+        commits.append(account)
     }
 
     /// Answers the oldest waiting call.
@@ -71,8 +72,10 @@ struct AccountUnlockModelTests {
     private static func model(_ probe: UnlockProbe, account: AccountID = home) -> AccountUnlockModel {
         AccountUnlockModel(
             account: account,
-            unlock: { try await probe.unlock($0, $1) },
-            discard: { await probe.discard($0) })
+            prepare: { account, secret in
+                try await probe.unlock(account, secret)
+                return { await probe.commit(account) }
+            })
     }
 
     // MARK: Start and input
@@ -126,6 +129,7 @@ struct AccountUnlockModelTests {
         #expect(model.failure == nil)
         #expect(model.fieldToFocus == nil)
         #expect(unlocked == [Self.home])
+        #expect(await probe.commits == [Self.home])
         #expect(!model.canSubmit)
     }
 
@@ -251,7 +255,7 @@ struct AccountUnlockModelTests {
         #expect(await probe.events == [.unlock(Self.home, .passphrase, Self.phrase)])
     }
 
-    @Test("A cancelled attempt that still succeeds is locked again and never reported")
+    @Test("A cancelled attempt that finishes verification never stores a key or reports success")
     func cancelDiscardsLateSuccess() async {
         let probe = UnlockProbe()
         let model = Self.model(probe)
@@ -265,10 +269,11 @@ struct AccountUnlockModelTests {
         await submitting.value
         #expect(model.phase == .entering)
         #expect(unlocked == 0)
-        #expect(await probe.events == [.unlock(Self.home, .passphrase, Self.phrase), .discard(Self.home)])
+        #expect(await probe.events == [.unlock(Self.home, .passphrase, Self.phrase)])
+        #expect(await probe.commits.isEmpty)
     }
 
-    @Test("The next attempt waits until the cancelled one is over and undone")
+    @Test("The next attempt waits until the cancelled one has finished")
     func nextAttemptWaitsForStale() async {
         let probe = UnlockProbe()
         let model = Self.model(probe)
@@ -278,17 +283,17 @@ struct AccountUnlockModelTests {
         model.cancel()
 
         model.passphrase = "second try, not real"
-        let second = Task { await model.submit() }
-        for _ in 0..<1000 where model.phase != .unlocking { await Task.yield() }
+        let second = Task.immediate { await model.submit() }
         #expect(model.phase == .unlocking)
         #expect(await probe.events.count == 1)
 
         await probe.release()  // the stale first attempt succeeds after all
         await first.value
-        await probe.waitForEvents(3)
+        #expect(await probe.commits.isEmpty)
+        await probe.waitForEvents(2)
         #expect(
             await probe.events == [
-                .unlock(Self.home, .passphrase, Self.phrase), .discard(Self.home),
+                .unlock(Self.home, .passphrase, Self.phrase),
                 .unlock(Self.home, .passphrase, "second try, not real"),
             ])
         await probe.release()
@@ -296,7 +301,7 @@ struct AccountUnlockModelTests {
         #expect(model.phase == .unlocked)
     }
 
-    @Test("Switching accounts mid-attempt forgets both secrets and undoes the old account's late unlock")
+    @Test("Switching accounts mid-attempt forgets both secrets and ignores the old account's late unlock")
     func switchAccountMidAttempt() async {
         let probe = UnlockProbe()
         let model = Self.model(probe)
@@ -321,15 +326,16 @@ struct AccountUnlockModelTests {
 
         model.recoveryKey = Self.recovery
         let second = Task { await model.submit() }
-        await probe.waitForEvents(3)
+        await probe.waitForEvents(2)
         await probe.release()
         await second.value
         #expect(
             await probe.events == [
-                .unlock(Self.home, .recoveryKey, Self.recovery), .discard(Self.home),
+                .unlock(Self.home, .recoveryKey, Self.recovery),
                 .unlock(Self.work, .recoveryKey, Self.recovery),
             ])
         #expect(unlocked == [Self.work])
+        #expect(await probe.commits == [Self.work])
     }
 
     @Test("Switching to another account after a failure starts over")
@@ -346,7 +352,7 @@ struct AccountUnlockModelTests {
         #expect(model.passphrase.isEmpty)
     }
 
-    @Test("Dismissal mid-attempt forgets the secrets, undoes a late unlock and accepts nothing more")
+    @Test("Dismissal mid-attempt forgets the secrets, ignores a late unlock and accepts nothing more")
     func dismissMidAttempt() async {
         let probe = UnlockProbe()
         let model = Self.model(probe)
@@ -372,7 +378,8 @@ struct AccountUnlockModelTests {
         await model.submit()
         model.switchAccount(to: Self.work)
         #expect(model.account == Self.home)
-        #expect(await probe.events == [.unlock(Self.home, .passphrase, Self.phrase), .discard(Self.home)])
+        #expect(await probe.events == [.unlock(Self.home, .passphrase, Self.phrase)])
+        #expect(await probe.commits.isEmpty)
     }
 
     @Test("Cancelling the caller of submit invalidates the attempt like Cancel")
@@ -388,7 +395,8 @@ struct AccountUnlockModelTests {
         #expect(model.phase == .entering)
         #expect(model.failure == nil)
         #expect(model.passphrase == Self.phrase)
-        #expect(await probe.events == [.unlock(Self.home, .passphrase, Self.phrase), .discard(Self.home)])
+        #expect(await probe.events == [.unlock(Self.home, .passphrase, Self.phrase)])
+        #expect(await probe.commits.isEmpty)
     }
 
     @Test("Cancel and dismiss do nothing harmful when idle")
@@ -462,14 +470,13 @@ struct AccountUnlockModelTests {
         #expect(key == Self.recovery)
     }
 
-    @Test("A gone account fails without a transport, and its undo does nothing")
+    @Test("A gone account fails without a transport")
     func goneAccount() async {
         let connection = EncryptedAccountUnlock(transport: { _ in nil })
         let model = AccountUnlockModel(account: Self.home, connection: connection)
         model.passphrase = Self.phrase
         await model.submit()
         #expect(model.failure == .accountUnavailable)
-        await #expect(throws: Never.self) { try await connection.discard(Self.home) }
     }
     #endif
 }

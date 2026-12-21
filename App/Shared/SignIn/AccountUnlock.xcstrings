@@ -69,19 +69,19 @@
         }
       }
     },
-    "Your tasks are end-to-end encrypted. Enter the passphrase or the recovery key you set up in the web app. Dayline doesn’t save either one." : {
+    "Encryption protects personal content. Shared projects stay unencrypted. Enter the passphrase or the recovery key you set up in the web app. Dayline doesn’t save either one." : {
       "comment" : "Unlock an encrypted account (development only, issue #81).",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your tasks are end-to-end encrypted. Enter the passphrase or the recovery key you set up in the web app. Dayline doesn’t save either one."
+            "value" : "Encryption protects personal content. Shared projects stay unencrypted. Enter the passphrase or the recovery key you set up in the web app. Dayline doesn’t save either one."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Aufgaben sind Ende-zu-Ende-verschlüsselt. Gib die Passphrase oder den Wiederherstellungsschlüssel ein, den du in der Web-App eingerichtet hast. Dayline speichert keins von beiden."
+            "value" : "Die Verschlüsselung schützt persönliche Inhalte. Geteilte Projekte bleiben unverschlüsselt. Gib die Passphrase oder den Wiederherstellungsschlüssel ein, den du in der Web-App eingerichtet hast. Dayline speichert beides nicht."
           }
         }
       }

@@ -11,9 +11,8 @@ import SwiftUI
 /// recovery key, on iPhone, iPad and Mac.
 ///
 /// All logic lives in ``AccountUnlockModel``; this view only lays it out. Both secrets are
-/// typed into secure fields, which keep them out of the keyboard's learning, screenshots and
-/// AutoFill, and are never shown again. Failures are announced to VoiceOver and refocus the
-/// field. Leaving the screen invalidates a running attempt and forgets the typed text.
+/// masked in privacy-sensitive fields. Failures are announced to VoiceOver and refocus
+/// the field. Leaving the screen invalidates the attempt and forgets the typed text.
 ///
 /// The host owns the model, one per presentation, and calls
 /// ``AccountUnlockModel/switchAccount(to:)`` when the account to unlock changes.
@@ -51,7 +50,7 @@ struct AccountUnlockView: View {
                     .accessibilityIdentifier("accountUnlock.method")
                 } footer: {
                     Text(
-                        "Your tasks are end-to-end encrypted. Enter the passphrase or the recovery key you set up in the web app. Dayline doesn’t save either one.",
+                        "Encryption protects personal content. Shared projects stay unencrypted. Enter the passphrase or the recovery key you set up in the web app. Dayline doesn’t save either one.",
                         tableName: "AccountUnlock")
                 }
 
@@ -60,8 +59,8 @@ struct AccountUnlockView: View {
                         .privacySensitive()
                         .autocorrectionDisabled()
                         #if os(iOS)
-                        .textInputAutocapitalization(.never)
-                        .submitLabel(.go)
+                    .textInputAutocapitalization(.never)
+                    .submitLabel(.go)
                         #endif
                         .disabled(model.isWorking)
                         .onSubmit(submit)
@@ -253,14 +252,17 @@ private struct AccountUnlockFailureText {
     AccountUnlockView(
         model: AccountUnlockModel(
             account: .init(rawValue: "preview-account"),
-            unlock: { _, _ in try await Task.sleep(for: .seconds(1)) }),
+            prepare: { _, _ in
+                try await Task.sleep(for: .seconds(1))
+                return {}
+            }),
         accountName: "opentodo.example.com", onCancel: {}, onUnlocked: {})
 }
 
 #Preview("Wrong passphrase") {
     let model = AccountUnlockModel(
         account: .init(rawValue: "preview-account"),
-        unlock: { _, _ in throw AccountUnlockModel.Failure.invalidSecret })
+        prepare: { _, _ in throw AccountUnlockModel.Failure.invalidSecret })
     model.passphrase = "not-a-real-passphrase"
     return AccountUnlockView(model: model, accountName: "opentodo.example.com", onCancel: {}, onUnlocked: {})
         .task { await model.submit() }
@@ -269,7 +271,7 @@ private struct AccountUnlockFailureText {
 #Preview("Recovery key, offline") {
     let model = AccountUnlockModel(
         account: .init(rawValue: "preview-account"),
-        unlock: { _, _ in throw AppError.offline })
+        prepare: { _, _ in throw AppError.offline })
     model.choose(.recoveryKey)
     model.recoveryKey = "AAAA-BBBB-CCCC"
     return AccountUnlockView(model: model, accountName: "opentodo.example.com", onCancel: {}, onUnlocked: {})

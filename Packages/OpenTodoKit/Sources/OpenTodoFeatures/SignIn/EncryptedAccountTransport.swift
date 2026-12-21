@@ -70,6 +70,14 @@ actor EncryptedAccountTransport: SyncTransport {
     }
 
     func unlock(_ secret: UnlockSecret) async throws {
+        let commit = try await prepareUnlock(secret, for: owner)
+        try await commit()
+    }
+
+    /// The caller can drop this single-use action if its screen or account changed.
+    /// No Keychain operation takes place until the current attempt accepts the result.
+    func prepareUnlock(_ secret: UnlockSecret, for account: AccountID) async throws -> AccountUnlockModel.Commit {
+        guard account == owner else { throw Failure.wrongAccount }
         let ticket = UUID()
         generation = ticket
         let expected = try await version(ticket)
@@ -80,6 +88,13 @@ actor EncryptedAccountTransport: SyncTransport {
         let item = StoredKey(
             version: expected, user: user, server: client.server.baseURL, key: key.withUnsafeBytes { Data($0) })
         let value = try JSONEncoder().encode(item).base64EncodedString()
+        return { try await self.commitUnlock(value, ticket: ticket) }
+    }
+
+    private func commitUnlock(_ value: String, ticket: UUID) throws {
+        // No suspension between validating this attempt and the actual write.
+        try check(ticket)
+        generation = UUID()
         try credentials.setCredential(StoredCredential(value: value), .contentKey, for: owner)
         explicitlyLocked = false
     }

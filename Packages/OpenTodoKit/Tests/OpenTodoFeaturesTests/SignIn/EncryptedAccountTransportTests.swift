@@ -59,6 +59,70 @@ struct EncryptedAccountTransportTests {
             ])
     }
 
+    @Test("Dropping a verified unlock never writes or removes a pre-existing key")
+    func abandonedUnlock() async throws {
+        let session = try session(owner)
+        _ = try await session.prepareUnlock(recovery, for: owner)
+        #expect(store.itemCount == 0)
+        try await session.unlock(recovery)
+        let before = try store.credential(.contentKey, for: owner)
+        _ = try await session.prepareUnlock(recovery, for: owner)
+        #expect(try store.credential(.contentKey, for: owner) == before)
+    }
+
+    @Test("Prepared keys are single-use and expire on lock, replacement or sign-out")
+    func staleUnlock() async throws {
+        let session = try session(owner)
+        let old = try await session.prepareUnlock(recovery, for: owner)
+        let newer = try await session.prepareUnlock(recovery, for: owner)
+        await #expect(throws: Session.Failure.locked) { try await old() }
+        #expect(store.itemCount == 0)
+        try await newer()
+        await #expect(throws: Session.Failure.locked) { try await newer() }
+        #expect(store.itemCount == 1)
+        let beforeLock = try await session.prepareUnlock(recovery, for: owner)
+        try await session.lock()
+        await #expect(throws: Session.Failure.locked) { try await beforeLock() }
+        let beforeRemoval = try await session.prepareUnlock(recovery, for: owner)
+        try await session.close()
+        await #expect(throws: Session.Failure.locked) { try await beforeRemoval() }
+        #expect(store.itemCount == 0)
+    }
+
+    @Test("The screen refuses a mismatched account before sending a request")
+    @MainActor
+    func wrongSession() async throws {
+        let session = try session(owner)
+        let model = AccountUnlockModel(
+            account: AccountID(rawValue: "work"), connection: EncryptedAccountUnlock(transport: { _ in session }))
+        model.passphrase = "not a real passphrase"
+        await model.submit()
+        #expect(model.failure == .wrongAccount)
+        #expect(wire.requests(to: "/api/v1/me").isEmpty)
+        #expect(store.itemCount == 0)
+    }
+
+    @Test("The screen only confirms an unlock after the credential store accepts the key")
+    @MainActor
+    func storageFailure() async throws {
+        let session = try session(owner)
+        let model = AccountUnlockModel(
+            account: owner, connection: EncryptedAccountUnlock(transport: { _ in session }))
+        guard case let .recovery(text) = recovery else { return }
+        model.choose(.recoveryKey)
+        model.recoveryKey = text
+        store.setFailure(.keychain(status: -25308))
+        await model.submit()
+        #expect(model.failure == .unexpected)
+        #expect(model.phase == .entering)
+        #expect(store.itemCount == 0)
+        store.setFailure(nil)
+        await model.submit()
+        #expect(model.phase == .unlocked)
+        #expect(model.recoveryKey.isEmpty)
+        #expect(store.itemCount == 1)
+    }
+
     @Test("The sync body contains ciphertext, public metadata and the original operation IDs on every retry")
     func roundTrip() async throws {
         let transport = try session(owner)

@@ -8,9 +8,9 @@ import OpenTodoModel
 /// the web app, and an injected, local action turns it into the account's content key.
 ///
 /// Staged: no production screen shows it yet, and the app's sign-in never creates one.
-/// Only Debug builds present it until encrypted sync is proven safe.
+/// The view is only built in Debug until encrypted sync is proven safe.
 ///
-/// A pure state machine over ``Unlock``: views bind to ``passphrase`` and ``recoveryKey``,
+/// A pure state machine over ``Prepare``: views bind to ``passphrase`` and ``recoveryKey``,
 /// call ``submit()``, ``cancel()``, ``switchAccount(to:)`` and ``dismiss()``, and show
 /// ``phase`` and ``failure``. No SwiftUI, so every transition is tested on Linux.
 ///
@@ -21,9 +21,8 @@ import OpenTodoModel
 ///
 /// Stale attempts: every attempt has a ticket. ``cancel()``, ``switchAccount(to:)``,
 /// ``dismiss()`` and a cancelled caller of ``submit()`` invalidate it, and a result that
-/// arrives afterwards changes nothing on screen. An invalidated attempt that still succeeded
-/// is undone with ``Discard`` before the next attempt starts, so a cancelled unlock never
-/// leaves the account unlocked behind the user's back.
+/// arrives afterwards changes nothing on screen. Only a current attempt can start saving
+/// the derived key. Discarding a prepared result never removes a previously stored key.
 @Observable
 @MainActor
 public final class AccountUnlockModel {
@@ -44,7 +43,7 @@ public final class AccountUnlockModel {
         case unlocked
     }
 
-    /// Why the last attempt did not unlock the account. Also what an ``Unlock`` action
+    /// Why the last attempt did not unlock the account. Also what a ``Prepare`` action
     /// throws when it can say more than "it failed".
     public enum Failure: Error, Hashable, Sendable {
         /// The field for the chosen method is empty. Nothing was attempted.
@@ -65,12 +64,10 @@ public final class AccountUnlockModel {
         case unexpected
     }
 
-    /// Turns the secret into the account's content key and stores it. Runs off the main
-    /// actor; must not log, print or persist the secret. Throws a ``Failure``, an
-    /// ``AppError``, `CancellationError` or anything else (shown as ``Failure/unexpected``).
-    public typealias Unlock = @Sendable (AccountID, AccountUnlockSecret) async throws -> Void
-    /// Undoes an unlock that succeeded after it was invalidated: removes the stored key.
-    public typealias Discard = @Sendable (AccountID) async throws -> Void
+    /// Persist the derived key only after checking cancellation and session ownership.
+    public typealias Commit = @Sendable () async throws -> Void
+    /// Verify the secret locally without writing credentials. Never persist the input.
+    public typealias Prepare = @Sendable (AccountID, AccountUnlockSecret) async throws -> Commit
 
     // MARK: Input
 
@@ -97,22 +94,15 @@ public final class AccountUnlockModel {
     /// Called once when the account is unlocked.
     @ObservationIgnored public var onUnlock: (@MainActor (AccountID) -> Void)?
 
-    private let unlock: Unlock
-    private let discard: Discard?
+    private let prepare: Prepare
     /// The ticket of the attempt whose result may still change the screen.
     @ObservationIgnored private var currentTicket: UUID?
     /// The latest attempt, finished or not; the next one waits for it.
     @ObservationIgnored private var latestAttempt: Task<Void, Never>?
 
-    /// - Parameters:
-    ///   - account: The signed-in account to unlock.
-    ///   - unlock: The local action that unlocks it.
-    ///   - discard: Undoes an unlock that finished after it was invalidated. `nil` only for
-    ///     actions that check cancellation after their last write.
-    public init(account: AccountID, unlock: @escaping Unlock, discard: Discard? = nil) {
+    public init(account: AccountID, prepare: @escaping Prepare) {
         self.account = account
-        self.unlock = unlock
-        self.discard = discard
+        self.prepare = prepare
         fieldToFocus = .passphrase
     }
 
@@ -149,27 +139,26 @@ public final class AccountUnlockModel {
         failure = nil
         fieldToFocus = nil
         let account = account
-        let unlock = unlock
-        let discard = discard
+        let prepare = prepare
         let previous = latestAttempt
         let attempt = Task { [weak self] in
-            // An invalidated attempt may still be running; its result and its undo come first.
             await previous?.value
-            var outcome: Result<Void, any Error> = .failure(CancellationError())
-            if !Task.isCancelled {
-                do {
-                    try await unlock(account, secret)
-                    outcome = .success(())
-                } catch {
-                    outcome = .failure(error)
+            do {
+                try Task.checkCancellation()
+                let commit = try await prepare(account, secret)
+                guard self?.currentTicket == ticket else { return }
+                try Task.checkCancellation()
+                try await commit()
+                guard self?.currentTicket == ticket else { return }
+                self?.finish(.success(()))
+            } catch {
+                guard self?.currentTicket == ticket else { return }
+                if Task.isCancelled {
+                    self?.abandon(ticket)
+                } else {
+                    self?.finish(.failure(error))
                 }
             }
-            guard let self, self.currentTicket == ticket, !Task.isCancelled else {
-                self?.abandon(ticket)
-                if case .success = outcome { try? await discard?(account) }
-                return
-            }
-            self.finish(outcome)
         }
         latestAttempt = attempt
         await withTaskCancellationHandler {
@@ -210,7 +199,7 @@ public final class AccountUnlockModel {
         if phase == .unlocking { phase = .entering }
     }
 
-    /// The ``Failure`` for anything an ``Unlock`` threw.
+    /// Map failures from preparation and storage to the same presentation.
     public nonisolated static func failure(for error: any Error) -> Failure {
         switch error {
         case let failure as Failure: failure
@@ -277,7 +266,7 @@ public final class AccountUnlockModel {
 }
 
 extension AccountUnlockModel: CustomReflectable {
-    /// No typed text in `dump`, debugger summaries or crash reports.
+    /// Keep the typed input out of reflection and `dump`.
     public nonisolated var customMirror: Mirror { Mirror(self, children: [:]) }
 }
 
