@@ -97,6 +97,8 @@ struct MacTaskDetail: View {
     @State private var isPickingWhen = false
     /// Both versions of a note that another device changed during editing (issue #27).
     @State private var isComparingNoteVersions = false
+    /// The task Suggest Subtasks… was opened for (issue #46).
+    @State private var suggestingSubtasks: TaskItem?
     var focus: FocusState<MacFocus?>.Binding
     let whenRequest: Int
 
@@ -348,7 +350,8 @@ struct MacTaskDetail: View {
                     draft: $model.subtaskDraft,
                     focus: focus,
                     onToggle: { subtask in Task { await model.toggleSubtask(subtask) } },
-                    onAdd: { Task { await model.commitSubtask() } }
+                    onAdd: { Task { await model.commitSubtask() } },
+                    onSuggest: { suggestingSubtasks = task }
                 )
                 .disabled(model.isReadOnly)
             }
@@ -365,6 +368,9 @@ struct MacTaskDetail: View {
         // reliably presented (issue #93).
         .sheet(isPresented: $isEditingWhere) {
             MacWhereSheet(model: model, isPresented: $isEditingWhere)
+        }
+        .sheet(item: $suggestingSubtasks) { task in
+            SubtaskSuggestionsSheet(lists: lists, detail: model, task: task)
         }
         .sheet(isPresented: $isAddingToNote) {
             AddToNoteSheet(model: appends)
@@ -420,6 +426,8 @@ struct MacTaskSubtasks: View {
     var focus: FocusState<MacFocus?>.Binding
     let onToggle: (TaskItem) -> Void
     let onAdd: () -> Void
+    /// Suggest Subtasks… under the field (issue #46).
+    let onSuggest: () -> Void
 
     @Environment(\.locale) private var locale
 
@@ -454,6 +462,7 @@ struct MacTaskSubtasks: View {
             }
             if canAdd {
                 addField
+                SuggestSubtasksButton(action: onSuggest)
             }
         } header: {
             Text("Subtasks", tableName: "TaskDetail")

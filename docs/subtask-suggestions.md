@@ -1,0 +1,48 @@
+# Suggest Subtasks
+
+Issue [#46](https://github.com/OpenTodoApp/dayline-todo/issues/46). **Suggest Subtasks…** is under "Add subtask" in the task detail on iPhone, iPad and Mac. It turns a text into at most eight steps. The user edits them, picks some or all, and adds them as subtasks. It is offered wherever "Add subtask" is: on an open task the user may edit.
+
+## The flow
+
+1. **Text.** The sheet opens with a copy of the notes, or of the title when there are no notes. The user can edit the copy or keep only a selected passage, up to 2,000 characters. The task's own text never changes. Encrypted titles and notes are never offered.
+2. **Suggest Steps** asks Apple's on-device model. **Split into Lines and Sentences** skips it. **Stop** goes back to the text, and an answer that arrives later is dropped.
+3. **Review.** Each step shows the words it comes from; tapping them marks them in the text. Steps can be edited, deselected and added by hand.
+4. **Add** checks the task again and creates the selected subtasks after the existing ones.
+
+## Where the steps come from
+
+| Situation | Steps |
+|---|---|
+| Model available | The model's steps. One whose source words are not in the text is dropped, and so are repeats. |
+| Apple Intelligence off, not ready, or no support for the device or language | The text's lines and sentences, with the reason |
+| The model fails, refuses, or gives no usable step | The text's lines and sentences, with **Try Again** |
+| Sample data (`--fixtures`, previews, tests) | Always the lines and sentences, so results don't depend on the device |
+
+The split without a model is `SubtaskSteps.lineProposals(in:)`. It takes one step per line, without bullets, numbers and checkboxes. It leaves out checked-off lines, and headings when there is other text. A single paragraph, or a line longer than 200 characters, is split into sentences; English and German abbreviations and dates such as "3. Mai" don't end one.
+
+## Privacy
+
+Suggesting reads the text and the task's local subtasks. It writes nothing and makes no request. `OnDeviceSubtaskSteps.swift` uses `SystemLanguageModel` only, never Private Cloud Compute or a server, and gives the model no tools. The added subtasks sync like any others.
+
+## Rules for adding
+
+- **IDs.** A proposal gets its subtask ID and command ID once. They stay the same through edits and retries, so a repeated write can't add a step twice.
+- **Steps.** A selected step is refused when it is empty, longer than 200 characters, looks like an encrypted value, or says the same as another selected step or an existing subtask, open or completed. Case, spacing and closing punctuation don't count; accents do.
+- **The task.** Before writing, the stored task is read again. A deleted or completed task, or a project that is now read-only or archived, stops everything. If the task moved to another project, the sheet says so and the user has to confirm again, because other people may see that project.
+- **Undo.** One **Add** is one undo step. The toast names the first subtask and how many more: "Subtask added: Clear the bed (+2)".
+- **Partial failures.** Stored steps leave the list and stay undoable. The others stay in the sheet, and **Add** tries only those, with every check. That retry is an undo step of its own. The window's failure banner is not shown for them, because its Retry would skip the checks.
+
+## Code
+
+- `OpenTodoFeatures/TaskDetail/SubtaskSteps.swift`: splitting, source words and validation
+- `OpenTodoFeatures/TaskDetail/SubtaskSuggestionsModel.swift`: the flow, checks and writes
+- `App/Shared/SubtaskSuggestions/`: the model adapter, the sheet and `SubtaskSuggestions.xcstrings`
+- Tests: `SubtaskStepsTests`, `SubtaskSuggestionsModelTests`, `SubtaskSuggestionsStringsTests` (package) and `SubtaskSuggestionsTests` (app)
+
+## Limits
+
+- The model's wording can change with a system update. Tests use fixed answers and never ask it.
+- Steps get a title only, no dates, priorities or labels.
+- Text in the sheet is not kept when the sheet is closed or the app ends.
+- In an end-to-end encrypted session, subtasks added in a shared project stay on the device, as with "Add subtask": `SharedTextApproval` doesn't cover tasks with a parent.
+- The translations other than English and German have not been reviewed by native speakers.

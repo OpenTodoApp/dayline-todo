@@ -319,7 +319,8 @@ struct TaskDetailScreen: View {
                     draft: $model.subtaskDraft,
                     focusedField: $focusedField,
                     onToggle: { subtask in Task { await model.toggleSubtask(subtask) } },
-                    onAdd: { Task { await model.commitSubtask() } }
+                    onAdd: { Task { await model.commitSubtask() } },
+                    onSuggest: { show(.subtaskSuggestions) }
                 )
                 .disabled(model.isReadOnly)
             }

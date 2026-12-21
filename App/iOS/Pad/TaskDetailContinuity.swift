@@ -16,6 +16,8 @@ enum TaskDetailSheet: Hashable, Identifiable {
     case refusedChange
     /// Compare Versions… under a note that another device changed during editing (issue #27).
     case noteConflict
+    /// Suggest Subtasks… under the checklist (issue #46).
+    case subtaskSuggestions
 
     var id: Self { self }
 
@@ -27,7 +29,7 @@ enum TaskDetailSheet: Hashable, Identifiable {
         switch self {
         case .refusedChange: model.refusedChange == nil
         case .noteConflict: model.noteConflict == nil
-        case .when, .deadline, .customRepeat, .addToNote: false
+        case .when, .deadline, .customRepeat, .addToNote, .subtaskSuggestions: false
         }
     }
 

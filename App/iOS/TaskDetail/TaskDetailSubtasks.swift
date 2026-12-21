@@ -18,6 +18,8 @@ struct TaskDetailSubtasks: View {
     var focusedField: FocusState<TaskDetailScreen.Field?>.Binding
     let onToggle: (TaskItem) -> Void
     let onAdd: () -> Void
+    /// Suggest Subtasks… under the field (issue #46).
+    let onSuggest: () -> Void
 
     @Environment(\.locale) private var locale
 
@@ -49,6 +51,7 @@ struct TaskDetailSubtasks: View {
             }
             if canAdd {
                 addField
+                SuggestSubtasksButton(action: onSuggest)
             }
         } header: {
             // One word, wider than the screen in German at the largest text size
