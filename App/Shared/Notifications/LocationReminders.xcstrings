@@ -57,10 +57,34 @@
             "value" : "위치 접근 허용…"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sta toegang tot locatie toe…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zezwól na dostęp do lokalizacji…"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Permitir Acesso à Localização…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить доступ к геопозиции…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konum Erişimine İzin Ver…"
           }
         },
         "zh-Hans" : {
@@ -133,10 +157,34 @@
             "value" : "%@에 도착"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aankomst bij %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przybycie: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chegando a %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прибытие: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varış: %@"
           }
         },
         "zh-Hans" : {
@@ -209,10 +257,34 @@
             "value" : "장소에 도착할 때"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aankomst op een plek"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przybycie do miejsca"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chegando a um lugar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прибытие в место"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir yere varış"
           }
         },
         "zh-Hans" : {
@@ -285,10 +357,34 @@
             "value" : "계속"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ga door"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dalej"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continuar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продолжить"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devam"
           }
         },
         "zh-Hans" : {
@@ -361,10 +457,34 @@
             "value" : "Dayline은 우체국에 도착하면 ‘우표 사기’처럼 장소에 도착하거나 떠날 때 알려 줄 수 있습니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline kan je herinneren wanneer je op een plek aankomt of er vertrekt, zoals “Postzegels kopen” wanneer je bij het postkantoor bent."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline może przypomnieć Ci, gdy docierasz do miejsca lub je opuszczasz, na przykład „Kup znaczki”, gdy dotrzesz na pocztę."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "O Dayline pode lembrar você quando chegar a um lugar ou sair dele, como “Comprar selos” quando você chegar aos Correios."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline может напомнить вам, когда вы приходите в место или покидаете его, например «Купить марки», когда вы подходите к почте."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline, bir yere vardığınızda veya oradan ayrıldığınızda size hatırlatma yapabilir; örneğin postaneye vardığınızda “Pul al”."
           }
         },
         "zh-Hans" : {
@@ -437,10 +557,34 @@
             "value" : "닫기"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sluit"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamknij"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ignorar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрыть"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapat"
           }
         },
         "zh-Hans" : {
@@ -513,10 +657,34 @@
             "value" : "완료하기"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voltooi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukończ"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Concluir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выполнить"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamamla"
           }
         },
         "zh-Hans" : {
@@ -589,10 +757,34 @@
             "value" : "이를 위해 이 기기는 위치 기반 미리 알림의 장소를 감시합니다. 한 번에 최대 19곳까지, 현재 위치에서 가장 가까운 곳이 대상입니다. 요청이 표시되면 ‘앱을 사용하는 동안 허용’을 선택한 다음 ‘항상 허용으로 변경’을 선택하세요. ‘앱을 사용하는 동안’만 허용하면 아무것도 감시하지 않습니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daarvoor houdt dit apparaat de plekken van je locatieherinneringen in de gaten: maximaal 19 tegelijk, de dichtstbijzijnde. Kies wanneer erom wordt gevraagd “Sta toe bij gebruik van app” en daarna “Wijzig in Sta altijd toe”. Met alleen “Bij gebruik van app” wordt niets in de gaten gehouden."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W tym celu urządzenie obserwuje miejsca Twoich przypomnień o miejscu: maksymalnie 19 naraz, najbliższe Twojemu położeniu. Gdy pojawi się pytanie, wybierz „Zezwalaj, gdy aplikacja jest używana”, a potem „Zmień na Zawsze zezwalaj”. Przy samym „Gdy aplikacja jest używana” nic nie jest obserwowane."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para isso, este dispositivo monitora os lugares dos seus lembretes por localização: no máximo 19 por vez, os mais próximos de onde você está. Quando solicitado, escolha “Permitir Durante o Uso do App” e depois “Mudar para Permitir Sempre”. Apenas com “Durante o Uso do App”, nada é monitorado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для этого устройство отслеживает места ваших напоминаний по месту: не более 19 одновременно, ближайшие к вам. Когда появится запрос, выберите «Разрешить при использовании приложения», затем «Изменить на „Всегда разрешать“». Если выбрано только «При использовании приложения», ничего не отслеживается."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bunun için bu aygıt konum hatırlatıcılarınızdaki yerleri izler: Aynı anda en fazla 19 tane, bulunduğunuz yere en yakın olanlar. Sorulduğunda “Uygulamayı Kullanırken İzin Ver”i, ardından “Her Zaman İzin Ver’e Geç”i seçin. Yalnızca “Uygulamayı Kullanırken” ile hiçbir şey izlenmez."
           }
         },
         "zh-Hans" : {
@@ -665,10 +857,34 @@
             "value" : "%@에서 출발"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vertrek van %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opuszczenie: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saindo de %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уход: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayrılış: %@"
           }
         },
         "zh-Hans" : {
@@ -741,10 +957,34 @@
             "value" : "장소를 떠날 때"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vertrek van een plek"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opuszczenie miejsca"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saindo de um lugar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уход из места"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir yerden ayrılış"
           }
         },
         "zh-Hans" : {
@@ -817,10 +1057,34 @@
             "value" : "위치 기반 미리 알림"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locatieherinneringen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przypomnienia o miejscu"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lembretes por Localização"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напоминания по месту"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konum Hatırlatıcıları"
           }
         },
         "zh-Hans" : {
@@ -893,10 +1157,34 @@
             "value" : "나중에"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet nu"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie teraz"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agora Não"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не сейчас"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şimdi Değil"
           }
         },
         "zh-Hans" : {
@@ -969,10 +1257,34 @@
             "value" : "감시 중인 장소 없음: Dayline의 위치 접근이 꺼져 있습니다. 시스템 설정에서 ‘항상’을 허용하세요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niets in de gaten gehouden: locatietoegang voor Dayline staat uit. Sta “Altijd” toe in de systeeminstellingen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic nie jest obserwowane: dostęp do lokalizacji dla Dayline jest wyłączony. Zezwól na „Zawsze” w ustawieniach systemowych."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nada é monitorado: o acesso à localização para o Dayline está desativado. Permita “Sempre” nos Ajustes do sistema."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего не отслеживается: доступ к геопозиции для Dayline выключен. Разрешите «Всегда» в системных Настройках."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiçbir şey izlenmiyor: Dayline için konum erişimi kapalı. Sistem Ayarları’nda “Her Zaman” izni verin."
           }
         },
         "zh-Hans" : {
@@ -1045,10 +1357,34 @@
             "value" : "감시 중인 장소 없음: 이 기기에서는 위치 접근이 허용되지 않습니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niets in de gaten gehouden: locatietoegang is niet toegestaan op dit apparaat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic nie jest obserwowane: dostęp do lokalizacji jest niedozwolony na tym urządzeniu."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nada é monitorado: o acesso à localização não é permitido neste dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего не отслеживается: доступ к геопозиции на этом устройстве запрещен."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiçbir şey izlenmiyor: Bu aygıtta konum erişimine izin verilmiyor."
           }
         },
         "zh-Hans" : {
@@ -1121,10 +1457,34 @@
             "value" : "감시 중인 장소 없음: 위치 기반 미리 알림에는 ‘항상’ 위치 접근이 필요합니다. ‘앱을 사용하는 동안’에서는 Dayline이 닫혀 있을 때 알림이 울리지 않습니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niets in de gaten gehouden: locatieherinneringen hebben locatietoegang “Altijd” nodig. Met “Bij gebruik van app” kunnen ze niet afgaan terwijl Dayline gesloten is."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic nie jest obserwowane: przypomnienia o miejscu wymagają dostępu do lokalizacji „Zawsze”. Przy „Gdy aplikacja jest używana” nie mogą działać, kiedy Dayline jest zamknięty."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nada é monitorado: os lembretes por localização precisam do acesso à localização “Sempre”. Com “Durante o Uso do App”, eles não disparam com o Dayline fechado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего не отслеживается: напоминаниям по месту нужен доступ к геопозиции «Всегда». С доступом «При использовании приложения» они не могут срабатывать, пока Dayline закрыт."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiçbir şey izlenmiyor: Konum hatırlatıcıları “Her Zaman” konum erişimi gerektirir. “Uygulamayı Kullanırken” ile Dayline kapalıyken çalışamazlar."
           }
         },
         "zh-Hans" : {
@@ -1197,10 +1557,34 @@
             "value" : "감시 중인 장소 없음: 시스템 설정에서 Dayline의 알림이 꺼져 있습니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niets in de gaten gehouden: meldingen voor Dayline staan uit in de systeeminstellingen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic nie jest obserwowane: powiadomienia dla Dayline są wyłączone w ustawieniach systemowych."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nada é monitorado: as notificações do Dayline estão desativadas nos Ajustes do sistema."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего не отслеживается: уведомления для Dayline выключены в системных Настройках."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiçbir şey izlenmiyor: Dayline bildirimleri Sistem Ayarları’nda kapalı."
           }
         },
         "zh-Hans" : {
@@ -1273,10 +1657,34 @@
             "value" : "이 기기에서"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Op dit apparaat"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na tym urządzeniu"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Neste dispositivo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этом устройстве"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu aygıtta"
           }
         },
         "zh-Hans" : {
@@ -1349,10 +1757,34 @@
             "value" : "켜짐. 아직 감시할 위치 기반 미리 알림이 없습니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aan. Nog geen locatieherinnering om in de gaten te houden."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włączone. Brak przypomnień o miejscu do obserwowania."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ativados. Ainda não há lembrete por localização para monitorar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вкл. Напоминаний по месту для отслеживания пока нет."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açık. Henüz izlenecek konum hatırlatıcısı yok."
           }
         },
         "zh-Hans" : {
@@ -1545,6 +1977,54 @@
             }
           }
         },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Aan. %lld plek in de gaten gehouden."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Aan. %lld plekken in de gaten gehouden."
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Włączone. Obserwowane miejsca: %lld."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Włączone. Obserwowane miejsca: %lld."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Włączone. Obserwowane miejsca: %lld."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Włączone. Obserwowane miejsca: %lld."
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -1558,6 +2038,54 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Ativados. Monitorando %lld lugares."
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Вкл. Отслеживается мест: %lld."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Вкл. Отслеживается мест: %lld."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Вкл. Отслеживается мест: %lld."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Вкл. Отслеживается мест: %lld."
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Açık. %lld yer izleniyor."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Açık. %lld yer izleniyor."
                 }
               }
             }
@@ -1645,10 +2173,34 @@
             "value" : "켜짐. %2$lld곳 중 가장 가까운 %1$lld곳을 감시 중이며, 이동하면 다시 선택됩니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aan. De %1$lld dichtstbijzijnde van %2$lld plekken worden in de gaten gehouden; ze worden opnieuw gekozen als je reist."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włączone. Obserwowane najbliższe miejsca: %1$lld z %2$lld; są wybierane ponownie, gdy podróżujesz."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ativados. Monitorando os %1$lld mais próximos de %2$lld lugares; eles são escolhidos novamente quando você se desloca."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вкл. Отслеживаются ближайшие места: %1$lld из %2$lld; при поездках они выбираются заново."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açık. %2$lld yerden en yakın %1$lld tanesi izleniyor; seyahat ettiğinizde yeniden seçilirler."
           }
         },
         "zh-Hans" : {
@@ -1721,10 +2273,34 @@
             "value" : "이 기기에만"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleen op dit apparaat"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tylko na tym urządzeniu"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Somente neste dispositivo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только на этом устройстве"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca bu aygıtta"
           }
         },
         "zh-Hans" : {
@@ -1797,10 +2373,34 @@
             "value" : "설정 열기"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Instellingen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Ustawienia"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir Ajustes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть Настройки"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayarlar’ı Aç"
           }
         },
         "zh-Hans" : {
@@ -1873,10 +2473,34 @@
             "value" : "장소 기반 미리 알림"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herinneringen op een plek"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przypomnienia w miejscu"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lembretes em um lugar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напоминания по месту"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir yerdeki hatırlatıcılar"
           }
         },
         "zh-Hans" : {
@@ -1949,10 +2573,34 @@
             "value" : "장소에 도착하거나 떠날 때의 미리 알림은 이 기기에서 울립니다. 위치는 이 기기에만 남습니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herinneringen wanneer je op een plek aankomt of er vertrekt, gaan af op dit apparaat. Je positie blijft op dit apparaat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przypomnienia przy przybyciu do miejsca lub jego opuszczeniu działają na tym urządzeniu. Twoje położenie pozostaje na tym urządzeniu."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Os lembretes de quando você chega a um lugar ou sai dele disparam neste dispositivo. Sua posição fica neste dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напоминания о прибытии в место или уходе из него срабатывают на этом устройстве. Ваше местоположение остается на этом устройстве."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir yere vardığınızda veya oradan ayrıldığınızda çalışan hatırlatıcılar bu aygıtta çalışır. Konumunuz bu aygıtta kalır."
           }
         },
         "zh-Hans" : {
@@ -2025,10 +2673,34 @@
             "value" : "위치 기반 미리 알림에만 사용됩니다. 서버로 전송되지 않고, 기록되지 않으며, 진단 정보에도 포함되지 않습니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleen gebruikt voor locatieherinneringen. Nooit naar je server gestuurd, nooit gelogd, niet in diagnostiek."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Używane tylko do przypomnień o miejscu. Nigdy nie jest wysyłane na Twój serwer, zapisywane w dzienniku ani dołączane do diagnostyki."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usada apenas para lembretes por localização. Nunca enviada ao seu servidor, nunca registrada, fora dos diagnósticos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Используется только для напоминаний по месту. Никогда не отправляется на ваш сервер, не записывается в журнал и не входит в диагностику."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca konum hatırlatıcıları için kullanılır. Sunucunuza asla gönderilmez, asla kaydedilmez, tanılamaya dahil edilmez."
           }
         },
         "zh-Hans" : {
@@ -2101,10 +2773,34 @@
             "value" : "내 위치"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je locatie"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja lokalizacja"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sua localização"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваше местоположение"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konumunuz"
           }
         },
         "zh-Hans" : {
@@ -2177,10 +2873,34 @@
             "value" : "위치는 이 기기에만 남습니다. 서버로 전송되거나 기록되거나 진단 정보에 포함되는 일은 없습니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je positie blijft op dit apparaat. Ze wordt nooit naar je server gestuurd, nooit gelogd en is nooit onderdeel van diagnostiek."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje położenie pozostaje na tym urządzeniu. Nigdy nie jest wysyłane na Twój serwer, zapisywane w dzienniku ani dołączane do diagnostyki."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sua posição fica neste dispositivo. Ela nunca é enviada ao seu servidor, nunca é registrada e nunca faz parte dos diagnósticos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваше местоположение остается на этом устройстве. Оно никогда не отправляется на ваш сервер, не записывается в журнал и не входит в диагностику."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konumunuz bu aygıtta kalır. Sunucunuza asla gönderilmez, asla kaydedilmez ve asla tanılamanın parçası olmaz."
           }
         },
         "zh-Hans" : {

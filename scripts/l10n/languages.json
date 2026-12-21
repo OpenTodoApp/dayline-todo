@@ -13,14 +13,13 @@
     "ko",
     "zh-Hant",
     "ar",
-    "hi"
-  ],
-  "planned": [
+    "hi",
     "ru",
     "tr",
     "nl",
     "pl"
   ],
+  "planned": [],
   "internalCatalogs": [
     "DesignLab/DesignLab.xcstrings",
     "App/Shared/Labs/Labs.xcstrings",

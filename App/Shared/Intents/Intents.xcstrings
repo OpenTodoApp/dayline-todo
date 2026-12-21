@@ -57,10 +57,34 @@
             "value" : "계정"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konto"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conta"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учетная запись"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesap"
           }
         },
         "zh-Hans" : {
@@ -133,10 +157,34 @@
             "value" : "할 일 완료"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voltooi taak"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukończ zadanie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Concluir Tarefa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выполнить задачу"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görevi Tamamla"
           }
         },
         "zh-Hans" : {
@@ -209,10 +257,34 @@
             "value" : "‘%@’을(를) 완료했지만 일부 하위 할 일을 저장할 수 없었습니다. 해당 하위 할 일은 미완료로 남습니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” voltooid, maar niet alle subtaken konden worden bewaard. Die blijven open."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukończono „%@”, ale nie wszystkie podzadania udało się zachować. Pozostają otwarte."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@” foi concluída, mas nem todas as subtarefas puderam ser salvas. Elas continuam abertas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задача «%@» выполнена, но не все подзадачи удалось сохранить. Они остаются открытыми."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” tamamlandı, ancak tüm alt görevler kaydedilemedi. Onlar açık kalır."
           }
         },
         "zh-Hans" : {
@@ -285,10 +357,34 @@
             "value" : "‘%@’을(를) 완료했습니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” voltooid."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukończono „%@”."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@” foi concluída."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задача «%@» выполнена."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” tamamlandı."
           }
         },
         "zh-Hans" : {
@@ -361,10 +457,34 @@
             "value" : "반복 할 일을 완료하려면 서버에 연결되어 있어야 합니다. 온라인 상태가 되면 다시 시도하세요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een herhalende taak voltooien vereist een verbinding met je server. Probeer het opnieuw wanneer je online bent."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukończenie powtarzanego zadania wymaga połączenia z serwerem. Spróbuj ponownie, gdy będziesz online."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Concluir uma tarefa recorrente precisa de conexão com o seu servidor. Tente novamente quando estiver online."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для выполнения повторяющейся задачи нужно подключение к вашему серверу. Повторите попытку, когда будете онлайн."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yinelenen bir görevi tamamlamak için sunucunuza bağlantı gerekir. Çevrimiçi olduğunuzda yeniden deneyin."
           }
         },
         "zh-Hans" : {
@@ -437,10 +557,34 @@
             "value" : "완료"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voltooiing"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukończenie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conclusão"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выполнение"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamamlama"
           }
         },
         "zh-Hans" : {
@@ -513,10 +657,34 @@
             "value" : "할 일을 완료할 수 없습니다. Dayline을 열고 다시 시도하세요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kan de taak niet voltooien. Open Dayline en probeer het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można ukończyć zadania. Otwórz Dayline i spróbuj ponownie."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível concluir a tarefa. Abra o Dayline e tente novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось выполнить задачу. Откройте Dayline и повторите попытку."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görev tamamlanamadı. Dayline’ı açıp yeniden deneyin."
           }
         },
         "zh-Hans" : {
@@ -589,10 +757,34 @@
             "value" : "할 일을 다시 열 수 없습니다. Dayline을 열고 다시 시도하세요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kan de taak niet heropenen. Open Dayline en probeer het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można ponownie otworzyć zadania. Otwórz Dayline i spróbuj ponownie."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível reabrir a tarefa. Abra o Dayline e tente novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось снова открыть задачу. Откройте Dayline и повторите попытку."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görev yeniden açılamadı. Dayline’ı açıp yeniden deneyin."
           }
         },
         "zh-Hans" : {
@@ -665,10 +857,34 @@
             "value" : "Dayline이 지금 할 일을 열 수 없습니다. Dayline을 열고 다시 시도하세요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline kan je taken nu niet openen. Open Dayline en probeer het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline nie może teraz otworzyć Twoich zadań. Otwórz Dayline i spróbuj ponownie."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "O Dayline não consegue abrir suas tarefas agora. Abra o Dayline e tente novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline сейчас не может открыть ваши задачи. Откройте Dayline и повторите попытку."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline şu anda görevlerinizi açamıyor. Dayline’ı açıp yeniden deneyin."
           }
         },
         "zh-Hans" : {
@@ -741,10 +957,34 @@
             "value" : "수신함"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inbox"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrzynka odbiorcza"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entrada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Входящие"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelen Kutusu"
           }
         },
         "zh-Hans" : {
@@ -817,10 +1057,34 @@
             "value" : "Dayline의 할 일을 완료로 표시합니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markeert een taak in Dayline als voltooid."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oznacza zadanie w Dayline jako ukończone."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Marca uma tarefa no Dayline como concluída."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отмечает задачу в Dayline как выполненную."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline’daki bir görevi tamamlandı olarak işaretler."
           }
         },
         "zh-Hans" : {
@@ -893,10 +1157,34 @@
             "value" : "수신함 열기"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Inbox"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Skrzynkę odbiorczą"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir Entrada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть «Входящие»"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelen Kutusu’nu Aç"
           }
         },
         "zh-Hans" : {
@@ -969,10 +1257,34 @@
             "value" : "오늘 열기"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Vandaag"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Dzisiaj"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir Hoje"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть «Сегодня»"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün’ü Aç"
           }
         },
         "zh-Hans" : {
@@ -1045,10 +1357,34 @@
             "value" : "Dayline에서 오늘 목록을 엽니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opent de lijst Vandaag in Dayline."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera listę Dzisiaj w Dayline."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre a lista Hoje no Dayline."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывает список «Сегодня» в Dayline."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline’da Bugün listesini açar."
           }
         },
         "zh-Hans" : {
@@ -1121,10 +1457,34 @@
             "value" : "Dayline에서 수신함을 엽니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opent de Inbox in Dayline."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera Skrzynkę odbiorczą w Dayline."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre a Entrada no Dayline."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывает «Входящие» в Dayline."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline’da Gelen Kutusu’nu açar."
           }
         },
         "zh-Hans" : {
@@ -1197,10 +1557,34 @@
             "value" : "다시 열기"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heropen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz ponownie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reabrir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть снова"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeniden Aç"
           }
         },
         "zh-Hans" : {
@@ -1273,10 +1657,34 @@
             "value" : "할 일 다시 열기"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heropen taak"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz ponownie zadanie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reabrir Tarefa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снова открыть задачу"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görevi Yeniden Aç"
           }
         },
         "zh-Hans" : {
@@ -1349,10 +1757,34 @@
             "value" : "‘%@’을(를) 다시 열었습니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” heropend."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponownie otwarto „%@”."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@” foi reaberta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задача «%@» снова открыта."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” yeniden açıldı."
           }
         },
         "zh-Hans" : {
@@ -1425,10 +1857,34 @@
             "value" : "할 일 완료로 방금 완료한 할 일을 다시 엽니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heropent de taak die Voltooi taak zojuist heeft voltooid."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponownie otwiera zadanie, które właśnie ukończyła czynność Ukończ zadanie."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reabre a tarefa que Concluir Tarefa acabou de concluir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снова открывает задачу, которую только что выполнило действие «Выполнить задачу»."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görevi Tamamla eyleminin az önce tamamladığı görevi yeniden açar."
           }
         },
         "zh-Hans" : {
@@ -1501,10 +1957,34 @@
             "value" : "할 일"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taak"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadanie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tarefa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задача"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görev"
           }
         },
         "zh-Hans" : {
@@ -1577,10 +2057,34 @@
             "value" : "할 일을 완료했지만 일부 하위 할 일을 저장할 수 없었습니다. 해당 하위 할 일은 미완료로 남습니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taak voltooid, maar niet alle subtaken konden worden bewaard. Die blijven open."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadanie ukończone, ale nie wszystkie podzadania udało się zachować. Pozostają otwarte."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tarefa concluída, mas nem todas as subtarefas puderam ser salvas. Elas continuam abertas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задача выполнена, но не все подзадачи удалось сохранить. Они остаются открытыми."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görev tamamlandı, ancak tüm alt görevler kaydedilemedi. Onlar açık kalır."
           }
         },
         "zh-Hans" : {
@@ -1653,10 +2157,34 @@
             "value" : "할 일을 완료했습니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taak voltooid."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadanie ukończone."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tarefa concluída."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задача выполнена."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görev tamamlandı."
           }
         },
         "zh-Hans" : {
@@ -1729,10 +2257,34 @@
             "value" : "할 일을 다시 열었습니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taak heropend."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadanie ponownie otwarte."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tarefa reaberta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задача снова открыта."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görev yeniden açıldı."
           }
         },
         "zh-Hans" : {
@@ -1805,10 +2357,34 @@
             "value" : "할 일"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadania"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tarefas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задачи"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görevler"
           }
         },
         "zh-Hans" : {
@@ -1881,10 +2457,34 @@
             "value" : "이미 완료된 할 일입니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die taak is al voltooid."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To zadanie jest już ukończone."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Essa tarefa já está concluída."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта задача уже выполнена."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu görev zaten tamamlanmış."
           }
         },
         "zh-Hans" : {
@@ -1957,10 +2557,34 @@
             "value" : "이미 다시 열린 할 일입니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die taak is al heropend."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To zadanie jest już ponownie otwarte."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Essa tarefa já está aberta novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта задача уже снова открыта."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu görev zaten yeniden açılmış."
           }
         },
         "zh-Hans" : {
@@ -2033,10 +2657,34 @@
             "value" : "해당 할 일은 다른 계정에 있거나 이전 버전에서 선택되었습니다. 할 일을 다시 선택하세요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die taak staat in een ander account of is in een oudere versie gekozen. Kies de taak opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To zadanie należy do innego konta lub zostało wybrane w starszej wersji. Wybierz zadanie ponownie."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Essa tarefa está em outra conta ou foi escolhida em uma versão anterior. Escolha a tarefa novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта задача находится в другой учетной записи или была выбрана в более старой версии. Выберите задачу еще раз."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu görev başka bir hesapta veya daha eski bir sürümde seçilmiş. Görevi yeniden seçin."
           }
         },
         "zh-Hans" : {
@@ -2109,10 +2757,34 @@
             "value" : "해당 할 일이 더 이상 Dayline에 없습니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die taak staat niet meer in Dayline."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tego zadania nie ma już w Dayline."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Essa tarefa não está mais no Dayline."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этой задачи больше нет в Dayline."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu görev artık Dayline’da yok."
           }
         },
         "zh-Hans" : {
@@ -2185,10 +2857,34 @@
             "value" : "이 반복 할 일에는 날짜가 없습니다. OpenTodo 웹 앱에서 완료하세요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze herhalende taak heeft geen datum. Voltooi hem in de OpenTodo-webapp."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To powtarzane zadanie nie ma daty. Ukończ je w aplikacji internetowej OpenTodo."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esta tarefa recorrente não tem data. Conclua-a no app web do OpenTodo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У этой повторяющейся задачи нет даты. Выполните ее в веб-приложении OpenTodo."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu yinelenen görevin tarihi yok. Görevi OpenTodo web uygulamasında tamamlayın."
           }
         },
         "zh-Hans" : {
@@ -2261,10 +2957,34 @@
             "value" : "오늘"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vandaag"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzisiaj"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hoje"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодня"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün"
           }
         },
         "zh-Hans" : {
@@ -2337,10 +3057,34 @@
             "value" : "어떤 할 일인가요?"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welke taak?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Które zadanie?"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Qual tarefa?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Какая задача?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hangi görev?"
           }
         },
         "zh-Hans" : {
@@ -2413,10 +3157,34 @@
             "value" : "로그인되어 있지 않습니다. 먼저 Dayline을 열고 로그인하세요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je bent niet ingelogd. Open Dayline en log eerst in."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie zalogowano. Najpierw otwórz Dayline i zaloguj się."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Você não iniciou sessão. Abra o Dayline e inicie sessão primeiro."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы не вошли. Сначала откройте Dayline и войдите."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giriş yapmadınız. Önce Dayline’ı açıp giriş yapın."
           }
         },
         "zh-Hans" : {
@@ -2489,10 +3257,34 @@
             "value" : "‘%@’은(는) 이미 완료되었습니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is al voltooid."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@” jest już ukończone."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@” já está concluída."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задача «%@» уже выполнена."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” zaten tamamlanmış."
           }
         },
         "zh-Hans" : {
@@ -2565,10 +3357,34 @@
             "value" : "‘%@’은(는) 이미 다시 열렸습니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is al heropend."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@” jest już ponownie otwarte."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@” já está aberta novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задача «%@» уже снова открыта."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” zaten yeniden açılmış."
           }
         },
         "zh-Hans" : {
@@ -2641,10 +3457,34 @@
             "value" : "‘할 일 완료’는 단축어 앱의 동작입니다. 앱을 열지 않고 할 일을 완료로 표시하며, 결과에서 다시 열기를 선택할 수 있습니다. 미완료 할 일은 Spotlight에도 나타납니다. 제목을 검색하고 탭하면 할 일이 열립니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Voltooi taak” is een actie in de Opdrachten-app: het markeert een taak als voltooid zonder de app te openen, en het resultaat biedt Heropen aan. Je open taken verschijnen ook in Spotlight: zoek een titel en tik erop om de taak te openen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Ukończ zadanie” to czynność w aplikacji Skróty: oznacza zadanie jako ukończone bez otwierania aplikacji, a jej wynik oferuje opcję Otwórz ponownie. Otwarte zadania pojawiają się też w Spotlight: wyszukaj tytuł i stuknij go, aby otworzyć zadanie."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "“Concluir Tarefa” é uma ação do app Atalhos: ela marca uma tarefa como concluída sem abrir o app, e o resultado oferece Reabrir. Suas tarefas abertas também aparecem no Spotlight: busque um título e toque nele para abrir a tarefa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Выполнить задачу» — это действие в приложении «Быстрые команды»: оно отмечает задачу как выполненную, не открывая приложение, а в его результате можно открыть ее снова. Ваши открытые задачи также появляются в Spotlight: найдите название и коснитесь его, чтобы открыть задачу."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Görevi Tamamla”, Kestirmeler uygulamasındaki bir eylemdir: Bir görevi uygulamayı açmadan tamamlandı olarak işaretler ve sonucunda Yeniden Aç seçeneği sunar. Açık görevleriniz Spotlight’ta da görünür: Bir başlığı arayın ve görevi açmak için ona dokunun."
           }
         },
         "zh-Hans" : {

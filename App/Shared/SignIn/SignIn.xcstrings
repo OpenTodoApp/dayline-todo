@@ -177,6 +177,54 @@
             }
           }
         },
+        "nl": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld wijziging is nog niet naar je server gestuurd. Als je nu uitlogt, gaat die verloren. Niet-bewaarde conceptnotities gaan verloren."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld wijzigingen zijn nog niet naar je server gestuurd. Als je nu uitlogt, gaan ze verloren. Niet-bewaarde conceptnotities gaan verloren."
+                }
+              }
+            }
+          }
+        },
+        "pl": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld zmiana nie została jeszcze wysłana na Twój serwer. Jeśli wylogujesz się teraz, zostanie utracona. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld zmiany nie zostały jeszcze wysłane na Twój serwer. Jeśli wylogujesz się teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld zmian nie zostało jeszcze wysłanych na Twój serwer. Jeśli wylogujesz się teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld zmiany nie zostało jeszcze wysłane na Twój serwer. Jeśli wylogujesz się teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+                }
+              }
+            }
+          }
+        },
         "pt-BR": {
           "variations": {
             "plural": {
@@ -190,6 +238,54 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld alterações ainda não foram enviadas ao seu servidor. Se você sair agora, elas serão perdidas. Rascunhos de notas não salvos serão perdidos."
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld изменение еще не отправлено на ваш сервер. Если вы выйдете сейчас, оно будет потеряно. Все несохраненные черновики заметок будут потеряны."
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld изменения еще не отправлены на ваш сервер. Если вы выйдете сейчас, они будут потеряны. Все несохраненные черновики заметок будут потеряны."
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld изменений еще не отправлено на ваш сервер. Если вы выйдете сейчас, они будут потеряны. Все несохраненные черновики заметок будут потеряны."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld изменения еще не отправлено на ваш сервер. Если вы выйдете сейчас, они будут потеряны. Все несохраненные черновики заметок будут потеряны."
+                }
+              }
+            }
+          }
+        },
+        "tr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld değişiklik henüz sunucunuza gönderilmedi. Şimdi çıkış yaparsanız kaybolur. Kaydedilmemiş not taslakları kaybolur."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld değişiklik henüz sunucunuza gönderilmedi. Şimdi çıkış yaparsanız kaybolurlar. Kaydedilmemiş not taslakları kaybolur."
                 }
               }
             }
@@ -277,10 +373,34 @@
             "value": "아직 로그인되어 있습니다"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je bent nog steeds ingelogd"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logowanie jest nadal aktywne"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Sua sessão continua iniciada"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вы все еще в системе"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hâlâ giriş yapmış durumdasınız"
           }
         },
         "zh-Hans": {
@@ -353,10 +473,34 @@
             "value": "Dayline이 공유 및 위젯에서의 새 저장을 막지 못했습니다. 나중에 다시 로그아웃해 보세요."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline kon nieuwe bewaaracties vanuit Deel en widgets niet stoppen. Probeer later opnieuw uit te loggen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline nie może zatrzymać nowych zapisów z menu Udostępnij i widżetów. Spróbuj wylogować się ponownie później."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "O Dayline não conseguiu impedir novos salvamentos do Compartilhamento e dos widgets. Tente sair novamente mais tarde."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline не удалось остановить новые сохранения из меню «Поделиться» и виджетов. Попробуйте выйти позже."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline, Paylaş ve widget’lardan gelen yeni kayıtları durduramadı. Daha sonra yeniden çıkış yapmayı deneyin."
           }
         },
         "zh-Hans": {
@@ -429,10 +573,34 @@
             "value": "API 토큰"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API-token"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token API"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Token de API"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API-токен"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API Belirteci"
           }
         },
         "zh-Hans": {
@@ -505,10 +673,34 @@
             "value": "API 토큰"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API-token"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token API"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Token de API"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API-токен"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API belirteci"
           }
         },
         "zh-Hans": {
@@ -581,10 +773,34 @@
             "value": "계정: %@"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account: %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konto: %@"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Conta: %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Учетная запись: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hesap: %@"
           }
         },
         "zh-Hans": {
@@ -657,10 +873,34 @@
             "value": "뒤로"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terug"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wstecz"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Voltar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назад"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geri"
           }
         },
         "zh-Hans": {
@@ -733,10 +973,34 @@
             "value": "로그인 방법 선택으로 돌아가기"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terug naar de inlogopties"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wróć do sposobów logowania"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Voltar às Opções de Login"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назад к способам входа"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giriş Seçeneklerine Dön"
           }
         },
         "zh-Hans": {
@@ -809,10 +1073,34 @@
             "value": "취소"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuleer"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anuluj"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Cancelar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отменить"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vazgeç"
           }
         },
         "zh-Hans": {
@@ -885,10 +1173,34 @@
             "value": "서비스 토큰 확인 중…"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servicetoken controleren…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprawdzanie tokenu usługi…"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Verificando o token de serviço…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверка сервисного токена…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hizmet belirteci kontrol ediliyor…"
           }
         },
         "zh-Hans": {
@@ -961,10 +1273,34 @@
             "value": "서버 확인 중…"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je server controleren…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprawdzanie serwera…"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Verificando seu servidor…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверка вашего сервера…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucunuz kontrol ediliyor…"
           }
         },
         "zh-Hans": {
@@ -1037,10 +1373,34 @@
             "value": "토큰 확인 중…"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je token controleren…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprawdzanie tokenu…"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Verificando seu token…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверка вашего токена…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belirteciniz kontrol ediliyor…"
           }
         },
         "zh-Hans": {
@@ -1113,10 +1473,34 @@
             "value": "이 기기가 이를 통과할 방법을 선택하세요."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies hoe dit apparaat erlangs komt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wybierz, jak to urządzenie ma przejść to zabezpieczenie."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Escolha como este dispositivo passa por ele."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите, как это устройство пройдет эту защиту."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu aygıtın bunu nasıl aşacağını seçin."
           }
         },
         "zh-Hans": {
@@ -1189,10 +1573,34 @@
             "value": "클라이언트 ID"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Client ID"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Client ID"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "ID do Cliente"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Client ID"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Client ID"
           }
         },
         "zh-Hans": {
@@ -1265,10 +1673,34 @@
             "value": "클라이언트 비밀"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Client Secret"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Client Secret"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Segredo do Cliente"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Client Secret"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Client Secret"
           }
         },
         "zh-Hans": {
@@ -1341,7 +1773,31 @@
             "value": "Cloudflare Access"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Access"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Access"
+          }
+        },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Access"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Access"
+          }
+        },
+        "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Cloudflare Access"
@@ -1417,10 +1873,34 @@
             "value": "Cloudflare Access 서비스 토큰"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Access-servicetoken"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token usługi Cloudflare Access"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Token de Serviço do Cloudflare Access"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервисный токен Cloudflare Access"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Access Hizmet Belirteci"
           }
         },
         "zh-Hans": {
@@ -1493,10 +1973,34 @@
             "value": "직접 연결됨"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechtstreeks verbonden"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Połączono bezpośrednio"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Conectado diretamente"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключено напрямую"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doğrudan bağlandı"
           }
         },
         "zh-Hans": {
@@ -1569,10 +2073,34 @@
             "value": "Cloudflare Access 서비스 토큰을 통해 연결됨"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbonden via een Cloudflare Access-servicetoken"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Połączono przez token usługi Cloudflare Access"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Conectado por um token de serviço do Cloudflare Access"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключено через сервисный токен Cloudflare Access"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Access hizmet belirteciyle bağlandı"
           }
         },
         "zh-Hans": {
@@ -1645,10 +2173,34 @@
             "value": "Cloudflare Access 로그인을 통해 연결됨"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbonden via je Cloudflare Access-login"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Połączono przez Twoje logowanie w Cloudflare Access"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Conectado pelo seu login do Cloudflare Access"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключено через ваш вход в Cloudflare Access"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Access girişinizle bağlandı"
           }
         },
         "zh-Hans": {
@@ -1721,10 +2273,34 @@
             "value": "계속"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ga door"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dalej"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Continuar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продолжить"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devam"
           }
         },
         "zh-Hans": {
@@ -1797,10 +2373,34 @@
             "value": "브라우저에서 계속"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ga door in browser"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontynuuj w przeglądarce"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Continuar no Navegador"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продолжить в браузере"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarayıcıda Devam Et"
           }
         },
         "zh-Hans": {
@@ -1873,10 +2473,34 @@
             "value": "Cloudflare Zero Trust에서 서비스 토큰을 생성하세요. 서버 소유자가 Access 정책에서 이를 허용해야 합니다. 계속하면 비밀은 다시 표시되지 않습니다."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maak een servicetoken aan in Cloudflare Zero Trust. De eigenaar van je server moet het toestaan in het Access-beleid. Het geheim wordt niet meer getoond nadat je doorgaat."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utwórz token usługi w Cloudflare Zero Trust. Właściciel serwera musi zezwolić na niego w zasadach Access. Po przejściu dalej sekret nie zostanie ponownie pokazany."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Crie um token de serviço no Cloudflare Zero Trust. O proprietário do seu servidor precisa permiti-lo na política do Access. O segredo não é mostrado novamente depois que você continuar."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Создайте сервисный токен в Cloudflare Zero Trust. Владелец вашего сервера должен разрешить его в политике Access. Секрет больше не будет показан после того, как вы продолжите."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Zero Trust’ta bir hizmet belirteci oluşturun. Sunucunuzun sahibinin buna Access politikasında izin vermesi gerekir. Devam ettikten sonra gizli anahtar bir daha gösterilmez."
           }
         },
         "zh-Hans": {
@@ -1949,10 +2573,34 @@
             "value": "Dayline은 암호화된 텍스트를 읽을 수 없습니다. 새 텍스트는 종단 간 암호화되지 않습니다. 개인 할 일에는 OpenTodo 웹 앱을 사용하세요."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline kan versleutelde tekst niet lezen. Nieuwe tekst wordt niet end-to-end versleuteld. Gebruik de OpenTodo-webapp voor persoonlijke taken."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline nie może odczytać zaszyfrowanego tekstu. Nowy tekst nie będzie szyfrowany end-to-end. Do zadań osobistych używaj aplikacji internetowej OpenTodo."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "O Dayline não consegue ler texto criptografado. O novo texto não terá criptografia de ponta a ponta. Use o app web do OpenTodo para tarefas pessoais."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline не может читать зашифрованный текст. Новый текст не будет защищен сквозным шифрованием. Для личных задач используйте веб-приложение OpenTodo."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline şifreli metni okuyamaz. Yeni metin uçtan uca şifrelenmez. Kişisel görevler için OpenTodo web uygulamasını kullanın."
           }
         },
         "zh-Hans": {
@@ -2025,10 +2673,34 @@
             "value": "종단 간 암호화가 켜져 있습니다"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End-to-end-versleuteling staat aan"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Szyfrowanie end-to-end jest włączone"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "A criptografia de ponta a ponta está ativada"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сквозное шифрование включено"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uçtan uca şifreleme açık"
           }
         },
         "zh-Hans": {
@@ -2101,10 +2773,34 @@
             "value": "클라이언트 ID와 클라이언트 비밀을 모두 입력하세요."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voer zowel de Client ID als de Client Secret in."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wprowadź zarówno Client ID, jak i Client Secret."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Digite o ID do Cliente e o Segredo do Cliente."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите и Client ID, и Client Secret."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hem Client ID’yi hem de Client Secret’ı girin."
           }
         },
         "zh-Hans": {
@@ -2177,10 +2873,34 @@
             "value": "서버 주소를 입력하세요."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voer het adres van je server in."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wprowadź adres serwera."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Digite o endereço do seu servidor."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите адрес вашего сервера."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucunuzun adresini girin."
           }
         },
         "zh-Hans": {
@@ -2253,10 +2973,34 @@
             "value": "브라우저에서 로그인을 완료하세요. Dayline이 자동으로 계속합니다."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rond het inloggen af in je browser. Dayline gaat vanzelf verder."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dokończ logowanie w przeglądarce. Dayline będzie kontynuować samodzielnie."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Termine de iniciar sessão no navegador. O Dayline continua sozinho."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завершите вход в браузере. Dayline продолжит сам."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Girişi tarayıcınızda tamamlayın. Dayline kendiliğinden devam eder."
           }
         },
         "zh-Hans": {
@@ -2329,10 +3073,34 @@
             "value": "브라우저 페이지가 멈췄나요? ⇧⌘R로 새로 고치고, 로그인을 승인한 후 한 번 더 새로 고치세요."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blijft de browserpagina hangen? Laad hem opnieuw met ⇧⌘R, en nog een keer nadat je het inloggen hebt goedgekeurd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strona w przeglądarce się zawiesiła? Wczytaj ją ponownie skrótem ⇧⌘R, a potem jeszcze raz po zatwierdzeniu logowania."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "A página do navegador travou? Recarregue-a com ⇧⌘R, e mais uma vez depois de aprovar o login."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Страница в браузере зависла? Перезагрузите ее с помощью ⇧⌘R, а затем еще раз после подтверждения входа."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarayıcı sayfası takıldı mı? ⇧⌘R ile yeniden yükleyin ve girişi onayladıktan sonra bir kez daha yükleyin."
           }
         },
         "zh-Hans": {
@@ -2405,10 +3173,34 @@
             "value": "브라우저 페이지가 멈췄나요? 아래로 당기거나 새로 고침 버튼을 탭해 새로 고치고, 로그인을 승인한 후 한 번 더 새로 고치세요."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blijft de browserpagina hangen? Trek omlaag om hem opnieuw te laden of tik op de herlaadknop, en nog een keer nadat je het inloggen hebt goedgekeurd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strona w przeglądarce się zawiesiła? Przeciągnij w dół, aby wczytać ją ponownie, lub stuknij przycisk odświeżania, a potem jeszcze raz po zatwierdzeniu logowania."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "A página do navegador travou? Puxe para baixo para recarregá-la ou toque no botão de recarregar, e mais uma vez depois de aprovar o login."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Страница в браузере зависла? Потяните вниз, чтобы перезагрузить ее, или коснитесь кнопки перезагрузки, а затем еще раз после подтверждения входа."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarayıcı sayfası takıldı mı? Yeniden yüklemek için aşağı çekin veya yeniden yükle düğmesine dokunun; girişi onayladıktan sonra bir kez daha yükleyin."
           }
         },
         "zh-Hans": {
@@ -2481,10 +3273,34 @@
             "value": "할 일 여는 중…"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je taken openen…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwieranie zadań…"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Abrindo suas tarefas…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открытие ваших задач…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görevleriniz açılıyor…"
           }
         },
         "zh-Hans": {
@@ -2557,10 +3373,34 @@
             "value": "Google, GitHub, 패스키 또는 자체 ID 제공자 등 서버의 모든 로그인 방법에서 작동합니다. 이미 그곳에 로그인되어 있을 수도 있습니다."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Werkt met elke inlogmethode van je server, zoals Google, GitHub, toegangssleutels of je eigen identiteitsprovider. Misschien ben je daar al ingelogd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Działa z każdą metodą logowania Twojego serwera, np. Google, GitHub, kluczami dostępu lub własnym dostawcą tożsamości. Być może sesja jest tam już aktywna."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Funciona com todos os métodos de login do seu servidor, como Google, GitHub, chaves-senha ou seu próprio provedor de identidade. Talvez você já tenha iniciado sessão lá."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Работает с любым способом входа вашего сервера, например Google, GitHub, ключами входа или вашим собственным поставщиком удостоверений. Возможно, вы уже вошли там."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucunuzun Google, GitHub, geçiş anahtarları veya kendi kimlik sağlayıcınız gibi tüm giriş yöntemleriyle çalışır. Orada zaten giriş yapmış olabilirsiniz."
           }
         },
         "zh-Hans": {
@@ -2633,10 +3473,34 @@
             "value": "취소하고 ‘이메일 코드로 로그인’을 선택해 앱 안에서 로그인할 수도 있습니다."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je kunt ook annuleren en “Log in met e-mailcode” kiezen om in de app in te loggen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Możesz też anulować i wybrać „Zaloguj się kodem z e-maila”, aby zalogować się w aplikacji."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Você também pode cancelar e escolher “Iniciar Sessão com Código por E-mail” para iniciar sessão dentro do app."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вы также можете отменить и выбрать «Войти с кодом из письма», чтобы войти внутри приложения."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayrıca vazgeçip uygulama içinde giriş yapmak için “E-posta Koduyla Giriş Yap”ı seçebilirsiniz."
           }
         },
         "zh-Hans": {
@@ -2709,10 +3573,34 @@
             "value": "Google은 앱 안에서의 로그인을 허용하지 않습니다. 이메일로 받는 일회용 PIN 등 다른 로그인 방법을 선택하세요."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google staat inloggen binnen apps niet toe. Kies een andere manier om in te loggen, bijvoorbeeld een eenmalige pincode per e-mail."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google nie pozwala logować się wewnątrz aplikacji. Wybierz inny sposób logowania, na przykład jednorazowy kod PIN wysyłany e-mailem."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "O Google não permite iniciar sessão dentro de apps. Escolha outra forma de iniciar sessão, por exemplo um PIN de uso único enviado por e-mail."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google не разрешает вход внутри приложений. Выберите другой способ входа, например одноразовый PIN-код по электронной почте."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google, uygulamaların içinde giriş yapılmasına izin vermiyor. Başka bir giriş yöntemi seçin, örneğin e-postayla gönderilen tek kullanımlık PIN."
           }
         },
         "zh-Hans": {
@@ -2785,10 +3673,34 @@
             "value": "이 로그인에서 패스키를 요구하면 브라우저에서 계속하세요."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als dit inloggen om een toegangssleutel vraagt, ga dan door in je browser."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeśli to logowanie wymaga klucza dostępu, kontynuuj w przeglądarce."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Se este login pedir uma chave-senha, continue no navegador."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Если для этого входа нужен ключ входа, продолжите в браузере."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu giriş bir geçiş anahtarı isterse tarayıcınızda devam edin."
           }
         },
         "zh-Hans": {
@@ -2861,10 +3773,34 @@
             "value": "OpenTodo 웹 앱에서 Settings › Integrations › API tokens를 열고 Full access로 새 토큰을 생성하세요. 토큰을 복사해 여기에 붙여넣으세요."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open in de OpenTodo-webapp Settings › Integrations › API tokens en maak een nieuw token aan met Full access. Kopieer het en plak het hier."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W aplikacji internetowej OpenTodo otwórz Settings › Integrations › API tokens i utwórz nowy token z uprawnieniem Full access. Skopiuj go i wklej tutaj."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "No app web do OpenTodo, abra Settings › Integrations › API tokens e crie um novo token com Full access. Copie-o e cole-o aqui."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В веб-приложении OpenTodo откройте Settings › Integrations › API tokens и создайте новый токен с правом Full access. Скопируйте его и вставьте сюда."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo web uygulamasında Settings › Integrations › API tokens’ı açın ve Full access yetkisine sahip yeni bir belirteç oluşturun. Belirteci kopyalayıp buraya yapıştırın."
           }
         },
         "zh-Hans": {
@@ -2937,10 +3873,34 @@
             "value": "Cloudflare 로그인 불러오는 중…"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare-login laden…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wczytywanie logowania Cloudflare…"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Carregando o login do Cloudflare…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Загрузка входа Cloudflare…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare girişi yükleniyor…"
           }
         },
         "zh-Hans": {
@@ -3013,10 +3973,34 @@
             "value": "아직 이 기기에 할 일이 없음"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nog geen taken op dit apparaat"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brak zadań na tym urządzeniu"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Ainda não há tarefas neste dispositivo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На этом устройстве пока нет задач"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu aygıtta henüz görev yok"
           }
         },
         "zh-Hans": {
@@ -3089,10 +4073,34 @@
             "value": "브라우저 다시 열기"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open browser opnieuw"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwórz przeglądarkę ponownie"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Abrir o Navegador Novamente"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Снова открыть браузер"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarayıcıyı Yeniden Aç"
           }
         },
         "zh-Hans": {
@@ -3165,10 +4173,34 @@
             "value": "OpenTodo API 토큰"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo-API-token"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token API OpenTodo"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Token de API do OpenTodo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API-токен OpenTodo"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo API Belirteci"
           }
         },
         "zh-Hans": {
@@ -3241,10 +4273,34 @@
             "value": "이메일 또는 GitHub를 통한 일회용 PIN을 위해 앱 안에서 로그인 페이지를 엽니다. Google과 패스키는 브라우저에서만 작동합니다."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opent de inlogpagina in de app, voor een eenmalige pincode per e-mail of GitHub. Google en toegangssleutels werken alleen in de browser."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwiera stronę logowania w aplikacji, dla jednorazowego kodu PIN przez e-mail lub GitHub. Google i klucze dostępu działają tylko w przeglądarce."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Abre a página de login dentro do app, para um PIN de uso único por e-mail ou GitHub. O Google e as chaves-senha só funcionam no navegador."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открывает страницу входа внутри приложения для одноразового PIN-кода по электронной почте или входа через GitHub. Google и ключи входа работают только в браузере."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-postayla tek kullanımlık PIN veya GitHub için giriş sayfasını uygulama içinde açar. Google ve geçiş anahtarları yalnızca tarayıcıda çalışır."
           }
         },
         "zh-Hans": {
@@ -3317,10 +4373,34 @@
             "value": "Cloudflare Zero Trust의 클라이언트 ID와 클라이언트 비밀을 붙여넣으세요. 백그라운드 동기화에 가장 적합하며, 서버 소유자가 허용해야 합니다."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plak een Client ID en Client Secret uit Cloudflare Zero Trust; het beste voor synchronisatie op de achtergrond, en de eigenaar van je server moet het toestaan."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wklej Client ID i Client Secret z Cloudflare Zero Trust; najlepsze do synchronizacji w tle, a właściciel serwera musi na to zezwolić."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Cole um ID do Cliente e um Segredo do Cliente do Cloudflare Zero Trust; melhor para a sincronização em segundo plano, e o proprietário do seu servidor precisa permiti-lo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вставьте Client ID и Client Secret из Cloudflare Zero Trust; лучше всего подходит для фоновой синхронизации, и владелец вашего сервера должен это разрешить."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Zero Trust’tan bir Client ID ve Client Secret yapıştırın; arka planda eşzamanlama için en iyisidir ve sunucunuzun sahibinin buna izin vermesi gerekir."
           }
         },
         "zh-Hans": {
@@ -3393,10 +4473,34 @@
             "value": "OpenTodo API 토큰을 붙여넣으세요."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plak je OpenTodo-API-token."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wklej swój token API OpenTodo."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Cole seu token de API do OpenTodo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вставьте свой API-токен OpenTodo."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo API belirtecinizi yapıştırın."
           }
         },
         "zh-Hans": {
@@ -3469,10 +4573,34 @@
             "value": "토큰 붙여넣기"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plak je token"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wklej token"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Cole seu token"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вставьте токен"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belirtecinizi yapıştırın"
           }
         },
         "zh-Hans": {
@@ -3545,10 +4673,34 @@
             "value": "서버 주소"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serveradres"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adres serwera"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Endereço do servidor"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Адрес сервера"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucu adresi"
           }
         },
         "zh-Hans": {
@@ -3621,10 +4773,34 @@
             "value": "서버: %@"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server: %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serwer: %@"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Servidor: %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucu: %@"
           }
         },
         "zh-Hans": {
@@ -3697,10 +4873,34 @@
             "value": "로그인"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log in"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaloguj się"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Iniciar Sessão"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Войти"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giriş Yap"
           }
         },
         "zh-Hans": {
@@ -3773,10 +4973,34 @@
             "value": "이메일 코드로 로그인"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log in met e-mailcode"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaloguj się kodem z e-maila"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Iniciar Sessão com Código por E-mail"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Войти с кодом из письма"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-posta Koduyla Giriş Yap"
           }
         },
         "zh-Hans": {
@@ -3849,10 +5073,34 @@
             "value": "로그아웃"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log uit"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wyloguj się"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Sair"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выйти"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çıkış Yap"
           }
         },
         "zh-Hans": {
@@ -3925,10 +5173,34 @@
             "value": "로그아웃하고 변경 사항 폐기"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log uit en gooi wijzigingen weg"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wyloguj się i odrzuć zmiany"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Sair e Descartar Alterações"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выйти и отменить изменения"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çıkış Yap ve Değişiklikleri At"
           }
         },
         "zh-Hans": {
@@ -4001,10 +5273,34 @@
             "value": "Cloudflare로 로그인"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log in met Cloudflare"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaloguj się przez Cloudflare"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Iniciar Sessão com o Cloudflare"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Войти через Cloudflare"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare ile Giriş Yap"
           }
         },
         "zh-Hans": {
@@ -4077,10 +5373,34 @@
             "value": "대신 Cloudflare로 로그인"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log in plaats daarvan in met Cloudflare"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaloguj się zamiast tego przez Cloudflare"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Usar o Login do Cloudflare"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Войти через Cloudflare"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bunun Yerine Cloudflare ile Giriş Yap"
           }
         },
         "zh-Hans": {
@@ -4153,10 +5473,34 @@
             "value": "서버 소유자가 접근 권한을 준 계정으로 로그인하세요. Dayline은 브라우저 데이터를 절대 읽지 않습니다."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log in met het account waaraan de eigenaar van je server toegang heeft gegeven. Dayline leest nooit de gegevens van je browser."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaloguj się na konto, któremu właściciel serwera dał dostęp. Dayline nigdy nie odczytuje danych Twojej przeglądarki."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Inicie sessão com a conta à qual o proprietário do seu servidor deu acesso. O Dayline nunca lê os dados do seu navegador."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Войдите с учетной записью, которой владелец вашего сервера дал доступ. Dayline никогда не читает данные вашего браузера."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucunuzun sahibinin erişim verdiği hesapla giriş yapın. Dayline tarayıcınızın verilerini asla okumaz."
           }
         },
         "zh-Hans": {
@@ -4229,10 +5573,34 @@
             "value": "서버 소유자가 접근 권한을 준 계정으로 로그인하세요. 로그인 페이지는 앱 안에서 열립니다. Dayline은 브라우저 데이터를 절대 읽지 않으며, 로그아웃하면 이 로그인을 지웁니다."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log in met het account waaraan de eigenaar van je server toegang heeft gegeven. De inlogpagina opent in de app. Dayline leest nooit de gegevens van je browser en vergeet deze login wanneer je uitlogt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaloguj się na konto, któremu właściciel serwera dał dostęp. Strona logowania otworzy się w aplikacji. Dayline nigdy nie odczytuje danych Twojej przeglądarki i zapomina to logowanie po wylogowaniu."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Inicie sessão com a conta à qual o proprietário do seu servidor deu acesso. A página de login abre dentro do app. O Dayline nunca lê os dados do seu navegador e esquece este login quando você sai."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Войдите с учетной записью, которой владелец вашего сервера дал доступ. Страница входа откроется внутри приложения. Dayline никогда не читает данные вашего браузера и забывает этот вход, когда вы выходите."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucunuzun sahibinin erişim verdiği hesapla giriş yapın. Giriş sayfası uygulama içinde açılır. Dayline tarayıcınızın verilerini asla okumaz ve çıkış yaptığınızda bu girişi unutur."
           }
         },
         "zh-Hans": {
@@ -4305,10 +5673,34 @@
             "value": "브라우저나 앱 안에서 본인 계정으로 로그인하세요. 세션이 끝나면 다시 로그인합니다."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log in met je eigen account, in je browser of in de app; je logt opnieuw in wanneer de sessie afloopt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaloguj się własnym kontem, w przeglądarce lub w aplikacji; gdy sesja się zakończy, zalogujesz się ponownie."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Inicie sessão com sua própria conta, no navegador ou dentro do app; você inicia sessão novamente quando a sessão termina."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Войдите со своей учетной записью в браузере или внутри приложения; когда сеанс закончится, вы войдете снова."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kendi hesabınızla, tarayıcınızda veya uygulama içinde giriş yapın; oturum sona erdiğinde yeniden giriş yaparsınız."
           }
         },
         "zh-Hans": {
@@ -4381,10 +5773,34 @@
             "value": "Dayline에서 로그아웃하시겠습니까?"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uitloggen bij Dayline?"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wylogować się z Dayline?"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Sair do Dayline?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выйти из Dayline?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline’dan çıkış yapılsın mı?"
           }
         },
         "zh-Hans": {
@@ -4457,10 +5873,34 @@
             "value": "로그인됨"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingelogd"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zalogowano"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Sessão Iniciada"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вход выполнен"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giriş Yapıldı"
           }
         },
         "zh-Hans": {
@@ -4533,10 +5973,34 @@
             "value": "Dayline 사용 시작"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Begin met Dayline"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zacznij korzystać z Dayline"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Começar a Usar o Dayline"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Начать работу с Dayline"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline’ı Kullanmaya Başla"
           }
         },
         "zh-Hans": {
@@ -4609,10 +6073,34 @@
             "value": "계정 전환"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wissel van account"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmień konto"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Trocar de Conta"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сменить учетную запись"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hesap Değiştir"
           }
         },
         "zh-Hans": {
@@ -4685,10 +6173,34 @@
             "value": "전환하고 변경 사항 폐기"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wissel en gooi wijzigingen weg"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmień i odrzuć zmiany"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Trocar e Descartar Alterações"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сменить и отменить изменения"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Değiştir ve Değişiklikleri At"
           }
         },
         "zh-Hans": {
@@ -4761,10 +6273,34 @@
             "value": "다른 계정으로 전환하시겠습니까?"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naar een ander account wisselen?"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przełączyć na inne konto?"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Trocar para outra conta?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сменить учетную запись?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başka bir hesaba geçilsin mi?"
           }
         },
         "zh-Hans": {
@@ -4837,10 +6373,34 @@
             "value": "할 일을 동기화하려면 Full access가 필요합니다. 읽기 전용 토큰으로는 변경 사항을 저장할 수 없습니다."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je taken synchroniseren vereist Full access: een token met alleen leestoegang kan je wijzigingen niet bewaren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synchronizacja zadań wymaga uprawnienia Full access: token tylko do odczytu nie może zachować Twoich zmian."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Sincronizar suas tarefas precisa de Full access: um token somente leitura não pode salvar suas alterações."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для синхронизации задач нужно право Full access: токен только для чтения не может сохранять ваши изменения."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görevlerinizi eşzamanlamak için Full access gerekir: Salt okunur bir belirteç değişikliklerinizi kaydedemez."
           }
         },
         "zh-Hans": {
@@ -4913,10 +6473,34 @@
             "value": "브라우저에서 OpenTodo를 열 때 사용하는 주소입니다. 기본값은 HTTPS입니다."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het adres waarop je OpenTodo in je browser opent. HTTPS is de standaard."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adres, pod którym otwierasz OpenTodo w przeglądarce. Domyślnie używany jest HTTPS."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "O endereço em que você abre o OpenTodo no navegador. HTTPS é o padrão."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Адрес, по которому вы открываете OpenTodo в браузере. По умолчанию используется HTTPS."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo’yu tarayıcınızda açtığınız adres. Varsayılan HTTPS’dir."
           }
         },
         "zh-Hans": {
@@ -4989,10 +6573,34 @@
             "value": "아직 이 기기에 할 일 사본이 없습니다. 서버에 연결되면 바로 나타납니다."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er staat nog geen kopie van je taken op dit apparaat. Ze verschijnen zodra je server bereikbaar is."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na tym urządzeniu nie ma jeszcze kopii Twoich zadań. Pojawią się, gdy tylko serwer będzie osiągalny."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Ainda não há cópia das suas tarefas neste dispositivo. Elas aparecem assim que seu servidor puder ser acessado."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На этом устройстве пока нет копии ваших задач. Они появятся, как только ваш сервер станет доступен."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu aygıtta henüz görevlerinizin bir kopyası yok. Sunucunuza ulaşılır ulaşılmaz görünürler."
           }
         },
         "zh-Hans": {
@@ -5065,10 +6673,34 @@
             "value": "이 연결은 암호화되지 않았습니다. 신뢰할 수 있는 네트워크에서만 사용하세요."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze verbinding is niet versleuteld. Gebruik haar alleen in een netwerk dat je vertrouwt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To połączenie nie jest szyfrowane. Używaj go tylko w sieci, której ufasz."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Esta conexão não é criptografada. Use-a apenas em uma rede em que você confia."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это подключение не зашифровано. Используйте его только в сети, которой доверяете."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu bağlantı şifrelenmemiş. Yalnızca güvendiğiniz bir ağda kullanın."
           }
         },
         "zh-Hans": {
@@ -5141,10 +6773,34 @@
             "value": "이 기기의 할 일 사본을 읽을 수 없어서 아직 서버로 전송되지 않은 변경 사항이 있을 수 있습니다. 지금 로그아웃하면 사라집니다. 저장되지 않은 메모 초안도 사라집니다."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De kopie van je taken op dit apparaat kon niet worden gelezen, dus er kunnen wijzigingen in staan die nog niet naar je server zijn gestuurd. Als je nu uitlogt, gaan ze verloren. Niet-bewaarde conceptnotities gaan verloren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie można odczytać kopii Twoich zadań na tym urządzeniu, więc mogą w niej być zmiany jeszcze niewysłane na Twój serwer. Jeśli wylogujesz się teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Não foi possível ler a cópia das suas tarefas neste dispositivo, então ela pode conter alterações ainda não enviadas ao seu servidor. Se você sair agora, elas serão perdidas. Rascunhos de notas não salvos serão perdidos."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось прочитать копию ваших задач на этом устройстве, поэтому в ней могут быть изменения, еще не отправленные на ваш сервер. Если вы выйдете сейчас, они будут потеряны. Все несохраненные черновики заметок будут потеряны."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu aygıttaki görev kopyanız okunamadı, bu yüzden henüz sunucunuza gönderilmemiş değişiklikler içeriyor olabilir. Şimdi çıkış yaparsanız kaybolurlar. Kaydedilmemiş not taslakları kaybolur."
           }
         },
         "zh-Hans": {
@@ -5217,10 +6873,34 @@
             "value": "서버 주소가 아닙니다. 예: opentodo.example.com"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit is geen serveradres. Voorbeeld: opentodo.example.com"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To nie jest adres serwera. Przykład: opentodo.example.com"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Isto não é um endereço de servidor. Exemplo: opentodo.example.com"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это не адрес сервера. Пример: opentodo.example.com"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu bir sunucu adresi değil. Örnek: opentodo.example.com"
           }
         },
         "zh-Hans": {
@@ -5293,10 +6973,34 @@
             "value": "이 서버는 Cloudflare Access로 보호되고 있습니다"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze server wordt beschermd door Cloudflare Access"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten serwer jest chroniony przez Cloudflare Access"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Este servidor é protegido pelo Cloudflare Access"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот сервер защищен Cloudflare Access"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu sunucu Cloudflare Access ile korunuyor"
           }
         },
         "zh-Hans": {
@@ -5369,10 +7073,34 @@
             "value": "이 초안은 이 윈도우에서만 사용할 수 있습니다. 윈도우를 닫거나 앱을 종료하기 전에 복사하세요."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit concept is alleen in dit venster beschikbaar. Kopieer het voordat je het venster sluit of de app stopt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta wersja robocza jest dostępna tylko w tym oknie. Skopiuj ją przed zamknięciem okna lub zakończeniem aplikacji."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Este rascunho só está disponível nesta janela. Copie-o antes de fechar a janela ou encerrar o app."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот черновик доступен только в этом окне. Скопируйте его, прежде чем закрыть окно или завершить приложение."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu taslak yalnızca bu pencerede kullanılabilir. Pencereyi kapatmadan veya uygulamadan çıkmadan önce kopyalayın."
           }
         },
         "zh-Hans": {
@@ -5445,10 +7173,34 @@
             "value": "이 초안은 결정할 때까지 이 기기에 보관됩니다. 로그아웃하면 삭제됩니다."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit concept blijft op dit apparaat tot je beslist. Uitloggen verwijdert het."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta wersja robocza jest przechowywana na tym urządzeniu, dopóki nie zdecydujesz. Wylogowanie ją usuwa."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Este rascunho fica neste dispositivo até você decidir. Sair da sessão o apaga."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот черновик хранится на этом устройстве, пока вы не решите. Выход удаляет его."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu taslak, siz karar verene kadar bu aygıtta saklanır. Çıkış yapmak onu siler."
           }
         },
         "zh-Hans": {
@@ -5521,10 +7273,34 @@
             "value": "이 토큰은 다른 OpenTodo 계정의 토큰입니다. 이 기기의 할 일 사본을 읽을 수 없었습니다. 전환하면 해당 사본과 전송되지 않은 변경 사항이 삭제됩니다. 저장되지 않은 메모 초안도 사라집니다."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit token hoort bij een ander OpenTodo-account. De kopie van je taken op dit apparaat kon niet worden gelezen. Wisselen verwijdert die kopie en alle niet-verstuurde wijzigingen. Niet-bewaarde conceptnotities gaan verloren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten token należy do innego konta OpenTodo. Nie można odczytać kopii Twoich zadań na tym urządzeniu. Zmiana konta usunie tę kopię i wszystkie niewysłane zmiany. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Este token pertence a outra conta OpenTodo. Não foi possível ler a cópia das suas tarefas neste dispositivo. Trocar apaga essa cópia e quaisquer alterações não enviadas. Rascunhos de notas não salvos serão perdidos."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот токен принадлежит другой учетной записи OpenTodo. Не удалось прочитать копию ваших задач на этом устройстве. Смена удалит эту копию и все неотправленные изменения. Все несохраненные черновики заметок будут потеряны."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu belirteç başka bir OpenTodo hesabına ait. Bu aygıttaki görev kopyanız okunamadı. Hesap değiştirmek bu kopyayı ve gönderilmemiş tüm değişiklikleri siler. Kaydedilmemiş not taslakları kaybolur."
           }
         },
         "zh-Hans": {
@@ -5597,10 +7373,34 @@
             "value": "이 토큰은 다른 OpenTodo 계정의 토큰입니다. 전환하면 이 기기가 현재 계정에서 로그아웃되고 로컬 사본이 삭제됩니다. 할 일은 서버에 그대로 남습니다. 저장되지 않은 메모 초안도 사라집니다."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit token hoort bij een ander OpenTodo-account. Wisselen logt dit apparaat uit bij het huidige account en verwijdert de lokale kopie. De taken blijven op je server. Niet-bewaarde conceptnotities gaan verloren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten token należy do innego konta OpenTodo. Zmiana konta wyloguje to urządzenie z bieżącego konta i usunie jego kopię lokalną. Jego zadania pozostaną na Twoim serwerze. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Este token pertence a outra conta OpenTodo. Trocar encerra a sessão deste dispositivo na conta atual e apaga a cópia local. As tarefas dela ficam no seu servidor. Rascunhos de notas não salvos serão perdidos."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот токен принадлежит другой учетной записи OpenTodo. Смена выполнит выход этого устройства из текущей учетной записи и удалит ее локальную копию. Ее задачи остаются на вашем сервере. Все несохраненные черновики заметок будут потеряны."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu belirteç başka bir OpenTodo hesabına ait. Hesap değiştirmek bu aygıtın mevcut hesaptan çıkış yapmasını sağlar ve yerel kopyasını siler. Görevleri sunucunuzda kalır. Kaydedilmemiş not taslakları kaybolur."
           }
         },
         "zh-Hans": {
@@ -5793,6 +7593,54 @@
             }
           }
         },
+        "nl": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Dit token hoort bij een ander OpenTodo-account. Wisselen logt dit apparaat uit bij het huidige account. %lld wijziging is nog niet naar je server gestuurd. Als je nu wisselt, gaat die verloren. Niet-bewaarde conceptnotities gaan verloren."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Dit token hoort bij een ander OpenTodo-account. Wisselen logt dit apparaat uit bij het huidige account. %lld wijzigingen zijn nog niet naar je server gestuurd. Als je nu wisselt, gaan ze verloren. Niet-bewaarde conceptnotities gaan verloren."
+                }
+              }
+            }
+          }
+        },
+        "pl": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ten token należy do innego konta OpenTodo. Zmiana konta wyloguje to urządzenie z bieżącego konta. %lld zmiana nie została jeszcze wysłana na Twój serwer. Jeśli zmienisz konto teraz, zostanie utracona. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ten token należy do innego konta OpenTodo. Zmiana konta wyloguje to urządzenie z bieżącego konta. %lld zmiany nie zostały jeszcze wysłane na Twój serwer. Jeśli zmienisz konto teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ten token należy do innego konta OpenTodo. Zmiana konta wyloguje to urządzenie z bieżącego konta. %lld zmian nie zostało jeszcze wysłanych na Twój serwer. Jeśli zmienisz konto teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ten token należy do innego konta OpenTodo. Zmiana konta wyloguje to urządzenie z bieżącego konta. %lld zmiany nie zostało jeszcze wysłane na Twój serwer. Jeśli zmienisz konto teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+                }
+              }
+            }
+          }
+        },
         "pt-BR": {
           "variations": {
             "plural": {
@@ -5806,6 +7654,54 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "Este token pertence a outra conta OpenTodo. Trocar encerra a sessão deste dispositivo na conta atual. %lld alterações ainda não foram enviadas ao seu servidor. Se você trocar agora, elas serão perdidas. Rascunhos de notas não salvos serão perdidos."
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Этот токен принадлежит другой учетной записи OpenTodo. Смена выполнит выход этого устройства из текущей учетной записи. %lld изменение еще не отправлено на ваш сервер. Если вы смените учетную запись сейчас, оно будет потеряно. Все несохраненные черновики заметок будут потеряны."
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Этот токен принадлежит другой учетной записи OpenTodo. Смена выполнит выход этого устройства из текущей учетной записи. %lld изменения еще не отправлены на ваш сервер. Если вы смените учетную запись сейчас, они будут потеряны. Все несохраненные черновики заметок будут потеряны."
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Этот токен принадлежит другой учетной записи OpenTodo. Смена выполнит выход этого устройства из текущей учетной записи. %lld изменений еще не отправлено на ваш сервер. Если вы смените учетную запись сейчас, они будут потеряны. Все несохраненные черновики заметок будут потеряны."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Этот токен принадлежит другой учетной записи OpenTodo. Смена выполнит выход этого устройства из текущей учетной записи. %lld изменения еще не отправлено на ваш сервер. Если вы смените учетную запись сейчас, они будут потеряны. Все несохраненные черновики заметок будут потеряны."
+                }
+              }
+            }
+          }
+        },
+        "tr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Bu belirteç başka bir OpenTodo hesabına ait. Hesap değiştirmek bu aygıtın mevcut hesaptan çıkış yapmasını sağlar. %lld değişiklik henüz sunucunuza gönderilmedi. Şimdi değiştirirseniz kaybolur. Kaydedilmemiş not taslakları kaybolur."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Bu belirteç başka bir OpenTodo hesabına ait. Hesap değiştirmek bu aygıtın mevcut hesaptan çıkış yapmasını sağlar. %lld değişiklik henüz sunucunuza gönderilmedi. Şimdi değiştirirseniz kaybolurlar. Kaydedilmemiş not taslakları kaybolur."
                 }
               }
             }
@@ -5893,10 +7789,34 @@
             "value": "이 토큰으로는 할 일을 동기화할 수 없습니다. OpenTodo에서 Full access 토큰을 생성해 여기에 붙여넣으세요."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit token kan je taken niet synchroniseren. Maak in OpenTodo een token aan met Full access en plak het hier."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten token nie może synchronizować Twoich zadań. Utwórz w OpenTodo token z uprawnieniem Full access i wklej go tutaj."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Este token não pode sincronizar suas tarefas. Crie um token com Full access no OpenTodo e cole-o aqui."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот токен не может синхронизировать ваши задачи. Создайте в OpenTodo токен с правом Full access и вставьте его сюда."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu belirteç görevlerinizi eşzamanlayamaz. OpenTodo’da Full access yetkisine sahip bir belirteç oluşturup buraya yapıştırın."
           }
         },
         "zh-Hans": {
@@ -5969,10 +7889,34 @@
             "value": "이 토큰이 이 기기에 로그인된 계정의 토큰인지 확인할 수 없었습니다. 이 기기의 할 일 사본을 읽을 수 없었습니다. 전환하면 해당 사본과 전송되지 않은 변경 사항이 삭제됩니다. 저장되지 않은 메모 초안도 사라집니다."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit token kon niet worden bevestigd als het account dat op dit apparaat is ingelogd. De kopie van je taken op dit apparaat kon niet worden gelezen. Wisselen verwijdert die kopie en alle niet-verstuurde wijzigingen. Niet-bewaarde conceptnotities gaan verloren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie można potwierdzić, że ten token należy do konta zalogowanego na tym urządzeniu. Nie można odczytać kopii Twoich zadań na tym urządzeniu. Zmiana konta usunie tę kopię i wszystkie niewysłane zmiany. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Não foi possível confirmar que este token é da conta com sessão iniciada neste dispositivo. Não foi possível ler a cópia das suas tarefas neste dispositivo. Trocar apaga essa cópia e quaisquer alterações não enviadas. Rascunhos de notas não salvos serão perdidos."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось подтвердить, что этот токен относится к учетной записи, в которую выполнен вход на этом устройстве. Не удалось прочитать копию ваших задач на этом устройстве. Смена удалит эту копию и все неотправленные изменения. Все несохраненные черновики заметок будут потеряны."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu belirtecin, bu aygıtta giriş yapılmış hesaba ait olduğu doğrulanamadı. Bu aygıttaki görev kopyanız okunamadı. Hesap değiştirmek bu kopyayı ve gönderilmemiş tüm değişiklikleri siler. Kaydedilmemiş not taslakları kaybolur."
           }
         },
         "zh-Hans": {
@@ -6045,10 +7989,34 @@
             "value": "이 토큰이 이 기기에 로그인된 계정의 토큰인지 확인할 수 없었습니다. 전환하면 이 기기가 현재 계정에서 로그아웃되고 로컬 사본이 삭제됩니다. 할 일은 서버에 그대로 남습니다. 저장되지 않은 메모 초안도 사라집니다."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit token kon niet worden bevestigd als het account dat op dit apparaat is ingelogd. Wisselen logt dit apparaat uit bij het huidige account en verwijdert de lokale kopie. De taken blijven op je server. Niet-bewaarde conceptnotities gaan verloren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie można potwierdzić, że ten token należy do konta zalogowanego na tym urządzeniu. Zmiana konta wyloguje to urządzenie z bieżącego konta i usunie jego kopię lokalną. Jego zadania pozostaną na Twoim serwerze. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Não foi possível confirmar que este token é da conta com sessão iniciada neste dispositivo. Trocar encerra a sessão deste dispositivo na conta atual e apaga a cópia local. As tarefas dela ficam no seu servidor. Rascunhos de notas não salvos serão perdidos."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось подтвердить, что этот токен относится к учетной записи, в которую выполнен вход на этом устройстве. Смена выполнит выход этого устройства из текущей учетной записи и удалит ее локальную копию. Ее задачи остаются на вашем сервере. Все несохраненные черновики заметок будут потеряны."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu belirtecin, bu aygıtta giriş yapılmış hesaba ait olduğu doğrulanamadı. Hesap değiştirmek bu aygıtın mevcut hesaptan çıkış yapmasını sağlar ve yerel kopyasını siler. Görevleri sunucunuzda kalır. Kaydedilmemiş not taslakları kaybolur."
           }
         },
         "zh-Hans": {
@@ -6241,6 +8209,54 @@
             }
           }
         },
+        "nl": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Dit token kon niet worden bevestigd als het account dat op dit apparaat is ingelogd. Wisselen logt dit apparaat uit bij het huidige account. %lld wijziging is nog niet naar je server gestuurd. Als je nu wisselt, gaat die verloren. Niet-bewaarde conceptnotities gaan verloren."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Dit token kon niet worden bevestigd als het account dat op dit apparaat is ingelogd. Wisselen logt dit apparaat uit bij het huidige account. %lld wijzigingen zijn nog niet naar je server gestuurd. Als je nu wisselt, gaan ze verloren. Niet-bewaarde conceptnotities gaan verloren."
+                }
+              }
+            }
+          }
+        },
+        "pl": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Nie można potwierdzić, że ten token należy do konta zalogowanego na tym urządzeniu. Zmiana konta wyloguje to urządzenie z bieżącego konta. %lld zmiana nie została jeszcze wysłana na Twój serwer. Jeśli zmienisz konto teraz, zostanie utracona. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Nie można potwierdzić, że ten token należy do konta zalogowanego na tym urządzeniu. Zmiana konta wyloguje to urządzenie z bieżącego konta. %lld zmiany nie zostały jeszcze wysłane na Twój serwer. Jeśli zmienisz konto teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Nie można potwierdzić, że ten token należy do konta zalogowanego na tym urządzeniu. Zmiana konta wyloguje to urządzenie z bieżącego konta. %lld zmian nie zostało jeszcze wysłanych na Twój serwer. Jeśli zmienisz konto teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Nie można potwierdzić, że ten token należy do konta zalogowanego na tym urządzeniu. Zmiana konta wyloguje to urządzenie z bieżącego konta. %lld zmiany nie zostało jeszcze wysłane na Twój serwer. Jeśli zmienisz konto teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+                }
+              }
+            }
+          }
+        },
         "pt-BR": {
           "variations": {
             "plural": {
@@ -6254,6 +8270,54 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "Não foi possível confirmar que este token é da conta com sessão iniciada neste dispositivo. Trocar encerra a sessão deste dispositivo na conta atual. %lld alterações ainda não foram enviadas ao seu servidor. Se você trocar agora, elas serão perdidas. Rascunhos de notas não salvos serão perdidos."
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Не удалось подтвердить, что этот токен относится к учетной записи, в которую выполнен вход на этом устройстве. Смена выполнит выход этого устройства из текущей учетной записи. %lld изменение еще не отправлено на ваш сервер. Если вы смените учетную запись сейчас, оно будет потеряно. Все несохраненные черновики заметок будут потеряны."
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Не удалось подтвердить, что этот токен относится к учетной записи, в которую выполнен вход на этом устройстве. Смена выполнит выход этого устройства из текущей учетной записи. %lld изменения еще не отправлены на ваш сервер. Если вы смените учетную запись сейчас, они будут потеряны. Все несохраненные черновики заметок будут потеряны."
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Не удалось подтвердить, что этот токен относится к учетной записи, в которую выполнен вход на этом устройстве. Смена выполнит выход этого устройства из текущей учетной записи. %lld изменений еще не отправлено на ваш сервер. Если вы смените учетную запись сейчас, они будут потеряны. Все несохраненные черновики заметок будут потеряны."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Не удалось подтвердить, что этот токен относится к учетной записи, в которую выполнен вход на этом устройстве. Смена выполнит выход этого устройства из текущей учетной записи. %lld изменения еще не отправлено на ваш сервер. Если вы смените учетную запись сейчас, они будут потеряны. Все несохраненные черновики заметок будут потеряны."
+                }
+              }
+            }
+          }
+        },
+        "tr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Bu belirtecin, bu aygıtta giriş yapılmış hesaba ait olduğu doğrulanamadı. Hesap değiştirmek bu aygıtın mevcut hesaptan çıkış yapmasını sağlar. %lld değişiklik henüz sunucunuza gönderilmedi. Şimdi değiştirirseniz kaybolur. Kaydedilmemiş not taslakları kaybolur."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Bu belirtecin, bu aygıtta giriş yapılmış hesaba ait olduğu doğrulanamadı. Hesap değiştirmek bu aygıtın mevcut hesaptan çıkış yapmasını sağlar. %lld değişiklik henüz sunucunuza gönderilmedi. Şimdi değiştirirseniz kaybolurlar. Kaydedilmemiş not taslakları kaybolur."
                 }
               }
             }
@@ -6341,10 +8405,34 @@
             "value": "대신 서비스 토큰 사용"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gebruik in plaats daarvan een servicetoken"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Użyj zamiast tego tokenu usługi"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Usar um Token de Serviço em Vez Disso"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Использовать сервисный токен"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bunun Yerine Hizmet Belirteci Kullan"
           }
         },
         "zh-Hans": {
@@ -6417,10 +8505,34 @@
             "value": "공개 서버 주소에는 https://가 필요합니다. http://는 로컬 네트워크의 서버에만 사용하세요."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Openbare serveradressen hebben https:// nodig. Gebruik http:// alleen voor een server in je lokale netwerk."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Publiczne adresy serwerów wymagają https://. Używaj http:// tylko dla serwera w sieci lokalnej."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Endereços de servidores públicos precisam de https://. Use http:// apenas para um servidor na sua rede local."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для публичных адресов сервера нужен https://. Используйте http:// только для сервера в вашей локальной сети."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herkese açık sunucu adresleri https:// gerektirir. http:// adresini yalnızca yerel ağınızdaki bir sunucu için kullanın."
           }
         },
         "zh-Hans": {
@@ -6493,10 +8605,34 @@
             "value": "서비스 토큰 사용"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gebruik servicetoken"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Użyj tokenu usługi"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Usar Token de Serviço"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Использовать сервисный токен"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hizmet Belirteci Kullan"
           }
         },
         "zh-Hans": {
@@ -6569,10 +8705,34 @@
             "value": "Cloudflare 로그인 대기 중…"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wachten op inloggen bij Cloudflare…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oczekiwanie na logowanie w Cloudflare…"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Aguardando o login do Cloudflare…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ожидание входа через Cloudflare…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare girişi bekleniyor…"
           }
         },
         "zh-Hans": {
@@ -6645,10 +8805,34 @@
             "value": "브라우저에서 로그인 대기 중…"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wachten op inloggen in je browser…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oczekiwanie na logowanie w przeglądarce…"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Aguardando o login no navegador…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ожидание входа в браузере…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarayıcınızda giriş bekleniyor…"
           }
         },
         "zh-Hans": {
@@ -6721,10 +8905,34 @@
             "value": "로그인되었습니다"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je bent ingelogd"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zalogowano"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Sua sessão está iniciada"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вход выполнен"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giriş yaptınız"
           }
         },
         "zh-Hans": {
@@ -6797,10 +9005,34 @@
             "value": "나의 OpenTodo 서버"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je OpenTodo-server"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twój serwer OpenTodo"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Seu Servidor OpenTodo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваш сервер OpenTodo"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo Sunucunuz"
           }
         },
         "zh-Hans": {
@@ -6873,10 +9105,34 @@
             "value": "다시 로그인하면 할 일이 여기에 나타납니다."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je taken verschijnen hier zodra je opnieuw bent ingelogd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoje zadania pojawią się tutaj po ponownym zalogowaniu."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Suas tarefas aparecem aqui assim que você iniciar sessão novamente."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваши задачи появятся здесь, когда вы снова войдете."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeniden giriş yaptığınızda görevleriniz burada görünür."
           }
         },
         "zh-Hans": {
@@ -6949,10 +9205,34 @@
             "value": "할 일은 서버에 그대로 남습니다. 이 기기는 로그인 정보와 로컬 사본을 지웁니다. 저장되지 않은 메모 초안은 사라집니다."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je taken blijven op je server. Dit apparaat vergeet je inloggegevens en zijn lokale kopie. Niet-bewaarde conceptnotities gaan verloren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoje zadania pozostają na Twoim serwerze. To urządzenie zapomni Twoje logowanie i swoją kopię lokalną. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Suas tarefas ficam no seu servidor. Este dispositivo esquece seu login e a cópia local. Rascunhos de notas não salvos serão perdidos."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваши задачи остаются на вашем сервере. Это устройство забудет ваш вход и свою локальную копию. Все несохраненные черновики заметок будут потеряны."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görevleriniz sunucunuzda kalır. Bu aygıt girişinizi ve yerel kopyasını unutur. Kaydedilmemiş not taslakları kaybolur."
           }
         },
         "zh-Hans": {
@@ -7025,10 +9305,34 @@
             "value": "%@에 대한 암호화되지 않은 연결 허용"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sta onversleutelde verbinding met %@ toe"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zezwól na nieszyfrowane połączenie z %@"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Permitir Conexão Não Criptografada com %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разрешить незашифрованное подключение к %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Adresine Şifrelenmemiş Bağlantıya İzin Ver"
           }
         },
         "zh-Hans": {
@@ -7101,10 +9405,34 @@
             "value": "로그인하려면 암호화되지 않은 연결을 허용하세요."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sta de onversleutelde verbinding toe om in te loggen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zezwól na nieszyfrowane połączenie, aby się zalogować."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Permita a conexão não criptografada para iniciar sessão."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разрешите незашифрованное подключение, чтобы войти."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giriş yapmak için şifrelenmemiş bağlantıya izin verin."
           }
         },
         "zh-Hans": {

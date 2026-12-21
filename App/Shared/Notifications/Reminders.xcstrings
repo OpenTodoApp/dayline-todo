@@ -57,10 +57,34 @@
             "value" : "완료하기"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voltooi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukończ"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Concluir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выполнить"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamamla"
           }
         },
         "zh-Hans" : {
@@ -133,10 +157,34 @@
             "value" : "시스템 설정에서 Dayline의 알림이 꺼져 있습니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meldingen voor Dayline staan uit in de systeeminstellingen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powiadomienia dla Dayline są wyłączone w ustawieniach systemowych."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "As notificações do Dayline estão desativadas nos Ajustes do sistema."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уведомления для Dayline выключены в системных Настройках."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline bildirimleri Sistem Ayarları’nda kapalı."
           }
         },
         "zh-Hans" : {
@@ -209,10 +257,34 @@
             "value" : "열기"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aç"
           }
         },
         "zh-Hans" : {
@@ -285,10 +357,34 @@
             "value" : "Dayline 미리 알림"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline-herinnering"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przypomnienie Dayline"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lembrete do Dayline"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напоминание Dayline"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline hatırlatıcısı"
           }
         },
         "zh-Hans" : {
@@ -361,10 +457,34 @@
             "value" : "미리 알림"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herinneringen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przypomnienia"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lembretes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напоминания"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hatırlatıcılar"
           }
         },
         "zh-Hans" : {
@@ -437,10 +557,34 @@
             "value" : "앞으로 7일간의 미리 알림은 이 기기가 동기화되면 알림으로 도착합니다. 제목이 없으면 ‘Dayline 미리 알림’과 기한 시간만 표시되고, 공유된 할 일에 대한 알림은 ‘공유된 할 일’만 표시됩니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herinneringen voor de komende 7 dagen komen binnen als meldingen zodra dit apparaat is gesynchroniseerd. Zonder titels tonen ze alleen “Dayline-herinnering” en het tijdstip, en meldingen over gedeelde taken alleen “Een gedeelde taak”."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przypomnienia z najbliższych 7 dni przychodzą jako powiadomienia, gdy to urządzenie się zsynchronizuje. Bez tytułów zawierają tylko „Przypomnienie Dayline” i godzinę terminu, a powiadomienia o wspólnych zadaniach tylko „Wspólne zadanie”."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Os lembretes dos próximos 7 dias chegam como notificações depois que este dispositivo sincronizar. Sem títulos, eles dizem apenas “Lembrete do Dayline” e o horário, e as notificações sobre tarefas compartilhadas dizem apenas “Uma tarefa compartilhada”."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напоминания на ближайшие 7 дней приходят в виде уведомлений, когда это устройство синхронизировано. Без названий в них есть только «Напоминание Dayline» и время, а уведомления об общих задачах сообщают только «Общая задача»."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonraki 7 günün hatırlatıcıları, bu aygıt eşzamanlandıktan sonra bildirim olarak gelir. Başlıklar olmadan yalnızca “Dayline hatırlatıcısı” ve bitiş saatini, paylaşılan görevlerle ilgili bildirimler ise yalnızca “Paylaşılan bir görev” ifadesini gösterir."
           }
         },
         "zh-Hans" : {
@@ -513,10 +657,34 @@
             "value" : "할 일 제목 표시"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon taaktitels"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokazuj tytuły zadań"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar títulos das tarefas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывать названия задач"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görev başlıklarını göster"
           }
         },
         "zh-Hans" : {
@@ -589,10 +757,34 @@
             "value" : "‘%@’을(를) 완료할 수 없음"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kan “%@” niet voltooien"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można ukończyć „%@”"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível concluir “%@”"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось выполнить «%@»"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” tamamlanamadı"
           }
         },
         "zh-Hans" : {
@@ -665,10 +857,34 @@
             "value" : "할 일을 완료할 수 없음"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kan de taak niet voltooien"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można ukończyć zadania"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível concluir a tarefa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось выполнить задачу"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görev tamamlanamadı"
           }
         },
         "zh-Hans" : {
@@ -741,10 +957,34 @@
             "value" : "반복 할 일을 완료하려면 서버에 연결되어 있어야 합니다. Dayline을 열어 다시 시도하세요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een herhalende taak voltooien vereist een verbinding met je server. Open Dayline om het opnieuw te proberen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukończenie powtarzanego zadania wymaga połączenia z serwerem. Otwórz Dayline, aby spróbować ponownie."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Concluir uma tarefa recorrente precisa de conexão com o seu servidor. Abra o Dayline para tentar novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для выполнения повторяющейся задачи нужно подключение к вашему серверу. Откройте Dayline, чтобы повторить попытку."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yinelenen bir görevi tamamlamak için sunucunuza bağlantı gerekir. Yeniden denemek için Dayline’ı açın."
           }
         },
         "zh-Hans" : {
@@ -817,10 +1057,34 @@
             "value" : "이 미리 알림의 회차가 이미 완료되었거나 건너뛰었거나 이동되었습니다. 아무것도 완료되지 않았습니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De herhaling waarvoor deze herinnering bedoeld was, is al voltooid, overgeslagen of verplaatst. Er is niets voltooid."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wystąpienie, którego dotyczyło to przypomnienie, zostało już ukończone, pominięte lub przeniesione. Nic nie zostało ukończone."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "A ocorrência deste lembrete já foi concluída, pulada ou movida. Nada foi concluído."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторение, к которому относилось это напоминание, уже выполнено, пропущено или перенесено. Ничего не выполнено."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu hatırlatıcının ait olduğu tekrar zaten tamamlanmış, atlanmış veya taşınmış. Hiçbir şey tamamlanmadı."
           }
         },
         "zh-Hans" : {
@@ -893,10 +1157,34 @@
             "value" : "Dock에 오늘 개수 표시"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aantal voor Vandaag in het Dock"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licznik Dzisiaj w Docku"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Contagem de Hoje no Dock"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Счетчик «Сегодня» в Dock"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dock’ta Bugün sayısı"
           }
         },
         "zh-Hans" : {
@@ -969,10 +1257,34 @@
             "value" : "앱 아이콘에 오늘 개수 표시"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aantal voor Vandaag op appsymbool"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licznik Dzisiaj na ikonie aplikacji"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Contagem de Hoje no ícone do app"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Счетчик «Сегодня» на значке приложения"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uygulama simgesinde Bugün sayısı"
           }
         },
         "zh-Hans" : {
@@ -1045,10 +1357,34 @@
             "value" : "알림 허용"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sta meldingen toe"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zezwól na powiadomienia"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Permitir Notificações"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить уведомления"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildirimlere İzin Ver"
           }
         },
         "zh-Hans" : {
@@ -1121,10 +1457,34 @@
             "value" : "시스템 설정에서 Dayline의 배지가 꺼져 있습니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Badges voor Dayline staan uit in de systeeminstellingen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plakietki dla Dayline są wyłączone w ustawieniach systemowych."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Os indicadores do Dayline estão desativados nos Ajustes do sistema."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Наклейки для Dayline выключены в системных Настройках."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline rozetleri Sistem Ayarları’nda kapalı."
           }
         },
         "zh-Hans" : {
@@ -1197,10 +1557,34 @@
             "value" : "개수를 표시하려면 알림 권한이 필요합니다. Dayline은 알림, 사운드, 배지를 한 번에 요청합니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het aantal vereist toestemming voor meldingen. Dayline vraagt in één keer om meldingen, geluiden en badges."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licznik wymaga zgody na powiadomienia. Dayline pyta o alerty, dźwięki i plakietki w jednym pytaniu."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "A contagem precisa de permissão para notificações. O Dayline pede alertas, sons e indicadores em uma só pergunta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для счетчика нужно разрешение на уведомления. Dayline запрашивает предупреждения, звуки и наклейки одним вопросом."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sayı için bildirim izni gerekir. Dayline uyarıları, sesleri ve rozetleri tek bir soruda ister."
           }
         },
         "zh-Hans" : {
@@ -1273,10 +1657,34 @@
             "value" : "기한이 지난 할 일을 포함해 오늘에 있는 할 일 수를 표시합니다. 변경과 동기화가 있을 때마다, 그리고 새로운 날이 시작될 때 바뀝니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toont hoeveel taken Vandaag bevat, achterstallige meegerekend. Het verandert na elke wijziging en synchronisatie en wanneer een nieuwe dag begint."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokazuje, ile zadań zawiera lista Dzisiaj, wliczając zaległe. Zmienia się po każdej zmianie i synchronizacji oraz gdy zaczyna się nowy dzień."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostra quantas tarefas a lista Hoje contém, incluindo as atrasadas. Ela muda a cada alteração e sincronização, e quando um novo dia começa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает, сколько задач в списке «Сегодня», включая просроченные. Обновляется после каждого изменения и синхронизации, а также с началом нового дня."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gecikmiş olanlar dahil, Bugün’de kaç görev listelendiğini gösterir. Her değişiklik ve eşzamanlamadan sonra ve yeni bir gün başladığında güncellenir."
           }
         },
         "zh-Hans" : {
@@ -1350,10 +1758,34 @@
             "value" : "10분 후 다시 알림"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snooze 10 min"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drzemka 10 min"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adiar 10 min"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отложить на 10 мин"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10 Dk Ertele"
           }
         },
         "zh-Hans" : {
@@ -1427,10 +1859,34 @@
             "value" : "1시간 후 다시 알림"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snooze 1 uur"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drzemka 1 godz."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adiar 1 Hora"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отложить на 1 час"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Saat Ertele"
           }
         },
         "zh-Hans" : {
@@ -1504,10 +1960,34 @@
             "value" : "내일 아침"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morgenochtend"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jutro rano"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Amanhã de Manhã"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завтра утром"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yarın Sabah"
           }
         },
         "zh-Hans" : {
@@ -1580,10 +2060,34 @@
             "value" : "오늘"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vandaag"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzisiaj"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hoje"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодня"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün"
           }
         },
         "zh-Hans" : {
@@ -1656,10 +2160,34 @@
             "value" : "내일"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morgen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jutro"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Amanhã"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завтра"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yarın"
           }
         },
         "zh-Hans" : {
@@ -1732,10 +2260,34 @@
             "value" : "수신함"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inbox"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrzynka odbiorcza"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entrada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Входящие"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelen Kutusu"
           }
         },
         "zh-Hans" : {

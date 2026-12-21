@@ -58,10 +58,34 @@
             "value" : "수신함 %1$lld개 · 오늘 %2$lld개"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld in Inbox · %2$lld vandaag"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W Skrzynce odbiorczej: %1$lld · dzisiaj: %2$lld"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld na Entrada · %2$lld hoje"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Во «Входящих»: %1$lld · сегодня: %2$lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelen Kutusu’nda %1$lld · bugün %2$lld"
           }
         },
         "zh-Hans" : {
@@ -135,10 +159,34 @@
             "value" : "작업 공간은 OpenTodo 웹 앱에서 만들고 관리하세요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maak en beheer werkruimtes in de OpenTodo-webapp."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twórz obszary robocze i zarządzaj nimi w aplikacji internetowej OpenTodo."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Crie e gerencie espaços de trabalho no app web do OpenTodo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создавайте рабочие пространства и управляйте ими в веб-приложении OpenTodo."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çalışma alanlarını OpenTodo web uygulamasında oluşturun ve yönetin."
           }
         },
         "zh-Hans" : {
@@ -212,10 +260,34 @@
             "value" : "개인"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Persoonlijk"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Osobisty"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pessoal"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Личное"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kişisel"
           }
         },
         "zh-Hans" : {
@@ -289,10 +361,34 @@
             "value" : "다른 작업 공간의 목록, 프로젝트, 레이블을 표시합니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toont de lijsten, projecten en labels van een andere werkruimte."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokazuje listy, projekty i etykiety innego obszaru roboczego."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostra as listas, os projetos e as etiquetas de outro espaço de trabalho."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает списки, проекты и метки другого рабочего пространства."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başka bir çalışma alanının listelerini, projelerini ve etiketlerini gösterir."
           }
         },
         "zh-Hans" : {
@@ -366,10 +462,34 @@
             "value" : "작업 공간"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Werkruimte"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obszar roboczy"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Espaço de trabalho"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рабочее пространство"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çalışma Alanı"
           }
         },
         "zh-Hans" : {

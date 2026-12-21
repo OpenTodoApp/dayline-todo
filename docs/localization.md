@@ -11,11 +11,11 @@ the Mac); there is no language switch in the app.
 
 - The current build includes English, German, Simplified Chinese (`zh-Hans`, issue #80),
   Spanish (`es`), French (`fr`), Italian (`it`), Brazilian Portuguese (`pt-BR`), Japanese (`ja`),
-  Korean (`ko`), Traditional Chinese (`zh-Hant`), Arabic (`ar`) and Hindi (`hi`).
-- **Planned**: ru, tr, nl, pl. None of them is in a
-  catalog yet. A language moves to shipped only together with its complete translation:
-  Xcode builds every language any catalog contains, and a half-translated one would show a
-  mix of it and English.
+  Korean (`ko`), Traditional Chinese (`zh-Hant`), Arabic (`ar`), Hindi (`hi`), Russian
+  (`ru`), Turkish (`tr`), Dutch (`nl`) and Polish (`pl`).
+- **Planned**: none at the moment. A planned language is never in a catalog. A language
+  moves to shipped only together with its complete translation: Xcode builds every language
+  any catalog contains, and a half-translated one would show a mix of it and English.
 - **pendingCatalogs**: while a shipped language is added slice by slice, the catalogs it is
   not in yet. Those screens show English. A catalog is translated whole, never in part.
 - **internalCatalogs** (DesignLab, Labs) are not in the Release app and are not required.
@@ -167,6 +167,75 @@ Someday, आज शाम This Evening, नियत तिथि due date, ड�
 covers 0, so it keeps `%lld`. A monthly weekday rule reads “हर महीने पहले %@ को”, the first
 such weekday of the month. The same web app terms and repeat-rule grammar as in Spanish stay
 in English.
+
+Conventions for Russian: вы (lowercase) and polite imperatives (Откройте, Повторите попытку),
+infinitives for buttons and commands (Добавить задачу, Открыть Настройки), Apple's ru terms
+(Настройки Settings, Системные настройки and Объекты входа on the Mac, Быстрые команды
+Shortcuts, Spotlight, связка ключей Keychain, наклейки badges, сочетание клавиш keyboard
+shortcut, Карты / Apple Карты, смарт-стопка Smart Stack, инспектор Inspector, Отменить /
+Повторить Undo / Redo, кнопка действия Action Button, учетная запись account, офлайн /
+онлайн), войти / выйти, «» quotes („“ inside them), е rather than ё, and the feature names
+задача task (Выполнить to complete, выполнено done, Отметить как невыполненную to reopen),
+проект project, раздел section, метка label, Входящие Inbox, Сегодня Today, Предстоящие
+Upcoming, Когда-нибудь Someday, Этот вечер This Evening, срок due date, крайний срок deadline,
+Когда When, Где Where, быстрое добавление Quick Add, быстрый ввод Quick Entry, период time
+sector. Plural entries have `one`, `few`, `many` and `other` (`other` takes the genitive
+singular for fractions, `%lld задачи`). A count outside a plural entry is written so it needs no
+agreement (`Выполнено: %lld`, `Раз в %lld дн.`). A notification title about a member avoids the
+gendered past tense (`%@: задача выполнена`). Weekday names come in the nominative and month
+names in the genitive, so an ordinal weekday rule names the occurrence instead of agreeing
+with the weekday: “Каждый месяц: %@, первый раз за месяц”, “Каждый год: %1$@, первый раз в
+течение %2$@”. The same web app terms and repeat-rule grammar as in Spanish stay in English.
+
+Conventions for Turkish: siz and polite imperatives in sentences (Açın, Yeniden deneyin),
+short imperatives on buttons and commands (Görev Ekle, Ayarlar’ı Aç, Vazgeç), Apple's tr terms
+(Ayarlar Settings, Sistem Ayarları and Giriş Öğeleri on the Mac, Kestirmeler Shortcuts,
+Spotlight, Anahtar Zinciri Keychain, rozetler badges, klavye kısayolu, Harita / Apple Harita,
+Akıllı Yığın Smart Stack, Denetçi Inspector, Geri Al / Yinele Undo / Redo, Eylem düğmesi Action
+Button, aygıt device, eşzamanlama sync, belirteç token), Giriş Yap / Çıkış Yap, “ ” quotes, an
+apostrophe before a suffix on a name (Dayline’ı, Bugün’e), and the feature names görev task
+(Tamamla to complete, tamamlandı done, Tamamlanmadı Olarak İşaretle to reopen), proje project,
+bölüm section, etiket label, Gelen Kutusu Inbox, Bugün Today, Yaklaşan Upcoming, Bir Gün
+Someday, Bu Akşam This Evening, bitiş tarihi due date, son tarih deadline, Ne Zaman When,
+Nerede Where, Hızlı Ekle Quick Add, Hızlı Giriş Quick Entry, zaman dilimi time sector. A noun
+after a number stays singular, so both plural forms read the same (`%lld görev`). A
+placeholder never takes a suffix, whose vowel would depend on the value: the suffix goes on a
+fixed word instead (`%@ projesine`, `%@ tarihine kadar`) or the value follows a colon
+(`Taşındı: %@`). Ordinal weekday rules read “Her ayın ilk %@ günü” and “Her yıl %2$@ ayının ilk
+%1$@ günü”. The same web app terms and repeat-rule grammar as in Spanish stay in English.
+
+Conventions for Dutch: je / jij, imperatives for buttons and commands as Apple's nl interface
+writes them (Voeg taak toe, Open Instellingen, Annuleer, Bewaar, Verwijder, Gereed), Apple's nl
+terms (Instellingen Settings, Systeeminstellingen and Inlogonderdelen on the Mac, Opdrachten
+Shortcuts, Spotlight, sleutelhanger Keychain, badges, toetscombinatie keyboard shortcut,
+Kaarten / Apple Kaarten, slimme stapel Smart Stack, infovenster Inspector, Herstel / Opnieuw
+Undo / Redo, actieknop Action Button, navigatiekolom sidebar, bewaren to save), inloggen /
+uitloggen, “ ” quotes, and the feature names taak task (Voltooi to complete, voltooid done,
+Markeer als niet voltooid to reopen), project, sectie section, label, Inbox, Vandaag Today,
+Binnenkort Upcoming, Ooit Someday, Vanavond This Evening, vervaldatum due date, deadline,
+Wanneer When, Waar Where, Snel toevoegen Quick Add, Snelle invoer Quick Entry, tijdvak time
+sector. “It may have been deleted on another device” stays neutral (“Mogelijk is dit …”),
+since the item can be a task (de) or a label (het). The same web app terms and repeat-rule
+grammar as in Spanish stay in English.
+
+Conventions for Polish: ty forms with Twój / Ciebie capitalised, imperatives for buttons and
+commands (Dodaj zadanie, Otwórz Ustawienia, Anuluj, Zachowaj), Apple's pl terms (Ustawienia
+Settings, Ustawienia systemowe and Rzeczy otwierane podczas logowania on the Mac, Skróty
+Shortcuts, Spotlight, pęk kluczy Keychain, plakietki badges, skrót klawiszowy, Mapy / Mapy
+Apple, Inteligentny stos Smart Stack, inspektor Inspector, Cofnij / Przywróć Undo / Redo,
+przycisk czynności Action Button, zachowaj to save, uaktualnij to update), zaloguj się /
+wyloguj się, „” quotes, and the feature names zadanie task (Ukończ to complete, ukończone
+done, Oznacz jako nieukończone to reopen), projekt project, sekcja section, etykieta label,
+Skrzynka odbiorcza Inbox, Dzisiaj Today, Nadchodzące Upcoming, Kiedyś Someday, Dziś wieczorem
+This Evening, termin due date, ostateczny termin deadline, Kiedy When, Gdzie Where, Szybkie
+dodawanie Quick Add, Szybki wpis Quick Entry, przedział czasu time sector, wystąpienie
+occurrence. Plural entries have `one`, `few`, `many` and `other`. A count outside a plural
+entry is written so it needs no agreement (`Ukończone: %lld`, `Co %lld tyg.`). Text about the
+user avoids gendered past forms and participles (`Nie zalogowano`, `Logowanie jest nadal
+aktywne`, `%@: zadanie ukończone`). Weekday names come in the nominative and month names in
+the genitive, so an ordinal weekday rule names the occurrence: “Co miesiąc: %@, pierwsze
+wystąpienie w miesiącu”, “Co roku: %1$@, pierwsze wystąpienie w ciągu %2$@”. The same web app
+terms and repeat-rule grammar as in Spanish stay in English.
 
 ## Help and demo data
 
