@@ -12,11 +12,17 @@ struct AppConfigurationTests {
         #expect(value != nil)
     }
 
-    @Test("Both shipped languages are in the bundle")
-    func localizationsIncludeEnglishAndGerman() {
+    @Test("The app bundles English, German and Simplified Chinese")
+    func appLocalizations() throws {
         let bundle = Bundle(for: BundleToken.self)
         #expect(bundle.localizations.contains("en"))
         #expect(bundle.localizations.contains("de"))
+        let preferred = Bundle.preferredLocalizations(from: bundle.localizations, forPreferences: ["zh-Hans"])
+        #expect(preferred.first == "zh-Hans")
+        let url = try #require(bundle.url(forResource: "zh-Hans", withExtension: "lproj"))
+        let chinese = try #require(Bundle(url: url))
+        #expect(chinese.localizedString(forKey: "Today", value: nil, table: "Localizable") == "今天")
+        #expect(chinese.localizedString(forKey: "Appearance", value: nil, table: "Settings") == "外观")
     }
 
     @Test("The app bundle, executable and display name all use Dayline")

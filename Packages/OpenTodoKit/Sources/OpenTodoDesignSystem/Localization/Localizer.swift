@@ -32,11 +32,11 @@ struct Localizer: Sendable {
         return String(format: format, locale: locale, arguments: arguments)
     }
 
-    /// The catalog language (`.lproj` name) for `locale`: its language code, except for
-    /// Chinese, whose catalog languages carry the script (`zh-Hans`, issue #80). A locale
-    /// without a script, such as `zh_TW`, gets the script its region writes.
+    /// Catalogs distinguish Chinese scripts and Brazilian Portuguese. The region still
+    /// controls number formatting even when the catalog uses only the language code.
     static func catalogLanguage(for locale: Locale) -> String? {
         guard let code = locale.language.languageCode?.identifier else { return nil }
+        if code == "pt", locale.region?.identifier == "BR" { return "pt-BR" }
         guard code == "zh" else { return code }
         if let script = locale.language.script?.identifier { return "zh-\(script)" }
         switch locale.region?.identifier {

@@ -97,6 +97,14 @@ class CoverageTests(unittest.TestCase):
         data = catalog(Done={"en": unit("Done"), "de": unit("Fertig"), "zh-Hans": unit("完成", "needs_review")})
         self.assertIn("needs_review", self.errors({"A.xcstrings": data})[0])
 
+    def test_server_and_app_names_stay_distinct(self) -> None:
+        for translation in ["打开 Dayline", "打开 OpenTodo 服务器", "打开 OpenTodo 并连接 OpenTodo 服务器"]:
+            with self.subTest(translation=translation):
+                data = catalog(Open={"en": unit("Open Dayline to connect to the OpenTodo server"),
+                                     "de": unit("Öffne Dayline für die Verbindung zum OpenTodo-Server"),
+                                     "zh-Hans": unit(translation)})
+                self.assertIn("product names", self.errors({"A.xcstrings": data})[0])
+
     def test_empty_text_fails(self) -> None:
         data = catalog(Done={"en": unit("Done"), "de": unit("Fertig"), "zh-Hans": unit(" ")})
         self.assertIn("empty text", self.errors({"A.xcstrings": data})[0])

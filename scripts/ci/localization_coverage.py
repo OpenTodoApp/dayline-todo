@@ -140,6 +140,10 @@ def check_entry(catalog: str, key: str, entry: dict, languages: set[str]) -> lis
             if not text.strip():
                 errors.append(f"{label}: empty text")
                 continue
+            # The app is Dayline. The server and web client are OpenTodo.
+            if text.count("OpenTodo") != english_other.count("OpenTodo") or (
+                    "Dayline" in english_other and "Dayline" not in text):
+                errors.append(f"{label}: product names differ from English")
             args = placeholders(text)
             device_only = name.startswith("device/") and name.count("/") == 1
             category = "" if device_only else name.rsplit("/", 1)[-1]

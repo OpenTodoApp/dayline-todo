@@ -22,6 +22,8 @@ struct ProductNameTests {
         "open OpenTodo at in your browser", "du OpenTodo im Browser",
         "Full access in OpenTodo", "all workspaces in OpenTodo", "in OpenTodo ein Token",
         "API-Pfade von OpenTodo", "labels you create in OpenTodo", "Labels, die du in OpenTodo anlegst",
+        "OpenTodo 服务器", "OpenTodo 网页版", "OpenTodo 账户", "OpenTodo 令牌", "OpenTodo 组织",
+        "改编自 OpenTodo", "在浏览器中打开 OpenTodo", "在 OpenTodo 中创建",
     ]
 
     private struct Entry {
@@ -29,7 +31,7 @@ struct ProductNameTests {
         var text: String
     }
 
-    /// Every English and German text of the app, the extensions, the Watch app and the packages.
+    /// Every translation in the app, the extensions, the Watch app and the packages.
     private static func texts() throws -> [Entry] {
         var entries: [Entry] = []
         for folder in ["App", "Extensions", "Watch", "Packages/OpenTodoKit/Sources"] {

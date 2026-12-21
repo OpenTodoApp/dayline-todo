@@ -9,6 +9,27 @@ final class SettingsTests: XCTestCase {
         continueAfterFailure = false
     }
 
+    /// The app follows the preferred language independently of the region (issue #80).
+    @MainActor
+    func testSimplifiedChineseInTodaySettingsAndEditor() {
+        let app = XCUIApplication.launchWithFixtures(defaults: [
+            "AppleLanguages": "(zh-Hans)", "AppleLocale": "zh_Hans_CN",
+            "OpenTodoResetSettings": "YES", "OpenTodoStubPermissions": "YES",
+        ])
+        XCTAssertTrue(app.staticTexts["今天"].firstMatch.waitForExistence(timeout: 12))
+        openSettings(in: app)
+        let appearance = app.buttons["settings-page-appearance"].firstMatch
+        XCTAssertTrue(appearance.waitForExistence(timeout: 5))
+        XCTAssertTrue(appearance.label.contains("外观"))
+        app.buttons["settings-close"].firstMatch.tap()
+        let row = element("task-row-fixture-en-call-plumber", in: app)
+        XCTAssertTrue(row.waitForPresence(timeout: 10))
+        row.tap()
+        let subtask = element("task-detail-add-subtask", in: app)
+        XCTAssertTrue(subtask.waitForExistence(timeout: 8))
+        XCTAssertTrue(subtask.label.contains("添加子任务") || subtask.placeholderValue == "添加子任务")
+    }
+
     @MainActor
     func testTextSizePreviewPersistsAndResets() {
         let app = launch(resettingSettings: true)

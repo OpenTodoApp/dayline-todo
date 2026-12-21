@@ -2,8 +2,7 @@ import Foundation
 import Testing
 @testable import OpenTodoDesignSystem
 
-/// The String Catalog is complete: every design-system string exists in English and
-/// German, with matching placeholders, and the catalog has no leftovers.
+/// Every design-system string has matching translations in the source and bundled catalogs.
 @Suite("Localization")
 struct LocalizationTests {
     /// The catalog as committed (read from the source tree, so this also works where
@@ -17,13 +16,19 @@ struct LocalizationTests {
         return try! SourceCatalog(json: Data(contentsOf: url))
     }()
 
-    @Test("Every key has an English and a German translation")
+    static let languages = Set(catalog.values.values.flatMap { $0.keys })
+
+    @Test("Every key is available in every catalog language")
     func everyKeyTranslated() {
+        #expect(Self.languages.isSuperset(of: ["en", "de", "zh-Hans"]))
         for key in DesignString.allCases {
             let entry = Self.catalog.values[key.rawValue]
             #expect(entry?["en"] == key.defaultValue, "English for \(key)")
-            let german = entry?["de"]
-            #expect(german != nil && german?.isEmpty == false, "German for \(key)")
+            for language in Self.languages {
+                let text = entry?[language]
+                #expect(text?.isEmpty == false, "\(language): \(key)")
+                #expect(Localizer.format(for: key, language: language) == text, "\(language): \(key)")
+            }
         }
     }
 
@@ -40,11 +45,13 @@ struct LocalizationTests {
         }
     }
 
-    @Test("English and German use the same placeholders")
+    @Test("Translations preserve each placeholder's position and type")
     func placeholdersMatch() {
         for key in DesignString.allCases {
-            let german = Self.catalog.values[key.rawValue]?["de"] ?? ""
-            #expect(Self.placeholders(in: key.defaultValue) == Self.placeholders(in: german), "\(key)")
+            let expected = Self.placeholders(in: key.defaultValue)
+            for (language, text) in Self.catalog.values[key.rawValue] ?? [:] {
+                #expect(expected == Self.placeholders(in: text), "\(language): \(key)")
+            }
         }
     }
 
@@ -56,7 +63,7 @@ struct LocalizationTests {
         let file = try JSONDecoder().decode(SourceCatalog.File.self, from: Data(contentsOf: url))
         #expect(file.sourceLanguage == "en")
         for (key, entry) in file.strings {
-            for language in ["en", "de"] {
+            for language in Self.languages {
                 #expect(entry.localizations?[language]?.stringUnit?.state == "translated", "\(language): \(key)")
             }
         }
@@ -70,15 +77,12 @@ struct LocalizationTests {
         #expect(english(.complete) == "Complete")
         #expect(german(.overdueForDays, 3) == "Seit 3 Tagen überfällig")
         #expect(english(.overdueForDays, 3) == "Overdue for 3 days")
-        for key in DesignString.allCases {
-            #expect(Localizer.format(for: key, language: "de") == Self.catalog.values[key.rawValue]?["de"])
-            #expect(Localizer.format(for: key, language: "en") == key.defaultValue)
-        }
     }
 
     @Test("A remembered text is the bundle's text, for every key and language (issue #414)")
     func rememberedTextsMatchTheBundle() {
-        for language in ["de", "en", "fr", nil] {
+        let languages = Self.languages.map(Optional.some) + ["qaa", nil]
+        for language in languages {
             for key in DesignString.allCases {
                 let fresh = Localizer.lookUp(key, language: language)
                 #expect(Localizer.format(for: key, language: language) == fresh, "\(language ?? "nil"): \(key)")
@@ -86,7 +90,7 @@ struct LocalizationTests {
             }
         }
         // One entry per key and language, however often a row asks.
-        #expect(Localizer.rememberedFormatCount <= DesignString.allCases.count * 8)
+        #expect(Localizer.rememberedFormatCount <= DesignString.allCases.count * languages.count)
     }
 
     @Test("Simplified Chinese resolves from its zh-Hans catalog language (issue #80)")
@@ -99,18 +103,18 @@ struct LocalizationTests {
         let chinese = Localizer(locale: Locale(identifier: "zh-Hans_CN"))
         #expect(chinese(.complete) == "完成")
         #expect(chinese(.overdueForDays, 3) == "已逾期 3 天")
-        for key in DesignString.allCases {
-            let text = Self.catalog.values[key.rawValue]?["zh-Hans"]
-            #expect(text?.isEmpty == false, "Simplified Chinese for \(key)")
-            #expect(Localizer.format(for: key, language: "zh-Hans") == text)
-            #expect(Self.placeholders(in: key.defaultValue) == Self.placeholders(in: text ?? ""), "\(key)")
-        }
+    }
+
+    @Test("Brazilian Portuguese uses its regional catalog")
+    func brazilianPortugueseCatalog() {
+        #expect(Localizer.catalogLanguage(for: Locale(identifier: "pt_BR")) == "pt-BR")
+        #expect(Localizer.catalogLanguage(for: Locale(identifier: "pt_PT")) == "pt")
     }
 
     @Test("An unsupported language falls back to a supported one")
     func unsupportedLanguageFallsBack() {
-        let french = Localizer(locale: Locale(identifier: "fr_FR"))(.complete)
-        #expect(["Complete", "Erledigen"].contains(french))
+        let fallback = Localizer(locale: Locale(identifier: "qaa"))(.complete)
+        #expect(Self.catalog.values[DesignString.complete.rawValue]?.values.contains(fallback) == true)
     }
 
     /// The printf placeholders of a format string, in order of their position.
