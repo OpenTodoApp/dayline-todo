@@ -177,6 +177,24 @@
             }
           }
         },
+        "nl": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld wijziging is nog niet naar je server gestuurd. Als je nu uitlogt, gaat die verloren. Niet-bewaarde conceptnotities gaan verloren."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld wijzigingen zijn nog niet naar je server gestuurd. Als je nu uitlogt, gaan ze verloren. Niet-bewaarde conceptnotities gaan verloren."
+                }
+              }
+            }
+          }
+        },
         "pt-BR": {
           "variations": {
             "plural": {
@@ -325,6 +343,12 @@
             "value": "아직 로그인되어 있습니다"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je bent nog steeds ingelogd"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -411,6 +435,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dayline이 공유 및 위젯에서의 새 저장을 막지 못했습니다. 나중에 다시 로그아웃해 보세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline kon nieuwe bewaaracties vanuit Deel en widgets niet stoppen. Probeer later opnieuw uit te loggen."
           }
         },
         "pt-BR": {
@@ -501,6 +531,12 @@
             "value": "API 토큰"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API-token"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -587,6 +623,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "API 토큰"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API-token"
           }
         },
         "pt-BR": {
@@ -677,6 +719,12 @@
             "value": "계정: %@"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account: %@"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -763,6 +811,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "뒤로"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terug"
           }
         },
         "pt-BR": {
@@ -853,6 +907,12 @@
             "value": "로그인 방법 선택으로 돌아가기"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terug naar de inlogopties"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -939,6 +999,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "취소"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuleer"
           }
         },
         "pt-BR": {
@@ -1029,6 +1095,12 @@
             "value": "서비스 토큰 확인 중…"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servicetoken controleren…"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1115,6 +1187,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "서버 확인 중…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je server controleren…"
           }
         },
         "pt-BR": {
@@ -1205,6 +1283,12 @@
             "value": "토큰 확인 중…"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je token controleren…"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1291,6 +1375,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 기기가 이를 통과할 방법을 선택하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies hoe dit apparaat erlangs komt."
           }
         },
         "pt-BR": {
@@ -1381,6 +1471,12 @@
             "value": "클라이언트 ID"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Client ID"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1469,6 +1565,12 @@
             "value": "클라이언트 비밀"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Client Secret"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1552,6 +1654,12 @@
           }
         },
         "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Access"
+          }
+        },
+        "nl": {
           "stringUnit": {
             "state": "translated",
             "value": "Cloudflare Access"
@@ -1645,6 +1753,12 @@
             "value": "Cloudflare Access 서비스 토큰"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare Access-servicetoken"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1731,6 +1845,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "직접 연결됨"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechtstreeks verbonden"
           }
         },
         "pt-BR": {
@@ -1821,6 +1941,12 @@
             "value": "Cloudflare Access 서비스 토큰을 통해 연결됨"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbonden via een Cloudflare Access-servicetoken"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1907,6 +2033,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cloudflare Access 로그인을 통해 연결됨"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbonden via je Cloudflare Access-login"
           }
         },
         "pt-BR": {
@@ -1997,6 +2129,12 @@
             "value": "계속"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ga door"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2083,6 +2221,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "브라우저에서 계속"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ga door in browser"
           }
         },
         "pt-BR": {
@@ -2173,6 +2317,12 @@
             "value": "Cloudflare Zero Trust에서 서비스 토큰을 생성하세요. 서버 소유자가 Access 정책에서 이를 허용해야 합니다. 계속하면 비밀은 다시 표시되지 않습니다."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maak een servicetoken aan in Cloudflare Zero Trust. De eigenaar van je server moet het toestaan in het Access-beleid. Het geheim wordt niet meer getoond nadat je doorgaat."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2259,6 +2409,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dayline은 암호화된 텍스트를 읽을 수 없습니다. 새 텍스트는 종단 간 암호화되지 않습니다. 개인 할 일에는 OpenTodo 웹 앱을 사용하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline kan versleutelde tekst niet lezen. Nieuwe tekst wordt niet end-to-end versleuteld. Gebruik de OpenTodo-webapp voor persoonlijke taken."
           }
         },
         "pt-BR": {
@@ -2349,6 +2505,12 @@
             "value": "종단 간 암호화가 켜져 있습니다"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End-to-end-versleuteling staat aan"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2435,6 +2597,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "클라이언트 ID와 클라이언트 비밀을 모두 입력하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voer zowel de Client ID als de Client Secret in."
           }
         },
         "pt-BR": {
@@ -2525,6 +2693,12 @@
             "value": "서버 주소를 입력하세요."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voer het adres van je server in."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2611,6 +2785,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "브라우저에서 로그인을 완료하세요. Dayline이 자동으로 계속합니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rond het inloggen af in je browser. Dayline gaat vanzelf verder."
           }
         },
         "pt-BR": {
@@ -2701,6 +2881,12 @@
             "value": "브라우저 페이지가 멈췄나요? ⇧⌘R로 새로 고치고, 로그인을 승인한 후 한 번 더 새로 고치세요."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blijft de browserpagina hangen? Laad hem opnieuw met ⇧⌘R, en nog een keer nadat je het inloggen hebt goedgekeurd."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2787,6 +2973,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "브라우저 페이지가 멈췄나요? 아래로 당기거나 새로 고침 버튼을 탭해 새로 고치고, 로그인을 승인한 후 한 번 더 새로 고치세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blijft de browserpagina hangen? Trek omlaag om hem opnieuw te laden of tik op de herlaadknop, en nog een keer nadat je het inloggen hebt goedgekeurd."
           }
         },
         "pt-BR": {
@@ -2877,6 +3069,12 @@
             "value": "할 일 여는 중…"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je taken openen…"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2963,6 +3161,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Google, GitHub, 패스키 또는 자체 ID 제공자 등 서버의 모든 로그인 방법에서 작동합니다. 이미 그곳에 로그인되어 있을 수도 있습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Werkt met elke inlogmethode van je server, zoals Google, GitHub, toegangssleutels of je eigen identiteitsprovider. Misschien ben je daar al ingelogd."
           }
         },
         "pt-BR": {
@@ -3053,6 +3257,12 @@
             "value": "취소하고 ‘이메일 코드로 로그인’을 선택해 앱 안에서 로그인할 수도 있습니다."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je kunt ook annuleren en “Log in met e-mailcode” kiezen om in de app in te loggen."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -3139,6 +3349,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Google은 앱 안에서의 로그인을 허용하지 않습니다. 이메일로 받는 일회용 PIN 등 다른 로그인 방법을 선택하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google staat inloggen binnen apps niet toe. Kies een andere manier om in te loggen, bijvoorbeeld een eenmalige pincode per e-mail."
           }
         },
         "pt-BR": {
@@ -3229,6 +3445,12 @@
             "value": "이 로그인에서 패스키를 요구하면 브라우저에서 계속하세요."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als dit inloggen om een toegangssleutel vraagt, ga dan door in je browser."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -3315,6 +3537,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "OpenTodo 웹 앱에서 Settings › Integrations › API tokens를 열고 Full access로 새 토큰을 생성하세요. 토큰을 복사해 여기에 붙여넣으세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open in de OpenTodo-webapp Settings › Integrations › API tokens en maak een nieuw token aan met Full access. Kopieer het en plak het hier."
           }
         },
         "pt-BR": {
@@ -3405,6 +3633,12 @@
             "value": "Cloudflare 로그인 불러오는 중…"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudflare-login laden…"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -3491,6 +3725,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "아직 이 기기에 할 일이 없음"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nog geen taken op dit apparaat"
           }
         },
         "pt-BR": {
@@ -3581,6 +3821,12 @@
             "value": "브라우저 다시 열기"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open browser opnieuw"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -3667,6 +3913,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "OpenTodo API 토큰"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenTodo-API-token"
           }
         },
         "pt-BR": {
@@ -3757,6 +4009,12 @@
             "value": "이메일 또는 GitHub를 통한 일회용 PIN을 위해 앱 안에서 로그인 페이지를 엽니다. Google과 패스키는 브라우저에서만 작동합니다."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opent de inlogpagina in de app, voor een eenmalige pincode per e-mail of GitHub. Google en toegangssleutels werken alleen in de browser."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -3843,6 +4101,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cloudflare Zero Trust의 클라이언트 ID와 클라이언트 비밀을 붙여넣으세요. 백그라운드 동기화에 가장 적합하며, 서버 소유자가 허용해야 합니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plak een Client ID en Client Secret uit Cloudflare Zero Trust; het beste voor synchronisatie op de achtergrond, en de eigenaar van je server moet het toestaan."
           }
         },
         "pt-BR": {
@@ -3933,6 +4197,12 @@
             "value": "OpenTodo API 토큰을 붙여넣으세요."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plak je OpenTodo-API-token."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -4019,6 +4289,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "토큰 붙여넣기"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plak je token"
           }
         },
         "pt-BR": {
@@ -4109,6 +4385,12 @@
             "value": "서버 주소"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serveradres"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -4195,6 +4477,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "서버: %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server: %@"
           }
         },
         "pt-BR": {
@@ -4285,6 +4573,12 @@
             "value": "로그인"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log in"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -4371,6 +4665,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이메일 코드로 로그인"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log in met e-mailcode"
           }
         },
         "pt-BR": {
@@ -4461,6 +4761,12 @@
             "value": "로그아웃"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log uit"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -4547,6 +4853,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "로그아웃하고 변경 사항 폐기"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log uit en gooi wijzigingen weg"
           }
         },
         "pt-BR": {
@@ -4637,6 +4949,12 @@
             "value": "Cloudflare로 로그인"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log in met Cloudflare"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -4723,6 +5041,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "대신 Cloudflare로 로그인"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log in plaats daarvan in met Cloudflare"
           }
         },
         "pt-BR": {
@@ -4813,6 +5137,12 @@
             "value": "서버 소유자가 접근 권한을 준 계정으로 로그인하세요. Dayline은 브라우저 데이터를 절대 읽지 않습니다."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log in met het account waaraan de eigenaar van je server toegang heeft gegeven. Dayline leest nooit de gegevens van je browser."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -4899,6 +5229,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "서버 소유자가 접근 권한을 준 계정으로 로그인하세요. 로그인 페이지는 앱 안에서 열립니다. Dayline은 브라우저 데이터를 절대 읽지 않으며, 로그아웃하면 이 로그인을 지웁니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log in met het account waaraan de eigenaar van je server toegang heeft gegeven. De inlogpagina opent in de app. Dayline leest nooit de gegevens van je browser en vergeet deze login wanneer je uitlogt."
           }
         },
         "pt-BR": {
@@ -4989,6 +5325,12 @@
             "value": "브라우저나 앱 안에서 본인 계정으로 로그인하세요. 세션이 끝나면 다시 로그인합니다."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log in met je eigen account, in je browser of in de app; je logt opnieuw in wanneer de sessie afloopt."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -5075,6 +5417,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dayline에서 로그아웃하시겠습니까?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uitloggen bij Dayline?"
           }
         },
         "pt-BR": {
@@ -5165,6 +5513,12 @@
             "value": "로그인됨"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingelogd"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -5251,6 +5605,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dayline 사용 시작"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Begin met Dayline"
           }
         },
         "pt-BR": {
@@ -5341,6 +5701,12 @@
             "value": "계정 전환"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wissel van account"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -5427,6 +5793,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "전환하고 변경 사항 폐기"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wissel en gooi wijzigingen weg"
           }
         },
         "pt-BR": {
@@ -5517,6 +5889,12 @@
             "value": "다른 계정으로 전환하시겠습니까?"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naar een ander account wisselen?"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -5603,6 +5981,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "할 일을 동기화하려면 Full access가 필요합니다. 읽기 전용 토큰으로는 변경 사항을 저장할 수 없습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je taken synchroniseren vereist Full access: een token met alleen leestoegang kan je wijzigingen niet bewaren."
           }
         },
         "pt-BR": {
@@ -5693,6 +6077,12 @@
             "value": "브라우저에서 OpenTodo를 열 때 사용하는 주소입니다. 기본값은 HTTPS입니다."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het adres waarop je OpenTodo in je browser opent. HTTPS is de standaard."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -5779,6 +6169,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "아직 이 기기에 할 일 사본이 없습니다. 서버에 연결되면 바로 나타납니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er staat nog geen kopie van je taken op dit apparaat. Ze verschijnen zodra je server bereikbaar is."
           }
         },
         "pt-BR": {
@@ -5869,6 +6265,12 @@
             "value": "이 연결은 암호화되지 않았습니다. 신뢰할 수 있는 네트워크에서만 사용하세요."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze verbinding is niet versleuteld. Gebruik haar alleen in een netwerk dat je vertrouwt."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -5955,6 +6357,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 기기의 할 일 사본을 읽을 수 없어서 아직 서버로 전송되지 않은 변경 사항이 있을 수 있습니다. 지금 로그아웃하면 사라집니다. 저장되지 않은 메모 초안도 사라집니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De kopie van je taken op dit apparaat kon niet worden gelezen, dus er kunnen wijzigingen in staan die nog niet naar je server zijn gestuurd. Als je nu uitlogt, gaan ze verloren. Niet-bewaarde conceptnotities gaan verloren."
           }
         },
         "pt-BR": {
@@ -6045,6 +6453,12 @@
             "value": "서버 주소가 아닙니다. 예: opentodo.example.com"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit is geen serveradres. Voorbeeld: opentodo.example.com"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -6131,6 +6545,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 서버는 Cloudflare Access로 보호되고 있습니다"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze server wordt beschermd door Cloudflare Access"
           }
         },
         "pt-BR": {
@@ -6221,6 +6641,12 @@
             "value": "이 초안은 이 윈도우에서만 사용할 수 있습니다. 윈도우를 닫거나 앱을 종료하기 전에 복사하세요."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit concept is alleen in dit venster beschikbaar. Kopieer het voordat je het venster sluit of de app stopt."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -6307,6 +6733,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 초안은 결정할 때까지 이 기기에 보관됩니다. 로그아웃하면 삭제됩니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit concept blijft op dit apparaat tot je beslist. Uitloggen verwijdert het."
           }
         },
         "pt-BR": {
@@ -6397,6 +6829,12 @@
             "value": "이 토큰은 다른 OpenTodo 계정의 토큰입니다. 이 기기의 할 일 사본을 읽을 수 없었습니다. 전환하면 해당 사본과 전송되지 않은 변경 사항이 삭제됩니다. 저장되지 않은 메모 초안도 사라집니다."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit token hoort bij een ander OpenTodo-account. De kopie van je taken op dit apparaat kon niet worden gelezen. Wisselen verwijdert die kopie en alle niet-verstuurde wijzigingen. Niet-bewaarde conceptnotities gaan verloren."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -6483,6 +6921,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 토큰은 다른 OpenTodo 계정의 토큰입니다. 전환하면 이 기기가 현재 계정에서 로그아웃되고 로컬 사본이 삭제됩니다. 할 일은 서버에 그대로 남습니다. 저장되지 않은 메모 초안도 사라집니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit token hoort bij een ander OpenTodo-account. Wisselen logt dit apparaat uit bij het huidige account en verwijdert de lokale kopie. De taken blijven op je server. Niet-bewaarde conceptnotities gaan verloren."
           }
         },
         "pt-BR": {
@@ -6693,6 +7137,24 @@
             }
           }
         },
+        "nl": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Dit token hoort bij een ander OpenTodo-account. Wisselen logt dit apparaat uit bij het huidige account. %lld wijziging is nog niet naar je server gestuurd. Als je nu wisselt, gaat die verloren. Niet-bewaarde conceptnotities gaan verloren."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Dit token hoort bij een ander OpenTodo-account. Wisselen logt dit apparaat uit bij het huidige account. %lld wijzigingen zijn nog niet naar je server gestuurd. Als je nu wisselt, gaan ze verloren. Niet-bewaarde conceptnotities gaan verloren."
+                }
+              }
+            }
+          }
+        },
         "pt-BR": {
           "variations": {
             "plural": {
@@ -6841,6 +7303,12 @@
             "value": "이 토큰으로는 할 일을 동기화할 수 없습니다. OpenTodo에서 Full access 토큰을 생성해 여기에 붙여넣으세요."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit token kan je taken niet synchroniseren. Maak in OpenTodo een token aan met Full access en plak het hier."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -6929,6 +7397,12 @@
             "value": "이 토큰이 이 기기에 로그인된 계정의 토큰인지 확인할 수 없었습니다. 이 기기의 할 일 사본을 읽을 수 없었습니다. 전환하면 해당 사본과 전송되지 않은 변경 사항이 삭제됩니다. 저장되지 않은 메모 초안도 사라집니다."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit token kon niet worden bevestigd als het account dat op dit apparaat is ingelogd. De kopie van je taken op dit apparaat kon niet worden gelezen. Wisselen verwijdert die kopie en alle niet-verstuurde wijzigingen. Niet-bewaarde conceptnotities gaan verloren."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -7015,6 +7489,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 토큰이 이 기기에 로그인된 계정의 토큰인지 확인할 수 없었습니다. 전환하면 이 기기가 현재 계정에서 로그아웃되고 로컬 사본이 삭제됩니다. 할 일은 서버에 그대로 남습니다. 저장되지 않은 메모 초안도 사라집니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit token kon niet worden bevestigd als het account dat op dit apparaat is ingelogd. Wisselen logt dit apparaat uit bij het huidige account en verwijdert de lokale kopie. De taken blijven op je server. Niet-bewaarde conceptnotities gaan verloren."
           }
         },
         "pt-BR": {
@@ -7225,6 +7705,24 @@
             }
           }
         },
+        "nl": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Dit token kon niet worden bevestigd als het account dat op dit apparaat is ingelogd. Wisselen logt dit apparaat uit bij het huidige account. %lld wijziging is nog niet naar je server gestuurd. Als je nu wisselt, gaat die verloren. Niet-bewaarde conceptnotities gaan verloren."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Dit token kon niet worden bevestigd als het account dat op dit apparaat is ingelogd. Wisselen logt dit apparaat uit bij het huidige account. %lld wijzigingen zijn nog niet naar je server gestuurd. Als je nu wisselt, gaan ze verloren. Niet-bewaarde conceptnotities gaan verloren."
+                }
+              }
+            }
+          }
+        },
         "pt-BR": {
           "variations": {
             "plural": {
@@ -7373,6 +7871,12 @@
             "value": "대신 서비스 토큰 사용"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gebruik in plaats daarvan een servicetoken"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -7459,6 +7963,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "공개 서버 주소에는 https://가 필요합니다. http://는 로컬 네트워크의 서버에만 사용하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Openbare serveradressen hebben https:// nodig. Gebruik http:// alleen voor een server in je lokale netwerk."
           }
         },
         "pt-BR": {
@@ -7549,6 +8059,12 @@
             "value": "서비스 토큰 사용"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gebruik servicetoken"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -7635,6 +8151,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cloudflare 로그인 대기 중…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wachten op inloggen bij Cloudflare…"
           }
         },
         "pt-BR": {
@@ -7725,6 +8247,12 @@
             "value": "브라우저에서 로그인 대기 중…"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wachten op inloggen in je browser…"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -7811,6 +8339,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "로그인되었습니다"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je bent ingelogd"
           }
         },
         "pt-BR": {
@@ -7901,6 +8435,12 @@
             "value": "나의 OpenTodo 서버"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je OpenTodo-server"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -7987,6 +8527,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "다시 로그인하면 할 일이 여기에 나타납니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je taken verschijnen hier zodra je opnieuw bent ingelogd."
           }
         },
         "pt-BR": {
@@ -8077,6 +8623,12 @@
             "value": "할 일은 서버에 그대로 남습니다. 이 기기는 로그인 정보와 로컬 사본을 지웁니다. 저장되지 않은 메모 초안은 사라집니다."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je taken blijven op je server. Dit apparaat vergeet je inloggegevens en zijn lokale kopie. Niet-bewaarde conceptnotities gaan verloren."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -8165,6 +8717,12 @@
             "value": "%@에 대한 암호화되지 않은 연결 허용"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sta onversleutelde verbinding met %@ toe"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -8251,6 +8809,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "로그인하려면 암호화되지 않은 연결을 허용하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sta de onversleutelde verbinding toe om in te loggen."
           }
         },
         "pt-BR": {

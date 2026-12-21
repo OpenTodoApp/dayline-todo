@@ -178,6 +178,24 @@
             }
           }
         },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld wijziging niet gesynchroniseerd"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld wijzigingen niet gesynchroniseerd"
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -447,6 +465,24 @@
             }
           }
         },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld wachtende wijziging"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld wachtende wijzigingen"
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -596,6 +632,12 @@
             "value" : "반복 할 일을 완료하거나 건너뛰려면 서버에 연결되어 있어야 합니다. 아무것도 변경되지 않았습니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een herhalende taak voltooien of overslaan vereist een verbinding met je server. Er is niets gewijzigd."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -683,6 +725,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "변경 사항을 실행 복귀할 수 없음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kan de wijziging niet opnieuw uitvoeren"
           }
         },
         "pt-BR" : {
@@ -774,6 +822,12 @@
             "value" : "변경 사항을 저장할 수 없음"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kan de wijziging niet bewaren"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -861,6 +915,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "변경 사항을 실행 취소할 수 없음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kan de wijziging niet herstellen"
           }
         },
         "pt-BR" : {
@@ -952,6 +1012,12 @@
             "value" : "닫기"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sluit"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1039,6 +1105,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "마지막 동기화: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laatst gesynchroniseerd %@"
           }
         },
         "pt-BR" : {
@@ -1130,6 +1202,12 @@
             "value" : "불러오는 중"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laden"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1219,6 +1297,12 @@
             "value" : "그동안 할 일이 변경되었습니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De taak is intussen gewijzigd."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1306,6 +1390,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이 공유 프로젝트에서의 역할로는 이 변경을 할 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je rol in dit gedeelde project staat deze wijziging niet toe."
           }
         },
         "pt-BR" : {

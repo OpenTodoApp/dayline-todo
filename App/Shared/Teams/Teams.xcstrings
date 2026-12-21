@@ -58,6 +58,12 @@
             "value" : "%@(%@)"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (%@)"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -145,6 +151,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "관리자"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beheerder"
           }
         },
         "pt-BR" : {
@@ -236,6 +248,12 @@
             "value" : "할당"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wijs toe"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -323,6 +341,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "나에게 할당됨"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aan mij toegewezen"
           }
         },
         "pt-BR" : {
@@ -414,6 +438,12 @@
             "value" : "담당자"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toegewezen aan"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -501,6 +531,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "담당자 변경됨"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toewijzing gewijzigd"
           }
         },
         "pt-BR" : {
@@ -592,6 +628,12 @@
             "value" : "편집자"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewerker"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -679,6 +721,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "개인 프로젝트에서는 본인만 할당할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In een persoonlijk project kun alleen jij worden toegewezen."
           }
         },
         "pt-BR" : {
@@ -770,6 +818,12 @@
             "value" : "나에게 할당된 할 일이 없습니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er is niets aan jou toegewezen."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -857,6 +911,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "소유자"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigenaar"
           }
         },
         "pt-BR" : {
@@ -948,6 +1008,12 @@
             "value" : "공유 프로젝트"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gedeeld project"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1035,6 +1101,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "다른 사람에게 할당된 할 일 표시"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon taken die aan anderen zijn toegewezen"
           }
         },
         "pt-BR" : {
@@ -1126,6 +1198,12 @@
             "value" : "다른 사람"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iemand anders"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1212,6 +1290,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이 프로젝트는 보관되어 있습니다. 변경하려면 복원하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit project is gearchiveerd. Herstel het om het te wijzigen."
           }
         },
         "pt-BR" : {
@@ -1303,6 +1387,12 @@
             "value" : "할당되지 않음"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet toegewezen"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1390,6 +1480,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "뷰어"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kijker"
           }
         },
         "pt-BR" : {
@@ -1481,6 +1577,12 @@
             "value" : "나"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jij"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1570,6 +1672,12 @@
             "value" : "이 프로젝트는 보기만 할 수 있으므로 할 일을 변경할 수 없습니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je kunt dit project alleen bekijken, dus de taken kunnen niet worden gewijzigd."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1657,6 +1765,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이 프로젝트를 볼 수 있습니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je kunt dit project bekijken"
           }
         },
         "pt-BR" : {

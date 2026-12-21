@@ -58,6 +58,12 @@
             "value" : "%1$@, %2$@"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -262,6 +268,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "하위 프로젝트 %lld개 더 있음"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nog %lld subproject"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nog %lld subprojecten"
                 }
               }
             }
@@ -584,6 +608,30 @@
             }
           }
         },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "geen open taken"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld open taak"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld open taken"
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -762,6 +810,12 @@
             "value" : "보관됨"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gearchiveerd"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -849,6 +903,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "날짜"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datum"
           }
         },
         "pt-BR" : {
@@ -939,6 +999,12 @@
             "value" : "보관된 프로젝트 가리기"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verberg gearchiveerde projecten"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1027,6 +1093,12 @@
             "value" : "%@의 하위 프로젝트 가리기"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verberg subprojecten van %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1113,6 +1185,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "다른 기기에서 삭제되었을 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mogelijk is dit op een ander apparaat verwijderd."
           }
         },
         "pt-BR" : {
@@ -1204,6 +1282,12 @@
             "value" : "레이블"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Label"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1290,6 +1374,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "레이블을 사용할 수 없음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Label niet beschikbaar"
           }
         },
         "pt-BR" : {
@@ -1381,6 +1471,12 @@
             "value" : "레이블"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Labels"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1468,6 +1564,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "수동"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Handmatig"
           }
         },
         "pt-BR" : {
@@ -1559,6 +1661,12 @@
             "value" : "더 보기"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meer"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1646,6 +1754,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "섹션 없음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen sectie"
           }
         },
         "pt-BR" : {
@@ -1736,6 +1850,12 @@
             "value" : "미완료 할 일 없음"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen open taken"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1822,6 +1942,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "프로젝트 없음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen projecten"
           }
         },
         "pt-BR" : {
@@ -1913,6 +2039,12 @@
             "value" : "섹션 없음"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen sectie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2001,6 +2133,12 @@
             "value" : "이 프로젝트의 미완료 할 일이 여기에 표시됩니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open taken in dit project verschijnen hier."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2087,6 +2225,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이 레이블이 붙은 미완료 할 일이 여기에 표시됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open taken met dit label verschijnen hier."
           }
         },
         "pt-BR" : {
@@ -2178,6 +2322,12 @@
             "value" : "우선순위"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prioriteit"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2267,6 +2417,12 @@
             "value" : "프로젝트"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2353,6 +2509,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "프로젝트를 사용할 수 없음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project niet beschikbaar"
           }
         },
         "pt-BR" : {
@@ -2444,6 +2606,12 @@
             "value" : "프로젝트"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projecten"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2530,6 +2698,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OpenTodo에서 만든 프로젝트와 레이블이 여기에 표시됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projecten en labels die je in OpenTodo maakt, verschijnen hier."
           }
         },
         "pt-BR" : {
@@ -2620,6 +2794,12 @@
             "value" : "프로젝트, 섹션, 레이블은 OpenTodo 서버에서 가져옵니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projecten, secties en labels komen van je OpenTodo-server."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2706,6 +2886,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "보관된 프로젝트 보기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon gearchiveerde projecten"
           }
         },
         "pt-BR" : {
@@ -2796,6 +2982,12 @@
             "value" : "%@의 하위 프로젝트 보기"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon subprojecten van %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2882,6 +3074,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "정렬 기준"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorteer op"
           }
         },
         "pt-BR" : {
@@ -2973,6 +3171,12 @@
             "value" : "%@의 하위 프로젝트"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subproject van %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3060,6 +3264,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "하위 프로젝트"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subprojecten"
           }
         },
         "pt-BR" : {

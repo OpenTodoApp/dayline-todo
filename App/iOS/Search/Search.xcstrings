@@ -57,6 +57,12 @@
             "value" : "‘%@’을(를) 할 일로 추가"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voeg “%@” toe als taak"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -143,6 +149,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "보관됨"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gearchiveerd"
           }
         },
         "pt-BR" : {
@@ -233,6 +245,12 @@
             "value" : "이동"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ga naar"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -319,6 +337,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "프로젝트"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projecten"
           }
         },
         "pt-BR" : {
@@ -409,6 +433,12 @@
             "value" : "검색"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoek"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -495,6 +525,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "검색은 오프라인에서도 이 기기의 제목과 메모를 대상으로 합니다. 입력한 내용은 전송되지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoeken doorzoekt titels en notities op dit apparaat, ook offline. Niets wat je typt wordt verstuurd."
           }
         },
         "pt-BR" : {
@@ -585,6 +621,12 @@
             "value" : "할 일 검색"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoek in je taken"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -671,6 +713,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@의 하위 프로젝트"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subproject van %@"
           }
         },
         "pt-BR" : {
@@ -761,6 +809,12 @@
             "value" : "할 일"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taken"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -849,6 +903,12 @@
             "value" : "할 일 및 프로젝트"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taken en projecten"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -935,6 +995,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "오프라인 상태입니다. 결과는 이 기기의 사본에서 가져옵니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je bent offline. Resultaten komen uit de kopie op dit apparaat."
           }
         },
         "pt-BR" : {

@@ -178,6 +178,24 @@
             }
           }
         },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld open taak vandaag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld open taken vandaag"
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -327,6 +345,12 @@
             "value" : "새로운 할 일을 열 수 없었습니다. Dayline을 열고 그곳에서 추가하세요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kan geen nieuwe taak openen. Open Dayline en voeg hem daar toe."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -414,6 +438,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 기한"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vervalt %@"
           }
         },
         "pt-BR" : {
@@ -505,6 +535,12 @@
             "value" : "새로운 할 일"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieuwe taak"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -592,6 +628,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "오늘 미완료 할 일 없음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen open taken vandaag"
           }
         },
         "pt-BR" : {
@@ -683,6 +725,12 @@
             "value" : "미완료 없음"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niets open"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -770,6 +818,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPhone에서 Dayline 열기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Dayline op iPhone"
           }
         },
         "pt-BR" : {
@@ -861,6 +915,12 @@
             "value" : "Dayline을 열어 할 일을 받아씁니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opent Dayline om een taak te dicteren."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -948,6 +1008,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "기한 지남: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Achterstallig: %@"
           }
         },
         "pt-BR" : {
@@ -1039,6 +1105,12 @@
             "value" : "iPhone에서 로그인하세요"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log in op iPhone"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1126,6 +1198,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "오늘"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vandaag"
           }
         },
         "pt-BR" : {
@@ -1337,6 +1415,24 @@
             }
           }
         },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Vandaag: %lld open"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Vandaag: %lld open"
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -1484,6 +1580,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "오늘: 미완료 없음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vandaag: niets open"
           }
         },
         "pt-BR" : {

@@ -57,6 +57,12 @@
             "value" : "닫기"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sluit"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -143,6 +149,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline 빠른 입력"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline Snelle invoer"
           }
         },
         "pt-BR" : {
@@ -233,6 +245,12 @@
             "value" : "메뉴 막대에서 가리기"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verberg in menubalk"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -319,6 +337,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline 열기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Dayline"
           }
         },
         "pt-BR" : {
@@ -409,6 +433,12 @@
             "value" : "할 일을 추가하려면 Dayline을 여세요"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Dayline om taken toe te voegen"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -495,6 +525,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "빠른 입력"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snelle invoer"
           }
         },
         "pt-BR" : {
@@ -585,6 +621,12 @@
             "value" : "빠른 입력은 OpenTodo 계정에 할 일을 추가합니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snelle invoer voegt taken toe aan je OpenTodo-account."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -671,6 +713,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "메뉴 막대에 빠른 입력 표시"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon Snelle invoer in menubalk"
           }
         },
         "pt-BR" : {
@@ -761,6 +809,12 @@
             "value" : "먼저 Dayline에 로그인하세요"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log eerst in bij Dayline"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -847,6 +901,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "계정이 준비될 때까지 할 일은 Dayline 윈도우에 남아 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je taken blijven in de vensters van Dayline tot je account klaar is."
           }
         },
         "pt-BR" : {

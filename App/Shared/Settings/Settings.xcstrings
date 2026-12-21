@@ -57,6 +57,12 @@
             "value": "시작 페이지"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Startpagina"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -143,6 +149,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 기기의 새 윈도우에 적용됩니다. 기존 윈도우는 마지막으로 사용한 상태로 다시 열립니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geldt voor nieuwe vensters op dit apparaat. Bestaande vensters openen weer waar je was gebleven."
           }
         },
         "pt-BR": {
@@ -233,6 +245,12 @@
             "value": "테스트 구입이 완료되었습니다. 요금이 청구되지 않았습니다."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testaankoop voltooid. Er is niets in rekening gebracht."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -319,6 +337,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dayline 후원하기"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steun Dayline"
           }
         },
         "pt-BR": {
@@ -409,6 +433,12 @@
             "value": "Dayline은 무료 오픈 소스입니다. 일회성 팁이 개발 자금에 도움이 됩니다. 모든 기능은 계속 무료입니다."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline is gratis en open source. Een eenmalige fooi helpt de ontwikkeling te financieren. Alle functies blijven gratis."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -495,6 +525,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dayline을 후원해 주셔서 감사합니다!"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bedankt voor je steun aan Dayline!"
           }
         },
         "pt-BR": {
@@ -585,6 +621,12 @@
             "value": "구입이 승인을 기다리고 있습니다."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je aankoop wacht op goedkeuring."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -671,6 +713,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "구입을 확인할 수 없었습니다. App Store 구입 내역을 확인하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De aankoop kon niet worden geverifieerd. Controleer je aankoopgeschiedenis in de App Store."
           }
         },
         "pt-BR": {
@@ -761,6 +809,12 @@
             "value": "구입 처리 중…"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aankoop verwerken…"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -847,6 +901,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "구입을 완료할 수 없었습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De aankoop kon niet worden voltooid."
           }
         },
         "pt-BR": {
@@ -937,6 +997,12 @@
             "value": "이 기기에서 앱 내 구입이 비활성화되어 있습니다."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In-app-aankopen zijn uitgeschakeld op dit apparaat."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1023,6 +1089,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "현재 팁을 사용할 수 없습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fooien zijn momenteel niet beschikbaar."
           }
         },
         "pt-BR": {
@@ -1113,6 +1185,12 @@
             "value": "다시 시도"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probeer opnieuw"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1199,6 +1277,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 공유된 할 일이 이 기기에서 대기 중입니다. 저장하기 전에 맞도록 편집하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze gedeelde taak wacht op dit apparaat. Pas hem aan zodat hij past voordat je bewaart."
           }
         },
         "pt-BR": {
@@ -1289,6 +1373,12 @@
             "value": "할 일 제목"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taaktitel"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1375,6 +1465,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "할 일 메모"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taaknotities"
           }
         },
         "pt-BR": {
@@ -1465,6 +1561,12 @@
             "value": "제목이 너무 길어서 동기화할 수 없습니다."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De titel is te lang om te synchroniseren."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1551,6 +1653,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "메모가 너무 길어서 동기화할 수 없습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De notities zijn te lang om te synchroniseren."
           }
         },
         "pt-BR": {
@@ -1641,6 +1749,12 @@
             "value": "텍스트 복사"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopieer tekst"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1727,6 +1841,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "수신함에 저장"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bewaar in Inbox"
           }
         },
         "pt-BR": {
@@ -1817,6 +1937,12 @@
             "value": "공유된 할 일 검토"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controleer gedeelde taak"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1903,6 +2029,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "공유된 할 일을 업데이트할 수 없었습니다. 나가기 전에 편집 내용을 복사하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kan de gedeelde taak niet bijwerken. Kopieer je wijzigingen voordat je weggaat."
           }
         },
         "pt-BR": {
@@ -1993,6 +2125,12 @@
             "value": "앱 사운드"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App-geluiden"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2079,6 +2217,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "코르크"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurk"
           }
         },
         "pt-BR": {
@@ -2169,6 +2313,12 @@
             "value": "펄"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parel"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2255,6 +2405,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "완료 사운드"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geluid bij voltooien"
           }
         },
         "pt-BR": {
@@ -2345,6 +2501,12 @@
             "value": "햅틱 피드백"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haptische feedback"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2429,6 +2591,12 @@
           }
         },
         "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "nl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ %2$@"
@@ -2522,6 +2690,12 @@
             "value" : "1. 단축어 앱에서 Dayline의 ‘새로운 할 일’ 동작으로 단축어를 만드세요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Maak in de Opdrachten-app een opdracht met de Dayline-actie “Nieuwe taak”."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2608,6 +2782,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "2. 단축어의 세부 사항을 열고 키보드 단축키 추가를 선택하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Open de details van de opdracht en kies ‘Voeg toetscombinatie toe’."
           }
         },
         "pt-BR" : {
@@ -2698,6 +2878,12 @@
             "value" : "3. 원하는 키를 누르세요(예: ⌃⌥⌘N)."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Druk op de gewenste toetsen, bijvoorbeeld ⌃⌥⌘N."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2784,6 +2970,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline 메뉴 명령이 이 단축키를 사용합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een menucommando van Dayline gebruikt deze toetscombinatie."
           }
         },
         "pt-BR" : {
@@ -2874,6 +3066,12 @@
             "value" : "정보"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Info"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2960,6 +3158,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "강조 색상"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accentkleur"
           }
         },
         "pt-BR" : {
@@ -3050,6 +3254,12 @@
             "value" : "계정"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3136,6 +3346,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "계정 및 서버"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account en server"
           }
         },
         "pt-BR" : {
@@ -3226,6 +3442,12 @@
             "value" : "계정 및 설정"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account en instellingen"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3312,6 +3534,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "주소 검색"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adressen zoeken"
           }
         },
         "pt-BR" : {
@@ -3402,6 +3630,12 @@
             "value" : "Dayline은 OpenTodo 서버용 클라이언트이며 GitHub의 OpenTodo 조직에 속해 있습니다. 일부 로직은 OpenTodo에서 가져왔습니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline is een client voor OpenTodo-servers en onderdeel van de OpenTodo-organisatie op GitHub. Een deel van de logica is overgenomen van OpenTodo."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3488,6 +3722,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "다른 앱이 이미 이 단축키를 사용하고 있습니다. 다른 단축키를 선택하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een andere app gebruikt deze toetscombinatie al. Kies een andere."
           }
         },
         "pt-BR" : {
@@ -3578,6 +3818,12 @@
             "value" : "앱 아이콘"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appsymbool"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3666,6 +3912,12 @@
             "value" : "앱 단축어"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App-opdrachten"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3752,6 +4004,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "모양"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weergave"
           }
         },
         "pt-BR" : {
@@ -3843,6 +4101,12 @@
             "value" : "Apple 지도"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Kaarten"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3926,6 +4190,12 @@
           }
         },
         "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch"
+          }
+        },
+        "nl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Watch"
@@ -4019,6 +4289,12 @@
             "value" : "앱에서 이 단축키를 전체 화면에 사용합니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps gebruiken deze toetscombinatie voor schermvullende weergave."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4105,6 +4381,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "앱에서 이 단축키를 다른 앱 가리기에 사용합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps gebruiken deze toetscombinatie om andere apps te verbergen."
           }
         },
         "pt-BR" : {
@@ -4195,6 +4477,12 @@
             "value" : "데모 데이터에 대한 변경 사항은 Dayline을 종료하면 유지되지 않습니다. 서버에 로그인하면 대체됩니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wijzigingen in de demogegevens worden niet bewaard wanneer Dayline stopt. Inloggen op je server vervangt ze."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4281,6 +4569,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "지우기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wis"
           }
         },
         "pt-BR" : {
@@ -4371,6 +4665,12 @@
             "value" : "Cloudflare 로그인 필요"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inloggen bij Cloudflare nodig"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4457,6 +4757,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "색상"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kleur"
           }
         },
         "pt-BR" : {
@@ -4547,6 +4853,12 @@
             "value" : "추후 제공"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komt later"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4633,6 +4945,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "컴팩트"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compact"
           }
         },
         "pt-BR" : {
@@ -4724,6 +5042,12 @@
             "value" : "상위 할 일과 함께 하위 할 일 완료"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voltooi subtaken met hoofdtaak"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4810,6 +5134,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "서버 연결…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maak verbinding met server…"
           }
         },
         "pt-BR" : {
@@ -4900,6 +5230,12 @@
             "value" : "연결됨"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbonden"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4986,6 +5322,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "연결 중…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinden…"
           }
         },
         "pt-BR" : {
@@ -5076,6 +5418,12 @@
             "value" : "연결"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinding"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5162,6 +5510,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "복사됨"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gekopieerd"
           }
         },
         "pt-BR" : {
@@ -5252,6 +5606,12 @@
             "value" : "진단 정보 복사"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopieer diagnostiek"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5338,6 +5698,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "하루 시작 시간"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dag begint om"
           }
         },
         "pt-BR" : {
@@ -5428,6 +5794,12 @@
             "value" : "데모 데이터"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demogegevens"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5514,6 +5886,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "진단 정보"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagnostiek"
           }
         },
         "pt-BR" : {
@@ -5604,6 +5982,12 @@
             "value" : "진단 정보 복사됨"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagnostiek gekopieerd"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5690,6 +6074,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "완료"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gereed"
           }
         },
         "pt-BR" : {
@@ -5780,6 +6170,12 @@
             "value" : "모든 색상은 라이트 모드와 다크 모드, 대비 증가에서도 읽기 쉽게 유지됩니다. 빨간색, 주황색, 초록색은 우선순위, 마감일, 동기화 상태에 사용됩니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke kleur blijft leesbaar in de lichte en donkere modus en met Verhoog contrast. Rood, oranje en groen zijn gereserveerd voor prioriteiten, deadlines en synchronisatiestatus."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5866,6 +6262,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "피드백"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feedback"
           }
         },
         "pt-BR" : {
@@ -5956,6 +6358,12 @@
             "value" : "그레이프"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Druif"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6042,6 +6450,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "그래파이트"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grafiet"
           }
         },
         "pt-BR" : {
@@ -6132,6 +6546,12 @@
             "value" : "이 iPhone의 Watch 앱에서 Apple Watch에 Dayline을 설치하세요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installeer Dayline op je Apple Watch via de Watch-app op deze iPhone."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6218,6 +6638,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이 기기의 샘플 할 일"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voorbeeldtaken op dit apparaat"
           }
         },
         "pt-BR" : {
@@ -6308,6 +6734,12 @@
             "value" : "아이리스"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iris"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6394,6 +6826,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "키보드 단축키"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toetscombinatie"
           }
         },
         "pt-BR" : {
@@ -6484,6 +6922,12 @@
             "value" : "키보드 단축키: %@"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toetscombinatie: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6570,6 +7014,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "마지막 문제"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laatste probleem"
           }
         },
         "pt-BR" : {
@@ -6660,6 +7110,12 @@
             "value" : "마지막 전송"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laatst verstuurd"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6746,6 +7202,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "마지막 동기화"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laatst gesynchroniseerd"
           }
         },
         "pt-BR" : {
@@ -6836,6 +7298,12 @@
             "value" : "라이선스"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licenties"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6922,6 +7390,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "실시간 업데이트"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live-updates"
           }
         },
         "pt-BR" : {
@@ -7012,6 +7486,12 @@
             "value" : "불러오는 중…"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laden…"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7098,6 +7578,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "위치 기반 미리 알림"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locatieherinneringen"
           }
         },
         "pt-BR" : {
@@ -7188,6 +7674,12 @@
             "value" : "새 API 토큰 필요"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieuw API-token nodig"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7274,6 +7766,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "새로운 할 일 추가 위치"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieuwe taken gaan naar"
           }
         },
         "pt-BR" : {
@@ -7364,6 +7862,12 @@
             "value" : "페어링된 Apple Watch 없음"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen Apple Watch gekoppeld"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7450,6 +7954,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "연결 안 됨"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet verbonden"
           }
         },
         "pt-BR" : {
@@ -7540,6 +8050,12 @@
             "value" : "연결할 수 없음"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet bereikbaar"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7626,6 +8142,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "로그인 안 됨"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet ingelogd"
           }
         },
         "pt-BR" : {
@@ -7716,6 +8238,12 @@
             "value" : "동기화 안 됨"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet gesynchroniseerd"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7802,6 +8330,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "아직 안 함"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog niet"
           }
         },
         "pt-BR" : {
@@ -7892,6 +8426,12 @@
             "value" : "알림"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meldingen"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7978,6 +8518,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "오션"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oceaan"
           }
         },
         "pt-BR" : {
@@ -8068,6 +8614,12 @@
             "value" : "오프라인"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offline"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8154,6 +8706,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이 기기에서"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Op dit apparaat"
           }
         },
         "pt-BR" : {
@@ -8244,6 +8802,12 @@
             "value" : "저장할 때까지 이 기기에서"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Op dit apparaat tot je bewaart"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8330,6 +8894,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "복사할 때만"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleen als je ze kopieert"
           }
         },
         "pt-BR" : {
@@ -8421,6 +8991,12 @@
             "value" : "‘지도에서 열기’를 탭할 때만 해당 장소 한 곳이 Apple 지도로 전달됩니다. 주소 검색에는 여전히 Apple을 사용하지 않습니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleen als je op “Open in Kaarten” tikt, wordt die ene plek doorgegeven aan Apple Kaarten. Adressen zoeken gebruikt nog steeds nooit Apple."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8509,6 +9085,12 @@
             "value" : "빠른 입력 열기"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Snelle invoer"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8595,6 +9177,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "단축어 열기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Opdrachten"
           }
         },
         "pt-BR" : {
@@ -8686,6 +9274,12 @@
             "value" : "지도에서 열기"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in Kaarten"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8772,6 +9366,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "브라우저에서 dayline-todo.app을 엽니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opent dayline-todo.app in je browser."
           }
         },
         "pt-BR" : {
@@ -8862,6 +9462,12 @@
             "value" : "브라우저에서 GitHub의 공개 피드백 트래커를 엽니다. 앱 버전, 기기 종류, 시스템 버전만 입력됩니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opent de openbare feedbacktracker op GitHub in je browser. Alleen de appversie, het soort apparaat en de systeemversie worden ingevuld."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8948,6 +9554,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline이 설치되어 있지 않음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline is niet geïnstalleerd"
           }
         },
         "pt-BR" : {
@@ -9038,6 +9650,12 @@
             "value" : "또는 단축어 앱으로"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Of met de Opdrachten-app"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9124,6 +9742,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "장보기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boodschappen doen"
           }
         },
         "pt-BR" : {
@@ -9214,6 +9838,12 @@
             "value" : "아무 앱에서나 단축키를 누르면 빠른 입력이 열립니다. 기록 중에는 Esc로 중지하고 Delete로 단축키를 제거합니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Druk in een willekeurige app op de toetscombinatie om Snelle invoer te openen. Tijdens het opnemen stopt Esc de opname en verwijdert Delete de toetscombinatie."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9300,6 +9930,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "개인정보 보호"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy"
           }
         },
         "pt-BR" : {
@@ -9390,6 +10026,12 @@
             "value" : "개인정보 처리방침"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacybeleid"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9476,6 +10118,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "빠른 추가"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snel toevoegen"
           }
         },
         "pt-BR" : {
@@ -9566,6 +10214,12 @@
             "value" : "빠른 추가는 현재 목록에서 시작합니다. 프로젝트에서는 해당 프로젝트에 추가되고, 오늘과 예정에서는 날짜가 설정되며, 나머지는 모두 수신함으로 갑니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snel toevoegen begint in de lijst waarin je bent: een project voegt eraan toe, Vandaag en Binnenkort stellen de dag in, al het andere gaat naar de Inbox."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9649,6 +10303,12 @@
           }
         },
         "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ramble"
+          }
+        },
+        "nl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ramble"
@@ -9742,6 +10402,12 @@
             "value" : "날짜, 우선순위, #프로젝트 인식"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herken datums, prioriteiten en #projecten"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9828,6 +10494,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "단축키 기록"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neem toetscombinatie op"
           }
         },
         "pt-BR" : {
@@ -9918,6 +10590,12 @@
             "value" : "장소에 도착하거나 떠날 때의 미리 알림은 아직 만들어지지 않았습니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herinneringen bij aankomst op of vertrek van een plek zijn nog niet gebouwd."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10004,6 +10682,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "로컬 사본 제거…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwijder lokale kopie…"
           }
         },
         "pt-BR" : {
@@ -10094,6 +10778,12 @@
             "value" : "문제 신고"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meld een probleem"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10180,6 +10870,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "기본값으로 복원"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herstel standaard"
           }
         },
         "pt-BR" : {
@@ -10270,6 +10966,12 @@
             "value" : "실패한 변경 사항 재시도"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probeer mislukte wijzigingen opnieuw"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10356,6 +11058,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "검색"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoek"
           }
         },
         "pt-BR" : {
@@ -10446,6 +11154,12 @@
             "value" : "지금 오늘 보내기"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuur Vandaag nu"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10532,6 +11246,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "서버"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server"
           }
         },
         "pt-BR" : {
@@ -10622,6 +11342,12 @@
             "value" : "서버에 연결할 수 없음"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server niet bereikbaar"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10708,6 +11434,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "서버 버전"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serverversie"
           }
         },
         "pt-BR" : {
@@ -10798,6 +11530,12 @@
             "value" : "설정"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instellingen"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10884,6 +11622,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "단축어 및 Siri"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opdrachten en Siri"
           }
         },
         "pt-BR" : {
@@ -10974,6 +11718,12 @@
             "value" : "라이선스 보기…"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon licentie…"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11060,6 +11810,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "시작 화면 보기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon welkomstscherm"
           }
         },
         "pt-BR" : {
@@ -11150,6 +11906,12 @@
             "value" : "지우기"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wis"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11236,6 +11998,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "사이드바 아이콘"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navigatiekolomsymbolen"
           }
         },
         "pt-BR" : {
@@ -11326,6 +12094,12 @@
             "value" : "로그아웃…"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log uit…"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11412,6 +12186,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "로그인됨"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingelogd"
           }
         },
         "pt-BR" : {
@@ -11502,6 +12282,12 @@
             "value" : "로그인 계정"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingelogd als"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11588,6 +12374,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "상태"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status"
           }
         },
         "pt-BR" : {
@@ -11678,6 +12470,12 @@
             "value" : "기능 제안"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stel een functie voor"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11764,6 +12562,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "동기화"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisatie"
           }
         },
         "pt-BR" : {
@@ -11854,6 +12658,12 @@
             "value" : "지금 동기화"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchroniseer nu"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11942,6 +12752,12 @@
             "value" : "동기화 문제"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisatieprobleem"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12028,6 +12844,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "동기화 중…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchroniseren…"
           }
         },
         "pt-BR" : {
@@ -12119,6 +12941,12 @@
             "value" : "할 일"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taken"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12205,6 +13033,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "틸"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Groenblauw"
           }
         },
         "pt-BR" : {
@@ -12295,6 +13129,12 @@
             "value" : "할 일 텍스트 크기"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekstgrootte van taken"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12381,6 +13221,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "할 일은 서버와 동기화되며, 설정된 경우 Cloudflare를 거칩니다. 선택적인 팁은 Apple이 처리합니다. 분석이나 추적은 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taken synchroniseren met je server, via Cloudflare indien ingesteld. Apple verwerkt optionele fooien. Geen analyse of tracking."
           }
         },
         "pt-BR" : {
@@ -12471,6 +13317,12 @@
             "value" : "그러면 해당 키로 어떤 앱 위에서든 빠른 추가가 열립니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De toetscombinatie opent dan Snel toevoegen boven elke app."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12557,6 +13409,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "현재 목록"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De lijst waarin je bent"
           }
         },
         "pt-BR" : {
@@ -12647,6 +13505,12 @@
             "value" : "Dayline을 처음 열었을 때 표시된 화면입니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De schermen die Dayline toonde toen je het voor het eerst opende."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12733,6 +13597,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "샘플 데이터입니다. 서버와 동기화되지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit zijn voorbeeldgegevens; ze synchroniseren niet met een server."
           }
         },
         "pt-BR" : {
@@ -12823,6 +13693,12 @@
             "value" : "오늘 및 예정"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vandaag en Binnenkort"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12909,6 +13785,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "오늘은 변경될 때마다 Watch로 전송됩니다. Watch에 이전 목록이 표시되면 지금 보내세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vandaag gaat naar je Watch wanneer het verandert. Stuur het nu als je Watch een oudere lijst toont."
           }
         },
         "pt-BR" : {
@@ -12999,6 +13881,12 @@
             "value" : "Apple Watch의 오늘"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vandaag op Apple Watch"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13085,6 +13973,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "오늘을 Apple Watch로 보냄"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vandaag naar Apple Watch gestuurd"
           }
         },
         "pt-BR" : {
@@ -13175,6 +14069,12 @@
             "value" : "단축키 입력"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typ de toetscombinatie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13261,6 +14161,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "빠른 추가에서 입력"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typen in Snel toevoegen"
           }
         },
         "pt-BR" : {
@@ -13351,6 +14257,12 @@
             "value" : "암호화되지 않은 연결"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onversleutelde verbinding"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13437,6 +14349,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "알 수 없음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onbekend"
           }
         },
         "pt-BR" : {
@@ -13527,6 +14445,12 @@
             "value" : "최신 상태"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bijgewerkt"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13613,6 +14537,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "⌃, ⌥, ⌘ 중 최소 두 개를 사용하세요. 그래야 단축키가 문자를 입력하거나 메뉴 명령을 실행하지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gebruik ten minste twee van ⌃, ⌥ en ⌘, zodat de toetscombinatie geen teken typt of een menucommando start."
           }
         },
         "pt-BR" : {
@@ -13703,6 +14633,12 @@
             "value" : "버전"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13789,6 +14725,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "버그 신고용 버전, 동기화 상태, 최근 오류 코드입니다. 토큰, 쿠키, 서버 주소, 할 일 텍스트는 절대 포함되지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versies, synchronisatiestatus en recente foutcodes, voor een foutrapport. Nooit tokens, cookies, het adres van je server of tekst van taken."
           }
         },
         "pt-BR" : {
@@ -13879,6 +14821,12 @@
             "value" : "로그인 대기 중"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wachten op inloggen"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13965,6 +14913,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "전송 대기 중"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wacht op versturen"
           }
         },
         "pt-BR" : {
@@ -14055,6 +15009,12 @@
             "value" : "주말"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekend"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14141,6 +15101,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이 기기에서 나가는 정보"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat dit apparaat verlaat"
           }
         },
         "pt-BR" : {
@@ -14231,6 +15197,12 @@
             "value" : "장소에 입력한 내용입니다. Apple에는 전송되지 않으며 위치도 전송되지 않습니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat je typt in Waar. Nooit Apple, nooit je positie."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14317,6 +15289,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "인식을 켜면 온라인일 때는 서버가 빠른 추가 텍스트를 읽습니다. 오프라인일 때는 이 기기가 읽습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Met herkenning aan leest je server je tekst in Snel toevoegen wanneer je online bent. Offline leest dit apparaat hem."
           }
         },
         "pt-BR" : {
@@ -14407,6 +15385,12 @@
             "value" : "로그아웃되었습니다. Watch에도 그렇게 표시되며 로그인할 때까지 변경 사항을 보관하지 않습니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je bent uitgelogd. Je Watch meldt dat en bewaart geen wijzigingen tot je inlogt."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14493,6 +15477,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Watch는 이 iPhone의 오늘을 표시하고 변경 사항을 이곳으로 보냅니다. 범위를 벗어나면 다시 연결될 때까지 양쪽 모두 기다립니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je Watch toont Vandaag van deze iPhone en stuurt zijn wijzigingen hierheen. Wanneer hij buiten bereik is, wachten beide tot hij terug is."
           }
         },
         "pt-BR" : {
@@ -14583,6 +15573,12 @@
             "value" : "서버 및 서버의 지도 제공자"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je server en zijn kaartaanbieder"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14669,6 +15665,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "서버 및 이 기기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je server en dit apparaat"
           }
         },
         "pt-BR" : {
@@ -14759,6 +15761,12 @@
             "value" : "할 일"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je taken"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14845,6 +15853,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "할 일은 서버에 그대로 남습니다. 이 기기는 로그인 정보와 사본을 지웁니다. 아직 전송되지 않은 변경 사항이 있으면 먼저 확인합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je taken blijven op je server. Dit apparaat vergeet je inloggegevens en zijn kopie; als er nog wijzigingen niet zijn verstuurd, wordt het je eerst gevraagd."
           }
         },
         "pt-BR" : {
@@ -14935,6 +15949,12 @@
             "value" : "할 일은 서버에 그대로 남습니다. 이 기기는 로그인 정보와 사본을 지웁니다. 아직 전송되지 않은 변경 사항이 있으면 먼저 확인합니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je taken blijven op je server. Dit apparaat vergeet je inloggegevens en zijn kopie; als er nog wijzigingen niet zijn verstuurd, wordt het je eerst gevraagd."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15021,6 +16041,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS에서 이 단축키를 이모지 및 기호에 사용합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS gebruikt deze toetscombinatie voor Emoji en symbolen."
           }
         },
         "pt-BR" : {
@@ -15111,6 +16137,12 @@
             "value" : "macOS에서 이 단축키를 손쉬운 사용 기능에 사용합니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS gebruikt deze toetscombinatie voor een toegankelijkheidsvoorziening."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15197,6 +16229,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS에서 이 단축키를 스크린샷에 사용합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS gebruikt deze toetscombinatie voor schermafbeeldingen."
           }
         },
         "pt-BR" : {
@@ -15287,6 +16325,12 @@
             "value" : "macOS에서 이 단축키를 앱 강제 종료에 사용합니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS gebruikt deze toetscombinatie om apps geforceerd te stoppen."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15373,6 +16417,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS에서 이 단축키를 화면 잠금에 사용합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS gebruikt deze toetscombinatie om het scherm te vergrendelen."
           }
         },
         "pt-BR" : {
@@ -15463,6 +16513,12 @@
             "value" : "macOS에서 이 단축키를 Finder 검색 윈도우 열기에 사용합니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS gebruikt deze toetscombinatie om een Finder-zoekvenster te openen."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15549,6 +16605,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS에서 이 단축키를 Dock 보기 및 가리기에 사용합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS gebruikt deze toetscombinatie om het Dock te tonen en te verbergen."
           }
         },
         "pt-BR" : {
@@ -15639,6 +16701,12 @@
             "value" : "macOS에서 이 단축키를 입력 소스 전환에 사용합니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS gebruikt deze toetscombinatie om van invoerbron te wisselen."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15725,6 +16793,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "‘할 일 추가’는 앱을 열지 않고 할 일을 추가하고, ‘새로운 할 일’은 빠른 추가를 엽니다. Siri에게 요청하거나, Spotlight에서 검색하거나, 동작 버튼에 지정하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Voeg taak toe” voegt een taak toe zonder de app te openen; “Nieuwe taak” opent Snel toevoegen. Vraag het Siri, zoek in Spotlight of zet er een op de actieknop."
           }
         },
         "pt-BR" : {
@@ -15815,6 +16889,12 @@
             "value" : "‘할 일 추가’는 앱을 열지 않고 할 일을 추가하고, ‘새로운 할 일’은 빠른 추가를 엽니다. Spotlight와 단축어 앱에서 찾을 수 있습니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Voeg taak toe” voegt een taak toe zonder de app te openen; “Nieuwe taak” opent Snel toevoegen. Je vindt ze in Spotlight en de Opdrachten-app."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15901,6 +16981,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "일정 선택기의 ‘주말’은 할 일을 이 요일로 옮깁니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Weekend” in de Wanneer-kiezer verplaatst een taak naar deze dag."
           }
         },
         "pt-BR" : {

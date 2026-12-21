@@ -59,6 +59,12 @@
             "value" : "완료 후 %@"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ na voltooiing"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -147,6 +153,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ 및 %2$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ en %2$@"
           }
         },
         "pt-BR" : {
@@ -239,6 +251,12 @@
             "value" : "%2$@까지 %1$@"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ tot %2$@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -327,6 +345,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$lld회"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$lld keer"
           }
         },
         "pt-BR" : {
@@ -419,6 +443,12 @@
             "value" : "%@, 1회"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, 1 keer"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -505,6 +535,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "취소"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuleer"
           }
         },
         "pt-BR" : {
@@ -597,6 +633,12 @@
             "value" : "완료됨: %1$@(%2$@). 다음: %3$@"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voltooid: %1$@ (%2$@). Volgende: %3$@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -687,6 +729,12 @@
             "value" : "완료됨: %1$@(%2$@). 마지막 회차였습니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voltooid: %1$@ (%2$@). Dat was de laatste."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -773,6 +821,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "사용자 설정 반복"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aangepaste herhaling"
           }
         },
         "pt-BR" : {
@@ -863,6 +917,12 @@
             "value" : "사용자 설정…"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aangepast…"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -949,6 +1009,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "완료"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gereed"
           }
         },
         "pt-BR" : {
@@ -1041,6 +1107,12 @@
             "value" : "%lld일마다"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke %lld dagen"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1129,6 +1201,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld개월마다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke %lld maanden"
           }
         },
         "pt-BR" : {
@@ -1221,6 +1299,12 @@
             "value" : "%lld주마다"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke %lld weken"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1309,6 +1393,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld주마다 %2$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke %1$lld weken op %2$@"
           }
         },
         "pt-BR" : {
@@ -1401,6 +1491,12 @@
             "value" : "%lld년마다"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke %lld jaar"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1489,6 +1585,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "매일"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke dag"
           }
         },
         "pt-BR" : {
@@ -1581,6 +1683,12 @@
             "value" : "매월"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke maand"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1669,6 +1777,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "매월 %lld일"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke maand op dag %lld"
           }
         },
         "pt-BR" : {
@@ -1761,6 +1875,12 @@
             "value" : "매월 첫 번째 %@"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke maand op de eerste %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1849,6 +1969,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "매월 첫 번째 평일"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke maand op de eerste werkdag"
           }
         },
         "pt-BR" : {
@@ -1941,6 +2067,12 @@
             "value" : "매월 네 번째 %@"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke maand op de vierde %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2029,6 +2161,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "매월 네 번째 평일"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke maand op de vierde werkdag"
           }
         },
         "pt-BR" : {
@@ -2121,6 +2259,12 @@
             "value" : "매월 마지막 %@"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke maand op de laatste %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2209,6 +2353,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "매월 마지막 날"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke maand op de laatste dag"
           }
         },
         "pt-BR" : {
@@ -2301,6 +2451,12 @@
             "value" : "매월 마지막 평일"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke maand op de laatste werkdag"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2389,6 +2545,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "매월 두 번째 %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke maand op de tweede %@"
           }
         },
         "pt-BR" : {
@@ -2481,6 +2643,12 @@
             "value" : "매월 두 번째 평일"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke maand op de tweede werkdag"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2569,6 +2737,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "매월 세 번째 %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke maand op de derde %@"
           }
         },
         "pt-BR" : {
@@ -2661,6 +2835,12 @@
             "value" : "매월 세 번째 평일"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke maand op de derde werkdag"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2749,6 +2929,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "매주"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke week"
           }
         },
         "pt-BR" : {
@@ -2841,6 +3027,12 @@
             "value" : "매주 %@"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke week op %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2929,6 +3121,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "평일마다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke werkdag"
           }
         },
         "pt-BR" : {
@@ -3021,6 +3219,12 @@
             "value" : "매년"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elk jaar"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3109,6 +3313,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "매년 %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elk jaar op %@"
           }
         },
         "pt-BR" : {
@@ -3201,6 +3411,12 @@
             "value" : "매년 %2$@ 첫 번째 %1$@"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elk jaar op de eerste %1$@ van %2$@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3289,6 +3505,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "매년 %2$@ 네 번째 %1$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elk jaar op de vierde %1$@ van %2$@"
           }
         },
         "pt-BR" : {
@@ -3381,6 +3603,12 @@
             "value" : "매년 %2$@ 마지막 %1$@"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elk jaar op de laatste %1$@ van %2$@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3469,6 +3697,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "매년 %2$@ 두 번째 %1$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elk jaar op de tweede %1$@ van %2$@"
           }
         },
         "pt-BR" : {
@@ -3561,6 +3795,12 @@
             "value" : "매년 %2$@ 세 번째 %1$@"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elk jaar op de derde %1$@ van %2$@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3647,6 +3887,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "안 함"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nooit"
           }
         },
         "pt-BR" : {
@@ -3737,6 +3983,12 @@
             "value" : "이해할 수 없는 규칙입니다"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen regel die ik begrijp"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3823,6 +4075,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "반복 옵션을 엽니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opent de herhaalopties"
           }
         },
         "pt-BR" : {
@@ -3913,6 +4171,12 @@
             "value" : "반복 제거"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwijder herhaling"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3999,6 +4263,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "반복"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herhaal"
           }
         },
         "pt-BR" : {
@@ -4089,6 +4359,12 @@
             "value" : "반복 변경"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herhalingswijziging"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4175,6 +4451,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "반복 변경됨"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herhaling gewijzigd"
           }
         },
         "pt-BR" : {
@@ -4265,6 +4547,12 @@
             "value" : "반복 중단됨"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herhaling gestopt"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4351,6 +4639,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "반복: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herhaal: %@"
           }
         },
         "pt-BR" : {
@@ -4441,6 +4735,12 @@
             "value" : "규칙"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regel"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4527,6 +4827,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "규칙은 웹 앱과 마찬가지로 영어로 작성합니다: every day, every 2 weeks on monday, every 15th, every last friday, every 3 days after completion, every week for 10 times."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regels worden in het Engels geschreven, net als in de webapp: every day, every 2 weeks on monday, every 15th, every last friday, every 3 days after completion, every week for 10 times."
           }
         },
         "pt-BR" : {
@@ -4617,6 +4923,12 @@
             "value" : "반복 중단"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop herhaling"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4700,6 +5012,12 @@
           }
         },
         "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "every 2 weeks on monday"
+          }
+        },
+        "nl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "every 2 weeks on monday"

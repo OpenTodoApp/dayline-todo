@@ -57,6 +57,12 @@
             "value" : "${applicationName}에서 할 일 추가"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voeg een taak toe in ${applicationName}"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -143,6 +149,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName}에 할 일 추가"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voeg een taak toe aan ${applicationName}"
           }
         },
         "pt-BR" : {
@@ -233,6 +245,12 @@
             "value" : "${applicationName}에 할 일 기록"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leg een taak vast in ${applicationName}"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -319,6 +337,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName}에서 새로운 할 일"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieuwe taak in ${applicationName}"
           }
         },
         "pt-BR" : {
@@ -409,6 +433,12 @@
             "value" : "${applicationName}에서 오늘 열기"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Vandaag in ${applicationName}"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -495,6 +525,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName}에서 수신함 열기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open de Inbox in ${applicationName}"
           }
         },
         "pt-BR" : {
@@ -585,6 +621,12 @@
             "value" : "${applicationName}에서 내 수신함 보기"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon mijn Inbox in ${applicationName}"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -671,6 +713,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName}에서 오늘 할 일 보기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon de taken van vandaag in ${applicationName}"
           }
         },
         "pt-BR" : {

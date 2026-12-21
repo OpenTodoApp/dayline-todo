@@ -58,6 +58,12 @@
             "value" : "수신함 %1$lld개 · 오늘 %2$lld개"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld in Inbox · %2$lld vandaag"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -145,6 +151,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "작업 공간은 OpenTodo 웹 앱에서 만들고 관리하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maak en beheer werkruimtes in de OpenTodo-webapp."
           }
         },
         "pt-BR" : {
@@ -236,6 +248,12 @@
             "value" : "개인"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Persoonlijk"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -325,6 +343,12 @@
             "value" : "다른 작업 공간의 목록, 프로젝트, 레이블을 표시합니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toont de lijsten, projecten en labels van een andere werkruimte."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -412,6 +436,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "작업 공간"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Werkruimte"
           }
         },
         "pt-BR" : {

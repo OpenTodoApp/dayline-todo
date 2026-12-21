@@ -12,8 +12,8 @@ the Mac); there is no language switch in the app.
 - The current build includes English, German, Simplified Chinese (`zh-Hans`, issue #80),
   Spanish (`es`), French (`fr`), Italian (`it`), Brazilian Portuguese (`pt-BR`), Japanese (`ja`),
   Korean (`ko`), Traditional Chinese (`zh-Hant`), Arabic (`ar`), Hindi (`hi`), Russian
-  (`ru`) and Turkish (`tr`).
-- **Planned**: nl, pl. None of them is in a
+  (`ru`), Turkish (`tr`) and Dutch (`nl`).
+- **Planned**: pl. None of them is in a
   catalog yet. A language moves to shipped only together with its complete translation:
   Xcode builds every language any catalog contains, and a half-translated one would show a
   mix of it and English.
@@ -204,6 +204,20 @@ placeholder never takes a suffix, whose vowel would depend on the value: the suf
 fixed word instead (`%@ projesine`, `%@ tarihine kadar`) or the value follows a colon
 (`Taşındı: %@`). Ordinal weekday rules read “Her ayın ilk %@ günü” and “Her yıl %2$@ ayının ilk
 %1$@ günü”. The same web app terms and repeat-rule grammar as in Spanish stay in English.
+
+Conventions for Dutch: je / jij, imperatives for buttons and commands as Apple's nl interface
+writes them (Voeg taak toe, Open Instellingen, Annuleer, Bewaar, Verwijder, Gereed), Apple's nl
+terms (Instellingen Settings, Systeeminstellingen and Inlogonderdelen on the Mac, Opdrachten
+Shortcuts, Spotlight, sleutelhanger Keychain, badges, toetscombinatie keyboard shortcut,
+Kaarten / Apple Kaarten, slimme stapel Smart Stack, infovenster Inspector, Herstel / Opnieuw
+Undo / Redo, actieknop Action Button, navigatiekolom sidebar, bewaren to save), inloggen /
+uitloggen, “ ” quotes, and the feature names taak task (Voltooi to complete, voltooid done,
+Markeer als niet voltooid to reopen), project, sectie section, label, Inbox, Vandaag Today,
+Binnenkort Upcoming, Ooit Someday, Vanavond This Evening, vervaldatum due date, deadline,
+Wanneer When, Waar Where, Snel toevoegen Quick Add, Snelle invoer Quick Entry, tijdvak time
+sector. “It may have been deleted on another device” stays neutral (“Mogelijk is dit …”),
+since the item can be a task (de) or a label (het). The same web app terms and repeat-rule
+grammar as in Spanish stay in English.
 
 ## Not localized
 

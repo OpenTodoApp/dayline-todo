@@ -58,6 +58,12 @@
             "value" : "읽지 않음 %lld개"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ongelezen"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -145,6 +151,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "제목이 숨겨진 할 일"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een taak met een verborgen titel"
           }
         },
         "pt-BR" : {
@@ -236,6 +248,12 @@
             "value" : "전체"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -322,6 +340,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "닫기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sluit"
           }
         },
         "pt-BR" : {
@@ -412,6 +436,12 @@
             "value" : "모두 읽음으로 표시"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markeer alles als gelezen"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -498,6 +528,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "읽음으로 표시"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markeer als gelezen"
           }
         },
         "pt-BR" : {
@@ -588,6 +624,12 @@
             "value" : "알림 없음"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen meldingen"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -674,6 +716,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "읽지 않은 알림 없음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen ongelezen meldingen"
           }
         },
         "pt-BR" : {
@@ -765,6 +813,12 @@
             "value" : "알림"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meldingen"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -852,6 +906,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "할 일을 엽니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opent de taak"
           }
         },
         "pt-BR" : {
@@ -943,6 +1003,12 @@
             "value" : "미리 알림"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herinnering"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1030,6 +1096,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "시간이 지난 미리 알림과 공유된 할 일에서 다른 사람이 한 작업이 여기에 표시됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herinneringen waarvan de tijd voorbij is en wat anderen in gedeelde taken doen, verschijnen hier."
           }
         },
         "pt-BR" : {
@@ -1121,6 +1193,12 @@
             "value" : "보기"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1208,6 +1286,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "여기에 표시하려면 설정 › 알림에서 미리 알림이나 공유된 할 일 알림을 켜세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet herinneringen of meldingen over gedeelde taken aan in Instellingen › Meldingen om ze hier te zien."
           }
         },
         "pt-BR" : {
@@ -1299,6 +1383,12 @@
             "value" : "읽지 않음"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ongelezen"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1386,6 +1476,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "읽지 않음(%lld)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ongelezen (%lld)"
           }
         },
         "pt-BR" : {

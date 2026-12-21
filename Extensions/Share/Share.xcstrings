@@ -57,6 +57,12 @@
             "value" : "취소"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuleer"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -144,6 +150,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "복사됨"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gekopieerd"
           }
         },
         "pt-BR" : {
@@ -235,6 +247,12 @@
             "value" : "텍스트 복사"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopieer tekst"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -321,6 +339,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "수신함"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inbox"
           }
         },
         "pt-BR" : {
@@ -412,6 +436,12 @@
             "value" : "저장되지 않음"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet bewaard"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -498,6 +528,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "로그인 안 됨"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet ingelogd"
           }
         },
         "pt-BR" : {
@@ -589,6 +625,12 @@
             "value" : "메모"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notities"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -675,6 +717,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "저장할 항목 없음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niets om te bewaren"
           }
         },
         "pt-BR" : {
@@ -765,6 +813,12 @@
             "value" : "먼저 Dayline을 여세요"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open eerst Dayline"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -851,6 +905,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "다른 앱에서 할 일을 저장하려면 Dayline을 열고 로그인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Dayline en log in om taken uit andere apps te bewaren."
           }
         },
         "pt-BR" : {
@@ -941,6 +1001,12 @@
             "value" : "Dayline이 수신함에 추가하고 다음에 실행될 때 동기화합니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline voegt het toe aan je Inbox en synchroniseert het wanneer het weer actief is."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1029,6 +1095,12 @@
             "value" : "Dayline은 텍스트와 웹 페이지를 할 일로 저장할 수 있습니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline kan tekst en webpagina's als taken bewaren."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1115,6 +1187,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline이 업데이트되었습니다. 한 번 연 다음 다시 공유하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline is bijgewerkt. Open het één keer en deel daarna opnieuw."
           }
         },
         "pt-BR" : {
@@ -1206,6 +1284,12 @@
             "value" : "저장"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaar"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1293,6 +1377,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "할 일로 저장"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaar als taak"
           }
         },
         "pt-BR" : {
@@ -1384,6 +1474,12 @@
             "value" : "저장 위치"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaar in"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1471,6 +1567,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "맞게 줄이기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kort in zodat het past"
           }
         },
         "pt-BR" : {
@@ -1562,6 +1664,12 @@
             "value" : "줄이면 텍스트의 앞부분이 유지됩니다. 전체를 유지하려면 먼저 복사하세요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inkorten behoudt het begin van de tekst. Kopieer hem eerst om alles te behouden."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1649,6 +1757,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "메모가 너무 길어서 동기화할 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De notities zijn te lang om te synchroniseren."
           }
         },
         "pt-BR" : {
@@ -1740,6 +1854,12 @@
             "value" : "이 화면이 열려 있는 동안 로그인된 계정이 바뀌어 아무것도 저장되지 않았습니다. 텍스트를 복사한 다음 다시 공유하세요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het ingelogde account is gewijzigd terwijl dit open was, dus er is niets bewaard. Kopieer de tekst en deel daarna opnieuw."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1826,6 +1946,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "할 일을 저장할 수 없었습니다. 다시 시도하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De taak kon niet worden bewaard. Probeer het opnieuw."
           }
         },
         "pt-BR" : {
@@ -1917,6 +2043,12 @@
             "value" : "텍스트를 줄였습니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De tekst is ingekort."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2004,6 +2136,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "제목과 메모가 너무 길어서 동기화할 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De titel en notities zijn te lang om te synchroniseren."
           }
         },
         "pt-BR" : {
@@ -2095,6 +2233,12 @@
             "value" : "제목이 너무 길어서 동기화할 수 없습니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De titel is te lang om te synchroniseren."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2182,6 +2326,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "제목"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titel"
           }
         },
         "pt-BR" : {

@@ -57,6 +57,12 @@
             "value" : "할 일 %lld개 선택됨"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld taken geselecteerd"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -143,6 +149,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "할 일 메뉴나 컨텍스트 메뉴에서 동작을 선택하면 모두에 적용됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies een actie in het menu Taak of het contextuele menu om die op alle taken toe te passen."
           }
         },
         "pt-BR" : {
@@ -233,6 +245,12 @@
             "value" : "할 일 %lld개 완료됨"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld taken voltooid"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -319,6 +337,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "반복 할 일을 완료하려면 서버에 연결되어 있어야 합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een herhalende taak voltooien vereist een verbinding met je server."
           }
         },
         "pt-BR" : {
@@ -409,6 +433,12 @@
             "value" : "변경 사항 %lld개를 저장할 수 없음"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kan %lld wijzigingen niet bewaren"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -495,6 +525,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "할 일 %lld개 삭제됨"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld taken verwijderd"
           }
         },
         "pt-BR" : {
@@ -585,6 +621,12 @@
             "value" : "할 일 %lld개를 미완료로 표시함"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld taken gemarkeerd als niet voltooid"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -671,6 +713,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "할 일 %lld개 이동 위치"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verplaats %lld taken naar"
           }
         },
         "pt-BR" : {

@@ -58,6 +58,12 @@
             "value" : "기한 시간이 다가온 할 일을 스마트 스택에 표시합니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een taak die binnenkort vervalt, in de slimme stapel."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -145,6 +151,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "기차표 예매하기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treinkaartje boeken"
           }
         },
         "pt-BR" : {
@@ -236,6 +248,12 @@
             "value" : "수신함에 할 일을 받아쓰세요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dicteer een taak voor je Inbox."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -323,6 +341,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "수신함에 받아쓰기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dicteer naar Inbox"
           }
         },
         "pt-BR" : {
@@ -414,6 +438,12 @@
             "value" : "기한"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vervalt"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -501,6 +531,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "곧 기한"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vervalt binnenkort"
           }
         },
         "pt-BR" : {
@@ -592,6 +628,12 @@
             "value" : "새로운 할 일"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieuwe taak"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -679,6 +721,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "할 일"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taak"
           }
         },
         "pt-BR" : {
@@ -770,6 +818,12 @@
             "value" : "오늘"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vandaag"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -859,6 +913,12 @@
             "value" : "화분에 물 주기"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planten water geven"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -946,6 +1006,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "오늘의 미완료 할 일입니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je open taken voor vandaag."
           }
         },
         "pt-BR" : {

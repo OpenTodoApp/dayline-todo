@@ -57,6 +57,12 @@
             "value" : "캘린더에서 선택한 날짜에 시간을 적용합니다"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Past de tijd toe op de dag die in de kalender is geselecteerd"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -143,6 +149,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "취소"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuleer"
           }
         },
         "pt-BR" : {
@@ -233,6 +245,12 @@
             "value" : "날짜 선택…"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies een datum…"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -319,6 +337,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "날짜"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datum"
           }
         },
         "pt-BR" : {
@@ -409,6 +433,12 @@
             "value" : "완료"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gereed"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -495,6 +525,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "기한 제거됨"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vervaldatum verwijderd"
           }
         },
         "pt-BR" : {
@@ -586,6 +622,12 @@
             "value" : "시간 포함"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neem tijd op"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -672,6 +714,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "모두 오늘로 이동"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verplaats alles naar Vandaag"
           }
         },
         "pt-BR" : {
@@ -763,6 +811,12 @@
             "value" : "날짜로 이동"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verplaats naar datum"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -849,6 +903,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "다음 주로 이동"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verplaats naar volgende week"
           }
         },
         "pt-BR" : {
@@ -939,6 +999,12 @@
             "value" : "언젠가로 이동"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verplaats naar Ooit"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1025,6 +1091,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "오늘 저녁으로 이동"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verplaats naar Vanavond"
           }
         },
         "pt-BR" : {
@@ -1115,6 +1187,12 @@
             "value" : "오늘로 이동"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verplaats naar Vandaag"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1203,6 +1281,12 @@
             "value" : "내일로 이동"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verplaats naar Morgen"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1289,6 +1373,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "주말로 이동"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verplaats naar het weekend"
           }
         },
         "pt-BR" : {
@@ -1380,6 +1470,12 @@
             "value" : "%@(으)로 이동됨"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verplaatst naar %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1466,6 +1562,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "다음 주로 이동됨"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verplaatst naar volgende week"
           }
         },
         "pt-BR" : {
@@ -1556,6 +1658,12 @@
             "value" : "언젠가로 이동됨"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verplaatst naar Ooit"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1642,6 +1750,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "오늘 저녁으로 이동됨"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verplaatst naar Vanavond"
           }
         },
         "pt-BR" : {
@@ -1732,6 +1846,12 @@
             "value" : "오늘로 이동됨"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verplaatst naar Vandaag"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1818,6 +1938,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "내일로 이동됨"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verplaatst naar Morgen"
           }
         },
         "pt-BR" : {
@@ -1908,6 +2034,12 @@
             "value" : "주말로 이동됨"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verplaatst naar het weekend"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1994,6 +2126,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "다음 주"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volgende week"
           }
         },
         "pt-BR" : {
@@ -2084,6 +2222,12 @@
             "value" : "날짜 없음"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen datum"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2170,6 +2314,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "기한이 지난 할 일을 한 번에 모두 계획합니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plant alle achterstallige taken in één keer"
           }
         },
         "pt-BR" : {
@@ -2260,6 +2410,12 @@
             "value" : "기한 제거"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwijder vervaldatum"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2346,6 +2502,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "일정 변경"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan opnieuw"
           }
         },
         "pt-BR" : {
@@ -2436,6 +2598,12 @@
             "value" : "모두 일정 변경…"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan alles opnieuw…"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2522,6 +2690,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "캘린더로 스크롤합니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scrolt naar de kalender"
           }
         },
         "pt-BR" : {
@@ -2612,6 +2786,12 @@
             "value" : "날짜 설정"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stel datum in"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2698,6 +2878,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "언젠가"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ooit"
           }
         },
         "pt-BR" : {
@@ -2788,6 +2974,12 @@
             "value" : "언젠가는 할 일을 보류합니다. 날짜를 지정할 때까지 오늘과 수신함에서 빠집니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ooit zet een taak opzij: hij verdwijnt uit Vandaag en de Inbox tot je hem een datum geeft."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2874,6 +3066,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "오늘 저녁"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vanavond"
           }
         },
         "pt-BR" : {
@@ -2964,6 +3162,12 @@
             "value" : "시간"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tijd"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3050,6 +3254,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "오늘"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vandaag"
           }
         },
         "pt-BR" : {
@@ -3140,6 +3350,12 @@
             "value" : "내일"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morgen"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3226,6 +3442,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "주말"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekend"
           }
         },
         "pt-BR" : {
@@ -3316,6 +3538,12 @@
             "value" : "일정"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wanneer"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3402,6 +3630,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "일정…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wanneer…"
           }
         },
         "pt-BR" : {

@@ -57,6 +57,12 @@
             "value": "%@에 대한 동작"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acties voor %@"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -143,6 +149,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "사본이 수신함에 복원됨"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopie hersteld naar Inbox"
           }
         },
         "pt-BR": {
@@ -233,6 +245,12 @@
             "value": "항목을 복원할 수 없음"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kan onderdeel niet herstellen"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -319,6 +337,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ 삭제됨"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ verwijderd"
           }
         },
         "pt-BR": {
@@ -409,6 +433,12 @@
             "value": "암호화된 항목"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versleuteld onderdeel"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -495,6 +525,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "항목 복원됨"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onderdeel hersteld"
           }
         },
         "pt-BR": {
@@ -585,6 +621,12 @@
             "value": "휴지통 불러오는 중…"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prullenmand laden…"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -671,6 +713,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "확인"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
           }
         },
         "pt-BR": {
@@ -761,6 +809,12 @@
             "value": "프로젝트"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Project"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -847,6 +901,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "복원"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herstel"
           }
         },
         "pt-BR": {
@@ -937,6 +997,12 @@
             "value": "사본을 수신함에 복원"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herstel een kopie naar Inbox"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1023,6 +1089,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "할 일"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taak"
           }
         },
         "pt-BR": {
@@ -1113,6 +1185,12 @@
             "value": "이 항목은 더 이상 복원할 수 없었습니다. 휴지통을 확인하고 다시 시도하세요."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit onderdeel kon niet meer worden hersteld. Controleer de prullenmand en probeer het opnieuw."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1199,6 +1277,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "휴지통"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prullenmand"
           }
         },
         "pt-BR": {
@@ -1289,6 +1373,12 @@
             "value": "휴지통이 비어 있음"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prullenmand is leeg"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1375,6 +1465,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "휴지통을 사용할 수 없음"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prullenmand is niet beschikbaar"
           }
         },
         "pt-BR": {
@@ -1465,6 +1561,12 @@
             "value": "제목 없는 항목"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naamloos onderdeel"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1551,6 +1653,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "역할상 이 항목을 복원할 수 없습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je rol staat niet toe dat je dit onderdeel herstelt."
           }
         },
         "pt-BR": {

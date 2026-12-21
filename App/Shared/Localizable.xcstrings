@@ -57,6 +57,12 @@
             "value": "출처"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herkomst"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -143,6 +149,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "암호화된 출처"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versleutelde herkomst"
           }
         },
         "pt-BR": {
@@ -233,6 +245,12 @@
             "value": "이메일"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-mail"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -319,6 +337,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "가져오기"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import"
           }
         },
         "pt-BR": {
@@ -409,6 +433,12 @@
             "value": "양식"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formulier"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -495,6 +525,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "메모"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notitie"
           }
         },
         "pt-BR": {
@@ -585,6 +621,12 @@
             "value": "이슈"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probleem"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -673,6 +715,12 @@
             "value": "링크"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Link"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -759,6 +807,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "오늘 할 일을 모두 마쳤습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles gedaan voor vandaag."
           }
         },
         "pt-BR": {
@@ -969,6 +1023,24 @@
             }
           }
         },
+        "nl": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld te sorteren"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld te sorteren"
+                }
+              }
+            }
+          }
+        },
         "pt-BR": {
           "variations": {
             "plural": {
@@ -1117,6 +1189,12 @@
             "value": "계정"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1203,6 +1281,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "계정 및 설정"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account en instellingen"
           }
         },
         "pt-BR": {
@@ -1293,6 +1377,12 @@
             "value": "완료됨: %@"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voltooid: %@"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1379,6 +1469,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "연결"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbinding"
           }
         },
         "pt-BR": {
@@ -1469,6 +1565,12 @@
             "value": "완료"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gereed"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1555,6 +1657,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "기한 변경됨"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vervaldatum gewijzigd"
           }
         },
         "pt-BR": {
@@ -1645,6 +1753,12 @@
             "value": "수신함"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inbox"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1731,6 +1845,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "다른 기기에서 삭제되었을 수 있습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mogelijk is dit op een ander apparaat verwijderd."
           }
         },
         "pt-BR": {
@@ -1821,6 +1941,12 @@
             "value": "마지막 동기화"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laatst gesynchroniseerd"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1907,6 +2033,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "미완료로 표시됨: %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemarkeerd als niet voltooid: %@"
           }
         },
         "pt-BR": {
@@ -1997,6 +2129,12 @@
             "value": "%@(으)로 이동됨"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verplaatst naar %@"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2083,6 +2221,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "아직 안 함"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nog niet"
           }
         },
         "pt-BR": {
@@ -2173,6 +2317,12 @@
             "value": "메모"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notities"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2259,6 +2409,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "메모 변경됨"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notities gewijzigd"
           }
         },
         "pt-BR": {
@@ -2349,6 +2505,12 @@
             "value": "기한 지남"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Achterstallig"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2435,6 +2597,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "우선순위 제거됨"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prioriteit verwijderd"
           }
         },
         "pt-BR": {
@@ -2525,6 +2693,12 @@
             "value": "우선순위가 %lld(으)로 설정됨"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prioriteit ingesteld op %lld"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2611,6 +2785,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "프로젝트"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projecten"
           }
         },
         "pt-BR": {
@@ -2701,6 +2881,12 @@
             "value": "이 반복 할 일의 날짜는 OpenTodo 웹 앱에서 제거하세요."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwijder de datum van deze herhalende taak in de OpenTodo-webapp."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2787,6 +2973,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "프로젝트에서 제거됨"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwijderd uit project"
           }
         },
         "pt-BR": {
@@ -2877,6 +3069,12 @@
             "value": "검색"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoek"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2963,6 +3161,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "서버"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server"
           }
         },
         "pt-BR": {
@@ -3053,6 +3257,12 @@
             "value": "서버 버전"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serverversie"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -3139,6 +3349,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "설정"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instellingen"
           }
         },
         "pt-BR": {
@@ -3229,6 +3445,12 @@
             "value": "로그아웃…"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log uit…"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -3315,6 +3537,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이번 회차 건너뛰기"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sla herhaling over"
           }
         },
         "pt-BR": {
@@ -3405,6 +3633,12 @@
             "value": "건너뜀: %@"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overgeslagen: %@"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -3491,6 +3725,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "동기화"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synchronisatie"
           }
         },
         "pt-BR": {
@@ -3581,6 +3821,12 @@
             "value": "동기화 문제"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synchronisatieprobleem"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -3667,6 +3913,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "할 일"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taak"
           }
         },
         "pt-BR": {
@@ -3757,6 +4009,12 @@
             "value": "할 일을 사용할 수 없음"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taak niet beschikbaar"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -3843,6 +4101,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "해당 날짜에 이미 이 반복 할 일의 회차가 있습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Op die datum staat al een herhaling van deze herhalende taak."
           }
         },
         "pt-BR": {
@@ -3933,6 +4197,12 @@
             "value": "오늘 저녁"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vanavond"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -4019,6 +4289,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 앱에서는 아직 이 변경을 할 수 없습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze app kan deze wijziging nog niet maken."
           }
         },
         "pt-BR": {
@@ -4109,6 +4385,12 @@
             "value": "이 반복 할 일에는 날짜가 없습니다. OpenTodo 웹 앱에서 완료하세요."
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze herhalende taak heeft geen datum. Voltooi hem in de OpenTodo-webapp."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -4195,6 +4477,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 반복 할 일에 아직 미완료 회차가 있습니다. OpenTodo 웹 앱에서 변경하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze herhalende taak heeft nog open herhalingen. Wijzig hem in de OpenTodo-webapp."
           }
         },
         "pt-BR": {
@@ -4285,6 +4573,12 @@
             "value": "제목"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titel"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -4371,6 +4665,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "제목 변경됨"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titel gewijzigd"
           }
         },
         "pt-BR": {
@@ -4461,6 +4761,12 @@
             "value": "오늘"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vandaag"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -4547,6 +4853,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "실행 취소"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herstel"
           }
         },
         "pt-BR": {
@@ -4637,6 +4949,12 @@
             "value": "예정"
           }
         },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Binnenkort"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -4723,6 +5041,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "할 일은 서버에 그대로 남습니다. 이 기기는 로그인 정보와 사본을 지웁니다. 아직 전송되지 않은 변경 사항이 있으면 먼저 확인합니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je taken blijven op je server. Dit apparaat vergeet je inloggegevens en zijn kopie; als er nog wijzigingen niet zijn verstuurd, wordt het je eerst gevraagd."
           }
         },
         "pt-BR": {

@@ -57,6 +57,12 @@
             "value" : "%lld개 더 있음"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog %lld"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -143,6 +149,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "계정"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account"
           }
         },
         "pt-BR" : {
@@ -233,6 +245,12 @@
             "value" : "할 일 추가"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voeg taak toe"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -319,6 +337,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 기준"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stand van %@"
           }
         },
         "pt-BR" : {
@@ -410,6 +434,12 @@
             "value" : "우유 사기"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melk kopen"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -497,6 +527,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "배관공에게 전화하기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loodgieter bellen"
           }
         },
         "pt-BR" : {
@@ -587,6 +623,12 @@
             "value" : "할 일 완료"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voltooi taak"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -673,6 +715,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "할 일 다시 열기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heropen taak"
           }
         },
         "pt-BR" : {
@@ -763,6 +811,12 @@
             "value" : "‘%@’ 완료하기"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voltooi “%@”"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -849,6 +903,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "완료됨"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voltooid"
           }
         },
         "pt-BR" : {
@@ -939,6 +999,12 @@
             "value" : "할 일을 미완료로 표시"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markeer taak als niet voltooid"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1025,6 +1091,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "‘%@’을(를) 미완료로 표시"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markeer “%@” als niet voltooid"
           }
         },
         "pt-BR" : {
@@ -1115,6 +1187,12 @@
             "value" : "새로운 할 일"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieuwe taak"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1201,6 +1279,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "여기에 오늘을 표시하려면 Dayline을 여세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Dayline om Vandaag hier te tonen."
           }
         },
         "pt-BR" : {
@@ -1291,6 +1375,12 @@
             "value" : "오늘을 업데이트하려면 앱을 여세요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open de app om Vandaag bij te werken."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1377,6 +1467,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "새로운 할 일을 바로 입력할 수 있도록 Dayline을 엽니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opent Dayline met een nieuwe taak, klaar om te typen."
           }
         },
         "pt-BR" : {
@@ -1468,6 +1564,12 @@
             "value" : "한 주 계획 세우기"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Week plannen"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1554,6 +1656,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "반복"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herhaalt"
           }
         },
         "pt-BR" : {
@@ -1644,6 +1752,12 @@
             "value" : "오늘 할 일을 표시하고 완료할 수 있습니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toont de taken van vandaag en laat je ze voltooien."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1730,6 +1844,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "오늘을 보려면 Dayline에 로그인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log in bij Dayline om Vandaag te zien."
           }
         },
         "pt-BR" : {
@@ -1820,6 +1940,12 @@
             "value" : "할 일"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taak"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1906,6 +2032,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "오늘"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vandaag"
           }
         },
         "pt-BR" : {
@@ -1995,6 +2127,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "화분에 물 주기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planten water geven"
           }
         },
         "pt-BR" : {
