@@ -536,10 +536,64 @@ private struct ShortcutsSettings: View {
 
 // MARK: - Appearance
 
+private struct StartPagePicker: View {
+    @Environment(\.repository) private var repository
+    @Environment(\.locale) private var locale
+    @AppStorage private var stored: String
+    @State private var rows: [ProjectRow] = []
+
+    init(owner: RouteOwner) {
+        _stored = AppStorage(wrappedValue: SidebarItem.today.rawValue, StartPage.key(for: owner))
+    }
+
+    private var selection: Binding<SidebarItem> {
+        Binding(
+            get: { StartPage.available(SidebarItem(rawValue: stored) ?? .today, in: rows) },
+            set: { stored = $0.rawValue })
+    }
+
+    var body: some View {
+        Section {
+            Picker(selection: selection) {
+                Text("Today").tag(SidebarItem.today)
+                Text("Inbox").tag(SidebarItem.inbox)
+                Text("Upcoming").tag(SidebarItem.upcoming)
+                Text("Projects").tag(SidebarItem.projects)
+                TeamText.assignedToMe.tag(SidebarItem.assigned)
+                FiltersText.title.tag(SidebarItem.filters)
+                ReportingText.title.tag(SidebarItem.reporting)
+                CompletedText.title.tag(SidebarItem.completed)
+                TrashScreen.title.tag(SidebarItem.trash)
+                if !rows.isEmpty {
+                    Section("Projects") {
+                        ForEach(rows) { row in
+                            let name = StructureNamePresentation.text(.project, row.project.name, locale: locale)
+                            Text(verbatim: String(repeating: "  ", count: row.depth) + name)
+                                .tag(SidebarItem.project(row.id))
+                        }
+                    }
+                }
+            } label: {
+                Text("Start page", tableName: "Settings")
+            }
+            .accessibilityIdentifier("settings-start-page")
+        } footer: {
+            Text("Applies to new windows on this device. Existing windows reopen where you left off.", tableName: "Settings")
+        }
+        .task {
+            for await projects in repository.projects() {
+                rows = ProjectsModel.hierarchy(of: projects.active)
+            }
+        }
+    }
+}
+
 private struct AppearanceSettings: View {
+    @Environment(\.routeOwner) private var owner
     @AppStorage(AccentPreference.key) private var accent = AccentColorChoice.default
 
     var body: some View {
+        StartPagePicker(owner: owner)
         TextSizeSettings()
         Section {
             #if os(macOS)

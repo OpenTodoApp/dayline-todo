@@ -14,6 +14,8 @@ struct MacSettingsView: View {
     var body: some View {
         MacSettingsContent(repository: accounts.repository, gate: accounts.gate, onboarding: accounts.onboarding)
             .id(accounts.repositoryID)
+            .environment(\.repository, accounts.repository)
+            .environment(\.routeOwner, RouteOwner(accounts))
             .environment(\.liveUpdates, accounts.liveUpdates)
             .appAccent()
     }

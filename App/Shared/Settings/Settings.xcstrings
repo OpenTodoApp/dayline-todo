@@ -1,6 +1,38 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Start page": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Startseite"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start page"
+          }
+        }
+      }
+    },
+    "Applies to new windows on this device. Existing windows reopen where you left off.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gilt für neue Fenster auf diesem Gerät. Vorhandene Fenster öffnen sich wieder an der letzten Stelle."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Applies to new windows on this device. Existing windows reopen where you left off."
+          }
+        }
+      }
+    },
     "Test purchase complete. You haven’t been charged.": {
       "localizations": {
         "de": {

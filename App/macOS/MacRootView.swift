@@ -20,7 +20,7 @@ struct MacRootView: View {
     @Environment(\.taskEditDrafts) private var editDrafts
 
     // Only the scene root has a restoration store. AppKit hosts supply their own bindings.
-    @SceneStorage("mac.sidebar") private var storedSidebar = SidebarItem.today.rawValue
+    @SceneStorage("mac.sidebar") private var storedSidebar = ""
     @SceneStorage("mac.inspector") private var showsInspector = true
     @SceneStorage("mac.sidebarHidden") private var hidesSidebar = false
 
@@ -559,15 +559,16 @@ struct MacShell: View {
         // A project is only restored for the owner that stored it (issue #54): another
         // account's project with the same ID is never opened in its place.
         let restored = SidebarItem.restoring(storedSidebar, for: lists.owner)
-        if case let .project(id) = restored.item {
+        let item = storedSidebar.isEmpty ? StartPage.choice(for: lists.owner) : restored.item
+        if case let .project(id) = item {
             // A project stream itself is unfiltered. Wait for the scoped project
             // directory before opening a saved project, even for the same owner.
             pendingProject = id
             if lists.projects.hasLoaded { restorePendingProject() }
             return
         }
-        sidebarSelection = restored.item
-        if restored.outcome != .restored { storedSidebar = restored.item.stored(for: lists.owner) }
+        sidebarSelection = item
+        if restored.outcome != .restored { storedSidebar = item.stored(for: lists.owner) }
     }
 
     /// The sidebar as the user left it in this window (audit F-11); the UI tests' fresh
@@ -586,7 +587,11 @@ struct MacShell: View {
 
     private func restorePendingProject() {
         guard let id = pendingProject else { return }
-        select(lists.projects.project(id) == nil ? .today : .project(id))
+        if storedSidebar.isEmpty {
+            select(StartPage.available(.project(id), in: lists.projects.rows))
+        } else {
+            select(lists.projects.project(id) == nil ? .today : .project(id))
+        }
     }
 
     private func observeProject() async {
