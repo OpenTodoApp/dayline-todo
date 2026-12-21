@@ -33,6 +33,24 @@
             "value" : "Completa"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了にする"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완료하기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concluir"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -71,6 +89,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le notifiche di Dayline sono disattivate nelle Impostazioni di sistema."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システムの設定で Dayline の通知がオフになっています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시스템 설정에서 Dayline의 알림이 꺼져 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As notificações do Dayline estão desativadas nos Ajustes do sistema."
           }
         },
         "zh-Hans" : {
@@ -113,6 +149,24 @@
             "value" : "Apri"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "열기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -151,6 +205,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Promemoria di Dayline"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline のリマインダー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 미리 알림"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lembrete do Dayline"
           }
         },
         "zh-Hans" : {
@@ -193,6 +265,24 @@
             "value" : "Promemoria"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リマインダー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미리 알림"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lembretes"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -231,6 +321,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "I promemoria dei prossimi 7 giorni arrivano come notifiche dopo che questo dispositivo si è sincronizzato. Senza titoli, indicano solo “Promemoria di Dayline” e l’orario, e le notifiche sulle attività condivise indicano solo “Un’attività condivisa”."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今後7日間のリマインダーは、このデバイスが同期すると通知として届きます。タイトルなしの場合は「Dayline のリマインダー」と期日の時刻だけが表示され、共有タスクに関する通知は「共有タスク」とだけ表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앞으로 7일간의 미리 알림은 이 기기가 동기화되면 알림으로 도착합니다. 제목이 없으면 ‘Dayline 미리 알림’과 기한 시간만 표시되고, 공유된 할 일에 대한 알림은 ‘공유된 할 일’만 표시됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os lembretes dos próximos 7 dias chegam como notificações depois que este dispositivo sincronizar. Sem títulos, eles dizem apenas “Lembrete do Dayline” e o horário, e as notificações sobre tarefas compartilhadas dizem apenas “Uma tarefa compartilhada”."
           }
         },
         "zh-Hans" : {
@@ -273,6 +381,24 @@
             "value" : "Mostra i titoli delle attività"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タスクのタイトルを表示"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "할 일 제목 표시"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar títulos das tarefas"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -311,6 +437,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossibile completare “%@”"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」を完了できませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’을(를) 완료할 수 없음"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível concluir “%@”"
           }
         },
         "zh-Hans" : {
@@ -353,6 +497,24 @@
             "value" : "Impossibile completare l’attività"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タスクを完了できませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "할 일을 완료할 수 없음"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível concluir a tarefa"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -391,6 +553,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Per completare un’attività ripetuta serve una connessione al tuo server. Apri Dayline per riprovare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "繰り返しタスクを完了するにはサーバへの接続が必要です。Dayline を開いてもう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "반복 할 일을 완료하려면 서버에 연결되어 있어야 합니다. Dayline을 열어 다시 시도하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concluir uma tarefa recorrente precisa de conexão com o seu servidor. Abra o Dayline para tentar novamente."
           }
         },
         "zh-Hans" : {
@@ -433,6 +613,24 @@
             "value" : "La ricorrenza di questo promemoria è già stata completata, saltata o spostata. Non è stato completato nulla."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このリマインダーの回はすでに完了、スキップ、または移動されています。何も完了されませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 미리 알림의 회차가 이미 완료되었거나 건너뛰었거나 이동되었습니다. 아무것도 완료되지 않았습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ocorrência deste lembrete já foi concluída, pulada ou movida. Nada foi concluído."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -471,6 +669,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Numero di Oggi nel Dock"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dock に今日の件数を表示"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dock에 오늘 개수 표시"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contagem de Hoje no Dock"
           }
         },
         "zh-Hans" : {
@@ -513,6 +729,24 @@
             "value" : "Numero di Oggi sull’icona dell’app"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App アイコンに今日の件数を表示"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱 아이콘에 오늘 개수 표시"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contagem de Hoje no ícone do app"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -551,6 +785,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Consenti notifiche"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知を許可"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알림 허용"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir Notificações"
           }
         },
         "zh-Hans" : {
@@ -593,6 +845,24 @@
             "value" : "I badge di Dayline sono disattivati nelle Impostazioni di sistema."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システムの設定で Dayline のバッジがオフになっています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시스템 설정에서 Dayline의 배지가 꺼져 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os indicadores do Dayline estão desativados nos Ajustes do sistema."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -633,6 +903,24 @@
             "value" : "Il numero richiede l’autorizzazione per le notifiche. Dayline chiede avvisi, suoni e badge in un’unica domanda."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "件数を表示するには通知の許可が必要です。Dayline は通知、サウンド、バッジを1回の確認でまとめて求めます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "개수를 표시하려면 알림 권한이 필요합니다. Dayline은 알림, 사운드, 배지를 한 번에 요청합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A contagem precisa de permissão para notificações. O Dayline pede alertas, sons e indicadores em uma só pergunta."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -671,6 +959,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostra quante attività ci sono in Oggi, incluse quelle in ritardo. Cambia dopo ogni modifica e sincronizzazione, e all’inizio di ogni nuovo giorno."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "期限切れを含め、「今日」に表示されているタスクの数を示します。変更や同期のたび、そして新しい日が始まったときに更新されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기한이 지난 할 일을 포함해 오늘에 있는 할 일 수를 표시합니다. 변경과 동기화가 있을 때마다, 그리고 새로운 날이 시작될 때 바뀝니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra quantas tarefas a lista Hoje contém, incluindo as atrasadas. Ela muda a cada alteração e sincronização, e quando um novo dia começa."
           }
         },
         "zh-Hans" : {
@@ -714,6 +1020,24 @@
             "value" : "Posticipa 10 min"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10分後に再通知"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10분 후 다시 알림"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adiar 10 min"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -753,6 +1077,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Posticipa 1 ora"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1時間後に再通知"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1시간 후 다시 알림"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adiar 1 Hora"
           }
         },
         "zh-Hans" : {
@@ -796,6 +1138,24 @@
             "value" : "Domani mattina"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明日の朝"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내일 아침"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amanhã de Manhã"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -834,6 +1194,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oggi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoje"
           }
         },
         "zh-Hans" : {
@@ -876,6 +1254,24 @@
             "value" : "Domani"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明日"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내일"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amanhã"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -914,6 +1310,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In arrivo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "受信箱"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수신함"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrada"
           }
         },
         "zh-Hans" : {

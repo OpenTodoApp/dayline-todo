@@ -35,6 +35,24 @@
             "value" : "Dayline"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -72,6 +90,24 @@
           }
         },
         "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline"
@@ -118,6 +154,24 @@
             "value" : "Dayline mostra gli eventi dei tuoi calendari sopra le tue attività in Oggi e In programma. Li legge soltanto, su questo dispositivo, e non li invia mai da nessuna parte."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline は、カレンダーのイベントを「今日」と「予定」のタスクの上に表示します。このデバイス上で読み取るだけで、どこにも送信しません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline은 캘린더 이벤트를 오늘 및 예정의 할 일 위에 표시합니다. 이 기기에서 읽기만 하며 어디에도 전송하지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Dayline mostra os eventos dos seus calendários acima das suas tarefas em Hoje e Próximas. Ele apenas os lê, neste dispositivo, e nunca os envia a lugar nenhum."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -157,6 +211,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline si connette al server OpenTodo che scegli sulla tua rete locale per sincronizzare le tue attività."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline は、タスクを同期するためにローカルネットワーク上の指定した OpenTodo サーバに接続します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline은 할 일을 동기화하기 위해 로컬 네트워크에서 선택한 OpenTodo 서버에 연결합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Dayline se conecta ao servidor OpenTodo que você escolher na sua rede local para sincronizar suas tarefas."
           }
         },
         "zh-Hans" : {
@@ -200,6 +272,24 @@
             "value" : "I promemoria di luogo richiedono “Sempre” per attivarsi quando arrivi in un luogo o lo lasci mentre Dayline è chiusa. La tua posizione resta su questo dispositivo e non viene mai inviata al tuo server."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline を閉じているときに場所に到着した、または場所を離れたことを場所のリマインダーで通知するには「常に」が必要です。位置情報はこのデバイスにとどまり、サーバには送信されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline이 닫혀 있을 때 장소에 도착하거나 떠나면 위치 기반 미리 알림을 보내려면 ‘항상’ 권한이 필요합니다. 위치는 이 기기에만 남으며 서버로 전송되지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os lembretes por localização precisam de “Sempre” para disparar quando você chega a um lugar ou sai dele com o Dayline fechado. Sua posição fica neste dispositivo e nunca é enviada ao seu servidor."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -239,6 +329,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline usa la tua posizione solo per i promemoria di luogo, per accorgersi di quando arrivi in un luogo o lo lasci. La tua posizione resta su questo dispositivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline は、場所への到着や場所からの出発を検知する場所のリマインダーにのみ位置情報を使用します。位置情報はこのデバイスにとどまります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline은 장소에 도착하거나 떠나는 것을 알아차리기 위해 위치 기반 미리 알림에만 위치를 사용합니다. 위치는 이 기기에만 남습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Dayline usa sua localização apenas para lembretes por localização, para perceber quando você chega a um lugar ou sai dele. Sua posição fica neste dispositivo."
           }
         },
         "zh-Hans" : {
