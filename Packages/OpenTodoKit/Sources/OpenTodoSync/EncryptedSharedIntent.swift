@@ -89,9 +89,10 @@ package struct SharedIntent: Codable, Hashable, Sendable {
     package let origin: SharingOrigin
     /// Unix milliseconds.
     package let recordedAt: Int64
-    /// Set once fresh memberships no longer listed the project, or named another owner, after
-    /// this intent was recorded. A revoked intent never authorizes again, even after a new
-    /// invitation: the edit has to be confirmed anew.
+    /// Set once fresh memberships no longer listed the project, named another owner, or gave
+    /// this account a role that may not write this op, after this intent was recorded. A
+    /// revoked intent never authorizes again, even after a new invitation or role: the edit
+    /// has to be confirmed anew.
     package internal(set) var revokedAt: Int64?
 
     /// Whether `op` is exactly the op this intent was recorded for.
@@ -246,7 +247,8 @@ package struct SharedScopeAuthorization: Sendable, Equatable {
 /// personal is refused too: its scope changed while it waited.
 ///
 /// **Reconciling.** ``reconcile(account:observation:in:)`` drops intents of ops no longer
-/// queued and revokes, for good, intents whose project an observation no longer lists.
+/// queued and revokes, for good, intents whose project an observation no longer lists, lists
+/// with another owner, or with a role that may no longer write the op.
 package enum SharedIntentLedger {
     /// The `sync_meta` key.
     package static let key = "encrypted_shared_intents"
@@ -579,15 +581,23 @@ package enum SharedIntentLedger {
                 guard let entry = projects[intent.projectID] else { return .projectRevoked }
                 guard let owner = entry.ownerID, owner == intent.ownerID else { return .ownerChanged }
                 guard let role = entry.role.map({ ProjectRole($0) }) else { return .roleInsufficient }
-                switch role {
-                case .owner: return nil
-                case .admin:
-                    return intent.entity.kind == "project" && intent.field == "deleted_at" ? .roleInsufficient : nil
-                case .editor: return intent.entity.kind == "project" ? .roleInsufficient : nil
-                case .viewer: return intent.entity.kind == "comment" ? nil : .roleInsufficient
-                default: return .roleInsufficient
-                }
+                return SharedIntentLedger.mayWrite(role, intent) ? nil : .roleInsufficient
             }
+        }
+    }
+
+    /// The roles whose permissions this client knows; any other role (or none) never writes.
+    private static let knownRoles: Set<ProjectRole> = [.owner, .admin, .editor, .viewer]
+
+    /// Whether `role` may send the op of `intent` to its project: the same rule on every
+    /// attempt and when an observation revokes an intent.
+    private static func mayWrite(_ role: ProjectRole, _ intent: SharedIntent) -> Bool {
+        switch role {
+        case .owner: return true
+        case .admin: return !(intent.entity.kind == "project" && intent.field == "deleted_at")
+        case .editor: return intent.entity.kind != "project"
+        case .viewer: return intent.entity.kind == "comment"
+        default: return false
         }
     }
 
@@ -603,9 +613,13 @@ package enum SharedIntentLedger {
     }
 
     /// Drops intents of ops no longer queued (acknowledged, undone or replaced) and of other
-    /// accounts, and revokes intents whose project `observation` no longer lists or lists
-    /// with another owner. Call it in the write transaction that applies an answer of this
-    /// account, with that answer's observation, and on opening the account without one.
+    /// accounts, and revokes intents whose project `observation` no longer lists, lists
+    /// with another owner, or lists with a known role that may not write the intent's op
+    /// (the rule ``authorize(_:resolution:pending:account:observation:now:maximumAge:in:)``
+    /// applies). Only an observation of this account's user, with well-formed entries and
+    /// made no earlier than the intent was recorded, revokes anything. Call it in the write
+    /// transaction that applies an answer of this account, with that answer's observation,
+    /// and on opening the account without one.
     @discardableResult
     package static func reconcile(
         account: SharedIntentAccount, observation: MembershipObservation?, in tx: any LocalStoreTransaction
@@ -643,7 +657,12 @@ package enum SharedIntentLedger {
                 let projects = observation.projects, observation.observedAt >= intent.recordedAt
             else { continue }
             let entry = projects[intent.projectID]
-            if entry == nil || entry?.ownerID != intent.ownerID {
+            // A known role that may no longer write this op revokes it too, so that a later
+            // regrant never re-authorizes the edit silently. No role or an unknown one is
+            // refused on every attempt but revokes nothing: it shows no definite downgrade.
+            let role = entry?.role.map { ProjectRole($0) }
+            let lostWrite = role.map { knownRoles.contains($0) && !mayWrite($0, intent) } ?? false
+            if entry == nil || entry?.ownerID != intent.ownerID || lostWrite {
                 stored.intents[id]?.revokedAt = observation.observedAt
                 result.revoked += 1
             }

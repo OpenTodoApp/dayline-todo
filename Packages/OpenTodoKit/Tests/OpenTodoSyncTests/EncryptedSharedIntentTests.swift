@@ -408,6 +408,97 @@ struct EncryptedSharedIntentTests {
         #expect(authorization.isAuthorized)
     }
 
+    @Test("A downgrade to a read-only role revokes the queued edit, and a later regrant does not revive it")
+    func downgradeThenRegrant() async throws {
+        let store = try await makeStore()
+        try await record(try await enqueue(newSharedTask(), in: store), store: store)
+        let request = try await plan(store)
+        #expect(try await authorize(request, store: store).isAuthorized)
+
+        let viewer = [Member(project: "s", role: "viewer"), Member(project: "s2")]
+        try await apply(viewer, to: store)
+        let reconciled = try await reconcile(store, observation: observation(viewer))
+        #expect(reconciled == SharedIntentLedger.Reconciliation(dropped: 0, revoked: 3, reset: false))
+        #expect(try await intents(store).allSatisfy { $0.revokedAt == JSONCoding.milliseconds(observed) })
+        // Reconciling again changes nothing: the revocation keeps its time.
+        let again = observation(viewer, at: observed.addingTimeInterval(1))
+        #expect(try await reconcile(store, observation: again).revoked == 0)
+
+        // Editor again: still refused until the edit is confirmed anew.
+        try await apply(team, to: store)
+        let later = observed.addingTimeInterval(5)
+        #expect(try await reconcile(store, observation: observation(at: later)).revoked == 0)
+        let authorization = try await authorize(request, store: store, observation: observation(at: later))
+        #expect(authorization.refused == [.projectRevoked])
+        #expect(request.ops.allSatisfy { authorization.exchangeScope(for: $0) == .unresolved })
+    }
+
+    @Test("Roles that may still write revoke nothing; a viewer keeps comments but loses task edits")
+    func permittedWritesKept() async throws {
+        let store = try await makeStore()
+        try await record(try await enqueue(newSharedTask(), in: store), store: store)
+        for role in ["owner", "admin", "editor"] {
+            let members = [Member(project: "s", role: role), Member(project: "s2")]
+            try await apply(members, to: store)
+            #expect(try await reconcile(store, observation: observation(members)).revoked == 0, "\(role)")
+            #expect(try await intents(store).allSatisfy { $0.revokedAt == nil }, "\(role)")
+        }
+        try await apply(team, to: store)
+        #expect(try await authorize(try await plan(store), store: store).isAuthorized)
+
+        // A comment and an edit of a task already in `s`, queued as two commands.
+        let mixed = try await makeStore()
+        try await confirm(task, "project_id", .string("s"), in: mixed)
+        let edit = try await enqueue([change(task, "title", .string("Renamed"))], command: "edit", in: mixed)
+        try await record(edit, store: mixed)
+        let comment = EntityRef(kind: EntityKind(rawValue: "comment"), id: "c")
+        let comments = try await enqueue(
+            [created(comment), change(comment, "task_id", .string("t")), change(comment, "body", .string("Thanks"))],
+            command: "comment", in: mixed)
+        try await record(comments, store: mixed)
+
+        let viewer = [Member(project: "s", role: "viewer"), Member(project: "s2")]
+        try await apply(viewer, to: mixed)
+        #expect(try await reconcile(mixed, observation: observation(viewer)).revoked == 1)
+        let revoked = try await intents(mixed).filter { $0.revokedAt != nil }.map(\.opID)
+        #expect(revoked == ["task.t.title"])
+
+        try await apply(team, to: mixed)
+        let authorization = try await authorize(
+            try await plan(mixed), store: mixed, observation: observation(at: observed.addingTimeInterval(5)))
+        #expect(authorization.refusals == ["task.t.title": .projectRevoked])
+    }
+
+    @Test(
+        "Observations that show no definite downgrade revoke nothing",
+        arguments: ["malformed", "another user", "before the edit", "no role", "unknown role"])
+    func downgradeNotProven(label: String) async throws {
+        let store = try await makeStore()
+        try await record(try await enqueue(newSharedTask(), in: store), store: store)
+        let viewer = [Member(project: "s", role: "viewer"), Member(project: "s2")]
+        let seen: MembershipObservation
+        switch label {
+        case "malformed":
+            seen = MembershipObservation(
+                user: "user-1",
+                memberships: [
+                    SyncResponse.Membership(projectId: "s", role: "viewer", ownerId: "owner-1"),
+                    SyncResponse.Membership(projectId: "s", role: "viewer", ownerId: "owner-1"),
+                ], observedAt: observed)
+        case "another user": seen = observation(viewer, user: "user-2")
+        case "before the edit": seen = observation(viewer, at: edited.addingTimeInterval(-1))
+        case "no role": seen = observation([Member(project: "s", role: nil), Member(project: "s2")])
+        default: seen = observation([Member(project: "s", role: "guest"), Member(project: "s2")])
+        }
+        #expect(try await reconcile(store, observation: seen).revoked == 0, "\(label)")
+        #expect(try await intents(store).allSatisfy { $0.revokedAt == nil }, "\(label)")
+        let request = try await plan(store)
+        // Still never authorized by such an observation.
+        #expect(!(try await authorize(request, store: store, observation: seen).isAuthorized), "\(label)")
+        // A later valid observation with write access still authorizes the untouched intent.
+        #expect(try await authorize(request, store: store).isAuthorized, "\(label)")
+    }
+
     // MARK: - Personal content
 
     @Test("A copy of personal content into a shared project needs consent for that project")
