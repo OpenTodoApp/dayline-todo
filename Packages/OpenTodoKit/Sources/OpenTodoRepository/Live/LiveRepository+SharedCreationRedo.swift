@@ -14,9 +14,14 @@ extension LiveRepository {
     /// cancelled, even while it is unsent: the restore is always a new, recorded command.
     /// The request is built from the stored task before the prompt and rebuilt in the
     /// transaction that writes the restore; any difference, another account, owner or
-    /// project, other pending commands of the task, reminders, comments or any op beyond the
-    /// task's own fields rolls the whole redo back. Its own undo is refused
-    /// (``SharedDisclosureError/inverseUnsupported``).
+    /// project, pending ops of the task from any command outside its chain (the creation and
+    /// its deletions and restores, ``LogEntry/creationChain``), a failed or refused op of the
+    /// task, subtasks, another author, reminders, comments or any op beyond the task's own
+    /// fields rolls the whole redo back.
+    ///
+    /// A restore can be taken back again by a recorded deletion (``SharedCreationUndo``), and
+    /// that deletion restored again, as often as the user likes: every restore is a new
+    /// command bound to the deletion right before it, and asks again.
     func redoSharedCreation(_ commandID: CommandID, entry: LogEntry, original: (creation: CommandID, deletedAt: Data))
         async throws -> CommandID
     {
@@ -25,9 +30,13 @@ extension LiveRepository {
         else { throw SharedDisclosureError.inverseUnsupported }
         let redo = entry.command.inverse.withID(.generate())
         guard case .create = redo, redo.taskID == created.id else { throw SharedDisclosureError.inverseUnsupported }
+        let chain = entry.creationChain.isEmpty ? [original.creation, commandID] : entry.creationChain
+        guard chain.last == commandID, chain.contains(original.creation) else {
+            throw SharedDisclosureError.inverseUnsupported
+        }
         let binding = SharedCreationRedo(
             redo: redo, created: created, creation: original.creation, deletion: commandID,
-            deletedAt: original.deletedAt, destination: destination, gate: gate)
+            deletedAt: original.deletedAt, chain: Set(chain), destination: destination, gate: gate)
         let calendar = calendar
         log[commandID]?.isUndone = true
         do {
@@ -50,21 +59,24 @@ extension LiveRepository {
             log[commandID]?.isUndone = false
             throw error
         }
-        log[redo.id] = LogEntry(command: redo, textDestination: destination, refusesUndo: true)
+        log[redo.id] = LogEntry(command: redo, textDestination: destination, creationChain: chain + [redo.id])
         await syncEngine.trigger(.localChange)
         return redo.id
     }
 }
 
 /// Everything a redo of an attempted confirmed shared creation is bound to: the restore it
-/// performs, the task as it was confirmed at its creation, the commands that created and
-/// deleted it, the confirmed destination and owner, and the account (issue #81).
+/// performs, the task as it was confirmed at its creation, the command it takes back (the
+/// creation or a restore) and the deletion that took it back, every command of the chain
+/// whose ops may still wait, the confirmed destination and owner, and the account (issue #81).
 struct SharedCreationRedo: Sendable {
     let redo: Command
     let created: TaskItem
     let creation: CommandID
     let deletion: CommandID
     let deletedAt: Data
+    /// The creation and every deletion and restore of it so far, ``deletion`` included.
+    let chain: Set<CommandID>
     let destination: (project: ProjectID, owner: String)
     let gate: SharedDisclosureGate
 
@@ -85,9 +97,11 @@ struct SharedCreationRedo: Sendable {
             current.projectID == project, created.projectID == project, created.parentID == nil,
             current.serverFacts == created.serverFacts,
             TaskField.allCases.allSatisfy({ $0 == .deletedAt || $0.value(of: current) == $0.value(of: created) }),
+            chain.contains(creation), chain.contains(deletion),
             try tx.pendingOps(.entity(.task(id)), limit: nil).allSatisfy({
-                $0.commandID == creation || $0.commandID == deletion
+                $0.commandID.map(chain.contains) ?? false
             }),
+            try Self.isUnambiguous(id, user: gate.user, in: tx),
             try tx.reminders(ofTask: id).isEmpty, try tx.comments(ofTask: id).isEmpty,
             try tx.projectDeletedAt(project) == nil,
             let row = try tx.project(project), !row.isArchived, !row.name.isEmpty,
@@ -119,6 +133,17 @@ struct SharedCreationRedo: Sendable {
             ownerID: owner, title: plan.updated.title, taskCount: 1, destinationName: row.name,
             contentRevision: writes)
         return (request, plan.updated, plan.ops)
+    }
+
+    /// Whether the task's state leaves no doubt about what a restore or another deletion of
+    /// it discloses: none of its ops failed or was refused (the server may hold another state
+    /// than the store), it has no subtasks, live or deleted, and no other account is known to
+    /// have created it.
+    static func isUnambiguous(_ id: TaskID, user: String, in tx: any LocalStoreTransaction) throws -> Bool {
+        let ops = try tx.pendingOps(.entity(.task(id)), limit: nil)
+        guard ops.allSatisfy({ !$0.status.isFailed && !$0.status.isRejected }) else { return false }
+        if let author = try tx.taskAuthor(id), author != user { return false }
+        return try !tx.trashTasks(includingLiveChildren: true).contains { $0.parentID == id }
     }
 
     /// Records the queued restore in the ledger after checking it is exactly the confirmed

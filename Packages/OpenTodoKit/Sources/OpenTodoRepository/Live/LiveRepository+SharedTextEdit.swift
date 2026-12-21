@@ -190,10 +190,11 @@ struct SharedTextApproval: Sendable {
     }
 }
 
-/// The one inverse an attempted confirmed shared creation may queue without a new prompt
-/// (issue #81): a deletion timestamp on the same task, for the same user, in the same
-/// shared project with the same owner. It discloses no content. Restoring the task (a
-/// redo) is never covered here: it needs a fresh confirmation (``SharedCreationRedo``).
+/// The one inverse an attempted confirmed shared creation, or a confirmed restore of it, may
+/// queue without a new prompt (issue #81): a deletion timestamp on the same task, for the
+/// same user, in the same shared project with the same owner. It discloses no content.
+/// Restoring the task (a redo) is never covered here: every restore needs a fresh
+/// confirmation (``SharedCreationRedo``).
 enum SharedCreationUndo {
     /// Whether `original` and `inverse` are the creation and its deletion this covers.
     static func covers(_ original: Command, inverse: Command) -> Bool {
@@ -203,11 +204,16 @@ enum SharedCreationUndo {
 
     /// Checks before the deletion is planned, in the transaction that writes it: the task
     /// still stands, unchanged in every modelled field, in the confirmed project and owner, and
-    /// the store still belongs to the confirmed user.
+    /// the store still belongs to the confirmed user. Only ops of `chain` (the creation and its
+    /// deletions and restores, ``LiveRepository/LogEntry/creationChain``) or of `original`
+    /// may wait for the task. Taking back a restore (`restores`) also needs an unambiguous
+    /// state (``SharedCreationRedo/isUnambiguous(_:user:in:)``).
     static func check(
-        _ original: Command, destination: (project: ProjectID, owner: String), gate: SharedDisclosureGate,
+        _ original: Command, chain: Set<CommandID> = [], restores: Bool = false,
+        destination: (project: ProjectID, owner: String), gate: SharedDisclosureGate,
         in tx: any LocalStoreTransaction
     ) throws {
+        let allowed = chain.union([original.id])
         guard case let .create(_, created) = original,
             try tx.syncMetadata(AccountBoundDatabase.encryptionMarker) != nil,
             try tx.syncMetadata(AccountIdentity.key) == Data(gate.user.utf8),
@@ -216,9 +222,12 @@ enum SharedCreationUndo {
             current.projectID == destination.project, created.projectID == destination.project,
             current.serverFacts == created.serverFacts,
             TaskField.allCases.allSatisfy({ $0.value(of: current) == $0.value(of: created) }),
-            try tx.pendingOps(.entity(.task(created.id)), limit: nil).allSatisfy({ $0.commandID == original.id }),
+            try tx.pendingOps(.entity(.task(created.id)), limit: nil).allSatisfy({
+                $0.commandID.map(allowed.contains) ?? false
+            }),
             let membership = try TeamDirectory.read(tx).first(where: { $0.projectID == destination.project }),
-            membership.ownerID?.rawValue == destination.owner
+            membership.ownerID?.rawValue == destination.owner,
+            try !restores || SharedCreationRedo.isUnambiguous(created.id, user: gate.user, in: tx)
         else { throw SharedDisclosureError.changed }
     }
 

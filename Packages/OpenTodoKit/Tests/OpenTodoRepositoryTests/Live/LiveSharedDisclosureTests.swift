@@ -571,8 +571,8 @@ extension LiveSharedDisclosureTests {
         #expect(restored.title == "Buy primer")
         #expect(restored.notes == "White")
 
-        // Another undo is refused whole, and so is a second redo.
-        await #expect(throws: SharedDisclosureError.inverseUnsupported) { try await repository.undo(redo) }
+        // A second redo of the same deletion is refused whole (repeated cycles go through
+        // the restore's own undo, LiveSharedCreationCycles).
         await #expect(throws: CommandError.alreadyUndone(deletion)) { try await repository.undo(deletion) }
         #expect(try await h.outbox() == ops)
         #expect(try await intents(h) == recorded)
@@ -711,6 +711,213 @@ extension LiveSharedDisclosureTests {
         #expect(try await h.outbox() == before)
         #expect(try await h.task("new")?.isDeleted == true)
     }
+}
+
+// MARK: - Repeated undo and redo of a confirmed shared creation
+
+extension LiveSharedDisclosureTests {
+    /// The ops `after` holds that `before` does not.
+    private func added(_ after: [PendingOp], since before: [PendingOp]) -> [PendingOp] {
+        after.filter { op in !before.contains { $0.id == op.id } }
+    }
+
+    /// Marks every op of `command` as handed to the network, or as acknowledged.
+    private func attempt(_ h: Harness, _ command: CommandID, acknowledged: Bool = false) async throws {
+        try await h.store.write { tx in
+            let ids = try tx.pendingOps(.command(command), limit: nil).map(\.id)
+            if acknowledged { try tx.acknowledgeOps(ids) } else { try tx.incrementAttempts(ofOps: ids) }
+        }
+    }
+
+    @Test(
+        "A confirmed shared creation can be undone and redone repeatedly, each restore confirmed and recorded",
+        arguments: [false, true])
+    func repeatedCycles(acknowledged: Bool) async throws {
+        let confirmer = Confirmer { _ in true }
+        let (h, repository) = try await session(confirmer)
+        var (_, deletion, before) = try await undoneAttemptedCreation(h, repository, acknowledged: acknowledged)
+        if acknowledged { try await attempt(h, deletion, acknowledged: true) }
+
+        for cycle in 1...3 {
+            // Restore: asks again with the exact content and destination, records every op.
+            let recordedBefore = try await intents(h)
+            let redo = try await repository.undo(deletion)
+            let requests = await confirmer.requests
+            try #require(requests.count == 1 + cycle)
+            let request = try #require(requests.last)
+            #expect(request.commandID == redo)
+            #expect(request.operation == .createSharedTask(notes: "White"))
+            #expect(request.title == "Buy primer")
+            #expect(request.destinationProjectID == "renovation")
+            #expect(request.ownerID == "u-alex")
+            #expect(request.user == Self.me.rawValue)
+            #expect(request.accountID == "home")
+            if acknowledged { #expect(request.contentRevision.map(\.field) == ["deleted_at"]) }
+            var ops = try await h.outbox()
+            #expect(ops.filter { op in before.contains { $0.id == op.id } } == before)
+            let restored = added(ops, since: before)
+            try #require(!restored.isEmpty)
+            #expect(restored.allSatisfy { $0.commandID == redo && $0.entity == .task("new") })
+            #expect(Set(restored.map(\.field)) == Set(request.contentRevision.map(\.field)))
+            var recorded = try await intents(h)
+            #expect(recorded.count == recordedBefore.count + restored.count)
+            #expect(
+                restored.allSatisfy { op in
+                    recorded.contains {
+                        $0.opID == op.id.rawValue && $0.projectID == "renovation" && $0.ownerID == "u-alex"
+                            && $0.origin == .shared
+                    }
+                })
+            #expect(try await h.task("new")?.isDeleted == false)
+            #expect(try await h.task("new")?.title == "Buy primer")
+            try await attempt(h, redo, acknowledged: acknowledged)
+
+            // Take it back again: one recorded deletion, never a prompt, never cancelling.
+            before = try await h.outbox()
+            deletion = try await repository.undo(redo)
+            #expect(await confirmer.requests.count == 1 + cycle)
+            ops = try await h.outbox()
+            #expect(ops.filter { op in before.contains { $0.id == op.id } } == before)
+            let deleting = added(ops, since: before)
+            try #require(deleting.count == 1)
+            #expect(deleting[0].commandID == deletion)
+            #expect(deleting[0].field == "deleted_at")
+            recorded = try await intents(h)
+            #expect(recorded.contains { $0.opID == deleting[0].id.rawValue && $0.origin == .shared })
+            #expect(try await h.task("new")?.isDeleted == true)
+            await #expect(throws: CommandError.alreadyUndone(redo)) { try await repository.undo(redo) }
+            try await attempt(h, deletion, acknowledged: acknowledged)
+            before = try await h.outbox()
+        }
+    }
+
+    @Test("Undo of an unsent restore queues a recorded deletion instead of cancelling it, and asks again")
+    func unsentRestoreIsNeverCancelled() async throws {
+        let confirmer = Confirmer { _ in true }
+        let (h, repository) = try await session(confirmer)
+        let (_, deletion, _) = try await undoneAttemptedCreation(h, repository)
+        let redo = try await repository.undo(deletion)
+        let restoring = try await h.outbox().filter { $0.commandID == redo }
+        try #require(!restoring.isEmpty)
+        #expect(restoring.allSatisfy { $0.attempts == 0 })
+
+        let again = try await repository.undo(redo)
+        let ops = try await h.outbox()
+        #expect(ops.filter { $0.commandID == redo } == restoring)
+        let deleting = ops.filter { $0.commandID == again }
+        try #require(deleting.count == 1)
+        #expect(deleting[0].field == "deleted_at")
+        #expect(try await intents(h).contains { $0.opID == deleting[0].id.rawValue })
+        #expect(await confirmer.requests.count == 2)
+
+        _ = try await repository.undo(again)
+        #expect(await confirmer.requests.count == 3)
+        #expect(try await h.task("new")?.isDeleted == false)
+    }
+
+    @Test("Declining a later restore leaves the deletion, the outbox and the ledger alone and asks again")
+    func declinedLaterRestore() async throws {
+        let answers = AnswerBox([true, true, false, false])
+        let confirmer = Confirmer { _ in answers.next() }
+        let (h, repository) = try await session(confirmer)
+        let (_, deletion, _) = try await undoneAttemptedCreation(h, repository)
+        let redo = try await repository.undo(deletion)
+        let again = try await repository.undo(redo)
+        let ops = try await h.outbox()
+        let recorded = try await intents(h)
+        let task = try await h.task("new")
+
+        for _ in 0..<2 {
+            await #expect(throws: SharedDisclosureError.declined) { try await repository.undo(again) }
+        }
+        #expect(await confirmer.requests.count == 4)
+        #expect(try await h.outbox() == ops)
+        #expect(try await intents(h) == recorded)
+        #expect(try await h.task("new") == task)
+    }
+
+    @Test(
+        "A later deletion or restore refuses an ambiguous or changed state atomically",
+        arguments: [
+            "rejected", "failed", "subtask", "author", "unrelated", "title", "owner", "user", "encryption",
+        ])
+    func ambiguousLaterCycle(change: String) async throws {
+        for step in ["undoRestore", "redoAgain"] {
+            let confirmer = Confirmer { _ in true }
+            let (h, repository) = try await session(confirmer)
+            let (_, deletion, _) = try await undoneAttemptedCreation(h, repository)
+            let redo = try await repository.undo(deletion)
+            try await attempt(h, redo)
+            var target = redo
+            if step == "redoAgain" {
+                target = try await repository.undo(redo)
+                try await attempt(h, target)
+            }
+            let asked = await confirmer.requests.count
+            try await h.store.write { tx in
+                let mine = try tx.pendingOps(.entity(.task("new")), limit: nil)
+                switch change {
+                case "rejected": try tx.setStatus(.rejected(reason: "forbidden"), ofOps: [mine[0].id])
+                case "failed": try tx.setStatus(.failed(.server(statusCode: 500)), ofOps: [mine[0].id])
+                case "subtask":
+                    try tx.upsertTask(
+                        TaskItem(
+                            id: "child", title: "Sand", projectID: "renovation", parentID: "new",
+                            createdAt: Fixtures.referenceDate))
+                case "author": try tx.setTaskAuthor("new", "u-sam")
+                case "unrelated":
+                    try tx.applyLocalChange(
+                        LocalChange(
+                            commandID: .generate(),
+                            ops: [LocalOp(entity: .task("new"), field: "priority", value: JSONCoding.encode(2))],
+                            now: Fixtures.referenceDate))
+                case "title":
+                    var task = try #require(try tx.task("new"))
+                    task.title = "Renamed elsewhere"
+                    try tx.upsertTask(task)
+                case "owner":
+                    var memberships = try TeamDirectory.read(tx)
+                    memberships[0].ownerID = "u-sam"
+                    try tx.setSyncMetadata(JSONCoding.encode(memberships), for: "memberships")
+                case "user": try tx.setSyncMetadata(Data("u-other".utf8), for: AccountIdentity.key)
+                case "encryption": try tx.setSyncMetadata(nil, for: AccountBoundDatabase.encryptionMarker)
+                default: break
+                }
+            }
+            let ops = try await h.outbox()
+            let recorded = try await intents(h)
+            let task = try await h.task("new")
+
+            await #expect(throws: SharedDisclosureError.changed, "\(step)") { try await repository.undo(target) }
+            #expect(await confirmer.requests.count == asked)
+            #expect(try await h.outbox() == ops)
+            #expect(try await intents(h) == recorded)
+            #expect(try await h.task("new") == task)
+        }
+    }
+
+    @Test("A ledger failure rolls back a later deletion and a later restore whole")
+    func laterCycleRollback() async throws {
+        let (h, repository) = try await session(Confirmer { _ in true })
+        let (_, deletion, _) = try await undoneAttemptedCreation(h, repository)
+        let redo = try await repository.undo(deletion)
+        let again = try await repository.undo(redo)
+        let ops = try await h.outbox()
+        try await h.store.write { tx in
+            try tx.setSyncMetadata(Data("bad".utf8), for: SharedIntentLedger.key)
+        }
+        await #expect(throws: SharedIntentLedger.Failure.ledgerUnreadable) { try await repository.undo(again) }
+        #expect(try await h.outbox() == ops)
+        #expect(try await h.task("new")?.isDeleted == true)
+    }
+}
+
+/// Hands out answers in order, then `false`.
+private final class AnswerBox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var answers: [Bool]
+    init(_ answers: [Bool]) { self.answers = answers }
+    func next() -> Bool { lock.withLock { answers.isEmpty ? false : answers.removeFirst() } }
 }
 
 /// Hands the harness to a confirmer made before it.

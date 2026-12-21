@@ -145,14 +145,20 @@ public actor LiveRepository: Repository {
         var carried: [Command] = []
         /// Binds undo to the destination of a confirmed shared change.
         var textDestination: (project: ProjectID, owner: String)?
-        /// A command that is never undone: the redo of an attempted confirmed shared
-        /// creation (``SharedCreationRedo``), and, without a confirmation, the deletion that
-        /// took that creation back (``SharedCreationUndo``).
+        /// A command that is never undone without a confirmation: the deletion that took
+        /// back an attempted confirmed shared creation or one of its restores
+        /// (``SharedCreationUndo``). Its undo goes through ``confirmsRedoOf``.
         var refusesUndo = false
-        /// For the deletion that took back an attempted confirmed shared creation: the
-        /// creation's command. Its undo (the redo of the creation) is performed only after a
-        /// fresh confirmation (``redoSharedCreation(_:entry:original:)``), never silently.
+        /// For the deletion that took back an attempted confirmed shared creation or one of
+        /// its restores: the command it took back. Its undo (a restore of the creation) is
+        /// performed only after a fresh confirmation (``redoSharedCreation(_:entry:original:)``),
+        /// never silently.
         var confirmsRedoOf: (creation: CommandID, deletedAt: Data)?
+        /// For the deletions and restores that followed an attempted confirmed shared
+        /// creation: the creation's command and every deletion and restore of it since, this
+        /// one included, in order. Only their ops may wait in the outbox for the task when
+        /// the next deletion or restore is planned. Empty for every other command.
+        var creationChain: [CommandID] = []
     }
 
     /// How ``plan(_:now:calendar:carry:in:)`` writes a series' open occurrence records.
@@ -1330,6 +1336,7 @@ public actor LiveRepository: Repository {
         guard !entry.refusesUndo else { throw SharedDisclosureError.inverseUnsupported }
         log[commandID]?.isUndone = true
         let original = entry.command
+        let chain = entry.creationChain.isEmpty ? [original.id] : entry.creationChain
         // A fresh ID, so a later redo is never mistaken for the original by the server.
         let inverse = original.inverse.withID(.generate())
         let calendar = calendar
@@ -1337,13 +1344,22 @@ public actor LiveRepository: Repository {
         var restore: (creation: CommandID, deletedAt: Data)?
         do {
             #if canImport(CryptoKit)
+            // A confirmed restore of a shared creation is only ever taken back by a new recorded
+            // deletion, even unsent, so every later restore asks again (SharedCreationRedo).
+            let restoresCreation = original.kind == .create && !entry.creationChain.isEmpty
             let approval: SharedTextApproval?
             // An attempted confirmed creation may only be taken back by a deletion
             // timestamp, checked and recorded in the write below (SharedCreationUndo).
             let deletesAttemptedCreation: Bool
-            if let destination = entry.textDestination,
-                try await !store.read({ try Self.canCancel(original, in: $0) })
-            {
+            let attempted: Bool
+            if entry.textDestination == nil {
+                attempted = false
+            } else if restoresCreation {
+                attempted = true
+            } else {
+                attempted = try await !store.read({ try Self.canCancel(original, in: $0) })
+            }
+            if let destination = entry.textDestination, attempted {
                 if disclosureGate != nil, SharedCreationUndo.covers(original, inverse: inverse) {
                     deletesAttemptedCreation = true
                     approval = nil
@@ -1369,13 +1385,21 @@ public actor LiveRepository: Repository {
                 #if canImport(CryptoKit)
                 if deletesAttemptedCreation, let destination = entry.textDestination {
                     guard let gate = self.disclosureGate else { throw SharedDisclosureError.changed }
-                    try SharedCreationUndo.check(original, destination: destination, gate: gate, in: tx)
+                    try SharedCreationUndo.check(
+                        original, chain: Set(chain), restores: restoresCreation, destination: destination,
+                        gate: gate, in: tx)
                 }
                 #endif
                 let plan = try Self.plan(
                     inverse, now: now, calendar: calendar, carry: .restore(entry.carried), in: tx)
                 // Record updates that went with the command are taken back by their own ops.
-                if entry.carried.isEmpty, try Self.canCancel(original, in: tx) {
+                #if canImport(CryptoKit)
+                // The deletion of an attempted shared creation is always a new, recorded op.
+                let cancels = entry.carried.isEmpty && !deletesAttemptedCreation
+                #else
+                let cancels = entry.carried.isEmpty
+                #endif
+                if cancels, try Self.canCancel(original, in: tx) {
                     // Not sent yet: drop its ops instead of sending the change and its inverse.
                     let cancelled = try tx.pendingOps(.command(original.id), limit: nil)
                     try tx.applyLocalChange(
@@ -1438,7 +1462,8 @@ public actor LiveRepository: Repository {
         }
         log[inverse.id] = LogEntry(
             command: keepingLoggedNotes(inverse), carried: carried, textDestination: entry.textDestination,
-            refusesUndo: restore != nil, confirmsRedoOf: restore)
+            refusesUndo: restore != nil, confirmsRedoOf: restore,
+            creationChain: restore == nil ? [] : chain + [inverse.id])
         await syncEngine.trigger(.localChange)
         return inverse.id
     }
