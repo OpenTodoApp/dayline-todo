@@ -15,7 +15,7 @@ struct HelpTests {
             ("ja_JP", "first-steps"), ("ko_KR", "first-steps"), ("ru_RU", "first-steps"), ("pt_BR", "first-steps"),
             ("it_IT", "first-steps"), ("fr_FR", "first-steps"), ("es_MX", "first-steps"), ("zh_HK", "first-steps"),
             ("ar_SA", "first-steps"), ("hi_IN", "first-steps"), ("tr_TR", "first-steps"),
-            ("nl_NL", "first-steps"), ("sv_SE", "first-steps"),
+            ("nl_NL", "first-steps"), ("pl_PL", "first-steps"), ("sv_SE", "first-steps"),
         ])
     func bundled(_ identifier: String, _ first: String) throws {
         let locale = Locale(identifier: identifier)

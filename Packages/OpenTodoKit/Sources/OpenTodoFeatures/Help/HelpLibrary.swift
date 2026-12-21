@@ -179,6 +179,9 @@ public enum HelpKeys {
         case .dutch:
             ["Control", "Option", "Shift", "Command", "Return", "Delete", "Pijl omhoog", "Pijl omlaag", "Komma",
              "Vraagteken"]
+        case .polish:
+            ["Control", "Option", "Shift", "Command", "Return", "Delete", "Strzałka w górę", "Strzałka w dół",
+             "Przecinek", "Znak zapytania"]
         }
     }
 

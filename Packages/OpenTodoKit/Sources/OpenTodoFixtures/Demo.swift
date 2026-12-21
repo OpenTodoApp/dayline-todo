@@ -24,6 +24,7 @@ public enum DemoLanguage: String, CaseIterable, Sendable {
     case russian = "ru"
     case turkish = "tr"
     case dutch = "nl"
+    case polish = "pl"
 
     /// The demo for an interface in `locale`, or English when the demo isn't written in it.
     /// Chinese follows its script: zh-CN and zh-SG read Simplified, zh-TW, zh-HK and zh-MO
@@ -651,6 +652,39 @@ private struct DemoText {
                 ("Pakketautomaat", "Voorbeeldstraat 12, Voorbeeldstad"),
                 ("IJzerhandel", "Proeflaan 20, Voorbeeldstad"),
                 ("Tuincentrum", "Fictieweg 8, Voorbeeldstad"),
+            ]
+        case .polish:
+            visit = "Odwiedzić Caschys Blog"
+            read = "Przeczytać artykuł na Caschys Blog"
+            google = "Dodać Caschys Blog jako preferowane źródło w Google"
+            social = "Obserwować Caschys Blog w mediach społecznościowych"
+            review = "Przeczytać recenzję przed następnym zakupem"
+            rss = "Dodać Caschys Blog do czytnika RSS"
+            latestArticles = "Najnowsze artykuły"
+            chooseSource = "Wybierz źródło"
+            reviews = "Recenzje"
+            rssFeed = "Kanał RSS"
+            home = "Dom"
+            tasks = [
+                .buyMilk: "Kupić mleko", .renewPassport: "Wyrobić nowy paszport",
+                .callPlumber: "Zadzwonić do hydraulika w sprawie cieknącego kranu w kuchni",
+                .packGymBag: "Spakować torbę na siłownię", .dentist: "Wizyta u dentysty",
+                .libraryBooks: "Oddać książki do biblioteki", .waterPlants: "Podlać kwiaty",
+            ]
+            taskLocations = [.renewPassport: "Biuro paszportowe", .libraryBooks: "Biblioteka"]
+            labels = [.errands: "Sprawy na mieście", .phone: "Telefony", .waiting: "Czekam na odpowiedź innych"]
+            places = [
+                .postOffice: ("Poczta", "ul. Przykładowa 1, Wzorowo"),
+                .gym: ("Siłownia", "al. Wzorcowa 5, Wzorowo"),
+                .office: ("Biuro", "ul. Umowna 10, Wzorowo"),
+                .oldFlat: ("Stare mieszkanie", "ul. Zmyślona 7, Wzorowo"),
+            ]
+            placeSearch = [
+                ("Poczta", "ul. Przykładowa 1, Wzorowo"),
+                ("Poczta przy Rynku", "Rynek 3, Wzorowo"),
+                ("Paczkomat", "ul. Przykładowa 12, Wzorowo"),
+                ("Sklep żelazny", "al. Wzorcowa 20, Wzorowo"),
+                ("Centrum ogrodnicze", "ul. Umowna 8, Wzorowo"),
             ]
         }
     }

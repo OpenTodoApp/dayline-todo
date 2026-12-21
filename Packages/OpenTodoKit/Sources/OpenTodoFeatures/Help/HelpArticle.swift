@@ -23,6 +23,7 @@ public enum HelpLanguage: String, CaseIterable, Sendable {
     case russian = "ru"
     case turkish = "tr"
     case dutch = "nl"
+    case polish = "pl"
 
     /// The language for an interface in `locale`, or English when Help isn't written in it.
     /// Chinese follows its script: zh-CN and zh-SG read Simplified, zh-TW, zh-HK and zh-MO
