@@ -29,6 +29,8 @@ actor EncryptedAccountTransport: SyncTransport {
     private let resolve: @Sendable (AccountID, [SyncOp]) async throws -> [String: EncryptedExchange.Scope]
     private var generation = UUID()
     private var closed = false
+    // A failed Keychain deletion must still prevent this session from resuming.
+    private var explicitlyLocked = false
 
     init(
         account: StoredAccount, client: OpenTodoClient, credentials: any CredentialStore,
@@ -79,10 +81,12 @@ actor EncryptedAccountTransport: SyncTransport {
             version: expected, user: user, server: client.server.baseURL, key: key.withUnsafeBytes { Data($0) })
         let value = try JSONEncoder().encode(item).base64EncodedString()
         try credentials.setCredential(StoredCredential(value: value), .contentKey, for: owner)
+        explicitlyLocked = false
     }
 
     func lock() throws {
         generation = UUID()
+        explicitlyLocked = true
         try credentials.removeCredential(.contentKey, for: owner)
     }
 
@@ -93,7 +97,7 @@ actor EncryptedAccountTransport: SyncTransport {
     }
 
     private func storedKey() throws -> StoredKey {
-        guard let item = try credentials.credential(.contentKey, for: owner),
+        guard !explicitlyLocked, let item = try credentials.credential(.contentKey, for: owner),
             let data = Data(base64Encoded: item.value),
             let stored = try? JSONDecoder().decode(StoredKey.self, from: data),
             stored.key.count == 32, stored.version > 0
@@ -105,18 +109,21 @@ actor EncryptedAccountTransport: SyncTransport {
     func exchange(_ request: SyncRequest) async throws -> SyncResponse {
         let ticket = generation
         try check(ticket)
-        let savedVersion = try storedKey().version
+        let saved = try storedKey()
+        guard Set(request.ops.map(\.id)).count == request.ops.count else {
+            throw EncryptedExchange.Failure.unresolvedScope
+        }
         let scopes = try await resolve(owner, request.ops)
-        guard try await version(ticket) == savedVersion else { throw Failure.profileChanged }
+        guard try await version(ticket) == saved.version else { throw Failure.profileChanged }
         let current = try storedKey()
-        guard current.version == savedVersion else { throw Failure.profileChanged }
+        guard current.version == saved.version, current.key == saved.key else { throw Failure.profileChanged }
         let exchange = EncryptedExchange(cipher: try EncryptedContent(key: SymmetricKey(data: current.key)))
         let encrypted = try exchange.sending(request) { scopes[$0.id] ?? .unresolved }
         try check(ticket)
         let response = try await client.sync(encrypted)
         try check(ticket)
         let active = try storedKey()
-        guard active.version == savedVersion, active.key == current.key else { throw Failure.locked }
+        guard active.version == saved.version, active.key == current.key else { throw Failure.locked }
         return try exchange.receiving(response)
     }
 }
