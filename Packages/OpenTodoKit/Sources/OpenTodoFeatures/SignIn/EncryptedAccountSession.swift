@@ -123,9 +123,11 @@ actor EncryptedSessionTransport: MembershipAwareTransport {
     }
 
     /// Ends the session at sign-out or when another account replaces it: no exchange or
-    /// unlock of this session succeeds any more, and the key is removed. A removal that
-    /// fails still leaves the transport locked; the sign-out removes the account's
-    /// credentials again, now and at the next launch.
+    /// unlock of this session succeeds any more, and the key is removed, unless a newer
+    /// session of the account stored it. A removal that fails still leaves the transport
+    /// locked, and the account's next session too until a removal or a new unlock succeeds
+    /// (``ContentKeyLedger``); the sign-out removes the account's credentials again, now and
+    /// at the next launch.
     func close() async {
         block = .closed
         channel.publish(.blocked(.closed))
@@ -181,7 +183,9 @@ actor EncryptedSessionTransport: MembershipAwareTransport {
         // An enabled flag without a key version leaves nothing to check a key against.
         guard keyVersion != nil else { throw Failure.unverified }
         // Nothing is written, sent or pulled before this device holds a key for the account.
-        guard try credentials.credential(.contentKey, for: owner) != nil else {
+        // A tombstone left by an interrupted removal is none (ContentKeyLedger).
+        guard let stored = try credentials.credential(.contentKey, for: owner), stored != ContentKeyLedger.tombstone
+        else {
             channel.publish(.locked)
             throw EncryptedAccountTransport.Failure.locked
         }

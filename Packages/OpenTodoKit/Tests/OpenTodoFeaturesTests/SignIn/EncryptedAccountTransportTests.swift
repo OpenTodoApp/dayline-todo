@@ -5,6 +5,7 @@ import OpenTodoCredentials
 import OpenTodoModel
 import OpenTodoPersistence
 import OpenTodoSync
+import Synchronization
 import Testing
 @testable import OpenTodoFeatures
 
@@ -19,7 +20,8 @@ struct EncryptedAccountTransportTests {
     private let store = InMemoryCredentialStore()
 
     private func session(
-        _ id: AccountID, database: any LocalStore = InMemoryLocalStore(deviceID: "d"), boundTo: AccountID? = nil
+        _ id: AccountID, database: any LocalStore = InMemoryLocalStore(deviceID: "d"), boundTo: AccountID? = nil,
+        credentials: (any CredentialStore)? = nil, ledger: ContentKeyLedger = .shared
     ) throws -> Session {
         let config = try #require(ServerConfiguration(baseURL: liveServer.url))
         let account = SignedInAccount(server: liveServer, connectionMode: .tunnelOnly, userID: "u")
@@ -35,8 +37,10 @@ struct EncryptedAccountTransportTests {
                 "wrappedByRecovery":"LCFihcp0aqAZBq7Cl9C3ZQbzk03iDPjbEPS6-nUmlKdywd1DzgriFw"}}
                 """))
         return try Session(
-            account: StoredAccount(id: id, account: account, signedInAt: Date()), client: client, credentials: store,
-            outbox: EncryptedOutbox(accountID: (boundTo ?? id).rawValue, server: liveServer.url, store: database))
+            account: StoredAccount(id: id, account: account, signedInAt: Date()), client: client,
+            credentials: credentials ?? store,
+            outbox: EncryptedOutbox(accountID: (boundTo ?? id).rawValue, server: liveServer.url, store: database),
+            ledger: ledger)
     }
 
     /// The same SQLite schema, pending values and checkpoint the planner leaves for exchange.
@@ -240,6 +244,97 @@ struct EncryptedAccountTransportTests {
         #expect(wire.requests(to: "/api/v1/sync").isEmpty)
     }
 
+    @Test("A failed removal at sign-out keeps the reopened account locked and retries the removal")
+    func failedRemovalOnReopen() async throws {
+        let first = try session(owner)
+        try await first.unlock(recovery)
+        store.setFailure(.keychain(status: -25308))
+        await #expect(throws: CredentialStoreError.self) { try await first.close() }
+        store.setFailure(nil)
+        // The Keychain refused everything, so the old key is still there.
+        #expect(store.itemCount == 1)
+        let reopened = try session(owner)
+        await #expect(throws: Session.Failure.locked) { _ = try await reopened.exchange(request) }
+        #expect(store.itemCount == 0)
+        await #expect(throws: Session.Failure.locked) { _ = try await reopened.exchange(request) }
+        try await reopened.unlock(recovery)
+        #expect(store.itemCount == 1)
+        #expect(try store.credential(.contentKey, for: owner) != ContentKeyLedger.tombstone)
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+    }
+
+    @Test("An interrupted deletion leaves a tombstone that keeps the next launch locked")
+    func tombstoneAfterRelaunch() async throws {
+        let keychain = RemovalFailingStore()
+        let first = try session(owner, credentials: keychain, ledger: ContentKeyLedger())
+        try await first.unlock(recovery)
+        keychain.failsRemoval = true
+        await #expect(throws: CredentialStoreError.self) { try await first.close() }
+        #expect(try keychain.credential(.contentKey, for: owner) == ContentKeyLedger.tombstone)
+        // A new process: nothing in memory remembers the failed removal.
+        let relaunched = try session(owner, credentials: keychain, ledger: ContentKeyLedger())
+        await #expect(throws: Session.Failure.locked) { _ = try await relaunched.exchange(request) }
+        #expect(try keychain.credential(.contentKey, for: owner) == ContentKeyLedger.tombstone)
+        try await relaunched.unlock(recovery)
+        #expect(try keychain.credential(.contentKey, for: owner) != ContentKeyLedger.tombstone)
+        keychain.failsRemoval = false
+        try await relaunched.close()
+        #expect(try keychain.credential(.contentKey, for: owner) == nil)
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+    }
+
+    @Test("Removing a missing key leaves no tombstone behind, even when the deletion fails")
+    func noTombstoneWithoutKey() async throws {
+        let keychain = RemovalFailingStore()
+        let transport = try session(owner, credentials: keychain, ledger: ContentKeyLedger())
+        keychain.failsRemoval = true
+        await #expect(throws: CredentialStoreError.self) { try await transport.close() }
+        #expect(try keychain.credential(.contentKey, for: owner) == nil)
+    }
+
+    @Test("An expired session cannot store, use or remove the key of a newer session of the account")
+    func expiredSession() async throws {
+        let old = try session(owner)
+        let prepared = try await old.prepareUnlock(recovery, for: owner)
+        let newer = try session(owner)
+        await #expect(throws: Session.Failure.locked) { try await prepared() }
+        #expect(store.itemCount == 0)
+        await #expect(throws: Session.Failure.locked) { _ = try await old.prepareUnlock(recovery, for: owner) }
+        try await newer.unlock(recovery)
+        let key = try #require(try store.credential(.contentKey, for: owner))
+        await #expect(throws: Session.Failure.locked) { _ = try await old.exchange(request) }
+        try await old.lock()
+        try await old.close()
+        #expect(try store.credential(.contentKey, for: owner) == key)
+        await #expect(throws: EncryptedExchange.Failure.unresolvedScope) { _ = try await newer.exchange(request) }
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+    }
+
+    @Test("A late close of the previous session still removes the key it left for a reopened session")
+    func lateClose() async throws {
+        let old = try session(owner)
+        try await old.unlock(recovery)
+        let reopened = try session(owner)
+        try await old.close()
+        #expect(store.itemCount == 0)
+        await #expect(throws: Session.Failure.locked) { _ = try await reopened.exchange(request) }
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+    }
+
+    @Test("Sign-out expires every session of the account before its close runs")
+    func retiredAtSignOut() async throws {
+        let transport = try session(owner)
+        try await transport.unlock(recovery)
+        let prepared = try await transport.prepareUnlock(recovery, for: owner)
+        ContentKeyLedger.shared.retire(owner, in: store)
+        await #expect(throws: Session.Failure.locked) { try await prepared() }
+        await #expect(throws: Session.Failure.locked) { _ = try await transport.exchange(request) }
+        await #expect(throws: Session.Failure.locked) { try await transport.unlock(recovery) }
+        try await transport.close()
+        #expect(store.itemCount == 0)
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+    }
+
     @Test("Duplicate operation IDs cannot reuse another operation's scope")
     func duplicateIDs() async throws {
         let database = try await planned(request)
@@ -439,6 +534,37 @@ struct EncryptedAccountTransportTests {
             await #expect(throws: EncryptedExchange.Failure.self) { _ = try await known.exchange(batch) }
         }
         #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+    }
+}
+
+/// A Keychain stand-in whose deletions can fail while reads and writes still work: a
+/// removal cut short between overwriting and deleting the item. Synthetic values only.
+private final class RemovalFailingStore: CredentialStore {
+    private let base = InMemoryCredentialStore()
+    private let failing = Mutex(false)
+
+    var failsRemoval: Bool {
+        get { failing.withLock { $0 } }
+        set { failing.withLock { $0 = newValue } }
+    }
+
+    func credential(_ kind: CredentialKind, for account: AccountID) throws(CredentialStoreError) -> StoredCredential? {
+        try base.credential(kind, for: account)
+    }
+
+    func setCredential(
+        _ credential: StoredCredential, _ kind: CredentialKind, for account: AccountID
+    ) throws(CredentialStoreError) {
+        try base.setCredential(credential, kind, for: account)
+    }
+
+    func removeCredential(_ kind: CredentialKind, for account: AccountID) throws(CredentialStoreError) {
+        if failsRemoval { throw .keychain(status: -25308) }
+        try base.removeCredential(kind, for: account)
+    }
+
+    func accountsWithCredentials() throws(CredentialStoreError) -> Set<AccountID> {
+        try base.accountsWithCredentials()
     }
 }
 #endif

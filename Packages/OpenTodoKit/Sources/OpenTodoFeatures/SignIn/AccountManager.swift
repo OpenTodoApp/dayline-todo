@@ -687,6 +687,7 @@ public final class AccountManager: Sendable {
             Self.signOut([stored], in: &state)
             return true
         }
+        if known { expireContentKeys(of: [account]) }
         return known && persist()
     }
 
@@ -975,13 +976,16 @@ public final class AccountManager: Sendable {
         if allowsMultipleAccounts { return beginRemoval(account) }
         profileChange.lock()
         defer { profileChange.unlock() }
-        state.withLock { state in
+        let signedOut = state.withLock { state in
+            let ids = state.list.accounts.map(\.id)
             Self.signOut(state.list.accounts, in: &state)
             if !state.list.pendingSignOuts.contains(where: { $0.id == account }) {
                 state.list.pendingSignOuts.append(PendingSignOut(id: account))
             }
             state.auths[account] = nil
+            return ids
         }
+        expireContentKeys(of: signedOut + [account])
         return persist()
     }
 
@@ -1040,6 +1044,7 @@ public final class AccountManager: Sendable {
         state.withLock { state in
             for entry in pending { state.auths[entry.id] = nil }
         }
+        expireContentKeys(of: pending.map(\.id))
         let deleted = pending.filter { entry in
             var deleted = true
             do {
@@ -1067,6 +1072,13 @@ public final class AccountManager: Sendable {
             }
         }
         return deleted
+    }
+
+    /// Ends every open encrypted session of `accounts` at once (issue #81): none of them
+    /// stores, uses or removes a content key any more, even while its asynchronous close is
+    /// still on the way (``ContentKeyLedger``). Ordinary sessions hold no such key.
+    private func expireContentKeys(of accounts: [AccountID]) {
+        for account in Set(accounts) { ContentKeyLedger.shared.retire(account, in: credentials) }
     }
 
     /// The servers whose Access login web data goes with `pending`: never a stored

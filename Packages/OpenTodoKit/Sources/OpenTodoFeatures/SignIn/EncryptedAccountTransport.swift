@@ -25,8 +25,11 @@ actor EncryptedAccountTransport: MembershipAwareTransport {
     private let owner: AccountID
     private let user: String
     private let client: OpenTodoClient
-    private let credentials: any CredentialStore
     private let outbox: EncryptedOutbox
+    private let ledger: ContentKeyLedger
+    /// This session's claim on the account's key: a newer session of the account, or a
+    /// sign-out, expires it (``ContentKeyLedger``).
+    private let lease: ContentKeyLedger.Lease
     private var generation = UUID()
     var sessionID: UUID { generation }
     nonisolated let intentAccount: SharedIntentAccount
@@ -36,7 +39,7 @@ actor EncryptedAccountTransport: MembershipAwareTransport {
 
     init(
         account: StoredAccount, client: OpenTodoClient, credentials: any CredentialStore,
-        outbox: EncryptedOutbox
+        outbox: EncryptedOutbox, ledger: ContentKeyLedger = .shared
     ) throws {
         guard account.account.server.url == client.server.baseURL,
             outbox.accountID == account.id.rawValue, outbox.server == client.server.baseURL,
@@ -46,13 +49,14 @@ actor EncryptedAccountTransport: MembershipAwareTransport {
         intentAccount = SharedIntentAccount(accountID: account.id.rawValue, server: client.server.baseURL, user: user)
         self.user = user
         self.client = client
-        self.credentials = credentials
         self.outbox = outbox
+        self.ledger = ledger
+        lease = ledger.open(account.id, in: credentials)
     }
 
     private func check(_ ticket: UUID) throws {
         try Task.checkCancellation()
-        guard !closed, generation == ticket else { throw Failure.locked }
+        guard !closed, generation == ticket, ledger.isCurrent(lease) else { throw Failure.locked }
     }
 
     /// Authorization failures on preflight say nothing about the ops. In particular
@@ -99,14 +103,18 @@ actor EncryptedAccountTransport: MembershipAwareTransport {
         // No suspension between validating this attempt and the actual write.
         try check(ticket)
         generation = UUID()
-        try credentials.setCredential(StoredCredential(value: value), .contentKey, for: owner)
+        // An expired session (a newer one of the account, or a sign-out) writes nothing.
+        guard try ledger.commit(StoredCredential(value: value), for: lease) else { throw Failure.locked }
         explicitlyLocked = false
     }
 
+    /// Locks this session and removes the key, unless a newer session of the account
+    /// stored it. A removal that fails keeps the key unusable for every session of the
+    /// account until a later removal or a new unlock succeeds (``ContentKeyLedger``).
     func lock() throws {
         generation = UUID()
         explicitlyLocked = true
-        try credentials.removeCredential(.contentKey, for: owner)
+        try ledger.revoke(lease)
     }
 
     /// Invalidate outstanding unlocks and replies before the account is removed.
@@ -116,7 +124,7 @@ actor EncryptedAccountTransport: MembershipAwareTransport {
     }
 
     private func storedKey() throws -> StoredKey {
-        guard !explicitlyLocked, let item = try credentials.credential(.contentKey, for: owner),
+        guard !explicitlyLocked, let item = try ledger.read(lease),
             let data = Data(base64Encoded: item.value),
             let stored = try? JSONDecoder().decode(StoredKey.self, from: data),
             stored.key.count == 32, stored.version > 0
