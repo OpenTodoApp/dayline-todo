@@ -82,6 +82,12 @@ public enum LiveAccounts {
             // A subsequent ordinary launch must never pick up decrypted registers or
             // upload this outbox without the account-bound transport.
             directory = directory?.appendingPathComponent("EncryptedSessions", isDirectory: true)
+            // Private, protected and out of backups (EncryptedSessionStorage). A folder that
+            // fails its checks leaves the launch without an account store, never with a
+            // looser one.
+            if let root = directory, (try? EncryptedSessionStorage.prepare(root: root)) == nil {
+                directory = nil
+            }
         }
         #endif
         let network = URLSessionTransport()
@@ -122,6 +128,9 @@ public enum LiveAccounts {
             guard let databaseURL else { throw AccountStorageError.registry }
             #if DEBUG && canImport(CryptoKit) && canImport(CommonCrypto)
             if opensEncryptedSessions {
+                // Every reopen checks the account folder again and tightens the store's
+                // sidecars and drafts before SQLite touches them.
+                try EncryptedSessionStorage.prepareAccountFolder(forDatabaseAt: databaseURL)
                 return try await openEncryptedInBackground(
                     databaseAt: databaseURL, account: account, client: client, credentials: credentials)
             }
