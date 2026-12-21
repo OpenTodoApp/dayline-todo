@@ -13,8 +13,8 @@ import Testing
 /// session. Upstream does it as a personal copy plus a tombstone of the shared original:
 /// only the tombstones are recorded, as ``SharingOrigin/removedFromShared`` under the source
 /// project and owner. The copies stay personal. Undo before sync is local only; once the
-/// move may have been sent, a single task is restored only after a fresh confirmation, and
-/// only the original's restore is recorded.
+/// move may have been sent, the task and its subtasks are restored only after a fresh
+/// confirmation, and only the originals' restores are recorded.
 @Suite("LiveRepository: moving a task out of a shared project")
 struct LiveSharedWithdrawalTests {
     private static let me: UserID = "u-me"
@@ -335,23 +335,157 @@ struct LiveSharedWithdrawalTests {
         #expect(try await h.task("theirs")?.isDeleted == true)
     }
 
-    @Test("A sent move of a task with subtasks is refused whole without asking")
-    func subtreeAfterAttemptRefused() async throws {
-        let requests = Requests()
-        let (h, repository) = try await session(requests)
+    /// Seeds a subtask of the shared task, moves the tree out and marks the move as sent.
+    /// Returns the move, the root's copy and the subtask's copy.
+    private func moveTreeOutAndAttempt(
+        _ h: Harness, _ repository: LiveRepository
+    ) async throws -> (CommandID, TaskID, TaskID) {
         h.server.seed(
             TaskItem(
                 id: "child", title: "Sand", projectID: "renovation", parentID: "theirs",
                 createdAt: Fixtures.referenceDate))
         await h.repository.refresh()
-        let (moveID, _) = try await moveOut(h, repository)
+        let (moveID, copy) = try await moveOut(h, repository)
+        let childCopy = try #require(
+            try await h.store.read { tx in
+                try tx.trashTasks(includingLiveChildren: true).first { $0.parentID == copy && !$0.isDeleted }?.id
+            })
         try await attempt(moveID, h)
-        let outbox = try await h.outbox()
+        return (moveID, copy, childCopy)
+    }
 
-        await #expect(throws: SharedDisclosureError.inverseUnsupported) { try await repository.undo(moveID) }
+    @Test("Undo of a sent move of a task with subtasks restores the whole tree after one confirmation")
+    func subtreeAfterAttemptRestoresWithConfirmation() async throws {
+        let requests = Requests()
+        let (h, repository) = try await session(requests)
+        let (moveID, copy, childCopy) = try await moveTreeOutAndAttempt(h, repository)
+        let before = try await intents(h)
+
+        let restoreID = try await repository.undo(moveID)
+
+        let request = try #require(requests.all.first)
+        #expect(requests.all.count == 1)
+        #expect(request.operation == .createSharedTask(notes: nil))
+        #expect(request.commandID == restoreID)
+        #expect(request.taskID == "theirs")
+        #expect(request.title == "Paint")
+        #expect(request.taskCount == 2)
+        #expect(request.destinationProjectID == "renovation")
+        #expect(request.ownerID == "u-alex")
+        #expect(request.destinationName == "Renovation")
+        // Only the originals' restores: nothing of the personal copies is shown or sent.
+        #expect(Set(request.contentRevision.map(\.id)) == ["theirs", "child"])
+        #expect(
+            request.contentRevision.allSatisfy {
+                $0.entity == .task && $0.field == "deleted_at" && $0.value == .null && $0.previous != nil
+            })
+
+        #expect(try await h.task("theirs")?.isDeleted == false)
+        #expect(try await h.task("child")?.isDeleted == false)
+        #expect(try await h.task(copy)?.isDeleted == true)
+        #expect(try await h.task(childCopy)?.isDeleted == true)
+        let restoreOps = try await h.store.pendingOps(.command(restoreID), limit: nil)
+        #expect(Set(restoreOps.map(\.entity.id)) == ["theirs", "child"])
+        #expect(restoreOps.allSatisfy { $0.field == "deleted_at" })
+        let recorded = try await intents(h)
+        let added = recorded.filter { !before.contains($0) }
+        #expect(Set(added.map(\.opID)) == Set(restoreOps.map(\.id.rawValue)))
+        #expect(added.allSatisfy { $0.origin == .shared && $0.projectID == "renovation" && $0.ownerID == "u-alex" })
+        #expect(!recorded.contains { [copy.rawValue, childCopy.rawValue].contains($0.entity.id) })
+        let authorization = try await authorization(h)
+        #expect(authorization.isAuthorized)
+        let device = try await h.store.read { tx in try tx.syncCheckpoint().deviceID }
+        for id in [copy, childCopy] {
+            let ops = try await h.store.pendingOps(.entity(.task(id)), limit: nil)
+            #expect(ops.contains { $0.commandID != moveID && $0.field == "deleted_at" })
+            for op in ops {
+                let wire = try #require(OutboxBatchPlanner.wireOp(op, deviceID: device))
+                #expect(authorization.exchangeScope(for: wire) == .personal)
+            }
+        }
+
+        // Redo moves the tree out afresh, without asking.
+        try await repository.undo(restoreID)
+        #expect(requests.all.count == 1)
+        #expect(try await h.task("theirs")?.isDeleted == true)
+        #expect(try await h.task("child")?.isDeleted == true)
+        #expect(try await self.authorization(h).isAuthorized)
+    }
+
+    @Test(
+        "A sent subtree is refused before asking when a subtask's copy was edited or trashed",
+        arguments: [true, false])
+    func subtreeRefusedBeforePrompt(edit: Bool) async throws {
+        let requests = Requests()
+        let (h, repository) = try await session(requests)
+        let (moveID, copy, childCopy) = try await moveTreeOutAndAttempt(h, repository)
+        let now = h.clock.now
+        try await h.store.write { tx in
+            let write =
+                edit
+                ? FieldWrite(.task, childCopy.rawValue, "title", .string("Sand, privately"), previous: .string("Sand"))
+                : FieldWrite(.task, childCopy.rawValue, "deleted_at", .date(now), previous: .null)
+            try LocalStructure.apply([write], commandID: .generate(), now: now, in: tx)
+        }
+        let outbox = try await h.outbox()
+        let recorded = try await intents(h)
+
+        await #expect(throws: SharedDisclosureError.changed) { try await repository.undo(moveID) }
         #expect(requests.all.isEmpty)
         #expect(try await h.outbox() == outbox)
+        #expect(try await intents(h) == recorded)
         #expect(try await h.task("theirs")?.isDeleted == true)
+        #expect(try await h.task("child")?.isDeleted == true)
+        #expect(try await h.task(copy)?.isDeleted == false)
+    }
+
+    @Test("A sent subtree is refused, writing nothing, when a subtask's copy changes while the user is asked")
+    func subtreeChangedDuringPrompt() async throws {
+        let requests = Requests()
+        let (h, repository) = try await session(requests)
+        let (moveID, copy, childCopy) = try await moveTreeOutAndAttempt(h, repository)
+        let outbox = try await h.outbox()
+        let recorded = try await intents(h)
+        let store = h.store
+        let now = h.clock.now
+        requests.answer = { _ in
+            (try? await store.write { tx in
+                try LocalStructure.apply(
+                    [FieldWrite(.task, childCopy.rawValue, "title", .string("Sand later"), previous: .string("Sand"))],
+                    commandID: .generate(), now: now, in: tx)
+            }) != nil
+        }
+
+        await #expect(throws: SharedDisclosureError.changed) { try await repository.undo(moveID) }
+        #expect(requests.all.count == 1)
+        #expect(try await h.outbox().count == outbox.count + 1)
+        #expect(try await intents(h) == recorded)
+        #expect(try await h.task("theirs")?.isDeleted == true)
+        #expect(try await h.task("child")?.isDeleted == true)
+        #expect(try await h.task(copy)?.isDeleted == false)
+        #expect(try await h.task(childCopy)?.isDeleted == false)
+    }
+
+    @Test("A declined subtree restore writes nothing and stays available")
+    func subtreeDeclined() async throws {
+        let requests = Requests()
+        let (h, repository) = try await session(requests)
+        let (moveID, _, childCopy) = try await moveTreeOutAndAttempt(h, repository)
+        let outbox = try await h.outbox()
+        let recorded = try await intents(h)
+        requests.answer = { _ in false }
+
+        await #expect(throws: SharedDisclosureError.declined) { try await repository.undo(moveID) }
+        #expect(try await h.outbox() == outbox)
+        #expect(try await intents(h) == recorded)
+        #expect(try await h.task("child")?.isDeleted == true)
+        #expect(try await h.task(childCopy)?.isDeleted == false)
+
+        requests.answer = { _ in true }
+        try await repository.undo(moveID)
+        #expect(requests.all.count == 2)
+        #expect(try await h.task("child")?.isDeleted == false)
+        #expect(try await h.task(childCopy)?.isDeleted == true)
     }
 
     @Test("A redo is refused, writing nothing, once the destination has become shared")
