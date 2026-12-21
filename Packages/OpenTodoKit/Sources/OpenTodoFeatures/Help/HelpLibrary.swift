@@ -173,6 +173,9 @@ public enum HelpKeys {
         case .russian:
             ["Control", "Option", "Shift", "Command", "Return", "Delete", "Стрелка вверх", "Стрелка вниз",
              "Запятая", "Вопросительный знак"]
+        case .turkish:
+            ["Control", "Option", "Shift", "Command", "Return", "Delete", "Yukarı Ok", "Aşağı Ok", "Virgül",
+             "Soru İşareti"]
         }
     }
 

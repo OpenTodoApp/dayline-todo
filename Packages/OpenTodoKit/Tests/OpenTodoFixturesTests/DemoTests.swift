@@ -120,7 +120,7 @@ struct DemoTests {
             ("ko_KR", .korean), ("zh_TW", .traditionalChinese), ("zh-Hant", .traditionalChinese),
             ("zh_HK", .traditionalChinese), ("zh_MO", .traditionalChinese), ("ar_SA", .arabic),
             ("ar_EG", .arabic), ("hi_IN", .hindi), ("ru_RU", .russian),
-            ("sv_SE", .english),
+            ("tr_TR", .turkish), ("sv_SE", .english),
         ])
     func language(_ identifier: String, _ expected: DemoLanguage) {
         #expect(DemoLanguage(locale: Locale(identifier: identifier)) == expected)

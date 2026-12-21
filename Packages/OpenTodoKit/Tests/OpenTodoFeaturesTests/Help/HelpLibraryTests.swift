@@ -95,6 +95,9 @@ struct HelpLibraryTests {
             ("ru_RU", .russian),
             ("ru_UA", .russian),
             ("ru", .russian),
+            ("tr_TR", .turkish),
+            ("tr_CY", .turkish),
+            ("tr", .turkish),
         ])
     func language(_ identifier: String, _ expected: HelpLanguage) {
         #expect(HelpLanguage(locale: Locale(identifier: identifier)) == expected)
@@ -172,6 +175,12 @@ struct HelpLibraryTests {
             (.russian, "быстрый ввод", "quick-entry"),
             (.russian, "корзина", "complete-and-undo"),
             (.russian, "повтор", "repeating-tasks"),
+            (.turkish, "bölüm", "sections"),
+            (.turkish, "cevrimdışı", "sync-and-offline"),
+            (.turkish, "belirteç", "connect-server"),
+            (.turkish, "hızlı giriş", "quick-entry"),
+            (.turkish, "çöp kutusu", "complete-and-undo"),
+            (.turkish, "yinelenen", "repeating-tasks"),
         ])
     func search(_ language: HelpLanguage, _ query: String, _ expected: String) throws {
         let results = try HelpLibrary.bundled(language).search(query)
@@ -226,6 +235,7 @@ struct HelpLibraryTests {
         #expect(HelpKeys.spoken("اضغط على `⌥⌘↑`.", in: .arabic) == "اضغط على Option Command سهم لأعلى.")
         #expect(HelpKeys.spoken("`⌥⌘↓` दबाएँ।", in: .hindi) == "Option Command नीचे तीर दबाएँ।")
         #expect(HelpKeys.spoken("Нажмите `⌥⌘↑`.", in: .russian) == "Нажмите Option Command Стрелка вверх.")
+        #expect(HelpKeys.spoken("`⌥⌘↓` tuşlarına basın.", in: .turkish) == "Option Command Aşağı Ok tuşlarına basın.")
     }
 
     @Test("Every language names every key, each differently", arguments: HelpLanguage.allCases)

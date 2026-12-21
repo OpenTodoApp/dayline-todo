@@ -22,6 +22,7 @@ public enum DemoLanguage: String, CaseIterable, Sendable {
     case arabic = "ar"
     case hindi = "hi"
     case russian = "ru"
+    case turkish = "tr"
 
     /// The demo for an interface in `locale`, or English when the demo isn't written in it.
     /// Chinese follows its script: zh-CN and zh-SG read Simplified, zh-TW, zh-HK and zh-MO
@@ -583,6 +584,39 @@ private struct DemoText {
                 ("Постамат", "ул. Примерная, 12, г. Образцовск"),
                 ("Хозяйственный магазин", "пр. Образцовый, 20, г. Образцовск"),
                 ("Садовый центр", "ул. Условная, 8, г. Образцовск"),
+            ]
+        case .turkish:
+            visit = "Caschys Blog’u ziyaret et"
+            read = "Caschys Blog’da bir makale oku"
+            google = "Caschys Blog’u Google’da tercih edilen kaynak olarak ekle"
+            social = "Caschys Blog’u sosyal medyada takip et"
+            review = "Bir sonraki alışverişten önce bir inceleme oku"
+            rss = "Caschys Blog’u RSS okuyucuma ekle"
+            latestArticles = "Son makaleler"
+            chooseSource = "Kaynak seç"
+            reviews = "İncelemeler"
+            rssFeed = "RSS beslemesi"
+            home = "Ev"
+            tasks = [
+                .buyMilk: "Süt al", .renewPassport: "Pasaportu yenile",
+                .callPlumber: "Damlayan mutfak musluğu için tesisatçıyı ara", .packGymBag: "Spor çantasını hazırla",
+                .dentist: "Diş hekimi randevusu", .libraryBooks: "Kitapları kütüphaneye iade et",
+                .waterPlants: "Bitkileri sula",
+            ]
+            taskLocations = [.renewPassport: "Pasaport şubesi", .libraryBooks: "Kütüphane"]
+            labels = [.errands: "Dış işler", .phone: "Telefon", .waiting: "Başkalarından yanıt bekleniyor"]
+            places = [
+                .postOffice: ("Postane", "Örnek Sokak No: 1, Örnekşehir"),
+                .gym: ("Spor salonu", "Numune Caddesi No: 5, Örnekşehir"),
+                .office: ("Ofis", "Varsayım Yolu No: 10, Örnekşehir"),
+                .oldFlat: ("Eski daire", "Hayal Sokağı No: 7, Örnekşehir"),
+            ]
+            placeSearch = [
+                ("Postane", "Örnek Sokak No: 1, Örnekşehir"),
+                ("Pazar Meydanı Postanesi", "Pazar Meydanı No: 3, Örnekşehir"),
+                ("Kargo dolabı", "Örnek Sokak No: 12, Örnekşehir"),
+                ("Nalbur", "Numune Caddesi No: 20, Örnekşehir"),
+                ("Bahçe merkezi", "Varsayım Yolu No: 8, Örnekşehir"),
             ]
         }
     }
