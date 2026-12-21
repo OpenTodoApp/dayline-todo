@@ -45,6 +45,53 @@ final class LabSidebarUITests: XCTestCase {
         continueAfterFailure = false
     }
 
+    @MainActor
+    private func captureSidebar(_ app: XCUIApplication, name: String) {
+        let detail = XCTAttachment(screenshot: app.screenshot())
+        detail.name = name
+        detail.lifetime = .keepAlways
+        add(detail)
+    }
+
+    /// The two projects share a name and a wire ID. At AX5 both accounts must still be
+    /// distinguishable, and the editor must remain reachable below the favorites.
+    @MainActor
+    func testGermanServerFavoritesAtLargestTextSize() {
+        let app = XCUIApplication.launchWithFixtures(
+            defaults: [
+                "AppleLanguages": "(de)", "AppleLocale": "de_DE",
+                "UIPreferredContentSizeCategoryName": "UICTContentSizeCategoryAccessibilityXXXL",
+            ],
+            flags: ["--switching-fixture"])
+        let projects = app.tabBars.buttons["Projekte"].firstMatch
+        guard waitUntil("Projekte opens", in: app, timeout: 12, { projects.exists && projects.isHittable }) else {
+            return
+        }
+        projects.tap()
+        let picker = app.buttons["server-switcher"].firstMatch
+        guard waitUntil("Alpha is selected", in: app, { picker.exists && picker.label.contains("Alpha") }) else {
+            return
+        }
+        captureSidebar(app, name: "Server favorites at AX5")
+        for name in ["Alpha", "Beta"] {
+            let pin = app.buttons["server-favorite-account:switch-qa-\(name)-launch"].firstMatch
+            scrollClearOfBottomBars(pin, in: app)
+            guard waitUntil("Favorite for \(name) is reachable", in: app, { pin.exists && pin.isHittable }) else {
+                return
+            }
+            XCTAssertTrue(pin.label.contains("Launch"))
+            XCTAssertTrue(pin.label.contains(name))
+        }
+        let edit = app.buttons["sidebar-edit"].firstMatch
+        scrollClearOfBottomBars(edit, in: app)
+        guard waitUntil("The editor is reachable", in: app, { edit.exists && edit.isHittable }) else { return }
+        edit.tap()
+        let done = app.buttons["sidebar-editor-done"].firstMatch
+        guard waitUntil("The editor can be closed", in: app, { done.exists && done.isHittable }) else { return }
+        captureSidebar(app, name: "Sidebar editor at AX5")
+        done.tap()
+    }
+
     /// The regular picker, outside Labs. Both servers use the same project and task IDs.
     @MainActor
     func testServerFavoriteOpensOnlyItsOwnProject() {
@@ -54,6 +101,7 @@ final class LabSidebarUITests: XCTestCase {
         projects.tap()
         let beta = app.buttons["server-favorite-account:switch-qa-Beta-launch"].firstMatch
         XCTAssertTrue(beta.waitForPresence(timeout: 6))
+        captureSidebar(app, name: "Server favorites")
         beta.tap()
         let row = app.descendants(matching: .any)["task-row-one"].firstMatch
         XCTAssertTrue(row.waitForPresence(timeout: 10))
@@ -66,6 +114,46 @@ final class LabSidebarUITests: XCTestCase {
         XCTAssertTrue(row.waitForPresence(timeout: 10))
         XCTAssertTrue(row.label.contains("Alpha only"))
         XCTAssertFalse(row.label.contains("Beta only"))
+    }
+
+    @MainActor
+    func testRegularSidebarCanHideAndRestoreFiltersAcrossServers() {
+        let app = XCUIApplication.launchWithFixtures(flags: ["--switching-fixture"])
+        let projects = app.tabBars.buttons["Projects"].firstMatch
+        guard waitUntil("Projects is reachable", in: app, timeout: 12, { projects.exists }) else { return }
+        projects.tap()
+        let edit = app.buttons["sidebar-edit"].firstMatch
+        let filters = app.descendants(matching: .any)["projects-filters"].firstMatch
+        let picker = app.buttons["server-switcher"].firstMatch
+        guard waitUntil("Alpha shows filters and Edit Sidebar", in: app, {
+            picker.exists && picker.label.contains("Alpha") && filters.exists && edit.exists
+        }) else { return }
+
+        func toggleFilters() {
+            edit.tap()
+            let toggle = app.switches["sidebar-editor-row-filters"].firstMatch
+            guard waitUntil("The Filters switch appears", in: app, { toggle.exists }) else { return }
+            let control = toggle.switches.firstMatch
+            (control.exists ? control : toggle).tap()
+            let done = app.buttons["sidebar-editor-done"].firstMatch
+            done.tap()
+            waitUntil("The editor is dismissed", in: app) { !done.exists && !toggle.exists }
+        }
+        toggleFilters()
+        guard waitUntil("Filters is hidden, the picker stays", in: app, {
+            picker.isHittable && !filters.exists
+        }) else { return }
+        picker.tap()
+        let beta = app.descendants(matching: .any)["server-choice-switch-qa-Beta"].firstMatch
+        guard waitUntil("Beta can be chosen", in: app, { beta.exists }) else { return }
+        beta.tap()
+        guard waitUntil("Beta's shell is ready", in: app, { projects.exists && projects.isHittable }) else { return }
+        projects.tap()
+        guard waitUntil("Beta still hides filters", in: app, {
+            picker.exists && picker.label.contains("Beta") && edit.isHittable && !filters.exists
+        }) else { return }
+        toggleFilters()
+        waitUntil("Filters is visible again", in: app) { filters.exists && picker.isHittable }
     }
 
     @MainActor

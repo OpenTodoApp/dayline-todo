@@ -7,9 +7,31 @@ Use two disposable servers with a project and a task that have identical IDs but
 1. Sign in to A. Add B in Settings and give each server a local name. Switch back to A. Check that each remembers its workspace and that a switch changes every window.
 2. On each ordinary account, pin a project. Group the pins, reorder them and relaunch. Open B’s favorite from A, then A’s from B. Verify the task title and Quick Add destination each time. Encrypted accounts must never cache project names as favorites.
 3. Edit offline in A, switch to B, edit there and relaunch. Bring the servers back one at a time. Verify each pending change reaches only its intended server. Repeat with an expired token in A and verify B stays usable.
-4. Sign out of A after it syncs. B’s data, pins and queued captures must survive. Check keyboard navigation, VoiceOver and large text across both sidebar layouts.
+4. Choose Edit Sidebar and hide Filters. Hide A’s favorites and change to a flat list. Check the same choices in another window and after relaunch. Reset the sidebar. Names, groups, pins and their order must survive.
+5. On a paired Watch, queue a completion and a dictated task for A without connectivity. Switch to B on the phone and reconnect. B must receive neither action. Return to A and verify that both arrive once. Repeat with a queued widget or Share extension action.
+6. Sign out of A after it syncs. B’s data, pins and queued captures must survive. Check keyboard navigation, VoiceOver and large text across both sidebar layouts.
 
-The simulator-only UI test `LabSidebarUITests.testServerFavoriteOpensOnlyItsOwnProject` exercises both directions with in-memory accounts. The regular picker and the Labs browser use different storage.
+The simulator-only UI test `LabSidebarUITests.testServerFavoriteOpensOnlyItsOwnProject` exercises both directions with in-memory accounts. The regular picker and the Labs browser use different storage. The companion test `testRegularSidebarCanHideAndRestoreFiltersAcrossServers` switches servers from the picker with a hidden standard list.
+
+Run `python3 scripts/qa/multi_server_loopback.py /path/to/verified/opentodo` from the repository root for the offline test. The launcher creates two disposable local servers with identical user and task IDs. It checks token isolation, local edits, reopening both databases, reconnecting in stages, revocation on A while B continues working, and renewal of A. It uses synthetic data and in-memory credentials. It does not cover a physical Watch, a system Keychain upgrade or mixed server versions.
+
+### Reauthentication and stale windows
+
+1. Keep A selected with an unsent change and B enrolled. Revoke A’s token. In Sign In Again, enter B’s server with another user. Dayline should explain that the server is already connected before it offers to remove anything. Verify A’s pending task and both accounts after relaunch.
+2. Repeat with B’s own user. Switch to B through the picker to renew B. No action on B should retire A’s widget or Share queue.
+3. Leave an old sign-out confirmation open while changing servers in another window. Confirming it must never sign out the new server, including when neither account exposes extension saves.
+
+The automated cases are in `AccountSessionServersTests`. The two-server network test exercises credentials and replay separately from the picker.
+
+### Simulator screenshots
+
+The regular Projects tab shows two projects named Launch. The account name below each title identifies its server. The iPhone 17e simulator uses the in-memory Alpha and Beta accounts on iOS 27.2.
+
+| Light | Dark | German, largest text |
+| --- | --- | --- |
+| ![Alpha and Beta favorites on the Projects tab](images/multi-server/light.png) | ![The same two favorites in dark mode](images/multi-server/dark.png) | ![Both account names at the largest accessibility text size](images/multi-server/large-de.png) |
+
+`testGermanServerFavoritesAtLargestTextSize` checks the spoken labels and scrolls the edit button above Quick Add before opening and closing the editor. It does not exercise VoiceOver itself.
 
 ## Debug Labs
 
@@ -40,7 +62,7 @@ Closing the screen stops its sessions. Hiding Labs does not erase stored account
 
 ## Routing checks still required for 1.1 (#54, #61)
 
-Keep release enrolment disabled. The sample servers exercise colliding IDs for reads, capture, renaming, completion and undo in memory. `MultiServerOfflineTests` also exercises two temporary SQLite stores with identical task and command IDs, independent pending edits, restart, local undo and removal. Automatic sync is disabled for these tests. Use a gated build with two writable test accounts for the remaining checks, and record automated, simulator and device results separately.
+The 1.1 development build exposes the server picker in the regular app. Complete the following checks before broad distribution. The sample servers exercise colliding IDs for reads, capture, renaming, completion and undo in memory. `MultiServerOfflineTests` also exercises two temporary SQLite stores with identical task and command IDs, independent pending edits, restart, local undo and removal. Automatic sync is disabled for these tests. Use a test build with two writable disposable accounts for the remaining checks, and record automated, simulator and device results separately.
 
 - On Mac, restore two windows with matching project and task IDs. Alternate focus during edit, retry and undo. Revoke a project, remove an account and retry old links and cross-window drops. Verify both servers' change histories.
 - On compact and wide iPhone, test search, pinned projects, capture, keyboard and VoiceOver. On a paired Watch and widgets, switch accounts with a detail open and a reminder pending. Check stale taps and completion actions.

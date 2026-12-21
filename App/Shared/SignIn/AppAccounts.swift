@@ -44,6 +44,8 @@ final class AppAccounts {
     let onboarding: OnboardingModel
     private let fixtureRepository: any Repository
     @ObservationIgnored private var networkPath: NetworkPathObserver?
+    /// A missing network path affects every server. A single rejected login does not.
+    private(set) var isOffline = false
     /// Whether anybody can see the app: the scene phase, and on the Mac whether a window
     /// has a visible part (issue #414). The foreground sync poll follows it.
     @ObservationIgnored private var visibility = AppVisibility()
@@ -175,6 +177,7 @@ final class AppAccounts {
     /// Watch command): App Intents, Quick Add's draft and the Watch link follow the account
     /// (issue #123), and the network path reaches the sync triggers.
     func connect() {
+        updateWatchAccounts()
         session?.prepareForServerChange = { [weak self] in
             guard let self else { return false }
             if self.mode.sharesDataWithExtensions { await AppExtensionLink.shared.takeIn(sendsChanges: false) }
@@ -195,6 +198,7 @@ final class AppAccounts {
         // here say where the launch's time goes (issue #414, `LaunchSignpost`).
         LaunchSignpost.interval("LaunchReminders") { AppReminders.shared.connect(session: session) }
         session?.onRepositoryChange = { [weak self] repository in
+            self?.updateWatchAccounts()
             // The profile can change on sign-in or reauthentication. Publish the policy
             // before any integration follows a newly opened repository.
             if let session = self?.session {
@@ -235,7 +239,8 @@ final class AppAccounts {
         if let sync {
             let live = liveUpdates
             let observer = NetworkPathObserver()
-            observer.start { [weak sync, weak live] isSatisfied in
+            observer.start { [weak self, weak sync, weak live] isSatisfied in
+                self?.isOffline = !isSatisfied
                 sync?.networkPathChanged(isSatisfied: isSatisfied)
                 live?.networkPathChanged(isSatisfied: isSatisfied)
             }
@@ -356,6 +361,8 @@ final class AppAccounts {
         guard !EncryptedSessionOptIn.isRequested(arguments: ProcessInfo.processInfo.arguments) else { return }
         #endif
         let favorites = ServerFavorites.shared
+        guard session.integrationAccounts != nil else { return }
+        SidebarPreferences.shared.reconcile(accounts: session.enrolledAccounts)
         favorites.reconcile(accounts: session.enrolledAccounts)
         guard let account = session.account, session.contentExposure == .allowed,
             favorites.allowsFavorites(account), session.enrolledAccounts.count > 1,
@@ -370,7 +377,20 @@ final class AppAccounts {
         }
     }
 
+    private func updateWatchAccounts() {
+        #if os(iOS)
+        if let session {
+            guard let accounts = session.integrationAccounts else { return }
+            PhoneWatchLink.shared.accountsChanged(enrolled: accounts.enrolled, selected: accounts.selected)
+        } else {
+            let open = accountRepository != nil
+            PhoneWatchLink.shared.accountsChanged(enrolled: open ? ["fixtures"] : [], selected: open ? "fixtures" : nil)
+        }
+        #endif
+    }
+
     private func repositoryDidChange() {
+        updateWatchAccounts()
         followFavorites()
         let repository = accountRepository
         // The account list could not be read at this launch (before the first unlock after a
@@ -425,7 +445,7 @@ final class AppAccounts {
             let accountKey = session?.account.map { String(describing: $0.id) } ?? "fixtures"
             PhoneWatchLink.shared.start(repository: repository, ledger: ledger, accountKey: accountKey)
         } else {
-            // Signed out: the Watch drops this account's Today and changes (issue #149).
+            // A switch keeps pending Watch commands under their original account.
             PhoneWatchLink.shared.stop()
         }
         #endif

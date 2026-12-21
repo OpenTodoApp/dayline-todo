@@ -23,6 +23,7 @@ ISOLATED = {"drag": DRAG, "accent": ACCENT}
 # overlapped. `small-ipad`: the regular-width suites (`wide`) on an iPad mini, like `ipad`,
 # the wide shard's iPad Pro, without the flows in SMALL_IPAD_SKIPS.
 LARGEST_TEXT = tuple("OpenTodoUITests/" + case for case in (
+    "LabSidebarUITests/testGermanServerFavoritesAtLargestTextSize",
     "OnboardingTests/testGermanDemoIsReachableAboveTheServerButtonAtLargestTextSize",
     "PhoneShellUITests/testStatusWrapsAboveTheAccessoryAtLargestTextSize",
     "QuickAddTests/testChipsVisibleAtLargestTextSize",

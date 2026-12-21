@@ -154,7 +154,8 @@ REQUIRED_FLOWS = {
     "ProjectSectionCaptureUITests": SECTION_FLOWS,
     "MacProjectSectionCaptureUITests": SECTION_FLOWS,
     "LabSidebarUITests": (
-        "testServerFavoriteOpensOnlyItsOwnProject",
+        "testGermanServerFavoritesAtLargestTextSize", "testServerFavoriteOpensOnlyItsOwnProject",
+        "testRegularSidebarCanHideAndRestoreFiltersAcrossServers",
         "testFavoritesAndFoldingSurviveRelaunch",
         "testWorkspaceFilterLeavesTodayAndInboxAlone",
         "testCombinedCompletionAndCaptureStayWithTheirServer",

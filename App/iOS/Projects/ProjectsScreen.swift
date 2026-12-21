@@ -51,6 +51,12 @@ struct ProjectsScreen: View {
 
     @Environment(\.serverAccounts) private var accounts
 
+    private var enrolled: [StoredAccount] { accounts?.session?.enrolledAccounts ?? [] }
+
+    private func shows(_ row: SidebarStandardRow) -> Bool {
+        SidebarPreferences.shared.shows(row, for: enrolled)
+    }
+
     private var projectsPhase: ListPhase {
         guard model.phase == .empty, let session = accounts?.session, session.enrolledAccounts.count > 1,
             !ServerFavorites.shared.rows(for: session.enrolledAccounts).isEmpty
@@ -96,16 +102,15 @@ struct ProjectsScreen: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .accessibilityIdentifier("projects-empty-new-project")
-                filtersLink
-                reportingLink
+                if shows(.filters) { filtersLink }
+                if shows(.reporting) { reportingLink }
                 // Completed tasks need no project (issue #168): the list stays reachable.
-                CompletedListRow()
-                    .buttonStyle(.bordered)
-                trashLink
-                    .buttonStyle(.bordered)
+                if shows(.completed) { CompletedListRow().buttonStyle(.bordered) }
+                if shows(.trash) { trashLink.buttonStyle(.bordered) }
                 // A workspace without projects and labels can still be left.
-                if (accounts?.session?.enrolledAccounts.count ?? 0) > 1 {
+                if enrolled.count > 1 {
                     ServerSwitcher(workspaces: lists.workspaces)
+                    SidebarEditButton(accounts: enrolled)
                 } else if lists.workspaces.isVisible {
                     WorkspaceSwitcher(model: lists.workspaces)
                         .buttonStyle(.bordered)
@@ -113,27 +118,27 @@ struct ProjectsScreen: View {
                 }
             }
         } rows: {
-            if (accounts?.session?.enrolledAccounts.count ?? 0) > 1 {
+            if enrolled.count > 1 {
                 ServerSidebar(workspaces: lists.workspaces)
             }
-            filtersLink
-            reportingLink
+            if shows(.filters) { filtersLink }
+            if shows(.reporting) { reportingLink }
             // The workspace switcher (issue #196), only with two or more workspaces. Every
             // tab shows the chosen workspace; the shell closes what the tabs still have open
             // from the previous one (PhoneShell).
-            if lists.workspaces.isVisible, (accounts?.session?.enrolledAccounts.count ?? 0) < 2 {
+            if lists.workspaces.isVisible, enrolled.count < 2 {
                 Section {
                     WorkspaceSwitcher(model: lists.workspaces)
                 }
             }
             // Assigned to me (issue #159, owner decision Q3), while the account shares a
             // project: the iPhone's place for a list next to Today and Upcoming.
-            if lists.team.offersAssignedToMe {
+            if shows(.assigned), lists.team.offersAssignedToMe {
                 Section {
                     AssignedListRow(count: lists.assigned.tasks.count)
                 }
             }
-            if !model.items.isEmpty {
+            if shows(.projects), !model.items.isEmpty {
                 // No heading: the large title already says Projects (design review P-1).
                 let rows = ProjectOutline.rows(model.items, collapsed: collapsed)
                 let hasDisclosures = model.items.contains { !$0.children.isEmpty }
@@ -195,7 +200,7 @@ struct ProjectsScreen: View {
             // Archived projects (issue #418): below the projects and labels, folded away
             // until asked for. One opens like any project, read-only; it can be
             // restored, and is not otherwise managed, ordered or offered as a place for a task.
-            if !model.archivedItems.isEmpty {
+            if shows(.projects), !model.archivedItems.isEmpty {
                 Section {
                     ArchivedProjectsToggle(count: model.archivedItems.count, isExpanded: $showsArchived)
                     if showsArchived {
@@ -210,8 +215,8 @@ struct ProjectsScreen: View {
             // The review list (issue #89), after Projects and Labels; the note on where
             // they come from ends the list (design review P-4).
             Section {
-                CompletedListRow()
-                trashLink
+                if shows(.completed) { CompletedListRow() }
+                if shows(.trash) { trashLink }
             } footer: {
                 footer
             }

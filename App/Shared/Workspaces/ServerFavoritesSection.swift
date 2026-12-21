@@ -18,6 +18,7 @@ struct ServerFavoritesSection: View {
     private let favorites = ServerFavorites.shared
     private let preferences: SidebarPreferences
 
+    @Environment(\.serverAccounts) private var serverAccounts
     @Environment(\.layoutDirection) private var layoutDirection
     @State private var naming: Naming?
     @State private var name = ""
@@ -184,6 +185,14 @@ struct ServerFavoritesSection: View {
         }
     }
 
+    private func status(for row: ServerFavorites.Row) -> Text? {
+        if let source = accounts.first(where: { row.ref.owner == .account($0.id) }), source.status != .active {
+            return Text("Sign In Again", tableName: "Servers")
+        }
+        if serverAccounts?.isOffline == true { return Text("Offline", tableName: "Settings") }
+        return nil
+    }
+
     private func favoriteRow(_ row: ServerFavorites.Row, shown: [ProjectRef]) -> some View {
         Button {
             open(row.ref, row.workspace)
@@ -195,13 +204,15 @@ struct ServerFavoritesSection: View {
                     Text(verbatim: row.accountName).font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 0)
+                if let status = status(for: row) {
+                    status.font(.caption).foregroundStyle(.secondary)
+                }
             }
             .frame(minHeight: Self.controlSize)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text(projectName: row.name))
-        .accessibilityValue(Text(verbatim: row.accountName))
+        .accessibilityElement(children: .combine)
         .accessibilityIdentifier("server-favorite-\(row.ref.owner.storageValue)-\(row.ref.value.rawValue)")
         #if os(iOS)
         .swipeActions(edge: .trailing) { removeButton(row) }

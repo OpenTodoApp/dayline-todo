@@ -60,6 +60,7 @@ struct ServerSwitcher: View {
                             Text(verbatim: server.account.server.displayName)
                         }
                     }
+                    .accessibilityIdentifier("server-choice-\(server.id.rawValue)")
                     .disabled(selected)
                     .accessibilityAddTraits(selected ? .isSelected : [])
                 }
@@ -78,6 +79,8 @@ struct ServerSwitcher: View {
                 } icon: {
                     Image(systemName: "server.rack")
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
             }
             .disabled(session.isInTransition || session.isChangingServer || session.gate.isRenewingSignIn)
             .accessibilityIdentifier("server-switcher")
@@ -185,6 +188,7 @@ struct ServerSidebar: View {
             ServerFavoritesSection(accounts: session.enrolledAccounts) { ref, workspace in
                 navigation?.open(ref, workspace: workspace, accounts: accounts)
             }
+            SidebarEditButton(accounts: session.enrolledAccounts).selectionDisabled()
         } else if workspaces.isVisible {
             WorkspaceSwitcher(model: workspaces, onChange: onWorkspaceChange).selectionDisabled()
         }
