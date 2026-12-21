@@ -152,6 +152,7 @@ public struct TaskItem: Identifiable, Hashable, Sendable, Codable {
             priority: draft.priority,
             start: draft.start,
             evening: draft.evening,
+            labelIDs: draft.labelIDs,
             projectID: draft.projectID,
             createdAt: createdAt
         )
@@ -320,6 +321,8 @@ public struct TaskDraft: Hashable, Sendable, Codable {
     /// `recurrence`: the stored repeat rule (``RepeatRule``), Quick Add's Repeat chip or a
     /// typed repeat phrase (issue #312). Only together with ``due``: a rule needs a due date.
     public var recurrence: String?
+    /// `labels`: the labels Quick Add's `@name` words name, in the order typed.
+    public var labelIDs: [LabelID]
 
     public init(
         title: String,
@@ -329,7 +332,8 @@ public struct TaskDraft: Hashable, Sendable, Codable {
         projectID: ProjectID? = nil,
         evening: Bool = false,
         start: StartValue? = nil,
-        recurrence: String? = nil
+        recurrence: String? = nil,
+        labelIDs: [LabelID] = []
     ) {
         self.title = title
         self.notes = notes
@@ -339,14 +343,15 @@ public struct TaskDraft: Hashable, Sendable, Codable {
         self.evening = evening
         self.start = start
         self.recurrence = recurrence
+        self.labelIDs = labelIDs
     }
 
     private enum CodingKeys: String, CodingKey {
-        case title, notes, due, priority, projectID, evening, start, recurrence
+        case title, notes, due, priority, projectID, evening, start, recurrence, labelIDs
     }
 
-    /// Reads drafts stored before `evening` and `start` existed, too (stored Quick Add
-    /// drafts, ``Draft`` payloads in the local store).
+    /// Reads drafts stored before `evening`, `start` and `labelIDs` existed, too (stored
+    /// Quick Add drafts, ``Draft`` payloads in the local store).
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         title = try container.decode(String.self, forKey: .title)
@@ -357,6 +362,7 @@ public struct TaskDraft: Hashable, Sendable, Codable {
         evening = try container.decodeIfPresent(Bool.self, forKey: .evening) ?? false
         start = try container.decodeIfPresent(StartValue.self, forKey: .start)
         recurrence = try container.decodeIfPresent(String.self, forKey: .recurrence)
+        labelIDs = try container.decodeIfPresent([LabelID].self, forKey: .labelIDs) ?? []
     }
 
     /// The title with surrounding whitespace removed.

@@ -244,13 +244,16 @@ struct LocalQuickAddParserTests {
             "Sketch name@tomorrow.invalid", "Sketch morning plan",
         ])
     func noMatch(line: String) async throws {
-        // A `#name` that is not applied comes back as a hint (issue #427), never as a token.
-        // Nothing else gives a result: not a `#` inside a link, and no line without a `#name`.
+        // A `#name` or `@name` that is not applied comes back as a hint (issue #427), never
+        // as a token. Nothing else gives a result: not a `#` inside a link or an `@` in a
+        // mail address, and no line without a `#name` or `@name`.
         let result = try await parser.parse(line)
         #expect(result?.tokens ?? [] == [])
-        #expect((result != nil) == line.hasPrefix("#"), "\(line): \(String(describing: result))")
+        let isReference = line.hasPrefix("#") || line.hasPrefix("@")
+        #expect((result != nil) == isReference, "\(line): \(String(describing: result))")
         for hint in result?.hints ?? [] {
-            #expect(hint.text.hasPrefix("#") && line.contains(hint.text), "\(line): \(hint)")
+            #expect(
+                (hint.text.hasPrefix("#") || hint.text.hasPrefix("@")) && line.contains(hint.text), "\(line): \(hint)")
         }
         #expect(result?.hints.isEmpty != true, "a result without tokens has a hint")
     }

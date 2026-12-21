@@ -405,7 +405,7 @@ public struct NewTask: Sendable, Hashable, Encodable {
     public init(_ draft: TaskDraft) {
         self.init(
             title: draft.trimmedTitle, notes: draft.notes, due: draft.due, priority: draft.priority,
-            projectID: draft.projectID, start: draft.start, evening: draft.evening)
+            labelIDs: draft.labelIDs, projectID: draft.projectID, start: draft.start, evening: draft.evening)
     }
 
     public init(_ task: TaskItem) {
