@@ -33,6 +33,12 @@
             "value" : "Consenti accesso alla posizione…"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir Acesso à Localização…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -71,6 +77,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "All’arrivo a %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chegando a %@"
           }
         },
         "zh-Hans" : {
@@ -113,6 +125,12 @@
             "value" : "All’arrivo in un luogo"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chegando a um lugar"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -151,6 +169,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continua"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar"
           }
         },
         "zh-Hans" : {
@@ -193,6 +217,12 @@
             "value" : "Dayline può ricordarti qualcosa quando arrivi in un luogo o lo lasci, come “Comprare i francobolli” quando arrivi all’ufficio postale."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Dayline pode lembrar você quando chegar a um lugar ou sair dele, como “Comprar selos” quando você chegar aos Correios."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -231,6 +261,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ignora"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorar"
           }
         },
         "zh-Hans" : {
@@ -273,6 +309,12 @@
             "value" : "Completa"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concluir"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -311,6 +353,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Per farlo, questo dispositivo controlla i luoghi dei tuoi promemoria di luogo: al massimo 19 alla volta, i più vicini a dove ti trovi. Quando richiesto, scegli “Consenti mentre usi l’app”, poi “Passa a Consenti sempre”. Con solo “Mentre usi l’app” non viene controllato nulla."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para isso, este dispositivo monitora os lugares dos seus lembretes por localização: no máximo 19 por vez, os mais próximos de onde você está. Quando solicitado, escolha “Permitir Durante o Uso do App” e depois “Mudar para Permitir Sempre”. Apenas com “Durante o Uso do App”, nada é monitorado."
           }
         },
         "zh-Hans" : {
@@ -353,6 +401,12 @@
             "value" : "All’uscita da %@"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saindo de %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -391,6 +445,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "All’uscita da un luogo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saindo de um lugar"
           }
         },
         "zh-Hans" : {
@@ -433,6 +493,12 @@
             "value" : "Promemoria di luogo"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lembretes por Localização"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -471,6 +537,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non ora"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agora Não"
           }
         },
         "zh-Hans" : {
@@ -513,6 +585,12 @@
             "value" : "Nulla viene controllato: l’accesso alla posizione per Dayline è disattivato. Consenti “Sempre” nelle Impostazioni di sistema."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada é monitorado: o acesso à localização para o Dayline está desativado. Permita “Sempre” nos Ajustes do sistema."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -551,6 +629,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nulla viene controllato: l’accesso alla posizione non è consentito su questo dispositivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada é monitorado: o acesso à localização não é permitido neste dispositivo."
           }
         },
         "zh-Hans" : {
@@ -593,6 +677,12 @@
             "value" : "Nulla viene controllato: i promemoria di luogo richiedono l’accesso alla posizione “Sempre”. Con “Mentre usi l’app” non possono attivarsi quando Dayline è chiusa."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada é monitorado: os lembretes por localização precisam do acesso à localização “Sempre”. Com “Durante o Uso do App”, eles não disparam com o Dayline fechado."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -631,6 +721,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nulla viene controllato: le notifiche di Dayline sono disattivate nelle Impostazioni di sistema."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada é monitorado: as notificações do Dayline estão desativadas nos Ajustes do sistema."
           }
         },
         "zh-Hans" : {
@@ -673,6 +769,12 @@
             "value" : "Su questo dispositivo"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neste dispositivo"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -711,6 +813,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Attivi. Ancora nessun promemoria di luogo da controllare."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativados. Ainda não há lembrete por localização para monitorar."
           }
         },
         "zh-Hans" : {
@@ -813,6 +921,24 @@
             }
           }
         },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ativados. Monitorando %lld lugar."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ativados. Monitorando %lld lugares."
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -859,6 +985,12 @@
             "value" : "Attivi. Controllo dei %1$lld più vicini su %2$lld luoghi; vengono scelti di nuovo quando ti sposti."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativados. Monitorando os %1$lld mais próximos de %2$lld lugares; eles são escolhidos novamente quando você se desloca."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -897,6 +1029,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Solo su questo dispositivo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Somente neste dispositivo"
           }
         },
         "zh-Hans" : {
@@ -939,6 +1077,12 @@
             "value" : "Apri Impostazioni"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Ajustes"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -977,6 +1121,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Promemoria in un luogo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lembretes em um lugar"
           }
         },
         "zh-Hans" : {
@@ -1019,6 +1169,12 @@
             "value" : "I promemoria all’arrivo in un luogo o all’uscita si attivano su questo dispositivo. La tua posizione resta su questo dispositivo."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os lembretes de quando você chega a um lugar ou sai dele disparam neste dispositivo. Sua posição fica neste dispositivo."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1057,6 +1213,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usata solo per i promemoria di luogo. Mai inviata al tuo server, mai registrata, assente dalla diagnostica."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usada apenas para lembretes por localização. Nunca enviada ao seu servidor, nunca registrada, fora dos diagnósticos."
           }
         },
         "zh-Hans" : {
@@ -1099,6 +1261,12 @@
             "value" : "La tua posizione"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua localização"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1137,6 +1305,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La tua posizione resta su questo dispositivo. Non viene mai inviata al tuo server, mai registrata e non fa mai parte della diagnostica."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua posição fica neste dispositivo. Ela nunca é enviada ao seu servidor, nunca é registrada e nunca faz parte dos diagnósticos."
           }
         },
         "zh-Hans" : {

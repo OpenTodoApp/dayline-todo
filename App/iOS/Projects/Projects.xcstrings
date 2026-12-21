@@ -34,6 +34,12 @@
             "value" : "%1$@, %2$@"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -130,6 +136,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "altri %lld sottoprogetti"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mais %lld subprojeto"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mais %lld subprojetos"
                 }
               }
             }
@@ -272,6 +296,30 @@
             }
           }
         },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "nenhuma tarefa aberta"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tarefa aberta"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tarefas abertas"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -324,6 +372,12 @@
             "value" : "Archiviati"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arquivados"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -360,6 +414,12 @@
           }
         },
         "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Data"
@@ -405,6 +465,12 @@
             "value" : "Nascondi progetti archiviati"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar Projetos Arquivados"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -445,6 +511,12 @@
             "value" : "Nascondi sottoprogetti di %@"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar Subprojetos de %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -483,6 +555,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Potrebbe essere stata eliminata su un altro dispositivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Talvez tenha sido apagado em outro dispositivo."
           }
         },
         "zh-Hans" : {
@@ -526,6 +604,12 @@
             "value" : "Etichetta"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etiqueta"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -564,6 +648,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Etichetta non disponibile"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etiqueta indisponível"
           }
         },
         "zh-Hans" : {
@@ -607,6 +697,12 @@
             "value" : "Etichette"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etiquetas"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -646,6 +742,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Manuale"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manual"
           }
         },
         "zh-Hans" : {
@@ -689,6 +791,12 @@
             "value" : "Altro"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -728,6 +836,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nessuna sezione"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem Seção"
           }
         },
         "zh-Hans" : {
@@ -770,6 +884,12 @@
             "value" : "Nessuna attività aperta"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma tarefa aberta"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -808,6 +928,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nessun progetto"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum projeto"
           }
         },
         "zh-Hans" : {
@@ -851,6 +977,12 @@
             "value" : "Nessuna sezione"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem seção"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -891,6 +1023,12 @@
             "value" : "Le attività aperte di questo progetto compaiono qui."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As tarefas abertas deste projeto aparecem aqui."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -929,6 +1067,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le attività aperte con questa etichetta compaiono qui."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As tarefas abertas com esta etiqueta aparecem aqui."
           }
         },
         "zh-Hans" : {
@@ -972,6 +1116,12 @@
             "value" : "Priorità"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prioridade"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1013,6 +1163,12 @@
             "value" : "Progetto"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projeto"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1051,6 +1207,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Progetto non disponibile"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projeto indisponível"
           }
         },
         "zh-Hans" : {
@@ -1094,6 +1256,12 @@
             "value" : "Progetti"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projetos"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1132,6 +1300,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "I progetti e le etichette che crei in OpenTodo compaiono qui."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os projetos e etiquetas que você criar no OpenTodo aparecem aqui."
           }
         },
         "zh-Hans" : {
@@ -1174,6 +1348,12 @@
             "value" : "Progetti, sezioni ed etichette provengono dal tuo server OpenTodo."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projetos, seções e etiquetas vêm do seu servidor OpenTodo."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1212,6 +1392,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostra progetti archiviati"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar Projetos Arquivados"
           }
         },
         "zh-Hans" : {
@@ -1254,6 +1440,12 @@
             "value" : "Mostra sottoprogetti di %@"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar Subprojetos de %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1292,6 +1484,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ordina per"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordenar por"
           }
         },
         "zh-Hans" : {
@@ -1335,6 +1533,12 @@
             "value" : "Sottoprogetto di %@"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subprojeto de %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1374,6 +1578,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sottoprogetti"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subprojetos"
           }
         },
         "zh-Hans" : {

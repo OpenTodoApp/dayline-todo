@@ -94,6 +94,24 @@
             }
           }
         },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld alteração não sincronizada"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld alterações não sincronizadas"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -201,6 +219,24 @@
             }
           }
         },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld alteração pendente"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld alterações pendentes"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -248,6 +284,12 @@
             "value" : "Per completare o saltare un’attività ripetuta serve una connessione al tuo server. Non è stato modificato nulla."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concluir ou pular uma tarefa recorrente precisa de conexão com o seu servidor. Nada foi alterado."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -287,6 +329,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossibile ripetere la modifica"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível refazer a alteração"
           }
         },
         "zh-Hans" : {
@@ -330,6 +378,12 @@
             "value" : "Impossibile salvare la modifica"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível salvar a alteração"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -369,6 +423,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossibile annullare la modifica"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível desfazer a alteração"
           }
         },
         "zh-Hans" : {
@@ -412,6 +472,12 @@
             "value" : "Ignora"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorar"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -451,6 +517,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ultima sincronizzazione: %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última sincronização: %@"
           }
         },
         "zh-Hans" : {
@@ -494,6 +566,12 @@
             "value" : "Caricamento"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carregando"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -535,6 +613,12 @@
             "value" : "L’attività è cambiata nel frattempo."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tarefa mudou nesse meio-tempo."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -574,6 +658,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il tuo ruolo in questo progetto condiviso non consente questa modifica."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua função neste projeto compartilhado não permite esta alteração."
           }
         },
         "zh-Hans" : {

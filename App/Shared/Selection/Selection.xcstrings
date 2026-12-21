@@ -33,6 +33,12 @@
             "value" : "%lld attività selezionate"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Tarefas Selecionadas"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -71,6 +77,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scegli un’azione nel menu Attività o nel menu contestuale per applicarla a tutte."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha uma ação no menu Tarefa ou no menu de contexto para aplicá-la a todas elas."
           }
         },
         "zh-Hans" : {
@@ -113,6 +125,12 @@
             "value" : "%lld attività completate"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld tarefas concluídas"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -151,6 +169,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Per completare un’attività ripetuta serve una connessione al tuo server."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concluir uma tarefa recorrente precisa de conexão com o seu servidor."
           }
         },
         "zh-Hans" : {
@@ -193,6 +217,12 @@
             "value" : "Impossibile salvare %lld modifiche"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível salvar %lld alterações"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -231,6 +261,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld attività eliminate"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld tarefas apagadas"
           }
         },
         "zh-Hans" : {
@@ -273,6 +309,12 @@
             "value" : "%lld attività segnate come da completare"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld tarefas marcadas como não concluídas"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -311,6 +353,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sposta %lld attività in"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover %lld tarefas para"
           }
         },
         "zh-Hans" : {

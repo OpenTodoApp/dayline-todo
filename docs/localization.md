@@ -9,8 +9,8 @@ the Mac); there is no language switch in the app.
 
 `scripts/l10n/languages.json` lists them:
 
-- **Shipped**: English, German, Simplified Chinese (`zh-Hans`, issue #80) Spanish (`es`), French (`fr`) and Italian (`it`).
-- **Planned**: pt-BR, ja, ko, zh-Hant, ar, hi, ru, tr, nl, pl. None of them is in a
+- **Shipped**: English, German, Simplified Chinese (`zh-Hans`, issue #80) Spanish (`es`), French (`fr`), Italian (`it`) and Brazilian Portuguese (`pt-BR`).
+- **Planned**: ja, ko, zh-Hant, ar, hi, ru, tr, nl, pl. None of them is in a
   catalog yet. A language moves to shipped only together with its complete translation:
   Xcode builds every language any catalog contains, and a half-translated one would show a
   mix of it and English.
@@ -79,6 +79,17 @@ server's activity log is *attività recente* so it never reads as tasks), proget
 project, sezione section, etichetta label, In arrivo Inbox, Oggi Today, In programma
 Upcoming, Un giorno Someday, Stasera This Evening, scadenza deadline, Quando When, Dove
 Where, aggiunta rapida Quick Add, Inserimento rapido Quick Entry, periodo time sector.
+
+Conventions for Brazilian Portuguese: você, Apple's pt-BR terms (Ajustes Settings, Ajustes
+do Sistema and Itens de Início on the Mac, Atalhos Shortcuts, Spotlight, Chaves Keychain,
+indicadores badges, atalho de teclado, Mapas for Apple Maps, Pilha Inteligente Smart Stack,
+Inspetor), iniciar sessão / sair for sign in / sign out, and the feature names tarefa task
+(a done task is *concluída*), projeto project, seção section, etiqueta label, Entrada Inbox,
+Hoje Today, Próximas Upcoming, Algum Dia Someday, Esta Noite This Evening, prazo deadline,
+Quando When, Onde Where, Adição Rápida Quick Add, Entrada Rápida Quick Entry, período time
+sector. A monthly weekday rule reads “Todo mês, segunda-feira da primeira semana”, so the
+weekday's gender never matters. The same web app terms and repeat-rule grammar as in Spanish
+stay in English.
 
 ## Not localized
 

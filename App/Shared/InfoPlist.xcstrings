@@ -35,6 +35,12 @@
             "value" : "Dayline"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -72,6 +78,12 @@
           }
         },
         "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline"
@@ -118,6 +130,12 @@
             "value" : "Dayline mostra gli eventi dei tuoi calendari sopra le tue attività in Oggi e In programma. Li legge soltanto, su questo dispositivo, e non li invia mai da nessuna parte."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Dayline mostra os eventos dos seus calendários acima das suas tarefas em Hoje e Próximas. Ele apenas os lê, neste dispositivo, e nunca os envia a lugar nenhum."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -157,6 +175,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline si connette al server OpenTodo che scegli sulla tua rete locale per sincronizzare le tue attività."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Dayline se conecta ao servidor OpenTodo que você escolher na sua rede local para sincronizar suas tarefas."
           }
         },
         "zh-Hans" : {
@@ -200,6 +224,12 @@
             "value" : "I promemoria di luogo richiedono “Sempre” per attivarsi quando arrivi in un luogo o lo lasci mentre Dayline è chiusa. La tua posizione resta su questo dispositivo e non viene mai inviata al tuo server."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os lembretes por localização precisam de “Sempre” para disparar quando você chega a um lugar ou sai dele com o Dayline fechado. Sua posição fica neste dispositivo e nunca é enviada ao seu servidor."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -239,6 +269,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline usa la tua posizione solo per i promemoria di luogo, per accorgersi di quando arrivi in un luogo o lo lasci. La tua posizione resta su questo dispositivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Dayline usa sua localização apenas para lembretes por localização, para perceber quando você chega a um lugar ou sai dele. Sua posição fica neste dispositivo."
           }
         },
         "zh-Hans" : {

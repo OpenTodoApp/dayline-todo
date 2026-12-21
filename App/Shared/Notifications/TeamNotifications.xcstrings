@@ -34,6 +34,12 @@
             "value" : "%@ ti ha assegnato un’attività"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ atribuiu uma tarefa a você"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -73,6 +79,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ ha commentato"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ comentou"
           }
         },
         "zh-Hans" : {
@@ -116,6 +128,12 @@
             "value" : "%@ ha completato un’attività"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ concluiu uma tarefa"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -157,6 +175,12 @@
             "value" : "%@ ha riaperto un’attività"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ reabriu uma tarefa"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -193,6 +217,12 @@
           }
         },
         "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@: %@"
@@ -239,6 +269,12 @@
             "value" : "Un’attività condivisa"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma tarefa compartilhada"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -278,6 +314,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Assegnate a me"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atribuídas a mim"
           }
         },
         "zh-Hans" : {
@@ -321,6 +363,12 @@
             "value" : "Assegnata a te"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atribuída a você"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -360,6 +408,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Commenti sulle mie attività"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comentários nas minhas tarefas"
           }
         },
         "zh-Hans" : {
@@ -403,6 +457,12 @@
             "value" : "Completata da un membro del team"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concluída por um membro da equipe"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -442,6 +502,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Completate o riaperte"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concluídas ou reabertas"
           }
         },
         "zh-Hans" : {
@@ -485,6 +551,12 @@
             "value" : "Nuovo commento"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novo comentário"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -523,6 +595,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le notifiche di Dayline sono disattivate nelle Impostazioni di sistema."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As notificações do Dayline estão desativadas nos Ajustes do sistema."
           }
         },
         "zh-Hans" : {
@@ -566,6 +644,12 @@
             "value" : "Riaperta da un membro del team"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reaberta por um membro da equipe"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -607,6 +691,12 @@
             "value" : "Attività condivise"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarefas Compartilhadas"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -646,6 +736,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quando qualcun altro ti assegna un’attività, completa o riapre un’attività assegnata a te, o commenta un’attività assegnata a te o creata da te. Arrivano quando questo dispositivo si sincronizza, al massimo una per attività ogni cinque minuti."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando outra pessoa atribui uma tarefa a você, conclui ou reabre uma tarefa atribuída a você, ou comenta em uma tarefa atribuída a você ou criada por você. Elas chegam quando este dispositivo sincroniza, no máximo uma por tarefa a cada cinco minutos."
           }
         },
         "zh-Hans" : {

@@ -34,6 +34,12 @@
             "value" : "%1$lld di %2$lld"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld de %2$lld"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -72,6 +78,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tutto il giorno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dia inteiro"
           }
         },
         "zh-Hans" : {
@@ -115,6 +127,12 @@
             "value" : "Tutto il giorno · Giorno %1$lld di %2$lld"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dia inteiro · Dia %1$lld de %2$lld"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -153,6 +171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Consenti accesso al calendario…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir Acesso ao Calendário…"
           }
         },
         "zh-Hans" : {
@@ -196,6 +220,12 @@
             "value" : "Eventi del calendario"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eventos do Calendário"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -234,6 +264,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’accesso al calendario non è consentito su questo dispositivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O acesso ao calendário não é permitido neste dispositivo."
           }
         },
         "zh-Hans" : {
@@ -277,6 +313,12 @@
             "value" : "Evento del calendario: %1$@, %2$@, calendario %3$@"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evento do calendário: %1$@, %2$@, calendário %3$@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -316,6 +358,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eventi del calendario"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eventos do calendário"
           }
         },
         "zh-Hans" : {
@@ -358,6 +406,12 @@
             "value" : "Calendari"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calendários"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -396,6 +450,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scegli i calendari i cui eventi compaiono in Oggi e In programma."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha os calendários cujos eventos aparecem em Hoje e Próximas."
           }
         },
         "zh-Hans" : {
@@ -438,6 +498,12 @@
             "value" : "Dayline può solo aggiungere eventi, non leggerli. Consenti l’accesso completo nelle Impostazioni di sistema."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Dayline só pode adicionar eventos, não lê-los. Permita o acesso total nos Ajustes do sistema."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -478,6 +544,12 @@
             "value" : "Dayline non può leggere i tuoi calendari: l’accesso al calendario è disattivato. Consenti l’accesso completo nelle Impostazioni di sistema."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Dayline não pode ler seus calendários: o acesso ao calendário está desativado. Permita o acesso total nos Ajustes do sistema."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -516,6 +588,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline ha bisogno di accedere ai tuoi calendari per mostrarne gli eventi."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Dayline precisa de acesso aos seus calendários para mostrar os eventos."
           }
         },
         "zh-Hans" : {
@@ -559,6 +637,12 @@
             "value" : "Dalle %@"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -597,6 +681,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nessun calendario selezionato, quindi non viene mostrato alcun evento."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum calendário escolhido, então nenhum evento é mostrado."
           }
         },
         "zh-Hans" : {
@@ -639,6 +729,12 @@
             "value" : "Solo su questo dispositivo"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Somente neste dispositivo"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -677,6 +773,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apri Impostazioni"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Ajustes"
           }
         },
         "zh-Hans" : {
@@ -719,6 +821,12 @@
             "value" : "Apre l’evento in Calendario"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre o evento no Calendário"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -759,6 +867,12 @@
             "value" : "Letti dai calendari di questo dispositivo per mostrarli in Oggi e In programma. Mai inviati al tuo server."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lidos dos calendários deste dispositivo para mostrá-los em Hoje e Próximas. Nunca enviados ao seu servidor."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -797,6 +911,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostra eventi del calendario"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar Eventos do Calendário"
           }
         },
         "zh-Hans" : {
@@ -840,6 +960,12 @@
             "value" : "Fino alle %@"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Até %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -880,6 +1006,12 @@
             "value" : "Evento senza titolo"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evento sem título"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -918,6 +1050,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gli eventi dei tuoi calendari compaiono sopra le tue attività in Oggi e In programma, in sola lettura. Dayline li legge su questo dispositivo e non li invia mai da nessuna parte."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os eventos dos seus calendários aparecem acima das suas tarefas em Hoje e Próximas, somente leitura. O Dayline os lê neste dispositivo e nunca os envia a lugar nenhum."
           }
         },
         "zh-Hans" : {

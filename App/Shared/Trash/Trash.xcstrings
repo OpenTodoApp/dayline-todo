@@ -33,6 +33,12 @@
             "value": "Azioni per %@"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ações para %@"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -71,6 +77,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copia ripristinata in In arrivo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cópia restaurada na Entrada"
           }
         },
         "zh-Hans": {
@@ -113,6 +125,12 @@
             "value": "Impossibile ripristinare l’elemento"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível restaurar o item"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -151,6 +169,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ eliminato"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ apagado"
           }
         },
         "zh-Hans": {
@@ -193,6 +217,12 @@
             "value": "Elemento crittografato"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Item criptografado"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -231,6 +261,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Elemento ripristinato"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Item restaurado"
           }
         },
         "zh-Hans": {
@@ -273,6 +309,12 @@
             "value": "Caricamento del Cestino…"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carregando Lixeira…"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -308,6 +350,12 @@
           }
         },
         "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "OK"
@@ -353,6 +401,12 @@
             "value": "Progetto"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projeto"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -391,6 +445,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ripristina"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar"
           }
         },
         "zh-Hans": {
@@ -433,6 +493,12 @@
             "value": "Ripristina una copia in In arrivo"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar uma cópia na Entrada"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -471,6 +537,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Attività"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarefa"
           }
         },
         "zh-Hans": {
@@ -513,6 +585,12 @@
             "value": "Non è più stato possibile ripristinare questo elemento. Controlla il Cestino e riprova."
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este item não pôde mais ser restaurado. Verifique a Lixeira e tente novamente."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -551,6 +629,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cestino"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lixeira"
           }
         },
         "zh-Hans": {
@@ -593,6 +677,12 @@
             "value": "Il Cestino è vuoto"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Lixeira está vazia"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -631,6 +721,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Il Cestino non è disponibile"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Lixeira não está disponível"
           }
         },
         "zh-Hans": {
@@ -673,6 +769,12 @@
             "value": "Elemento senza titolo"
           }
         },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Item sem título"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -711,6 +813,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Il tuo ruolo non ti consente di ripristinare questo elemento."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua função não permite restaurar este item."
           }
         },
         "zh-Hans": {

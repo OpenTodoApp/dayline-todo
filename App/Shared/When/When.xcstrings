@@ -33,6 +33,12 @@
             "value" : "Applica l’orario al giorno selezionato nel calendario"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplica o horário ao dia selecionado no calendário"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -71,6 +77,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annulla"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
           }
         },
         "zh-Hans" : {
@@ -113,6 +125,12 @@
             "value" : "Scegli una data…"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolher uma Data…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -148,6 +166,12 @@
           }
         },
         "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Data"
@@ -193,6 +217,12 @@
             "value" : "Fine"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -231,6 +261,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Data rimossa"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data removida"
           }
         },
         "zh-Hans" : {
@@ -274,6 +310,12 @@
             "value" : "Includi orario"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incluir Horário"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -312,6 +354,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sposta tutte in Oggi"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover Todas para Hoje"
           }
         },
         "zh-Hans" : {
@@ -355,6 +403,12 @@
             "value" : "Sposta a una data"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover para Data"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -393,6 +447,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sposta alla prossima settimana"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover para a Próxima Semana"
           }
         },
         "zh-Hans" : {
@@ -435,6 +495,12 @@
             "value" : "Sposta in Un giorno"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover para Algum Dia"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -473,6 +539,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sposta in Stasera"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover para Esta Noite"
           }
         },
         "zh-Hans" : {
@@ -515,6 +587,12 @@
             "value" : "Sposta in Oggi"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover para Hoje"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -555,6 +633,12 @@
             "value" : "Sposta a domani"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover para Amanhã"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -593,6 +677,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sposta al fine settimana"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover para o Fim de Semana"
           }
         },
         "zh-Hans" : {
@@ -636,6 +726,12 @@
             "value" : "Spostata: %@"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movida para %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -674,6 +770,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spostata alla prossima settimana"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movida para a Próxima Semana"
           }
         },
         "zh-Hans" : {
@@ -716,6 +818,12 @@
             "value" : "Spostata in Un giorno"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movida para Algum Dia"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -754,6 +862,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spostata in Stasera"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movida para Esta Noite"
           }
         },
         "zh-Hans" : {
@@ -796,6 +910,12 @@
             "value" : "Spostata in Oggi"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movida para Hoje"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -834,6 +954,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spostata a domani"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movida para Amanhã"
           }
         },
         "zh-Hans" : {
@@ -876,6 +1002,12 @@
             "value" : "Spostata al fine settimana"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movida para o Fim de Semana"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -914,6 +1046,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prossima settimana"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próxima Semana"
           }
         },
         "zh-Hans" : {
@@ -956,6 +1094,12 @@
             "value" : "Nessuna data"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem Data"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -994,6 +1138,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pianifica tutte le attività in ritardo in una volta"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planeja todas as tarefas atrasadas de uma vez"
           }
         },
         "zh-Hans" : {
@@ -1036,6 +1186,12 @@
             "value" : "Rimuovi data"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover Data"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1074,6 +1230,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ripianifica"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reagendar"
           }
         },
         "zh-Hans" : {
@@ -1116,6 +1278,12 @@
             "value" : "Ripianifica tutte…"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reagendar Todas…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1154,6 +1322,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scorre fino al calendario"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rola até o calendário"
           }
         },
         "zh-Hans" : {
@@ -1196,6 +1370,12 @@
             "value" : "Imposta data"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Definir Data"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1234,6 +1414,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un giorno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algum Dia"
           }
         },
         "zh-Hans" : {
@@ -1276,6 +1462,12 @@
             "value" : "Un giorno mette da parte un’attività: lascia Oggi e In arrivo finché non le dai una data."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algum Dia deixa uma tarefa de lado: ela sai de Hoje e da Entrada até você dar uma data a ela."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1314,6 +1506,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stasera"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta Noite"
           }
         },
         "zh-Hans" : {
@@ -1356,6 +1554,12 @@
             "value" : "Orario"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horário"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1394,6 +1598,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oggi"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoje"
           }
         },
         "zh-Hans" : {
@@ -1436,6 +1646,12 @@
             "value" : "Domani"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amanhã"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1474,6 +1690,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fine settimana"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fim de Semana"
           }
         },
         "zh-Hans" : {
@@ -1516,6 +1738,12 @@
             "value" : "Quando"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1551,6 +1779,12 @@
           }
         },
         "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando…"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quando…"

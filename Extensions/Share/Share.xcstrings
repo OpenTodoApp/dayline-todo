@@ -33,6 +33,12 @@
             "value" : "Annulla"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -72,6 +78,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copiato"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiado"
           }
         },
         "zh-Hans" : {
@@ -115,6 +127,12 @@
             "value" : "Copia testo"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar Texto"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -153,6 +171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In arrivo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrada"
           }
         },
         "zh-Hans" : {
@@ -196,6 +220,12 @@
             "value" : "Non salvata"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não Salvo"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -234,6 +264,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Accesso non effettuato"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessão Não Iniciada"
           }
         },
         "zh-Hans" : {
@@ -277,6 +313,12 @@
             "value" : "Note"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notas"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -315,6 +357,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Niente da salvare"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada para Salvar"
           }
         },
         "zh-Hans" : {
@@ -357,6 +405,12 @@
             "value" : "Apri prima Dayline"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra o Dayline Primeiro"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -395,6 +449,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apri Dayline ed effettua l’accesso per salvare attività da altre app."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra o Dayline e inicie sessão para salvar tarefas de outros apps."
           }
         },
         "zh-Hans" : {
@@ -437,6 +497,12 @@
             "value" : "Dayline la aggiunge a In arrivo e la sincronizza alla prossima esecuzione."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Dayline a adiciona à sua Entrada e a sincroniza na próxima vez que for executado."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -477,6 +543,12 @@
             "value" : "Dayline può salvare testi e pagine web come attività."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Dayline pode salvar textos e páginas da web como tarefas."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -515,6 +587,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline è stata aggiornata. Aprila una volta, poi condividi di nuovo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Dayline foi atualizado. Abra-o uma vez e compartilhe novamente."
           }
         },
         "zh-Hans" : {
@@ -558,6 +636,12 @@
             "value" : "Salva"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvar"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -597,6 +681,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salva come attività"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvar como Tarefa"
           }
         },
         "zh-Hans" : {
@@ -640,6 +730,12 @@
             "value" : "Salva in"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvar em"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -679,6 +775,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Accorcia per adattare"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encurtar para Caber"
           }
         },
         "zh-Hans" : {
@@ -722,6 +824,12 @@
             "value" : "L’accorciamento mantiene l’inizio del testo. Copialo prima per conservarlo tutto."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encurtar mantém o começo do texto. Copie-o antes para manter tudo."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -761,6 +869,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le note sono troppo lunghe per essere sincronizzate."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As notas são longas demais para sincronizar."
           }
         },
         "zh-Hans" : {
@@ -804,6 +918,12 @@
             "value" : "L’account connesso è cambiato mentre questa schermata era aperta, quindi non è stato salvato nulla. Copia il testo, poi condividi di nuovo."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A conta com sessão iniciada mudou enquanto isto estava aberto, então nada foi salvo. Copie o texto e compartilhe novamente."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -842,6 +962,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossibile salvare l’attività. Riprova."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível salvar a tarefa. Tente novamente."
           }
         },
         "zh-Hans" : {
@@ -885,6 +1011,12 @@
             "value" : "Il testo è stato accorciato."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O texto foi encurtado."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -924,6 +1056,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il titolo e le note sono troppo lunghi per essere sincronizzati."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O título e as notas são longos demais para sincronizar."
           }
         },
         "zh-Hans" : {
@@ -967,6 +1105,12 @@
             "value" : "Il titolo è troppo lungo per essere sincronizzato."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O título é longo demais para sincronizar."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1006,6 +1150,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Titolo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Título"
           }
         },
         "zh-Hans" : {

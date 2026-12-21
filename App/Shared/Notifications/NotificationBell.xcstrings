@@ -34,6 +34,12 @@
             "value" : "%lld non lette"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld não lidas"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -73,6 +79,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un’attività con titolo nascosto"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma tarefa com título oculto"
           }
         },
         "zh-Hans" : {
@@ -116,6 +128,12 @@
             "value" : "Tutte"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -154,6 +172,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chiudi"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fechar"
           }
         },
         "zh-Hans" : {
@@ -196,6 +220,12 @@
             "value" : "Segna tutte come lette"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcar Todas como Lidas"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -234,6 +264,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Segna come letta"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcar como Lida"
           }
         },
         "zh-Hans" : {
@@ -276,6 +312,12 @@
             "value" : "Nessuna notifica"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma notificação"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -314,6 +356,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nessuna notifica non letta"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma notificação não lida"
           }
         },
         "zh-Hans" : {
@@ -357,6 +405,12 @@
             "value" : "Notifiche"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notificações"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -396,6 +450,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apre l’attività"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre a tarefa"
           }
         },
         "zh-Hans" : {
@@ -439,6 +499,12 @@
             "value" : "Promemoria"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lembrete"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -478,6 +544,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Qui compaiono i promemoria il cui orario è passato e ciò che fanno gli altri nelle attività condivise."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lembretes cujo horário já passou e o que outras pessoas fazem em tarefas compartilhadas aparecem aqui."
           }
         },
         "zh-Hans" : {
@@ -521,6 +593,12 @@
             "value" : "Mostra"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -560,6 +638,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Attiva i promemoria o le notifiche delle attività condivise in Impostazioni › Notifiche per vederli qui."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ative os lembretes ou as notificações de tarefas compartilhadas em Ajustes › Notificações para vê-los aqui."
           }
         },
         "zh-Hans" : {
@@ -603,6 +687,12 @@
             "value" : "Non letta"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não lida"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -642,6 +732,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non lette (%lld)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não lidas (%lld)"
           }
         },
         "zh-Hans" : {
