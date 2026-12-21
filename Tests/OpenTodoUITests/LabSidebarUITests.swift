@@ -139,6 +139,70 @@ final class LabSidebarUITests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testCombinedCompletionAndCaptureStayWithTheirServer() {
+        let app = openSamples(resetsSidebar: true)
+        tap("labs-today", in: app)
+        let alpha = app.staticTexts["Alpha · Launch"].firstMatch
+        let beta = app.staticTexts["Beta · Launch"].firstMatch
+        waitUntil("Both servers have a task with the same ID", in: app) { alpha.exists && beta.exists }
+        tap("labs-complete-\(LabSamples.alpha)-one", in: app)
+        waitUntil("Only Alpha changed", in: app) { !alpha.exists && beta.exists }
+        tap("labs-undo", in: app)
+        waitUntil("Alpha is back and Beta stayed visible", in: app) { alpha.exists && beta.exists }
+        goBack(in: app)
+        tap(LabSamples.project("shared", LabSamples.beta), in: app)
+        tap("labs-add-task", in: app)
+        let field = app.textFields["labs-task-title"].firstMatch
+        waitUntil("Capture opens", in: app) { field.isHittable }
+        field.tap()
+        field.typeText("Only Beta")
+        tap("labs-task-save", in: app)
+        let added = app.staticTexts["Only Beta"].firstMatch
+        waitUntil("The new task is in Beta's project", in: app) { added.exists && beta.exists }
+        goBack(in: app)
+        tap(LabSamples.project("shared", LabSamples.alpha), in: app)
+        waitUntil("The matching project on Alpha is unchanged", in: app) { alpha.exists && !added.exists }
+    }
+
+    @MainActor
+    func testCombinedWorkspaceSelectionAlsoFiltersSearch() {
+        let app = openSamples(resetsSidebar: true)
+        tap("labs-today", in: app)
+        tap("labs-list-scope", in: app)
+        tap("All Workspaces", in: app)
+        let alpha = app.staticTexts["Alpha · Plan"].firstMatch
+        let beta = app.staticTexts["Beta · Plan"].firstMatch
+        waitUntil("Team tasks appear on both servers", in: app) { alpha.exists && beta.exists }
+        tap("labs-list-scope", in: app)
+        tap("New Workspace View…", in: app)
+        let name = app.textFields["labs-view-name"].firstMatch
+        waitUntil("Name the view", in: app) { name.isHittable }
+        name.tap()
+        name.typeText("Beta Team")
+        let choice = app.switches["labs-member-\(LabSamples.beta)-team"].firstMatch
+        waitUntil("Choose Beta's Team", in: app) { choice.isHittable }
+        let control = choice.switches.firstMatch
+        (control.exists ? control : choice).tap()
+        tap("labs-view-save", in: app)
+        waitUntil("Only Beta's Team remains", in: app) { !alpha.exists && beta.exists }
+        goBack(in: app)
+        tap("labs-more-lists", in: app)
+        // The Search tab beneath the Labs sheet has the same label.
+        let searches = app.buttons.matching(NSPredicate(format: "label == %@", "Search"))
+        var search: XCUIElement?
+        waitUntil("Search is available in More Lists", in: app) {
+            search = searches.allElementsBoundByIndex.first { $0.exists && $0.isHittable }
+            return search != nil
+        }
+        search?.tap()
+        let query = app.textFields["labs-query"].firstMatch
+        waitUntil("Search opens", in: app) { query.isHittable }
+        query.tap()
+        query.typeText("Plan")
+        waitUntil("Only Beta's Plan matches", in: app) { beta.exists && !alpha.exists }
+    }
+
     /// Opens Settings › About › Multi-Server Lab on the sample servers.
     @MainActor
     private func openSamples(resetsSidebar: Bool) -> XCUIApplication {

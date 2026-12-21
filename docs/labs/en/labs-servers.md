@@ -3,7 +3,7 @@
 > [!IMPORTANT]
 > Labs exists in Debug builds only. See [Labs in Dayline](../../labs-access.md).
 
-The Multi-Server Lab shows the projects of two servers in one list. Everything here is part of [Labs](labs.md) and read-only.
+The Multi-Server Lab shows the projects of two servers in one list. In [Labs](labs.md) you can make temporary changes to sample tasks. Connected test servers are read-only.
 
 ## Favorites
 
@@ -22,7 +22,9 @@ Select a server's name to fold or unfold its projects. Sub-projects stay below t
 
 Open the filter menu beside a server's name and turn workspaces on or off. You can show several at once, and each server has its own choice. This changes only the list of projects.
 
-**Today** and **Inbox** in Labs use one workspace per server. Choose it from the **Server and workspace** menu further down, under **Test servers** or **Sample servers**.
+**Today** and **Inbox** start with one workspace per server. In a list you can show all workspaces or save a selection under a name. **More Lists** opens Upcoming, Assigned to Me and Search. These lists use the same selection.
+
+On the sample servers you can complete tasks and undo a completion. When adding a task from a combined list, choose the server and workspace for its Inbox. In a project the destination is already set. Closing Labs resets the sample tasks.
 
 ## Hide projects and save views
 

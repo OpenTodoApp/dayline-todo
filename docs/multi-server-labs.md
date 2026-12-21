@@ -1,6 +1,6 @@
-# Multi-server test for Dayline 1.0
+# Multi-server test for Dayline 1.1
 
-The Labs screen is a read-only task browser for internal testing, in [Debug builds only](labs-access.md). Use dedicated test accounts. Connecting runs the real sign-in and sync clients. Normal Dayline windows, widgets, Watch, reminders and shortcuts keep using the normal account.
+The [Debug-only Labs screen](labs-access.md) lets you edit in-memory sample tasks and browse connected servers read-only. Use dedicated test accounts. Connecting runs the real sign-in and sync clients. Normal Dayline windows, widgets, Watch, reminders and shortcuts keep using the normal account.
 
 ## Offline walkthrough
 
@@ -10,6 +10,9 @@ The Labs screen is a read-only task browser for internal testing, in [Debug buil
 4. Each server's project tree shows all of its workspaces at first. Use the filter button beside the server name to show any number of them. **Today** and **Inbox** stay as they were. Fold **Launch** to hide **Checklist**, then fold the whole server. Filtering projects by name also finds folded ones.
 5. Tap the star on both Launch projects. They appear under **Favorites** above the servers and stay in their trees, also while a server is folded or a workspace is filtered out. Move one above the other, hide one, then show hidden projects and restore it. Use the context menu if dragging is unavailable. Moving a project keeps it under its parent.
 6. Create a view with an empty filter and add a project from each server via the context menu. A saved filter also includes matching projects. Check the source label when opening either row.
+
+7. In **Today**, select **All Workspaces**. Look for both Launch and Plan on both servers. Save a workspace view containing only Alpha Personal and Beta Team. Check the same sources in **Inbox** and under **More Lists** in **Upcoming**, **Assigned to Me** and **Search**. Search for `Plan` and check that only Beta matches. Hiding a project in the sidebar leaves these lists alone. Losing a saved source should leave a gap, even if it was the last source.
+8. Complete Alpha’s Launch task and undo it. Verify the identically numbered task on Beta remains open. In a combined list, add a task. With several sources you must choose the destination server and workspace. Check the task in that Inbox. From a project the destination is fixed. Close and reopen Labs. The view survives and the sample tasks reset.
 
 ## Connected walkthrough on macOS and iOS
 
@@ -22,7 +25,7 @@ Closing the screen stops its sessions. Hiding Labs does not erase stored account
 
 ## Routing checks still required for 1.1 (#54, #61)
 
-Keep release enrolment disabled. The sample servers exercise colliding IDs in a read-only browser. Use a gated build with two writable test accounts for the remaining checks, and record automated, simulator and device results separately.
+Keep release enrolment disabled. The sample servers exercise colliding IDs for reads, capture, completion and undo in memory. Use a gated build with two writable test accounts for the remaining checks, and record automated, simulator and device results separately.
 
 - On Mac, restore two windows with matching project and task IDs. Alternate focus during edit, retry and undo. Revoke a project, remove an account and retry old links and cross-window drops. Verify both servers' change histories.
 - On compact and wide iPhone, test search, pinned projects, capture, keyboard and VoiceOver. On a paired Watch and widgets, switch accounts with a detail open and a reminder pending. Check stale taps and completion actions.

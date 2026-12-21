@@ -153,7 +153,12 @@ REQUIRED_FLOWS = {
     "MacProjectOverviewUITests": OVERVIEW_FLOWS,
     "ProjectSectionCaptureUITests": SECTION_FLOWS,
     "MacProjectSectionCaptureUITests": SECTION_FLOWS,
-    "LabSidebarUITests": ("testFavoritesAndFoldingSurviveRelaunch", "testWorkspaceFilterLeavesTodayAndInboxAlone"),
+    "LabSidebarUITests": (
+        "testFavoritesAndFoldingSurviveRelaunch",
+        "testWorkspaceFilterLeavesTodayAndInboxAlone",
+        "testCombinedCompletionAndCaptureStayWithTheirServer",
+        "testCombinedWorkspaceSelectionAlsoFiltersSearch",
+    ),
     "MacLabSidebarUITests": ("testFavoritesAndFoldingSurviveRelaunch", "testWorkspaceFilterLeavesTodayAlone"),
 }
 

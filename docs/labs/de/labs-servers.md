@@ -3,7 +3,7 @@
 > [!IMPORTANT]
 > Labs gibt es nur in Debug-Builds. Siehe [Labs in Dayline](../../labs-access.md).
 
-Das Multi-Server-Lab zeigt die Projekte von zwei Servern in einer Liste. Alles hier gehört zu [Labs](labs.md) und ist nur zum Lesen.
+Das Multi-Server-Lab zeigt die Projekte von zwei Servern in einer Liste. In [Labs](labs.md) kannst du Beispielaufgaben vorübergehend bearbeiten. Verbundene Testserver sind schreibgeschützt.
 
 ## Favoriten
 
@@ -22,7 +22,9 @@ Wähle den Namen eines Servers, um seine Projekte ein- oder auszuklappen. Unterp
 
 Öffne das Filtermenü neben dem Namen eines Servers und schalte Arbeitsbereiche ein oder aus. Du kannst mehrere gleichzeitig zeigen, und jeder Server hat seine eigene Auswahl. Das ändert nur die Liste der Projekte.
 
-**Heute** und **Eingang** in Labs verwenden je Server einen Arbeitsbereich. Du wählst ihn weiter unten im Menü **Server und Arbeitsbereich**, unter **Testserver** oder **Beispielserver**.
+**Heute** und **Eingang** verwenden anfangs je Server einen Arbeitsbereich. In einer Liste kannst du auch alle Arbeitsbereiche einblenden oder eine Auswahl unter einem Namen speichern. **Weitere Listen** öffnet die anstehenden Aufgaben, deine Zuweisungen und die Suche. Für alle gilt dieselbe Auswahl.
+
+Auf den Beispielservern kannst du Aufgaben erledigen und das Erledigen rückgängig machen. Beim Hinzufügen aus einer gemeinsamen Liste wählst du den Eingang anhand von Server und Arbeitsbereich. In einem Projekt steht das Ziel bereits fest. Wenn du Labs schließt, werden die Beispielaufgaben zurückgesetzt.
 
 ## Projekte ausblenden und Ansichten sichern
 
