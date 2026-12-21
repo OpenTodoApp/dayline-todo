@@ -33,6 +33,12 @@
             "value" : "Annulla"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キャンセル"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -78,6 +84,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copiato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コピーしました"
           }
         },
         "pt-BR" : {
@@ -127,6 +139,12 @@
             "value" : "Copia testo"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テキストをコピー"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -171,6 +189,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In arrivo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "受信箱"
           }
         },
         "pt-BR" : {
@@ -220,6 +244,12 @@
             "value" : "Non salvata"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存されていません"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -264,6 +294,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Accesso non effettuato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サインインしていません"
           }
         },
         "pt-BR" : {
@@ -313,6 +349,12 @@
             "value" : "Note"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メモ"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -357,6 +399,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Niente da salvare"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存するものがありません"
           }
         },
         "pt-BR" : {
@@ -405,6 +453,12 @@
             "value" : "Apri prima Dayline"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まず Dayline を開いてください"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -449,6 +503,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apri Dayline ed effettua l’accesso per salvare attività da altre app."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほかの App からタスクを保存するには、Dayline を開いてサインインしてください。"
           }
         },
         "pt-BR" : {
@@ -497,6 +557,12 @@
             "value" : "Dayline la aggiunge a In arrivo e la sincronizza alla prossima esecuzione."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline は受信箱に追加し、次回起動時に同期します。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -543,6 +609,12 @@
             "value" : "Dayline può salvare testi e pagine web come attività."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline はテキストと Web ページをタスクとして保存できます。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -587,6 +659,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline è stata aggiornata. Aprila una volta, poi condividi di nuovo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline がアップデートされました。一度開いてから、もう一度共有してください。"
           }
         },
         "pt-BR" : {
@@ -636,6 +714,12 @@
             "value" : "Salva"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -681,6 +765,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salva come attività"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タスクとして保存"
           }
         },
         "pt-BR" : {
@@ -730,6 +820,12 @@
             "value" : "Salva in"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存先"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -775,6 +871,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Accorcia per adattare"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "収まるように短くする"
           }
         },
         "pt-BR" : {
@@ -824,6 +926,12 @@
             "value" : "L’accorciamento mantiene l’inizio del testo. Copialo prima per conservarlo tutto."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "短くするとテキストの先頭が残ります。すべて残すには先にコピーしてください。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -869,6 +977,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le note sono troppo lunghe per essere sincronizzate."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メモが長すぎて同期できません。"
           }
         },
         "pt-BR" : {
@@ -918,6 +1032,12 @@
             "value" : "L’account connesso è cambiato mentre questa schermata era aperta, quindi non è stato salvato nulla. Copia il testo, poi condividi di nuovo."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開いている間にサインイン中のアカウントが変わったため、何も保存されませんでした。テキストをコピーしてから、もう一度共有してください。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -962,6 +1082,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossibile salvare l’attività. Riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タスクを保存できませんでした。もう一度お試しください。"
           }
         },
         "pt-BR" : {
@@ -1011,6 +1137,12 @@
             "value" : "Il testo è stato accorciato."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テキストを短くしました。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1056,6 +1188,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il titolo e le note sono troppo lunghi per essere sincronizzati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タイトルとメモが長すぎて同期できません。"
           }
         },
         "pt-BR" : {
@@ -1105,6 +1243,12 @@
             "value" : "Il titolo è troppo lungo per essere sincronizzato."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タイトルが長すぎて同期できません。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1150,6 +1294,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Titolo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タイトル"
           }
         },
         "pt-BR" : {

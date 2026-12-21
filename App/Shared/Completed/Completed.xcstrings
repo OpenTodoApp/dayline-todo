@@ -34,6 +34,12 @@
             "value" : "%lld completate"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld件完了"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -79,6 +85,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Completate"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了済み"
           }
         },
         "pt-BR" : {
@@ -128,6 +140,12 @@
             "value" : "Le attività completate provengono dalla copia su questo dispositivo, quindi questo elenco funziona anche offline."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了済みのタスクはこのデバイス上のコピーから表示されるため、このリストはオフラインでも使えます。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -173,6 +191,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Completate, %lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了済み、%lld件"
           }
         },
         "pt-BR" : {
@@ -222,6 +246,12 @@
             "value" : "Segna come da completare"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未完了にする"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -267,6 +297,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nessuna attività completata"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了済みのタスクはありません"
           }
         },
         "pt-BR" : {
@@ -316,6 +352,12 @@
             "value" : "Ancora nulla di completato"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ完了したタスクはありません"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -361,6 +403,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostra completate"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了済みを表示"
           }
         },
         "pt-BR" : {
@@ -410,6 +458,12 @@
             "value" : "Mostra altro"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "さらに表示"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -455,6 +509,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le attività che completi compaiono qui, dalla più recente."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了したタスクが新しい順にここに表示されます。"
           }
         },
         "pt-BR" : {
@@ -504,6 +564,12 @@
             "value" : "Questa attività non può essere riaperta qui."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このタスクはここでは再開できません。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -551,6 +617,12 @@
             "value" : "Oggi"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -596,6 +668,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ieri"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "昨日"
           }
         },
         "pt-BR" : {

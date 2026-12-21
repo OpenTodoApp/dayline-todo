@@ -34,6 +34,12 @@
             "value" : "%@ ti ha assegnato un’attività"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@があなたにタスクを割り当てました"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -79,6 +85,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ ha commentato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@がコメントしました"
           }
         },
         "pt-BR" : {
@@ -128,6 +140,12 @@
             "value" : "%@ ha completato un’attività"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@がタスクを完了しました"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -173,6 +191,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ ha riaperto un’attività"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@がタスクを再開しました"
           }
         },
         "pt-BR" : {
@@ -222,6 +246,12 @@
             "value" : "%@: %@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@：%@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -267,6 +297,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un’attività condivisa"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共有タスク"
           }
         },
         "pt-BR" : {
@@ -316,6 +352,12 @@
             "value" : "Assegnate a me"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分に割り当て"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -361,6 +403,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Assegnata a te"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたに割り当て"
           }
         },
         "pt-BR" : {
@@ -410,6 +458,12 @@
             "value" : "Commenti sulle mie attività"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分のタスクへのコメント"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -455,6 +509,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Completata da un membro del team"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チームメンバーが完了"
           }
         },
         "pt-BR" : {
@@ -504,6 +564,12 @@
             "value" : "Completate o riaperte"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了または再開"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -551,6 +617,12 @@
             "value" : "Nuovo commento"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいコメント"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -595,6 +667,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le notifiche di Dayline sono disattivate nelle Impostazioni di sistema."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システムの設定で Dayline の通知がオフになっています。"
           }
         },
         "pt-BR" : {
@@ -644,6 +722,12 @@
             "value" : "Riaperta da un membro del team"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チームメンバーが再開"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -691,6 +775,12 @@
             "value" : "Attività condivise"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共有タスク"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -736,6 +826,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quando qualcun altro ti assegna un’attività, completa o riapre un’attività assegnata a te, o commenta un’attività assegnata a te o creata da te. Arrivano quando questo dispositivo si sincronizza, al massimo una per attività ogni cinque minuti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほかの人があなたにタスクを割り当てたとき、あなたに割り当てられたタスクを完了または再開したとき、あなたに割り当てられたタスクやあなたが作成したタスクにコメントしたときに通知します。通知はこのデバイスの同期時に届き、1つのタスクにつき5分ごとに最大1件です。"
           }
         },
         "pt-BR" : {

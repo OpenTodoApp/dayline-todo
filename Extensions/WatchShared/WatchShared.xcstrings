@@ -94,6 +94,18 @@
             }
           }
         },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "今日の未完了のタスク%lld件"
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -159,6 +171,12 @@
             "value" : "Impossibile aprire una nuova attività. Apri Dayline e aggiungila lì."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新規タスクを開けませんでした。Dayline を開いてそこで追加してください。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -204,6 +222,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prevista alle %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@が期日"
           }
         },
         "pt-BR" : {
@@ -253,6 +277,12 @@
             "value" : "Nuova attività"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新規タスク"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -298,6 +328,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nessuna attività aperta oggi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日の未完了のタスクはありません"
           }
         },
         "pt-BR" : {
@@ -347,6 +383,12 @@
             "value" : "Niente di aperto"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未完了なし"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -392,6 +434,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apri Dayline su iPhone"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone で Dayline を開いてください"
           }
         },
         "pt-BR" : {
@@ -441,6 +489,12 @@
             "value" : "Apre Dayline per dettare un’attività."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline を開いてタスクを音声入力します。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -486,6 +540,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In ritardo: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "期限切れ：%@"
           }
         },
         "pt-BR" : {
@@ -535,6 +595,12 @@
             "value" : "Accedi su iPhone"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone でサインインしてください"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -580,6 +646,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oggi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日"
           }
         },
         "pt-BR" : {
@@ -689,6 +761,18 @@
             }
           }
         },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "今日：未完了%lld件"
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -752,6 +836,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oggi: niente di aperto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日：未完了なし"
           }
         },
         "pt-BR" : {

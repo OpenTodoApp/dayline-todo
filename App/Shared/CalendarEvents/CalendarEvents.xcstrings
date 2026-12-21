@@ -34,6 +34,12 @@
             "value" : "%1$lld di %2$lld"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld件中%1$lld件"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -78,6 +84,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tutto il giorno"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "終日"
           }
         },
         "pt-BR" : {
@@ -127,6 +139,12 @@
             "value" : "Tutto il giorno · Giorno %1$lld di %2$lld"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "終日 · %2$lld日中%1$lld日目"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -171,6 +189,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Consenti accesso al calendario…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カレンダーへのアクセスを許可…"
           }
         },
         "pt-BR" : {
@@ -220,6 +244,12 @@
             "value" : "Eventi del calendario"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カレンダーのイベント"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -264,6 +294,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’accesso al calendario non è consentito su questo dispositivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスではカレンダーへのアクセスが許可されていません。"
           }
         },
         "pt-BR" : {
@@ -313,6 +349,12 @@
             "value" : "Evento del calendario: %1$@, %2$@, calendario %3$@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カレンダーのイベント：%1$@、%2$@、カレンダー %3$@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -358,6 +400,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eventi del calendario"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カレンダーのイベント"
           }
         },
         "pt-BR" : {
@@ -406,6 +454,12 @@
             "value" : "Calendari"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カレンダー"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -450,6 +504,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scegli i calendari i cui eventi compaiono in Oggi e In programma."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「今日」と「予定」に表示するイベントのカレンダーを選択します。"
           }
         },
         "pt-BR" : {
@@ -498,6 +558,12 @@
             "value" : "Dayline può solo aggiungere eventi, non leggerli. Consenti l’accesso completo nelle Impostazioni di sistema."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline はイベントを追加できますが、読み取ることはできません。システムの設定でフルアクセスを許可してください。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -544,6 +610,12 @@
             "value" : "Dayline non può leggere i tuoi calendari: l’accesso al calendario è disattivato. Consenti l’accesso completo nelle Impostazioni di sistema."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カレンダーへのアクセスがオフのため、Dayline はカレンダーを読み取れません。システムの設定でフルアクセスを許可してください。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -588,6 +660,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline ha bisogno di accedere ai tuoi calendari per mostrarne gli eventi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "イベントを表示するには、Dayline にカレンダーへのアクセスを許可する必要があります。"
           }
         },
         "pt-BR" : {
@@ -637,6 +715,12 @@
             "value" : "Dalle %@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@から"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -681,6 +765,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nessun calendario selezionato, quindi non viene mostrato alcun evento."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カレンダーが選択されていないため、イベントは表示されません。"
           }
         },
         "pt-BR" : {
@@ -729,6 +819,12 @@
             "value" : "Solo su questo dispositivo"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスのみ"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -773,6 +869,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apri Impostazioni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定を開く"
           }
         },
         "pt-BR" : {
@@ -821,6 +923,12 @@
             "value" : "Apre l’evento in Calendario"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "イベントをカレンダーで開きます"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -867,6 +975,12 @@
             "value" : "Letti dai calendari di questo dispositivo per mostrarli in Oggi e In programma. Mai inviati al tuo server."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスのカレンダーから読み取り、「今日」と「予定」に表示します。サーバには送信されません。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -911,6 +1025,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostra eventi del calendario"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カレンダーのイベントを表示"
           }
         },
         "pt-BR" : {
@@ -960,6 +1080,12 @@
             "value" : "Fino alle %@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@まで"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1006,6 +1132,12 @@
             "value" : "Evento senza titolo"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名称未設定のイベント"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1050,6 +1182,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gli eventi dei tuoi calendari compaiono sopra le tue attività in Oggi e In programma, in sola lettura. Dayline li legge su questo dispositivo e non li invia mai da nessuna parte."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カレンダーのイベントが「今日」と「予定」のタスクの上に読み取り専用で表示されます。Dayline はこのデバイス上で読み取るだけで、どこにも送信しません。"
           }
         },
         "pt-BR" : {

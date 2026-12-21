@@ -34,6 +34,12 @@
             "value" : "%lld non lette"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未読%lld件"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -79,6 +85,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un’attività con titolo nascosto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タイトルが非表示のタスク"
           }
         },
         "pt-BR" : {
@@ -128,6 +140,12 @@
             "value" : "Tutte"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべて"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -172,6 +190,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chiudi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "閉じる"
           }
         },
         "pt-BR" : {
@@ -220,6 +244,12 @@
             "value" : "Segna tutte come lette"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべて既読にする"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -264,6 +294,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Segna come letta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "既読にする"
           }
         },
         "pt-BR" : {
@@ -312,6 +348,12 @@
             "value" : "Nessuna notifica"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知はありません"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -356,6 +398,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nessuna notifica non letta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未読の通知はありません"
           }
         },
         "pt-BR" : {
@@ -405,6 +453,12 @@
             "value" : "Notifiche"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -450,6 +504,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apre l’attività"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タスクを開きます"
           }
         },
         "pt-BR" : {
@@ -499,6 +559,12 @@
             "value" : "Promemoria"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リマインダー"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -544,6 +610,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Qui compaiono i promemoria il cui orario è passato e ciò che fanno gli altri nelle attività condivise."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "時刻を過ぎたリマインダーや、共有タスクでのほかの人の操作がここに表示されます。"
           }
         },
         "pt-BR" : {
@@ -593,6 +665,12 @@
             "value" : "Mostra"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "表示"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -638,6 +716,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Attiva i promemoria o le notifiche delle attività condivise in Impostazioni › Notifiche per vederli qui."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここに表示するには、設定 › 通知 でリマインダーまたは共有タスクの通知をオンにしてください。"
           }
         },
         "pt-BR" : {
@@ -687,6 +771,12 @@
             "value" : "Non letta"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未読"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -732,6 +822,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non lette (%lld)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未読（%lld）"
           }
         },
         "pt-BR" : {

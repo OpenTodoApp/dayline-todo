@@ -33,6 +33,12 @@
             "value" : "%lld attività selezionate"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld件のタスクを選択中"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -77,6 +83,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scegli un’azione nel menu Attività o nel menu contestuale per applicarla a tutte."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「タスク」メニューまたはコンテキストメニューでアクションを選ぶと、すべてに適用されます。"
           }
         },
         "pt-BR" : {
@@ -125,6 +137,12 @@
             "value" : "%lld attività completate"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld件のタスクを完了しました"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -169,6 +187,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Per completare un’attività ripetuta serve una connessione al tuo server."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "繰り返しタスクを完了するにはサーバへの接続が必要です。"
           }
         },
         "pt-BR" : {
@@ -217,6 +241,12 @@
             "value" : "Impossibile salvare %lld modifiche"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld件の変更を保存できませんでした"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -261,6 +291,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld attività eliminate"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld件のタスクを削除しました"
           }
         },
         "pt-BR" : {
@@ -309,6 +345,12 @@
             "value" : "%lld attività segnate come da completare"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld件のタスクを未完了に戻しました"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -353,6 +395,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sposta %lld attività in"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld件のタスクの移動先"
           }
         },
         "pt-BR" : {

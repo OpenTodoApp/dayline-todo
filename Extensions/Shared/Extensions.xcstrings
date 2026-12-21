@@ -34,6 +34,12 @@
             "value" : "Impossibile aprire una nuova attività. Apri Dayline e aggiungila lì."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新規タスクを開けませんでした。Dayline を開いてそこで追加してください。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -80,6 +86,12 @@
             "value" : "Nuova attività"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新規タスク"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -124,6 +136,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apre Dayline con una nuova attività pronta da scrivere."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいタスクをすぐ入力できる状態で Dayline を開きます。"
           }
         },
         "pt-BR" : {

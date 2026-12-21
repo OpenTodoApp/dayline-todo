@@ -34,6 +34,12 @@
             "value" : "%@ (%@)"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@（%@）"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -79,6 +85,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Amministratore"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "管理者"
           }
         },
         "pt-BR" : {
@@ -128,6 +140,12 @@
             "value" : "Assegnazione"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "割り当て"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -173,6 +191,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Assegnate a me"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分に割り当て"
           }
         },
         "pt-BR" : {
@@ -222,6 +246,12 @@
             "value" : "Assegnatario"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当者"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -267,6 +297,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Assegnatario modificato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当者を変更しました"
           }
         },
         "pt-BR" : {
@@ -316,6 +352,12 @@
             "value" : "Editor"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編集者"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -361,6 +403,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In un progetto personale puoi essere assegnato solo tu."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "個人プロジェクトでは、自分だけを割り当てられます。"
           }
         },
         "pt-BR" : {
@@ -410,6 +458,12 @@
             "value" : "Non ti è stato assegnato nulla."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたに割り当てられたタスクはありません。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -455,6 +509,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Proprietario"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オーナー"
           }
         },
         "pt-BR" : {
@@ -504,6 +564,12 @@
             "value" : "Progetto condiviso"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共有プロジェクト"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -549,6 +615,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostra attività assegnate ad altri"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほかの人に割り当てられたタスクを表示"
           }
         },
         "pt-BR" : {
@@ -598,6 +670,12 @@
             "value" : "Qualcun altro"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほかの人"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -642,6 +720,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Questo progetto è archiviato. Ripristinalo per modificarlo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このプロジェクトはアーカイブされています。変更するには復元してください。"
           }
         },
         "pt-BR" : {
@@ -691,6 +775,12 @@
             "value" : "Non assegnata"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未割り当て"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -736,6 +826,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lettore"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "閲覧者"
           }
         },
         "pt-BR" : {
@@ -785,6 +881,12 @@
             "value" : "Tu"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなた"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -832,6 +934,12 @@
             "value" : "Puoi solo visualizzare questo progetto, quindi le sue attività non possono essere modificate."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このプロジェクトは閲覧のみ可能なため、タスクを変更できません。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -877,6 +985,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Puoi visualizzare questo progetto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このプロジェクトは閲覧のみ可能です"
           }
         },
         "pt-BR" : {

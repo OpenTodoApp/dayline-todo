@@ -35,6 +35,12 @@
             "value" : "Nuova attività in Dayline"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline で新規タスク"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",

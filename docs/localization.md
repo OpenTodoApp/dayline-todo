@@ -9,8 +9,8 @@ the Mac); there is no language switch in the app.
 
 `scripts/l10n/languages.json` lists them:
 
-- **Shipped**: English, German, Simplified Chinese (`zh-Hans`, issue #80) Spanish (`es`), French (`fr`), Italian (`it`) and Brazilian Portuguese (`pt-BR`).
-- **Planned**: ja, ko, zh-Hant, ar, hi, ru, tr, nl, pl. None of them is in a
+- **Shipped**: English, German, Simplified Chinese (`zh-Hans`, issue #80) Spanish (`es`), French (`fr`), Italian (`it`), Brazilian Portuguese (`pt-BR`) and Japanese (`ja`).
+- **Planned**: ko, zh-Hant, ar, hi, ru, tr, nl, pl. None of them is in a
   catalog yet. A language moves to shipped only together with its complete translation:
   Xcode builds every language any catalog contains, and a half-translated one would show a
   mix of it and English.
@@ -90,6 +90,18 @@ Quando When, Onde Where, Adição Rápida Quick Add, Entrada Rápida Quick Entry
 sector. A monthly weekday rule reads “Todo mês, segunda-feira da primeira semana”, so the
 weekday's gender never matters. The same web app terms and repeat-rule grammar as in Spanish
 stay in English.
+
+Conventions for Japanese: polite です／ます sentences and short labels, Apple's ja terms
+(設定 Settings, システム設定 and ログイン項目 on the Mac, ショートカット Shortcuts, Spotlight,
+キーチェーン Keychain, バッジ badges, キーボードショートカット, マップ / Apple マップ, スマート
+スタック Smart Stack, インスペクタ, App for “app”), サインイン / サインアウト, full-width
+punctuation and 「」 quotes, a space between Japanese and Latin words (`Dayline を開く`) but
+none before a counter (`%lld件`), and the feature names タスク task (完了にする to complete,
+完了済み done, 未完了にする to reopen), プロジェクト project, セクション section, ラベル label,
+受信箱 Inbox, 今日 Today, 予定 Upcoming, いつか Someday, 今夜 This Evening, 期日 due date,
+締め切り deadline, 日時 When, 場所 Where, クイック追加 Quick Add, クイック入力 Quick Entry,
+期間 time sector. Japanese has only the `other` plural form. The same web app terms and
+repeat-rule grammar as in Spanish stay in English.
 
 ## Not localized
 

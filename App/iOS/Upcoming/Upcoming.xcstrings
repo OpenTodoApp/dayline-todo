@@ -93,6 +93,18 @@
             }
           }
         },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld件のタスク"
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -157,6 +169,12 @@
             "value" : "%lld in attesa"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "待機中%lld件"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -201,6 +219,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aggiungi attività"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タスクを追加"
           }
         },
         "pt-BR" : {
@@ -249,6 +273,12 @@
             "value" : "Aggiungi attività il %@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@にタスクを追加"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -293,6 +323,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elenca le attività messe da parte in Un giorno o che iniziano più tardi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「いつか」に保留中、または後日開始のタスクを一覧表示します。"
           }
         },
         "pt-BR" : {
@@ -341,6 +377,12 @@
             "value" : "Elenca le attività su cui puoi lavorare ora."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今取り組めるタスクを一覧表示します。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -385,6 +427,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Niente in programma"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予定なし"
           }
         },
         "pt-BR" : {
@@ -433,6 +481,12 @@
             "value" : "Niente in programma per i prossimi giorni"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今後数日間の予定はありません"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -477,6 +531,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostra le attività disponibili"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取り組めるタスクを表示"
           }
         },
         "pt-BR" : {
@@ -525,6 +585,12 @@
             "value" : "Qui compaiono le attività con una data successiva a oggi o pianificate per una settimana, un mese o un trimestre."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日より後の日付のタスクや、週・月・四半期の予定に入れたタスクがここに表示されます。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -569,6 +635,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Periodi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "期間"
           }
         },
         "pt-BR" : {
@@ -617,6 +689,12 @@
             "value" : "Domani"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明日"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -661,6 +739,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In programma"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予定"
           }
         },
         "pt-BR" : {

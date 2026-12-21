@@ -34,6 +34,12 @@
             "value" : "%1$@, %2$@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@、%2$@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -136,6 +142,18 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "altri %lld sottoprogetti"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "ほかに%lld件のサブプロジェクト"
                 }
               }
             }
@@ -296,6 +314,24 @@
             }
           }
         },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "未完了のタスクなし"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "未完了のタスク%lld件"
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -372,6 +408,12 @@
             "value" : "Archiviati"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アーカイブ済み"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -417,6 +459,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Data"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日付"
           }
         },
         "pt-BR" : {
@@ -465,6 +513,12 @@
             "value" : "Nascondi progetti archiviati"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アーカイブ済みのプロジェクトを隠す"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -511,6 +565,12 @@
             "value" : "Nascondi sottoprogetti di %@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@のサブプロジェクトを隠す"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -555,6 +615,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Potrebbe essere stata eliminata su un altro dispositivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "別のデバイスで削除された可能性があります。"
           }
         },
         "pt-BR" : {
@@ -604,6 +670,12 @@
             "value" : "Etichetta"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ラベル"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -648,6 +720,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Etichetta non disponibile"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ラベルを利用できません"
           }
         },
         "pt-BR" : {
@@ -697,6 +775,12 @@
             "value" : "Etichette"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ラベル"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -742,6 +826,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Manuale"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手動"
           }
         },
         "pt-BR" : {
@@ -791,6 +881,12 @@
             "value" : "Altro"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -836,6 +932,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nessuna sezione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セクションなし"
           }
         },
         "pt-BR" : {
@@ -884,6 +986,12 @@
             "value" : "Nessuna attività aperta"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未完了のタスクはありません"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -928,6 +1036,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nessun progetto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロジェクトはありません"
           }
         },
         "pt-BR" : {
@@ -977,6 +1091,12 @@
             "value" : "Nessuna sezione"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セクションなし"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1023,6 +1143,12 @@
             "value" : "Le attività aperte di questo progetto compaiono qui."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このプロジェクトの未完了のタスクがここに表示されます。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1067,6 +1193,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le attività aperte con questa etichetta compaiono qui."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このラベルが付いた未完了のタスクがここに表示されます。"
           }
         },
         "pt-BR" : {
@@ -1116,6 +1248,12 @@
             "value" : "Priorità"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "優先度"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1163,6 +1301,12 @@
             "value" : "Progetto"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロジェクト"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1207,6 +1351,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Progetto non disponibile"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロジェクトを利用できません"
           }
         },
         "pt-BR" : {
@@ -1256,6 +1406,12 @@
             "value" : "Progetti"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロジェクト"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1300,6 +1456,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "I progetti e le etichette che crei in OpenTodo compaiono qui."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenTodo で作成したプロジェクトとラベルがここに表示されます。"
           }
         },
         "pt-BR" : {
@@ -1348,6 +1510,12 @@
             "value" : "Progetti, sezioni ed etichette provengono dal tuo server OpenTodo."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロジェクト、セクション、ラベルは OpenTodo サーバから取得されます。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1392,6 +1560,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostra progetti archiviati"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アーカイブ済みのプロジェクトを表示"
           }
         },
         "pt-BR" : {
@@ -1440,6 +1614,12 @@
             "value" : "Mostra sottoprogetti di %@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@のサブプロジェクトを表示"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1484,6 +1664,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ordina per"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "並べ替え"
           }
         },
         "pt-BR" : {
@@ -1533,6 +1719,12 @@
             "value" : "Sottoprogetto di %@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@のサブプロジェクト"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1578,6 +1770,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sottoprogetti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サブプロジェクト"
           }
         },
         "pt-BR" : {

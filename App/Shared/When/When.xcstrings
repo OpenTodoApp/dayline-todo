@@ -33,6 +33,12 @@
             "value" : "Applica l’orario al giorno selezionato nel calendario"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カレンダーで選択した日に時刻を適用します"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -77,6 +83,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annulla"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キャンセル"
           }
         },
         "pt-BR" : {
@@ -125,6 +137,12 @@
             "value" : "Scegli una data…"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日付を選択…"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -169,6 +187,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Data"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日付"
           }
         },
         "pt-BR" : {
@@ -217,6 +241,12 @@
             "value" : "Fine"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -261,6 +291,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Data rimossa"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "期日を削除しました"
           }
         },
         "pt-BR" : {
@@ -310,6 +346,12 @@
             "value" : "Includi orario"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "時刻を含める"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -354,6 +396,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sposta tutte in Oggi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべて今日に移動"
           }
         },
         "pt-BR" : {
@@ -403,6 +451,12 @@
             "value" : "Sposta a una data"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日付に移動"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -447,6 +501,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sposta alla prossima settimana"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来週に移動"
           }
         },
         "pt-BR" : {
@@ -495,6 +555,12 @@
             "value" : "Sposta in Un giorno"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いつかに移動"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -539,6 +605,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sposta in Stasera"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今夜に移動"
           }
         },
         "pt-BR" : {
@@ -587,6 +659,12 @@
             "value" : "Sposta in Oggi"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日に移動"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -633,6 +711,12 @@
             "value" : "Sposta a domani"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明日に移動"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -677,6 +761,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sposta al fine settimana"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "週末に移動"
           }
         },
         "pt-BR" : {
@@ -726,6 +816,12 @@
             "value" : "Spostata: %@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@に移動しました"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -770,6 +866,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spostata alla prossima settimana"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来週に移動しました"
           }
         },
         "pt-BR" : {
@@ -818,6 +920,12 @@
             "value" : "Spostata in Un giorno"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いつかに移動しました"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -862,6 +970,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spostata in Stasera"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今夜に移動しました"
           }
         },
         "pt-BR" : {
@@ -910,6 +1024,12 @@
             "value" : "Spostata in Oggi"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日に移動しました"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -954,6 +1074,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spostata a domani"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明日に移動しました"
           }
         },
         "pt-BR" : {
@@ -1002,6 +1128,12 @@
             "value" : "Spostata al fine settimana"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "週末に移動しました"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1046,6 +1178,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prossima settimana"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来週"
           }
         },
         "pt-BR" : {
@@ -1094,6 +1232,12 @@
             "value" : "Nessuna data"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日付なし"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1138,6 +1282,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pianifica tutte le attività in ritardo in una volta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "期限切れのタスクをすべてまとめて予定に入れます"
           }
         },
         "pt-BR" : {
@@ -1186,6 +1336,12 @@
             "value" : "Rimuovi data"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "期日を削除"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1230,6 +1386,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ripianifica"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日程を変更"
           }
         },
         "pt-BR" : {
@@ -1278,6 +1440,12 @@
             "value" : "Ripianifica tutte…"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての日程を変更…"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1322,6 +1490,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scorre fino al calendario"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カレンダーまでスクロールします"
           }
         },
         "pt-BR" : {
@@ -1370,6 +1544,12 @@
             "value" : "Imposta data"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日付を設定"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1414,6 +1594,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un giorno"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いつか"
           }
         },
         "pt-BR" : {
@@ -1462,6 +1648,12 @@
             "value" : "Un giorno mette da parte un’attività: lascia Oggi e In arrivo finché non le dai una data."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「いつか」はタスクを保留にします。日付を設定するまで「今日」と受信箱から外れます。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1506,6 +1698,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stasera"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今夜"
           }
         },
         "pt-BR" : {
@@ -1554,6 +1752,12 @@
             "value" : "Orario"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "時刻"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1598,6 +1802,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oggi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日"
           }
         },
         "pt-BR" : {
@@ -1646,6 +1856,12 @@
             "value" : "Domani"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明日"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1690,6 +1906,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fine settimana"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "週末"
           }
         },
         "pt-BR" : {
@@ -1738,6 +1960,12 @@
             "value" : "Quando"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日時"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1782,6 +2010,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quando…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日時…"
           }
         },
         "pt-BR" : {

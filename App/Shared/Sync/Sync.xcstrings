@@ -33,6 +33,12 @@
             "value" : "Aggiorna"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",

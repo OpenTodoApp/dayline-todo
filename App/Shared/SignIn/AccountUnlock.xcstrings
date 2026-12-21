@@ -34,6 +34,12 @@
             "value" : "Account"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アカウント"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -79,6 +85,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Passphrase"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスフレーズ"
           }
         },
         "pt-BR" : {
@@ -128,6 +140,12 @@
             "value" : "Chiave di recupero"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "復旧キー"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -173,6 +191,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sblocca con"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ロック解除の方法"
           }
         },
         "pt-BR" : {
@@ -222,6 +246,12 @@
             "value" : "La crittografia protegge i contenuti personali. I progetti condivisi restano non crittografati. Inserisci la passphrase o la chiave di recupero configurata nell’app web. Dayline non salva nessuna delle due."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暗号化によって個人的なコンテンツが保護されます。共有プロジェクトは暗号化されません。Web アプリで設定したパスフレーズまたは復旧キーを入力してください。Dayline はどちらも保存しません。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -267,6 +297,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sblocco…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ロック解除中…"
           }
         },
         "pt-BR" : {
@@ -316,6 +352,12 @@
             "value" : "Sblocca"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ロック解除"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -361,6 +403,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Interrompi sblocco"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ロック解除を中止"
           }
         },
         "pt-BR" : {
@@ -410,6 +458,12 @@
             "value" : "Sblocca account"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アカウントのロックを解除"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -455,6 +509,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annulla"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キャンセル"
           }
         },
         "pt-BR" : {
@@ -504,6 +564,12 @@
             "value" : "Inserisci la tua passphrase."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスフレーズを入力してください。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -549,6 +615,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inserisci la tua chiave di recupero."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "復旧キーを入力してください。"
           }
         },
         "pt-BR" : {
@@ -598,6 +670,12 @@
             "value" : "Quella passphrase non ha sbloccato questo account."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "そのパスフレーズではこのアカウントのロックを解除できませんでした。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -643,6 +721,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quella chiave di recupero non ha sbloccato questo account."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その復旧キーではこのアカウントのロックを解除できませんでした。"
           }
         },
         "pt-BR" : {
@@ -692,6 +776,12 @@
             "value" : "Controllala e riprova."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確認してもう一度お試しください。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -737,6 +827,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il server ha risposto per un altro account."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバが別のアカウントとして応答しました。"
           }
         },
         "pt-BR" : {
@@ -786,6 +882,12 @@
             "value" : "Accedi di nuovo a questo account, poi sbloccalo."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアカウントにもう一度サインインしてから、ロックを解除してください。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -831,6 +933,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Questo account non è disponibile."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアカウントは利用できません。"
           }
         },
         "pt-BR" : {
@@ -880,6 +988,12 @@
             "value" : "Potrebbe essere stata effettuata l’uscita. Chiudi questa schermata e riprova."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サインアウトされた可能性があります。この画面を閉じてもう一度お試しください。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -925,6 +1039,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La crittografia è cambiata sul server durante lo sblocco."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ロック解除中にサーバで暗号化が変更されました。"
           }
         },
         "pt-BR" : {
@@ -974,6 +1094,12 @@
             "value" : "Riprova."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もう一度お試しください。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1019,6 +1145,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo sblocco è stato interrotto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ロック解除が中断されました。"
           }
         },
         "pt-BR" : {
@@ -1068,6 +1200,12 @@
             "value" : "Dayline non è riuscita a sbloccare questo account."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline はこのアカウントのロックを解除できませんでした。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1113,6 +1251,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Account bloccato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アカウントがロックされています"
           }
         },
         "pt-BR" : {
@@ -1162,6 +1306,12 @@
             "value" : "Sblocca questo account per vedere le tue attività."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タスクを表示するには、このアカウントのロックを解除してください。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1207,6 +1357,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’account o la sua crittografia sono cambiati. Controlla il tuo account sul server."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アカウントまたはその暗号化が変更されました。サーバ上のアカウントを確認してください。"
           }
         },
         "pt-BR" : {
@@ -1256,6 +1412,12 @@
             "value" : "Connettiti al tuo server per verificare questo account."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアカウントを確認するには、サーバに接続してください。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1301,6 +1463,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Riprova"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再試行"
           }
         },
         "pt-BR" : {
@@ -1350,6 +1518,12 @@
             "value" : "Esci"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サインアウト"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1395,6 +1569,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sincronizzazione crittografata in pausa"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暗号化された同期を一時停止中"
           }
         },
         "pt-BR" : {
@@ -1444,6 +1624,12 @@
             "value" : "Controlla l’accesso al progetto prima di condividere queste modifiche."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これらの変更を共有する前に、プロジェクトへのアクセスを確認してください。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1489,6 +1675,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La sincronizzazione crittografata non supporta ancora questa modifica."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暗号化された同期はこの変更にまだ対応していません。"
           }
         },
         "pt-BR" : {
@@ -1538,6 +1730,12 @@
             "value" : "Dayline non è riuscita a verificare il contenuto crittografato."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline は暗号化されたコンテンツを検証できませんでした。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1583,6 +1781,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una modifica è troppo grande per essere sincronizzata dopo la crittografia."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暗号化後の変更が大きすぎて同期できません。"
           }
         },
         "pt-BR" : {
@@ -1632,6 +1836,12 @@
             "value" : "Attività"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タスク"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1677,6 +1887,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Progetto condiviso"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共有プロジェクト"
           }
         },
         "pt-BR" : {
@@ -1726,6 +1942,12 @@
             "value" : "Attività, sottoattività incluse"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タスク（サブタスクを含む）"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1771,6 +1993,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "I membri del progetto e il server possono leggere queste attività e le loro note senza crittografia end-to-end."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロジェクトのメンバーとサーバは、エンドツーエンド暗号化なしでこれらのタスクとそのメモを読み取れます。"
           }
         },
         "pt-BR" : {
@@ -1820,6 +2048,12 @@
             "value" : "Sposta e condividi"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移動して共有"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1865,6 +2099,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Condividere le attività?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タスクを共有しますか？"
           }
         },
         "pt-BR" : {

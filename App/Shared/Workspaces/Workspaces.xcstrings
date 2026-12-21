@@ -34,6 +34,12 @@
             "value" : "%1$lld in In arrivo · %2$lld oggi"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "受信箱%1$lld件 · 今日%2$lld件"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -79,6 +85,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Crea e gestisci gli spazi di lavoro nell’app web di OpenTodo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ワークスペースの作成と管理は OpenTodo の Web アプリで行います。"
           }
         },
         "pt-BR" : {
@@ -128,6 +140,12 @@
             "value" : "Personale"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "個人"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -175,6 +193,12 @@
             "value" : "Mostra gli elenchi, i progetti e le etichette di un altro spazio di lavoro."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "別のワークスペースのリスト、プロジェクト、ラベルを表示します。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -220,6 +244,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spazio di lavoro"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ワークスペース"
           }
         },
         "pt-BR" : {

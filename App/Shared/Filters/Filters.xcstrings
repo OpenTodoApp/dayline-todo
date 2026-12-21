@@ -123,6 +123,24 @@
             }
           }
         },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "未完了のタスクなし"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "未完了のタスク%lld件"
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -199,6 +217,12 @@
             "value" : "Azioni per %@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@のアクション"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -243,6 +267,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "I progetti archiviati non sono inclusi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アーカイブ済みのプロジェクトは含まれません。"
           }
         },
         "pt-BR" : {
@@ -291,6 +321,12 @@
             "value" : "Torna a Filtri ed etichette"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フィルタとラベルに戻る"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -335,6 +371,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Controlla l’ortografia o prova un’altra parola."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スペルを確認するか、別の語句を試してください。"
           }
         },
         "pt-BR" : {
@@ -383,6 +425,12 @@
             "value" : "Cancella ricerca"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "検索をクリア"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -427,6 +475,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Completa"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了にする"
           }
         },
         "pt-BR" : {
@@ -475,6 +529,12 @@
             "value" : "I conteggi e la ricerca usano la copia su questo dispositivo, anche offline."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "件数と検索には、オフラインでもこのデバイス上のコピーが使われます。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -519,6 +579,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In scadenza oggi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日が期日"
           }
         },
         "pt-BR" : {
@@ -567,6 +633,12 @@
             "value" : "Filtri"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フィルタ"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -611,6 +683,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Filtri ed etichette"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フィルタとラベル"
           }
         },
         "pt-BR" : {
@@ -659,6 +737,12 @@
             "value" : "Priorità alta"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "優先度が高い"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -703,6 +787,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Potrebbe essere stata eliminata su un altro dispositivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "別のデバイスで削除された可能性があります。"
           }
         },
         "pt-BR" : {
@@ -751,6 +841,12 @@
             "value" : "Etichetta non disponibile"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ラベルを利用できません"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -795,6 +891,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Etichette"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ラベル"
           }
         },
         "pt-BR" : {
@@ -843,6 +945,12 @@
             "value" : "Ancora nessuna etichetta"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ラベルはまだありません"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -887,6 +995,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nessuna attività aperta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未完了のタスクはありません"
           }
         },
         "pt-BR" : {
@@ -935,6 +1049,12 @@
             "value" : "Nessun risultato per “%@”"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」に一致する項目はありません"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -979,6 +1099,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apri"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未完了"
           }
         },
         "pt-BR" : {
@@ -1027,6 +1153,12 @@
             "value" : "Attività aperte in progetti condivisi non assegnate a nessuno."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共有プロジェクト内の、誰にも割り当てられていない未完了のタスク。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1071,6 +1203,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Attività aperte previste per oggi o con scadenza oggi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "期日または締め切りが今日の未完了のタスク。"
           }
         },
         "pt-BR" : {
@@ -1119,6 +1257,12 @@
             "value" : "Attività aperte con una data o una scadenza precedente a oggi."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "期日または締め切りが今日より前の未完了のタスク。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1163,6 +1307,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Attività aperte con priorità 1 o 2. Potrebbero mancare le attività Un giorno o che iniziano più tardi senza progetto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "優先度1または2の未完了のタスク。プロジェクトのない「いつか」のタスクや後日開始のタスクは含まれない場合があります。"
           }
         },
         "pt-BR" : {
@@ -1211,6 +1361,12 @@
             "value" : "Attività aperte con questa etichetta, incluse quelle assegnate ad altri."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このラベルが付いた未完了のタスク。ほかの人に割り当てられたものも含みます。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1255,6 +1411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In ritardo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "期限切れ"
           }
         },
         "pt-BR" : {
@@ -1303,6 +1465,12 @@
             "value" : "Cerca filtri ed etichette"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フィルタとラベルを検索"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1347,6 +1515,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cerca in queste attività"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これらのタスクを検索"
           }
         },
         "pt-BR" : {
@@ -1395,6 +1569,12 @@
             "value" : "Le attività assegnate ad altri sono nascoste, come in Oggi."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「今日」と同様に、ほかの人に割り当てられたタスクは表示されません。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1441,6 +1621,12 @@
             "value" : "Non assegnate"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未割り当て"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1485,6 +1671,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spazio di lavoro: %@. I progetti archiviati non sono inclusi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ワークスペース：%@。アーカイブ済みのプロジェクトは含まれません。"
           }
         },
         "pt-BR" : {

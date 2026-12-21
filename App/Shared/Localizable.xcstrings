@@ -33,6 +33,12 @@
             "value": "Origine"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "作成元"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -77,6 +83,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Origine crittografata"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暗号化された作成元"
           }
         },
         "pt-BR": {
@@ -125,6 +137,12 @@
             "value": "Email"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メール"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -169,6 +187,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Importazione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読み込み"
           }
         },
         "pt-BR": {
@@ -217,6 +241,12 @@
             "value": "Modulo"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フォーム"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -261,6 +291,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nota"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メモ"
           }
         },
         "pt-BR": {
@@ -309,6 +345,12 @@
             "value": "Segnalazione"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "課題"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -355,6 +397,12 @@
             "value": "Link"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リンク"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -399,6 +447,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tutto fatto per oggi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日はすべて完了しました。"
           }
         },
         "pt-BR": {
@@ -507,6 +561,18 @@
             }
           }
         },
+        "ja": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "仕分け待ち%lld件"
+                }
+              }
+            }
+          }
+        },
         "pt-BR": {
           "variations": {
             "plural": {
@@ -571,6 +637,12 @@
             "value": "Account"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウント"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -615,6 +687,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Account e impostazioni"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントと設定"
           }
         },
         "pt-BR": {
@@ -663,6 +741,12 @@
             "value": "Completata: %@"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了：%@"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -707,6 +791,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connessione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続"
           }
         },
         "pt-BR": {
@@ -755,6 +845,12 @@
             "value": "Fine"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -799,6 +895,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Data modificata"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "期日を変更しました"
           }
         },
         "pt-BR": {
@@ -847,6 +949,12 @@
             "value": "In arrivo"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受信箱"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -891,6 +999,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Potrebbe essere stata eliminata su un altro dispositivo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別のデバイスで削除された可能性があります。"
           }
         },
         "pt-BR": {
@@ -939,6 +1053,12 @@
             "value": "Ultima sincronizzazione"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最終同期"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -983,6 +1103,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Segnata come da completare: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未完了に戻しました：%@"
           }
         },
         "pt-BR": {
@@ -1031,6 +1157,12 @@
             "value": "Spostata in %@"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@に移動しました"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1075,6 +1207,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non ancora"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだ"
           }
         },
         "pt-BR": {
@@ -1123,6 +1261,12 @@
             "value": "Note"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メモ"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1167,6 +1311,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Note modificate"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メモを変更しました"
           }
         },
         "pt-BR": {
@@ -1215,6 +1365,12 @@
             "value": "In ritardo"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "期限切れ"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1259,6 +1415,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Priorità rimossa"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "優先度を削除しました"
           }
         },
         "pt-BR": {
@@ -1307,6 +1469,12 @@
             "value": "Priorità impostata su %lld"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "優先度を%lldに設定しました"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1351,6 +1519,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Progetti"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プロジェクト"
           }
         },
         "pt-BR": {
@@ -1399,6 +1573,12 @@
             "value": "Rimuovi la data di questa attività ripetuta nell’app web di OpenTodo."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この繰り返しタスクの日付は OpenTodo の Web アプリで削除してください。"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1443,6 +1623,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rimossa dal progetto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プロジェクトから外しました"
           }
         },
         "pt-BR": {
@@ -1491,6 +1677,12 @@
             "value": "Cerca"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "検索"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1535,6 +1727,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Server"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サーバ"
           }
         },
         "pt-BR": {
@@ -1583,6 +1781,12 @@
             "value": "Versione del server"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サーババージョン"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1627,6 +1831,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Impostazioni"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定"
           }
         },
         "pt-BR": {
@@ -1675,6 +1885,12 @@
             "value": "Esci…"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サインアウト…"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1719,6 +1935,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Salta ricorrenza"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この回をスキップ"
           }
         },
         "pt-BR": {
@@ -1767,6 +1989,12 @@
             "value": "Saltata: %@"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スキップしました：%@"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1811,6 +2039,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sincronizzazione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同期"
           }
         },
         "pt-BR": {
@@ -1859,6 +2093,12 @@
             "value": "Problema di sincronizzazione"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同期の問題"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1903,6 +2143,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Attività"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスク"
           }
         },
         "pt-BR": {
@@ -1951,6 +2197,12 @@
             "value": "Attività non disponibile"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスクを利用できません"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1995,6 +2247,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quella data ha già una ricorrenza di questa attività ripetuta."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "その日付にはすでにこの繰り返しタスクの回があります。"
           }
         },
         "pt-BR": {
@@ -2043,6 +2301,12 @@
             "value": "Stasera"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今夜"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2087,6 +2351,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Questa app non può ancora effettuare questa modifica."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この App ではまだこの変更を行えません。"
           }
         },
         "pt-BR": {
@@ -2135,6 +2405,12 @@
             "value": "Questa attività ripetuta non ha una data. Completala nell’app web di OpenTodo."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この繰り返しタスクには日付がありません。OpenTodo の Web アプリで完了してください。"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2179,6 +2455,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Questa attività ripetuta ha ancora ricorrenze aperte. Modificala nell’app web di OpenTodo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この繰り返しタスクにはまだ未完了の回があります。OpenTodo の Web アプリで変更してください。"
           }
         },
         "pt-BR": {
@@ -2227,6 +2509,12 @@
             "value": "Titolo"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タイトル"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2271,6 +2559,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Titolo modificato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タイトルを変更しました"
           }
         },
         "pt-BR": {
@@ -2319,6 +2613,12 @@
             "value": "Oggi"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2363,6 +2663,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Annulla"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取り消す"
           }
         },
         "pt-BR": {
@@ -2411,6 +2717,12 @@
             "value": "In programma"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "予定"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -2455,6 +2767,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le tue attività restano sul tuo server. Questo dispositivo dimentica il tuo accesso e la sua copia; se ci sono modifiche non ancora inviate, ti verrà chiesto prima."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスクはサーバに残ります。このデバイスはサインイン情報とそのコピーを消去します。まだ送信されていない変更がある場合は、先に確認されます。"
           }
         },
         "pt-BR": {

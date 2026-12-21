@@ -35,6 +35,12 @@
             "value" : "Dayline"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -78,6 +84,12 @@
           }
         },
         "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline"
@@ -130,6 +142,12 @@
             "value" : "Dayline mostra gli eventi dei tuoi calendari sopra le tue attività in Oggi e In programma. Li legge soltanto, su questo dispositivo, e non li invia mai da nessuna parte."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline は、カレンダーのイベントを「今日」と「予定」のタスクの上に表示します。このデバイス上で読み取るだけで、どこにも送信しません。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -175,6 +193,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline si connette al server OpenTodo che scegli sulla tua rete locale per sincronizzare le tue attività."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline は、タスクを同期するためにローカルネットワーク上の指定した OpenTodo サーバに接続します。"
           }
         },
         "pt-BR" : {
@@ -224,6 +248,12 @@
             "value" : "I promemoria di luogo richiedono “Sempre” per attivarsi quando arrivi in un luogo o lo lasci mentre Dayline è chiusa. La tua posizione resta su questo dispositivo e non viene mai inviata al tuo server."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline を閉じているときに場所に到着した、または場所を離れたことを場所のリマインダーで通知するには「常に」が必要です。位置情報はこのデバイスにとどまり、サーバには送信されません。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -269,6 +299,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline usa la tua posizione solo per i promemoria di luogo, per accorgersi di quando arrivi in un luogo o lo lasci. La tua posizione resta su questo dispositivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline は、場所への到着や場所からの出発を検知する場所のリマインダーにのみ位置情報を使用します。位置情報はこのデバイスにとどまります。"
           }
         },
         "pt-BR" : {

@@ -33,6 +33,12 @@
             "value": "Pagina iniziale"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始ページ"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -77,6 +83,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Si applica alle nuove finestre su questo dispositivo. Le finestre esistenti si riaprono dove le hai lasciate."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスの新しいウインドウに適用されます。既存のウインドウは前回の状態で開きます。"
           }
         },
         "pt-BR": {
@@ -125,6 +137,12 @@
             "value": "Acquisto di prova completato. Non ti è stato addebitato nulla."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テスト購入が完了しました。請求はされていません。"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -169,6 +187,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sostieni Dayline"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline をサポート"
           }
         },
         "pt-BR": {
@@ -217,6 +241,12 @@
             "value": "Dayline è gratuita e open source. Una mancia una tantum aiuta a finanziarne lo sviluppo. Tutte le funzioni restano gratuite."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline は無料のオープンソースです。1回限りのチップが開発資金になります。すべての機能は引き続き無料です。"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -261,6 +291,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Grazie per sostenere Dayline!"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline をサポートしていただきありがとうございます！"
           }
         },
         "pt-BR": {
@@ -309,6 +345,12 @@
             "value": "Il tuo acquisto è in attesa di approvazione."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購入は承認待ちです。"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -353,6 +395,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Impossibile verificare l’acquisto. Controlla la cronologia acquisti dell’App Store."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購入を確認できませんでした。App Store の購入履歴を確認してください。"
           }
         },
         "pt-BR": {
@@ -401,6 +449,12 @@
             "value": "Elaborazione dell’acquisto…"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購入を処理中…"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -445,6 +499,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Impossibile completare l’acquisto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購入を完了できませんでした。"
           }
         },
         "pt-BR": {
@@ -493,6 +553,12 @@
             "value": "Gli acquisti in-app sono disattivati su questo dispositivo."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスでは App 内課金が無効になっています。"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -537,6 +603,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le mance non sono al momento disponibili."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在チップは利用できません。"
           }
         },
         "pt-BR": {
@@ -585,6 +657,12 @@
             "value": "Riprova"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再試行"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -629,6 +707,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Questa attività condivisa è in attesa su questo dispositivo. Modificala perché rientri nei limiti prima di salvarla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この共有タスクはこのデバイスで待機中です。保存する前に収まるように編集してください。"
           }
         },
         "pt-BR": {
@@ -677,6 +761,12 @@
             "value": "Titolo dell’attività"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスクのタイトル"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -721,6 +811,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Note dell’attività"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスクのメモ"
           }
         },
         "pt-BR": {
@@ -769,6 +865,12 @@
             "value": "Il titolo è troppo lungo per essere sincronizzato."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タイトルが長すぎて同期できません。"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -813,6 +915,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le note sono troppo lunghe per essere sincronizzate."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メモが長すぎて同期できません。"
           }
         },
         "pt-BR": {
@@ -861,6 +969,12 @@
             "value": "Copia testo"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テキストをコピー"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -905,6 +1019,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Salva in In arrivo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受信箱に保存"
           }
         },
         "pt-BR": {
@@ -953,6 +1073,12 @@
             "value": "Controlla attività condivisa"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共有タスクを確認"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -997,6 +1123,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Impossibile aggiornare l’attività condivisa. Copia le tue modifiche prima di uscire."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共有タスクを更新できませんでした。離れる前に編集内容をコピーしてください。"
           }
         },
         "pt-BR": {
@@ -1045,6 +1177,12 @@
             "value": "Suoni dell’app"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App のサウンド"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1089,6 +1227,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sughero"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コルク"
           }
         },
         "pt-BR": {
@@ -1137,6 +1281,12 @@
             "value": "Perla"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パール"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1181,6 +1331,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Suono di completamento"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了サウンド"
           }
         },
         "pt-BR": {
@@ -1229,6 +1385,12 @@
             "value": "Feedback aptico"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "触覚フィードバック"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
@@ -1271,6 +1433,12 @@
           }
         },
         "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ %2$@"
@@ -1322,6 +1490,12 @@
             "value" : "1. Nell’app Comandi Rapidi, crea un comando rapido con l’azione “Nuova attività” di Dayline."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. ショートカット App で、Dayline の「新規タスク」アクションを使ったショートカットを作成します。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1366,6 +1540,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "2. Apri i dettagli del comando rapido e scegli Aggiungi abbreviazione da tastiera."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. ショートカットの詳細を開き、「キーボードショートカットを追加」を選択します。"
           }
         },
         "pt-BR" : {
@@ -1414,6 +1594,12 @@
             "value" : "3. Premi i tasti che vuoi, ad esempio ⌃⌥⌘N."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. 使いたいキーを押します（例：⌃⌥⌘N）。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1458,6 +1644,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un comando di menu di Dayline usa questa abbreviazione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline のメニューコマンドがこのショートカットを使用しています。"
           }
         },
         "pt-BR" : {
@@ -1506,6 +1698,12 @@
             "value" : "Info"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "情報"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1550,6 +1748,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Colore principale"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アクセントカラー"
           }
         },
         "pt-BR" : {
@@ -1598,6 +1802,12 @@
             "value" : "Account"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アカウント"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1642,6 +1852,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Account e server"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アカウントとサーバ"
           }
         },
         "pt-BR" : {
@@ -1690,6 +1906,12 @@
             "value" : "Account e impostazioni"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アカウントと設定"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1734,6 +1956,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ricerca indirizzi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "住所検索"
           }
         },
         "pt-BR" : {
@@ -1782,6 +2010,12 @@
             "value" : "Dayline è un client per i server OpenTodo e fa parte dell’organizzazione OpenTodo su GitHub. Parte della sua logica è adattata da OpenTodo."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline は OpenTodo サーバ用のクライアントで、GitHub の OpenTodo Organization の一部です。ロジックの一部は OpenTodo から採用しています。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1826,6 +2060,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un’altra app usa già questa abbreviazione. Scegline un’altra."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほかの App がすでにこのショートカットを使用しています。別のショートカットを選んでください。"
           }
         },
         "pt-BR" : {
@@ -1874,6 +2114,12 @@
             "value" : "Icona dell’app"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App アイコン"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1920,6 +2166,12 @@
             "value" : "Comandi rapidi dell’app"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App ショートカット"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1964,6 +2216,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aspetto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外観"
           }
         },
         "pt-BR" : {
@@ -2013,6 +2271,12 @@
             "value" : "Mappe"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple マップ"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2054,6 +2318,12 @@
           }
         },
         "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Watch"
@@ -2105,6 +2375,12 @@
             "value" : "Le app usano questa abbreviazione per la modalità a tutto schermo."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App はこのショートカットをフルスクリーンに使用します。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2149,6 +2425,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le app usano questa abbreviazione per nascondere le altre app."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App はこのショートカットをほかの App を隠すために使用します。"
           }
         },
         "pt-BR" : {
@@ -2197,6 +2479,12 @@
             "value" : "Le modifiche ai dati dimostrativi non vengono conservate quando chiudi Dayline. Accedere al tuo server li sostituisce."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デモデータへの変更は Dayline を終了すると保持されません。サーバにサインインすると置き換えられます。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2241,6 +2529,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancella"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "消去"
           }
         },
         "pt-BR" : {
@@ -2289,6 +2583,12 @@
             "value" : "Accesso a Cloudflare necessario"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cloudflare へのサインインが必要です"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2333,6 +2633,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Colore"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カラー"
           }
         },
         "pt-BR" : {
@@ -2381,6 +2687,12 @@
             "value" : "Prossimamente"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今後対応予定"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2425,6 +2737,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compatta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コンパクト"
           }
         },
         "pt-BR" : {
@@ -2474,6 +2792,12 @@
             "value" : "Completa le sottoattività con l’attività principale"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "親タスクと一緒にサブタスクを完了"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2518,6 +2842,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connetti un server…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバに接続…"
           }
         },
         "pt-BR" : {
@@ -2566,6 +2896,12 @@
             "value" : "Connesso"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接続済み"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2610,6 +2946,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connessione…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接続中…"
           }
         },
         "pt-BR" : {
@@ -2658,6 +3000,12 @@
             "value" : "Connessione"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接続"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2702,6 +3050,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copiato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コピーしました"
           }
         },
         "pt-BR" : {
@@ -2750,6 +3104,12 @@
             "value" : "Copia diagnostica"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "診断情報をコピー"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2794,6 +3154,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La giornata inizia alle"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1日の開始時刻"
           }
         },
         "pt-BR" : {
@@ -2842,6 +3208,12 @@
             "value" : "Dati dimostrativi"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デモデータ"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2886,6 +3258,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diagnostica"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "診断情報"
           }
         },
         "pt-BR" : {
@@ -2934,6 +3312,12 @@
             "value" : "Diagnostica copiata"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "診断情報をコピーしました"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2978,6 +3362,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fine"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了"
           }
         },
         "pt-BR" : {
@@ -3026,6 +3416,12 @@
             "value" : "Ogni colore resta leggibile in modalità chiara e scura e con Aumenta contrasto. Rosso, arancione e verde sono riservati a priorità, scadenze e stato di sincronizzazione."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どのカラーもライトモードとダークモード、「コントラストを上げる」で読みやすく保たれます。赤、オレンジ、緑は優先度、締め切り、同期の状態用に予約されています。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3070,6 +3466,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Feedback"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フィードバック"
           }
         },
         "pt-BR" : {
@@ -3118,6 +3520,12 @@
             "value" : "Uva"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "グレープ"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3162,6 +3570,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Grafite"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "グラファイト"
           }
         },
         "pt-BR" : {
@@ -3210,6 +3624,12 @@
             "value" : "Installa Dayline sul tuo Apple Watch dall’app Watch di questo iPhone."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この iPhone の Watch App で、Apple Watch に Dayline をインストールしてください。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3254,6 +3674,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Attività di esempio su questo dispositivo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスのサンプルタスク"
           }
         },
         "pt-BR" : {
@@ -3302,6 +3728,12 @@
             "value" : "Iris"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイリス"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3346,6 +3778,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abbreviazione da tastiera"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キーボードショートカット"
           }
         },
         "pt-BR" : {
@@ -3394,6 +3832,12 @@
             "value" : "Abbreviazione da tastiera: %@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キーボードショートカット：%@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3438,6 +3882,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ultimo problema"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最後の問題"
           }
         },
         "pt-BR" : {
@@ -3486,6 +3936,12 @@
             "value" : "Ultimo invio"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最終送信"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3530,6 +3986,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ultima sincronizzazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最終同期"
           }
         },
         "pt-BR" : {
@@ -3578,6 +4040,12 @@
             "value" : "Licenze"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライセンス"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3622,6 +4090,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aggiornamenti in tempo reale"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブアップデート"
           }
         },
         "pt-BR" : {
@@ -3670,6 +4144,12 @@
             "value" : "Caricamento…"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み込み中…"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3714,6 +4194,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Promemoria di luogo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "場所のリマインダー"
           }
         },
         "pt-BR" : {
@@ -3762,6 +4248,12 @@
             "value" : "Serve un nuovo token API"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しい API トークンが必要です"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3806,6 +4298,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le nuove attività vanno in"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新規タスクの追加先"
           }
         },
         "pt-BR" : {
@@ -3854,6 +4352,12 @@
             "value" : "Nessun Apple Watch abbinato"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ペアリングされた Apple Watch がありません"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3898,6 +4402,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non connesso"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未接続"
           }
         },
         "pt-BR" : {
@@ -3946,6 +4456,12 @@
             "value" : "Non raggiungibile"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接続できません"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3990,6 +4506,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Accesso non effettuato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サインインしていません"
           }
         },
         "pt-BR" : {
@@ -4038,6 +4560,12 @@
             "value" : "Non sincronizzato"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未同期"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4082,6 +4610,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non ancora"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ"
           }
         },
         "pt-BR" : {
@@ -4130,6 +4664,12 @@
             "value" : "Notifiche"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4174,6 +4714,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oceano"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オーシャン"
           }
         },
         "pt-BR" : {
@@ -4222,6 +4768,12 @@
             "value" : "Offline"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オフライン"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4266,6 +4818,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Su questo dispositivo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイス上"
           }
         },
         "pt-BR" : {
@@ -4314,6 +4872,12 @@
             "value" : "Su questo dispositivo finché non salvi"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存するまでこのデバイス上"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4358,6 +4922,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Solo quando li copi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コピーしたときのみ"
           }
         },
         "pt-BR" : {
@@ -4407,6 +4977,12 @@
             "value" : "Solo quando tocchi “Apri in Mappe” quel singolo luogo viene passato a Mappe. La ricerca indirizzi continua a non usare mai Apple."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「マップで開く」をタップしたときだけ、その1か所が Apple マップに渡されます。住所検索で Apple が使われることはありません。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4453,6 +5029,12 @@
             "value" : "Apri Inserimento rapido"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クイック入力を開く"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4497,6 +5079,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apri Comandi Rapidi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ショートカットを開く"
           }
         },
         "pt-BR" : {
@@ -4546,6 +5134,12 @@
             "value" : "Apri in Mappe"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マップで開く"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4590,6 +5184,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apre dayline-todo.app nel browser."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブラウザで dayline-todo.app を開きます。"
           }
         },
         "pt-BR" : {
@@ -4638,6 +5238,12 @@
             "value" : "Apre nel browser il tracker pubblico dei feedback su GitHub. Vengono compilati solo la versione dell’app, il tipo di dispositivo e la versione del sistema."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブラウザで GitHub の公開フィードバックトラッカーを開きます。App のバージョン、デバイスの種類、システムのバージョンのみが入力されます。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4682,6 +5288,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline non è installata"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline がインストールされていません"
           }
         },
         "pt-BR" : {
@@ -4730,6 +5342,12 @@
             "value" : "Oppure con l’app Comandi Rapidi"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "またはショートカット App で"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4774,6 +5392,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fare la spesa"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "食料品を買う"
           }
         },
         "pt-BR" : {
@@ -4822,6 +5446,12 @@
             "value" : "Premi l’abbreviazione in qualsiasi app per aprire Inserimento rapido. Durante la registrazione, Esc interrompe e Elimina rimuove l’abbreviazione."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どの App でもショートカットを押すとクイック入力が開きます。記録中は Esc で停止、Delete でショートカットを削除します。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4866,6 +5496,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privacy"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プライバシー"
           }
         },
         "pt-BR" : {
@@ -4914,6 +5550,12 @@
             "value" : "Informativa sulla privacy"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プライバシーポリシー"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4958,6 +5600,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aggiunta rapida"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クイック追加"
           }
         },
         "pt-BR" : {
@@ -5006,6 +5654,12 @@
             "value" : "L’aggiunta rapida parte dall’elenco in cui ti trovi: un progetto aggiunge lì, Oggi e In programma impostano il giorno, tutto il resto va in In arrivo."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クイック追加は現在のリストで始まります。プロジェクトではそこに追加され、「今日」と「予定」では日付が設定され、それ以外はすべて受信箱に入ります。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5047,6 +5701,12 @@
           }
         },
         "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ramble"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ramble"
@@ -5098,6 +5758,12 @@
             "value" : "Riconosci date, priorità e #progetti"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日付、優先度、#プロジェクトを認識"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5142,6 +5808,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registra abbreviazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ショートカットを記録"
           }
         },
         "pt-BR" : {
@@ -5190,6 +5862,12 @@
             "value" : "I promemoria all’arrivo in un luogo o all’uscita non sono ancora disponibili."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "場所への到着時や出発時のリマインダーはまだ作成されていません。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5234,6 +5912,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rimuovi copia locale…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ローカルコピーを削除…"
           }
         },
         "pt-BR" : {
@@ -5282,6 +5966,12 @@
             "value" : "Segnala un problema"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "問題を報告"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5326,6 +6016,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ripristina predefinito"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デフォルトに戻す"
           }
         },
         "pt-BR" : {
@@ -5374,6 +6070,12 @@
             "value" : "Riprova modifiche non riuscite"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "失敗した変更を再試行"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5418,6 +6120,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cerca"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "検索"
           }
         },
         "pt-BR" : {
@@ -5466,6 +6174,12 @@
             "value" : "Invia Oggi ora"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日を今すぐ送信"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5510,6 +6224,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Server"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバ"
           }
         },
         "pt-BR" : {
@@ -5558,6 +6278,12 @@
             "value" : "Server non raggiungibile"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバに接続できません"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5602,6 +6328,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Versione del server"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーババージョン"
           }
         },
         "pt-BR" : {
@@ -5650,6 +6382,12 @@
             "value" : "Impostazioni"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5694,6 +6432,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comandi Rapidi e Siri"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ショートカットと Siri"
           }
         },
         "pt-BR" : {
@@ -5742,6 +6486,12 @@
             "value" : "Mostra licenza…"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライセンスを表示…"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5786,6 +6536,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostra benvenuto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ようこそ画面を表示"
           }
         },
         "pt-BR" : {
@@ -5834,6 +6590,12 @@
             "value" : "Cancella"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "消去"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5878,6 +6640,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Icone della barra laterale"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サイドバーのアイコン"
           }
         },
         "pt-BR" : {
@@ -5926,6 +6694,12 @@
             "value" : "Esci…"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サインアウト…"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5970,6 +6744,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Accesso effettuato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サインイン済み"
           }
         },
         "pt-BR" : {
@@ -6018,6 +6798,12 @@
             "value" : "Accesso effettuato come"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サインイン中のアカウント"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6062,6 +6848,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "状態"
           }
         },
         "pt-BR" : {
@@ -6110,6 +6902,12 @@
             "value" : "Suggerisci una funzione"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "機能をリクエスト"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6154,6 +6952,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sincronizzazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同期"
           }
         },
         "pt-BR" : {
@@ -6202,6 +7006,12 @@
             "value" : "Sincronizza ora"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今すぐ同期"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6248,6 +7058,12 @@
             "value" : "Problema di sincronizzazione"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同期の問題"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6292,6 +7108,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sincronizzazione…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同期中…"
           }
         },
         "pt-BR" : {
@@ -6341,6 +7163,12 @@
             "value" : "Attività"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タスク"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6385,6 +7213,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verde acqua"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ティール"
           }
         },
         "pt-BR" : {
@@ -6433,6 +7267,12 @@
             "value" : "Dimensione testo attività"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タスクのテキストサイズ"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6477,6 +7317,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le attività si sincronizzano con il tuo server, tramite Cloudflare se configurato. Apple gestisce le mance facoltative. Nessuna analisi né tracciamento."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タスクは、設定されている場合は Cloudflare を経由してサーバと同期されます。任意のチップは Apple が処理します。分析やトラッキングはありません。"
           }
         },
         "pt-BR" : {
@@ -6525,6 +7371,12 @@
             "value" : "Il tasto apre quindi l’aggiunta rapida sopra qualsiasi app."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "そのキーで、どの App の上でもクイック追加が開きます。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6569,6 +7421,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’elenco in cui ti trovi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在のリスト"
           }
         },
         "pt-BR" : {
@@ -6617,6 +7475,12 @@
             "value" : "Le schermate che Dayline ha mostrato alla prima apertura."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "初めて開いたときに Dayline が表示した画面です。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6661,6 +7525,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Questi sono dati di esempio; non si sincronizzano con nessun server."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これはサンプルデータです。サーバとは同期されません。"
           }
         },
         "pt-BR" : {
@@ -6709,6 +7579,12 @@
             "value" : "Oggi e In programma"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日と予定"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6753,6 +7629,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oggi viene inviato al tuo Watch a ogni modifica. Invialo ora se il tuo Watch mostra un elenco vecchio."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「今日」は変更されるたびに Watch に送信されます。Watch に古いリストが表示されている場合は、今すぐ送信してください。"
           }
         },
         "pt-BR" : {
@@ -6801,6 +7683,12 @@
             "value" : "Oggi su Apple Watch"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch の今日"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6845,6 +7733,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oggi inviato ad Apple Watch"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日を Apple Watch に送信しました"
           }
         },
         "pt-BR" : {
@@ -6893,6 +7787,12 @@
             "value" : "Digita l’abbreviazione"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ショートカットを入力"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6937,6 +7837,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scrittura nell’aggiunta rapida"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クイック追加での入力"
           }
         },
         "pt-BR" : {
@@ -6985,6 +7891,12 @@
             "value" : "Connessione non crittografata"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暗号化されていない接続"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7029,6 +7941,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sconosciuto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不明"
           }
         },
         "pt-BR" : {
@@ -7077,6 +7995,12 @@
             "value" : "Aggiornato"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最新の状態"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7121,6 +8045,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usa almeno due tra ⌃, ⌥ e ⌘, così l’abbreviazione non digita un carattere né avvia un comando di menu."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌃、⌥、⌘のうち少なくとも2つを使ってください。そうすれば、ショートカットで文字が入力されたりメニューコマンドが実行されたりしません。"
           }
         },
         "pt-BR" : {
@@ -7169,6 +8099,12 @@
             "value" : "Versione"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バージョン"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7213,6 +8149,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Versioni, stato di sincronizzazione e codici di errore recenti, per una segnalazione di bug. Mai token, cookie, l’indirizzo del tuo server o il testo delle attività."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バグ報告用のバージョン、同期の状態、最近のエラーコード。トークン、Cookie、サーバのアドレス、タスクのテキストは含まれません。"
           }
         },
         "pt-BR" : {
@@ -7261,6 +8203,12 @@
             "value" : "In attesa dell’accesso"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サインイン待ち"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7305,6 +8253,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In attesa di invio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送信待ち"
           }
         },
         "pt-BR" : {
@@ -7353,6 +8307,12 @@
             "value" : "Fine settimana"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "週末"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7397,6 +8357,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cosa lascia questo dispositivo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスから送信されるもの"
           }
         },
         "pt-BR" : {
@@ -7445,6 +8411,12 @@
             "value" : "Ciò che scrivi in Dove. Mai Apple, mai la tua posizione."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「場所」に入力した内容。Apple には送信されず、位置情報も送信されません。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7489,6 +8461,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Con il riconoscimento attivo, il tuo server legge il testo dell’aggiunta rapida quando sei online. Offline, lo legge questo dispositivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "認識をオンにすると、オンライン時はサーバがクイック追加のテキストを読み取ります。オフライン時はこのデバイスが読み取ります。"
           }
         },
         "pt-BR" : {
@@ -7537,6 +8515,12 @@
             "value" : "Sei uscito. Il tuo Watch lo indica e non conserva modifiche finché non accedi."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サインアウトしています。Watch にもそう表示され、サインインするまで変更は保持されません。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7581,6 +8565,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il tuo Watch mostra Oggi da questo iPhone e gli invia le sue modifiche. Quando è fuori portata, entrambi aspettano che torni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch はこの iPhone の「今日」を表示し、変更をこちらに送信します。範囲外のときは、戻るまで両方が待機します。"
           }
         },
         "pt-BR" : {
@@ -7629,6 +8619,12 @@
             "value" : "Il tuo server e il suo fornitore di mappe"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバとその地図プロバイダ"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7673,6 +8669,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il tuo server e questo dispositivo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバとこのデバイス"
           }
         },
         "pt-BR" : {
@@ -7721,6 +8723,12 @@
             "value" : "Le tue attività"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タスク"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7765,6 +8773,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le tue attività restano sul tuo server. Questo dispositivo dimentica il tuo accesso e la sua copia; se ci sono modifiche non ancora inviate, ti verrà chiesto prima."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タスクはサーバに残ります。このデバイスはサインイン情報とそのコピーを消去します。まだ送信されていない変更がある場合は、先に確認されます。"
           }
         },
         "pt-BR" : {
@@ -7813,6 +8827,12 @@
             "value" : "Le tue attività restano sul tuo server. Questo dispositivo dimentica il tuo accesso e la sua copia; se ci sono modifiche non ancora inviate, ti verrà chiesto prima."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タスクはサーバに残ります。このデバイスはサインイン情報とそのコピーを消去します。まだ送信されていない変更がある場合は、先に確認されます。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7857,6 +8877,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS usa questa abbreviazione per Emoji e simboli."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS がこのショートカットを絵文字と記号に使用しています。"
           }
         },
         "pt-BR" : {
@@ -7905,6 +8931,12 @@
             "value" : "macOS usa questa abbreviazione per una funzione di accessibilità."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS がこのショートカットをアクセシビリティ機能に使用しています。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7949,6 +8981,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS usa questa abbreviazione per le istantanee dello schermo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS がこのショートカットをスクリーンショットに使用しています。"
           }
         },
         "pt-BR" : {
@@ -7997,6 +9035,12 @@
             "value" : "macOS usa questa abbreviazione per uscire forzatamente dalle app."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS がこのショートカットを App の強制終了に使用しています。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8041,6 +9085,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS usa questa abbreviazione per bloccare lo schermo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS がこのショートカットを画面のロックに使用しています。"
           }
         },
         "pt-BR" : {
@@ -8089,6 +9139,12 @@
             "value" : "macOS usa questa abbreviazione per aprire una finestra di ricerca del Finder."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS がこのショートカットを Finder の検索ウインドウを開くために使用しています。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8133,6 +9189,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS usa questa abbreviazione per mostrare e nascondere il Dock."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS がこのショートカットを Dock の表示/非表示に使用しています。"
           }
         },
         "pt-BR" : {
@@ -8181,6 +9243,12 @@
             "value" : "macOS usa questa abbreviazione per cambiare sorgente di input."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS がこのショートカットを入力ソースの切り替えに使用しています。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8225,6 +9293,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“Aggiungi attività” aggiunge un’attività senza aprire l’app; “Nuova attività” apre l’aggiunta rapida. Chiedi a Siri, cerca in Spotlight o assegnane una al tasto Azione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「タスクを追加」は App を開かずにタスクを追加し、「新規タスク」はクイック追加を開きます。Siri に頼んだり、Spotlight で検索したり、アクションボタンに割り当てたりできます。"
           }
         },
         "pt-BR" : {
@@ -8273,6 +9347,12 @@
             "value" : "“Aggiungi attività” aggiunge un’attività senza aprire l’app; “Nuova attività” apre l’aggiunta rapida. Trovale in Spotlight e nell’app Comandi Rapidi."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「タスクを追加」は App を開かずにタスクを追加し、「新規タスク」はクイック追加を開きます。Spotlight とショートカット App で見つけられます。"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8317,6 +9397,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“Fine settimana” nel selettore Quando sposta un’attività in questo giorno."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日時ピッカーの「週末」で、タスクをこの曜日に移動します。"
           }
         },
         "pt-BR" : {
