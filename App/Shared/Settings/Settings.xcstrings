@@ -1,6 +1,16 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "View releases on GitHub": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versionen auf GitHub ansehen"
+          }
+        }
+      }
+    },
     "Test purchase complete. You haven’t been charged.": {
       "localizations": {
         "de": {

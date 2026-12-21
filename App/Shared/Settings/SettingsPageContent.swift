@@ -913,7 +913,17 @@ private struct AboutSettings: View {
             ShowWelcomeSection(actions: onboarding)
         }
         FeedbackSection(app: app)
+        #if os(macOS) && DAYLINE_DIRECT
+        if let releases = URL(string: "https://github.com/OpenTodoApp/dayline-todo/releases") {
+            Section {
+                Link(destination: releases) {
+                    Text("View releases on GitHub", tableName: "Settings")
+                }
+            }
+        }
+        #else
         SupportDaylineSection()
+        #endif
         Section {
             ForEach(ThirdPartyNotice.all) { ThirdPartyNoticeRow(notice: $0) }
         } header: {

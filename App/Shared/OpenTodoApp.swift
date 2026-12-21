@@ -27,10 +27,12 @@ struct OpenTodoApp: App {
     init() {
         // For Instruments and the performance tests (issue #414): no data, only intervals.
         LaunchSignpost.begin()
+        #if !DAYLINE_DIRECT
         // Hosted tests start their own local StoreKit session before accessing the store.
         if NSClassFromString("XCTestCase") == nil {
             DaylineTips.shared.observeTransactions()
         }
+        #endif
         let accounts = LaunchSignpost.interval("LaunchAccounts") { AppAccounts.make() }
         _accounts = State(initialValue: accounts)
         #if os(iOS)
