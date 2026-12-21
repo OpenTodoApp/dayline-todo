@@ -4,6 +4,8 @@ Guides for iPhone, iPad, Mac and Apple Watch. The same articles are built into t
 
 Anleitungen für iPhone, iPad, Mac und Apple Watch. Dieselben Artikel stecken in der App und funktionieren offline: auf dem iPhone und iPad unter **Einstellungen › Hilfe**, auf dem Mac unter **Hilfe › Dayline-Hilfe** (`⌘?`).
 
+The app shows the help in the interface language: English, German, Simplified Chinese ([`zh-Hans`](../../Packages/OpenTodoKit/Sources/OpenTodoFeatures/Help/Guide/zh-Hans)), and English for any other language.
+
 ## Get started · Erste Schritte
 
 | English | Deutsch |
@@ -64,8 +66,9 @@ Anleitungen für iPhone, iPad, Mac und Apple Watch. Dieselben Artikel stecken in
 
 The Markdown files in [`Help/Guide`](../../Packages/OpenTodoKit/Sources/OpenTodoFeatures/Help/Guide) are the only source. GitHub shows them and the app bundles them unchanged. They live in the Swift package so that every edit runs the checks below.
 
-- Change the English and German file together. Both need the same headings, lists and tables in the same order.
+- Change the file in every language together. Each needs the headings, lists, tables, links and key combinations of the English one, in the same order.
 - To add or move an article, edit `contents.json` and the table above.
+- To add a language, translate every article into a folder named like its identifier (`zh-Hans`), add its section titles to `contents.json`, add it to `HelpLanguage` and the names of the keys to `HelpKeys`, and name the projects of its Quick Add examples in `HelpGuideTests`. Quick Add reads English and German only, so examples to type stay in one of them. Bold labels use the language's String Catalog texts.
 - Start with a title and one paragraph that says what the article is for. An optional `<!-- keywords: … -->` line adds search words.
 - Use `##` headings, paragraphs, flat lists, two-column tables and `> [!TIP]`, `> [!NOTE]` or `> [!IMPORTANT]`. Anything else fails the checks, because the app couldn't show it.
 - Write labels from Dayline in **bold**, exactly as the app shows them. Write labels from other apps in *italics*, and keys or typed text as `code`.

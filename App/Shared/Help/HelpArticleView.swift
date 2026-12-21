@@ -7,11 +7,12 @@ import SwiftUI
 enum AppHelp {
     private static var libraries: [HelpLanguage: HelpLibrary] = [:]
 
-    /// `nil` when the app's bundle is damaged; `HelpGuideTests` keeps the files readable.
+    /// English when the language's files can't be read, and `nil` when the app's bundle is
+    /// damaged; `HelpGuideTests` keeps the files readable.
     static func library(for locale: Locale) -> HelpLibrary? {
         let language = HelpLanguage(locale: locale)
         if let library = libraries[language] { return library }
-        let library = try? HelpLibrary.bundled(language)
+        let library = (try? HelpLibrary.bundled(language)) ?? (try? HelpLibrary.bundled(.english))
         libraries[language] = library
         return library
     }

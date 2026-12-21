@@ -2,7 +2,7 @@
   "sections": [
     {
       "id": "start",
-      "title": { "en": "Get started", "de": "Erste Schritte" },
+      "title": { "en": "Get started", "de": "Erste Schritte", "zh-Hans": "开始使用" },
       "articles": [
         { "id": "first-steps", "symbol": "sparkles", "devices": ["iphone", "mac", "watch"] },
         { "id": "connect-server", "symbol": "server.rack", "devices": ["iphone", "mac"] },
@@ -11,7 +11,7 @@
     },
     {
       "id": "plan",
-      "title": { "en": "Add and plan tasks", "de": "Aufgaben erfassen und planen" },
+      "title": { "en": "Add and plan tasks", "de": "Aufgaben erfassen und planen", "zh-Hans": "添加和计划任务" },
       "articles": [
         { "id": "quick-add", "symbol": "plus.circle", "devices": ["iphone", "mac"] },
         { "id": "plan-dates", "symbol": "calendar", "devices": ["iphone", "mac"] },
@@ -22,7 +22,7 @@
     },
     {
       "id": "organise",
-      "title": { "en": "Organise your work", "de": "Aufgaben ordnen" },
+      "title": { "en": "Organise your work", "de": "Aufgaben ordnen", "zh-Hans": "整理你的工作" },
       "articles": [
         { "id": "projects", "symbol": "folder", "devices": ["iphone", "mac"] },
         { "id": "sections", "symbol": "list.bullet.indent", "devices": ["iphone", "mac"] },
@@ -35,7 +35,7 @@
     },
     {
       "id": "devices",
-      "title": { "en": "On your devices", "de": "Auf deinen Geräten" },
+      "title": { "en": "On your devices", "de": "Auf deinen Geräten", "zh-Hans": "在你的设备上" },
       "articles": [
         { "id": "mac-shortcuts", "symbol": "keyboard", "devices": ["mac"] },
         { "id": "quick-entry", "symbol": "macwindow.on.rectangle", "devices": ["mac"] },
@@ -47,7 +47,7 @@
     },
     {
       "id": "support",
-      "title": { "en": "Sync, privacy and fixes", "de": "Synchronisierung, Datenschutz und Hilfe" },
+      "title": { "en": "Sync, privacy and fixes", "de": "Synchronisierung, Datenschutz und Hilfe", "zh-Hans": "同步、隐私和问题解决" },
       "articles": [
         { "id": "sync-and-offline", "symbol": "arrow.triangle.2.circlepath", "devices": ["iphone", "mac", "watch"] },
         { "id": "privacy", "symbol": "hand.raised", "devices": ["iphone", "mac", "watch"] },

@@ -6,7 +6,8 @@ import OpenTodoRepository
 /// The fixture data the app runs on until the live repository exists (WP-23/24), in
 /// the states every screen must handle (docs/design.md). Pick one with a launch
 /// argument, for example `-OpenTodoFixtureScenario offline`; the default is `sample`.
-/// Fixture texts follow the UI language (English or German).
+/// Fixture texts follow the UI language (English or German); the demo also speaks every
+/// language of ``DemoLanguage``.
 enum FixtureScenario: String, CaseIterable {
     /// The sample dataset, dated around now.
     case sample
@@ -62,12 +63,22 @@ enum FixtureScenario: String, CaseIterable {
         Locale.current.language.languageCode?.identifier == "de" ? .german : .english
     }
 
-    func makeRepository(language: FixtureLanguage = FixtureScenario.uiLanguage) -> FixtureRepository {
+    /// The UI language's demo, with its script (Simplified Chinese); English when the demo
+    /// isn't written in it.
+    static var demoLanguage: DemoLanguage {
+        DemoLanguage(locale: .current)
+    }
+
+    /// The scenario's data in `language`. The demo follows ``demoLanguage`` unless a language
+    /// is given.
+    func makeRepository(language: FixtureLanguage? = nil) -> FixtureRepository {
+        let demoLanguage = language.map { DemoLanguage($0) } ?? Self.demoLanguage
+        let language = language ?? Self.uiLanguage
         let data: FixtureDataset
         var workspaces: [Workspace] = []
         var team = Team.none
         switch self {
-        case .demo: data = Fixtures.demo(language, now: Date(), calendar: .current)
+        case .demo: data = Fixtures.demo(in: demoLanguage, now: Date(), calendar: .current)
         case .empty: data = FixtureDataset(projects: [], tasks: [])
         case .large:
             data = Fixtures.largeTaskList(
@@ -102,7 +113,8 @@ enum FixtureScenario: String, CaseIterable {
         )
         // Invented places for the Where editor's address search (issue #93): fixture runs
         // never reach a server or a map provider.
-        let catalog = Fixtures.placeSearchCatalog(language)
+        let catalog =
+            self == .demo ? Fixtures.demoPlaceSearchCatalog(demoLanguage) : Fixtures.placeSearchCatalog(language)
         Task { await repository.setPlaceSearchCatalog(catalog) }
         switch self {
         case .sample, .demo, .empty, .slow, .large, .workspaces, .team:

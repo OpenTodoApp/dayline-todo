@@ -1,13 +1,22 @@
 import Foundation
+import OpenTodoModel
 
-/// A language Dayline Help is written in.
+/// A language Dayline Help is written in: a folder of `Help/Guide` and a title for each
+/// section in its `contents.json`.
+///
+/// To add one, translate every article into a new folder named like the case, add the
+/// section titles and the case. `HelpGuideTests` then checks it against English, and
+/// ``HelpKeys`` needs the names of the keys in it.
 public enum HelpLanguage: String, CaseIterable, Sendable {
     case english = "en"
     case german = "de"
+    case simplifiedChinese = "zh-Hans"
 
-    /// The language for an interface in `locale`: German, else English.
+    /// The language for an interface in `locale`, or English when Help isn't written in it.
+    /// Chinese has to be in simplified script.
     public init(locale: Locale) {
-        self = locale.language.languageCode?.identifier == "de" ? .german : .english
+        let identifier = BundledLanguage.match(locale.language, in: Self.allCases.map(\.rawValue))
+        self = identifier.flatMap { Self(rawValue: $0) } ?? .english
     }
 }
 
