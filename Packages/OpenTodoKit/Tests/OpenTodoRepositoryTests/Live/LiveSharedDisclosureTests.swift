@@ -184,6 +184,57 @@ extension LiveSharedDisclosureTests {
         #expect(records.allSatisfy { $0.origin == .shared && $0.projectID == "renovation" })
     }
 
+    @Test("Undo cancels an unsent text edit locally and redo asks again")
+    func cancelLocalText() async throws {
+        let confirmer = Confirmer { _ in true }
+        let (h, repository) = try await session(confirmer)
+        try await enableEncryption(h)
+        let id = try await repository.perform(editText())
+        let undo = try await repository.undo(id)
+        #expect(await confirmer.requests.count == 1)
+        #expect(try await h.outbox().isEmpty)
+        #expect(try await intents(h).isEmpty)
+        #expect(try await h.task("theirs")?.title == "Paint")
+        try await repository.undo(undo)
+        #expect(await confirmer.requests.count == 2)
+        #expect(try await intents(h).count == 2)
+    }
+
+    @Test("Undo of an attempted edit asks for a new approval before publishing old text")
+    func undoAttemptedText() async throws {
+        let confirmer = Confirmer { _ in true }
+        let (h, repository) = try await session(confirmer)
+        try await enableEncryption(h)
+        let id = try await repository.perform(editText())
+        try await h.store.write { tx in
+            try tx.incrementAttempts(ofOps: tx.pendingOps(.command(id), limit: nil).map(\.id))
+        }
+        let undo = try await repository.undo(id)
+        let requests = await confirmer.requests
+        #expect(requests.count == 2)
+        #expect(requests.last?.title == "Paint")
+        #expect(requests.last?.commandID == undo)
+        #expect(try await intents(h).count == 4)
+    }
+
+    @Test("Refusing to send the previous text leaves the shared edit and its approval intact")
+    func declinedUndoText() async throws {
+        let confirmer = Confirmer { $0.title != "Paint" }
+        let (h, repository) = try await session(confirmer)
+        try await enableEncryption(h)
+        let id = try await repository.perform(editText())
+        try await h.store.write { tx in
+            try tx.incrementAttempts(ofOps: tx.pendingOps(.command(id), limit: nil).map(\.id))
+        }
+        let pending = try await h.outbox()
+        for _ in 0..<2 {
+            await #expect(throws: SharedDisclosureError.declined) { try await repository.undo(id) }
+        }
+        #expect(try await h.outbox() == pending)
+        #expect(try await intents(h).count == 2)
+        #expect(try await h.task("theirs")?.title == "Paint door")
+    }
+
     @Test("Declining a shared text edit leaves both the stored task and outbox alone")
     func declinedText() async throws {
         let confirmer = Confirmer { _ in false }

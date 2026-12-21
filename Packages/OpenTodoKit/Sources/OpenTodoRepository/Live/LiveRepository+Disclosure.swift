@@ -77,9 +77,15 @@ extension LiveRepository {
     /// ops are recorded in ``SharedIntentLedger`` with a ``DisclosureConsent`` in the same
     /// transaction: all of it or nothing is written. A move to a personal destination
     /// discloses nothing and is performed as before.
-    func performDisclosingMove(_ command: StructureCommand, gate: SharedDisclosureGate) async throws -> Bool {
+    func performDisclosingMove(
+        _ command: StructureCommand, gate: SharedDisclosureGate, replaying: StructureDisclosure? = nil
+    ) async throws -> Bool {
         let me = identity.current
         let asked = try await store.read { tx in try Self.disclosureRequest(command, gate: gate, me: me, in: tx) }
+        if let replaying {
+            guard let asked, asked.ownerID == replaying.ownerID, asked.destinationProjectID == replaying.projectID
+            else { throw SharedDisclosureError.changed }
+        }
         if let asked, !(await gate.presenter.confirm(asked)) { throw SharedDisclosureError.declined }
         try Task.checkCancellation()
         let now = clock.now()
@@ -107,11 +113,11 @@ extension LiveRepository {
             return (writes, consent)
         }
         var step = StructureStep(writes: writes)
-        if let asked, let consent {
+        if let asked, let consent, case .moveTaskAcrossScopes(_, let placement) = command.intent {
             step.disclosure = StructureDisclosure(
                 account: account, projectID: asked.destinationProjectID, ownerID: asked.ownerID,
                 taskID: asked.taskID, copies: StructurePlanner.taskCopies(in: writes), consent: consent,
-                discloses: true)
+                discloses: true, placement: placement)
         }
         structureSteps[command.id] = step
         await syncEngine.trigger(.localChange)
@@ -169,6 +175,8 @@ struct StructureDisclosure: Sendable, Equatable {
     /// `true` while the step leaves the copies live in the project (the move or a redo);
     /// `false` for an undo that put them in the trash and restored the originals.
     var discloses: Bool
+    var placement: TaskPlacement
+    var cancelledLocally = false
 
     /// `true` when `writes` touch only the copies and originals of this disclosure, each
     /// once and only its `deleted_at`: the copies go to the trash and the originals come
@@ -198,6 +206,19 @@ extension LiveRepository {
         guard let gate = disclosureGate,
             disclosure.account == SharedIntentAccount(accountID: gate.accountID, server: gate.server, user: gate.user)
         else { throw SharedDisclosureError.changed }
+        if disclosure.cancelledLocally {
+            // The copies never left this device and were removed. Build a fresh move
+            // from the originals and ask again, including any edits made since undo.
+            structureSteps[commandID]?.isUndone = true
+            let redo = StructureCommand(.moveTaskAcrossScopes(disclosure.taskID, to: disclosure.placement))
+            do {
+                _ = try await performDisclosingMove(redo, gate: gate, replaying: disclosure)
+                return redo.id
+            } catch {
+                structureSteps[commandID]?.isUndone = false
+                throw error
+            }
+        }
         return disclosure.discloses
             ? try await withdrawDisclosure(commandID, step: step, disclosure)
             : try await redisclose(commandID, step: step, disclosure, gate: gate)
@@ -221,16 +242,27 @@ extension LiveRepository {
         let inverseID = CommandID.generate()
         let now = clock.now()
         let allowed: [FieldWrite]
+        let cancelled: Bool
         do {
-            allowed = try await store.write { tx in
+            (allowed, cancelled) = try await store.write { tx in
                 let allowed = try LocalStructure.withoutRefused(inverse, of: commandID, in: tx)
                 guard !allowed.isEmpty else { throw CommandError.alreadyUndone(commandID) }
                 guard disclosure.covers(allowed, copiesLive: false) else { throw SharedDisclosureError.changed }
+                guard try tx.syncMetadata(AccountIdentity.key) == Data(disclosure.account.user.utf8) else {
+                    throw SharedDisclosureError.changed
+                }
+                if try LocalStructure.cancelLocalCopy(
+                    commandID, writes: step.writes, copies: disclosure.copies, in: tx)
+                {
+                    _ = try SharedIntentLedger.reconcile(account: disclosure.account, observation: nil, in: tx)
+                    try tx.applyLocalChange(LocalChange(commandID: inverseID, ops: [], now: now))
+                    return (allowed, true)
+                }
                 try Self.requireDestination(of: disclosure, in: tx)
                 try LocalStructure.apply(allowed, commandID: inverseID, now: now, in: tx)
                 try Self.recordCopies(
                     of: disclosure, command: inverseID, consent: disclosure.consent, at: now, in: tx)
-                return allowed
+                return (allowed, false)
             }
         } catch {
             structureSteps[commandID]?.isUndone = false
@@ -238,6 +270,7 @@ extension LiveRepository {
         }
         var withdrawn = disclosure
         withdrawn.discloses = false
+        withdrawn.cancelledLocally = cancelled
         structureSteps[inverseID] = StructureStep(writes: allowed, disclosure: withdrawn)
         await syncEngine.trigger(.localChange)
         return inverseID

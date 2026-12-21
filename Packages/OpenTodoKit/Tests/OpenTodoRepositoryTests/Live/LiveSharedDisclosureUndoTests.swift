@@ -68,6 +68,8 @@ struct LiveSharedDisclosureUndoTests {
                 Project(id: "garden", name: "Garden", position: 2),
             ], userID: Self.me)
         h.server.update { $0.memberships = Self.memberships }
+        // A local row alone is not proof that the original project is personal.
+        h.server.write("project", "garden", "name", .string("Garden"), ts: 1)
         h.server.seed(
             TaskItem(id: "own", title: "Private dentist visit", projectID: "garden", createdAt: Fixtures.referenceDate))
         h.server.seed(
@@ -87,12 +89,20 @@ struct LiveSharedDisclosureUndoTests {
     }
 
     /// Moves "own" into the shared project, confirmed, and returns the move and the copy.
-    private func moveOwn(_ h: Harness, _ repository: LiveRepository) async throws -> (CommandID, TaskID) {
+    private func moveOwn(_ h: Harness, _ repository: LiveRepository, attempted: Bool = true) async throws
+        -> (CommandID, TaskID)
+    {
         let task = try #require(try await h.task("own"))
         let command = Command.move(
             id: .generate(), taskID: "own", from: task.placement, to: TaskPlacement(projectID: "renovation"))
         try await repository.perform(command)
         let copy = try #require(await repository.replacement(of: "own"))
+        if attempted {
+            try await h.store.write { tx in
+                let ops = try tx.pendingOps(.command(command.id), limit: nil)
+                try tx.incrementAttempts(ofOps: ops.map(\.id))
+            }
+        }
         h.clock.advance(by: 5)
         return (command.id, copy)
     }
@@ -118,6 +128,7 @@ struct LiveSharedDisclosureUndoTests {
             let wire = pending.compactMap { OutboxBatchPlanner.wireOp($0, deviceID: device) }
             let resolution = try EncryptedScopeResolver.resolve(
                 wire, owner: Self.me.rawValue, evidence: StoreScopeEvidence(tx, pending: pending))
+            #expect(resolution.blocked.isEmpty)
             return try SharedIntentLedger.authorize(
                 wire, resolution: resolution, pending: pending, account: Self.account, observation: observation,
                 now: now, in: tx)
@@ -141,6 +152,47 @@ struct LiveSharedDisclosureUndoTests {
     }
 
     // MARK: - Undo
+
+    @Test("Undo before sync drops the whole disclosure and redo requires a fresh confirmed copy")
+    func neverSent() async throws {
+        let answers = Answers()
+        let (h, repository) = try await session(answers)
+        let (moveID, copy) = try await moveOwn(h, repository, attempted: false)
+        let undoID = try await repository.undo(moveID)
+        #expect(try await h.outbox().isEmpty)
+        #expect(try await intents(h).isEmpty)
+        #expect(try await h.task("own")?.isDeleted == false)
+        #expect(try await h.task(copy) == nil)
+        #expect(answers.requests.count == 1)
+        let redo = try await repository.undo(undoID)
+        let next = try #require(await repository.replacement(of: "own"))
+        #expect(next != copy)
+        #expect(answers.requests.count == 2)
+        #expect(answers.requests.last?.commandID == redo)
+        #expect(try await authorization(h).isAuthorized)
+        try await repository.undo(redo)
+        #expect(try await h.outbox().isEmpty)
+        #expect(try await h.task(next) == nil)
+    }
+
+    @Test("A local undo cannot silently delete an edit on the new copy")
+    func dependentEdit() async throws {
+        let answers = Answers()
+        let (h, repository) = try await session(answers)
+        let (moveID, copy) = try await moveOwn(h, repository, attempted: false)
+        let changes = TaskChanges(title: .init(old: "Private dentist visit", new: "Keep me"))
+        let edit = try await repository.perform(.update(id: .generate(), taskID: copy, changes: changes))
+        let pending = try await h.outbox()
+        await #expect(throws: LocalStoreError.commandNotCancellable(moveID)) {
+            try await repository.undo(moveID)
+        }
+        #expect(try await h.outbox() == pending)
+        #expect(try await h.task(copy)?.title == "Keep me")
+        try await repository.undo(edit)
+        try await repository.undo(moveID)
+        #expect(try await h.outbox().isEmpty)
+        #expect(try await h.task(copy) == nil)
+    }
 
     @Test("Undo takes the copy back without asking and records only its op, under the move's consent")
     func undoWithdraws() async throws {

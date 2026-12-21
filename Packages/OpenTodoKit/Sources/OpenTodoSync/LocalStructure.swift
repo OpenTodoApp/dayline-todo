@@ -126,6 +126,46 @@ package enum LocalStructure {
         try apply(ops, commandID: commandID, now: now, in: tx)
     }
 
+    /// Withdraw a completely unsent task copy without ever publishing its contents.
+    /// The caller has verified the move and its inverse. The planner marks attempts in
+    /// this same store, so a claimed batch can never be cancelled as local-only here.
+    package static func cancelLocalCopy(
+        _ command: CommandID, writes: [FieldWrite], copies: [String: String], in tx: any LocalStoreTransaction
+    ) throws -> Bool {
+        guard !copies.isEmpty, writes.contains(where: { $0.previous == nil }) else { return false }
+        let queued = try tx.pendingOps(.command(command), limit: nil)
+        guard queued.count == writes.count, queued.allSatisfy({ $0.attempts == 0 && $0.status == .pending })
+        else { return false }
+        let copyIDs = Set(copies.values)
+        for (op, write) in zip(queued, writes) {
+            guard op.entity == .task(TaskID(write.id)), op.field == write.field, op.value == value(write.value),
+                copyIDs.contains(write.id) || (copies[write.id] != nil && write.field == "deleted_at")
+            else { throw LocalStoreError.commandNotCancellable(command) }
+        }
+        // Never remove a copy with edits, replies, reminders or subtasks of its own.
+        for op in try tx.pendingOps(.all, limit: nil) where op.commandID != command {
+            if op.entity.kind == .task && copyIDs.contains(op.entity.id) {
+                throw LocalStoreError.commandNotCancellable(command)
+            }
+            if ["parent_id", "task_id"].contains(op.field),
+                let target = try? JSONDecoder().decode(String.self, from: op.value), copyIDs.contains(target)
+            {
+                throw LocalStoreError.commandNotCancellable(command)
+            }
+        }
+        for id in copyIDs {
+            guard try tx.fieldRegisters(of: .task(TaskID(id))).isEmpty else {
+                throw LocalStoreError.commandNotCancellable(command)
+            }
+            try tx.removeTask(TaskID(id))
+        }
+        try tx.cancelUnsentOps(of: command)
+        let originals = Set(copies.keys.map { EntityRef.task(TaskID($0)) })
+        let defaults = Dictionary(uniqueKeysWithValues: originals.map { ($0, Set(["deleted_at"])) })
+        _ = try ExchangeApplier.materialize(originals, purged: [], refusedFields: defaults, in: tx)
+        return true
+    }
+
     /// Throws ``StructureError/protectedName`` when one of `writes` would change a protected
     /// name (issue #32, ``FieldWrite/changesProtectedName(from:)``), judged against what is
     /// stored now. Check the row and the confirmed register separately. A queued local

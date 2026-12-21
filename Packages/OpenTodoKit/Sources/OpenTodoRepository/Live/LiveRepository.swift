@@ -143,6 +143,8 @@ public actor LiveRepository: Repository {
         /// its batch (a new time or zone carried to them, issue #223). Undo takes back
         /// those still as they were written (``CarryPlan/restore(_:)``).
         var carried: [Command] = []
+        /// Only a confirmed shared text edit may ask to publish an inverse as shared.
+        var textDestination: (project: ProjectID, owner: String)?
     }
 
     /// How ``plan(_:now:calendar:carry:in:)`` writes a series' open occurrence records.
@@ -1100,15 +1102,15 @@ public actor LiveRepository: Repository {
             log[command.id] = LogEntry(command: keepingLoggedNotes(command))
             return false
         }
+        #if canImport(CryptoKit)
+        let approval = try await confirmSharedTextEdit(command, now: clock.now())
+        #endif
         let now = clock.now()
         let calendar = calendar
         // A due date brings a task back from Someday, and dating a task clears its time
         // sector, a series keeps its dates together or ends without one, judged on the
         // stored task with its server facts (``Command/resolved(current:)``); the log
         // keeps the resolved command so that undo restores every field.
-        #if canImport(CryptoKit)
-        let approval = try await confirmSharedTextEdit(command, now: now)
-        #endif
         let (resolved, carried) = try await store.write { tx in
             let current = try WriteSafety.current(command.taskID, in: tx)
             // Recheck inside the write transaction, after all suspensions.
@@ -1159,6 +1161,11 @@ public actor LiveRepository: Repository {
             return (resolved, plan.carried)
         }
         log[command.id] = LogEntry(command: keepingLoggedNotes(resolved), carried: carried)
+        #if canImport(CryptoKit)
+        if let request = approval?.confirmed {
+            log[command.id]?.textDestination = (request.destinationProjectID, request.ownerID)
+        }
+        #endif
         await syncEngine.trigger(.localChange)
         return true
     }
@@ -1311,10 +1318,24 @@ public actor LiveRepository: Repository {
         let original = entry.command
         // A fresh ID, so a later redo is never mistaken for the original by the server.
         let inverse = original.inverse.withID(.generate())
-        let now = clock.now()
         let calendar = calendar
         var carried: [Command] = []
         do {
+            #if canImport(CryptoKit)
+            let approval: SharedTextApproval?
+            if let destination = entry.textDestination,
+                try await !store.read({ try Self.canCancel(original, in: $0) })
+            {
+                guard let confirmed = try await confirmSharedTextEdit(inverse, now: clock.now()),
+                    confirmed.confirmed.destinationProjectID == destination.project,
+                    confirmed.confirmed.ownerID == destination.owner
+                else { throw SharedDisclosureError.changed }
+                approval = confirmed
+            } else {
+                approval = nil
+            }
+            #endif
+            let now = clock.now()
             carried = try await store.write { tx in
                 let plan = try Self.plan(
                     inverse, now: now, calendar: calendar, carry: .restore(entry.carried), in: tx)
@@ -1326,14 +1347,36 @@ public actor LiveRepository: Repository {
                         LocalChange(
                             commandID: inverse.id, tasks: [plan.updated], reminders: plan.reminders,
                             comments: plan.comments, cancelling: original.id, now: now))
+                    #if canImport(CryptoKit)
+                    if entry.textDestination != nil, let gate = self.disclosureGate {
+                        guard try tx.syncMetadata(AccountIdentity.key) == Data(gate.user.utf8) else {
+                            throw SharedDisclosureError.changed
+                        }
+                        let account = SharedIntentAccount(
+                            accountID: gate.accountID, server: gate.server, user: gate.user)
+                        _ = try SharedIntentLedger.reconcile(account: account, observation: nil, in: tx)
+                    }
+                    #endif
                     try WriteSafety.refreshReminderRows(
-                        touchedBy: cancelled.map { LocalOp(id: $0.id, entity: $0.entity, field: $0.field, value: $0.value) },
+                        touchedBy: cancelled.map {
+                            LocalOp(id: $0.id, entity: $0.entity, field: $0.field, value: $0.value)
+                        },
                         except: inverse.reminderID, in: tx)
                 } else {
-                    try tx.applyLocalChange(
+                    // An unsent edit may have become in-flight since the read above.
+                    // Retry the undo with a prompt instead of publishing an unapproved inverse.
+                    #if canImport(CryptoKit)
+                    if entry.textDestination != nil && approval == nil { throw SharedDisclosureError.changed }
+                    let previous = approval == nil ? nil : try WriteSafety.current(inverse.taskID, in: tx)
+                    #endif
+                    let queued = try tx.applyLocalChange(
                         LocalChange(
                             commandID: inverse.id, tasks: [plan.updated] + plan.records, reminders: plan.reminders,
                             comments: plan.comments, ops: plan.ops, now: now))
+                    #if canImport(CryptoKit)
+                    try approval?.record(
+                        inverse, previous: previous, updated: plan.updated, queued: queued, at: now, in: tx)
+                    #endif
                     try WriteSafety.refreshReminderRows(touchedBy: plan.ops, except: inverse.reminderID, in: tx)
                 }
                 return plan.carried
@@ -1342,7 +1385,8 @@ public actor LiveRepository: Repository {
             log[commandID]?.isUndone = false
             throw error
         }
-        log[inverse.id] = LogEntry(command: keepingLoggedNotes(inverse), carried: carried)
+        log[inverse.id] = LogEntry(
+            command: keepingLoggedNotes(inverse), carried: carried, textDestination: entry.textDestination)
         await syncEngine.trigger(.localChange)
         return inverse.id
     }

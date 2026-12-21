@@ -41,8 +41,8 @@ struct EncryptedLoopbackTests {
                 return request.taskID == editedTask && request.sourceProjectID?.rawValue == destination
                     && titles.contains(request.title)
             }
-            return request.operation == .moveTaskAcrossScopes && request.taskID == task
-                && request.sourceProjectID == nil
+            let move = request.operation == .moveTaskAcrossScopes || request.operation == .redoMoveTaskAcrossScopes
+            return move && request.taskID == task && request.sourceProjectID == nil
         }
     }
 
@@ -159,10 +159,16 @@ struct EncryptedLoopbackTests {
         // The server should expose the copy, and only the copy, to the project owner.
         let owner = client(fixture.ownerToken)
         let destination = TaskPlacement(projectID: ProjectID(fixture.sharedProject))
-        _ = try await first.repository.perform(
+        let initialMove = try await first.repository.perform(
             .move(id: .generate(), taskID: id, from: task.placement, to: destination))
+        let cancelledCopy = try #require(await first.repository.replacement(of: id))
+        let localUndo = try await first.repository.undo(initialMove)
+        try #require(try await first.database.pendingOps(.all, limit: nil).isEmpty)
+        try #require(try await first.database.task(cancelledCopy) == nil)
+        try #require(try await first.database.task(id)?.isDeleted == false)
+        let confirmedMove = try await first.repository.undo(localUndo)
         let copy = try #require(await first.repository.replacement(of: id))
-        try #require(copy != id)
+        try #require(copy != id && copy != cancelledCopy)
         let moved = await first.engine.sync()
         if moved.outcome != .completed {
             let fields = try await first.database.pendingOps(.all, limit: nil).map(\.field)
@@ -172,8 +178,29 @@ struct EncryptedLoopbackTests {
         try #require(try await first.database.pendingOps(.all, limit: nil).isEmpty)
         let sharedCopy = try await owner.task(id: copy)
         try #require(sharedCopy.title == revised && sharedCopy.notes == note)
-        let ownerPage = try await owner.sync(SyncRequest(device: UUID().uuidString, cursor: 0, ops: []))
-        try #require(!ownerPage.ops.contains { $0.entityId == id.rawValue })
+        let ownerDevice = UUID().uuidString
+        let ownerPage = try await owner.sync(SyncRequest(device: ownerDevice, cursor: 0, ops: []))
+        try #require(!ownerPage.hasMore)
+        try #require(!ownerPage.ops.contains { $0.entityId == id.rawValue || $0.entityId == cancelledCopy.rawValue })
+
+        // Once the owner has seen a copy, undo can only withdraw it. The original
+        // content must never accompany the deletion or the newly approved restore.
+        var cursor = ownerPage.cursor
+        var command = confirmedMove
+        for withdrawing in [true, false] {
+            command = try await first.repository.undo(command)
+            let result = await first.engine.sync()
+            try #require(result.outcome == .completed)
+            try #require(try await first.database.pendingOps(.all, limit: nil).isEmpty)
+            let delta = try await owner.sync(SyncRequest(device: ownerDevice, cursor: cursor, ops: []))
+            try #require(!delta.hasMore)
+            try #require(!delta.ops.contains { $0.entityId == id.rawValue || $0.entityId == cancelledCopy.rawValue })
+            let changes = delta.ops.filter { $0.entityId == copy.rawValue }
+            try #require(changes.count == 1)
+            try #require(changes[0].field == "deleted_at")
+            try #require((changes[0].value != .null) == withdrawing)
+            cursor = delta.cursor
+        }
         try await checkSharing(fixture, owner: owner, member: first, shared: shared, offline: offline)
         await first.session.close()
         await second.session.close()

@@ -75,8 +75,9 @@ extension LiveRepository {
     }
 
     /// Writes the previous values of a structure change back as a new change (an entity
-    /// it created goes to the trash). Always queued as ops, also when the original has not
-    /// been sent yet: dropping a create's ops would leave its row behind. Writes on a
+    /// it created goes to the trash). Generally queued even for an unsent change, since
+    /// dropping a create's ops would leave its row behind. The encrypted session can
+    /// instead remove a complete, unattempted disclosure and its local copies. Writes on a
     /// project, section or label for which the server refused the change are left out
     /// (issue #26): the refused write is not sent again. A name that sync brought end-to-end
     /// encrypted since is never written over (issue #32): the undo, or redo, is refused whole
