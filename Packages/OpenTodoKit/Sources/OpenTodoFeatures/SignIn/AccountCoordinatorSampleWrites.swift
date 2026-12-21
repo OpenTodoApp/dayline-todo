@@ -40,6 +40,12 @@ public enum SampleWriteError: Error, Equatable, Sendable {
     case staleTitle
 }
 
+struct SampleCompletion {
+    let task: TaskID
+    let workspace: WorkspaceID?
+    let completedAt: Date
+}
+
 /// A rename that can be undone while the task still has the title it wrote.
 struct SampleRename {
     let id: CommandID
@@ -87,11 +93,12 @@ extension AccountCoordinator {
         guard !sampleWriteRunning else { throw SampleWriteError.busy }
         sampleWriteRunning = true
         defer { sampleWriteRunning = false }
-        let (server, repository, task, _) = try await sampleTask(ref, in: workspace)
+        let (server, repository, task, home) = try await sampleTask(ref, in: workspace)
         guard !task.isCompleted else { throw SampleWriteError.alreadyCompleted }
         guard !task.isRecurring else { throw SampleWriteError.repeating }
-        let id = try await repository.perform(.complete(id: .generate(), taskID: task.id, completedAt: Date()))
-        server.sampleCompletions.insert(id)
+        let date = Date()
+        let id = try await repository.perform(.complete(id: .generate(), taskID: task.id, completedAt: date))
+        server.sampleCompletions[id] = SampleCompletion(task: task.id, workspace: home, completedAt: date)
         return Routed(id, owner: ref.owner)
     }
 
@@ -101,14 +108,13 @@ extension AccountCoordinator {
         guard !sampleWriteRunning else { throw SampleWriteError.busy }
         sampleWriteRunning = true
         defer { sampleWriteRunning = false }
-        let (server, repository) = try sampleTarget(ref.owner)
-        guard server.sampleCompletions.remove(ref.value) != nil else { throw SampleWriteError.staleAction }
-        do {
-            try await repository.undo(ref.value)
-        } catch {
-            server.sampleCompletions.insert(ref.value)
-            throw error
-        }
+        let target = try sampleTarget(ref.owner).server
+        guard let action = target.sampleCompletions[ref.value] else { throw SampleWriteError.staleAction }
+        let (server, repository, task, _) = try await sampleTask(
+            TaskRef(action.task, owner: ref.owner), in: action.workspace)
+        guard server === target, task.completedAt == action.completedAt else { throw SampleWriteError.staleAction }
+        try await repository.undoSample(ref.value, of: task)
+        server.sampleCompletions[ref.value] = nil
     }
 
     /// Renames `ref` in the sample data of its owner, when it is a task of exactly
@@ -148,7 +154,7 @@ extension AccountCoordinator {
             TaskRef(rename.task, owner: ref.owner), in: rename.workspace)
         guard server === target else { throw SampleWriteError.staleAction }
         guard task.title == rename.title else { throw SampleWriteError.staleTitle }
-        try await repository.undoSampleRename(rename.id, of: task)
+        try await repository.undoSample(rename.id, of: task)
         server.sampleRenames.removeAll { $0.id == rename.id }
     }
 
@@ -256,9 +262,13 @@ extension FixtureRepository {
         return try await perform(.update(id: .generate(), taskID: seen.id, changes: changes))
     }
 
-    fileprivate func undoSampleRename(_ id: CommandID, of seen: TaskItem) async throws {
-        try checkSample(seen)
-        try await undo(id)
+    fileprivate func undoSample(_ id: CommandID, of seen: TaskItem) async throws {
+        try await undoTaskCommand(id) { current, team in
+            guard current == seen else { throw SampleWriteError.staleAction }
+            guard team.canWriteTasks(in: seen.projectID) else {
+                throw CommandError.unsupported(seen.id, .readOnlyProject)
+            }
+        }
     }
 
     private func checkSample(_ seen: TaskItem) throws {

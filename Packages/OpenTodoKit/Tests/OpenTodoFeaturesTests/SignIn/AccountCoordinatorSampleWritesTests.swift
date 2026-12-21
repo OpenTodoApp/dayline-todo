@@ -152,6 +152,50 @@ struct AccountCoordinatorSampleWritesTests {
         #expect(try await fixture(b).task("two")?.isCompleted == true)
     }
 
+    @Test("Permission loss refuses capture, edit and both undos without consuming them")
+    func deniedWrites() async throws {
+        let (coordinator, a, b) = try await ready()
+        let repo = try fixture(a)
+        let task = TaskRef("one", owner: a.id)
+        let renamed = try await coordinator.renameSampleTask(task, in: nil, from: "Alpha · Launch", to: "Ship")
+        let done = try await coordinator.completeSampleTask(task, in: nil)
+        let before = await repo.pendingCommands()
+        await repo.setTeam(Team(me: "user", memberships: [ProjectMembership(projectID: "shared", role: .viewer)]))
+        let denied = CommandError.unsupported("one", .readOnlyProject)
+        await #expect(throws: denied) { try await coordinator.undoSampleCompletion(done) }
+        await #expect(throws: denied) { try await coordinator.undoSampleRename(renamed) }
+        await #expect(throws: denied) {
+            _ = try await coordinator.renameSampleTask(task, in: nil, from: "Ship", to: "Denied")
+        }
+        await #expect(throws: CommandError.self) {
+            try await coordinator.addSampleTask(
+                title: "Denied", to: WorkspaceRef(nil, owner: a.id), project: ProjectRef("shared", owner: a.id))
+        }
+        #expect(await repo.pendingCommands() == before)
+        #expect(await repo.task("one")?.title == "Ship")
+        #expect(await repo.task("one")?.isCompleted == true)
+        await repo.setTeam(Team(me: "user", memberships: [ProjectMembership(projectID: "shared", role: .editor)]))
+        try await coordinator.undoSampleCompletion(done)
+        try await coordinator.undoSampleRename(renamed)
+        #expect(await repo.task("one")?.title == "Alpha · Launch")
+        #expect(await repo.task("one")?.isCompleted == false)
+        #expect(try await fixture(b).pendingCommands().isEmpty)
+        await coordinator.close()
+    }
+
+    @Test("Undo cannot reopen a task completed again elsewhere")
+    func staleCompletion() async throws {
+        let (coordinator, a, _) = try await ready()
+        let repo = try fixture(a)
+        let done = try await coordinator.completeSampleTask(TaskRef("one", owner: a.id), in: nil)
+        var changed = try #require(await repo.task("one"))
+        changed.completedAt = Date(timeIntervalSince1970: 12345)
+        await repo.receiveRevision(changed)
+        await #expect(throws: SampleWriteError.staleAction) { try await coordinator.undoSampleCompletion(done) }
+        #expect(await repo.task("one")?.completedAt == changed.completedAt)
+        await coordinator.close()
+    }
+
     @Test("Colliding task IDs are renamed, trimmed, and undone once on their own account only")
     func collidingRenames() async throws {
         let (coordinator, a, b) = try await ready()

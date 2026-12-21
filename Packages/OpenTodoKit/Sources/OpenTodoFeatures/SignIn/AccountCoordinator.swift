@@ -27,7 +27,7 @@ public final class AccountCoordinator {
         public private(set) var workspaces: [Workspace] = []
         public private(set) var status = RepositoryStatus()
         public fileprivate(set) var needsLogin: Bool
-        @ObservationIgnored var sampleCompletions: Set<CommandID> = []
+        @ObservationIgnored var sampleCompletions: [CommandID: SampleCompletion] = [:]
         /// Renames of sample tasks that can still be undone, oldest first.
         @ObservationIgnored var sampleRenames: [SampleRename] = []
         fileprivate let session: AccountSyncSession
