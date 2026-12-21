@@ -118,6 +118,25 @@ final class LabSidebarUITests: XCTestCase {
         waitForScreen("Alpha shows both workspaces again", in: app) { screen in
             screen[launch] != nil && screen[checklist] != nil && screen[plan] != nil
         }
+
+        tap(launch, in: app)
+        waitUntil("Alpha's Launch opens", in: app) { app.staticTexts["Alpha · Launch"].firstMatch.exists }
+        tap("labs-server-picker", in: app)
+        let betaTeam = app.buttons.matching(
+            NSPredicate(
+                format: "identifier == %@ OR (label CONTAINS %@ AND label CONTAINS %@)",
+                "labs-choice-\(LabSamples.beta)-team", "beta.example.test", "Team")
+        ).firstMatch
+        waitUntil("Beta's Team is available from the project", in: app) { betaTeam.exists && betaTeam.isHittable }
+        betaTeam.tap()
+        waitUntil("Switching closes the project", in: app) {
+            app.buttons["labs-today"].firstMatch.exists && !app.staticTexts["Alpha · Launch"].firstMatch.exists
+        }
+        tap("labs-today", in: app)
+        waitUntil("Only Beta switched to Team", in: app) {
+            app.staticTexts["Alpha · Launch"].firstMatch.exists && app.staticTexts["Beta · Plan"].firstMatch.exists
+                && !app.staticTexts["Beta · Launch"].firstMatch.exists
+        }
     }
 
     /// Opens Settings › About › Multi-Server Lab on the sample servers.

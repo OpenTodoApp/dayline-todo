@@ -18,6 +18,8 @@ struct MultiServerLabView: View {
     @State private var problem: LabProblem?
     @State private var loginProblem: LabProblem?
     @State private var login: LabLogin?
+    @State private var renaming: AccountCoordinator.Server?
+    @State private var localName = ""
     @State private var removal: AccountCoordinator.Server?
     @State private var destination: LabDestination?
     @MainActor private static var inUse = false
@@ -26,40 +28,28 @@ struct MultiServerLabView: View {
         NavigationStack {
             List {
                 if let coordinator, let sidebar {
-                    if !coordinator.servers.isEmpty {
-                        Section {
-                            Button {
-                                destination = .today
-                            } label: {
-                                Label {
-                                    lab("Today")
-                                } icon: {
-                                    Image(systemName: "sun.max")
-                                }
+                    if !coordinator.browsableServers.isEmpty {
+                        if WorkspaceSwitcherModel.showsPicker(for: coordinator.browsableServers) {
+                            LabServerPicker(coordinator: coordinator, sidebar: sidebar) { choice in
+                                switchWorkspace(choice, in: coordinator)
                             }
-                            .accessibilityIdentifier("labs-today")
-                            Button {
-                                destination = .inbox
-                            } label: {
-                                Label {
-                                    lab("Inbox")
-                                } icon: {
-                                    Image(systemName: "tray")
-                                }
-                            }
-                            .accessibilityIdentifier("labs-inbox")
-                        } footer: {
-                            lab("These lists combine the selected workspace on each server.")
                         }
+                        standardLists(sidebar.layout)
                         LabSidebar(
-                            sources: coordinator.servers.map {
+                            sources: coordinator.browsableServers.map {
                                 LabProjectSource(
-                                    owner: $0.id, name: $0.name, projects: $0.projects, workspaces: $0.workspaces)
+                                    owner: $0.id, name: sidebar.layout.displayName($0), projects: $0.projects,
+                                    workspaces: $0.workspaces, isOffline: $0.status.isOffline)
                             },
                             model: sidebar,
-                            onOpen: { ref in destination = .project(ref) })
+                            onOpen: { ref in
+                                do {
+                                    try coordinator.selectSidebarProject(ref)
+                                    destination = .project(ref)
+                                } catch { problem = LabProblem(error) }
+                            })
                     }
-                    servers(coordinator)
+                    servers(coordinator, sidebar: sidebar)
                     Section {
                         Button {
                             Task { await stop() }
@@ -97,11 +87,14 @@ struct MultiServerLabView: View {
             .disabled(closing || coordinator?.busy == true)
             .navigationTitle(lab("Multi-server test"))
             .navigationDestination(item: $destination) { route in
-                if let coordinator {
-                    LabTasks(coordinator: coordinator, route: route)
-                        .toolbar {
-                            ToolbarItem(placement: .confirmationAction) { doneButton }
-                        }
+                if let coordinator, let sidebar {
+                    LabTasks(coordinator: coordinator, sidebar: sidebar, route: route) { choice in
+                        switchWorkspace(choice, in: coordinator)
+                    }
+                    .id(route)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) { doneButton }
+                    }
                 }
             }
             .toolbar {
@@ -146,6 +139,25 @@ struct MultiServerLabView: View {
             SignInFlowView(model: flow.model, onCancel: { login = nil })
                 .accessLoginSheet(access)
         }
+        .alert(
+            lab("Rename Locally…"),
+            isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } }),
+            presenting: renaming
+        ) { server in
+            TextField(text: $localName) { lab("Server Name") }
+            Button(role: .cancel) {
+            } label: {
+                LabSidebarText.cancel
+            }
+            Button {
+                guard coordinator?.servers.contains(where: { $0 === server }) == true else { return }
+                sidebar?.update { $0.renameServer(server.id, to: localName) }
+            } label: {
+                LabSidebarText.save
+            }
+        } message: { _ in
+            lab("Leave the name blank to use the server address.")
+        }
         .alert(item: $problem) { error in
             Alert(title: lab("Multi-server test"), message: error.message, dismissButton: .default(lab("OK")))
         }
@@ -159,8 +171,11 @@ struct MultiServerLabView: View {
                     guard let coordinator, let sidebar else { return }
                     do {
                         try await coordinator.remove(server.id)
-                        sidebar.update { $0.forget(server.id) }
                     } catch { problem = LabProblem(error) }
+                    // Removal may finish locally even if credential cleanup reports an error.
+                    if !coordinator.servers.contains(where: { $0.id == server.id }) {
+                        sidebar.update { $0.forget(server.id) }
+                    }
                 }
             } label: {
                 lab("Remove from Labs")
@@ -171,17 +186,66 @@ struct MultiServerLabView: View {
         }
     }
 
-    private var doneButton: some View {
-        Button { dismiss() } label: { lab("Done") }
-            .accessibilityIdentifier("labs-multi-server-done")
+    private func switchWorkspace(_ choice: Routed<WorkspaceID?>, in coordinator: AccountCoordinator) {
+        do {
+            try coordinator.selectFromPicker(choice)
+            destination = nil
+        } catch { problem = LabProblem(error) }
     }
 
-    @ViewBuilder private func servers(_ coordinator: AccountCoordinator) -> some View {
+    private var doneButton: some View {
+        Button {
+            dismiss()
+        } label: {
+            lab("Done")
+        }
+        .accessibilityIdentifier("labs-multi-server-done")
+    }
+
+    @ViewBuilder private func standardLists(_ layout: LabSidebarLayout) -> some View {
+        if layout.showsList(.today) || layout.showsList(.inbox) {
+            Section {
+                if layout.showsList(.today) {
+                    Button {
+                        destination = .today
+                    } label: {
+                        Label {
+                            lab("Today")
+                        } icon: {
+                            Image(systemName: "sun.max")
+                        }
+                    }
+                    .accessibilityIdentifier("labs-today")
+                }
+                if layout.showsList(.inbox) {
+                    Button {
+                        destination = .inbox
+                    } label: {
+                        Label {
+                            lab("Inbox")
+                        } icon: {
+                            Image(systemName: "tray")
+                        }
+                    }
+                    .accessibilityIdentifier("labs-inbox")
+                }
+            } footer: {
+                lab("These lists combine the selected workspace on each server.")
+            }
+        }
+    }
+
+    @ViewBuilder private func servers(_ coordinator: AccountCoordinator, sidebar: LabSidebarModel) -> some View {
         Section {
             ForEach(coordinator.servers) { server in
                 HStack {
                     VStack(alignment: .leading) {
-                        Text(verbatim: server.name).font(.headline)
+                        if let alias = sidebar.layout.alias(for: server.id) {
+                            Text(verbatim: alias).font(.headline)
+                            Text(verbatim: server.name).foregroundStyle(.secondary)
+                        } else {
+                            Text(verbatim: server.name).font(.headline)
+                        }
                         if server.needsLogin {
                             lab("Sign in again").foregroundStyle(.orange)
                         } else if server.status.isOffline {
@@ -191,24 +255,18 @@ struct MultiServerLabView: View {
                         } else if let last = server.status.lastSyncedAt {
                             Text(last, style: .relative).foregroundStyle(.secondary)
                         }
-                        if let name = server.workspaces.first(where: { $0.id == server.workspace })?.name {
-                            Text(verbatim: name).foregroundStyle(.secondary)
+                        if !server.needsLogin, let space = server.workspaces.first(where: { $0.id == server.workspace })
+                        {
+                            WorkspaceText.name(of: space).foregroundStyle(.secondary)
                         }
                     }
                     Spacer()
                     Menu {
-                        ForEach(server.workspaces) { workspace in
-                            Button {
-                                do { try coordinator.select(server.id, workspace: workspace.id) } catch {
-                                    problem = LabProblem(error)
-                                }
-                            } label: {
-                                if workspace.id == server.workspace {
-                                    Label(workspace.name, systemImage: "checkmark")
-                                } else {
-                                    Text(verbatim: workspace.name)
-                                }
-                            }
+                        Button {
+                            localName = sidebar.layout.alias(for: server.id) ?? ""
+                            renaming = server
+                        } label: {
+                            lab("Rename Locally…")
                         }
                         if service != nil {
                             Button {
@@ -322,20 +380,27 @@ private enum LabDestination: Hashable {
 
 private struct LabTasks: View {
     let coordinator: AccountCoordinator
+    let sidebar: LabSidebarModel
     let route: LabDestination
+    let select: (Routed<WorkspaceID?>) -> Void
 
     var body: some View {
         List {
+            if WorkspaceSwitcherModel.showsPicker(for: coordinator.browsableServers) {
+                LabServerPicker(coordinator: coordinator, sidebar: sidebar, select: select)
+            }
             switch route {
             case let .project(ref):
-                if let server = coordinator.resolve(ref) {
-                    LabTaskSection(server: server, route: route)
+                if let server = coordinator.resolve(ref), !server.needsLogin {
+                    LabTaskSection(server: server, name: sidebar.layout.displayName(server), route: route)
+                        .id(Routed(server.workspace, owner: server.id))
                 } else {
                     lab("This project is no longer available.")
                 }
             case .today, .inbox:
-                ForEach(coordinator.servers) { server in
-                    LabTaskSection(server: server, route: route)
+                ForEach(coordinator.browsableServers) { server in
+                    LabTaskSection(server: server, name: sidebar.layout.displayName(server), route: route)
+                        .id(Routed(server.workspace, owner: server.id))
                 }
             }
         }
@@ -347,13 +412,18 @@ private struct LabTasks: View {
         case .today: lab("Today")
         case .inbox: lab("Inbox")
         case let .project(ref):
-            Text(verbatim: coordinator.resolve(ref)?.projects.first { $0.id == ref.value }?.name ?? "")
+            if let server = coordinator.resolve(ref), !server.needsLogin {
+                Text(verbatim: server.projects.first { $0.id == ref.value }?.name ?? "")
+            } else {
+                lab("This project is no longer available.")
+            }
         }
     }
 }
 
 private struct LabTaskSection: View {
     let server: AccountCoordinator.Server
+    let name: String
     let route: LabDestination
     @State private var rows: [TaskItem]?
 
@@ -364,15 +434,16 @@ private struct LabTaskSection: View {
                 ForEach(rows) { item in
                     Text(taskTitle: item.title, locale: .current)
                         #if os(macOS)
-                        // Mac lists flatten sections, and servers may share task IDs.
-                        .id(TaskRef(item.id, owner: server.id))
+                    // Mac lists flatten sections, and servers may share task IDs.
+                    .id(TaskRef(item.id, owner: server.id))
                         #endif
                 }
             } else {
                 ProgressView()
             }
         } header: {
-            Text(verbatim: [server.name, workspace].compactMap { $0 }.joined(separator: " · "))
+            Text(verbatim: [name, workspace].compactMap { $0 }.joined(separator: " · "))
+            if server.status.isOffline { lab("Offline") }
         }
         .task(id: route) {
             switch route {
@@ -408,5 +479,96 @@ private struct LabProblem: Identifiable {
         case .missing: message = lab("This server or workspace is no longer available.")
         default: message = lab("Labs could not read or save all local data. Check storage and sign in again.")
         }
+    }
+}
+
+extension LabSidebarLayout {
+    /// Keep the origin visible even when two aliases match.
+    @MainActor fileprivate func displayName(_ server: AccountCoordinator.Server) -> String {
+        guard let alias = alias(for: server.id) else { return server.name }
+        return "\(alias) · \(server.name)"
+    }
+}
+
+private struct LabServerPicker: View {
+    let coordinator: AccountCoordinator
+    let sidebar: LabSidebarModel
+    let select: (Routed<WorkspaceID?>) -> Void
+    @State private var models: [RouteOwner: WorkspaceSwitcherModel] = [:]
+
+    var body: some View {
+        let servers = coordinator.browsableServers
+        if let current = coordinator.pickerServer {
+            Menu {
+                ForEach(servers) { server in
+                    Section {
+                        if server.workspaces.isEmpty {
+                            choice(server, workspace: nil)
+                        } else {
+                            ForEach(server.workspaces) { workspace in
+                                choice(server, workspace: workspace)
+                            }
+                        }
+                    } header: {
+                        Text(verbatim: sidebar.layout.displayName(server))
+                    }
+                }
+            } label: {
+                HStack {
+                    VStack(alignment: .leading) {
+                        Text(verbatim: sidebar.layout.displayName(current)).font(.headline)
+                        if let space = current.workspaces.first(where: { $0.id == current.workspace }) {
+                            WorkspaceText.name(of: space)
+                        }
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.up.chevron.down").accessibilityHidden(true)
+                }
+                .contentShape(.rect)
+            }
+            .menuIndicator(.hidden)
+            .accessibilityHint(lab("Server and workspace"))
+            .disabled(coordinator.busy)
+            .accessibilityIdentifier("labs-server-picker")
+            .task(id: servers.map { ObjectIdentifier($0) }) {
+                // Observe each repository once while the picker is on screen. Menu
+                // contents alone do not have a reliable appearance lifecycle.
+                let pairs = servers.map { ($0.id, WorkspaceSwitcherModel(repository: $0.repository)) }
+                models = Dictionary(uniqueKeysWithValues: pairs)
+                await withDiscardingTaskGroup { group in
+                    for (_, model) in pairs {
+                        group.addTask { await model.run() }
+                    }
+                }
+            }
+        }
+    }
+
+    private func choice(_ server: AccountCoordinator.Server, workspace: Workspace?) -> some View {
+        let active = server.id == coordinator.pickerServer?.id && workspace?.id == server.workspace
+        let title = workspace.map { WorkspaceText.name(of: $0) } ?? lab("No workspace")
+        let owner = Text(verbatim: sidebar.layout.displayName(server))
+        let counts = models[server.id].flatMap { model in
+            model.workspaces == server.workspaces ? model.pickerCounts(for: workspace?.id) : nil
+        }
+        return Button {
+            select(Routed(workspace?.id, owner: server.id))
+        } label: {
+            if active {
+                Label {
+                    title
+                } icon: {
+                    Image(systemName: "checkmark")
+                }
+            } else {
+                title
+            }
+            if let counts { WorkspaceText.counts(counts) }
+        }
+        .accessibilityLabel(Text("\(owner) · \(title)"))
+        .accessibilityValue(counts.map { WorkspaceText.counts($0) } ?? Text(verbatim: ""))
+        .accessibilityAddTraits(active ? .isSelected : [])
+        .id(Routed(workspace?.id, owner: server.id))
+        .accessibilityIdentifier("labs-choice-\(server.id.storageValue)-\(workspace?.id.rawValue ?? "")")
     }
 }

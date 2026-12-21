@@ -442,6 +442,159 @@
           }
         }
       }
+    },
+    "Edit Sidebar" : {
+      "comment" : "Multi-server Labs sidebar customization.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Sidebar"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seitenleiste bearbeiten"
+          }
+        }
+      }
+    },
+    "Flat Project List" : {
+      "comment" : "Multi-server Labs sidebar customization.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flat Project List"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flache Projektliste"
+          }
+        }
+      }
+    },
+    "Reset Sidebar" : {
+      "comment" : "Multi-server Labs sidebar customization.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset Sidebar"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seitenleiste zurücksetzen"
+          }
+        }
+      }
+    },
+    "Remove favorites, groups, views and other sidebar settings?" : {
+      "comment" : "Multi-server Labs sidebar customization.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove favorites, groups, views and other sidebar settings?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favoriten, Gruppen, gespeicherte Ansichten und Seitenleisteneinstellungen auf diesem Gerät entfernen?"
+          }
+        }
+      }
+    },
+    "New Favorite Group…" : {
+      "comment" : "Multi-server Labs sidebar customization.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Favorite Group…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Favoritengruppe …"
+          }
+        }
+      }
+    },
+    "Group Name" : {
+      "comment" : "Multi-server Labs sidebar customization.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Group Name"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gruppenname"
+          }
+        }
+      }
+    },
+    "Rename Group" : {
+      "comment" : "Multi-server Labs sidebar customization.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename Group"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gruppe umbenennen"
+          }
+        }
+      }
+    },
+    "Delete Group and Keep Favorites" : {
+      "comment" : "Multi-server Labs sidebar customization.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Group and Keep Favorites"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gruppe löschen und Favoriten behalten"
+          }
+        }
+      }
+    },
+    "Move Favorite to Group" : {
+      "comment" : "Multi-server Labs sidebar customization.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move Favorite to Group"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorit in Gruppe verschieben"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

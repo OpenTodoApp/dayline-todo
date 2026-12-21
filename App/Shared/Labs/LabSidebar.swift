@@ -48,28 +48,61 @@ struct LabSidebar: View {
     var body: some View {
         let content = model.layout.content(for: sources, filter: filter)
 
-        if !content.pinned.isEmpty {
-            let shown = content.pinned.map(\.ref)
-            let move: (IndexSet, Int) -> Void = { from, to in
-                model.update { $0.movePinned(shown: shown, fromOffsets: from, toOffset: to) }
-            }
+        let favorites = content.pinned.filter { model.layout.groupID(for: $0.ref) == nil }
+        if !favorites.isEmpty {
             Section {
-                ForEach(content.pinned) { row in
-                    projectRow(row, in: .favorites, rows: content.pinned, move: move)
-                        #if os(macOS)
-                        // Mac lists flatten sections. A pinned row also occurs in the tree.
-                        .id(FavoriteID(ref: row.ref))
-                        #endif
-                }
-                .onMove(perform: move)
+                favoriteRows(favorites)
             } header: {
                 LabSidebarText.pinned
             }
         }
+        ForEach(model.layout.groups) { group in
+            let rows = content.pinned.filter { model.layout.groupID(for: $0.ref) == group.id }
+            let searching = !filter.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            Section {
+                Button {
+                    model.update { $0.toggleGroup(group.id) }
+                } label: {
+                    HStack {
+                        chevron(expanded: !group.collapsed || searching)
+                        Text(verbatim: group.name).font(.headline)
+                        Spacer(minLength: 0)
+                    }
+                    .frame(minHeight: Self.controlSize)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .disabled(searching)
+                .accessibilityValue(foldingValue(!group.collapsed || searching))
+                .accessibilityIdentifier("lab-group-\(group.id)")
+                if !group.collapsed || searching {
+                    favoriteRows(rows)
+                }
+            }
+        }
 
-        ForEach(sources, id: \.owner) { source in
-            let rows = content.sources.first { $0.owner == source.owner }?.rows ?? []
-            serverSection(source, rows: rows)
+        if model.layout.isFlat {
+            Section {
+                ForEach(content.sources.flatMap(\.rows)) { row in
+                    projectRow(row, in: .tree)
+                }
+            } header: {
+                LabSidebarText.allProjects
+            }
+        } else {
+            ForEach(sources.filter { model.layout.showsServer($0.owner) }, id: \.owner) { source in
+                let rows = content.sources.first { $0.owner == source.owner }?.rows ?? []
+                serverSection(source, rows: rows)
+            }
+        }
+
+        Section {
+            NavigationLink {
+                LabSidebarEditor(model: model, sources: sources)
+            } label: {
+                LabSidebarText.edit
+            }
+            .accessibilityIdentifier("lab-edit-sidebar")
         }
 
         Section {
@@ -134,6 +167,21 @@ struct LabSidebar: View {
         }
     }
 
+    private func favoriteRows(_ rows: [LabSidebarContent.Row]) -> some View {
+        let shown = rows.map(\.ref)
+        let move: (IndexSet, Int) -> Void = { from, to in
+            model.update { $0.movePinned(shown: shown, fromOffsets: from, toOffset: to) }
+        }
+        return ForEach(rows) { row in
+            projectRow(row, in: .favorites, rows: rows, move: move)
+                #if os(macOS)
+            // Mac lists flatten sections. A pinned row also occurs in the tree.
+            .id(FavoriteID(ref: row.ref))
+                #endif
+        }
+        .onMove(perform: move)
+    }
+
     // MARK: Servers
 
     private func serverSection(_ source: LabProjectSource, rows: [LabSidebarContent.Row]) -> some View {
@@ -150,6 +198,7 @@ struct LabSidebar: View {
                     HStack(spacing: 8) {
                         chevron(expanded: expanded)
                         Text(verbatim: source.name).font(.headline)
+                        if source.isOffline { Text("Offline", tableName: "MultiServer").font(.caption) }
                         Spacer(minLength: 0)
                     }
                     .frame(minHeight: Self.controlSize)
@@ -313,7 +362,7 @@ struct LabSidebar: View {
     ) -> some View {
         let key = "\(row.ref.owner.storageValue)-\(row.ref.value.rawValue)"
         return HStack(spacing: 8) {
-            if place == .tree { disclosure(row, key: key) }
+            if place == .tree && !model.layout.isFlat { disclosure(row, key: key) }
             Button {
                 onOpen(row.ref)
             } label: {
@@ -321,8 +370,9 @@ struct LabSidebar: View {
                     ProjectColorDot(row.color)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(projectName: row.name)
-                        if place != .tree {
+                        if place != .tree || model.layout.isFlat {
                             Text(verbatim: row.ownerName).font(.caption).foregroundStyle(.secondary)
+                            if row.isOffline { Text("Offline", tableName: "MultiServer").font(.caption) }
                         }
                     }
                     Spacer(minLength: 0)
@@ -331,6 +381,8 @@ struct LabSidebar: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(Text(projectName: row.name))
+            .accessibilityValue(origin(row))
             .accessibilityIdentifier("lab-\(place.rawValue)-\(key)")
             if !row.isHidden {
                 Button {
@@ -345,7 +397,7 @@ struct LabSidebar: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(row.isPinned ? LabSidebarText.unpin : LabSidebarText.pin)
-                .accessibilityValue(Text(verbatim: StructureNamePresentation.text(.project, row.name)))
+                .accessibilityValue(Text("\(Text(projectName: row.name)) · \(origin(row))"))
                 .accessibilityIdentifier("lab-\(place.rawValue)-star-\(key)")
             }
         }
@@ -360,6 +412,25 @@ struct LabSidebar: View {
         .contextMenu {
             if !row.isHidden { pinButton(row) }
             hideButton(row)
+            if row.isPinned && !model.layout.groups.isEmpty {
+                Menu {
+                    Button {
+                        model.update { $0.movePin(row.ref, to: nil) }
+                    } label: {
+                        LabSidebarText.pinned
+                    }
+                    ForEach(model.layout.groups) { group in
+                        Button {
+                            model.update { $0.movePin(row.ref, to: group.id) }
+                        } label: {
+                            Text(verbatim: group.name)
+                        }
+                        .disabled(model.layout.groupID(for: row.ref) == group.id)
+                    }
+                } label: {
+                    LabSidebarText.moveToGroup
+                }
+            }
             if let move, let index = rows.firstIndex(where: { $0.ref == row.ref }) {
                 let up = LabSidebarContent.offset(movingRowAt: index, up: true, in: rows)
                 let down = LabSidebarContent.offset(movingRowAt: index, up: false, in: rows)
@@ -437,6 +508,12 @@ struct LabSidebar: View {
         }
     }
 
+    private func origin(_ row: LabSidebarContent.Row) -> Text {
+        let name = Text(verbatim: row.ownerName)
+        let offline = Text("Offline", tableName: "MultiServer")
+        return row.isOffline ? Text("\(name) · \(offline)") : name
+    }
+
     private func togglePin(_ row: LabSidebarContent.Row) {
         model.update { $0.setPinned(row.ref, !row.isPinned) }
     }
@@ -464,5 +541,145 @@ struct LabSidebar: View {
                 Image(systemName: row.isHidden ? "eye" : "eye.slash")
             }
         }
+    }
+}
+
+/// Always reachable, even when every standard list and server tree is hidden.
+private struct LabSidebarEditor: View {
+    let model: LabSidebarModel
+    let sources: [LabProjectSource]
+    @State private var naming = false
+    @State private var editing: UUID?
+    @State private var name = ""
+    @State private var resetting = false
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle(isOn: listBinding(.today)) { Text("Today", tableName: "MultiServer") }
+                Toggle(isOn: listBinding(.inbox)) { Text("Inbox", tableName: "MultiServer") }
+                Toggle(
+                    isOn: Binding(
+                        get: { model.layout.isFlat },
+                        set: { value in model.update { $0.isFlat = value } }
+                    )
+                ) { LabSidebarText.flat }
+                .accessibilityIdentifier("lab-flat-projects")
+            }
+            ForEach(sources, id: \.owner) { source in
+                Section {
+                    Toggle(
+                        isOn: Binding(
+                            get: { model.layout.showsServer(source.owner) },
+                            set: { value in model.update { $0.showServer(source.owner, value) } }
+                        )
+                    ) { Text(verbatim: source.name) }
+                    if source.workspaces.count > 1 {
+                        ForEach(source.workspaces) { workspace in
+                            Toggle(
+                                isOn: Binding(
+                                    get: { model.layout.includes(workspace.id, on: source.owner) },
+                                    set: { value in
+                                        model.update { $0.setIncluded(workspace.id, on: source.owner, value) }
+                                    }
+                                )
+                            ) { WorkspaceText.name(of: workspace) }
+                            .padding(.leading)
+                        }
+                    }
+                }
+            }
+            Section {
+                ForEach(model.layout.groups) { group in
+                    HStack {
+                        Text(verbatim: group.name)
+                        Spacer()
+                        Menu {
+                            Button {
+                                name = group.name
+                                editing = group.id
+                                naming = true
+                            } label: {
+                                LabSidebarText.rename
+                            }
+                            Button {
+                                model.update { $0.moveGroup(group.id, up: true) }
+                            } label: {
+                                LabSidebarText.moveUp
+                            }
+                            .disabled(group.id == model.layout.groups.first?.id)
+                            Button {
+                                model.update { $0.moveGroup(group.id, up: false) }
+                            } label: {
+                                LabSidebarText.moveDown
+                            }
+                            .disabled(group.id == model.layout.groups.last?.id)
+                            Button(role: .destructive) {
+                                model.update { $0.removeGroup(group.id) }
+                            } label: {
+                                LabSidebarText.deleteGroup
+                            }
+                        } label: {
+                            Label(group.name, systemImage: "ellipsis.circle")
+                        }
+                        .labelStyle(.iconOnly)
+                    }
+                }
+                Button {
+                    name = ""
+                    editing = nil
+                    naming = true
+                } label: {
+                    LabSidebarText.newGroup
+                }
+                .accessibilityIdentifier("lab-new-group")
+            } header: {
+                LabSidebarText.pinned
+            }
+            Section {
+                Button(role: .destructive) {
+                    resetting = true
+                } label: {
+                    LabSidebarText.reset
+                }
+                .confirmationDialog(LabSidebarText.reset, isPresented: $resetting) {
+                    Button(role: .destructive) {
+                        model.update { $0.resetSidebar() }
+                    } label: {
+                        LabSidebarText.reset
+                    }
+                } message: {
+                    LabSidebarText.resetMessage
+                }
+            }
+        }
+        .formStyle(.grouped)
+        .navigationTitle(LabSidebarText.edit)
+        .alert(editing == nil ? LabSidebarText.newGroup : LabSidebarText.renameGroup, isPresented: $naming) {
+            TextField(text: $name) { LabSidebarText.groupName }
+            Button(role: .cancel) {
+            } label: {
+                LabSidebarText.cancel
+            }
+            Button {
+                model.update { layout in
+                    if let editing {
+                        layout.renameGroup(editing, to: name)
+                    } else {
+                        layout.addGroup(name: name)
+                    }
+                }
+            } label: {
+                LabSidebarText.save
+            }
+            .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        }
+    }
+
+    private func listBinding(_ list: LabSidebarLayout.StandardList) -> Binding<Bool> {
+        Binding(
+            get: { model.layout.showsList(list) },
+            set: { value in model.update { $0.showList(list, value) } }
+        )
     }
 }

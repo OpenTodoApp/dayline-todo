@@ -52,6 +52,21 @@ public final class WorkspaceSwitcherModel {
         counts[id] ?? WorkspaceCounts()
     }
 
+    #if DEBUG
+    /// A single workspace still needs a row when there is another server to choose.
+    public static func showsPicker(for servers: [AccountCoordinator.Server]) -> Bool {
+        servers.count > 1 || (servers.first?.workspaces.count ?? 0) > 1
+    }
+
+    /// With no partition the account's entire list belongs to its one picker row.
+    private var accountCounts = WorkspaceCounts()
+
+    public func pickerCounts(for workspace: WorkspaceID?) -> WorkspaceCounts {
+        guard isVisible, let workspace else { return accountCounts }
+        return counts(for: workspace)
+    }
+    #endif
+
     /// Shows `id` in every list of this account's windows on this device and remembers it.
     /// - Returns: `true` when the workspace changed.
     @discardableResult
@@ -101,6 +116,10 @@ public final class WorkspaceSwitcherModel {
     }
 
     private func recount() {
+        #if DEBUG
+        let total = WorkspaceCounts(inbox: inbox.count, today: today.all.count)
+        if accountCounts != total { accountCounts = total }
+        #endif
         let counts = WorkspaceCounts.counting(inbox: inbox, today: today, in: scope)
         if counts != self.counts { self.counts = counts }
     }
