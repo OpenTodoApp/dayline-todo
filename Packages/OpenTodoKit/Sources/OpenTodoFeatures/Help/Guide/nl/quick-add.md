@@ -34,4 +34,4 @@ Past een naam bij meerdere projecten, dan meldt Dayline dat en gokt het niet. Ty
 > [!NOTE]
 > Een onvoltooide taak wordt als concept bewaard, ook als je Dayline stopt. Ze wordt weer geopend wanneer je de volgende keer een taak toevoegt.
 
-Herkenning kun je uitschakelen onder **Instellingen** › **Snel toevoegen** met **Herken datums, prioriteiten en #projecten**. [Wat je apparaat verlaat](privacy.md) legt uit wie de tekst leest.
+Herkenning kun je uitschakelen onder **Instellingen** › **Snel toevoegen** met **Herken datums, prioriteiten en #projecten**. [Wat je apparaat verlaat](privacy.md) legt uit wie de tekst leest. Bij serverherkenning wordt de tekst tijdens het typen naar je server gestuurd. Anders blijft de tekst op dit apparaat totdat je opslaat.

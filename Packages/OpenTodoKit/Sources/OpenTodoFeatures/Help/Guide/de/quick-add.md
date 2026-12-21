@@ -34,4 +34,4 @@ Passt ein Name zu mehreren Projekten, sagt Dayline das und rät nicht. Schreibe 
 > [!NOTE]
 > Eine angefangene Aufgabe bleibt als Entwurf erhalten, auch wenn du Dayline beendest. Sie öffnet sich wieder, wenn du das nächste Mal eine Aufgabe hinzufügst.
 
-Die Erkennung schaltest du unter **Einstellungen** › **Schnelleingabe** mit **Daten, Prioritäten und #Projekte erkennen** aus. Wer den Text liest, steht unter [Was dein Gerät verlässt](privacy.md).
+Die Erkennung schaltest du unter **Einstellungen** › **Schnelleingabe** mit **Daten, Prioritäten und #Projekte erkennen** aus. Wer den Text liest, steht unter [Was dein Gerät verlässt](privacy.md). Bei der Servererkennung wird dein Text während der Eingabe an deinen Server gesendet. Sonst bleibt er bis zum Sichern auf diesem Gerät.

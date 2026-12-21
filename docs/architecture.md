@@ -205,7 +205,7 @@ A task's `SyncState` covers all of its local changes together, the ops of its re
 
 ### Quick Add recognition and Settings
 
-The iPhone sheet, Mac popover and Mac Quick Entry panel share the device’s **Settings › Quick Add › Recognise dates, priorities and #projects** preference. It defaults to on in UserDefaults. The footer explains that the signed-in OpenTodo server reads the line online and the device reads it offline. Turning recognition off prevents both parsers from running, keeps the words in the title and preserves choices made by hand. The model checks the current preference before asking the parser and again before applying a response, including in an already-open window.
+The iPhone sheet, Mac popover and Mac Quick Entry panel share the device’s **Settings › Quick Add › Recognise dates, priorities and #projects** preference. It defaults to on. Turning recognition off prevents both parsers from running, keeps the words in the title and preserves choices made by hand. Explicitly saving a task still queues it for normal sync.
 
 While enabled, a pause in typing (250 ms) runs the parser selected by `QuickAddRecognition`. For a signed-in account that is `LocalFirstQuickAddParser` (issue #427), which answers in two steps:
 
@@ -220,7 +220,7 @@ What the server read stays while its words stay in the line. The device's readin
 
 **Saving before the pause (issues #4, #23, #42).** Saving uses what is shown when the line was read since its last change. Return right after typing, pasting or correcting the line saves before the 250 ms are up; `QuickAddModel.save()` then reads the last text with the device's parser (`QuickAddDeviceReading`) and saves that, so the task is the same as after a pause. No request is sent or waited for, and a parse still running changes nothing more. An option chosen by hand before its words were read stays, and the words that were in the line at that moment stay in the title.
 
-`QuickAddRecognitionMode` (UserDefaults `quickAdd.recognitionMode`, read at every parse) is the device's choice between **Automatic** (the two steps above, the default) and **On this device only** (the server is never asked). It has no Settings control yet: the owner's proposal in #427 is still to confirm.
+In 1.0, recognition used the server when available. Starting in 1.1 the default is local recognition. The separate **Use server recognition** switch opts into the second step on this device for accounts with a parse route. `QuickAddRecognitionMode` reads `quickAdd.recognitionMode` for every line. Preserve both stored choices (`automatic` and `onDevice`). An absent or unknown value permits only the local preview. Turning off server recognition also ignores an outstanding reply. Encrypted sessions and demo data have no parse route and cannot opt in.
 
 **Why a `#project` was not applied (issue #427).** A parse result carries hints next to its tokens (`QuickAddHint`): no project matches, several do (with their names), the line names two projects, or the project is view-only (added by the model, issue #334). The words stay in the title, and Quick Add shows the first hint below it (`QuickAddModel.projectHint`) until the words are gone or a project is chosen by hand. A `#name` that was not applied is explained also when another `#name` on the line set the project.
 

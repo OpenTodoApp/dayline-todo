@@ -34,4 +34,4 @@ Se un nome corrisponde a più progetti, Dayline te lo dice e non tira a indovina
 > [!NOTE]
 > Un’attività non finita viene conservata come bozza, anche se esci da Dayline. Si riapre la prossima volta che aggiungi un’attività.
 
-Il riconoscimento si disattiva in **Impostazioni** › **Aggiunta rapida** con **Riconosci date, priorità e #progetti**. [Cosa lascia il tuo dispositivo](privacy.md) spiega chi legge il testo.
+Il riconoscimento si disattiva in **Impostazioni** › **Aggiunta rapida** con **Riconosci date, priorità e #progetti**. [Cosa lascia il tuo dispositivo](privacy.md) spiega chi legge il testo. Il riconoscimento sul server invia il testo al tuo server mentre scrivi. Altrimenti il testo resta sul dispositivo fino al salvataggio.

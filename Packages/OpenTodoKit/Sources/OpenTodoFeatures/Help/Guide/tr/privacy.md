@@ -10,7 +10,7 @@ Dayline bağladığınız sunucuyla konuşur, kendine ait hiçbir hizmetle konu�
 | --- | --- |
 | Görevler, projeler ve yorumlar | Sunucunuz ve bu aygıt |
 | Aradıklarınız | Bu aygıtta kalır |
-| Yazarken Hızlı Ekle metni | Tanıma açıksa ve çevrimiçiyseniz sunucunuz |
+| Yazarken Hızlı Ekle metni | Saptanmış olarak bu aygıtta. Yalnızca sunucuda tanıma açıkken sunucunuza gönderilir. |
 | Adres araması | Sunucunuz ve onun harita sağlayıcısı |
 | Konumunuz | Bu aygıtta kalır |
 | Takvim etkinlikleri | Bu aygıtta kalır |

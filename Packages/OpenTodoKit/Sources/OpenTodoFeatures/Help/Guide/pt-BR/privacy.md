@@ -10,7 +10,7 @@ O Dayline conversa com o servidor que você conecta e com nenhum serviço própr
 | --- | --- |
 | Tarefas, projetos e comentários | O seu servidor e este dispositivo |
 | O que você busca | Fica neste dispositivo |
-| Texto da Adição Rápida enquanto você digita | O seu servidor, se o reconhecimento estiver ativado e você estiver online |
+| Texto da Adição Rápida enquanto você digita | Por padrão, neste dispositivo. Só vai para o servidor se você ativar o reconhecimento no servidor. |
 | Busca de endereços | O seu servidor e o provedor de mapas dele |
 | A sua posição | Fica neste dispositivo |
 | Eventos do calendário | Ficam neste dispositivo |

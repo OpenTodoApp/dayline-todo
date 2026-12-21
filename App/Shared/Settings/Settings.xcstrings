@@ -16207,102 +16207,202 @@
         }
       }
     },
-    "With recognition on, your server reads your Quick Add text when you're online. Offline, this device reads it." : {
+    "Use server recognition" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "عند تشغيل التعرف، يقرأ خادمك نص الإضافة السريعة عندما تكون متصلًا. دون اتصال، يقرأه هذا الجهاز."
+            "value" : "استخدام التعرف على الخادم"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bei aktiver Erkennung liest dein Server deine Schnelleingabe, solange du online bist. Offline übernimmt das dieses Gerät."
+            "value" : "Servererkennung verwenden"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "With recognition on, your server reads your Quick Add text when you're online. Offline, this device reads it."
+            "value" : "Use server recognition"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Con el reconocimiento activado, tu servidor lee el texto de Añadido rápido cuando estás conectado. Sin conexión, lo lee este dispositivo."
+            "value" : "Usar el reconocimiento del servidor"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avec la reconnaissance activée, votre serveur lit le texte de l’ajout rapide quand vous êtes en ligne. Hors ligne, c’est cet appareil qui le lit."
+            "value" : "Utiliser la reconnaissance sur le serveur"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "पहचान चालू होने पर, ऑनलाइन रहते हुए आपका सर्वर आपका क्विक ऐड टेक्स्ट पढ़ता है। ऑफ़लाइन होने पर यह डिवाइस उसे पढ़ता है।"
+            "value" : "सर्वर पर पहचान का उपयोग करें"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Con il riconoscimento attivo, il tuo server legge il testo dell’aggiunta rapida quando sei online. Offline, lo legge questo dispositivo."
+            "value" : "Usa il riconoscimento sul server"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "認識をオンにすると、オンライン時はサーバがクイック追加のテキストを読み取ります。オフライン時はこのデバイスが読み取ります。"
+            "value" : "サーバで認識する"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "인식을 켜면 온라인일 때는 서버가 빠른 추가 텍스트를 읽습니다. 오프라인일 때는 이 기기가 읽습니다."
+            "value" : "서버 인식 사용"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Met herkenning aan leest je server je tekst in Snel toevoegen wanneer je online bent. Offline leest dit apparaat hem."
+            "value" : "Serverherkenning gebruiken"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przy włączonym rozpoznawaniu Twój serwer odczytuje tekst Szybkiego dodawania, gdy jesteś online. Offline odczytuje go to urządzenie."
+            "value" : "Używaj rozpoznawania na serwerze"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Com o reconhecimento ativado, seu servidor lê o texto da Adição Rápida quando você está online. Offline, este dispositivo o lê."
+            "value" : "Usar o reconhecimento no servidor"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Когда распознавание включено, ваш сервер читает текст быстрого добавления, если вы онлайн. Офлайн его читает это устройство."
+            "value" : "Использовать распознавание на сервере"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tanıma açıkken, çevrimiçi olduğunuzda Hızlı Ekle metninizi sunucunuz okur. Çevrimdışıyken bu aygıt okur."
+            "value" : "Sunucuda tanımayı kullan"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "开启识别后，联网时由你的服务器读取快速添加的文本；离线时由此设备读取。"
+            "value" : "使用服务器识别"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開啟辨識時，你連線期間伺服器會讀取你在快速新增中輸入的文字。離線時則由此裝置讀取。"
+            "value" : "使用伺服器辨識"
+          }
+        }
+      }
+    },
+    "Server recognition sends text as you type to your server. Otherwise, text stays on this device until you save." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يرسل التعرف على الخادم النص إلى خادمك أثناء الكتابة. وإلا يبقى النص على هذا الجهاز حتى تحفظه."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei der Servererkennung wird dein Text während der Eingabe an deinen Server gesendet. Sonst bleibt er bis zum Sichern auf diesem Gerät."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server recognition sends text as you type to your server. Otherwise, text stays on this device until you save."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El reconocimiento del servidor envía el texto a tu servidor mientras escribes. De lo contrario, se queda en este dispositivo hasta que guardes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La reconnaissance sur le serveur envoie le texte à votre serveur pendant la saisie. Sinon, le texte reste sur cet appareil jusqu’à l’enregistrement."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सर्वर पर पहचान चालू होने पर टाइप करते समय टेक्स्ट आपके सर्वर पर भेजा जाता है। वरना सहेजने तक यह इसी डिवाइस पर रहता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il riconoscimento sul server invia il testo al tuo server mentre scrivi. Altrimenti il testo resta sul dispositivo fino al salvataggio."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバでの認識をオンにすると、入力中のテキストがサーバに送信されます。オフの場合、保存するまでテキストはこのデバイスにのみ保持されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버 인식을 켜면 입력하는 텍스트가 서버로 전송됩니다. 끄면 저장할 때까지 이 기기에만 보관됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bij serverherkenning wordt de tekst tijdens het typen naar je server gestuurd. Anders blijft de tekst op dit apparaat totdat je opslaat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozpoznawanie na serwerze wysyła tekst na Twój serwer podczas pisania. W przeciwnym razie tekst pozostaje na urządzeniu do chwili zachowania."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O reconhecimento no servidor envia o texto ao seu servidor enquanto você digita. Caso contrário, o texto fica neste dispositivo até você salvar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При распознавании на сервере текст отправляется на ваш сервер по мере ввода. В остальных случаях до сохранения текст остается на этом устройстве."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucuda tanıma açıkken metin siz yazarken sunucunuza gönderilir. Aksi halde siz kaydedene kadar bu aygıtta kalır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启用服务器识别后，文本会在你输入时发送到你的服务器。否则，文本在保存前只会保留在此设备上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟伺服器辨識後，你輸入的文字會即時傳送到你的伺服器。否則，儲存前文字只會保留在此裝置上。"
           }
         }
       }

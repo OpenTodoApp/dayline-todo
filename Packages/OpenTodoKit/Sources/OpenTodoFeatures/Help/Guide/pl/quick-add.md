@@ -34,4 +34,4 @@ Jeśli nazwa pasuje do kilku projektów, Dayline o tym informuje i nie zgaduje. 
 > [!NOTE]
 > Niedokończone zadanie jest przechowywane jako szkic, nawet jeśli zakończysz Dayline. Otworzy się ponownie, gdy następnym razem dodasz zadanie.
 
-Rozpoznawanie można wyłączyć w sekcji **Ustawienia** › **Szybkie dodawanie** przełącznikiem **Rozpoznawaj daty, priorytety i #projekty**. Kto czyta tekst, wyjaśnia artykuł [Co opuszcza Twoje urządzenie](privacy.md).
+Rozpoznawanie można wyłączyć w sekcji **Ustawienia** › **Szybkie dodawanie** przełącznikiem **Rozpoznawaj daty, priorytety i #projekty**. Kto czyta tekst, wyjaśnia artykuł [Co opuszcza Twoje urządzenie](privacy.md). Rozpoznawanie na serwerze wysyła tekst na Twój serwer podczas pisania. W przeciwnym razie tekst pozostaje na urządzeniu do chwili zachowania.

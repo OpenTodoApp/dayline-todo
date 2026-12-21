@@ -10,7 +10,7 @@ Dayline communique avec le serveur que vous connectez, et avec aucun service qui
 | --- | --- |
 | Tâches, projets et commentaires | Votre serveur et cet appareil |
 | Ce que vous recherchez | Reste sur cet appareil |
-| Le texte de l’ajout rapide pendant la saisie | Votre serveur, si la reconnaissance est activée et que vous êtes en ligne |
+| Le texte de l’ajout rapide pendant la saisie | Sur cet appareil par défaut. Sur votre serveur uniquement si vous y activez la reconnaissance. |
 | La recherche d’adresse | Votre serveur et son fournisseur de cartes |
 | Votre position | Reste sur cet appareil |
 | Les événements du calendrier | Restent sur cet appareil |

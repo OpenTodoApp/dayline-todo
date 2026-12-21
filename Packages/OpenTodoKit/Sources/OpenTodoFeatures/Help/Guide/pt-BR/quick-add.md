@@ -34,4 +34,4 @@ Se um nome servir para vários projetos, o Dayline avisa e não tenta adivinhar.
 > [!NOTE]
 > Uma tarefa inacabada é guardada como rascunho, mesmo que você encerre o Dayline. Ela abre de novo na próxima vez que você adicionar uma tarefa.
 
-O reconhecimento pode ser desativado em **Ajustes** › **Adição Rápida** com **Reconhecer datas, prioridades e #projetos**. [O que sai do seu dispositivo](privacy.md) explica quem lê o texto.
+O reconhecimento pode ser desativado em **Ajustes** › **Adição Rápida** com **Reconhecer datas, prioridades e #projetos**. [O que sai do seu dispositivo](privacy.md) explica quem lê o texto. O reconhecimento no servidor envia o texto ao seu servidor enquanto você digita. Caso contrário, o texto fica neste dispositivo até você salvar.

@@ -213,7 +213,7 @@ struct LocalQuickAddParserTests {
             local: self.parser,
             server: ServerQuickAddParser(calendar: Self.berlin, now: { Self.yearEnd }) { _, _, _ in
                 throw AppError.offline
-            })
+            }, mode: { .automatic })
         let model = QuickAddModel(
             repository: repository, projects: lists.projects, store: InMemoryQuickAddDraftStore(), parsing: parser,
             calendar: Self.berlin, now: { Self.yearEnd })

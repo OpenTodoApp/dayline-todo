@@ -10,7 +10,7 @@ Dayline spricht mit dem Server, den du verbindest, und mit keinem eigenen Dienst
 | --- | --- |
 | Aufgaben, Projekte und Kommentare | Dein Server und dieses Gerät |
 | Wonach du suchst | Bleibt auf diesem Gerät |
-| Text in der Schnelleingabe, während du schreibst | Dein Server, wenn die Erkennung an ist und du online bist |
+| Text in der Schnelleingabe, während du schreibst | Standardmäßig auf diesem Gerät. Nur bei aktivierter Servererkennung auch auf deinem Server. |
 | Adresssuche | Dein Server und sein Kartendienst |
 | Dein Standort | Bleibt auf diesem Gerät |
 | Kalendertermine | Bleiben auf diesem Gerät |

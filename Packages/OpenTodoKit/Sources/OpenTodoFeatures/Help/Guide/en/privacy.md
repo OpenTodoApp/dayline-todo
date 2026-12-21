@@ -10,7 +10,7 @@ Dayline talks to the server you connect, and to no service of its own. There is 
 | --- | --- |
 | Tasks, projects and comments | Your server and this device |
 | What you search for | Stays on this device |
-| Quick Add text while you type | Your server, if recognition is on and you're online |
+| Quick Add text while you type | On this device by default. Your server only with server recognition on. |
 | Address search | Your server and its map provider |
 | Your position | Stays on this device |
 | Calendar events | Stay on this device |

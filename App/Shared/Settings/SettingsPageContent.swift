@@ -40,7 +40,7 @@ struct SettingsPageContent: View {
         case .account: AccountSettings(context: context)
         case .sync: SyncSettings(context: context)
         case .planning: PlanningSettings(model: context.model)
-        case .quickAdd: QuickAddSettings()
+        case .quickAdd: QuickAddSettings(offersServerRecognition: context.model.offersServerRecognition)
         case .shortcuts: ShortcutsSettings()
         case .notifications:
             ReminderSettingsSection(settings: AppReminders.shared.settings)
@@ -54,7 +54,7 @@ struct SettingsPageContent: View {
             EmptyView()
             #endif
         case .appearance: AppearanceSettings()
-        case .privacy: PrivacySettings()
+        case .privacy: PrivacySettings(offersServerRecognition: context.model.offersServerRecognition)
         case .about: AboutSettings(account: context.account, onboarding: context.onboarding)
         }
     }
@@ -404,6 +404,8 @@ private struct PlanningSettings: View {
 // MARK: - Quick Add
 
 private struct QuickAddSettings: View {
+    let offersServerRecognition: Bool
+    @AppStorage(QuickAddRecognitionMode.key) private var mode = QuickAddRecognitionMode.defaultValue
     @AppStorage(QuickAddRecognitionPreference.key)
     private var recognisesWords = QuickAddRecognitionPreference.defaultValue
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -438,13 +440,26 @@ private struct QuickAddSettings: View {
                 Text("Recognise dates, priorities and #projects", tableName: "Settings")
             }
             .accessibilityIdentifier("settings-quick-add-recognition")
+            if offersServerRecognition && recognisesWords {
+                Toggle(
+                    isOn: Binding(
+                        get: { mode == .automatic },
+                        set: { mode = $0 ? .automatic : .onDevice })
+                ) {
+                    Text("Use server recognition", tableName: "Settings")
+                }
+                .accessibilityIdentifier("settings-quick-add-server-recognition")
+            }
         } footer: {
-            let footer = String(
-                localized:
-                    "With recognition on, your server reads your Quick Add text when you're online. Offline, this device reads it.",
-                table: "Settings")
-            Text(verbatim: footer)
-                .keepsWordsWhole(footer)
+            if offersServerRecognition && recognisesWords {
+                let footer = String(
+                    localized: "Server recognition sends text as you type to your server. Otherwise, text stays on this device until you save.",
+                    table: "Settings")
+                Text(verbatim: footer)
+                    .keepsWordsWhole(footer)
+            } else {
+                Text("On this device until you save", tableName: "Settings")
+            }
         }
     }
 }
@@ -718,6 +733,8 @@ struct SettingsChoiceRow<Content: View>: View {
 // MARK: - Privacy
 
 private struct PrivacySettings: View {
+    let offersServerRecognition: Bool
+    @AppStorage(QuickAddRecognitionMode.key) private var mode = QuickAddRecognitionMode.defaultValue
     @AppStorage(QuickAddRecognitionPreference.key)
     private var recognitionEnabled = QuickAddRecognitionPreference.defaultValue
 
@@ -734,7 +751,7 @@ private struct PrivacySettings: View {
                 Text("Search", tableName: "Settings")
             }
             LabeledContent {
-                if recognitionEnabled {
+                if offersServerRecognition && recognitionEnabled && mode == .automatic {
                     Text("Your server and this device", tableName: "Settings")
                 } else {
                     Text("On this device until you save", tableName: "Settings")

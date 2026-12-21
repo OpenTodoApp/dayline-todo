@@ -10,7 +10,7 @@ Dayline komunikuje się z serwerem, z którym się łączysz, i z żadną własn
 | --- | --- |
 | Zadania, projekty i komentarze | Twój serwer i to urządzenie |
 | To, czego szukasz | Zostaje na tym urządzeniu |
-| Tekst szybkiego dodawania podczas pisania | Twój serwer, jeśli rozpoznawanie jest włączone i masz połączenie |
+| Tekst szybkiego dodawania podczas pisania | Domyślnie na tym urządzeniu. Na serwerze tylko po włączeniu rozpoznawania na serwerze. |
 | Wyszukiwanie adresu | Twój serwer i jego dostawca map |
 | Twoje położenie | Zostaje na tym urządzeniu |
 | Wydarzenia z kalendarza | Zostają na tym urządzeniu |

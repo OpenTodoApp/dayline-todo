@@ -34,4 +34,4 @@ Si un nom correspond à plusieurs projets, Dayline vous le signale et ne devine 
 > [!NOTE]
 > Une tâche commencée est conservée comme brouillon, même si vous quittez Dayline. Elle se rouvre la prochaine fois que vous ajoutez une tâche.
 
-La reconnaissance se désactive dans **Réglages** › **Ajout rapide** avec **Reconnaître les dates, priorités et #projets**. [Ce qui quitte votre appareil](privacy.md) explique qui lit le texte.
+La reconnaissance se désactive dans **Réglages** › **Ajout rapide** avec **Reconnaître les dates, priorités et #projets**. [Ce qui quitte votre appareil](privacy.md) explique qui lit le texte. La reconnaissance sur le serveur envoie le texte à votre serveur pendant la saisie. Sinon, le texte reste sur cet appareil jusqu’à l’enregistrement.

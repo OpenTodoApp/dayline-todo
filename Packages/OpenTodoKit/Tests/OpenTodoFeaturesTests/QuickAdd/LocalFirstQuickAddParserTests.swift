@@ -128,6 +128,23 @@ struct LocalFirstQuickAddParserTests {
         #expect(kept.tokens.map(\.value) == [.recurrence("every monday", firstDue: Self.due("2026-12-14"))])
     }
 
+    @Test("An already started reply cannot refine the preview after opting out")
+    func optOutDuringRequest() async throws {
+        let enabled = Mutex(true)
+        let server = ServerQuickAddParser(calendar: Self.berlin, now: { Self.now }) { line, _, _ in
+            enabled.withLock { $0 = false }
+            return QuickAddParseAnswer(
+                title: "Call", fields: .init(priority: 1), chips: [Self.chip("priority", "p2", in: line)])
+        }
+        let parser = LocalFirstQuickAddParser(local: Self.local, server: server) {
+            enabled.withLock { $0 } ? .automatic : .onDevice
+        }
+        let preview = try #require(await parser.preview("Call p2"))
+        let result = try #require(try await parser.refined("Call p2", preview: preview))
+        #expect(!enabled.withLock { $0 })
+        #expect(result.tokens == preview.tokens)
+    }
+
     // MARK: - The two steps
 
     private final class Counter: Sendable {

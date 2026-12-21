@@ -10,7 +10,7 @@ Dayline se comunica con el servidor que conectas y con ningún servicio propio. 
 | --- | --- |
 | Tareas, proyectos y comentarios | Tu servidor y este dispositivo |
 | Lo que buscas | Se queda en este dispositivo |
-| El texto del Añadido rápido mientras escribes | Tu servidor, si el reconocimiento está activado y tienes conexión |
+| El texto del Añadido rápido mientras escribes | En este dispositivo por defecto. Solo se envía al servidor si activas el reconocimiento del servidor. |
 | La búsqueda de direcciones | Tu servidor y su proveedor de mapas |
 | Tu posición | Se queda en este dispositivo |
 | Los eventos del calendario | Se quedan en este dispositivo |

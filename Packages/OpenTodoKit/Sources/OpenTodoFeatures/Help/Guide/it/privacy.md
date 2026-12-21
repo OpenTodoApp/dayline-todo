@@ -10,7 +10,7 @@ Dayline comunica con il server che colleghi e con nessun servizio proprio. Non e
 | --- | --- |
 | Attività, progetti e commenti | Il tuo server e questo dispositivo |
 | Cosa cerchi | Resta su questo dispositivo |
-| Il testo dell’aggiunta rapida mentre scrivi | Il tuo server, se il riconoscimento è attivo e sei online |
+| Il testo dell’aggiunta rapida mentre scrivi | Di default su questo dispositivo. Sul tuo server solo se attivi il riconoscimento sul server. |
 | La ricerca degli indirizzi | Il tuo server e il suo fornitore di mappe |
 | La tua posizione | Resta su questo dispositivo |
 | Gli eventi del calendario | Restano su questo dispositivo |

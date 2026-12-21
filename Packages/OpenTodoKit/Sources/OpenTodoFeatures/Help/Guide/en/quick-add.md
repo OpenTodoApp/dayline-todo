@@ -34,4 +34,4 @@ If a name fits several projects, Dayline says so and doesn't guess. Type more of
 > [!NOTE]
 > An unfinished task is kept as a draft, even if you quit Dayline. It opens again the next time you add a task.
 
-Recognition can be turned off under **Settings** › **Quick Add** with **Recognise dates, priorities and #projects**. [What leaves your device](privacy.md) explains who reads the text.
+Recognition can be turned off under **Settings** › **Quick Add** with **Recognise dates, priorities and #projects**. [What leaves your device](privacy.md) explains who reads the text. Server recognition sends text as you type to your server. Otherwise, text stays on this device until you save.

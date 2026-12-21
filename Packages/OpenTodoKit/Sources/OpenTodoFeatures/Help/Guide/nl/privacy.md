@@ -10,7 +10,7 @@ Dayline praat met de server die je verbindt, en met geen eigen dienst. Er is gee
 | --- | --- |
 | Taken, projecten en opmerkingen | Je server en dit apparaat |
 | Waar je naar zoekt | Blijft op dit apparaat |
-| Tekst in Snel toevoegen tijdens het typen | Je server, als herkenning aan staat en je online bent |
+| Tekst in Snel toevoegen tijdens het typen | Standaard op dit apparaat. Alleen op je server als je serverherkenning inschakelt. |
 | Zoeken naar een adres | Je server en zijn kaartaanbieder |
 | Je positie | Blijft op dit apparaat |
 | Agenda-activiteiten | Blijven op dit apparaat |

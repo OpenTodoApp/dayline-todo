@@ -52,6 +52,7 @@ struct QuickAddView: View {
         #endif
     }
 
+    @AppStorage(QuickAddRecognitionMode.key) private var recognitionMode = QuickAddRecognitionMode.defaultValue
     @AppStorage(QuickAddRecognitionPreference.key)
     private var recognitionEnabled = QuickAddRecognitionPreference.defaultValue
     @FocusState private var isTitleFocused: Bool
@@ -113,6 +114,7 @@ struct QuickAddView: View {
             .onChange(of: isTitleFocused) { _, isFocused in
                 if isFocused { QuickAddSignpost.finished() }
             }
+            .onChange(of: recognitionMode) { _, _ in model.recognitionPreferenceChanged() }
             .onChange(of: recognitionEnabled, initial: true) { _, _ in model.recognitionPreferenceChanged() }
             .onChange(of: model.title) { _, _ in
                 // Read the current draft. More typing may have arrived since this change.

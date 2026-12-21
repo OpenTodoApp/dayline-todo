@@ -34,4 +34,4 @@ Bir ad birden fazla projeye uyuyorsa Dayline bunu söyler ve tahmin etmez. Adın
 > [!NOTE]
 > Bitmemiş bir görev, Dayline’dan çıksanız bile taslak olarak saklanır. Bir dahaki görev eklediğinizde yeniden açılır.
 
-Tanıma, **Ayarlar** › **Hızlı Ekle** altında **Tarihleri, öncelikleri ve #projeleri tanı** ile kapatılabilir. Metni kimin okuduğunu [Aygıtınızdan neler çıkar](privacy.md) açıklar.
+Tanıma, **Ayarlar** › **Hızlı Ekle** altında **Tarihleri, öncelikleri ve #projeleri tanı** ile kapatılabilir. Metni kimin okuduğunu [Aygıtınızdan neler çıkar](privacy.md) açıklar. Sunucuda tanıma açıkken metin siz yazarken sunucunuza gönderilir. Aksi halde siz kaydedene kadar bu aygıtta kalır.

@@ -34,4 +34,4 @@ Si un nombre coincide con varios proyectos, Dayline te lo dice y no adivina. Esc
 > [!NOTE]
 > Una tarea sin terminar se guarda como borrador, aunque salgas de Dayline. Se vuelve a abrir la próxima vez que añadas una tarea.
 
-Puedes desactivar el reconocimiento en **Ajustes** › **Añadido rápido** con **Reconocer fechas, prioridades y #proyectos**. En [Qué sale de tu dispositivo](privacy.md) se explica quién lee el texto.
+Puedes desactivar el reconocimiento en **Ajustes** › **Añadido rápido** con **Reconocer fechas, prioridades y #proyectos**. En [Qué sale de tu dispositivo](privacy.md) se explica quién lee el texto. El reconocimiento del servidor envía el texto a tu servidor mientras escribes. De lo contrario, se queda en este dispositivo hasta que guardes.
