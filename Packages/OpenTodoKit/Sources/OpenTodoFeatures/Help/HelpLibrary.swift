@@ -158,6 +158,8 @@ public enum HelpKeys {
         case .brazilianPortuguese:
             ["Control", "Option", "Shift", "Command", "Return", "Apagar", "Seta para Cima", "Seta para Baixo",
              "Vírgula", "Ponto de Interrogação"]
+        case .japanese:
+            ["Control", "Option", "Shift", "Command", "Return", "Delete", "上矢印", "下矢印", "カンマ", "疑問符"]
         }
     }
 

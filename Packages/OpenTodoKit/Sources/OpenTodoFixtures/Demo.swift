@@ -16,6 +16,7 @@ public enum DemoLanguage: String, CaseIterable, Sendable {
     case french = "fr"
     case italian = "it"
     case brazilianPortuguese = "pt-BR"
+    case japanese = "ja"
 
     /// The demo for an interface in `locale`, or English when the demo isn't written in it.
     /// Chinese has to be in simplified script.
@@ -397,6 +398,34 @@ private struct DemoText {
                 ("Armário de encomendas", "Rua Exemplo, 12, Cidade Exemplo"),
                 ("Loja de ferragens", "Avenida Modelo, 20, Cidade Exemplo"),
                 ("Viveiro de plantas", "Alameda Fictícia, 8, Cidade Exemplo"),
+            ]
+        case .japanese:
+            visit = "Caschys Blog にアクセスする"
+            read = "Caschys Blog の記事を読む"
+            google = "Google で Caschys Blog を優先ソースに追加する"
+            social = "SNS で Caschys Blog をフォローする"
+            review = "次の買い物の前にレビューを読む"
+            rss = "Caschys Blog を RSS リーダーに追加する"
+            latestArticles = "最新の記事"
+            chooseSource = "ソースを選択"
+            reviews = "レビュー"
+            rssFeed = "RSS フィード"
+            home = "自宅"
+            tasks = [
+                .buyMilk: "牛乳を買う", .renewPassport: "パスポートを更新する",
+                .callPlumber: "台所の水漏れする蛇口のことで水道業者に電話する", .packGymBag: "ジムのバッグを用意する",
+                .dentist: "歯医者の予約", .libraryBooks: "図書館に本を返す", .waterPlants: "植物に水をやる",
+            ]
+            taskLocations = [.renewPassport: "パスポートセンター", .libraryBooks: "図書館"]
+            labels = [.errands: "用事", .phone: "電話", .waiting: "ほかの人の返事待ち"]
+            places = [
+                .postOffice: ("郵便局", "サンプル市見本町 1-1"), .gym: ("ジム", "サンプル市模範通り 5"),
+                .office: ("オフィス", "サンプル市架空大通り 10"), .oldFlat: ("前のアパート", "サンプル市想像横丁 7"),
+            ]
+            placeSearch = [
+                ("郵便局", "サンプル市見本町 1-1"), ("市場広場郵便局", "サンプル市市場広場 3"),
+                ("宅配ボックス", "サンプル市見本町 1-12"), ("ホームセンター", "サンプル市模範通り 20"),
+                ("園芸店", "サンプル市架空大通り 8"),
             ]
         }
     }
