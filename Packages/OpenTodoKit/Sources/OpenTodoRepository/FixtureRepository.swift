@@ -440,6 +440,9 @@ public actor FixtureRepository: Repository {
         try await simulateLatency()
         if log[command.id] != nil { return command.id }
         try checkThrowingFailure()
+        if case let .update(_, taskID, changes) = command, let review = changes.scheduleReview {
+            try review.check(task: tasks[taskID], due: changes.due) { reminderRows[$0] }
+        }
         // A viewer's project, as the live repository.
         if let refusal = teamValue.refusal(for: command, current: tasks[command.taskID]) {
             throw CommandError.unsupported(command.taskID, refusal)

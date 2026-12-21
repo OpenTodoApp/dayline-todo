@@ -225,6 +225,30 @@ struct ReminderMoveHandlerTests {
         #expect(await repository.task("t")?.due == .allDay(today))
     }
 
+    @Test("A due change after confirmation wins over the reminder, even on Retry")
+    func changedAtWrite() async throws {
+        let repository = repository()
+        let (handler, undo) = (handler(repository), UndoCoordinator(repository: repository))
+        let review = try await ask(handler)
+        let stored = try #require(await repository.task("t"))
+        var edited = stored
+        edited.due = .allDay(today.adding(days: 3))
+        let concurrent = try #require(Command.update(stored, to: edited))
+        let result = await handler.confirmMove(review, in: .account(owner)) { command in
+            do {
+                _ = try await repository.perform(concurrent)
+            } catch {
+                Issue.record(error)
+            }
+            return await undo.perform(command, action: .scheduled(.tomorrow))
+        }
+        #expect(result == .notStored)
+        #expect(undo.failure?.reason == .conflict)
+        await undo.retry()
+        #expect(await repository.task("t")?.due == edited.due)
+        #expect(undo.toast == nil)
+    }
+
     @Test("A task that changed while the question was open is not moved")
     func changedMeanwhile() async throws {
         let repository = repository()

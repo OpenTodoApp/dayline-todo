@@ -53,7 +53,7 @@ Dayline does not mark reminders as Time Sensitive, and this change adds no entit
 
 - **Watch.** The Watch mirrors the iPhone's buttons. Move to Tomorrow opens an app, so watchOS may hand it to the Watch app, which ignores it: nothing is written and nothing is shown. Hiding the button or opening the task there needs a change to the Watch app.
 - **Cancel.** The system removes a notification when one of its buttons is used, so Cancel does not bring it back. The task keeps its due date.
-- **Between the last check and the write.** The task is read right before the write, not in the same database transaction. A sync in that moment can still be overwritten. Undo restores the due date the user was shown.
+- **Concurrent edits.** The write transaction checks the reviewed schedule, task state and relative reminder again. A conflicting sync leaves the newer data intact, including on Retry.
 - **Untracked sheets.** The question may be delayed or not appear if the app opens under a sheet that doesn't report itself to the window.
 
 ## Check on devices

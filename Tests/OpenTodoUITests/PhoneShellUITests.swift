@@ -124,6 +124,27 @@ final class PhoneShellUITests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testPlanTodayWithoutCalendarAccess() {
+        let app = launch()
+        let row = element("task-row-fixture-en-call-plumber", in: app)
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        let more = app.buttons["list-more-menu"].firstMatch
+        XCTAssertTrue(more.waitForPresence(timeout: 5))
+        more.tap()
+        let label = NSPredicate(format: "identifier == %@ OR label == %@", "plan-today", "Plan Today…")
+        let plan = app.buttons.matching(label).firstMatch
+        XCTAssertTrue(plan.waitForPresence(timeout: 5))
+        plan.tap()
+        XCTAssertTrue(element("plan-today-workload-only", in: app).waitForExistence(timeout: 10))
+        XCTAssertFalse(element("plan-today-slot", in: app).exists)
+        let close = element("plan-today-close", in: app)
+        XCTAssertTrue(close.waitForExistence(timeout: 5))
+        close.tap()
+        XCTAssertTrue(close.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+    }
+
     /// Select in the list's "…" menu starts with nothing selected: no action until a tap.
     @MainActor
     func testSelectFromTheListMenuStartsEmpty() {

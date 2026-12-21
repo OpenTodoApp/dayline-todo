@@ -639,7 +639,7 @@ public final class ReminderResponseHandler {
         let date = now()
         let policy = ReminderMovePolicy(team: team, dayStartMinutes: repository.dayStartMinutes, calendar: calendar)
         guard let due = policy.movedDue(of: task, from: reminder, at: date),
-            let command = policy.command(for: task, at: date)
+            let command = policy.command(for: task, at: date)?.reviewingSchedule(of: task, reminder: reminder)
         else { return nil }
         return (task, due, command)
     }

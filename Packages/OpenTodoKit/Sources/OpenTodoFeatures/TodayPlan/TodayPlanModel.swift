@@ -142,7 +142,7 @@ public final class TodayPlanModel {
             skipped = .taskChanged
             return nil
         }
-        return command
+        return command.reviewingSchedule(of: stored)
     }
 
     /// Performs a command of ``command(for:)`` as one undo step of the window. A change that

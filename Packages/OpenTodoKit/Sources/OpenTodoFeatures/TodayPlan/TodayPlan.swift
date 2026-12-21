@@ -322,7 +322,7 @@ public struct TodayPlanner: Sendable {
         }
         if plannedTime(of: task) != nil { return .timed }
         if group == .evening { return .evening }
-        if task.isRecurring { return .repeating }
+        if task.isRecurring || task.isOccurrence { return .repeating }
         if isReadOnly(task) { return .locked }
         // Any time will do: whether this client can write the due date doesn't depend on it.
         if let command = command(for: task, at: now), task.unsupportedWrite(for: command) != nil { return .locked }

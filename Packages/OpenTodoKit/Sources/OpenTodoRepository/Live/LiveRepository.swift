@@ -1135,6 +1135,14 @@ public actor LiveRepository: Repository {
             if let expected, try Self.completionRevision(of: command.taskID, in: tx) != expected {
                 throw CompletionSuperseded()
             }
+            if case let .update(_, _, changes) = command, let review = changes.scheduleReview {
+                try review.check(task: current, due: changes.due) { try WriteSafety.currentReminder($0, in: tx) }
+                if let project = current?.projectID,
+                    try tx.projectDeletedAt(project) != nil || tx.project(project)?.isArchived == true
+                {
+                    throw ScheduleReview.Changed()
+                }
+            }
             // A sync can change the destination after the editor checked it. Keep
             // this final check in the same transaction as the outbox write.
             switch command {
