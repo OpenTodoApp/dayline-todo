@@ -1,5 +1,18 @@
 # Multi-server test for Dayline 1.1
 
+## Regular account switcher
+
+Use two disposable servers with a project and a task that have identical IDs but different titles on each. Keep personal accounts out of this check.
+
+1. Sign in to A. Add B in Settings and give each server a local name. Switch back to A. Check that each remembers its workspace and that a switch changes every window.
+2. On each ordinary account, pin a project. Group the pins, reorder them and relaunch. Open B’s favorite from A, then A’s from B. Verify the task title and Quick Add destination each time. Encrypted accounts must never cache project names as favorites.
+3. Edit offline in A, switch to B, edit there and relaunch. Bring the servers back one at a time. Verify each pending change reaches only its intended server. Repeat with an expired token in A and verify B stays usable.
+4. Sign out of A after it syncs. B’s data, pins and queued captures must survive. Check keyboard navigation, VoiceOver and large text across both sidebar layouts.
+
+The simulator-only UI test `LabSidebarUITests.testServerFavoriteOpensOnlyItsOwnProject` exercises both directions with in-memory accounts. The regular picker and the Labs browser use different storage.
+
+## Debug Labs
+
 The [Debug-only Labs screen](labs-access.md) lets you edit in-memory sample tasks and browse connected servers read-only. Use dedicated test accounts. Connecting runs the real sign-in and sync clients. Normal Dayline windows, widgets, Watch, reminders and shortcuts keep using the normal account.
 
 ## Offline walkthrough

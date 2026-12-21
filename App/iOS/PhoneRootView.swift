@@ -181,6 +181,11 @@ struct PhoneShell: View {
         // Every way the workspace changes: the switcher of either layout, another window,
         // a workspace that is gone, and the first one known after restoring.
         .onChange(of: lists.workspaces.scopeID) { enterWorkspace() }
+        .followsServerFavorite(lists) { id, workspace in
+            pendingStartProject = nil
+            requestedTask = nil
+            navigation = StartPage.navigation(to: .project(id), workspace: workspace)
+        }
         .onChange(of: voiceOverEnabled, initial: true) { _, enabled in
             // VoiceOver users need Undo to stay until they reach it.
             lists.undo.autoDismissesToast = !enabled

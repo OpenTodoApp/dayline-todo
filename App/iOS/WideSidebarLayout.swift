@@ -180,11 +180,7 @@ struct WideSidebarLayout: View {
 
     private func sidebar(isShort: Bool) -> some View {
         List(selection: selection) {
-            if lists.workspaces.isVisible {
-                // The shell closes what belongs to the previous workspace (PhoneShell).
-                WorkspaceSwitcher(model: lists.workspaces)
-                    .selectionDisabled()
-            }
+            ServerSidebar(workspaces: lists.workspaces)
             destinations(isShort: isShort)
             groups
         }
@@ -283,6 +279,7 @@ struct WideSidebarLayout: View {
             ProjectProgressRing(color: item.project.color, progress: item.progress)
         }
         .accessibilityValue(ProjectProgressRing.accessibilityValue(item.progress))
+        .contextMenu { ProjectPinButton(project: item.project, workspace: lists.workspaces.scopeID) }
     }
 
     /// Arrow keys stop only on headings that can expand, keeping the shown list.

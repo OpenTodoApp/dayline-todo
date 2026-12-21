@@ -114,6 +114,24 @@ struct ServerFavoritesTests {
         #expect(names(favorites) == ["New kitchen"])
     }
 
+    @Test("Invalid project records cannot create a shortcut to the default workspace")
+    func invalidParents() {
+        let spaces = [Workspace(id: "w0", name: "Home", isDefault: true)]
+        var child = kitchen
+        child.parentID = "parent"
+        let cycle = Project(id: "parent", name: "Cycle", parentID: child.id)
+        let foreign = Project(id: "parent", name: "Removed", workspaceID: "gone")
+        for projects in [[child], [child, cycle], [child, foreign], [kitchen, kitchen]] {
+            let isolated = MemoryStore()
+            let favorites = ServerFavorites(store: isolated)
+            favorites.reconcile(accounts: [home])
+            favorites.toggle(account: home, project: kitchen, workspace: "w0")
+            favorites.update(account: home, projects: projects, workspaces: spaces)
+            #expect(names(favorites).isEmpty)
+            #expect(!isolated.text.contains("Kitchen"))
+        }
+    }
+
     @Test("An archived project is hidden and comes back in its place")
     func archived() {
         let favorites = filled()

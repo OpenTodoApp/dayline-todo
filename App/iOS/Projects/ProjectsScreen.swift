@@ -49,6 +49,15 @@ struct ProjectsScreen: View {
         _model = State(initialValue: model ?? lists.projectsOverviewModel())
     }
 
+    @Environment(\.serverAccounts) private var accounts
+
+    private var projectsPhase: ListPhase {
+        guard model.phase == .empty, let session = accounts?.session, session.enrolledAccounts.count > 1,
+            !ServerFavorites.shared.rows(for: session.enrolledAccounts).isEmpty
+        else { return model.phase }
+        return .content
+    }
+
     private var filtersLink: some View {
         NavigationLink(value: ListRoute.filters) {
             Label { FiltersText.title } icon: { Image(systemName: "square.grid.2x2") }
@@ -65,7 +74,7 @@ struct ProjectsScreen: View {
 
     var body: some View {
         TaskListScaffold(
-            phase: model.phase,
+            phase: projectsPhase,
             status: lists.status,
             rowIDs: model.rowIDs,
             scrollAnchor: $scrollAnchor,
@@ -94,20 +103,25 @@ struct ProjectsScreen: View {
                     .buttonStyle(.bordered)
                 trashLink
                     .buttonStyle(.bordered)
-                // A workspace without projects and labels can still be left (issue #196).
-                if lists.workspaces.isVisible {
+                // A workspace without projects and labels can still be left.
+                if (accounts?.session?.enrolledAccounts.count ?? 0) > 1 {
+                    ServerSwitcher(workspaces: lists.workspaces)
+                } else if lists.workspaces.isVisible {
                     WorkspaceSwitcher(model: lists.workspaces)
                         .buttonStyle(.bordered)
                         .fixedSize()
                 }
             }
         } rows: {
+            if (accounts?.session?.enrolledAccounts.count ?? 0) > 1 {
+                ServerSidebar(workspaces: lists.workspaces)
+            }
             filtersLink
             reportingLink
             // The workspace switcher (issue #196), only with two or more workspaces. Every
             // tab shows the chosen workspace; the shell closes what the tabs still have open
             // from the previous one (PhoneShell).
-            if lists.workspaces.isVisible {
+            if lists.workspaces.isVisible, (accounts?.session?.enrolledAccounts.count ?? 0) < 2 {
                 Section {
                     WorkspaceSwitcher(model: lists.workspaces)
                 }
@@ -290,6 +304,7 @@ struct ProjectsScreen: View {
         let rights = lists.structure.rights(of: project.id)
         return row
             .contextMenu {
+                ProjectPinButton(project: project, workspace: lists.workspaces.scopeID)
                 StructureProjectMenu(
                     project: project, rights: rights, editor: $editor, deletion: $deletion
                 ) { step in

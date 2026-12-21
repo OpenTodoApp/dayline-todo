@@ -122,6 +122,7 @@ private struct AccountSettings: View {
             } header: {
                 Text("Account", tableName: "Settings")
             }
+            ServerSettings()
             SharedDraftSection()
             if let onSignOut = context.onSignOut {
                 Section {

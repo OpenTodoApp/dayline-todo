@@ -536,6 +536,45 @@ struct AccountSessionServersTests {
 
     // MARK: - The sign-in for another server
 
+    @Test("The extension handoff distinguishes switching from removing the current account")
+    func enrolledAtClose() async throws {
+        defer { cleanUp() }
+        let (session, a, b) = try await two()
+        var atClose: [[AccountID]] = []
+        session.onRepositoryChange = { [weak session] repository in
+            guard repository == nil, let session else { return }
+            atClose.append(session.enrolledAccounts.map(\.id))
+        }
+        try await session.switchServer(to: a)
+        await session.waitUntilOpened()
+        session.gate.requestSignOut(unsentChangeCount: 0)
+        session.gate.confirmSignOut()
+        #expect(atClose == [[a, b], [b]])
+        #expect(await eventually { !session.isInTransition })
+    }
+
+    @Test("A sign-in completed after switching cannot replace the selected server")
+    func staleAdd() async throws {
+        defer { cleanUp() }
+        let (session, a, b) = try await two()
+        var refusal: ServerChangeError?
+        let model = session.makeServerSignInModel { result in
+            if case let .failure(error) = result { refusal = error }
+        }
+        fixture.transport.on("/api/v1/health", Answer.health())
+        fixture.transport.on("/api/v1/me", Answer.me(id: "user-1"))
+        model.serverText = "c.example.test"
+        await model.submitServer()
+        model.apiToken = "ot_token-c"
+        await model.submitAPIToken()
+        try await session.switchServer(to: a)
+        await session.waitUntilOpened()
+        model.finish()
+        #expect(await eventually { refusal == .busy })
+        #expect(session.account?.id == a)
+        #expect(session.enrolledAccounts.map(\.id) == [a, b])
+    }
+
     @Test("The sign-in model stores and opens the server itself, and reports a refusal without changing anything")
     func signInModel() async throws {
         defer { cleanUp() }

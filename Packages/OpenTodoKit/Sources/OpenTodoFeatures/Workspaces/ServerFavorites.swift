@@ -21,9 +21,16 @@ import OpenTodoModel
 @Observable
 public final class ServerFavorites {
     /// The app's favorites, in `<Application Support>/OpenTodo/server-favorites.json`.
-    public static let shared = ServerFavorites(
-        store: ServerFavoritesFile(
-            fileURL: (try? LiveAccounts.defaultDirectory())?.appendingPathComponent("server-favorites.json")))
+    public static let shared: ServerFavorites = {
+        #if DEBUG && os(iOS) && targetEnvironment(simulator)
+        if SwitchingFixture.requested {
+            let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            return ServerFavorites(store: ServerFavoritesFile(fileURL: file))
+        }
+        #endif
+        let file = (try? LiveAccounts.defaultDirectory())?.appendingPathComponent("server-favorites.json")
+        return ServerFavorites(store: ServerFavoritesFile(fileURL: file))
+    }()
 
     /// A named group of favorites on this device.
     public struct Group: Codable, Hashable, Sendable, Identifiable {
@@ -120,6 +127,40 @@ public final class ServerFavorites {
         }
     }
 
+    /// Unlike a general list, a cross-server favorite must never silently
+    /// redirect a missing ancestor or a revoked workspace to the default.
+    public static func canOpen(_ project: ProjectID, in workspace: WorkspaceID?, scope: WorkspaceScope) -> Bool {
+        guard
+            let destination = destination(
+                project, projects: Dictionary(grouping: scope.allProjects, by: \.id), workspaces: scope.workspaces)
+        else { return false }
+        return !destination.archived && destination.workspace == workspace
+    }
+
+    private static func destination(
+        _ project: ProjectID, projects: [ProjectID: [Project]], workspaces: [Workspace]
+    ) -> (workspace: WorkspaceID?, archived: Bool)? {
+        var id = project
+        var archived = false
+        var visited = Set<ProjectID>()
+        while visited.insert(id).inserted {
+            guard let matches = projects[id], matches.count == 1, let item = matches.first,
+                !EncryptedValue.isEncrypted(item.name)
+            else { return nil }
+            archived = archived || item.isArchived
+            if let parent = item.parentID {
+                id = parent
+                continue
+            }
+            if workspaces.isEmpty && item.workspaceID == nil { return (nil, archived) }
+            guard let workspace = item.workspaceID ?? workspaces.first(where: \.isDefault)?.id,
+                workspaces.contains(where: { $0.id == workspace })
+            else { return nil }
+            return (workspace, archived)
+        }
+        return nil
+    }
+
     /// Refreshes the account's favorites. Other accounts are not touched.
     ///
     /// A favorite whose project is missing was deleted or is no longer shared, so it is
@@ -133,14 +174,16 @@ public final class ServerFavorites {
     public func update(account: StoredAccount, projects: [Project], workspaces: [Workspace]) {
         // A ciphertext name shows encryption before the stored account says so.
         let isAllowed = allowsFavorites(account) && !projects.contains { EncryptedValue.isEncrypted($0.name) }
-        let byID = Dictionary(projects.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let partition = WorkspacePartition(workspaces: workspaces, projects: projects)
+        let byID = Dictionary(grouping: projects, by: \.id)
         change { layout in
             layout.pins = layout.pins.compactMap { pin in
                 guard pin.account == account.id else { return pin }
-                guard isAllowed, let project = byID[pin.project] else { return nil }
+                guard isAllowed, var project = byID[pin.project]?.first,
+                    let destination = Self.destination(pin.project, projects: byID, workspaces: workspaces)
+                else { return nil }
+                project.isArchived = destination.archived
                 var pin = pin
-                pin.show(project, in: partition.workspace(ofProject: project.id))
+                pin.show(project, in: destination.workspace)
                 return pin
             }
         }

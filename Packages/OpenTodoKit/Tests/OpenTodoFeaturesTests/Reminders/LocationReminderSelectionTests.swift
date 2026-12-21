@@ -43,7 +43,7 @@ struct LocationReminderSelectionTests {
     }
 
     @Test("A circle's identifier names its account and reminder; an earlier build's names no account")
-    func identifiers() {
+    func accountBoundIdentifiers() {
         let account = AccountID(rawValue: "local.1/ä")
         let owned = WatchedRegion.identifier(for: "r.1", account: account)
         #expect(owned != WatchedRegion.identifier(for: "r.1", account: AccountID(rawValue: "local-2")))

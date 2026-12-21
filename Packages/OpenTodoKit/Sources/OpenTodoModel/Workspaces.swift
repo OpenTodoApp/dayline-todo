@@ -142,6 +142,8 @@ public struct WorkspaceScope: Sendable {
     public let workspaces: [Workspace]
     /// The workspace the lists show; `nil` while nothing is filtered.
     public let current: WorkspaceID?
+    /// The same complete snapshot used to resolve parent projects, before workspace filtering.
+    public let allProjects: [Project]
     public let partition: WorkspacePartition
 
     /// - Parameter chosen: This device's stored choice; one that no longer exists (left,
@@ -149,6 +151,7 @@ public struct WorkspaceScope: Sendable {
     public init(workspaces: [Workspace], projects: [Project], chosen: WorkspaceID?) {
         let sorted = workspaces.sortedForSwitcher()
         self.workspaces = sorted
+        allProjects = projects
         partition = WorkspacePartition(workspaces: sorted, projects: projects)
         if sorted.count > 1 {
             current = Self.resolve(chosen, in: sorted)

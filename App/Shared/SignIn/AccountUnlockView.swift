@@ -332,6 +332,7 @@ struct EncryptedSessionUnlockHost: ViewModifier {
 
     private func lockedContent(_ session: AccountSession) -> some View {
         VStack {
+            ServerSwitcher(includesCurrent: false)
             SignInAgainBanners()
             ContentUnavailableView {
                 Label {

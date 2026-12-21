@@ -100,7 +100,8 @@ final class AppAccounts {
         // A live account's choice is kept on this device (UserDefaults, under the account's
         // random local ID); the fixtures' and the demo's only for this launch.
         let store: any WorkspaceChoiceStore =
-            session?.account != nil ? UserDefaultsWorkspaceChoiceStore() : transientWorkspaceChoices
+            mode == .live && session?.account != nil
+            ? UserDefaultsWorkspaceChoiceStore() : transientWorkspaceChoices
         let scoped = WorkspaceScopedRepository(
             base: base, selection: WorkspaceSelection(account: account, store: store))
         scopedStore = scoped
@@ -174,6 +175,19 @@ final class AppAccounts {
     /// Watch command): App Intents, Quick Add's draft and the Watch link follow the account
     /// (issue #123), and the network path reaches the sync triggers.
     func connect() {
+        session?.prepareForServerChange = { [weak self] in
+            guard let self else { return false }
+            if self.mode.sharesDataWithExtensions { await AppExtensionLink.shared.takeIn(sendsChanges: false) }
+            AppQuickAddDraft.flush()
+            return !Task.isCancelled
+        }
+        // Read at handoff time. A temporary gap between repositories is not a
+        // sign-out, and must not retire another server's extension queue.
+        if let session, mode.sharesDataWithExtensions {
+            AppExtensionLink.shared.enrolledAccounts = { [weak session] in
+                Set(session?.enrolledAccounts.map { $0.id.rawValue } ?? [])
+            }
+        }
         // The encrypted account database may contain decrypted registers, even before its first
         // exchange. Withhold all integration reads and writes for the whole session.
         AppIntegrationPrivacy.apply(session?.contentExposure == .restricted ? .unknown : .legacy)
@@ -318,7 +332,7 @@ final class AppAccounts {
     /// account: they go to the open account, or away while signed out. Once per launch, and
     /// not before it is known which of the two it is (``AccountSession/isAccountDataPending``).
     private func adoptUnscopedFiles() {
-        guard let session, session.contentExposure == .allowed, !hasAdoptedUnscopedFiles else { return }
+        guard mode == .live, let session, session.contentExposure == .allowed, !hasAdoptedUnscopedFiles else { return }
         hasAdoptedUnscopedFiles = true
         AccountDataFolder.adoptUnscopedFile(
             at: AppQuickAddDraft.unscopedFile, as: session.dataFolder?.quickAddDraft)
@@ -332,7 +346,32 @@ final class AppAccounts {
         #endif
     }
 
+    @ObservationIgnored private var favoriteObservation: Task<Void, Never>?
+
+    private func followFavorites() {
+        favoriteObservation?.cancel()
+        favoriteObservation = nil
+        guard let session, !session.isWaitingForAccountStore else { return }
+        #if DEBUG
+        guard !EncryptedSessionOptIn.isRequested(arguments: ProcessInfo.processInfo.arguments) else { return }
+        #endif
+        let favorites = ServerFavorites.shared
+        favorites.reconcile(accounts: session.enrolledAccounts)
+        guard let account = session.account, session.contentExposure == .allowed,
+            favorites.allowsFavorites(account), session.enrolledAccounts.count > 1,
+            let base = session.repository
+        else { return }
+        let scopes = scoped(base).scopes()
+        favoriteObservation = Task { [weak session] in
+            for await scope in scopes {
+                guard !Task.isCancelled, session?.account?.id == account.id else { return }
+                favorites.update(account: account, projects: scope.allProjects, workspaces: scope.workspaces)
+            }
+        }
+    }
+
     private func repositoryDidChange() {
+        followFavorites()
         let repository = accountRepository
         // The account list could not be read at this launch (before the first unlock after a
         // restart; issues #387 and #412): nobody signed out, so nothing of the stored account
@@ -426,6 +465,14 @@ final class AppAccounts {
         switch mode {
         case .fakeSignIn, .fixtures:
             #if DEBUG
+            #if os(iOS) && targetEnvironment(simulator)
+            if mode == .fixtures, SwitchingFixture.requested, let session = try? SwitchingFixture.session() {
+                return AppAccounts(
+                    mode: mode, gate: session.gate, accessLogin: nil, session: session,
+                    onboarding: OnboardingLaunchOptions.current.makeModel(mode: mode, hasStoredAccount: true),
+                    fixtureRepository: FixtureRepository(projects: [], tasks: []))
+            }
+            #endif
             return AppAccounts(
                 mode: mode, gate: .forApp(), accessLogin: nil, session: nil,
                 onboarding: OnboardingLaunchOptions.current.makeModel(mode: mode, hasStoredAccount: false),

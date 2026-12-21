@@ -654,6 +654,7 @@ public final class AccountSession {
     /// stored and opened.
     private func replace(_ old: StoredAccount, with result: SignInResult) {
         manager.beginSignOut(old.id)
+        refreshEnrolledAccounts()
         let stopping = close()
         account = nil
         storageProblem = manager.isStoreAvailable ? nil : .registry
@@ -801,6 +802,8 @@ public final class AccountSession {
         // Written before the gate reports the sign-out: a launch from here on finishes the
         // deletion and never opens the account again.
         manager.beginSignOut(account.id)
+        // The close callback must distinguish removal from a temporary handoff.
+        refreshEnrolledAccounts()
         let stopping = close()
         self.account = nil
         storageProblem = manager.isStoreAvailable ? nil : .registry
@@ -916,9 +919,15 @@ public final class AccountSession {
     ) -> SignInModel {
         serverChangeFailure = nil
         let model = SignInModel(service: signInService)
+        let source = account?.id
+        let generation = signOutCount
         model.onFinish = { [weak self] result in
             Task {
                 guard let self else { return }
+                guard self.account?.id == source, self.signOutCount == generation else {
+                    onCompletion?(.failure(.busy))
+                    return
+                }
                 do throws(ServerChangeError) {
                     try await self.addServer(result)
                     onCompletion?(.success(()))
@@ -967,7 +976,7 @@ public final class AccountSession {
     }
 
     /// Whether the extensions saved something for the open account that is not in its
-    /// database: the next account's intake would remove it from the shared queue. Also for
+    /// database. Resolve known pending saves before switching. This applies also to
     /// an account whose content they may not show, which can have saves from before.
     private var hasWaitingExtensionSaves: Bool {
         guard let extensionContainer, let account else { return false }

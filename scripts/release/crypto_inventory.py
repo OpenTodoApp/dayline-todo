@@ -132,6 +132,7 @@ RECORDED: dict[str, frozenset[str]] = {
         "Packages/OpenTodoKit/Sources/OpenTodoCredentials/NaCl/Salsa20.swift": {"own-encryption"},
         "Packages/OpenTodoKit/Sources/OpenTodoExtensionBridge/SharedContainer.swift": {"data-protection"},
         "Packages/OpenTodoKit/Sources/OpenTodoFeatures/SignIn/Accounts.swift": {"data-protection"},
+        "Packages/OpenTodoKit/Sources/OpenTodoFeatures/Workspaces/ServerFavorites.swift": {"data-protection"},
         "Packages/OpenTodoKit/Sources/OpenTodoFeatures/SignIn/EncryptedSessionStorage.swift": {"data-protection"},
         "Packages/OpenTodoKit/Sources/OpenTodoFeatures/SignIn/BrowserLogin/AccessHandover.swift": {"own-encryption"},
         "Packages/OpenTodoKit/Sources/OpenTodoFeatures/SignIn/BrowserLogin/BrowserAccessLogin.swift": {

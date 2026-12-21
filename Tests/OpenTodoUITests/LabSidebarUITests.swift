@@ -45,6 +45,29 @@ final class LabSidebarUITests: XCTestCase {
         continueAfterFailure = false
     }
 
+    /// The regular picker, outside Labs. Both servers use the same project and task IDs.
+    @MainActor
+    func testServerFavoriteOpensOnlyItsOwnProject() {
+        let app = XCUIApplication.launchWithFixtures(flags: ["--switching-fixture"])
+        let projects = app.tabBars.buttons["Projects"].firstMatch
+        XCTAssertTrue(projects.waitForPresence(timeout: 12))
+        projects.tap()
+        let beta = app.buttons["server-favorite-account:switch-qa-Beta-launch"].firstMatch
+        XCTAssertTrue(beta.waitForPresence(timeout: 6))
+        beta.tap()
+        let row = app.descendants(matching: .any)["task-row-one"].firstMatch
+        XCTAssertTrue(row.waitForPresence(timeout: 10))
+        XCTAssertTrue(row.label.contains("Beta only"))
+        XCTAssertFalse(row.label.contains("Alpha only"))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        let alpha = app.buttons["server-favorite-account:switch-qa-Alpha-launch"].firstMatch
+        XCTAssertTrue(alpha.waitForPresence(timeout: 6))
+        alpha.tap()
+        XCTAssertTrue(row.waitForPresence(timeout: 10))
+        XCTAssertTrue(row.label.contains("Alpha only"))
+        XCTAssertFalse(row.label.contains("Beta only"))
+    }
+
     @MainActor
     func testFavoritesAndFoldingSurviveRelaunch() {
         let launch = LabSamples.project("shared", LabSamples.alpha)

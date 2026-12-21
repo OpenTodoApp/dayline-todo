@@ -39,15 +39,8 @@ struct MacSidebar: View {
 
     var body: some View {
         List(selection: $selection) {
-            if lists.workspaces.isVisible {
-                // The workspace switcher (issue #196), only with two or more workspaces.
-                // Switching keeps the list when it is in every workspace and opens the
-                // Inbox instead of a project of the previous one (upstream
-                // openspec/specs/workspaces/spec.md v1.15.0).
-                WorkspaceSwitcher(model: lists.workspaces) {
-                    if case .project? = selection { selection = .inbox }
-                }
-                .selectionDisabled()
+            ServerSidebar(workspaces: lists.workspaces) {
+                if case .project? = selection { selection = .inbox }
             }
 
             Section {
@@ -232,6 +225,7 @@ struct MacSidebar: View {
                     _ = await lists.drop(tasks, onProject: node.id)
                 }
                 .contextMenu {
+                    ProjectPinButton(project: node.project, workspace: lists.workspaces.scopeID)
                     StructureProjectMenu(
                         project: node.project,
                         rights: lists.structure.rights(of: node.id),

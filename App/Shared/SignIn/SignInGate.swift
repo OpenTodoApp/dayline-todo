@@ -100,6 +100,7 @@ struct SignInGate: ViewModifier {
         Group {
             if model.account == nil, let signIn = model.signIn, !onboarding.showsContentWithoutAccount {
                 SignInFlowView(model: signIn, onCancel: cancelBackToOnboarding, alternatives: alternatives)
+                    .safeAreaInset(edge: .bottom) { ServerSwitcher(includesCurrent: false) }
                     // For the storage notice at the top of the form (``StorageNoticeSection``).
                     .environment(model)
                     .transition(.opacity)

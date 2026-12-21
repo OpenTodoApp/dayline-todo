@@ -1,0 +1,222 @@
+import OpenTodoFeatures
+import OpenTodoModel
+import SwiftUI
+
+/// The regular account session has one active server. Offline edits stay in
+/// the previous account's store and resume when it is selected again.
+struct ServerSwitcher: View {
+    @Environment(\.serverAccounts) private var accounts
+    @State private var failed = false
+    var includesCurrent = true
+    var workspaces: WorkspaceSwitcherModel?
+    var onWorkspaceChange: () -> Void = {}
+
+    var body: some View {
+        if let accounts, let session = accounts.session,
+            session.enrolledAccounts.count > (session.account == nil ? 0 : 1)
+        {
+            Menu {
+                if let workspaces, let current = session.account, !workspaces.workspaces.isEmpty {
+                    Section {
+                        ForEach(workspaces.workspaces) { workspace in
+                            Button {
+                                if workspaces.choose(workspace.id) { onWorkspaceChange() }
+                            } label: {
+                                if workspaces.scopeID == workspace.id {
+                                    Label {
+                                        WorkspaceText.name(of: workspace)
+                                    } icon: {
+                                        Image(systemName: "checkmark")
+                                    }
+                                } else {
+                                    WorkspaceText.name(of: workspace)
+                                }
+                                WorkspaceText.counts(workspaces.pickerCounts(for: workspace.id))
+                            }
+                            .accessibilityAddTraits(workspaces.scopeID == workspace.id ? .isSelected : [])
+                            .accessibilityIdentifier("workspace-\(workspace.id.rawValue)")
+                        }
+                    } header: {
+                        Text(verbatim: ServerFavorites.shared.displayName(for: current))
+                    }
+                }
+                ForEach(session.enrolledAccounts) { server in
+                    let selected = session.account?.id == server.id
+                    Button {
+                        Task {
+                            do {
+                                try await session.switchServer(to: server.id)
+                            } catch { failed = true }
+                        }
+                    } label: {
+                        Label {
+                            Text(verbatim: ServerFavorites.shared.displayName(for: server))
+                        } icon: {
+                            Image(systemName: selected ? "checkmark" : "server.rack")
+                        }
+                        if server.status != .active {
+                            Text("Sign In Again", tableName: "Servers")
+                        } else {
+                            Text(verbatim: server.account.server.displayName)
+                        }
+                    }
+                    .disabled(selected)
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                }
+            } label: {
+                Label {
+                    if includesCurrent, let current = session.account {
+                        VStack(alignment: .leading) {
+                            Text(verbatim: ServerFavorites.shared.displayName(for: current))
+                            if let workspace = workspaces?.currentWorkspace {
+                                WorkspaceText.name(of: workspace).font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                    } else {
+                        Text("Switch Server", tableName: "Servers")
+                    }
+                } icon: {
+                    Image(systemName: "server.rack")
+                }
+            }
+            .disabled(session.isInTransition || session.isChangingServer || session.gate.isRenewingSignIn)
+            .accessibilityIdentifier("server-switcher")
+            .alert(
+                Text("Couldn’t switch servers. Check your drafts and try again.", tableName: "Servers"),
+                isPresented: $failed
+            ) {}
+        }
+    }
+}
+
+struct ServerSettings: View {
+    @Environment(\.serverAccounts) private var accounts
+    @State private var login: Login?
+    @State private var rename: StoredAccount?
+    @State private var name = ""
+    @State private var failed = false
+
+    private struct Login: Identifiable {
+        let id = UUID()
+        let model: SignInModel
+    }
+
+    var body: some View {
+        if let accounts, let session = accounts.session, let current = session.account {
+            Section {
+                ServerSwitcher()
+                if session.enrolledAccounts.count > 1 {
+                    Button {
+                        name = ServerFavorites.shared.displayName(for: current)
+                        rename = current
+                    } label: {
+                        Text("Rename Locally…", tableName: "Servers")
+                    }
+                }
+                if session.canAddServer {
+                    Button {
+                        let model = session.makeServerSignInModel { result in
+                            login = nil
+                            if case .failure = result { failed = true }
+                        }
+                        login = Login(model: model)
+                    } label: {
+                        Label {
+                            Text("Add Server…", tableName: "Servers")
+                        } icon: {
+                            Image(systemName: "plus")
+                        }
+                    }
+                    .accessibilityIdentifier("settings-add-server")
+                }
+            } header: {
+                Text("Servers", tableName: "Servers")
+            } footer: {
+                Text("Switching changes all windows. Only the selected server syncs.", tableName: "Servers")
+            }
+            .disabled(session.isInTransition || session.isChangingServer || session.gate.isRenewingSignIn)
+            .sheet(item: $login) { flow in
+                SignInFlowView(
+                    model: flow.model,
+                    onCancel: {
+                        accounts.accessLogin?.finish(.cancelled)
+                        accounts.browserLogin?.cancel()
+                        login = nil
+                    }
+                )
+                .environment(session.gate)
+                .environment(accounts.browserLogin)
+                .accessLoginSheet(accounts.accessLogin)
+            }
+            .alert(
+                Text("Rename Locally…", tableName: "Servers"),
+                isPresented: Binding(get: { rename != nil }, set: { if !$0 { rename = nil } }),
+                presenting: rename
+            ) { server in
+                TextField(text: $name) { Text("Server Name", tableName: "Servers") }
+                Button(role: .cancel) {
+                } label: {
+                    Text("Cancel", tableName: "SignIn")
+                }
+                Button {
+                    if session.account?.id == server.id { ServerFavorites.shared.rename(server, to: name) }
+                } label: {
+                    Text("Save", tableName: "Servers")
+                }
+            }
+            .alert(
+                Text("Couldn’t add this server. Check your drafts and server address.", tableName: "Servers"),
+                isPresented: $failed
+            ) {}
+        }
+    }
+}
+
+struct ServerSidebar: View {
+    let workspaces: WorkspaceSwitcherModel
+    var onWorkspaceChange: () -> Void = {}
+
+    @Environment(\.serverAccounts) private var accounts
+    @Environment(\.serverNavigation) private var navigation
+
+    var body: some View {
+        if let accounts, let session = accounts.session, session.enrolledAccounts.count > 1 {
+            ServerSwitcher(workspaces: workspaces, onWorkspaceChange: onWorkspaceChange).selectionDisabled()
+            ServerFavoritesSection(accounts: session.enrolledAccounts) { ref, workspace in
+                navigation?.open(ref, workspace: workspace, accounts: accounts)
+            }
+        } else if workspaces.isVisible {
+            WorkspaceSwitcher(model: workspaces, onChange: onWorkspaceChange).selectionDisabled()
+        }
+    }
+}
+
+struct ProjectPinButton: View {
+    @Environment(\.serverAccounts) private var accounts
+    @Environment(\.routeOwner) private var owner
+    let project: Project
+    let workspace: WorkspaceID?
+
+    var body: some View {
+        if let session = accounts?.session, let current = session.account, session.enrolledAccounts.count > 1,
+            owner == .account(current.id), ServerFavorites.shared.allowsFavorites(current),
+            session.contentExposure == .allowed
+        {
+            let isPinned = ServerFavorites.shared.isFavorite(account: current, project: project.id)
+            Button {
+                guard session.account?.id == current.id else { return }
+                ServerFavorites.shared.toggle(account: current, project: project, workspace: workspace)
+            } label: {
+                Label {
+                    if isPinned {
+                        Text("Remove from Favorites", tableName: "Servers")
+                    } else {
+                        Text("Add to Favorites", tableName: "Servers")
+                    }
+                } icon: {
+                    Image(systemName: isPinned ? "star.slash" : "star")
+                }
+            }
+        }
+    }
+}
