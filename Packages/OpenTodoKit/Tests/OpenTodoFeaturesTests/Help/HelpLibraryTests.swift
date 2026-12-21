@@ -62,11 +62,24 @@ struct HelpLibraryTests {
         #expect(throws: HelpFormatError.missingSummary) { try HelpMarkdown.parse("# Title\n\n## Heading") }
     }
 
-    @Test("The interface language decides; anything but German is English")
-    func language() {
-        #expect(HelpLanguage(locale: Locale(identifier: "de_AT")) == .german)
-        #expect(HelpLanguage(locale: Locale(identifier: "en_GB")) == .english)
-        #expect(HelpLanguage(locale: Locale(identifier: "fr_FR")) == .english)
+    @Test(
+        "The interface language decides, with its script; anything else is English",
+        arguments: [
+            ("de_AT", HelpLanguage.german), ("en_GB", .english), ("de", .german),
+            ("zh_CN", .simplifiedChinese), ("zh-Hans", .simplifiedChinese), ("zh-Hans-SG", .simplifiedChinese),
+            ("zh", .simplifiedChinese), ("zh_TW", .english), ("zh-Hant", .english), ("zh-Hant-HK", .english),
+            ("zh_HK", .english), ("pt_BR", .english), ("ja_JP", .english),
+            ("es_MX", .spanish),
+            ("es-419", .spanish),
+            ("es_ES", .spanish),
+            ("fr_FR", .french),
+            ("fr_CA", .french),
+            ("fr-BE", .french),
+            ("it_IT", .italian),
+            ("it_CH", .italian),
+        ])
+    func language(_ identifier: String, _ expected: HelpLanguage) {
+        #expect(HelpLanguage(locale: Locale(identifier: identifier)) == expected)
     }
 
     @Test(
@@ -78,6 +91,27 @@ struct HelpLibraryTests {
             (.german, "abschnitt", "sections"), (.german, "uberfallig", "plan-dates"),
             (.german, "grosse schrift", "accessibility"), (.german, "papierkorb", "complete-and-undo"),
             (.german, "tastatur", "mac-shortcuts"),
+            (.simplifiedChinese, "分区", "sections"), (.simplifiedChinese, "离线", "sync-and-offline"),
+            (.simplifiedChinese, "令牌", "connect-server"), (.simplifiedChinese, "快速输入", "quick-entry"),
+            (.simplifiedChinese, "废纸篓", "complete-and-undo"), (.simplifiedChinese, "spotlight", "search"),
+            (.spanish, "seccion", "sections"),
+            (.spanish, "sin conexion", "sync-and-offline"),
+            (.spanish, "token", "connect-server"),
+            (.spanish, "entrada rapida", "quick-entry"),
+            (.spanish, "papelera", "complete-and-undo"),
+            (.spanish, "recurrente", "repeating-tasks"),
+            (.french, "section", "sections"),
+            (.french, "hors ligne", "sync-and-offline"),
+            (.french, "jeton", "connect-server"),
+            (.french, "saisie rapide", "quick-entry"),
+            (.french, "corbeille", "complete-and-undo"),
+            (.french, "recurrent", "repeating-tasks"),
+            (.italian, "sezion", "sections"),
+            (.italian, "offline", "sync-and-offline"),
+            (.italian, "token", "connect-server"),
+            (.italian, "inserimento rapido", "quick-entry"),
+            (.italian, "cestino", "complete-and-undo"),
+            (.italian, "ricorrente", "repeating-tasks"),
         ])
     func search(_ language: HelpLanguage, _ query: String, _ expected: String) throws {
         let results = try HelpLibrary.bundled(language).search(query)
@@ -125,5 +159,25 @@ struct HelpLibraryTests {
         #expect(HelpKeys.spoken("`⌘↩` oder `Leertaste`", in: .german) == "Befehl Zeilenschalter oder Leertaste")
         #expect(HelpKeys.spoken("On the Mac, press `⌘,`.", in: .english) == "On the Mac, press Command Comma.")
         #expect(HelpKeys.spoken("Type `p1`.", in: .english) == nil)
+        #expect(HelpKeys.spoken("按下 `⌥⌘↑`。", in: .simplifiedChinese) == "按下 Option Command 上箭头。")
+    }
+
+    @Test("Every language names every key, each differently", arguments: HelpLanguage.allCases)
+    func keyNames(_ language: HelpLanguage) {
+        let names = HelpKeys.names(in: language)
+        #expect(names.count == HelpKeys.symbols.count)
+        #expect(Set(names).count == names.count)
+        #expect(names.allSatisfy { !$0.isEmpty && !$0.contains("  ") })
+    }
+
+    @Test("Every language reads its articles and section titles", arguments: HelpLanguage.allCases)
+    func everyLanguage(_ language: HelpLanguage) throws {
+        let library = try HelpLibrary.bundled(language)
+        let english = try HelpLibrary.bundled(.english)
+        #expect(library.articles.count == english.articles.count)
+        #expect(library.sections.allSatisfy { !$0.title.isEmpty && $0.title != $0.id })
+        if language != .english {
+            #expect(zip(library.sections, english.sections).allSatisfy { $0.title != $1.title })
+        }
     }
 }

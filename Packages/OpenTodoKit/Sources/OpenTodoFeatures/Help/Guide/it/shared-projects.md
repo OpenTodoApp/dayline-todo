@@ -1,0 +1,33 @@
+<!-- keywords: team, collaborare, assegnare, assegnatario, commento, membro, ruolo, lettore, editor, invitare, condividere -->
+
+# Lavora nei progetti condivisi
+
+I progetti che condividi con altre persone in OpenTodo compaiono in Dayline con un simbolo di persone. Cosa puoi fare dipende dal tuo ruolo.
+
+## Controlla l’attività recente
+
+Apri **Resoconti** nella barra laterale o, su iPhone, in **Progetti**. Scegli un periodo e restringi l’elenco per progetto, persona o tipo di modifica. Seleziona una voce per aprirne l’attività.
+
+Quando il server non può fornire una cronologia, Dayline mostra le modifiche registrate su questo dispositivo. L’elenco può essere incompleto. Le modifiche senza un autore noto restano senza attribuzione.
+
+## Condividi un progetto
+
+Invita persone e cambia i loro ruoli nell’app web di OpenTodo. Dayline mostra il risultato dopo la sincronizzazione successiva.
+
+## Assegna attività
+
+Apri un’attività, seleziona il segno più e scegli **Assegnatario**. Le attività assegnate a te sono raccolte in **Assegnate a me**.
+
+**Oggi** e **In programma** escludono le attività assegnate ad altri. Per includerle, attiva **Mostra attività assegnate ad altri** nel menu in cima all’elenco.
+
+## Commenta
+
+I commenti si trovano alla fine dei dettagli di un’attività. Chiunque faccia parte del progetto può scriverne uno, anche chi può solo visualizzarlo. Puoi eliminare i tuoi commenti.
+
+## Ricevi aggiornamenti sulle modifiche
+
+In **Impostazioni** › **Notifiche** › **Attività condivise**, scegli cosa vuoi sapere: nuove assegnazioni, attività completate o commenti. Queste notifiche arrivano quando il dispositivo si sincronizza, quindi possono essere in ritardo.
+
+## Se non puoi modificare qualcosa
+
+Con il ruolo **Lettore** puoi leggere le attività ma non modificarle. Chiedi un altro ruolo al proprietario del progetto. Inoltre, le attività non possono essere spostate dentro o fuori da un progetto condiviso.

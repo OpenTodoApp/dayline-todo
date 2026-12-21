@@ -1,0 +1,34 @@
+<!-- keywords: connexion, se connecter, jeton d’api, api token, cloudflare, url, adresse, compte, http, https, jeton de service, se déconnecter, oidc, clé d’identification, passkey, fournisseur d’identité, pocketid, keycloak, authentik -->
+
+# Connecter votre serveur
+
+Il vous faut deux choses : l’adresse avec laquelle vous ouvrez OpenTodo dans un navigateur, et un jeton d’API de l’app web OpenTodo.
+
+Si vous utilisez le chiffrement de bout en bout, lisez [Ce qui quitte votre appareil](privacy.md) avant de vous connecter. Utilisez l’app web OpenTodo pour travailler avec du texte chiffré.
+
+## Créer un jeton
+
+1. Ouvrez OpenTodo dans votre navigateur.
+2. Allez dans *Settings › Integrations › API tokens*.
+3. Créez un jeton avec *Full access* et copiez-le. Un jeton en lecture seule ne peut pas enregistrer vos modifications.
+
+## Se connecter
+
+1. Dans Dayline, choisissez **Connecter un serveur**.
+2. Saisissez l’**Adresse du serveur**, par exemple `opentodo.example.com`, puis choisissez **Continuer**.
+3. Collez votre jeton sous **Jeton d’API** et choisissez **Se connecter**.
+
+> [!IMPORTANT]
+> Dayline n’accepte `http://` que sur les réseaux locaux. HTTP envoie votre jeton et vos tâches sans chiffrement. Utilisez HTTPS dès que possible. Avec HTTP, vérifiez l’adresse sur l’écran du jeton et n’autorisez la connexion que sur un réseau de confiance. Si vous revenez à l’écran de l’adresse, Dayline redemande.
+
+Dayline charge ensuite une copie de vos tâches sur cet appareil. Répétez ces étapes sur chaque iPhone, iPad ou Mac. L’Apple Watch utilise le compte de votre iPhone.
+
+## Si Cloudflare Access protège votre serveur
+
+Dayline détecte la protection et vous demande comment la franchir. **Continuer dans le navigateur** ouvre la connexion dans votre navigateur. Cela fonctionne avec toutes les méthodes de connexion de votre serveur, comme Google, GitHub, les clés d’identification ou votre propre fournisseur d’identité tel que PocketID, Authentik ou Keycloak. **Se connecter avec un code par e-mail** ouvre la connexion dans l’app, avec un code PIN à usage unique envoyé par e-mail. Avec un jeton de service fourni par le propriétaire du serveur, choisissez **Utiliser un jeton de service**. Vous aurez ensuite toujours besoin de votre jeton OpenTodo.
+
+## Se déconnecter
+
+Choisissez **Se déconnecter…** dans **Réglages** › **Compte et serveur**. Vos tâches restent sur le serveur et la copie de cet appareil est supprimée. Dayline vous prévient d’abord si des modifications n’ont pas encore été envoyées.
+
+La connexion échoue ? Consultez [Résoudre les problèmes de connexion](fix-sign-in.md).

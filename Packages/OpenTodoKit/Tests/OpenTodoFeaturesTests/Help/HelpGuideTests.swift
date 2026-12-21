@@ -3,8 +3,9 @@ import OpenTodoModel
 import Testing
 @testable import OpenTodoFeatures
 
-/// The help articles themselves (Help/Guide, docs/help/README.md): both languages are
-/// complete and alike, links lead somewhere, and the labels and examples are the app's own.
+/// The help articles themselves (Help/Guide, docs/help/README.md): every language is
+/// complete and shaped like English, links lead somewhere, and the labels and examples are the
+/// app's own.
 @Suite("Help guide")
 struct HelpGuideTests {
     /// The repository root, from Tests/OpenTodoFeaturesTests/Help/ six levels up.
@@ -29,12 +30,31 @@ struct HelpGuideTests {
         #expect(Set(files) == Set(ids.map { "\($0).md" }))
     }
 
-    @Test("English and German have the same structure and links")
-    func parallel() throws {
-        let (english, german) = (try HelpLibrary.bundled(.english), try HelpLibrary.bundled(.german))
-        for (left, right) in zip(english.articles, german.articles) {
-            #expect(left.blocks.map(Self.shape) == right.blocks.map(Self.shape), "\(left.id)")
-            #expect(Self.links(in: left).sorted() == Self.links(in: right).sorted(), "\(left.id)")
+    @Test("Every language has the structure, links and devices of English", arguments: HelpLanguage.allCases)
+    func parallel(_ language: HelpLanguage) throws {
+        let (english, other) = (try HelpLibrary.bundled(.english), try HelpLibrary.bundled(language))
+        #expect(english.sections.map(\.id) == other.sections.map(\.id))
+        #expect(english.articles.map(\.id) == other.articles.map(\.id))
+        for (left, right) in zip(english.articles, other.articles) {
+            let context = "\(language.rawValue)/\(left.id)"
+            #expect(left.blocks.map(Self.shape) == right.blocks.map(Self.shape), "\(context)")
+            #expect(Self.links(in: left).sorted() == Self.links(in: right).sorted(), "\(context)")
+            #expect(left.symbol == right.symbol && left.devices == right.devices, "\(context)")
+        }
+    }
+
+    @Test("Every language but English is translated, keys and shortcuts kept", arguments: HelpLanguage.allCases)
+    func translated(_ language: HelpLanguage) throws {
+        guard language != .english else { return }
+        let (english, other) = (try HelpLibrary.bundled(.english), try HelpLibrary.bundled(language))
+        for (left, right) in zip(english.articles, other.articles) {
+            #expect(left.title != right.title, "\(language.rawValue)/\(left.id)")
+            #expect(left.summary != right.summary, "\(language.rawValue)/\(left.id)")
+            // The same key combinations, whatever a language calls a key such as Space.
+            let modifiers = { (article: HelpArticle) in
+                article.blocks.flatMap(\.texts).flatMap { Self.matches(#"`([⌃⌥⇧⌘]+)[^`]*`"#, in: $0) }.sorted()
+            }
+            #expect(modifiers(left) == modifiers(right), "\(language.rawValue)/\(left.id)")
         }
     }
 
@@ -96,7 +116,8 @@ struct HelpGuideTests {
 
     @Test("The Quick Add examples are recognised as the article says", arguments: HelpLanguage.allCases)
     func quickAddExamples(_ language: HelpLanguage) async throws {
-        let names = language == .german ? ["Zuhause", "Garten", "Balkon"] : ["Home", "Garden", "Garden Club"]
+        let names = Self.quickAddProjects[language] ?? []
+        #expect(names.count == 3, "\(language.rawValue) needs project names for its Quick Add examples")
         let projects = [
             Project(id: "home", name: names[0]), Project(id: "garden", name: names[1], parentID: "home"),
             Project(id: "other", name: names[2]),
@@ -123,17 +144,42 @@ struct HelpGuideTests {
         }
     }
 
+    /// The projects the Quick Add table of each language names: home, a garden inside it, and
+    /// another one.
+    private static let quickAddProjects: [HelpLanguage: [String]] = [
+        .english: ["Home", "Garden", "Garden Club"], .german: ["Zuhause", "Garten", "Balkon"],
+        .simplifiedChinese: ["家", "花园", "园艺俱乐部"],
+        .spanish: ["Casa", "Jardín", "Club de jardinería"],
+        .french: ["Maison", "Jardin", "Club de jardinage"],
+        .italian: ["Casa", "Giardino", "Club di giardinaggio"],
+    ]
+
     @Test("The other examples of phrases to type are recognised")
     func otherExamples() async throws {
         let parser = LocalQuickAddParser()
-        for (language, id, examples) in [
+        // Quick Add reads English and German only, so the other languages show English phrases.
+        let examples: [(HelpLanguage, String, [String])] = [
             (HelpLanguage.english, "repeating-tasks", ["every weekday", "every 2 weeks on monday"]),
             (.german, "repeating-tasks", ["jeden Werktag", "alle 2 Wochen am Montag"]),
             (.english, "first-steps", ["Call the plumber tomorrow at 9"]),
             (.german, "first-steps", ["Klempner anrufen morgen um 9"]),
             (.english, "quick-add", ["morgen um 9", "Water the plants every monday p3 #Garden"]),
             (.german, "quick-add", ["tomorrow at 9", "Blumen gießen jeden Montag p3 #Balkon"]),
-        ] {
+            (.simplifiedChinese, "repeating-tasks", ["every weekday", "every 2 weeks on monday"]),
+            (.simplifiedChinese, "first-steps", ["Call the plumber tomorrow at 9", "tomorrow at 9"]),
+            (.simplifiedChinese, "quick-add", ["morgen um 9", "浇花 every monday p3 #花园"]),
+            (.spanish, "repeating-tasks", ["every weekday", "every 2 weeks on monday"]),
+            (.spanish, "first-steps", ["Call the plumber tomorrow at 9", "tomorrow at 9"]),
+            (.spanish, "quick-add", ["morgen um 9", "Regar las plantas every monday p3 #Jardín"]),
+            (.french, "repeating-tasks", ["every weekday", "every 2 weeks on monday"]),
+            (.french, "first-steps", ["Call the plumber tomorrow at 9", "tomorrow at 9"]),
+            (.french, "quick-add", ["morgen um 9", "Arroser les plantes every monday p3 #Jardin"]),
+            (.italian, "repeating-tasks", ["every weekday", "every 2 weeks on monday"]),
+            (.italian, "first-steps", ["Call the plumber tomorrow at 9", "tomorrow at 9"]),
+            (.italian, "quick-add", ["morgen um 9", "Annaffiare le piante every monday p3 #Giardino"]),
+        ]
+        #expect(Set(examples.map(\.0)) == Set(HelpLanguage.allCases))
+        for (language, id, examples) in examples {
             let article = try #require(try HelpLibrary.bundled(language).article(id))
             let texts = article.blocks.flatMap(\.texts).joined(separator: "\n")
             for example in examples {

@@ -1,0 +1,37 @@
+<!-- keywords: saisir, nouvelle tâche, en ligne, langage naturel, reconnaissance, brouillon, dièse, hashtag, p1, créer -->
+
+# Ajouter des tâches avec l’ajout rapide
+
+Tapez une tâche comme vous la diriez. Dayline repère la date, l’heure, la priorité, la répétition et le projet, et vous les montre avant l’enregistrement.
+
+## Commencer une tâche
+
+- Sur l’iPhone, touchez **Ajouter une tâche** en bas d’une liste.
+- Sur le Mac, appuyez sur `⌘N`.
+- Dans un projet, choisissez **Ajouter une tâche** sous les tâches pour écrire directement à cet endroit. Consultez [Sections et ajout sur place](sections.md).
+
+L’endroit où vous commencez compte. Dans un projet, la tâche va dans ce projet. **Aujourd’hui** et **À venir** fixent le jour. Tout le reste va dans la **Boîte de réception**.
+
+## Les mots que Dayline comprend
+
+| Ce que vous voulez | Ce que vous tapez |
+| --- | --- |
+| Un jour | `tomorrow` |
+| Un jour et une heure | `friday at 3pm` |
+| Une priorité de 1 à 3 | `p1` |
+| Un projet | `#Maison` |
+| Un sous-projet | `#Maison/Jardin` |
+| Une répétition | `every monday` |
+
+Un exemple complet : `Arroser les plantes every monday p3 #Jardin`. Écrivez les dates et les répétitions en anglais ; les expressions allemandes comme `morgen um 9` fonctionnent aussi, quelle que soit la langue de l’app.
+
+## Vérifier avant d’enregistrer
+
+Les mots reconnus apparaissent sous forme de pastilles. Retirez une pastille pour garder ses mots comme texte normal. Vous pouvez aussi choisir à la main la **Date**, la **Priorité** et le projet. Appuyez sur Retour pour enregistrer.
+
+Si un nom correspond à plusieurs projets, Dayline vous le signale et ne devine pas. Tapez davantage du nom.
+
+> [!NOTE]
+> Une tâche commencée est conservée comme brouillon, même si vous quittez Dayline. Elle se rouvre la prochaine fois que vous ajoutez une tâche.
+
+La reconnaissance se désactive dans **Réglages** › **Ajout rapide** avec **Reconnaître les dates, priorités et #projets**. [Ce qui quitte votre appareil](privacy.md) explique qui lit le texte.
