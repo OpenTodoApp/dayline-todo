@@ -15,6 +15,12 @@
             "state" : "translated",
             "value" : "Couldn't open a new task. Open Dayline and add it there."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法打开新任务。请打开 Dayline 并在其中添加。"
+          }
         }
       }
     },
@@ -31,6 +37,12 @@
             "state" : "translated",
             "value" : "New Task"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新任务"
+          }
         }
       }
     },
@@ -46,6 +58,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opens Dayline with a new task ready to type."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 Dayline 并准备好输入新任务。"
           }
         }
       }

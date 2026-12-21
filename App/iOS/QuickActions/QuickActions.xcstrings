@@ -39,6 +39,18 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 个任务"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -55,6 +67,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add Task"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加任务"
           }
         }
       }
@@ -73,6 +91,12 @@
             "state" : "translated",
             "value" : "Opens GitHub in your browser"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在浏览器中打开 GitHub"
+          }
         }
       }
     },
@@ -89,6 +113,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Report a Problem"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "报告问题"
           }
         }
       }
@@ -107,6 +137,12 @@
             "state" : "translated",
             "value" : "Today"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
+          }
         }
       }
     },
@@ -123,6 +159,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Upcoming"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "即将到来"
           }
         }
       }

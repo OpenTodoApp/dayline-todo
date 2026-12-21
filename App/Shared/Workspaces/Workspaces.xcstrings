@@ -15,6 +15,12 @@
             "state" : "translated",
             "value" : "%1$lld im Eingang · %2$lld heute"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收件箱 %1$lld 个 · 今天 %2$lld 个"
+          }
         }
       }
     },
@@ -31,6 +37,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Erstelle und verwalte Arbeitsbereiche in der OpenTodo-Web-App."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在 OpenTodo 网页版中创建和管理工作区。"
           }
         }
       }
@@ -49,6 +61,12 @@
             "state" : "translated",
             "value" : "Persönlich"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "个人"
+          }
         }
       }
     },
@@ -66,6 +84,12 @@
             "state" : "translated",
             "value" : "Zeigt die Listen, Projekte und Labels eines anderen Arbeitsbereichs."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示另一个工作区的列表、项目和标签。"
+          }
         }
       }
     },
@@ -82,6 +106,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arbeitsbereich"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "工作区"
           }
         }
       }

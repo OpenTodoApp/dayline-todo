@@ -14,6 +14,12 @@
             "state" : "translated",
             "value" : "Account"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "账户"
+          }
         }
       }
     },
@@ -29,6 +35,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Complete Task"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成任务"
           }
         }
       }
@@ -46,6 +58,12 @@
             "state" : "translated",
             "value" : "Completed “%@”, but not every subtask could be saved. Those stay open."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成“%@”，但并非所有子任务都能存储。这些子任务仍保持未完成。"
+          }
         }
       }
     },
@@ -61,6 +79,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Completed “%@”."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成“%@”。"
           }
         }
       }
@@ -78,6 +102,12 @@
             "state" : "translated",
             "value" : "Completing a repeating task needs a connection to your server. Try again when you're online."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成重复任务需要连接到你的服务器。请在联网后重试。"
+          }
         }
       }
     },
@@ -93,6 +123,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Completion"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成情况"
           }
         }
       }
@@ -110,6 +146,12 @@
             "state" : "translated",
             "value" : "Couldn't complete the task. Open Dayline and try again."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法完成任务。请打开 Dayline 后重试。"
+          }
         }
       }
     },
@@ -125,6 +167,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't reopen the task. Open Dayline and try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法重新打开任务。请打开 Dayline 后重试。"
           }
         }
       }
@@ -142,6 +190,12 @@
             "state" : "translated",
             "value" : "Dayline can't open your tasks right now. Open Dayline and try again."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 当前无法打开你的任务。请打开 Dayline 后重试。"
+          }
         }
       }
     },
@@ -157,6 +211,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inbox"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收件箱"
           }
         }
       }
@@ -174,6 +234,12 @@
             "state" : "translated",
             "value" : "Marks a task in Dayline as done."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将 Dayline 中的任务标记为已完成。"
+          }
         }
       }
     },
@@ -189,6 +255,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Inbox"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开收件箱"
           }
         }
       }
@@ -206,6 +278,12 @@
             "state" : "translated",
             "value" : "Open Today"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开今天"
+          }
         }
       }
     },
@@ -221,6 +299,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opens the Today list in Dayline."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Dayline 中打开“今天”列表。"
           }
         }
       }
@@ -238,6 +322,12 @@
             "state" : "translated",
             "value" : "Opens the Inbox in Dayline."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Dayline 中打开收件箱。"
+          }
         }
       }
     },
@@ -253,6 +343,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reopen"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新打开"
           }
         }
       }
@@ -270,6 +366,12 @@
             "state" : "translated",
             "value" : "Reopen Task"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新打开任务"
+          }
         }
       }
     },
@@ -285,6 +387,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reopened “%@”."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已重新打开“%@”。"
           }
         }
       }
@@ -302,6 +410,12 @@
             "state" : "translated",
             "value" : "Reopens the task that Complete Task just completed."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新打开“完成任务”刚刚完成的任务。"
+          }
         }
       }
     },
@@ -317,6 +431,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Task"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任务"
           }
         }
       }
@@ -334,6 +454,12 @@
             "state" : "translated",
             "value" : "Task completed, but not every subtask could be saved. Those stay open."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任务已完成，但并非所有子任务都能存储。这些子任务仍保持未完成。"
+          }
         }
       }
     },
@@ -349,6 +475,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Task completed."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任务已完成。"
           }
         }
       }
@@ -366,6 +498,12 @@
             "state" : "translated",
             "value" : "Task reopened."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任务已重新打开。"
+          }
         }
       }
     },
@@ -381,6 +519,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tasks"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任务"
           }
         }
       }
@@ -398,6 +542,12 @@
             "state" : "translated",
             "value" : "That task is already completed."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该任务已完成。"
+          }
         }
       }
     },
@@ -413,6 +563,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "That task is already open again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该任务已重新打开。"
           }
         }
       }
@@ -430,6 +586,12 @@
             "state" : "translated",
             "value" : "That task is in another account or was picked in an older version. Pick the task again."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该任务属于另一个账户，或是在旧版本中选取的。请重新选取任务。"
+          }
         }
       }
     },
@@ -445,6 +607,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "That task isn't in Dayline anymore."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该任务已不在 Dayline 中。"
           }
         }
       }
@@ -462,6 +630,12 @@
             "state" : "translated",
             "value" : "This repeating task has no date. Complete it in the OpenTodo web app."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此重复任务没有日期。请在 OpenTodo 网页版中完成它。"
+          }
         }
       }
     },
@@ -477,6 +651,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Today"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
           }
         }
       }
@@ -494,6 +674,12 @@
             "state" : "translated",
             "value" : "Which task?"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "哪个任务？"
+          }
         }
       }
     },
@@ -509,6 +695,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You're not signed in. Open Dayline and sign in first."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你尚未登录。请先打开 Dayline 并登录。"
           }
         }
       }
@@ -526,6 +718,12 @@
             "state" : "translated",
             "value" : "“%@” is already completed."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”已完成。"
+          }
         }
       }
     },
@@ -542,6 +740,12 @@
             "state" : "translated",
             "value" : "“%@” is already open again."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”已重新打开。"
+          }
         }
       }
     },
@@ -557,6 +761,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“Complete Task” is an action in the Shortcuts app: it marks a task as done without opening the app, and its result offers Reopen. Your open tasks also appear in Spotlight: search for a title and tap it to open the task."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“完成任务”是“快捷指令” App 中的一个操作：它无需打开应用即可将任务标记为已完成，其结果还提供“重新打开”。你的未完成任务也会出现在聚焦搜索中：搜索标题并轻点即可打开该任务。"
           }
         }
       }

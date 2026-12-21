@@ -14,6 +14,12 @@
             "state" : "translated",
             "value" : "Close"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭"
+          }
         }
       }
     },
@@ -46,6 +52,12 @@
             "state" : "translated",
             "value" : "Hide from Menu Bar"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从菜单栏中隐藏"
+          }
         }
       }
     },
@@ -61,6 +73,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Dayline"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 Dayline"
           }
         }
       }
@@ -78,6 +96,12 @@
             "state" : "translated",
             "value" : "Open Dayline to add tasks"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 快速输入"
+          }
         }
       }
     },
@@ -93,6 +117,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quick Entry"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速输入"
           }
         }
       }
@@ -110,6 +140,12 @@
             "state" : "translated",
             "value" : "Quick Entry adds tasks to your OpenTodo account."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速输入会将任务添加到你的 OpenTodo 账户。"
+          }
         }
       }
     },
@@ -126,6 +162,12 @@
             "state" : "translated",
             "value" : "Show Quick Entry in Menu Bar"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在菜单栏中显示快速输入"
+          }
         }
       }
     },
@@ -141,6 +183,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sign in to Dayline first"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先登录 Dayline"
           }
         }
       }

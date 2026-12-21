@@ -16,6 +16,12 @@
             "state" : "translated",
             "value" : "New Task in Dayline"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Dayline 中新建任务"
+          }
         }
       }
     }

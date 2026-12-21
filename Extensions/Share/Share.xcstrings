@@ -14,6 +14,12 @@
             "state" : "translated",
             "value" : "Cancel"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
         }
       }
     },
@@ -30,6 +36,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copied"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已拷贝"
           }
         }
       }
@@ -48,6 +60,12 @@
             "state" : "translated",
             "value" : "Copy Text"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拷贝文本"
+          }
         }
       }
     },
@@ -63,6 +81,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inbox"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收件箱"
           }
         }
       }
@@ -81,6 +105,12 @@
             "state" : "translated",
             "value" : "Not Saved"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未存储"
+          }
         }
       }
     },
@@ -96,6 +126,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not Signed In"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未登录"
           }
         }
       }
@@ -114,6 +150,12 @@
             "state" : "translated",
             "value" : "Notes"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备注"
+          }
         }
       }
     },
@@ -129,6 +171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nothing to Save"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有可存储的内容"
           }
         }
       }
@@ -146,6 +194,12 @@
             "state" : "translated",
             "value" : "Open Dayline First"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先打开 Dayline"
+          }
         }
       }
     },
@@ -161,6 +215,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Dayline and sign in to save tasks from other apps."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请打开 Dayline 并登录，以便从其他应用存储任务。"
           }
         }
       }
@@ -178,6 +238,12 @@
             "state" : "translated",
             "value" : "Dayline adds it to your Inbox and syncs it when it next runs."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 会将其添加到收件箱，并在下次运行时同步。"
+          }
         }
       }
     },
@@ -194,6 +260,12 @@
             "state" : "translated",
             "value" : "Dayline can save text and web pages as tasks."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 可以将文本和网页存储为任务。"
+          }
         }
       }
     },
@@ -209,6 +281,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline was updated. Open it once, then share again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 已更新。请先打开一次，然后再次共享。"
           }
         }
       }
@@ -227,6 +305,12 @@
             "state" : "translated",
             "value" : "Save"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存储"
+          }
         }
       }
     },
@@ -243,6 +327,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Save as Task"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存储为任务"
           }
         }
       }
@@ -261,6 +351,12 @@
             "state" : "translated",
             "value" : "Save to"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存储到"
+          }
         }
       }
     },
@@ -277,6 +373,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shorten to Fit"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缩短以适应"
           }
         }
       }
@@ -295,6 +397,12 @@
             "state" : "translated",
             "value" : "Shortening keeps the beginning of the text. Copy it first to keep all of it."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缩短会保留文本的开头部分。若要保留全部内容，请先拷贝。"
+          }
         }
       }
     },
@@ -311,6 +419,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The notes are too long to sync."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备注过长，无法同步。"
           }
         }
       }
@@ -329,6 +443,12 @@
             "state" : "translated",
             "value" : "The signed-in account changed while this was open, so nothing was saved. Copy the text, then share again."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此页面打开期间登录的账户发生了变化，因此没有存储任何内容。请拷贝文本，然后再次共享。"
+          }
         }
       }
     },
@@ -344,6 +464,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The task could not be saved. Try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法存储任务。请重试。"
           }
         }
       }
@@ -362,6 +488,12 @@
             "state" : "translated",
             "value" : "The text was shortened."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文本已缩短。"
+          }
         }
       }
     },
@@ -378,6 +510,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The title and notes are too long to sync."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标题和备注过长，无法同步。"
           }
         }
       }
@@ -396,6 +534,12 @@
             "state" : "translated",
             "value" : "The title is too long to sync."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标题过长，无法同步。"
+          }
         }
       }
     },
@@ -412,6 +556,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Title"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标题"
           }
         }
       }

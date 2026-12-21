@@ -14,6 +14,12 @@
             "state" : "translated",
             "value" : "Labels: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标签：%@"
+          }
         }
       }
     },
@@ -29,6 +35,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No label matches “%@”."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有与“%@”匹配的标签。"
           }
         }
       }
@@ -46,6 +58,12 @@
             "state" : "translated",
             "value" : "Remove labels"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除标签"
+          }
         }
       }
     },
@@ -61,6 +79,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%1$@” matches several labels: %2$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@”匹配多个标签：%2$@。"
           }
         }
       }
@@ -78,6 +102,12 @@
             "state" : "translated",
             "value" : "Project unavailable"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "项目不可用"
+          }
         }
       }
     },
@@ -93,6 +123,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This project is unavailable. Choose another project or Inbox."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此项目不可用。请选择其他项目或收件箱。"
           }
         }
       }
@@ -110,6 +146,12 @@
             "state" : "translated",
             "value" : "This section is unavailable. Choose another project or Inbox."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此分区不可用。请选择其他项目或收件箱。"
+          }
         }
       }
     },
@@ -125,6 +167,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Collapsed"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已收起"
           }
         }
       }
@@ -142,6 +190,12 @@
             "state" : "translated",
             "value" : "Expanded"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已展开"
+          }
         }
       }
     },
@@ -157,6 +211,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A finished draft couldn't be removed. It may appear again after a restart."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法移除已完成的草稿。重新启动后它可能会再次出现。"
           }
         }
       }
@@ -174,6 +234,12 @@
             "state" : "translated",
             "value" : "A task can be in one project only."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一个任务只能属于一个项目。"
+          }
         }
       }
     },
@@ -189,6 +255,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加"
           }
         }
       }
@@ -206,6 +278,12 @@
             "state" : "translated",
             "value" : "Add Task"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加任务"
+          }
         }
       }
     },
@@ -221,6 +299,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add Task, %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加任务，%@"
           }
         }
       }
@@ -238,6 +322,12 @@
             "state" : "translated",
             "value" : "Add to"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加到"
+          }
         }
       }
     },
@@ -253,6 +343,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add to: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加到：%@"
           }
         }
       }
@@ -270,6 +366,12 @@
             "state" : "translated",
             "value" : "Added to %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已添加到%@"
+          }
         }
       }
     },
@@ -285,6 +387,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Added to Inbox"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已添加到收件箱"
           }
         }
       }
@@ -302,6 +410,12 @@
             "state" : "translated",
             "value" : "Added “%1$@” to %2$@."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已将“%1$@”添加到%2$@。"
+          }
         }
       }
     },
@@ -317,6 +431,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Added “%1$@” to %2$@ for %3$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已将“%1$@”添加到%2$@，日期为%3$@。"
           }
         }
       }
@@ -334,6 +454,12 @@
             "state" : "translated",
             "value" : "Added “%@” to the Inbox."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已将“%@”添加到收件箱。"
+          }
         }
       }
     },
@@ -349,6 +475,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Added “%@”."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已添加“%@”。"
           }
         }
       }
@@ -366,6 +498,12 @@
             "state" : "translated",
             "value" : "Added, due %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已添加，%@ 到期"
+          }
         }
       }
     },
@@ -381,6 +519,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adds a task to Dayline without opening the app."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无需打开应用即可向 Dayline 添加任务。"
           }
         }
       }
@@ -398,6 +542,12 @@
             "state" : "translated",
             "value" : "An earlier draft can't be read. It's kept until you discard it."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取之前的草稿。在你丢弃之前它会被保留。"
+          }
         }
       }
     },
@@ -413,6 +563,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancel"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
           }
         }
       }
@@ -430,6 +586,12 @@
             "state" : "translated",
             "value" : "Close"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭"
+          }
         }
       }
     },
@@ -445,6 +607,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't add the task. Open Dayline and try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法添加任务。请打开 Dayline 后重试。"
           }
         }
       }
@@ -462,6 +630,12 @@
             "state" : "translated",
             "value" : "Couldn't save the task"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法存储任务"
+          }
         }
       }
     },
@@ -477,6 +651,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't undo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法撤销"
           }
         }
       }
@@ -494,6 +674,12 @@
             "state" : "translated",
             "value" : "Date"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日期"
+          }
         }
       }
     },
@@ -509,6 +695,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Discard"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "丢弃"
           }
         }
       }
@@ -526,6 +718,12 @@
             "state" : "translated",
             "value" : "Discard Earlier Draft"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "丢弃之前的草稿"
+          }
         }
       }
     },
@@ -541,6 +739,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Discard the earlier draft?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要丢弃之前的草稿吗？"
           }
         }
       }
@@ -558,6 +762,12 @@
             "state" : "translated",
             "value" : "Discard this task?"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要丢弃此任务吗？"
+          }
         }
       }
     },
@@ -573,6 +783,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Due Date"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到期日期"
           }
         }
       }
@@ -590,6 +806,12 @@
             "state" : "translated",
             "value" : "Due date: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到期日期：%@"
+          }
         }
       }
     },
@@ -605,6 +827,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Due date: none"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到期日期：无"
           }
         }
       }
@@ -622,6 +850,12 @@
             "state" : "translated",
             "value" : "Inbox"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收件箱"
+          }
         }
       }
     },
@@ -637,6 +871,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Keep Editing"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "继续编辑"
           }
         }
       }
@@ -654,6 +894,12 @@
             "state" : "translated",
             "value" : "Keep “%@” as text"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将“%@”保留为文本"
+          }
         }
       }
     },
@@ -669,6 +915,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New Task"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新任务"
           }
         }
       }
@@ -686,6 +938,12 @@
             "state" : "translated",
             "value" : "No Priority"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无优先级"
+          }
         }
       }
     },
@@ -701,6 +959,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No project matches “%@”."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有与“%@”匹配的项目。"
           }
         }
       }
@@ -718,6 +982,12 @@
             "state" : "translated",
             "value" : "Opens Dayline with a new task ready to type."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 Dayline 并准备好输入新任务。"
+          }
         }
       }
     },
@@ -733,6 +1003,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Priority"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "优先级"
           }
         }
       }
@@ -750,6 +1026,12 @@
             "state" : "translated",
             "value" : "Priority %lld"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "优先级 %lld"
+          }
         }
       }
     },
@@ -765,6 +1047,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Project"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "项目"
           }
         }
       }
@@ -782,6 +1070,12 @@
             "state" : "translated",
             "value" : "Project: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "项目：%@"
+          }
         }
       }
     },
@@ -794,6 +1088,12 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ramble"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ramble"
@@ -814,6 +1114,12 @@
             "state" : "translated",
             "value" : "Ramble is coming"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ramble 即将推出"
+          }
         }
       }
     },
@@ -829,6 +1135,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recognised from “%@”"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从“%@”中识别"
           }
         }
       }
@@ -846,6 +1158,12 @@
             "state" : "translated",
             "value" : "Remove due date"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除到期日期"
+          }
         }
       }
     },
@@ -861,6 +1179,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remove priority"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除优先级"
           }
         }
       }
@@ -878,6 +1202,12 @@
             "state" : "translated",
             "value" : "Remove project"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除项目"
+          }
         }
       }
     },
@@ -893,6 +1223,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retry"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重试"
           }
         }
       }
@@ -910,6 +1246,12 @@
             "state" : "translated",
             "value" : "Speak several tasks at once and review them before they're saved. This placeholder only shows where Ramble will start."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一次说出多个任务，并在存储前检查它们。此占位内容仅用于展示 Ramble 将从哪里开始。"
+          }
         }
       }
     },
@@ -925,6 +1267,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Task name"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任务名称"
           }
         }
       }
@@ -942,6 +1290,12 @@
             "state" : "translated",
             "value" : "That project is in another account or was picked in an older version. Pick the project again."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该项目属于另一个账户，或是在旧版本中选取的。请重新选取项目。"
+          }
         }
       }
     },
@@ -957,6 +1311,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The task can't be saved as it is."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此任务无法按当前内容存储。"
           }
         }
       }
@@ -974,6 +1334,12 @@
             "state" : "translated",
             "value" : "The task needs a title."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任务需要一个标题。"
+          }
         }
       }
     },
@@ -989,6 +1355,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This draft couldn't be stored on the device. Your text stays here while Dayline is open."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法将此草稿存储到设备上。在 Dayline 打开期间，你的文本会保留在这里。"
           }
         }
       }
@@ -1006,6 +1378,12 @@
             "state" : "translated",
             "value" : "Title"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标题"
+          }
         }
       }
     },
@@ -1021,6 +1399,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Undo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "撤销"
           }
         }
       }
@@ -1038,6 +1422,12 @@
             "state" : "translated",
             "value" : "What's the task?"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要做什么？"
+          }
         }
       }
     },
@@ -1053,6 +1443,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You can only view “%@”, not add tasks to it."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你只能查看“%@”，无法向其中添加任务。"
           }
         }
       }
@@ -1070,6 +1466,12 @@
             "state" : "translated",
             "value" : "Your earlier draft can be read again. It opens after this task."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "之前的草稿可以再次读取。它会在此任务之后打开。"
+          }
         }
       }
     },
@@ -1085,6 +1487,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your text is kept."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的文本会被保留。"
           }
         }
       }
@@ -1102,6 +1510,12 @@
             "state" : "translated",
             "value" : "Your text is kept. Add tries again."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的文本会被保留。点按“添加”可重试。"
+          }
         }
       }
     },
@@ -1117,6 +1531,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "for %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到%@"
           }
         }
       }
@@ -1134,6 +1554,12 @@
             "state" : "translated",
             "value" : "to %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到%@"
+          }
         }
       }
     },
@@ -1149,6 +1575,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "to Inbox"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到收件箱"
           }
         }
       }
@@ -1166,6 +1598,12 @@
             "state" : "translated",
             "value" : "to Today"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到今天"
+          }
         }
       }
     },
@@ -1181,6 +1619,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%1$@” matches several projects: %2$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@”匹配多个项目：%2$@。"
           }
         }
       }
@@ -1198,6 +1642,12 @@
             "state" : "translated",
             "value" : "Include Time"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "包含时间"
+          }
         }
       }
     },
@@ -1213,6 +1663,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Keep the due date's time, also midnight. Off adds the task for the whole day."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保留到期日期中的时间（包括午夜）。关闭后，任务将作为全天任务添加。"
           }
         }
       }
@@ -1230,6 +1686,12 @@
             "state" : "translated",
             "value" : "Added “%1$@” for %2$@."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已添加“%1$@”，日期为%2$@。"
+          }
         }
       }
     },
@@ -1245,6 +1707,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The selected text goes into the task's notes."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所选文本会放入任务的备注中。"
           }
         }
       }
@@ -1262,6 +1730,12 @@
             "state" : "translated",
             "value" : "The selected text goes into the task's notes, shortened: a note holds at most 64 KB."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所选文本会放入任务的备注中，但会被缩短：一条备注最多容纳 64 KB。"
+          }
         }
       }
     },
@@ -1277,6 +1751,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remove notes"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除备注"
           }
         }
       }

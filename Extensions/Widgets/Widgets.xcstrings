@@ -14,6 +14,12 @@
             "state" : "translated",
             "value" : "%lld more"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还有 %lld 项"
+          }
         }
       }
     },
@@ -29,6 +35,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Account"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "账户"
           }
         }
       }
@@ -46,6 +58,12 @@
             "state" : "translated",
             "value" : "Add Task"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加任务"
+          }
         }
       }
     },
@@ -61,6 +79,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "As of %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "截至%@"
           }
         }
       }
@@ -79,6 +103,12 @@
             "state" : "translated",
             "value" : "Buy milk"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "买牛奶"
+          }
         }
       }
     },
@@ -96,6 +126,12 @@
             "state" : "translated",
             "value" : "Call the plumber"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "给水管工打电话"
+          }
         }
       }
     },
@@ -111,6 +147,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Complete Task"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成任务"
           }
         }
       }
@@ -128,6 +170,12 @@
             "state" : "translated",
             "value" : "Reopen Task"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新打开任务"
+          }
         }
       }
     },
@@ -143,6 +191,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Complete “%@”"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成“%@”"
           }
         }
       }
@@ -160,6 +214,12 @@
             "state" : "translated",
             "value" : "Completed"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成"
+          }
         }
       }
     },
@@ -175,6 +235,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mark Task as Not Done"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将任务标记为未完成"
           }
         }
       }
@@ -192,6 +258,12 @@
             "state" : "translated",
             "value" : "Mark “%@” as not done"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将“%@”标记为未完成"
+          }
         }
       }
     },
@@ -207,6 +279,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New Task"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新任务"
           }
         }
       }
@@ -224,6 +302,12 @@
             "state" : "translated",
             "value" : "Open Dayline to show Today here."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 Dayline 以在这里显示“今天”。"
+          }
         }
       }
     },
@@ -240,6 +324,12 @@
             "state" : "translated",
             "value" : "Open the app to update Today."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开应用以更新“今天”。"
+          }
         }
       }
     },
@@ -255,6 +345,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opens Dayline with a new task ready to type."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 Dayline 并准备好输入新任务。"
           }
         }
       }
@@ -273,6 +369,12 @@
             "state" : "translated",
             "value" : "Plan the week"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "规划本周"
+          }
         }
       }
     },
@@ -288,6 +390,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Repeats"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重复"
           }
         }
       }
@@ -305,6 +413,12 @@
             "state" : "translated",
             "value" : "Shows today's tasks and lets you complete them."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示今天的任务，并让你直接完成它们。"
+          }
         }
       }
     },
@@ -320,6 +434,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sign in to Dayline to see Today."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录 Dayline 以查看“今天”。"
           }
         }
       }
@@ -337,6 +457,12 @@
             "state" : "translated",
             "value" : "Task"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任务"
+          }
         }
       }
     },
@@ -352,6 +478,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Today"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
           }
         }
       }
@@ -369,6 +501,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Water the plants"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "给植物浇水"
           }
         }
       }

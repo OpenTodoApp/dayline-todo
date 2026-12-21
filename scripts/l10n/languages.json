@@ -32,28 +32,16 @@
       "App/Shared/CalendarEvents/CalendarEvents.xcstrings",
       "App/Shared/Filters/Filters.xcstrings",
       "App/Shared/Help/Help.xcstrings",
-      "App/Shared/Intents/Intents.xcstrings",
       "App/Shared/Notifications/LocationReminders.xcstrings",
       "App/Shared/Notifications/NotificationBell.xcstrings",
       "App/Shared/Notifications/Reminders.xcstrings",
       "App/Shared/Notifications/TeamNotifications.xcstrings",
-      "App/Shared/QuickAdd/Intents/AppShortcuts.xcstrings",
-      "App/Shared/QuickAdd/QuickAdd.xcstrings",
       "App/Shared/Reporting/Reporting.xcstrings",
       "App/Shared/SignIn/AccountUnlock.xcstrings",
       "App/Shared/SignIn/SignIn.xcstrings",
       "App/Shared/Structure/Structure.xcstrings",
-      "App/Shared/Sync/Sync.xcstrings",
       "App/Shared/Teams/Teams.xcstrings",
-      "App/Shared/Trash/Trash.xcstrings",
-      "App/Shared/Workspaces/Workspaces.xcstrings",
-      "App/iOS/QuickActions/QuickActions.xcstrings",
-      "App/macOS/QuickEntry/QuickEntry.xcstrings",
-      "App/macOS/ServicesMenu.xcstrings",
-      "Extensions/Share/Share.xcstrings",
-      "Extensions/Shared/Extensions.xcstrings",
-      "Extensions/WatchComplication/WatchComplication.xcstrings",
-      "Extensions/Widgets/Widgets.xcstrings"
+      "App/Shared/Trash/Trash.xcstrings"
     ]
   }
 }
