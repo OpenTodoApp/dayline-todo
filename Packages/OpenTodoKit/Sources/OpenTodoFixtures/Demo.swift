@@ -18,9 +18,13 @@ public enum DemoLanguage: String, CaseIterable, Sendable {
     case brazilianPortuguese = "pt-BR"
     case japanese = "ja"
     case korean = "ko"
+    case traditionalChinese = "zh-Hant"
+    case arabic = "ar"
+    case hindi = "hi"
 
     /// The demo for an interface in `locale`, or English when the demo isn't written in it.
-    /// Chinese has to be in simplified script.
+    /// Chinese follows its script: zh-CN and zh-SG read Simplified, zh-TW, zh-HK and zh-MO
+    /// Traditional Chinese.
     public init(locale: Locale) {
         let identifier = BundledLanguage.match(locale.language, in: Self.allCases.map(\.rawValue))
         self = identifier.flatMap { Self(rawValue: $0) } ?? .english
@@ -454,6 +458,97 @@ private struct DemoText {
             placeSearch = [
                 ("우체국", "예시시 예시로 1"), ("시장광장 우체국", "예시시 시장광장 3"), ("택배 보관함", "예시시 예시로 12"),
                 ("철물점", "예시시 견본대로 20"), ("원예 센터", "예시시 가상길 8"),
+            ]
+        case .traditionalChinese:
+            visit = "造訪 Caschys Blog"
+            read = "在 Caschys Blog 上讀一篇文章"
+            google = "在 Google 上將 Caschys Blog 設為偏好來源"
+            social = "在社群媒體上追蹤 Caschys Blog"
+            review = "下次購物前先讀一篇評測"
+            rss = "在 RSS 閱讀器中訂閱 Caschys Blog"
+            latestArticles = "最新文章"
+            chooseSource = "選擇來源"
+            reviews = "評測"
+            rssFeed = "RSS 訂閱源"
+            home = "家裡"
+            tasks = [
+                .buyMilk: "買牛奶", .renewPassport: "換發護照", .callPlumber: "打電話請水電師傅修廚房漏水的水龍頭",
+                .packGymBag: "整理健身包", .dentist: "看牙醫", .libraryBooks: "去圖書館還書", .waterPlants: "幫花澆水",
+            ]
+            taskLocations = [.renewPassport: "護照申辦櫃台", .libraryBooks: "圖書館"]
+            labels = [.errands: "外出辦事", .phone: "電話", .waiting: "等待別人回覆"]
+            places = [
+                .postOffice: ("郵局", "範例市範例路 1 號"), .gym: ("健身房", "範例市樣板街 5 號"),
+                .office: ("辦公室", "範例市虛構大道 10 號"), .oldFlat: ("舊公寓", "範例市想像巷 7 號"),
+            ]
+            placeSearch = [
+                ("郵局", "範例市範例路 1 號"), ("市場廣場郵局", "範例市市場廣場 3 號"), ("包裹寄物櫃", "範例市範例路 12 號"),
+                ("五金行", "範例市樣板路 20 號"), ("園藝中心", "範例市虛構大道 8 號"),
+            ]
+        case .arabic:
+            visit = "زيارة Caschys Blog"
+            read = "قراءة مقال على Caschys Blog"
+            google = "إضافة Caschys Blog كمصدر مفضّل على Google"
+            social = "متابعة Caschys Blog على وسائل التواصل الاجتماعي"
+            review = "قراءة مراجعة قبل عملية الشراء القادمة"
+            rss = "إضافة Caschys Blog إلى قارئ RSS"
+            latestArticles = "أحدث المقالات"
+            chooseSource = "اختيار المصدر"
+            reviews = "المراجعات"
+            rssFeed = "موجز RSS"
+            home = "المنزل"
+            tasks = [
+                .buyMilk: "شراء الحليب", .renewPassport: "تجديد جواز السفر",
+                .callPlumber: "الاتصال بالسبّاك بسبب تسرّب صنبور المطبخ", .packGymBag: "تجهيز حقيبة النادي الرياضي",
+                .dentist: "موعد طبيب الأسنان", .libraryBooks: "إعادة الكتب إلى المكتبة", .waterPlants: "سقي النباتات",
+            ]
+            taskLocations = [.renewPassport: "مكتب الجوازات", .libraryBooks: "المكتبة"]
+            labels = [.errands: "مهام خارجية", .phone: "مكالمات", .waiting: "بانتظار رد من الآخرين"]
+            places = [
+                .postOffice: ("مكتب البريد", "شارع المثال 1، مدينة النموذج"),
+                .gym: ("النادي الرياضي", "جادة العيّنة 5، مدينة النموذج"),
+                .office: ("المكتب", "طريق الافتراض 10، مدينة النموذج"),
+                .oldFlat: ("الشقة القديمة", "زقاق الخيال 7، مدينة النموذج"),
+            ]
+            placeSearch = [
+                ("مكتب البريد", "شارع المثال 1، مدينة النموذج"),
+                ("مكتب بريد ساحة السوق", "ساحة السوق 3، مدينة النموذج"),
+                ("خزانة الطرود", "شارع المثال 12، مدينة النموذج"),
+                ("متجر الأدوات", "جادة العيّنة 20، مدينة النموذج"),
+                ("مشتل الحدائق", "طريق الافتراض 8، مدينة النموذج"),
+            ]
+        case .hindi:
+            visit = "Caschys Blog पर जाना"
+            read = "Caschys Blog पर एक लेख पढ़ना"
+            google = "Google पर Caschys Blog को पसंदीदा स्रोत के रूप में जोड़ना"
+            social = "सोशल मीडिया पर Caschys Blog को फ़ॉलो करना"
+            review = "अगली ख़रीदारी से पहले एक रिव्यू पढ़ना"
+            rss = "Caschys Blog को अपने RSS रीडर में जोड़ना"
+            latestArticles = "नवीनतम लेख"
+            chooseSource = "स्रोत चुनें"
+            reviews = "रिव्यू"
+            rssFeed = "RSS फ़ीड"
+            home = "घर"
+            tasks = [
+                .buyMilk: "दूध ख़रीदना", .renewPassport: "पासपोर्ट रिन्यू करवाना",
+                .callPlumber: "रसोई के टपकते नल के लिए प्लंबर को फ़ोन करना", .packGymBag: "जिम बैग तैयार करना",
+                .dentist: "डेंटिस्ट का अपॉइंटमेंट", .libraryBooks: "लाइब्रेरी में किताबें लौटाना",
+                .waterPlants: "पौधों को पानी देना",
+            ]
+            taskLocations = [.renewPassport: "पासपोर्ट कार्यालय", .libraryBooks: "लाइब्रेरी"]
+            labels = [.errands: "बाहर के काम", .phone: "फ़ोन", .waiting: "दूसरों के जवाब की प्रतीक्षा"]
+            places = [
+                .postOffice: ("डाकघर", "उदाहरण मार्ग 1, नमूना नगर"),
+                .gym: ("जिम", "नमूना मार्ग 5, नमूना नगर"),
+                .office: ("ऑफ़िस", "काल्पनिक मार्ग 10, नमूना नगर"),
+                .oldFlat: ("पुराना फ़्लैट", "कल्पना गली 7, नमूना नगर"),
+            ]
+            placeSearch = [
+                ("डाकघर", "उदाहरण मार्ग 1, नमूना नगर"),
+                ("बाज़ार चौक डाकघर", "बाज़ार चौक 3, नमूना नगर"),
+                ("पार्सल लॉकर", "उदाहरण मार्ग 12, नमूना नगर"),
+                ("हार्डवेयर की दुकान", "नमूना मार्ग 20, नमूना नगर"),
+                ("गार्डन सेंटर", "काल्पनिक मार्ग 8, नमूना नगर"),
             ]
         }
     }

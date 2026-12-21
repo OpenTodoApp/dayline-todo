@@ -17,9 +17,13 @@ public enum HelpLanguage: String, CaseIterable, Sendable {
     case brazilianPortuguese = "pt-BR"
     case japanese = "ja"
     case korean = "ko"
+    case traditionalChinese = "zh-Hant"
+    case arabic = "ar"
+    case hindi = "hi"
 
     /// The language for an interface in `locale`, or English when Help isn't written in it.
-    /// Chinese has to be in simplified script.
+    /// Chinese follows its script: zh-CN and zh-SG read Simplified, zh-TW, zh-HK and zh-MO
+    /// Traditional Chinese.
     public init(locale: Locale) {
         let identifier = BundledLanguage.match(locale.language, in: Self.allCases.map(\.rawValue))
         self = identifier.flatMap { Self(rawValue: $0) } ?? .english
