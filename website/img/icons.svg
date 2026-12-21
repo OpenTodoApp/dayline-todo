@@ -2,6 +2,7 @@
   <symbol id="replayicon" viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 1 1 1 7M4 4v6h6" /></symbol>
   <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></symbol>
   <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></symbol>
   <symbol id="play" viewBox="0 0 24 24">
     <circle cx="12" cy="12" r="10" />
     <path d="m10 8 6 4-6 4Z" fill="currentColor" stroke-width="1" />
