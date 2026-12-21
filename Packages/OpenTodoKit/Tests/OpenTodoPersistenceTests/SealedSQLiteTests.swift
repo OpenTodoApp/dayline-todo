@@ -23,6 +23,23 @@ struct SealedSQLiteTests {
         }
     }
 
+    @Test("The latest edit is searchable on disk immediately after each sealed transaction")
+    func searchAcrossReopens() async throws {
+        var fixture = try Fixture()
+        defer { fixture.cleanUp() }
+        var store = try fixture.open()
+        for title in ["cobalt", "orchid"] {
+            try await store.write { tx in
+                try tx.upsertTask(TaskItem(id: "sample", title: title, createdAt: Date()))
+            }
+            store = try fixture.open()
+            let matches = try await store.searchSnapshot(title)
+            #expect(matches.map(\.id) == ["sample"])
+        }
+        let obsolete = try await store.searchSnapshot("cobalt")
+        #expect(obsolete.isEmpty)
+    }
+
     #if os(macOS)
     /// Run separately to keep the process high-water mark comparable across runs.
     @Test(

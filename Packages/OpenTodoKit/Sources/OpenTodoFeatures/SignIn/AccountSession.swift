@@ -27,7 +27,7 @@ package struct OpenedRepository: Sendable {
     /// The session calls it once, also for a database whose opening it no longer wants.
     /// `nil` for ordinary sessions.
     package var close: (@Sendable () async -> Void)?
-    #if DEBUG && canImport(CryptoKit) && canImport(CommonCrypto)
+    #if canImport(CryptoKit) && canImport(CommonCrypto)
     /// The account's encrypted session (``EncryptedSessionOptIn``); `nil` for ordinary ones.
     var encryptedSession: EncryptedSessionTransport?
     var disclosurePrompt: SharedDisclosurePrompt?
@@ -51,7 +51,8 @@ package struct OpenedRepository: Sendable {
         -> OpenedRepository
     {
         let repository = try LiveRepository.open(
-            databaseAt: url, client: client, userID: userID.flatMap { $0.isEmpty ? nil : UserID($0) })
+            databaseAt: url, client: client.requiringOrdinaryAccount(userID: userID),
+            userID: userID.flatMap { $0.isEmpty ? nil : UserID($0) })
         return OpenedRepository(
             repository: repository, sync: .live(repository),
             live: .live(client: client, engine: repository.syncEngine),
@@ -185,16 +186,16 @@ public final class AccountSession {
     /// The account the UI shows.
     public private(set) var account: StoredAccount?
     /// Whether the widgets, extensions and other system surfaces may read and show the
-    /// account's content (issue #81). Fixed for the session's lifetime and fail closed:
-    /// ``AccountContentExposure/restricted`` for every account and state of a Debug session
-    /// that opens encrypted sessions (``EncryptedSessionOptIn``), including before the
-    /// server says whether an account is encrypted; ``AccountContentExposure/allowed``
-    /// otherwise, as before.
-    public let contentExposure: AccountContentExposure
-    /// Where the open account's encrypted session stands (issue #81, Debug only); `nil` for
+    /// account's content. Read this before publishing a changed repository, including
+    /// on reauthentication. Debug isolation applies to the whole launch.
+    public var contentExposure: AccountContentExposure {
+        account?.account.encryptionEnabled == true ? .restricted : launchExposure
+    }
+    private let launchExposure: AccountContentExposure
+    /// Where the open account's encrypted session stands (issue #81); `nil` for
     /// ordinary sessions and while no repository is open.
     public private(set) var encryptedSessionStatus: EncryptedSessionStatus?
-    #if DEBUG && canImport(CryptoKit) && canImport(CommonCrypto)
+    #if canImport(CryptoKit) && canImport(CommonCrypto)
     public private(set) var disclosurePrompt: SharedDisclosurePrompt?
     /// Presentation identity only. No account data is displayed in the paused banner.
     public private(set) var blockedEditID: UUID?
@@ -309,7 +310,7 @@ public final class AccountSession {
         channels = AccountSyncChannels(transport: transport, sync: sync ?? SyncScheduler(), live: live)
         self.manager = manager
         self.opener = opener
-        self.contentExposure = contentExposure
+        self.launchExposure = contentExposure
         let current = manager.currentAccount
         account = current
         if !manager.isStoreAvailable { storageProblem = .registry }
@@ -423,7 +424,7 @@ public final class AccountSession {
     /// The signed-in account's saves in ``extensionContainer``, whether or not its database
     /// is open; `nil` without a container or an account.
     var extensionSaves: ExtensionSaves? {
-        guard let extensionContainer, let account else { return nil }
+        guard contentExposure == .allowed, let extensionContainer, let account else { return nil }
         return ExtensionSaves(
             container: extensionContainer, accountID: account.id.rawValue,
             ledgerFile: manager.dataFolder(for: account.id)?.extensionCommandLedger)
@@ -651,6 +652,29 @@ public final class AccountSession {
         recheckIsDue = false
         channels.resume()
         defer { refreshStorageNotice() }
+        if stored.id == account?.id, stored.account.encryptionEnabled == true,
+            account?.account.encryptionEnabled != true, launchExposure == .allowed
+        {
+            // A reauthentication may report encryption enabled in the web app. Never
+            // retry the ordinary outbox through the previous transport in that case.
+            let ordinary = repository as? LiveRepository
+            account = stored
+            let stopping = close()
+            enqueue { [weak self] in
+                await stopping.finish()
+                do {
+                    try await ordinary?.closeForUpgrade()
+                } catch {
+                    if self?.account?.id == stored.id {
+                        self?.setDatabaseUnavailable(DatabaseUnavailable(.openFailed))
+                    }
+                    return
+                }
+                guard self?.account?.id == stored.id else { return }
+                self?.open(stored)
+            }
+            return
+        }
         if stored.id == account?.id, opened != nil || opening != nil {
             // The client asks for the credentials with every request, so a database that is
             // still being opened for this account goes on with the new ones too.
@@ -776,7 +800,7 @@ public final class AccountSession {
             let session = AccountSyncSession(
                 owner: account.id, opened: opened, channels: channels)
             running = session
-            #if DEBUG && canImport(CryptoKit) && canImport(CommonCrypto)
+            #if canImport(CryptoKit) && canImport(CommonCrypto)
             // Before the app hears of the repository and before the launch trigger, so what
             // follows the account sees the status and no status is missed.
             disclosurePrompt = opened.disclosurePrompt
@@ -824,7 +848,7 @@ public final class AccountSession {
     private func close() -> ClosedAccount {
         let closeOpened = running?.opened.close
         let closed = ClosedAccount(sync: running?.stop(), opening: opening?.task, closeOpened: closeOpened)
-        #if DEBUG && canImport(CryptoKit) && canImport(CommonCrypto)
+        #if canImport(CryptoKit) && canImport(CommonCrypto)
         opened?.encryptedSession?.unlocking?.recovery.invalidate()
         blockedEditID = nil
         disclosurePrompt?.close()
@@ -867,8 +891,8 @@ public final class AccountSession {
     }
 }
 
-#if DEBUG && canImport(CryptoKit) && canImport(CommonCrypto)
-// Development only (issue #81): the open account's encrypted session.
+#if canImport(CryptoKit) && canImport(CommonCrypto)
+// The open account’s encrypted session (issue #81).
 extension AccountSession {
     /// Look up the task only once the user asks to review this particular edit.
     public func reviewBlockedEdit(_ id: UUID) async -> BlockedEditReview? {

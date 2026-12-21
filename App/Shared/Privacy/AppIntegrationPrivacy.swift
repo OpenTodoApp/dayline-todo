@@ -7,10 +7,9 @@ import OpenTodoModel
 /// (``QuickAddIntentBridge``), local notifications, the badge and location reminders
 /// (``AppReminders``), and on iPhone the Watch (``PhoneWatchLink``).
 ///
-/// `AppAccounts.connect()` applies `.unknown` before connecting the integrations for
-/// the entire opt-in Debug session. No account can export decrypted content yet.
-/// Other launches keep `.legacy`. Apply future account-specific grants before
-/// the integrations follow the account and revoke them on lock or sign-out.
+/// Apply the policy before connecting any integration, including when a new
+/// sign-in changes the encryption state. Encrypted accounts keep `.unknown`
+/// even after unlocking. Ordinary accounts use `.legacy`.
 @MainActor
 enum AppIntegrationPrivacy {
     /// The policy last applied; ``IntegrationPrivacy/legacy`` until the session applies one.

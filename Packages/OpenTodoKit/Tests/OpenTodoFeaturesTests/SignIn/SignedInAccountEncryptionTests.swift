@@ -78,7 +78,7 @@ struct SignedInAccountEncryptionTests {
     }
 
     @Test("A stored account list of an earlier build decodes with an unknown flag")
-    func legacyList() throws {
+    @MainActor func legacyList() throws {
         let list = try JSONDecoder().decode(AccountList.self, from: Data(SignInKeptTests.listFromBuild1345.utf8))
         let account = try #require(list.accounts.first)
         #expect(account.account.encryptionEnabled == nil)

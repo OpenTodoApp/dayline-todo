@@ -174,13 +174,18 @@ final class AppAccounts {
     /// Watch command): App Intents, Quick Add's draft and the Watch link follow the account
     /// (issue #123), and the network path reaches the sync triggers.
     func connect() {
-        // The opt-in database may contain decrypted registers, even before its first
+        // The encrypted account database may contain decrypted registers, even before its first
         // exchange. Withhold all integration reads and writes for the whole session.
         AppIntegrationPrivacy.apply(session?.contentExposure == .restricted ? .unknown : .legacy)
         // Reminder notifications and the background refresh (issue #156). The signposts in
         // here say where the launch's time goes (issue #414, `LaunchSignpost`).
         LaunchSignpost.interval("LaunchReminders") { AppReminders.shared.connect(session: session) }
         session?.onRepositoryChange = { [weak self] repository in
+            // The profile can change on sign-in or reauthentication. Publish the policy
+            // before any integration follows a newly opened repository.
+            if let session = self?.session {
+                AppIntegrationPrivacy.apply(session.contentExposure == .restricted ? .unknown : .legacy)
+            }
             self?.undoScope.invalidate()
             self?.undoScope = RepositoryUndoScope()
             self?.onboarding.accountChanged(isSignedIn: repository != nil)
@@ -451,7 +456,7 @@ final class AppAccounts {
             #endif
             // The sign-out and account-switch questions count what the Share extension and
             // the widgets saved for the account and the app has not taken in (audit 1).
-            if session.contentExposure == .allowed { session.extensionContainer = AppGroup.container }
+            session.extensionContainer = AppGroup.container
             // Shown only while the live repository is not open (it never holds data).
             let empty = FixtureRepository(projects: [], tasks: [])
             let onboarding = OnboardingLaunchOptions.current.makeModel(

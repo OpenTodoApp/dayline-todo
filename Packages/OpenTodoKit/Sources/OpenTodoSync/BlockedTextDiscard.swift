@@ -1,4 +1,4 @@
-#if DEBUG && canImport(CryptoKit)
+#if canImport(CryptoKit)
 import CryptoKit
 import Foundation
 import OpenTodoAPI

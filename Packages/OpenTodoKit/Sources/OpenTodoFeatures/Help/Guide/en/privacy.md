@@ -18,7 +18,7 @@ Dayline talks to the server you connect, and to no service of its own. There is 
 
 If your server is behind Cloudflare, the connection runs through Cloudflare. Whoever runs your server can have access to what is stored on it.
 
-## If you use end-to-end encryption
+## Encrypted accounts in version 1.0
 
 Dayline can't unlock encrypted text. It shows a placeholder for protected task titles, notes, project names, section names and label names. You can still change a due date or complete a task if you have permission.
 

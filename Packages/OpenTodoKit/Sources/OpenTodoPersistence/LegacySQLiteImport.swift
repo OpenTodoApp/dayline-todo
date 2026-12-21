@@ -1,4 +1,4 @@
-#if DEBUG && canImport(Darwin)
+#if canImport(Darwin)
 import Foundation
 import GRDB
 import OpenTodoModel
@@ -56,8 +56,8 @@ extension SQLiteLocalStore {
     /// The most bytes a legacy image may have (the sealed store's limit).
     static let legacyImportLimit = 32 * 1024 * 1024
 
-    /// Debug only, for an explicitly opted-in migration of a legacy plaintext account
-    /// database into the sealed store. Checks `bytes` entirely in memory and returns a
+    /// Convert a returning account or an explicitly selected Debug database.
+    /// Checks `bytes` entirely in memory and returns a
     /// writable in-memory queue holding a page-for-page copy: every row, the device ID,
     /// the outbox, drafts, sync metadata and the FTS index stay as they were. The
     /// returned queue uses ``configuration(restricted:)`` with `restricted: true`.
@@ -76,8 +76,8 @@ extension SQLiteLocalStore {
     /// - `integrity_check` reports `ok`, `foreign_key_check` nothing, and the FTS5
     ///   `integrity-check` passes;
     /// - exactly one `sync_state` row with a non-empty device ID;
-    /// - `sync_meta` records `account_user_id` as a BLOB equal to `expectedUser`
-    ///   (non-empty), and `requires_encrypted_sync` as the BLOB `01`.
+    /// - a Debug import has a matching user and encrypted-sync marker. For a registered
+    ///   ordinary account, the marker must be absent and any saved user must match.
     ///
     /// The caller guarantees the bytes come from a regular owner-only file with no
     /// sidecars, and handles opt-in, keys, persistence and file replacement.
@@ -100,7 +100,9 @@ extension SQLiteLocalStore {
     ///   with ``LegacySQLiteImportFailure/copyFailed``.
     /// - The caller's `bytes` are not zeroed. The header-checked copy is zeroed after
     ///   loading; SQLite's read-only buffer is freed, not zeroed.
-    static func importLegacy(_ bytes: Data, expectedUser: String) throws -> DatabaseQueue {
+    static func importLegacy(_ bytes: Data, expectedUser: String, upgradeAccount: Bool = false) throws
+        -> DatabaseQueue
+    {
         var image = try LegacyImage.checkedHeader(bytes)
         guard !expectedUser.isEmpty else { throw LegacySQLiteImportFailure.accountMismatch }
 
@@ -126,7 +128,7 @@ extension SQLiteLocalStore {
         try source.read { db in
             try LegacyImage.checkSchema(db)
             try LegacyImage.checkIntegrity(db)
-            try LegacyImage.checkContents(db, expectedUser: expectedUser)
+            try LegacyImage.checkContents(db, expectedUser: expectedUser, upgradeAccount: upgradeAccount)
         }
 
         let destination: DatabaseQueue
@@ -260,7 +262,7 @@ private enum LegacyImage {
         }
     }
 
-    static func checkContents(_ db: Database, expectedUser: String) throws {
+    static func checkContents(_ db: Database, expectedUser: String, upgradeAccount: Bool) throws {
         let deviceIDs: [String?]
         let user: Row?
         let marker: Row?
@@ -273,9 +275,17 @@ private enum LegacyImage {
             throw Failure.integrityFailed
         }
         guard deviceIDs.count == 1, let id = deviceIDs[0], !id.isEmpty else { throw Failure.missingDeviceID }
+        // An ordinary 1.0 account records its verified ID in the registry. Only
+        // accounts that learned it later also have an ID inside SQLite. An explicit
+        // Debug import still requires both records and the encryption marker.
+        if upgradeAccount {
+            guard marker == nil else { throw Failure.markerMissing }
+            if user == nil { return }
+        }
         guard let user, (user["type"] as String?) == "blob", (user["value"] as Data?) == Data(expectedUser.utf8) else {
             throw Failure.accountMismatch
         }
+        if upgradeAccount { return }
         guard let marker, (marker["type"] as String?) == "blob", (marker["value"] as Data?) == Data([1]) else {
             throw Failure.markerMissing
         }

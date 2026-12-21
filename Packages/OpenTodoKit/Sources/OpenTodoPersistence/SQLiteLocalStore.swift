@@ -48,6 +48,13 @@ public final class SQLiteLocalStore: LocalStore {
         try self.init(fileURL: fileURL, faultInjector: nil)
     }
 
+    /// End access to an ordinary database before converting it. Even if a view retains
+    /// the old repository, no reader may hold its WAL open across replacement.
+    package func closeForUpgrade() throws {
+        reminderObservation.cancel()
+        try writer.close()
+    }
+
     /// A store in a private in-memory SQLite database (tests, previews).
     public static func inMemory() throws -> SQLiteLocalStore {
         try SQLiteLocalStore(writer: DatabaseQueue(configuration: configuration()), faultInjector: nil)

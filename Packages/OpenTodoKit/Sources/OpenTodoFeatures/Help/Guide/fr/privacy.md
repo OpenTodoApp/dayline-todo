@@ -18,7 +18,7 @@ Dayline communique avec le serveur que vous connectez, et avec aucun service qui
 
 Si votre serveur est derrière Cloudflare, la connexion passe par Cloudflare. La personne qui gère votre serveur peut avoir accès à ce qui y est stocké.
 
-## Si vous utilisez le chiffrement de bout en bout
+## Comptes chiffrés dans la version 1.0
 
 Dayline ne peut pas déverrouiller le texte chiffré. Il affiche un texte de remplacement pour les titres de tâches, notes, noms de projets, noms de sections et noms d’étiquettes protégés. Vous pouvez quand même changer une date ou terminer une tâche si vous en avez l’autorisation.
 

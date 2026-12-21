@@ -126,8 +126,8 @@ public enum LiveAccounts {
             contentExposure: opensEncryptedSessions ? .restricted : .allowed
         ) { account, client, databaseURL in
             guard let databaseURL else { throw AccountStorageError.registry }
-            #if DEBUG && canImport(CryptoKit) && canImport(CommonCrypto)
-            if opensEncryptedSessions {
+            #if canImport(CryptoKit) && canImport(CommonCrypto)
+            if opensEncryptedSessions || account.account.encryptionEnabled == true {
                 // Every reopen checks the account folder again and tightens the store's
                 // sidecars and drafts before SQLite touches them.
                 try EncryptedSessionStorage.prepareAccountFolder(forDatabaseAt: databaseURL)

@@ -6,7 +6,7 @@ import OpenTodoSync
 
 extension LiveRepository {
     /// Redoes an attempted confirmed shared creation after ``SharedCreationUndo`` took it back
-    /// with a deletion (issue #81, encrypted Debug sessions only).
+    /// with a deletion (issue #81, encrypted sessions only).
     ///
     /// The task comes back only after a fresh, explicit confirmation of exactly the content
     /// that would be sent again (``SharedDisclosureRequest/Operation/createSharedTask(notes:)``

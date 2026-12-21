@@ -1,4 +1,4 @@
-#if DEBUG && canImport(CryptoKit) && canImport(Darwin)
+#if canImport(CryptoKit) && canImport(Darwin)
 import CryptoKit
 import Darwin
 import Foundation
@@ -8,24 +8,33 @@ import SQLite3
 import Synchronization
 
 extension SQLiteLocalStore {
-    /// For small, disposable encrypted-session accounts only. The database, temporary
+    /// For encrypted accounts within the image size limit. The database, temporary
     /// tables and rollback journal stay in memory. Persist a single authenticated image.
     /// Key management belongs to the account that owns this folder.
     package static func sealed(
         at url: URL, accountID: String, server: URL,
-        legacySHA256: String? = nil, expectedUser: String? = nil,
+        legacySHA256: String? = nil, expectedUser: String? = nil, upgradeAccount: Bool = false,
         loadKey: () throws -> Data?, saveKey: (Data) throws -> Void
     ) throws -> SQLiteLocalStore {
         do {
             return try SealedImage.exclusive(url) {
+                let stored = try loadKey()
+                let registered =
+                    upgradeAccount && legacySHA256 == nil
+                    && url.lastPathComponent == "store.sqlite"
+                    && url.deletingLastPathComponent().lastPathComponent == accountID
+                    && !accountID.isEmpty && expectedUser?.isEmpty == false && !server.absoluteString.isEmpty
+                if registered, stored == nil {
+                    try SealedImage.finishOrdinaryWAL(at: url)
+                }
                 let previous = try SealedImage.read(url)
                 let context = try JSONEncoder().encode(["dayline.sqlite.v1", accountID, server.absoluteString])
-                let stored = try loadKey()
                 let creation = InitialKey.prefix(context)
                 let staged = stored.flatMap { InitialKey.isStaged($0) ? $0 : nil }
                 if let previous, previous.starts(with: Data("SQLite format 3\0".utf8)) {
                     // A creation marker never authorizes reading a plaintext file.
-                    guard staged == nil, let legacySHA256, let expectedUser, !expectedUser.isEmpty,
+                    guard staged == nil, let expectedUser, !expectedUser.isEmpty,
+                        legacySHA256 != nil || registered,
                         !accountID.isEmpty, !server.absoluteString.isEmpty
                     else { throw SealedImage.failure }
                     return try migrateLegacy(
@@ -107,11 +116,11 @@ extension SQLiteLocalStore {
     /// Called only under the account directory lock, on an explicitly selected legacy
     /// image. There is no plaintext fallback for an account with an established key.
     private static func migrateLegacy(
-        _ bytes: Data, at url: URL, user: String, digest: String, context: Data,
+        _ bytes: Data, at url: URL, user: String, digest: String?, context: Data,
         stored: Data?, loadKey: () throws -> Data?, saveKey: (Data) throws -> Void
     ) throws -> SQLiteLocalStore {
         let hash = Data(CryptoKit.SHA256.hash(data: bytes))
-        guard hash.map({ String(format: "%02x", $0) }).joined() == digest else { throw SealedImage.failure }
+        if let digest, hash.map({ String(format: "%02x", $0) }).joined() != digest { throw SealedImage.failure }
         let binding = try JSONEncoder().encode([context, Data(user.utf8), hash])
         let prefix = SealedImage.pending + Data(CryptoKit.SHA256.hash(data: binding))
         let key: SymmetricKey
@@ -121,7 +130,17 @@ extension SQLiteLocalStore {
         } else {
             key = SymmetricKey(size: .bits256)
         }
-        let queue = try importLegacy(bytes, expectedUser: user)
+        let queue = try importLegacy(bytes, expectedUser: user, upgradeAccount: digest == nil)
+        if digest == nil {
+            // Conversion of a registered ordinary account. Preserve the cursor and all
+            // pending ops. Only the authenticated unlock can open old placeholders.
+            try queue.write { db in
+                let tx = SQLiteTransaction(db: db, faultInjector: nil, sealed: true)
+                try tx.setSyncMetadata(Data(user.utf8), for: "account_user_id")
+                try tx.setSyncMetadata(Data([1]), for: "requires_encrypted_sync")
+                try tx.setSyncMetadata(Data([1]), for: "open_encrypted_registers")
+            }
+        }
         let image = SealedImage(url: url, key: key, context: context, previous: bytes)
         let store = try SQLiteLocalStore(writer: queue, faultInjector: nil, prepareCommit: image.prepare)
         let sealed = try queue.read { try image.seal($0) }
@@ -133,7 +152,9 @@ extension SQLiteLocalStore {
         if stored == nil { try saveKey(pending) }
         guard try loadKey() == pending else { throw SealedImage.failure }
         try image.publish(sealed)
+        guard try SealedImage.read(url) == sealed else { throw SealedImage.failure }
         try saveKey(raw)
+        guard try loadKey() == raw else { throw SealedImage.failure }
         return store
     }
 }
@@ -148,7 +169,7 @@ private final class SealedImage: Sendable {
         bytes.count == pending.count + 64 && bytes.starts(with: pending)
     }
 
-    // Each write scales with the whole file. Bound transient allocations in this Debug path.
+    // Each write scales with the whole file. Bound transient allocations for large databases.
     static let limit = SQLiteLocalStore.legacyImportLimit
     let url: URL
     let key: SymmetricKey
@@ -170,6 +191,46 @@ private final class SealedImage: Sendable {
         defer { close(fd) }
         guard flock(fd, LOCK_EX) == 0 else { throw failure }
         return try body()
+    }
+
+    /// Only for a registered, previously ordinary database. SQLite must checkpoint
+    /// its own log and obtain exclusive access. Never remove sidecars ourselves.
+    static func finishOrdinaryWAL(at url: URL) throws {
+        var hasSidecars = false
+        for suffix in ["-wal", "-shm", "-journal"] {
+            var info = stat()
+            if lstat(url.path + suffix, &info) == -1, errno == ENOENT { continue }
+            guard suffix != "-journal", info.st_mode & S_IFMT == S_IFREG,
+                info.st_uid == geteuid(), info.st_nlink == 1
+            else { throw failure }
+            hasSidecars = true
+        }
+        guard hasSidecars else { return }
+        var info = stat()
+        guard lstat(url.path, &info) == 0, info.st_mode & S_IFMT == S_IFREG,
+            info.st_nlink == 1, info.st_uid == geteuid(), info.st_size >= 512, info.st_size <= limit
+        else { throw failure }
+        // Apple container paths can start with /var, a link to /private/var.
+        // Resolve only the parent. SQLite still rejects a linked final component.
+        guard let directory = realpath(url.deletingLastPathComponent().path, nil) else { throw failure }
+        defer { free(directory) }
+        let path = String(cString: directory) + "/" + url.lastPathComponent
+        var db: OpaquePointer?
+        let flags = SQLITE_OPEN_READWRITE | SQLITE_OPEN_NOFOLLOW
+        defer { sqlite3_close(db) }
+        guard sqlite3_open_v2(path, &db, flags, nil) == SQLITE_OK,
+            sqlite3_exec(db, "PRAGMA trusted_schema = OFF", nil, nil, nil) == SQLITE_OK
+        else { throw failure }
+        var persist: Int32 = 0
+        guard sqlite3_file_control(db, "main", SQLITE_FCNTL_PERSIST_WAL, &persist) == SQLITE_OK else {
+            throw failure
+        }
+        var statement: OpaquePointer?
+        defer { sqlite3_finalize(statement) }
+        guard sqlite3_prepare_v2(db, "PRAGMA journal_mode = DELETE", -1, &statement, nil) == SQLITE_OK,
+            sqlite3_step(statement) == SQLITE_ROW, let mode = sqlite3_column_text(statement, 0),
+            String(cString: mode) == "delete", sqlite3_step(statement) == SQLITE_DONE
+        else { throw failure }
     }
 
     static func read(_ url: URL) throws -> Data? {
@@ -251,6 +312,9 @@ private final class SealedImage: Sendable {
     /// Serialize while SQLite allows queries. The last observer publishes only at
     /// the commit hook. A failed replacement vetoes the in-memory transaction.
     func prepare(_ db: Database) throws {
+        // FTS5 can hold new terms outside the serialized pages until commit. A
+        // savepoint flushes those terms while the outer write can still roll back.
+        try db.execute(sql: "SAVEPOINT sealed_index; RELEASE sealed_index")
         let bytes = try seal(db)
         db.add(
             transactionObserver: Commit {

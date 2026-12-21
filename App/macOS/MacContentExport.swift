@@ -9,7 +9,7 @@ import OpenTodoModel
 /// It reads the account session's policy (``AppIntegrationPrivacy``), as the widgets,
 /// Spotlight and Siri do, and asks for no particular account: only a policy that discloses
 /// everything for any account (``IntegrationPrivacy/legacy``, every launch without an
-/// encrypted Debug session) lets the content out. A restricted session (`.unknown` for the
+/// encrypted session) lets the content out. A restricted session (`.unknown` for the
 /// whole session, locked, verifying or unlocked without an explicit grant) keeps it in the
 /// windows, so ordinary launches behave as before.
 @MainActor

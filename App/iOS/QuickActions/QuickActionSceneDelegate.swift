@@ -31,7 +31,6 @@ final class PhoneAppDelegate: NSObject, UIApplicationDelegate {
 /// Either way the window in use takes it, by the request window's rules.
 @MainActor
 final class QuickActionSceneDelegate: NSObject, UIWindowSceneDelegate {
-    #if DEBUG
     private let privacyCover = ScenePrivacyCover()
 
     func sceneWillResignActive(_ scene: UIScene) {
@@ -56,7 +55,6 @@ final class QuickActionSceneDelegate: NSObject, UIWindowSceneDelegate {
     func sceneDidDisconnect(_ scene: UIScene) {
         privacyCover.hide()
     }
-    #endif
 
     func scene(
         _ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions
@@ -94,7 +92,6 @@ final class QuickActionSceneDelegate: NSObject, UIWindowSceneDelegate {
     #endif
 }
 
-#if DEBUG
 /// Each scene covers its own windows, including presented sheets, before the
 /// system takes its switcher snapshot. The cover never takes keyboard focus.
 @MainActor
@@ -121,5 +118,4 @@ final class ScenePrivacyCover {
         window = nil
     }
 }
-#endif
 #endif

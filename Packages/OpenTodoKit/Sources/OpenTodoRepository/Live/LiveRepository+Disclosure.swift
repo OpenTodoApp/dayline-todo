@@ -4,7 +4,7 @@ import OpenTodoPersistence
 import OpenTodoSync
 
 /// What the user is asked to confirm before disclosing task content in plaintext to the
-/// members of a shared project (issue #81, opt-in encrypted Debug sessions only).
+/// members of a shared project (issue #81, encrypted sessions only).
 ///
 /// Every field binds the answer: the repository rebuilds the request in the write
 /// transaction that commits the move and refuses the move when anything differs (another
@@ -65,7 +65,7 @@ package enum SharedDisclosureError: Error, Hashable, Sendable {
     case inverseUnsupported
 }
 
-/// The confirmation an encrypted Debug session uses, with the account it confirms for.
+/// The confirmation an encrypted session uses, with the account it confirms for.
 /// Only ``LiveRepository/accountBound(store:accountID:client:userID:avatarFolder:options:clock:confirmDisclosure:transport:)``
 /// makes one, from the account its transport proved.
 package struct SharedDisclosureGate: Sendable {

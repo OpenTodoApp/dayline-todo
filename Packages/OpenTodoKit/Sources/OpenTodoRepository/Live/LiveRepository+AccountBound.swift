@@ -6,7 +6,7 @@ import OpenTodoPersistence
 import OpenTodoSync
 
 /// What a sync transport bound to one account may use of that account's own database
-/// (issue #81, the Debug integration of encrypted accounts). Only
+/// (issue #81, the integration of encrypted accounts). Only
 /// ``LiveRepository/accountBound(store:accountID:client:userID:avatarFolder:options:transport:)``
 /// makes one, on the store the repository opens, so its outbox and its binding can never
 /// name another database.
@@ -73,14 +73,14 @@ package struct AccountBoundDatabase: Sendable {
 }
 
 extension LiveRepository {
-    #if DEBUG && canImport(Darwin)
+    #if canImport(Darwin)
     /// Opens the account's sealed local database like ``open(databaseAt:client:clock:calendar:calendars:options:dayChanges:userID:)``,
     /// but every exchange goes through the transport `makeTransport` builds on this database
-    /// (issue #81, Debug only for now), and nothing else sends the account's content to the
+    /// (issue #81), and nothing else sends the account's content to the
     /// server: no occurrence actions, no Quick Add parsing and no place search. The server's
     /// version, the account (`GET /api/v1/me`) and profile pictures still use `client`.
     package static func openAccountBound(
-        databaseAt fileURL: URL, legacySHA256: String? = nil,
+        databaseAt fileURL: URL, legacySHA256: String? = nil, upgradeAccount: Bool = false,
         loadKey: () throws -> Data?, saveKey: (Data) throws -> Void,
         accountID: String,
         client: OpenTodoClient,
@@ -91,7 +91,8 @@ extension LiveRepository {
         try accountBound(
             store: try SQLiteLocalStore.sealed(
                 at: fileURL, accountID: accountID, server: client.server.baseURL,
-                legacySHA256: legacySHA256, expectedUser: userID?.rawValue, loadKey: loadKey, saveKey: saveKey),
+                legacySHA256: legacySHA256, expectedUser: userID?.rawValue, upgradeAccount: upgradeAccount,
+                loadKey: loadKey, saveKey: saveKey),
             accountID: accountID, client: client, userID: userID,
             avatarFolder: nil, confirmDisclosure: confirmDisclosure,
             transport: makeTransport)
@@ -115,10 +116,7 @@ extension LiveRepository {
         let database = AccountBoundDatabase(
             outbox: EncryptedOutbox(accountID: accountID, server: client.server.baseURL, store: store), store: store)
         let transport = try makeTransport(database)
-        var wasDiscarded: (@Sendable (CommandID) -> Bool)?
-        #if DEBUG
-        wasDiscarded = database.outbox.wasDiscarded
-        #endif
+        let wasDiscarded: @Sendable (CommandID) -> Bool = database.outbox.wasDiscarded
         return LiveRepository(
             store: store, transport: transport, versionCheck: client, clock: clock, options: options,
             dayChanges: nil, occurrences: nil, placeSearch: nil, quickAddParse: nil, identity: client, userID: userID,

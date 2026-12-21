@@ -18,7 +18,7 @@ O Dayline conversa com o servidor que você conecta e com nenhum serviço própr
 
 Se o seu servidor estiver atrás do Cloudflare, a conexão passa pelo Cloudflare. Quem mantém o seu servidor pode ter acesso ao que está guardado nele.
 
-## Se você usa criptografia de ponta a ponta
+## Contas criptografadas na versão 1.0
 
 O Dayline não consegue desbloquear texto criptografado. Ele mostra um marcador no lugar de títulos de tarefas, notas, nomes de projetos, nomes de seções e nomes de etiquetas protegidos. Você ainda pode alterar uma data de vencimento ou concluir uma tarefa se tiver permissão.
 

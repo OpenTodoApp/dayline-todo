@@ -5,9 +5,8 @@ import OpenTodoAPI
 import OpenTodoCredentials
 import OpenTodoSync
 
-/// One encrypted account, never the foreground selection. This transport is kept
-/// separate from normal sync until project scope and the remaining entry points
-/// (extensions, capture, moves) can all use the same policy.
+/// Uses the identity and outbox of one encrypted account for both unlock and sync.
+/// A change of foreground selection cannot redirect an exchange.
 actor EncryptedAccountTransport: MembershipAwareTransport {
     enum Failure: Error, Equatable {
         case wrongAccount
@@ -30,18 +29,15 @@ actor EncryptedAccountTransport: MembershipAwareTransport {
     /// This session's claim on the account's key: a newer session of the account, or a
     /// sign-out, expires it (``ContentKeyLedger``).
     private let lease: ContentKeyLedger.Lease
-    #if DEBUG
     nonisolated let recovery = BlockedEditRecovery()
-    #endif
     private var generation = UUID() {
         didSet {
-            #if DEBUG
             recovery.invalidate()
-            #endif
         }
     }
     var sessionID: UUID { generation }
     nonisolated let intentAccount: SharedIntentAccount
+    private var checkedPlaceholders = false
     private var closed = false
     // A failed Keychain deletion must still prevent this session from resuming.
     private var explicitlyLocked = false
@@ -148,7 +144,6 @@ actor EncryptedAccountTransport: MembershipAwareTransport {
         return stored
     }
 
-    #if DEBUG
     /// Never reuse a previous dialog, even if a retry paused for the same reason.
     func discardBlockedEdit(_ id: UUID) async throws -> Bool {
         let ticket = generation
@@ -162,7 +157,6 @@ actor EncryptedAccountTransport: MembershipAwareTransport {
             recovery.current?.id == id && ledger.isCurrent(lease)
         }
     }
-    #endif
 
     func exchange(_ request: SyncRequest) async throws -> SyncResponse {
         try await exchange(request, observation: nil, session: generation)
@@ -172,11 +166,15 @@ actor EncryptedAccountTransport: MembershipAwareTransport {
         -> SyncResponse
     {
         try check(ticket)
-        #if DEBUG
         let attempt = recovery.invalidate()
-        #endif
         let saved = try storedKey()
         guard try await version(ticket) == saved.version else { throw Failure.profileChanged }
+        let exchange = EncryptedExchange(cipher: try EncryptedContent(key: SymmetricKey(data: saved.key)))
+        if !checkedPlaceholders {
+            try await outbox.openPlaceholders(user: user, exchange: exchange)
+            try check(ticket)
+            checkedPlaceholders = true
+        }
         let authorization = try await outbox.authorizeShared(request, user: user, observation: observation)
         try check(ticket)
         guard authorization.isAuthorized else {
@@ -188,7 +186,6 @@ actor EncryptedAccountTransport: MembershipAwareTransport {
             {
                 throw SyncPreflightError.refreshMemberships
             }
-            #if DEBUG
             // A local recovery option must never make this request eligible for upload.
             if let observation, authorization.refused == [.projectRevoked],
                 authorization.refusals.count == 1, authorization.resolution.isResolved
@@ -200,12 +197,10 @@ actor EncryptedAccountTransport: MembershipAwareTransport {
                     recovery.offer(proposal, attempt: attempt, version: saved.version)
                 }
             }
-            #endif
             throw EncryptedExchange.Failure.unresolvedScope
         }
         let current = try storedKey()
         guard current.version == saved.version, current.key == saved.key else { throw Failure.profileChanged }
-        let exchange = EncryptedExchange(cipher: try EncryptedContent(key: SymmetricKey(data: current.key)))
         let encrypted: SyncRequest
         do {
             encrypted = try exchange.sending(request, scope: authorization.exchangeScope(for:))
@@ -215,13 +210,11 @@ actor EncryptedAccountTransport: MembershipAwareTransport {
                 request, user: user, exchange: exchange, observation: observation)
             try check(ticket)
             if replaced { throw SyncPreflightError.supersededOversizedText }
-            #if DEBUG
             // A failed review preflight must not mask the original sync error.
             if let proposal = try? await outbox.prepareDiscard(request, user: user, exchange: exchange) {
                 try check(ticket)
                 recovery.offer(proposal, attempt: attempt, version: current.version)
             }
-            #endif
             throw EncryptedExchange.Failure.valueTooLarge
         }
         try check(ticket)

@@ -18,7 +18,7 @@ Dayline spricht mit dem Server, den du verbindest, und mit keinem eigenen Dienst
 
 Steht dein Server hinter Cloudflare, läuft die Verbindung über Cloudflare. Wer deinen Server betreibt, kann Zugriff auf das haben, was dort gespeichert ist.
 
-## Wenn du Ende-zu-Ende-Verschlüsselung nutzt
+## Verschlüsselte Konten in Version 1.0
 
 Dayline kann verschlüsselte Texte nicht entsperren. Für geschützte Aufgabentitel, Notizen und Namen von Projekten, Abschnitten und Labels siehst du einen Platzhalter. Mit den passenden Rechten kannst du weiterhin ein Fälligkeitsdatum ändern oder eine Aufgabe erledigen.
 

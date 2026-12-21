@@ -4,7 +4,7 @@ import OpenTodoAPI
 import OpenTodoModel
 
 /// A wire copy of an exchange. The offline queue retains the original values and op IDs.
-/// Keep this opt-in until the repository can prove scope for every operation in a batch.
+/// The repository must prove scope for every operation in a batch.
 package struct EncryptedExchange: Sendable {
     package enum Scope: Sendable {
         case personal
@@ -124,23 +124,26 @@ package struct EncryptedExchange: Sendable {
     /// (including future encrypted content) survive in their original wire form.
     package func receiving(_ response: SyncResponse) throws -> SyncResponse {
         var copy = response
-        copy.ops = try response.ops.map { op in
-            guard case .string(let envelope) = op.value, envelope.hasPrefix("enc:") else { return op }
-            let field = Field(op)
-            guard field != .unsupported, field != .metadata else { return op }
-            guard let text = try? cipher.open(envelope, for: op) else { throw Failure.invalidResponse }
-            var local = op
-            if field == .object {
-                guard let decoded = try? JSONDecoder().decode(JSONValue.self, from: Data(text.utf8)),
-                    case .object = decoded
-                else { throw Failure.invalidResponse }
-                local.value = decoded
-            } else {
-                local.value = .string(text)
-            }
-            return local
-        }
+        copy.ops = try response.ops.map(openValue)
         return copy
+    }
+
+    /// The same authenticated decoding for a received op and a stored 1.0 placeholder.
+    func openValue(_ op: SyncOp) throws -> SyncOp {
+        guard case .string(let envelope) = op.value, envelope.hasPrefix("enc:") else { return op }
+        let field = Field(op)
+        guard field != .unsupported, field != .metadata else { return op }
+        guard let text = try? cipher.open(envelope, for: op) else { throw Failure.invalidResponse }
+        var local = op
+        if field == .object {
+            guard let decoded = try? JSONDecoder().decode(JSONValue.self, from: Data(text.utf8)),
+                case .object = decoded
+            else { throw Failure.invalidResponse }
+            local.value = decoded
+        } else {
+            local.value = .string(text)
+        }
+        return local
     }
 }
 #endif

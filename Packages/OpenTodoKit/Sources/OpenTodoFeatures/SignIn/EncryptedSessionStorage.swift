@@ -1,11 +1,11 @@
-#if DEBUG && canImport(CryptoKit) && canImport(CommonCrypto)
+#if canImport(CryptoKit) && canImport(CommonCrypto)
 import Foundation
 
 #if canImport(Darwin)
 import Darwin
 #endif
 
-/// The on-disk hardening of the Debug `EncryptedSessions` folder (issue #81): the account
+/// On-disk protection for encrypted accounts and the Debug `EncryptedSessions` folder (issue #81): the account
 /// list, each account's sealed database and any legacy SQLite files and
 /// sidecars, drafts and ledgers. No cryptography of its own, only Apple
 /// file APIs:

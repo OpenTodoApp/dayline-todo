@@ -9,7 +9,7 @@ public enum AccountContentExposure: Hashable, Sendable {
     /// content, whether or not the account turns out to be encrypted or is unlocked.
     case restricted
 
-    /// An opt-in session may already have decrypted rows on disk while the
+    /// An encrypted session may already have decrypted rows on disk while the
     /// database opens. Require a verified state before mounting the task views.
     public func showsAccountContent(at status: EncryptedSessionStatus?) -> Bool {
         if case let .transferPaused(reason) = status { return reason != .invalidResponse }
@@ -17,8 +17,8 @@ public enum AccountContentExposure: Hashable, Sendable {
     }
 }
 
-/// Where the open account's encrypted session stands (issue #81). Only Debug builds open
-/// one, and only when asked to (``LiveAccounts``); ``AccountSession/encryptedSessionStatus``
+/// Where the open account's encrypted session stands (issue #81). See ``LiveAccounts``.
+/// ``AccountSession/encryptedSessionStatus``
 /// is `nil` otherwise.
 public enum EncryptedSessionStatus: Hashable, Sendable {
     /// Why nothing of the account syncs until a new session opens it.

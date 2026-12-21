@@ -8,7 +8,6 @@ import OpenTodoModel
 /// the web app, and an injected, local action turns it into the account's content key.
 ///
 /// Staged: no production screen shows it yet, and the app's sign-in never creates one.
-/// The view is only built in Debug until encrypted sync is proven safe.
 ///
 /// A pure state machine over ``Prepare``: views bind to ``passphrase`` and ``recoveryKey``,
 /// call ``submit()``, ``cancel()``, ``switchAccount(to:)`` and ``dismiss()``, and show

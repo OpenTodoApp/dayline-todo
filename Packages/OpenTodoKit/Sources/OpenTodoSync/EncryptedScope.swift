@@ -4,7 +4,7 @@ import OpenTodoModel
 import OpenTodoPersistence
 import Synchronization
 
-// Encrypted accounts only (issue #81). The staged transport checks the planned request
+// Encrypted accounts only (issue #81). The transport checks the planned request
 // against the same account's outbox on every exchange. Memberships are a local snapshot,
 // not consent to disclose a queued edit. The transport requires separate intent evidence.
 
@@ -480,6 +480,38 @@ package struct EncryptedOutbox: Sendable {
         self.store = store
     }
 
+    /// Upgrade cached 1.0 values once, without replaying older server history over
+    /// local edits. Failed authentication rolls back the rows, search and marker.
+    package func openPlaceholders(user: String, exchange: EncryptedExchange) async throws {
+        let marker = "open_encrypted_registers"
+        guard try await store.read({ tx in try tx.syncMetadata(marker) != nil }) else { return }
+        try await store.write { tx in
+            guard try tx.syncMetadata(marker) == Data([1]),
+                try tx.syncMetadata("requires_encrypted_sync") == Data([1]),
+                try tx.syncMetadata("account_user_id") == Data(user.utf8)
+            else { throw EncryptedExchange.Failure.invalidResponse }
+            let decoder = JSONDecoder()
+            var changed = Set<EntityRef>()
+            for var register in try tx.fieldRegisters() {
+                try Task.checkCancellation()
+                guard let text = try? decoder.decode(String.self, from: register.value), text.hasPrefix("enc:") else {
+                    continue
+                }
+                let op = SyncOp(
+                    id: "", entity: register.entity.kind.rawValue, entityId: register.entity.id,
+                    field: register.field, value: .string(text), ts: register.ts, device: register.device)
+                let local = try exchange.openValue(op)
+                guard local.value != op.value else { continue }
+                register.value = JSONCoding.encode(local.value)
+                try tx.writeFieldRegister(register)
+                changed.insert(register.entity)
+            }
+            _ = try ExchangeApplier.materialize(changed, purged: [], in: tx)
+            try Task.checkCancellation()
+            try tx.setSyncMetadata(nil, for: marker)
+        }
+    }
+
     /// Check the exact pending ops and scope evidence in one read transaction, after
     /// profile validation. An obsolete plan must not borrow a newer operation's scope.
     package func resolve(_ request: SyncRequest, user: String) async throws -> ScopeResolution {
@@ -583,7 +615,6 @@ package struct EncryptedOutbox: Sendable {
         }
     }
 
-    #if DEBUG
     /// Keep only command IDs for the lifetime of the account's undo history. SQLite
     /// keeps just the last 1,000 outcomes, and a later edit can change the row again.
     private final class Discards: Sendable {
@@ -713,7 +744,6 @@ package struct EncryptedOutbox: Sendable {
 
     /// Rolls a discard back when it stopped being current mid-transaction.
     private struct DiscardSuperseded: Error {}
-    #endif
 
     /// For a correction outside the planned batch only: both edits come from this device,
     /// are pending and individually personal; the request holds no shared op; nothing of the

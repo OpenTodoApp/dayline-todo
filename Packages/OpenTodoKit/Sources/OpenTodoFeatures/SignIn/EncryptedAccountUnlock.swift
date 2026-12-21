@@ -3,9 +3,8 @@ import Foundation
 import OpenTodoAPI
 import OpenTodoCredentials
 
-/// The staged connection from ``AccountUnlockModel`` to ``EncryptedAccountTransport``
-/// (issue #81). Internal and unused by the app: nothing creates it until encrypted sync is
-/// proven safe. It adds no cryptography; the transport derives, checks and stores the key.
+/// Connects the unlock form to the transport of the signed-in account.
+/// The transport derives, checks and stores the key.
 struct EncryptedAccountUnlock: Sendable {
     /// The transport of a signed-in account, or `nil` once it is gone.
     let transport: @Sendable (AccountID) async -> EncryptedAccountTransport?

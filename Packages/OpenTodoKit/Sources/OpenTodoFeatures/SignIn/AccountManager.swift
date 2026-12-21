@@ -830,6 +830,10 @@ public final class AccountManager: Sendable {
             environment: environment)
         do {
             let me = try await check.me()
+            // Token validity alone cannot resume an ordinary repository after a
+            // server-side encryption change. Sign-in must reopen it sealed.
+            if me.encryptionEnabled == true, stored.account.encryptionEnabled != true { return .rejected }
+            if let expected = stored.account.userID, let actual = me.user?.id, expected != actual { return .rejected }
             guard TokenScope(serverValue: me.auth?.scope ?? "").canSync else { return .rejected }
         } catch {
             let appError = LiveSignInService.appError(error)

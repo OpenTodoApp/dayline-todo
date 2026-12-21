@@ -1,4 +1,4 @@
-#if DEBUG && canImport(CryptoKit) && canImport(CommonCrypto)
+#if canImport(CryptoKit) && canImport(CommonCrypto)
 import Foundation
 import OpenTodoSync
 import Synchronization

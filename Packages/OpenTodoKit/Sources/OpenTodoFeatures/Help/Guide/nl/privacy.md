@@ -18,7 +18,7 @@ Dayline praat met de server die je verbindt, en met geen eigen dienst. Er is gee
 
 Staat je server achter Cloudflare, dan loopt de verbinding via Cloudflare. Wie je server beheert, kan toegang hebben tot wat erop is opgeslagen.
 
-## Als je end-to-end-versleuteling gebruikt
+## Versleutelde accounts in versie 1.0
 
 Dayline kan versleutelde tekst niet ontgrendelen. Het toont een plaatsaanduiding voor beveiligde taaktitels, notities, projectnamen, sectienamen en labelnamen. Je kunt nog steeds een vervaldatum wijzigen of een taak voltooien als je daar toestemming voor hebt.
 

@@ -18,7 +18,7 @@ Dayline se comunica con el servidor que conectas y con ningún servicio propio. 
 
 Si tu servidor está detrás de Cloudflare, la conexión pasa por Cloudflare. Quien gestiona tu servidor puede tener acceso a lo que se guarda en él.
 
-## Si usas cifrado de extremo a extremo
+## Cuentas cifradas en la versión 1.0
 
 Dayline no puede descifrar el texto cifrado. Muestra un marcador en lugar de los títulos de tareas, notas, nombres de proyectos, nombres de secciones y nombres de etiquetas protegidos. Aun así, puedes cambiar una fecha de vencimiento o completar una tarea si tienes permiso.
 

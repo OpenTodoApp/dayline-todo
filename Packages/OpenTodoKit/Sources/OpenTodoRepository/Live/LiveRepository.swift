@@ -249,7 +249,7 @@ public actor LiveRepository: Repository {
     /// never asks (tests of other parts).
     let identityTransport: (any AccountIdentityTransport)?
     /// Asks the user before a move discloses a task to a shared project (issue #81). Set
-    /// only for an opt-in encrypted Debug session; `nil` keeps every move as it was.
+    /// only for an encrypted session; `nil` keeps every move as it was.
     let disclosureGate: SharedDisclosureGate?
     /// Explicit discards remain final for the lifetime of this account’s undo history.
     private let wasDiscarded: (@Sendable (CommandID) -> Bool)?

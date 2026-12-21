@@ -1,6 +1,4 @@
-// Development only (issue #81): Release builds contain no encrypted session. Production
-// sessions keep their transport and placeholders (docs/1.1-development.md).
-#if DEBUG && canImport(CryptoKit) && canImport(CommonCrypto)
+#if canImport(CryptoKit) && canImport(CommonCrypto)
 import Foundation
 import OpenTodoAPI
 import OpenTodoCredentials
@@ -9,9 +7,10 @@ import OpenTodoRepository
 import OpenTodoSync
 import Synchronization
 
+#if DEBUG
 /// The Debug opt-in for encrypted account sessions (issue #81). Off unless the app is
 /// launched with ``argument``, for example from the Xcode scheme. Nothing stores it, and
-/// a Release build cannot turn it on: this type and everything it enables are left out.
+/// Release builds select the sealed repository from the verified account instead.
 public enum EncryptedSessionOptIn {
     /// The launch argument that opens the signed-in account through an encrypted session.
     public static let argument = "--encrypted-account-sessions"
@@ -33,7 +32,9 @@ public enum EncryptedSessionOptIn {
     public static func isRequested(arguments: [String]) -> Bool { arguments.contains(argument) }
 }
 
-/// The sync transport of an account opened with ``EncryptedSessionOptIn``: one per open
+#endif
+
+/// The sync transport of an encrypted account: one per open
 /// account, bound to that account, its server and its own database for the session's
 /// whole lifetime, and never to the foreground selection.
 ///
@@ -79,6 +80,7 @@ actor EncryptedSessionTransport: MembershipAwareTransport {
     private var block: EncryptedSessionStatus.Block?
     /// Set once the profile or a stored key showed the account as encrypted.
     private var knownEncrypted = false
+    private let encryptedLogin: Bool
 
     init(
         account: StoredAccount, client: OpenTodoClient, credentials: any CredentialStore,
@@ -95,6 +97,9 @@ actor EncryptedSessionTransport: MembershipAwareTransport {
         self.client = client
         self.credentials = credentials
         self.database = database
+        // A stored encrypted login never takes the ordinary path, even on its first
+        // exchange if the server now reports a disabled or missing encryption flag.
+        encryptedLogin = account.account.encryptionEnabled == true
         unlocking = try user.map { _ in
             try EncryptedAccountTransport(
                 account: account, client: client, credentials: credentials, outbox: database.outbox)
@@ -117,6 +122,7 @@ actor EncryptedSessionTransport: MembershipAwareTransport {
         let profile = try await verifiedProfile()
         try ensureOpen()
         guard profile.encryptionEnabled == true else {
+            if encryptedLogin { try stop(.encryptionChanged) }
             guard profile.encryptionEnabled == false || knownEncrypted else { throw Failure.unverified }
             return try await ordinaryExchange(request)
         }
@@ -293,15 +299,23 @@ extension OpenedRepository {
             throw EncryptedSessionTransport.Failure.blocked(.wrongAccount)
         }
         var made: EncryptedSessionTransport?
+        #if DEBUG
         let digest = try EncryptedSessionOptIn.legacyDigest(arguments: arguments, for: account.id)
-        if digest != nil {
+        let upgrading =
+            account.account.encryptionEnabled == true
+            && !EncryptedSessionOptIn.isRequested(arguments: arguments)
+        #else
+        let digest: String? = nil
+        let upgrading = account.account.encryptionEnabled == true
+        #endif
+        if digest != nil || upgrading {
             guard url.lastPathComponent == "store.sqlite",
                 url.deletingLastPathComponent().lastPathComponent == account.id.rawValue,
                 let user = account.account.userID, UserID(user).isWellFormed
             else { throw AccountStorageError.registry }
         }
         let repository = try LiveRepository.openAccountBound(
-            databaseAt: url, legacySHA256: digest,
+            databaseAt: url, legacySHA256: digest, upgradeAccount: upgrading,
             loadKey: {
                 guard let item = try credentials.credential(.databaseKey, for: account.id) else { return nil }
                 guard let data = Data(base64Encoded: item.value) else { throw CredentialStoreError.unreadable }

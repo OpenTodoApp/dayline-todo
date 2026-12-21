@@ -1,6 +1,3 @@
-// Development only (issue #81): Release builds leave the unlock flow out until encrypted
-// sync is proven safe. Nothing in the production sign-in presents it.
-#if DEBUG
 import Accessibility
 import OpenTodoDesignSystem
 import OpenTodoFeatures
@@ -249,8 +246,7 @@ private struct AccountUnlockFailureText {
 }
 
 /// Presents ``AccountUnlockView`` while the open account's encrypted session is locked
-/// (issue #81): only in Debug sessions launched with ``EncryptedSessionOptIn``, the only
-/// ones with an ``AccountSession/encryptedSessionStatus``. The model unlocks through the
+/// (issue #81). The model unlocks through the
 /// account's own session (``AccountSession/makeEncryptedUnlock()``), the transport its sync
 /// uses. Cancel leaves the account locked. The user can retry or sign out without
 /// revealing any cached rows. A sign-out, another
@@ -688,4 +684,3 @@ private enum EncryptedUnlockPresentation {
     return AccountUnlockView(model: model, accountName: "opentodo.example.com", onCancel: {}, onUnlocked: {})
         .task { await model.submit() }
 }
-#endif

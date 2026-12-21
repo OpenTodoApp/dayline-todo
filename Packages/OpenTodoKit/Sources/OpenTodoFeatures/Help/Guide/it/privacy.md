@@ -18,7 +18,7 @@ Dayline comunica con il server che colleghi e con nessun servizio proprio. Non e
 
 Se il tuo server è dietro Cloudflare, la connessione passa per Cloudflare. Chi gestisce il tuo server può avere accesso a ciò che vi è salvato.
 
-## Se usi la crittografia end-to-end
+## Account crittografati nella versione 1.0
 
 Dayline non può sbloccare il testo crittografato. Mostra un segnaposto al posto di titoli delle attività, note, nomi di progetti, nomi di sezioni e nomi di etichette protetti. Puoi comunque cambiare una data di scadenza o completare un’attività, se hai il permesso.
 

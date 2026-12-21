@@ -18,7 +18,7 @@ Dayline komunikuje się z serwerem, z którym się łączysz, i z żadną własn
 
 Jeśli serwer działa za Cloudflare, połączenie przechodzi przez Cloudflare. Osoba prowadząca Twój serwer może mieć dostęp do tego, co jest na nim przechowywane.
 
-## Jeśli używasz szyfrowania end-to-end
+## Zaszyfrowane konta w wersji 1.0
 
 Dayline nie może odszyfrować zaszyfrowanego tekstu. W miejscu chronionych tytułów zadań, notatek, nazw projektów, sekcji i etykiet pokazuje symbol zastępczy. Nadal możesz zmienić termin lub ukończyć zadanie, jeśli masz uprawnienia.
 

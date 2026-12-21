@@ -558,6 +558,20 @@ struct EncryptedAccountSessionTests {
         #expect(AccountContentExposure.restricted.showsAccountContent(at: .unlocked))
     }
 
+    @Test("A persisted encrypted login rejects a downgraded profile even before the first exchange")
+    func firstExchangeDowngrade() async throws {
+        let (store, request) = try await plannedStore()
+        var login = account()
+        login.account.encryptionEnabled = true
+        let (_, gate) = try openSession(store, profile: Self.ordinary, stored: login)
+        await #expect(throws: EncryptedSessionTransport.Failure.blocked(.encryptionChanged)) {
+            _ = try await gate.exchange(request)
+        }
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+        #expect(try await store.pendingOps(.all, limit: nil).count == 1)
+        #expect(try await store.syncCheckpoint().cursor == 9)
+    }
+
     @Test("Once the session saw encryption, a profile without it never syncs in plaintext")
     func noFallbackAfterEncryption() async throws {
         let (store, request) = try await plannedStore()
@@ -753,6 +767,33 @@ struct EncryptedAccountSessionLifecycleTests {
         #expect(session.contentExposure == .allowed)
         #expect(session.encryptedSessionStatus == nil)
         #expect(session.makeEncryptedUnlock() == nil)
+    }
+
+    @Test("Signing in again as an encrypted account changes the repository and privacy before publication")
+    func upgradedLogin() async throws {
+        defer { cleanUp() }
+        let manager = fixture.manager()
+        var login = signInResult(access: nil, userID: "u")
+        login.account.encryptionEnabled = false
+        let id = manager.store(login).account.id
+        var opened = [Bool]()
+        let session = session(manager) { account, _, _ in
+            opened.append(account.account.encryptionEnabled == true)
+            return OpenedRepository(repository: FixtureRepository(projects: [], tasks: []))
+        }
+        var published = [AccountContentExposure]()
+        session.onRepositoryChange = { [weak session] repository in
+            if repository != nil, let session { published.append(session.contentExposure) }
+        }
+        #expect(session.contentExposure == .allowed)
+        login.account.encryptionEnabled = true
+        session.gate.onSignedIn?(login)
+        #expect(await eventually { session.repository != nil && !session.isInTransition })
+        #expect(session.account?.id == id)
+        #expect(opened == [false, true])
+        #expect(published == [.restricted])
+        #expect(session.contentExposure == .restricted)
+        #expect(!session.contentExposure.showsAccountContent(at: nil))
     }
 
     @Test("An opt-in session is restricted for every account and state, also signed out")

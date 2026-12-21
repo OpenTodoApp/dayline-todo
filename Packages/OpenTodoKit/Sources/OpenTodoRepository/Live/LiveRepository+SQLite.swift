@@ -4,6 +4,11 @@ import OpenTodoModel
 import OpenTodoPersistence
 
 extension LiveRepository {
+    /// Stop the ordinary SQLite pool before reopening this same account encrypted.
+    package func closeForUpgrade() throws {
+        try (store as? SQLiteLocalStore)?.closeForUpgrade()
+    }
+
     /// Opens the app's database at `fileURL` (creating the file and its parent folder if
     /// needed) and returns a repository on it. The app wiring itself is WP-24.
     ///

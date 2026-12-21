@@ -9,7 +9,7 @@ import Observation
 ///
 /// - **Allowed** (every ordinary session): files in the account's ``AccountDataFolder``, as
 ///   before, so typed text survives the app being ended.
-/// - **Restricted** (a Debug session that opts in to encrypted sessions): memory only, for
+/// - **Restricted** (encrypted sessions): memory only, for
 ///   the lifetime of this account's session. Nothing is read from or written to the account's
 ///   folder, so text typed into an encrypted account never lands on disk in the clear, and a
 ///   plaintext draft an earlier, ordinary launch left there is neither shown nor overwritten.

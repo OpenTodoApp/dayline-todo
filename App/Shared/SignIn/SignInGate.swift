@@ -75,10 +75,8 @@ extension View {
     /// `requestSignOut(unsentChangeCount:)`.
     func signInGate(_ accounts: AppAccounts) -> some View {
         self
-            #if DEBUG
-        // Keep sign-out confirmation and credential renewal outside the locked content.
-        .modifier(EncryptedSessionUnlockHost(session: accounts.session))
-            #endif
+            // Keep sign-out confirmation and credential renewal outside the locked content.
+            .modifier(EncryptedSessionUnlockHost(session: accounts.session))
             .modifier(
                 SignInGate(
                     model: accounts.gate, accessLogin: accounts.accessLogin, browserLogin: accounts.browserLogin,
