@@ -101,9 +101,20 @@ package struct SharedIntent: Codable, Hashable, Sendable {
             && Self.digest(op.value) == valueDigest
     }
 
+    /// Lowercase hex, as `String(format: "%02x")` per byte wrote it, without formatting
+    /// 32 strings per op on every attempt.
     static func digest(_ value: Data) -> String {
-        CryptoKit.SHA256.hash(data: value).map { String(format: "%02x", $0) }.joined()
+        let hash = CryptoKit.SHA256.hash(data: value)
+        var hex: [UInt8] = []
+        hex.reserveCapacity(CryptoKit.SHA256.byteCount * 2)
+        for byte in hash {
+            hex.append(hexDigits[Int(byte >> 4)])
+            hex.append(hexDigits[Int(byte & 0x0F)])
+        }
+        return String(decoding: hex, as: UTF8.self)
     }
+
+    private static let hexDigits = Array("0123456789abcdef".utf8)
 
     fileprivate func sameRecord(as other: SharedIntent) -> Bool {
         opID == other.opID && entity == other.entity && field == other.field && valueDigest == other.valueDigest
@@ -444,9 +455,13 @@ package enum SharedIntentLedger {
             return SharedScopeAuthorization(ops: ops, resolution: resolution, refusals: refusals)
         }
         let contents = try contents(tx)
+        // Only the request's IDs are ever looked up: index (and detect duplicates of) those,
+        // not every op of a large outbox.
+        let requested = Set(ops.lazy.map(\.id))
         var queued: [String: PendingOp] = [:]
         var duplicated: Set<String> = []
-        for op in pending where queued.updateValue(op, forKey: op.id.rawValue) != nil {
+        for op in pending
+        where requested.contains(op.id.rawValue) && queued.updateValue(op, forKey: op.id.rawValue) != nil {
             duplicated.insert(op.id.rawValue)
         }
         let membership = try MembershipCheck(
@@ -454,18 +469,19 @@ package enum SharedIntentLedger {
 
         var refusals: [String: SharedScopeAuthorization.Refusal] = [:]
         for op in ops {
+            let decision = resolution.decision(for: op)
             let intent: SharedIntent?
             let sameAccount: Bool
             switch contents {
             case .none:
                 (intent, sameAccount) = (nil, true)
             case .unreadable:
-                if resolution.decision(for: op) == .shared { refusals[op.id] = .intentMissing }
+                if decision == .shared { refusals[op.id] = .intentMissing }
                 continue
             case .stored(let stored):
                 (intent, sameAccount) = (stored.intents[op.id], stored.account == account && account.isComplete)
             }
-            switch resolution.decision(for: op) {
+            switch decision {
             case .personal:
                 // Meant for sharing when written: sealing it now would change its audience
                 // without the user, and the edit has to be decided anew.

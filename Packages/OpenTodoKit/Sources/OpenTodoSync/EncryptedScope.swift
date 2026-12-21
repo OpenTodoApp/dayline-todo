@@ -161,6 +161,8 @@ package struct ScopeResolution: Sendable, Equatable {
 package enum EncryptedScopeResolver {
     /// The relationship fields read from the outbox.
     package static let evidenceFields: Set<String> = ["project_id", "parent_id", "task_id", "created_at"]
+    /// The kinds ``Run`` places by relationship or as the account's own.
+    private static let placedKinds: Set<String> = ["task", "section", "comment", "label", "place", "view"]
 
     /// - Parameter owner: the server user ID of the account whose request this is, as its
     ///   own sign-in and `GET /api/v1/me` proved it; never the foreground selection.
@@ -260,7 +262,7 @@ package enum EncryptedScopeResolver {
 
         private mutating func compute(_ entity: ScopeEntity) throws -> Decision {
             if entity.kind == "project" { return try project(entity) }
-            guard ["task", "section", "comment", "label", "place", "view"].contains(entity.kind) else {
+            guard EncryptedScopeResolver.placedKinds.contains(entity.kind) else {
                 return .blocked(.unsupportedEntity)
             }
             guard try isProven(entity) else { return .blocked(.ownershipNotProven) }
@@ -377,23 +379,38 @@ package enum EncryptedScopeResolver {
 
 /// Include every queued relationship, even held, failed or refused ones. A submitted
 /// value can also occur in the outbox. Identical links agree and conflicting ones block.
+///
+/// Built on every exchange from the whole outbox, so it only indexes the raw values of the
+/// relationship fields there (no copies: `Data` is shared with the ``PendingOp``). A value is
+/// decoded when the resolver asks for its entity, which is the request's entities and the
+/// ones they lead to, not the thousands of unrelated entities a large outbox may hold. The
+/// decoded values, their order and the reading of undecodable values are unchanged.
 package struct StoreScopeEvidence: ScopeEvidence {
     /// The key `AccountIdentity` (OpenTodoRepository) keeps the server user ID under.
     package static let accountUserIDKey = "account_user_id"
 
+    private struct Key: Hashable {
+        let entity: ScopeEntity
+        let field: String
+    }
+
     private let tx: any LocalStoreTransaction
-    private let queued: [ScopeEntity: [String: [JSONValue]]]
+    /// Raw queued values by entity and relationship field, in local order.
+    private let queued: [Key: [Data]]
 
     package init(_ tx: any LocalStoreTransaction, pending: [PendingOp]? = nil) throws {
         self.tx = tx
-        var queued: [ScopeEntity: [String: [JSONValue]]] = [:]
+        var queued: [Key: [Data]] = [:]
         for op in try pending ?? tx.pendingOps(.all, limit: nil)
         where EncryptedScopeResolver.evidenceFields.contains(op.field) {
             let entity = ScopeEntity(kind: op.entity.kind.rawValue, id: op.entity.id)
-            queued[entity, default: [:]][op.field, default: []].append(Self.decode(op.value))
+            queued[Key(entity: entity, field: op.field), default: []].append(op.value)
         }
         self.queued = queued
     }
+
+    /// The number of queued relationship values indexed (for tests).
+    var indexedValueCount: Int { queued.values.reduce(0) { $0 + $1.count } }
 
     package func storeAccountUserID() throws -> String? {
         guard let data = try tx.syncMetadata(Self.accountUserIDKey),
@@ -411,7 +428,7 @@ package struct StoreScopeEvidence: ScopeEvidence {
     }
 
     package func confirmedValue(of entity: ScopeEntity, field: String) throws -> JSONValue? {
-        try tx.fieldRegister(Self.reference(entity), field: field).map { Self.decode($0.value) }
+        try tx.fieldRegister(Self.reference(entity), field: field).map { Self.decode($0.value, with: JSONDecoder()) }
     }
 
     package func isConfirmed(_ entity: ScopeEntity) throws -> Bool {
@@ -419,7 +436,9 @@ package struct StoreScopeEvidence: ScopeEvidence {
     }
 
     package func queuedValues(of entity: ScopeEntity, field: String) throws -> [JSONValue] {
-        queued[entity]?[field] ?? []
+        guard let raw = queued[Key(entity: entity, field: field)] else { return [] }
+        let decoder = JSONDecoder()
+        return raw.map { Self.decode($0, with: decoder) }
     }
 
     private static func reference(_ entity: ScopeEntity) -> EntityRef {
@@ -427,8 +446,8 @@ package struct StoreScopeEvidence: ScopeEvidence {
     }
 
     /// A stored value that is not JSON reads as a malformed relationship, never as `null`.
-    private static func decode(_ data: Data) -> JSONValue {
-        (try? JSONDecoder().decode(JSONValue.self, from: data)) ?? .object(["undecodable": .bool(true)])
+    private static func decode(_ data: Data, with decoder: JSONDecoder) -> JSONValue {
+        (try? decoder.decode(JSONValue.self, from: data)) ?? .object(["undecodable": .bool(true)])
     }
 }
 
@@ -570,8 +589,7 @@ package struct EncryptedOutbox: Sendable {
     private static func isLaterCorrectionSafe(
         old: PendingOp, latest: PendingOp, edits: [PendingOp], op: SyncOp, replacement: SyncOp,
         request: SyncRequest, account: SharedIntentAccount,
-        verified: (resolution: ScopeResolution, pending: [PendingOp]),
-        in tx: any LocalStoreTransaction
+        verified: Verified, in tx: any LocalStoreTransaction
     ) throws -> Bool {
         let entity = old.entity
         guard old.status.isSendable, latest.status.isSendable, latest.attempts == 0,
@@ -583,9 +601,9 @@ package struct EncryptedOutbox: Sendable {
             guard other.device == request.device, latest.ts > other.ts, latest.register.wins(over: other.register)
             else { return false }
         }
-        let evidence = try StoreScopeEvidence(tx, pending: verified.pending)
+        // The same transaction and outbox as `verify`: its evidence still holds.
         for single in [op, replacement] {
-            let alone = try EncryptedScopeResolver.resolve([single], owner: account.user, evidence: evidence)
+            let alone = try EncryptedScopeResolver.resolve([single], owner: account.user, evidence: verified.evidence)
             guard alone.isResolved, alone.decision(for: single) == .personal,
                 alone.sharedProjects(for: ScopeEntity(single)).isEmpty
             else { return false }
@@ -601,9 +619,11 @@ package struct EncryptedOutbox: Sendable {
         return true
     }
 
+    private typealias Verified = (resolution: ScopeResolution, pending: [PendingOp], evidence: StoreScopeEvidence)
+
     private static func verify(
         _ request: SyncRequest, user: String, in tx: any LocalStoreTransaction
-    ) throws -> (resolution: ScopeResolution, pending: [PendingOp]) {
+    ) throws -> Verified {
         let checkpoint = try tx.syncCheckpoint()
         guard request.device == checkpoint.deviceID, request.cursor == checkpoint.cursor else {
             throw EncryptedExchange.Failure.unresolvedScope
@@ -630,7 +650,7 @@ package struct EncryptedOutbox: Sendable {
         }
         guard expected.isEmpty else { throw EncryptedExchange.Failure.unresolvedScope }
         let resolution = try EncryptedScopeResolver.resolve(request.ops, owner: user, evidence: evidence)
-        return (resolution, pending)
+        return (resolution, pending, evidence)
     }
 }
 #endif
