@@ -24,6 +24,17 @@ struct ProductNameTests {
         "API-Pfade von OpenTodo", "labels you create in OpenTodo", "Labels, die du in OpenTodo anlegst",
         "OpenTodo 服务器", "OpenTodo 网页版", "OpenTodo 账户", "OpenTodo 令牌", "OpenTodo 组织",
         "改编自 OpenTodo", "在浏览器中打开 OpenTodo", "在 OpenTodo 中创建",
+        "servidor OpenTodo", "servidores OpenTodo", "app web de OpenTodo", "cuenta de OpenTodo",
+        "token de OpenTodo", "API de OpenTodo", "organización OpenTodo", "adaptada de OpenTodo",
+        "abres OpenTodo en tu navegador", "Full access en OpenTodo", "espacios de trabajo en OpenTodo",
+        "etiquetas que crees en OpenTodo",
+        "serveur OpenTodo", "serveurs OpenTodo", "app web OpenTodo", "compte OpenTodo",
+        "jeton OpenTodo", "API OpenTodo", "organisation OpenTodo", "adaptée d’OpenTodo",
+        "ouvrez OpenTodo dans votre navigateur", "Full access dans OpenTodo", "dans OpenTodo un jeton",
+        "créez dans OpenTodo",
+        "server OpenTodo", "app web di OpenTodo", "account OpenTodo", "token OpenTodo",
+        "API di OpenTodo", "organizzazione OpenTodo", "adattata da OpenTodo",
+        "apri OpenTodo nel browser", "Crea in OpenTodo un token", "etichette che crei in OpenTodo",
     ]
 
     private struct Entry {
@@ -62,7 +73,7 @@ struct ProductNameTests {
     func appName() throws {
         let entries = try Self.texts()
         #expect(entries.count > 1_000)
-        for entry in entries {
+        for entry in entries where entry.text.contains("OpenTodo") {
             let rest = Self.serverSide.reduce(entry.text) { $0.replacingOccurrences(of: $1, with: "") }
             #expect(!rest.contains("OpenTodo"), "\(entry.place): \(entry.text)")
         }

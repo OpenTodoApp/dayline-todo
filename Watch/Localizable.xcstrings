@@ -350,19 +350,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estado: %@"
+            "value" : "Actualizado: %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mis à jour : %@"
+            "value" : "Mise à jour : %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiornato: %@"
+            "value" : "Aggiornamento: %@"
           }
         },
         "zh-Hans" : {

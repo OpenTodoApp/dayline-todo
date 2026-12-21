@@ -621,19 +621,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Movida a %@"
+            "value" : "Nueva fecha: %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Déplacée : %@"
+            "value" : "Nouvelle date : %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spostata: %@"
+            "value" : "Nuova data: %@"
           }
         },
         "zh-Hans" : {
@@ -661,19 +661,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Movida a la semana que viene"
+            "value" : "Para la semana que viene"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Déplacée à la semaine prochaine"
+            "value" : "Pour la semaine prochaine"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spostata alla prossima settimana"
+            "value" : "Per la prossima settimana"
           }
         },
         "zh-Hans" : {
@@ -701,19 +701,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Movida a Algún día"
+            "value" : "Destino: Algún día"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Déplacée vers Un jour"
+            "value" : "Destination : Un jour"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spostata in Un giorno"
+            "value" : "Destinazione: Un giorno"
           }
         },
         "zh-Hans" : {
@@ -741,19 +741,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Movida a Esta noche"
+            "value" : "Para esta noche"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Déplacée vers Ce soir"
+            "value" : "Pour ce soir"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spostata in Stasera"
+            "value" : "Per stasera"
           }
         },
         "zh-Hans" : {
@@ -781,19 +781,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Movida a Hoy"
+            "value" : "Para hoy"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Déplacée vers Aujourd’hui"
+            "value" : "Pour aujourd’hui"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spostata in Oggi"
+            "value" : "Per oggi"
           }
         },
         "zh-Hans" : {
@@ -821,19 +821,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Movida a Mañana"
+            "value" : "Para mañana"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Déplacée à demain"
+            "value" : "Pour demain"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spostata a domani"
+            "value" : "Per domani"
           }
         },
         "zh-Hans" : {
@@ -861,19 +861,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Movida al fin de semana"
+            "value" : "Para el fin de semana"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Déplacée au week-end"
+            "value" : "Pour le week-end"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spostata al fine settimana"
+            "value" : "Per il fine settimana"
           }
         },
         "zh-Hans" : {

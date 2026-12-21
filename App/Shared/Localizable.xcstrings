@@ -884,19 +884,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Movida a %@"
+            "value": "Nuevo destino: %@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Déplacée vers %@"
+            "value": "Nouvel emplacement : %@"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spostata in %@"
+            "value": "Nuova destinazione: %@"
           }
         },
         "zh-Hans": {
@@ -1244,19 +1244,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quitada del proyecto"
+            "value": "Sin proyecto"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Retirée du projet"
+            "value": "Sans projet"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rimossa dal progetto"
+            "value": "Nessun progetto"
           }
         },
         "zh-Hans": {

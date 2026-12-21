@@ -9,7 +9,8 @@ the Mac); there is no language switch in the app.
 
 `scripts/l10n/languages.json` lists them:
 
-- **Shipped**: English, German, Simplified Chinese (`zh-Hans`, issue #80) Spanish (`es`), French (`fr`) and Italian (`it`).
+- The current build includes English, German, Simplified Chinese (`zh-Hans`, issue #80),
+  Spanish (`es`), French (`fr`) and Italian (`it`).
 - **Planned**: pt-BR, ja, ko, zh-Hant, ar, hi, ru, tr, nl, pl. None of them is in a
   catalog yet. A language moves to shipped only together with its complete translation:
   Xcode builds every language any catalog contains, and a half-translated one would show a
@@ -30,6 +31,10 @@ of every language per catalog.
 `scripts/ci/intent_texts.py` separately refuses "Apple" in any language of an App Intent text
 (ITMS-90626).
 
+Run `ProductNameTests` and `LocalizationTests` with SwiftPM too. Review each new use of
+OpenTodo before adding a phrase to the product name test. Dayline is the app, while
+OpenTodo names the server, web client or project.
+
 ## Adding translations
 
 Translate into a JSON file `{key: text}` per catalog (a plural entry as
@@ -43,6 +48,11 @@ python3 scripts/ci/localization_coverage.py --report
 
 `apply` inserts the language as text in each entry, in the layout the file already uses, so
 Xcode's next save and the diff show only the new language.
+
+On the Watch and widgets, “As of %@” shows when the list last updated. The value can
+include a day and a time. The same move confirmation appears for one task or a selection
+of tasks, so use wording that works for both. In the When catalog, the placeholder in
+“Moved to %@” is a date. In the app and Mac catalogs, it names a destination.
 
 Conventions for Simplified Chinese: Apple's zh-Hans terms (存储 Save, 拷贝 Copy, 设置
 Settings, 快捷指令 Shortcuts, 聚焦搜索 Spotlight), a space between Chinese and Latin
