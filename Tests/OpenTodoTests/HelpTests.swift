@@ -19,8 +19,8 @@ struct HelpTests {
         let locale = Locale(identifier: identifier)
         let library = try #require(AppHelp.library(for: locale))
         #expect(library.articles.first?.id == first)
-        let english = try HelpLibrary.bundled(.english).articles.first?.title
-        #expect((library.articles.first?.title == english) == (HelpLanguage(locale: locale) == .english))
+        let expected = try HelpLibrary.bundled(HelpLanguage(locale: locale))
+        #expect(library.articles.map(\.title) == expected.articles.map(\.title))
     }
 
     @Test("Markdown becomes styled text, and links are underlined and keep their target")
