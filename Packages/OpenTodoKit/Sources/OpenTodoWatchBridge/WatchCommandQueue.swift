@@ -42,8 +42,9 @@ public struct WatchResendPolicy: Hashable, Sendable, Codable {
     }
 }
 
-/// Changes the Watch dropped without sending them, because the iPhone app signed out or
-/// another account signed in (issue #149). The Watch says so until the user dismisses it:
+/// Changes the Watch dropped without sending them, because their account was signed out or
+/// removed on the iPhone (issue #149). Changes that only wait for their account to be open
+/// again are not among them (issue #60). The Watch says so until the user dismisses it:
 /// "2 changes not sent".
 public struct WatchDiscardedChanges: Hashable, Sendable, Codable {
     /// How many changes were dropped while still "Saved on Watch".
@@ -228,7 +229,7 @@ public struct WatchCommandQueue: Hashable, Sendable, Codable {
     public private(set) var changes: [Change]
 
     /// Changes the Watch dropped, unsent, because the iPhone app signed out or another
-    /// account signed in (``discardChanges(notFor:now:)``), until the user dismisses the
+    /// account signed in (``discardChanges(notFor:enrolled:now:)``), until the user dismisses the
     /// notice. Optional on disk: queues saved before issue #149 have none.
     public private(set) var discarded: WatchDiscardedChanges?
 
@@ -260,8 +261,12 @@ public struct WatchCommandQueue: Hashable, Sendable, Codable {
         guard next != current else { return false }
         changes[index].state = next
         if current == .savedOnWatch {
-            // Make the next unsent change eligible as soon as the head of the queue advances.
-            if let nextIndex = changes.firstIndex(where: { $0.state == .savedOnWatch && $0.sendCount == 0 }) {
+            // Make the account's next unsent change eligible as soon as the head of its queue
+            // advances. Another account's change that waits (issue #60) must not take its turn.
+            let key = changes[index].command.accountKey
+            if let nextIndex = changes.firstIndex(where: {
+                $0.state == .savedOnWatch && $0.sendCount == 0 && $0.command.accountKey == key
+            }) {
                 changes[nextIndex].nextAttemptAt = now
             }
         }
@@ -396,8 +401,14 @@ public struct WatchCommandQueue: Hashable, Sendable, Codable {
 
     /// Drops every change that is not for `account`, the account the iPhone app has open
     /// now (issue #149), so no change ever reaches another account:
-    /// - signed out: account-tagged changes leave (the iPhone deleted the account's local data);
-    /// - another account: every change tagged with another account's key leaves.
+    /// - still signed in on the iPhone (`enrolled`, issue #60), but not open: the change waits.
+    ///   It keeps its account, its IDs and its state, is neither shown (``visible(to:)``) nor
+    ///   sent (``delivery(now:isPhoneReachable:force:policy:forAccount:)``) meanwhile, and goes
+    ///   on when its account is open again. Nothing was lost, so nothing is counted. A final
+    ///   change has nothing left to do and leaves;
+    /// - signed out: the other account-tagged changes leave (the iPhone deleted the account's
+    ///   local data);
+    /// - another account: every other change tagged with another account's key leaves.
     ///   Unassigned captures remain local in both cases; an arriving snapshot never adopts them.
     /// - unknown: tagged changes are kept until an account is known.
     ///   Old unassigned task completions or reopens leave in every state because
@@ -414,14 +425,20 @@ public struct WatchCommandQueue: Hashable, Sendable, Codable {
     /// say they were not sent: a completion or reopen is about the old account's task. The
     /// others reached the iPhone, whose sign-out warned about unsent changes. Returns `true`
     /// when something was dropped or kept for no account.
+    ///
+    /// - Parameter enrolled: the accounts signed in on the iPhone
+    ///   (``TodaySnapshot/enrolledAccountKeys``); `nil` when it did not say: nothing waits.
     @discardableResult
-    public mutating func discardChanges(notFor account: WatchPhoneAccount, now: Date) -> Bool {
+    public mutating func discardChanges(
+        notFor account: WatchPhoneAccount, enrolled: [String]? = nil, now: Date
+    ) -> Bool {
+        let enrolled = Set(enrolled ?? [])
         let leaves: (Change) -> Bool = { change in
             guard let owner = change.command.accountKey else { return change.command.kind != .createFromDictation }
             switch account {
             case .unknown: return false
-            case .signedOut: return true
-            case let .account(key): return owner != key
+            case let .account(key) where owner == key: return false
+            case .signedOut, .account: return enrolled.contains(owner) ? change.isFinal : true
             }
         }
         var kept = false
@@ -540,6 +557,20 @@ public struct WatchCommandQueue: Hashable, Sendable, Codable {
     }
 
     // MARK: Reading
+
+    /// The queue as the Watch may show it while the iPhone app has `account` open (issue #60):
+    /// that account's changes and those for no account. Changes that wait for another account
+    /// are left out, so neither their words nor their state show, and a task of the open
+    /// account with the same ID is not taken for theirs. While no account is known or open,
+    /// only the changes for no account.
+    public func visible(to account: WatchPhoneAccount) -> WatchCommandQueue {
+        var result = self
+        result.changes.removeAll { change in
+            guard let owner = change.command.accountKey else { return false }
+            return owner != account.key
+        }
+        return result
+    }
 
     /// Changes the iPhone has not confirmed yet, oldest first.
     public var unconfirmed: [WatchCommand] {

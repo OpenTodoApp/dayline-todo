@@ -34,11 +34,13 @@ import OpenTodoModel
 ///
 /// The account (issue #149): ``accountKey`` names the account the snapshot is from, and a
 /// snapshot with ``signedOut`` says the iPhone app is signed out (``signedOut(at:)``). The
-/// Watch drops what it kept for another account when either arrives
-/// (``WatchCommandQueue/discardChanges(notFor:now:)``).
+/// Watch drops what it kept for another account when either arrives, unless
+/// ``enrolledAccountKeys`` says that account is still signed in on the iPhone: its unsent
+/// changes then wait, unseen, until it is open again
+/// (``WatchCommandQueue/discardChanges(notFor:enrolled:now:)``).
 ///
 /// Fields added after the first release (``appliedCommandIDs``, ``dayStartMinutes``,
-/// ``accountKey``, ``signedOut``, ``withheld``, ``ahead``, ``coveredThrough``, ``order``, ``Item/deadline``,
+/// ``accountKey``, ``enrolledAccountKeys``, ``signedOut``, ``withheld``, ``ahead``, ``coveredThrough``, ``order``, ``Item/deadline``,
 /// ``Item/completedAt``, ``Item/priority``, ``Item/isEvening``, ``Item/start``) are optional on the wire: an older Watch ignores
 /// their keys, and a newer Watch reads a missing key from an older iPhone as `nil`
 /// (``WatchSchema``).
@@ -83,8 +85,20 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
     /// and in ``signedOut(at:)`` (optional on the wire). An empty key is read as `nil`.
     public var accountKey: String?
 
+    /// The accounts signed in on the iPhone, open or not (issue #60): the same opaque keys as
+    /// ``accountKey``, sorted, and nothing else about them. The Watch keeps the unsent changes
+    /// of these accounts while another one is open or none is, and drops those of every other
+    /// account. Empty: no account is left. `nil` when the iPhone did not say (an app from
+    /// before issue #60) or the value cannot be read: the Watch then keeps nothing for an
+    /// account that is not open, as before. Set with ``setEnrolledAccounts(_:)``.
+    public private(set) var enrolledAccountKeys: [String]?
+
+    /// The most account keys a snapshot carries.
+    static let maximumEnrolledAccountCount = 128
+
     /// `true` when the iPhone app is signed out (``signedOut(at:)``, issue #149): the Watch
-    /// shows "Signed out on iPhone", drops the changes it kept and takes no new ones.
+    /// shows "Signed out on iPhone", drops the changes it kept (but for the accounts of
+    /// ``enrolledAccountKeys``) and takes no new ones.
     /// Encoded only when `true`; missing means signed in, or an older iPhone app.
     public var signedOut: Bool?
 
@@ -158,6 +172,19 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
         }
     }
 
+    /// Names the accounts signed in on the iPhone (``enrolledAccountKeys``). The open account
+    /// is always one of them; keys that no command could carry are left out.
+    public mutating func setEnrolledAccounts(_ keys: [String]?) {
+        guard let keys else {
+            enrolledAccountKeys = nil
+            return
+        }
+        let usable = Set(keys).filter { !$0.isEmpty && $0.utf8.count <= WatchSchema.maximumIdentifierBytes }
+        var kept = Set(usable.sorted().prefix(Self.maximumEnrolledAccountCount))
+        if let accountKey { kept.insert(accountKey) }
+        enrolledAccountKeys = kept.sorted()
+    }
+
     /// Leaves out the last task of the last day ahead; the snapshot is then complete only up
     /// to the day before it. `false` when there is none.
     @discardableResult
@@ -174,7 +201,7 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
 
     private enum CodingKeys: String, CodingKey {
         case generatedAt, items, totalCount, appliedCommandIDs, dayStartMinutes, accountKey, signedOut
-        case ahead, coveredThrough, order, withheld
+        case ahead, coveredThrough, order, withheld, enrolledAccountKeys
     }
 
     public init(from decoder: any Decoder) throws {
@@ -192,6 +219,8 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
             order: try container.decodeIfPresent(Order.self, forKey: .order),
             withheld: try container.decodeIfPresent(Bool.self, forKey: .withheld) ?? false
         )
+        // One this build cannot read counts as not said: nothing is kept for a closed account.
+        setEnrolledAccounts((try? container.decodeIfPresent([String].self, forKey: .enrolledAccountKeys)) ?? nil)
     }
 
     /// A snapshot of the iPhone's Today buckets, plus `completed` items (at most
@@ -287,7 +316,7 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
         items == other.items && totalCount == other.totalCount && appliedCommandIDs == other.appliedCommandIDs
             && dayStartMinutes == other.dayStartMinutes && accountKey == other.accountKey
             && signedOut == other.signedOut && ahead == other.ahead && coveredThrough == other.coveredThrough
-            && withheld == other.withheld
+            && withheld == other.withheld && enrolledAccountKeys == other.enrolledAccountKeys
     }
 
     /// How far a snapshot's build time may lie ahead of the Watch's clock before the Watch
@@ -624,7 +653,7 @@ public struct WatchCommand: Hashable, Sendable, Codable, Identifiable {
     /// the user said which account it is for (``WatchTodayStore/assign(_:)``; the queue picks
     /// the ID, ``WatchCommandQueue/Change/earlierDeliveries``), and, with `nil` and the same
     /// ID, for an unsent dictation whose account the iPhone left
-    /// (``WatchCommandQueue/discardChanges(notFor:now:)``).
+    /// (``WatchCommandQueue/discardChanges(notFor:enrolled:now:)``).
     func assigned(toAccount key: String?, as id: CommandID? = nil) -> WatchCommand {
         WatchCommand(
             id: id ?? self.id, kind: kind, payload: payload, issuedAt: issuedAt, accountKey: key,

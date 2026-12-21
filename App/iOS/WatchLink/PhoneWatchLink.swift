@@ -19,6 +19,11 @@ import WatchConnectivity
 /// Watch commands taken in belongs to the account too: it lives in the account's data
 /// folder and is deleted with it at sign-out (issue #123).
 ///
+/// Several accounts (issue #60): ``accountsChanged(enrolled:selected:)`` comes before
+/// ``start(repository:ledger:accountKey:)`` and ``stop()``, and before a new privacy policy is
+/// applied. The Watch then keeps the unsent changes of every account still signed in while
+/// another one is open, and drops only those of an account that was signed out or removed.
+///
 /// It also feeds Settings › Apple Watch: ``status`` (connection, when Today was last sent)
 /// and ``sendTodayNow()``.
 ///
@@ -52,6 +57,36 @@ final class PhoneWatchLink {
     @ObservationIgnored private var started: (repository: any Repository, ledger: URL, accountKey: String)?
     /// Whether the account of ``started`` is withheld now.
     @ObservationIgnored private var isWithheld = false
+
+    /// The accounts signed in on this iPhone and the one the app shows (issue #60): opaque keys,
+    /// the `accountKey` of ``start(repository:ledger:accountKey:)``. Call it at launch and with
+    /// every change of the list or the selection, **before** `AppIntegrationPrivacy.apply`,
+    /// ``start(repository:ledger:accountKey:)`` and ``stop()``, also when neither of these
+    /// follows (the selected account's database still opens, or a closed account was removed).
+    ///
+    /// When the account served now is not `selected` any more, its bridge closes here, before
+    /// this returns, and its repository is let go: a policy applied next, which is the
+    /// selected account's, can no longer publish the previous one's Today. The Watch gets an
+    /// empty Today of the selected account, or "Signed out on iPhone" without one. See
+    /// ``PhoneWatchAccountLink/accountsChanged(enrolled:selected:)``.
+    ///
+    /// - Parameters:
+    ///   - enrolled: every stored account, without those whose sign-out or removal has begun.
+    ///     Do not call this while the account list cannot be read: an empty list means that
+    ///     every account is gone.
+    ///   - selected: the account the app shows, open or still opening; `nil` when none is.
+    func accountsChanged(enrolled: [String], selected: String?) {
+        if let key = started?.accountKey, key != selected || !enrolled.contains(key) { forgetRepository() }
+        guard let accounts = prepare() else { return }
+        accounts.accountsChanged(enrolled: enrolled, selected: selected)
+        refreshStatus()
+    }
+
+    private func forgetRepository() {
+        started = nil
+        isWithheld = false
+        repositoryIdentity = nil
+    }
 
     /// Activates the session (once) and runs the bridge on `repository`, the account whose
     /// opaque key on the wire is `accountKey`, with its ledger of Watch commands in the file
@@ -89,15 +124,18 @@ final class PhoneWatchLink {
         refreshStatus()
     }
 
-    /// Signed out (also on the way to another account): the account's bridge stops, and the
-    /// Watch is told, so it drops that account's Today and the changes it kept and takes no
-    /// new ones until an account is open again.
+    /// No repository is open: the account's bridge stops, and the Watch is told. What it is
+    /// told follows from ``accountsChanged(enrolled:selected:)``, which comes first:
+    /// - an account is selected and still signed in (a switch, a database that reopens): an
+    ///   empty Today of that account, until ``start(repository:ledger:accountKey:)``;
+    /// - none is: "Signed out on iPhone", and no new changes until an account is open again.
+    ///
+    /// The Watch drops the changes it kept for accounts that are not signed in any more, and
+    /// for every account when ``accountsChanged(enrolled:selected:)`` was never called.
     func stop() {
         guard let accounts = prepare() else { return }
-        started = nil
-        isWithheld = false
-        repositoryIdentity = nil
-        accounts.signOut()
+        forgetRepository()
+        accounts.accountClosed()
         connectivity?.activate()
         refreshStatus()
     }

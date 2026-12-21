@@ -108,12 +108,12 @@ public final class WatchCommandOutbox {
         if queue.prune(now: now(), calendar: calendar, snapshot: snapshot) { persist() }
     }
 
-    /// Drops the changes that are not for `account` and saves (see
-    /// ``WatchCommandQueue/discardChanges(notFor:now:)``). Returns `true` when something
-    /// was dropped.
+    /// Drops the changes that are neither for `account` nor for one of the `enrolled` accounts,
+    /// and saves (see ``WatchCommandQueue/discardChanges(notFor:enrolled:now:)``). Returns
+    /// `true` when something was dropped.
     @discardableResult
-    public func discardChanges(notFor account: WatchPhoneAccount) -> Bool {
-        guard queue.discardChanges(notFor: account, now: now()) else { return false }
+    public func discardChanges(notFor account: WatchPhoneAccount, enrolled: [String]? = nil) -> Bool {
+        guard queue.discardChanges(notFor: account, enrolled: enrolled, now: now()) else { return false }
         persist()
         return true
     }

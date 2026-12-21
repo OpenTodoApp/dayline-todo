@@ -16,8 +16,10 @@ struct WatchTaskRoute: Hashable {
 ///
 /// Sending: the whole unconfirmed queue goes out at launch, when the link becomes ready
 /// or the iPhone reachable, and after every new change; ``refresh()`` sends what the
-/// resend policy says is due and notices the day change (at the account's day start). Each
-/// time, a snapshot that has grown old is asked for again.
+/// resend policy says is due and notices the day change (at the account's day start). When the
+/// iPhone opens another account, or shows its content again, that account's unsent changes go
+/// out at once: they may have waited for it (issue #60). With every send, a snapshot that has
+/// grown old is asked for again.
 ///
 /// Complications: at launch and whenever the snapshot, the queue or the day changes, the
 /// ``WatchComplicationWriter`` brings what the complications and the Smart Stack card show
@@ -228,17 +230,27 @@ final class WatchTodayModel {
     }
 
     private func receive(_ inbound: WatchInbound) {
+        let before = (account: store.phoneAccount, isWithheld: store.snapshot.isWithheld)
         let changed = store.receive(inbound)
+        if store.phoneAccount != before.account || store.snapshot.isWithheld != before.isWithheld {
+            // Nothing while the iPhone would not take it in.
+            if !store.snapshot.isWithheld { sendChanges(force: true) }
+        }
         if changed, case let .ack(ack) = inbound, ack.stage == .failed || ack.stage == .rejected {
             failureFeedback += 1
         }
         publish()
     }
 
-    private func send(force: Bool) {
+    /// Hands the open account's unsent changes to the link.
+    private func sendChanges(force: Bool) {
         if let delivery = store.delivery(isPhoneReachable: link.isPhoneReachable, force: force) {
             link.send(delivery)
         }
+    }
+
+    private func send(force: Bool) {
+        sendChanges(force: force)
         if let request = store.takeSnapshotRequest(isPhoneReachable: link.isPhoneReachable) {
             link.requestSnapshot(request)
         }

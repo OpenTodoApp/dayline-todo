@@ -330,6 +330,33 @@ struct WatchTodayModelTests {
         #expect(link.deliveries.isEmpty)
     }
 
+    @Test("Another account is open meanwhile: a change waits, and goes out as soon as its own account is back")
+    func changeWaitsForItsAccount() throws {
+        let (model, link) = makeModel(reachable: false)
+        model.complete(plumberID)
+        let id = try #require(model.queue.changes.first?.id)
+        #expect(link.sentIDs == [[id]])
+
+        var other = fixtureSnapshot(at: referenceNow.addingTimeInterval(60))
+        other.accountKey = "other"
+        other.setEnrolledAccounts(["fixtures", "other"])
+        link.receive(.snapshot(other))
+        #expect(model.content.row(for: plumberID)?.isCompleted == false, "The other account's task")
+        #expect(model.content.discarded == nil)
+        #expect(link.sentIDs == [[id]])
+
+        var withheld = TodaySnapshot.withheld(at: referenceNow.addingTimeInterval(120), accountKey: "fixtures")
+        withheld.setEnrolledAccounts(["fixtures", "other"])
+        link.receive(.snapshot(withheld))
+        #expect(link.sentIDs == [[id]], "The iPhone would not take it in yet")
+
+        var back = fixtureSnapshot(at: referenceNow.addingTimeInterval(180))
+        back.setEnrolledAccounts(["fixtures", "other"])
+        link.receive(.snapshot(back))
+        #expect(link.sentIDs == [[id], [id]])
+        #expect(model.content.row(for: plumberID)?.isCompleted == true)
+    }
+
     @Test("At midnight the list re-buckets without new data")
     func dayTurns() {
         let (model, _) = makeModel()

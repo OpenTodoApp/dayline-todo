@@ -26,7 +26,10 @@ import OpenTodoModel
 ///   (``TodaySnapshot/phoneAccount``). New changes are tagged with it, none are taken while
 ///   the iPhone app is signed out, and a snapshot of another account (or "signed out")
 ///   drops the changes kept for the previous one, so they never reach another account;
-///   those never sent are counted for a notice (``discarded``). The snapshot itself is
+///   those never sent are counted for a notice (``discarded``). Unsent changes of an account
+///   that is still signed in on the iPhone (``TodaySnapshot/enrolledAccountKeys``, issue #60)
+///   wait instead, also across a restart: not shown, not sent and not counted until the
+///   iPhone opens that account again. The snapshot itself is
 ///   replaced, so the previous account's Today is gone too.
 /// - **Unassigned captures.** A task dictated before the first snapshot is for no account.
 ///   It is never sent on its own: once an account is open on the iPhone, the Watch offers to
@@ -68,7 +71,7 @@ public final class WatchTodayStore {
         self.now = now
         self.snapshot = snapshotStorage.loadValue(TodaySnapshot.self) ?? .none
         self.day = snapshot.accountDay(now(), in: calendar)
-        outbox.discardChanges(notFor: snapshot.phoneAccount)
+        outbox.discardChanges(notFor: snapshot.phoneAccount, enrolled: snapshot.enrolledAccountKeys)
         outbox.prune(calendar: calendar, snapshot: snapshot)
     }
 
@@ -108,7 +111,7 @@ public final class WatchTodayStore {
     @discardableResult
     private func recoverQueue() -> Bool {
         guard outbox.retryLoading() else { return false }
-        outbox.discardChanges(notFor: phoneAccount)
+        outbox.discardChanges(notFor: phoneAccount, enrolled: snapshot.enrolledAccountKeys)
         outbox.prune(calendar: calendar, snapshot: snapshot)
         return true
     }
@@ -166,12 +169,13 @@ public final class WatchTodayStore {
 
     /// Replaces the snapshot with a newer one and keeps it on disk. Older ones (a
     /// delayed delivery) are ignored. One of another account, or "signed out", drops the
-    /// changes kept for the previous account (issue #149).
+    /// changes kept for the previous account (issue #149) unless that account is still signed
+    /// in on the iPhone (issue #60).
     private func accept(_ newSnapshot: TodaySnapshot) -> Bool {
         guard newSnapshot.supersedes(snapshot, now: now()) else { return false }
         snapshot = newSnapshot
         isSnapshotPersisted = snapshotStorage.saveValue(newSnapshot)
-        outbox.discardChanges(notFor: newSnapshot.phoneAccount)
+        outbox.discardChanges(notFor: newSnapshot.phoneAccount, enrolled: newSnapshot.enrolledAccountKeys)
         // Its day start may differ from the previous one's.
         day = newSnapshot.accountDay(now(), in: calendar)
         // The new snapshot may show the effect of yesterday's changes.

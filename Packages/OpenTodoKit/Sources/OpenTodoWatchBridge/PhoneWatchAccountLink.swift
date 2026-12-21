@@ -1,5 +1,6 @@
 import Foundation
 import OpenTodoModel
+import Synchronization
 
 /// The iPhone's side of the Watch link as the signed-in account changes (issue #149): one
 /// ``PhoneWatchBridge`` per open account, and the signed-out state in between.
@@ -21,6 +22,14 @@ import OpenTodoModel
 ///   Watch keeps the changes it holds for the account and shows no Today; the iPhone takes
 ///   none of them in meanwhile and answers with the withheld snapshot again. Opening the
 ///   account again (``open(_:feeds:)``) publishes its Today and takes them in.
+///
+/// **Several accounts (issue #60).** ``accountsChanged(enrolled:selected:)`` says which accounts
+/// are signed in and which one the app shows. Every snapshot then names them
+/// (``TodaySnapshot/enrolledAccountKeys``), and the Watch keeps the unsent changes of each of
+/// them until its account is open again. On the way from one to another the Watch gets the
+/// withheld snapshot of the selected one, not the signed-out one: no task shows, and nobody
+/// signed out. An account that leaves the list is signed out for the Watch, open or not.
+/// Without that call (`nil`) every closed account counts as signed out.
 ///
 /// Both steps are synchronous on the main actor, in the order the app reports them, so the
 /// latest application context always describes the account that is open now.
@@ -83,6 +92,25 @@ public final class PhoneWatchAccountLink {
     private let sequence: WatchSnapshotSequence
     private let now: @Sendable () -> Date
     private var running: Task<Void, Never>?
+    /// The accounts signed in, as last told; read by the bridge for every snapshot.
+    private let enrolled = EnrolledAccounts()
+    /// The account the app shows, open or not; one of ``enrolled``.
+    private var selected: String?
+
+    /// The keys of the accounts signed in, shared with the bridge's actor.
+    private final class EnrolledAccounts: Sendable {
+        private let state = Mutex<[String]?>(nil)
+        var keys: [String]? { state.withLock { $0 } }
+
+        /// Replaces the keys. `false` when they are the same.
+        func replace(with keys: [String]) -> Bool {
+            state.withLock { current in
+                guard current != keys else { return false }
+                current = keys
+                return true
+            }
+        }
+    }
 
     /// - Parameter sequence: the app's running numbers, shared by the snapshots of every
     ///   account and the signed-out one.
@@ -100,13 +128,61 @@ public final class PhoneWatchAccountLink {
         self.now = now
     }
 
+    /// The accounts signed in on the iPhone, and the one the app shows (issue #60). Call it with
+    /// every change of either, before ``open(_:feeds:)`` and ``accountClosed()``:
+    /// - before the first of those it is only noted;
+    /// - the account served now is no longer `selected`, or no longer `enrolled`: its bridge
+    ///   closes at once, and the Watch gets the withheld snapshot of the selected one, or the
+    ///   signed-out one when none is;
+    /// - only the other accounts changed: the current state goes out again, so the Watch drops
+    ///   what it kept for one that was removed.
+    ///
+    /// - Parameters:
+    ///   - enrolled: the opaque keys of all accounts signed in, ``Account/key``. Without those
+    ///     whose removal has begun. Only when the list could be read: a list that is not known
+    ///     must not be passed as empty, the Watch would drop everything.
+    ///   - selected: the key of the account the app shows or is about to open; `nil` for none.
+    ///     One that is not `enrolled` counts as none.
+    public func accountsChanged(enrolled keys: [String], selected key: String?) {
+        let keys = Set(keys).sorted()
+        let hasChanged = enrolled.replace(with: keys)
+        selected = key.flatMap { keys.contains($0) ? $0 : nil }
+        switch state {
+        case .idle:
+            break
+        case let .open(current) where current == selected:
+            guard hasChanged, let bridge else { return }
+            Task { await bridge.republish() }
+        case let .withheld(current, since) where current == selected:
+            if hasChanged { publishWithheld(accountKey: current, at: since) }
+        case let .signedOut(since) where selected == nil:
+            if hasChanged { publishSignedOut(at: since) }
+        case .open, .withheld, .signedOut:
+            closeAccount()
+        }
+    }
+
+    /// The app closed the open account's repository, or starts without one. The Watch gets the
+    /// withheld snapshot of the selected account (``accountsChanged(enrolled:selected:)``) while
+    /// that one is still to open, and otherwise the signed-out one. Nothing more goes out when
+    /// ``accountsChanged(enrolled:selected:)`` said so already.
+    public func accountClosed() {
+        if selected == nil, case .signedOut = state { return }
+        closeAccount()
+    }
+
+    private func closeAccount() {
+        if let selected { withhold(accountKey: selected) } else { signOut() }
+    }
+
     /// `account` is open: Watch messages go to its bridge from now on, and its Today goes to
     /// the Watch. A previous account's bridge is closed first.
     public func open(_ account: Account, feeds: Feeds) {
         closeBridge()
         let bridge = PhoneWatchBridge(
             transport: transport, storage: account.storage, port: account.port, accountKey: account.key,
-            calendar: calendar, timing: timing, sequence: sequence, now: now)
+            calendar: calendar, timing: timing, sequence: sequence, enrolledAccounts: { [enrolled] in enrolled.keys },
+            now: now)
         self.bridge = bridge
         state = .open(accountKey: account.key)
         running = Task {
@@ -195,6 +271,7 @@ public final class PhoneWatchAccountLink {
     @discardableResult
     private func publishWithheld(accountKey: String, at date: Date, isRequested: Bool = false) -> WatchHandoff? {
         var snapshot = TodaySnapshot.withheld(at: date, accountKey: accountKey)
+        snapshot.setEnrolledAccounts(enrolled.keys)
         snapshot.order = sequence.next()
         guard let envelope = try? WatchEnvelope.snapshot(snapshot) else { return nil }
         let handoff = transport.updateLatest(envelope)
@@ -212,6 +289,7 @@ public final class PhoneWatchAccountLink {
     @discardableResult
     private func publishSignedOut(at date: Date, isRequested: Bool = false) -> WatchHandoff? {
         var snapshot = TodaySnapshot.signedOut(at: date)
+        snapshot.setEnrolledAccounts(enrolled.keys)
         snapshot.order = sequence.next()
         guard let envelope = try? WatchEnvelope.snapshot(snapshot) else { return nil }
         let handoff = transport.updateLatest(envelope)

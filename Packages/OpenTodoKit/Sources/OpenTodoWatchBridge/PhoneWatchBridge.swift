@@ -127,6 +127,8 @@ public actor PhoneWatchBridge {
     private let now: @Sendable () -> Date
     private let timing: Timing
     private let sequence: WatchSnapshotSequence
+    /// The accounts signed in on the iPhone, read for every snapshot.
+    private let enrolledAccounts: @Sendable () -> [String]?
 
     private var ledger: PhoneCommandLedger
     private var intakeChain: Task<Void, Never>?
@@ -169,6 +171,9 @@ public actor PhoneWatchBridge {
     public private(set) var isLedgerPersisted = true
     private let closed = Mutex(false)
 
+    /// - Parameter enrolledAccounts: the keys of the accounts signed in on the iPhone
+    ///   (``TodaySnapshot/enrolledAccountKeys``); `nil` when the app did not say. After a change
+    ///   call ``republish()``.
     public init(
         transport: any WatchTransport,
         storage: any WatchBridgeStorage,
@@ -177,9 +182,11 @@ public actor PhoneWatchBridge {
         calendar: Calendar = .autoupdatingCurrent,
         timing: Timing = Timing(),
         sequence: WatchSnapshotSequence = WatchSnapshotSequence(),
+        enrolledAccounts: @escaping @Sendable () -> [String]? = { nil },
         now: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.transport = transport
+        self.enrolledAccounts = enrolledAccounts
         self.sequence = sequence
         self.storage = storage
         self.port = port
@@ -564,6 +571,7 @@ public actor PhoneWatchBridge {
     @discardableResult
     private func publishNow() -> WatchHandoff? {
         guard !isClosed, var snapshot = makeSnapshot() else { return nil }
+        snapshot.setEnrolledAccounts(enrolledAccounts())
         if let lastPublished, lastPublished.hasSameContent(as: snapshot) { return nil }
         snapshot.order = sequence.next()
         guard let envelope = try? WatchEnvelope.snapshot(snapshot) else { return nil }

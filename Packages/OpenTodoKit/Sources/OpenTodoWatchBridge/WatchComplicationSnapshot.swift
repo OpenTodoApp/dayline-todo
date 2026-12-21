@@ -205,7 +205,8 @@ public struct WatchComplicationSnapshot: Hashable, Sendable, Codable {
 
         public init(snapshot: TodaySnapshot, queue: WatchCommandQueue, now: Date, calendar: Calendar) {
             self.snapshot = snapshot
-            let index = queue.index(applied: Set(snapshot.appliedCommandIDs))
+            // Without the changes that wait for another account (issue #60).
+            let index = queue.visible(to: snapshot.phoneAccount).index(applied: Set(snapshot.appliedCommandIDs))
             var completions: [TaskID: Bool] = [:]
             if !index.completions.isEmpty {
                 let ids = snapshot.items.map(\.id) + (snapshot.ahead ?? []).flatMap { $0.items.map(\.id) }

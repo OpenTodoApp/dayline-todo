@@ -145,6 +145,8 @@ public struct WatchTodayContent: Hashable, Sendable {
         snapshot: TodaySnapshot, queue: WatchCommandQueue, freshness: TodaySnapshot.Freshness = .current, now: Date,
         calendar: Calendar
     ) {
+        // Never those that wait for another account (issue #60).
+        let queue = queue.visible(to: snapshot.phoneAccount)
         // Changes the snapshot already reflects are not overlaid again: the snapshot is
         // the truth for them (it also carries rows completed from the Watch today). Indexed
         // by task once, so a long queue of dictations costs one pass, not one per row (audit R7).
