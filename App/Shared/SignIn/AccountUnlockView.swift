@@ -248,6 +248,79 @@ private struct AccountUnlockFailureText {
     }
 }
 
+/// Presents ``AccountUnlockView`` while the open account's encrypted session is locked
+/// (issue #81): only in Debug sessions launched with ``EncryptedSessionOptIn``, the only
+/// ones with an ``AccountSession/encryptedSessionStatus``. The model unlocks through the
+/// account's own session (``AccountSession/makeEncryptedUnlock()``), the transport its sync
+/// uses. Cancel leaves the account locked, so nothing syncs; the screen comes back when the
+/// account is locked again after another status, or opens again. A sign-out, another
+/// account or a blocked session closes it and forgets the typed text.
+struct EncryptedSessionUnlockHost: ViewModifier {
+    let session: AccountSession?
+
+    @State private var model: AccountUnlockModel?
+    /// The account whose screen the user cancelled, until its status changes.
+    @State private var declined: StoredAccount.ID?
+    /// This window's claim (``EncryptedUnlockPresentation``).
+    @State private var claim = UUID()
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(isPresented: Binding(get: { model != nil }, set: { if !$0 { close(declining: true) } })) {
+                if let model {
+                    AccountUnlockView(
+                        model: model, accountName: session?.account?.account.server.signInText ?? "",
+                        onCancel: { close(declining: true) }, onUnlocked: { close(declining: false) })
+                }
+            }
+            .onChange(of: session?.encryptedSessionStatus, initial: true) { _, status in
+                update(status)
+            }
+            .onChange(of: session?.account?.id) { _, _ in
+                close(declining: false)
+                declined = nil
+                update(session?.encryptedSessionStatus)
+            }
+            .onDisappear { close(declining: false) }
+    }
+
+    private func update(_ status: EncryptedSessionStatus?) {
+        guard status?.offersUnlock == true else {
+            // Unlocked, blocked, closed or ordinary: nothing to type here any more.
+            declined = nil
+            close(declining: false)
+            return
+        }
+        guard model == nil, let session, let account = session.account, declined != account.id,
+            EncryptedUnlockPresentation.isAvailable(to: claim), let made = session.makeEncryptedUnlock()
+        else { return }
+        EncryptedUnlockPresentation.take(claim)
+        model = made
+    }
+
+    private func close(declining: Bool) {
+        if declining, let model { declined = model.account }
+        model?.dismiss()
+        model = nil
+        EncryptedUnlockPresentation.release(claim)
+    }
+}
+
+/// One unlock screen at a time, whichever window shows it first (each Mac window has its
+/// own gate).
+@MainActor
+private enum EncryptedUnlockPresentation {
+    private static var holder: UUID?
+
+    static func isAvailable(to id: UUID) -> Bool { holder == nil || holder == id }
+
+    static func take(_ id: UUID) { holder = id }
+
+    static func release(_ id: UUID) {
+        if holder == id { holder = nil }
+    }
+}
+
 #Preview("Passphrase") {
     AccountUnlockView(
         model: AccountUnlockModel(

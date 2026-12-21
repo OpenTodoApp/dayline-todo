@@ -1,0 +1,278 @@
+// Development only (issue #81): Release builds contain no encrypted session. Production
+// sessions keep their transport and placeholders (docs/1.1-development.md).
+#if DEBUG && canImport(CryptoKit) && canImport(CommonCrypto)
+import Foundation
+import OpenTodoAPI
+import OpenTodoCredentials
+import OpenTodoModel
+import OpenTodoRepository
+import OpenTodoSync
+import Synchronization
+
+/// The Debug opt-in for encrypted account sessions (issue #81). Off unless the app is
+/// launched with ``argument``, for example from the Xcode scheme. Nothing stores it, and
+/// a Release build cannot turn it on: this type and everything it enables are left out.
+public enum EncryptedSessionOptIn {
+    /// The launch argument that opens the signed-in account through an encrypted session.
+    public static let argument = "--encrypted-account-sessions"
+
+    /// Whether `arguments` (the process's launch arguments) ask for encrypted sessions.
+    public static func isRequested(arguments: [String]) -> Bool { arguments.contains(argument) }
+}
+
+/// The sync transport of an account opened with ``EncryptedSessionOptIn``: one per open
+/// account, bound to that account, its server and its own database for the session's
+/// whole lifetime, and never to the foreground selection.
+///
+/// Every exchange first reads the account's profile (`GET /api/v1/me`) and fails closed:
+/// - **Unknown profile** (no answer, no user): nothing is sent and the pending changes and
+///   the cursor stay as they are.
+/// - **Another user** than the stored account's: blocked until the account opens again.
+/// - **Encrypted** (``EncryptedSessionStatus/locked``): nothing is written, sent or pulled
+///   before this device holds a key for the account. Then the database is bound to the
+///   verified user, unless it records another one (blocked, never overwritten), and the
+///   exchange goes through the session's single ``EncryptedAccountTransport``, which
+///   checks key version, account, server, cursor and every planned change again.
+/// - **Not encrypted** (``EncryptedSessionStatus/ordinary``): the exchange goes to the
+///   server as before, unless this session or a stored key knew the account as encrypted:
+///   then it is blocked, and nothing ever falls back to plaintext.
+///
+/// Errors never name the pending changes: what this transport throws reaches
+/// ``SyncEngine`` as credentials that are unavailable, which keeps every change pending.
+/// Only a rejected token is passed on as such (`AppError.unauthorized`), so the account
+/// asks for a sign-in as an ordinary session would.
+actor EncryptedSessionTransport: SyncTransport {
+    enum Failure: Error, Equatable {
+        /// The profile could not be checked. Nothing was sent; the next run asks again.
+        case unverified
+        /// Nothing syncs until the account opens again.
+        case blocked(EncryptedSessionStatus.Block)
+    }
+
+    nonisolated let owner: AccountID
+    /// The one transport that unlocks and exchanges for this session; `nil` for an account
+    /// stored without its server user ID, which can sync only while it is not encrypted.
+    nonisolated let unlocking: EncryptedAccountTransport?
+    private let user: String?
+    private let client: OpenTodoClient
+    private let credentials: any CredentialStore
+    private let database: AccountBoundDatabase
+    private nonisolated let channel = StatusChannel()
+    private var block: EncryptedSessionStatus.Block?
+    /// Set once the profile or a stored key showed the account as encrypted.
+    private var knownEncrypted = false
+
+    init(
+        account: StoredAccount, client: OpenTodoClient, credentials: any CredentialStore,
+        database: AccountBoundDatabase
+    ) throws {
+        guard !account.id.rawValue.isEmpty, account.account.server.url == client.server.baseURL,
+            database.outbox.accountID == account.id.rawValue, database.outbox.server == client.server.baseURL
+        else { throw Failure.blocked(.wrongAccount) }
+        let user = account.account.userID.flatMap { $0.isEmpty ? nil : $0 }
+        owner = account.id
+        self.user = user
+        self.client = client
+        self.credentials = credentials
+        self.database = database
+        unlocking = try user.map { _ in
+            try EncryptedAccountTransport(
+                account: account, client: client, credentials: credentials, outbox: database.outbox)
+        }
+    }
+
+    /// The current status first, then every change, until the iterating task is cancelled.
+    nonisolated func statuses() -> AsyncStream<EncryptedSessionStatus> { channel.stream() }
+
+    nonisolated var currentStatus: EncryptedSessionStatus { channel.current }
+
+    func exchange(_ request: SyncRequest) async throws -> SyncResponse {
+        try ensureOpen()
+        let profile = try await verifiedProfile()
+        try ensureOpen()
+        guard profile.encryptionEnabled == true else { return try await ordinaryExchange(request) }
+        knownEncrypted = true
+        return try await encryptedExchange(request, keyVersion: profile.encryptionKeyVersion)
+    }
+
+    /// A key was saved through ``unlocking``: the next exchange decides again.
+    func unlockSaved() {
+        guard block == nil, channel.current == .locked else { return }
+        channel.publish(.verifying)
+    }
+
+    /// Ends the session at sign-out or when another account replaces it: no exchange or
+    /// unlock of this session succeeds any more, and the key is removed. A removal that
+    /// fails still leaves the transport locked; the sign-out removes the account's
+    /// credentials again, now and at the next launch.
+    func close() async {
+        block = .closed
+        channel.publish(.blocked(.closed))
+        try? await unlocking?.close()
+    }
+
+    // MARK: Private
+
+    private func ensureOpen() throws {
+        try Task.checkCancellation()
+        if let block { throw Failure.blocked(block) }
+    }
+
+    private func stop(_ reason: EncryptedSessionStatus.Block) throws -> Never {
+        let reason = block ?? reason
+        block = reason
+        channel.publish(.blocked(reason))
+        throw Failure.blocked(reason)
+    }
+
+    private func verifiedProfile() async throws -> MeResponse {
+        let profile: MeResponse
+        do {
+            profile = try await client.me()
+        } catch let refusal as OpenTodoRefusal {
+            // SyncEngine marks a refused exchange's changes failed for good: a refusal of the
+            // profile is no verdict on them. A rejected token still asks for a sign-in.
+            if refusal.isScopeProblem { throw AppError.insufficientScope }
+            if refusal.statusCode == 401 { throw AppError.unauthorized }
+            throw Failure.unverified
+        }
+        guard let id = profile.user?.id, !id.isEmpty else { throw Failure.unverified }
+        if let user, id != user { try stop(.wrongAccount) }
+        return profile
+    }
+
+    private func ordinaryExchange(_ request: SyncRequest) async throws -> SyncResponse {
+        // Once this session or this device knew the account as encrypted, never plaintext.
+        if !knownEncrypted, try credentials.credential(.contentKey, for: owner) != nil { knownEncrypted = true }
+        if knownEncrypted { try stop(.encryptionChanged) }
+        channel.publish(.ordinary)
+        let response = try await client.sync(request)
+        try ensureOpen()
+        return response
+    }
+
+    private func encryptedExchange(_ request: SyncRequest, keyVersion: Int?) async throws -> SyncResponse {
+        guard let user, let unlocking else { try stop(.unknownUser) }
+        // An enabled flag without a key version leaves nothing to check a key against.
+        guard keyVersion != nil else { throw Failure.unverified }
+        // Nothing is written, sent or pulled before this device holds a key for the account.
+        guard try credentials.credential(.contentKey, for: owner) != nil else {
+            channel.publish(.locked)
+            throw EncryptedAccountTransport.Failure.locked
+        }
+        switch try await database.bind(user: user) {
+        case .bound: break
+        case .conflict: try stop(.identityConflict)
+        }
+        try ensureOpen()
+        do {
+            let response = try await unlocking.exchange(request)
+            try ensureOpen()
+            channel.publish(.unlocked)
+            return response
+        } catch let failure as EncryptedAccountTransport.Failure {
+            switch failure {
+            case .wrongAccount:
+                try stop(.wrongAccount)
+            case .locked, .profileChanged:
+                // No usable key (removed, locked, or one for another key version): a new
+                // unlock reads the current key record.
+                if block == nil { channel.publish(.locked) }
+                throw failure
+            }
+        } catch let failure as EncryptedExchange.Failure {
+            // The key works; this batch is held (unknown scope, a value too large, …).
+            if block == nil { channel.publish(.unlocked) }
+            throw failure
+        }
+    }
+}
+
+/// The latest status and its listeners.
+private final class StatusChannel: Sendable {
+    private struct State {
+        var current: EncryptedSessionStatus = .verifying
+        var observers: [UUID: AsyncStream<EncryptedSessionStatus>.Continuation] = [:]
+    }
+
+    private let state = Mutex(State())
+
+    var current: EncryptedSessionStatus { state.withLock { $0.current } }
+
+    /// Closed is final: nothing replaces it.
+    func publish(_ status: EncryptedSessionStatus) {
+        state.withLock { state in
+            guard state.current != status, state.current != .blocked(.closed) else { return }
+            state.current = status
+            for observer in state.observers.values { observer.yield(status) }
+        }
+    }
+
+    func stream() -> AsyncStream<EncryptedSessionStatus> {
+        let (stream, continuation) = AsyncStream.makeStream(
+            of: EncryptedSessionStatus.self, bufferingPolicy: .bufferingNewest(1))
+        let token = UUID()
+        state.withLock { state in
+            state.observers[token] = continuation
+            continuation.yield(state.current)
+        }
+        continuation.onTermination = { [weak self] _ in
+            _ = self?.state.withLock { $0.observers.removeValue(forKey: token) }
+        }
+        return stream
+    }
+}
+
+extension OpenedRepository {
+    /// Opens the account's own database with an ``EncryptedSessionTransport`` (issue #81,
+    /// ``EncryptedSessionOptIn``). The repository sends no content outside that transport
+    /// (``LiveRepository/openAccountBound(databaseAt:accountID:client:userID:transport:)``),
+    /// and closing the session ends the transport and removes its key.
+    package static func encrypted(
+        databaseAt url: URL, account: StoredAccount, client: OpenTodoClient, credentials: any CredentialStore
+    ) throws -> OpenedRepository {
+        var made: EncryptedSessionTransport?
+        let repository = try LiveRepository.openAccountBound(
+            databaseAt: url, accountID: account.id.rawValue, client: client,
+            userID: account.account.userID.flatMap { $0.isEmpty ? nil : UserID($0) }
+        ) { database in
+            let gate = try EncryptedSessionTransport(
+                account: account, client: client, credentials: credentials, database: database)
+            made = gate
+            return gate
+        }
+        guard let made else { throw EncryptedSessionTransport.Failure.blocked(.wrongAccount) }
+        return encrypted(repository, gate: made, client: client)
+    }
+
+    /// The session around a repository whose exchanges go through `gate`.
+    package static func encrypted(
+        _ repository: LiveRepository, gate: EncryptedSessionTransport, client: OpenTodoClient
+    ) -> OpenedRepository {
+        var opened = OpenedRepository(
+            repository: repository, sync: .live(repository), live: .live(client: client, engine: repository.syncEngine),
+            userID: { repository.userID?.rawValue }, close: { await gate.close() })
+        opened.encryptedSession = gate
+        return opened
+    }
+}
+
+extension LiveAccounts {
+    /// ``openInBackground(databaseAt:client:userID:)`` for an encrypted session.
+    static func openEncryptedInBackground(
+        databaseAt url: URL, account: StoredAccount, client: OpenTodoClient, credentials: any CredentialStore
+    ) async throws -> OpenedRepository {
+        try await withCheckedThrowingContinuation { continuation in
+            DispatchQueue.global(qos: .userInitiated).async {
+                continuation.resume(
+                    with: Result {
+                        try AccountLaunchSteps.openingDatabase {
+                            try OpenedRepository.encrypted(
+                                databaseAt: url, account: account, client: client, credentials: credentials)
+                        }
+                    })
+            }
+        }
+    }
+}
+#endif

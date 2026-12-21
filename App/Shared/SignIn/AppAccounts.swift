@@ -435,9 +435,17 @@ final class AppAccounts {
             // the sign-in shows "timed out" with Retry (``TimeLimitedAccessLogin``).
             let webLogin = TimeLimitedAccessLogin(
                 accessLogin.presenter, cancel: { await accessLogin.finish(.cancelled) })
+            #if DEBUG
+            // Encrypted account sessions (issue #81) only when the launch asks for them.
+            let session = LiveAccounts.makeSession(
+                presenter: webLogin, browserLogin: browserLogin,
+                defaultServer: SignInLaunchOptions.defaultServer,
+                encryptedSessions: EncryptedSessionOptIn.isRequested(arguments: ProcessInfo.processInfo.arguments))
+            #else
             let session = LiveAccounts.makeSession(
                 presenter: webLogin, browserLogin: browserLogin,
                 defaultServer: SignInLaunchOptions.defaultServer)
+            #endif
             // The sign-out and account-switch questions count what the Share extension and
             // the widgets saved for the account and the app has not taken in (audit 1).
             session.extensionContainer = AppGroup.container

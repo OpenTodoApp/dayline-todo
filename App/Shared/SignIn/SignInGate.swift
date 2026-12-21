@@ -77,7 +77,12 @@ extension View {
         modifier(
             SignInGate(
                 model: accounts.gate, accessLogin: accounts.accessLogin, browserLogin: accounts.browserLogin,
-                onboarding: accounts.onboarding))
+                onboarding: accounts.onboarding)
+        )
+        #if DEBUG
+        // Issue #81: only sessions launched with `--encrypted-account-sessions` lock.
+        .modifier(EncryptedSessionUnlockHost(session: accounts.session))
+        #endif
     }
 }
 

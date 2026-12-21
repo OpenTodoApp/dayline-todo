@@ -49,6 +49,33 @@ public enum LiveAccounts {
         presenter: any AccessLoginPresenter, browserLogin: BrowserAccessLogin? = nil, defaultServer: String,
         bundle: Bundle = .main
     ) -> AccountSession {
+        makeSession(
+            presenter: presenter, browserLogin: browserLogin, defaultServer: defaultServer, bundle: bundle,
+            opensEncryptedSessions: false)
+    }
+
+    #if DEBUG && canImport(CryptoKit) && canImport(CommonCrypto)
+    /// Debug only (issue #81): ``makeSession(presenter:browserLogin:defaultServer:bundle:)``,
+    /// and with `encryptedSessions` (``EncryptedSessionOptIn``) the signed-in account opens
+    /// through an encrypted session on its own database
+    /// (``OpenedRepository/encrypted(databaseAt:account:client:credentials:)``), and the
+    /// session's ``AccountSession/contentExposure`` is ``AccountContentExposure/restricted``.
+    @MainActor
+    public static func makeSession(
+        presenter: any AccessLoginPresenter, browserLogin: BrowserAccessLogin? = nil, defaultServer: String,
+        bundle: Bundle = .main, encryptedSessions: Bool
+    ) -> AccountSession {
+        makeSession(
+            presenter: presenter, browserLogin: browserLogin, defaultServer: defaultServer, bundle: bundle,
+            opensEncryptedSessions: encryptedSessions)
+    }
+    #endif
+
+    @MainActor
+    private static func makeSession(
+        presenter: any AccessLoginPresenter, browserLogin: BrowserAccessLogin?, defaultServer: String,
+        bundle: Bundle, opensEncryptedSessions: Bool
+    ) -> AccountSession {
         let directory = try? defaultDirectory()
         let network = URLSessionTransport()
         let browserPresenter = browserLogin?.presenter
@@ -69,9 +96,16 @@ public enum LiveAccounts {
             signInService: LiveSignInService(
                 transport: network, presenter: presenter, browserPresenter: browserPresenter),
             transport: PausableTransport(network),
-            defaultServer: defaultServer
+            defaultServer: defaultServer,
+            contentExposure: opensEncryptedSessions ? .restricted : .allowed
         ) { account, client, databaseURL in
             guard let databaseURL else { throw AccountStorageError.registry }
+            #if DEBUG && canImport(CryptoKit) && canImport(CommonCrypto)
+            if opensEncryptedSessions {
+                return try await openEncryptedInBackground(
+                    databaseAt: databaseURL, account: account, client: client, credentials: credentials)
+            }
+            #endif
             return try await openInBackground(databaseAt: databaseURL, client: client, userID: account.account.userID)
         }
     }

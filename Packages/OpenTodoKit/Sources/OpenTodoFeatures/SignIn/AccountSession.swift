@@ -22,15 +22,25 @@ package struct OpenedRepository: Sendable {
     /// so a profile stored without one can prove who it is at its next sign-in (security
     /// review S18). `nil` when the repository learns none (tests).
     package var userID: (@Sendable () -> String?)?
+    /// Ends what was opened beside the repository before the account's data is deleted or
+    /// another account opens (issue #81: an encrypted session's transport and its key).
+    /// The session calls it once, also for a database whose opening it no longer wants.
+    /// `nil` for ordinary sessions.
+    package var close: (@Sendable () async -> Void)?
+    #if DEBUG && canImport(CryptoKit) && canImport(CommonCrypto)
+    /// The account's encrypted session (``EncryptedSessionOptIn``); `nil` for ordinary ones.
+    package var encryptedSession: EncryptedSessionTransport?
+    #endif
 
     package init(
         repository: any Repository, sync: SyncTarget? = nil, live: LiveUpdatesSource? = nil,
-        userID: (@Sendable () -> String?)? = nil
+        userID: (@Sendable () -> String?)? = nil, close: (@Sendable () async -> Void)? = nil
     ) {
         self.repository = repository
         self.sync = sync
         self.live = live
         self.userID = userID
+        self.close = close
     }
 
     /// Opens the account's ``LiveRepository`` on its SQLite store, with its live-updates
@@ -142,8 +152,11 @@ public final class AccountSession {
     private struct ClosedAccount {
         var sync: SyncTarget?
         var opening: Task<Void, Never>?
+        /// ``OpenedRepository/close``: first, so no exchange of the closed session goes on.
+        var closeOpened: (@Sendable () async -> Void)?
 
         func finish() async {
+            await closeOpened?()
             await opening?.value
             await sync?.cancelScheduledRuns()
         }
@@ -168,6 +181,17 @@ public final class AccountSession {
     public private(set) var taskEditDrafts: TaskEditDraftStore?
     /// The account the UI shows.
     public private(set) var account: StoredAccount?
+    /// Whether the widgets, extensions and other system surfaces may read and show the
+    /// account's content (issue #81). Fixed for the session's lifetime and fail closed:
+    /// ``AccountContentExposure/restricted`` for every account and state of a Debug session
+    /// that opens encrypted sessions (``EncryptedSessionOptIn``), including before the
+    /// server says whether an account is encrypted; ``AccountContentExposure/allowed``
+    /// otherwise, as before.
+    public let contentExposure: AccountContentExposure
+    /// Where the open account's encrypted session stands (issue #81, Debug only); `nil` for
+    /// ordinary sessions and while no repository is open.
+    public private(set) var encryptedSessionStatus: EncryptedSessionStatus?
+    @ObservationIgnored private var encryptedStatusObservation: Task<Void, Never>?
     /// Set when the Keychain or the account list could not be written at sign-in: the
     /// account works for this launch only. Also `.registry` while the account list could
     /// not be read (security review S03).
@@ -243,11 +267,12 @@ public final class AccountSession {
         defaultServer: String = "",
         sync: SyncScheduler? = nil,
         live: LiveUpdates? = nil,
+        contentExposure: AccountContentExposure = .allowed,
         openRepository: @escaping OpenRepository
     ) {
         self.init(
             manager: manager, signInService: signInService, transport: transport, defaultServer: defaultServer,
-            sync: sync, live: live, opener: .atOnce(openRepository))
+            sync: sync, live: live, contentExposure: contentExposure, opener: .atOnce(openRepository))
     }
 
     /// The app's session: `open` opens and migrates an account's database away
@@ -260,20 +285,23 @@ public final class AccountSession {
         defaultServer: String = "",
         sync: SyncScheduler? = nil,
         live: LiveUpdates? = nil,
+        contentExposure: AccountContentExposure = .allowed,
         _ open: @escaping OpenRepositoryInBackground
     ) -> AccountSession {
         AccountSession(
             manager: manager, signInService: signInService, transport: transport, defaultServer: defaultServer,
-            sync: sync, live: live, opener: .inBackground(open))
+            sync: sync, live: live, contentExposure: contentExposure, opener: .inBackground(open))
     }
 
     private init(
         manager: AccountManager, signInService: any SignInService, transport: PausableTransport,
-        defaultServer: String, sync: SyncScheduler?, live: LiveUpdates?, opener: Opener
+        defaultServer: String, sync: SyncScheduler?, live: LiveUpdates?, contentExposure: AccountContentExposure,
+        opener: Opener
     ) {
         channels = AccountSyncChannels(transport: transport, sync: sync ?? SyncScheduler(), live: live)
         self.manager = manager
         self.opener = opener
+        self.contentExposure = contentExposure
         let current = manager.currentAccount
         account = current
         if !manager.isStoreAvailable { storageProblem = .registry }
@@ -714,8 +742,12 @@ public final class AccountSession {
                 } catch {
                     result = .failure(error)
                 }
-                // Closed meanwhile (a sign-out, another account): nothing was started on it.
-                guard let self, self.opening === attempt else { return }
+                // Closed meanwhile (a sign-out, another account): nothing was started on it,
+                // and what was opened beside it (an encrypted session) ends here.
+                guard let self, self.opening === attempt else {
+                    if case let .success(opened) = result { await opened.close?() }
+                    return
+                }
                 self.opening = nil
                 // Before the app hears of the repository: it asks what is still pending.
                 self.setOpeningDatabase(false)
@@ -736,6 +768,11 @@ public final class AccountSession {
             let session = AccountSyncSession(
                 owner: account.id, opened: opened, channels: channels)
             running = session
+            #if DEBUG && canImport(CryptoKit) && canImport(CommonCrypto)
+            // Before the app hears of the repository and before the launch trigger, so what
+            // follows the account sees the status and no status is missed.
+            observeEncryptedSession(opened.encryptedSession, of: session)
+            #endif
             setDatabaseUnavailable(nil)
             dataFolder = folder
             quickAddDraftStore = AccountQuickAddDraftStore(
@@ -776,7 +813,11 @@ public final class AccountSession {
     }
 
     private func close() -> ClosedAccount {
-        let closed = ClosedAccount(sync: running?.stop(), opening: opening?.task)
+        let closeOpened = running?.opened.close
+        let closed = ClosedAccount(sync: running?.stop(), opening: opening?.task, closeOpened: closeOpened)
+        encryptedStatusObservation?.cancel()
+        encryptedStatusObservation = nil
+        if encryptedSessionStatus != nil { encryptedSessionStatus = nil }
         // An account whose database was still opening counts as open: what follows it
         // outside the windows kept its data and is told now that the account is gone.
         let hadRepository = repository != nil || databaseUnavailable != nil || opening != nil
@@ -810,3 +851,56 @@ public final class AccountSession {
         gate.markNeedsSignIn(status)
     }
 }
+
+#if DEBUG && canImport(CryptoKit) && canImport(CommonCrypto)
+// Development only (issue #81): the open account's encrypted session.
+extension AccountSession {
+    /// A model that unlocks the open account through its own encrypted session, the same
+    /// transport its sync uses; `nil` when no encrypted session that can unlock is open (an
+    /// ordinary session, or an account stored without its server user ID). The model stops
+    /// working when the account closes: it then reports the account as unavailable. After
+    /// an unlock, sync runs as the user's own request.
+    public func makeEncryptedUnlock() -> AccountUnlockModel? {
+        guard let account, encryptedTransport(for: account.id) != nil else { return nil }
+        let model = AccountUnlockModel(
+            account: account.id,
+            connection: EncryptedAccountUnlock(transport: { [weak self] id in await self?.encryptedTransport(for: id) })
+        )
+        model.onUnlock = { [weak self] id in self?.encryptedUnlockSaved(id) }
+        return model
+    }
+
+    /// The open session's transport, only for the account it belongs to.
+    func encryptedTransport(for id: AccountID) -> EncryptedAccountTransport? {
+        guard account?.id == id, let gate = opened?.encryptedSession, gate.owner == id else { return nil }
+        return gate.unlocking
+    }
+
+    private func encryptedUnlockSaved(_ id: AccountID) {
+        guard account?.id == id, let gate = opened?.encryptedSession, gate.owner == id else { return }
+        let sync = sync
+        Task {
+            await gate.unlockSaved()
+            await sync.refresh(manual: true)
+        }
+    }
+
+    /// Follows the status of `gate` while `session` is the running one.
+    private func observeEncryptedSession(_ gate: EncryptedSessionTransport?, of session: AccountSyncSession) {
+        encryptedStatusObservation?.cancel()
+        encryptedStatusObservation = nil
+        guard let gate else {
+            if encryptedSessionStatus != nil { encryptedSessionStatus = nil }
+            return
+        }
+        encryptedSessionStatus = gate.currentStatus
+        let statuses = gate.statuses()
+        encryptedStatusObservation = Task { [weak self] in
+            for await status in statuses {
+                guard !Task.isCancelled, let self, self.running === session else { return }
+                if self.encryptedSessionStatus != status { self.encryptedSessionStatus = status }
+            }
+        }
+    }
+}
+#endif
