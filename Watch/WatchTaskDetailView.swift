@@ -7,12 +7,12 @@ import SwiftUI
 /// "Mark as not done", which undoes it.
 struct WatchTaskDetailView: View {
     let model: WatchTodayModel
-    let taskID: TaskID
+    let route: WatchTaskRoute
 
     var body: some View {
-        if model.content.row(for: taskID) != nil {
+        if route.account == model.phoneAccount, model.content.row(for: route.id) != nil {
             ScrollView {
-                WatchTaskDetailContent(model: model, taskID: taskID)
+                WatchTaskDetailContent(model: model, route: route)
             }
         } else {
             WatchText("This task is no longer in Today")
@@ -25,12 +25,12 @@ struct WatchTaskDetailView: View {
 /// snapshot tests draw it with `ImageRenderer`, which draws nothing for a `ScrollView`.
 struct WatchTaskDetailContent: View {
     let model: WatchTodayModel
-    let taskID: TaskID
+    let route: WatchTaskRoute
 
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        if let row = model.content.row(for: taskID) {
+        if route.account == model.phoneAccount, let row = model.content.row(for: route.id) {
             VStack(alignment: .leading, spacing: 12) {
                 WatchTaskSummary(row: row, today: model.day, titleFont: .headline)
                 // Standard watchOS button styles: full width and at least 44 pt
@@ -47,7 +47,7 @@ struct WatchTaskDetailContent: View {
                     .watchButtonBorder()
                 } else if row.isCompleted {
                     Button {
-                        model.uncomplete(taskID)
+                        model.setCompletion(of: route, to: false)
                     } label: {
                         WatchButtonLabel("Mark as not done", systemImage: "arrow.uturn.backward")
                     }
@@ -55,7 +55,7 @@ struct WatchTaskDetailContent: View {
                     .watchButtonBorder()
                 } else {
                     Button {
-                        model.complete(taskID)
+                        model.setCompletion(of: route, to: true)
                     } label: {
                         WatchButtonLabel("Complete", systemImage: "checkmark")
                             // On the accent fill (audit H-10): black where white is too faint.

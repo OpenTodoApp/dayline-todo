@@ -138,7 +138,7 @@ struct TaskDetailScreen: View {
             await appends.run()
         }
         // Opening the task removes its snoozed reminder notification (issue #336).
-        .task(id: model.taskID) { await AppReminders.shared.responses.taskOpened(model.taskID) }
+        .task(id: model.taskID) { await AppReminders.shared.responses.taskOpened(lists.ref(model.taskID)) }
         .onChange(of: focusedField) { old, new in
             continuity?.edited(new)
             commit(old)

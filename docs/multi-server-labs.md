@@ -19,3 +19,11 @@ The Labs screen is a read-only task browser for internal testing, in [Debug buil
 4. Remove one server and reopen Labs. Verify the other account and the everyday account are intact. Remove remaining test accounts before ending the test if their local data should be deleted.
 
 Closing the screen stops its sessions. Hiding Labs does not erase stored accounts. Labs uses a dedicated Keychain service and keeps its registry and databases in Application Support/OpenTodo/MultiServerLabs. Local sidebar preferences include saved names, filters and account-scoped references. Device backups may include preferences. Never paste tokens or private server data into a bug report.
+
+## Routing checks still required for 1.1 (#54, #61)
+
+Keep release enrolment disabled. The sample servers exercise colliding IDs in a read-only browser. Use a gated build with two writable test accounts for the remaining checks, and record automated, simulator and device results separately.
+
+- On Mac, restore two windows with matching project and task IDs. Alternate focus during edit, retry and undo. Revoke a project, remove an account and retry old links and cross-window drops. Verify both servers' change histories.
+- On compact and wide iPhone, test search, pinned projects, capture, keyboard and VoiceOver. On a paired Watch and widgets, switch accounts with a detail open and a reminder pending. Check stale taps and completion actions.
+- With different supported server versions, queue offline edits on both accounts. Restart, expire one token, interrupt removal and test a gate-off launch and rollback. Verify both queues and credential boundaries before reconnecting. Compare launch, scrolling, memory, battery and request counts with one account.

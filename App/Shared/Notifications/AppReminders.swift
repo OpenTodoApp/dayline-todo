@@ -371,17 +371,18 @@ extension View {
 
 private struct OpensReminderTasks: ViewModifier {
     let router: ReminderTaskRouter
+    @Environment(\.routeOwner) private var owner
     let open: @MainActor (TaskID) -> Void
     @Environment(\.takesRequests) private var takesRequests
 
     func body(content: Content) -> some View {
         content
-            .onChange(of: router.pendingTaskID, initial: true) { _, _ in take() }
+            .onChange(of: router.pending, initial: true) { _, _ in take() }
             .onChange(of: takesRequests) { _, _ in take() }
     }
 
     private func take() {
-        guard takesRequests, router.pendingTaskID != nil, let taskID = router.take() else { return }
+        guard takesRequests, let taskID = router.take(for: owner) else { return }
         open(taskID)
     }
 }

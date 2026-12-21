@@ -263,15 +263,15 @@ struct ReminderFollowUpHandlerTests {
                 identifier: followUp.identifier, target: ReminderFollowUpRequest.target(fromUserInfo: followUp.userInfo)
             )
                 == .opened("series"))
-        #expect(handler.router.take() == "series")
-        // A location follow-up names no account: the open one.
+        #expect(handler.router.take(for: .account(owner)) == "series")
+        // A legacy location follow-up cannot safely identify its owner.
         let location = ReminderFollowUpRequest(reason: .occurrenceMoved, taskID: "series", title: nil)
         #expect(
             await handler.openFollowUp(
                 identifier: location.identifier, target: ReminderFollowUpRequest.target(fromUserInfo: location.userInfo)
             )
-                == .opened("series"))
-        #expect(handler.router.take() == "series")
+                == .ignored(.otherAccount))
+        #expect(handler.router.pending == nil)
         // Another account's, a reminder's identifier, or unreadable: nothing opens.
         var others = followUp
         others.accountID = other
@@ -324,6 +324,10 @@ struct ReminderFollowUpHandlerTests {
         #expect(followUps.removals == 2)
         #expect(followUps.posted.count == 2, "the previous account's follow-up is not posted for another account")
         await handler.postFollowUp(followUp)
-        #expect(followUps.posted.count == 3)
+        #expect(followUps.posted.count == 2, "Omitting the argument cannot override the payload's owner")
+        var current = followUp
+        current.accountID = other
+        await handler.postFollowUp(current)
+        #expect(followUps.posted.last == current)
     }
 }

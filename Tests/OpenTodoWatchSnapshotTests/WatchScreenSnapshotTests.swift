@@ -147,7 +147,7 @@ struct WatchScreenSnapshotTests {
         // ImageRenderer draws nothing for a ScrollView: the detail and the review page
         // are drawn as what they scroll.
         case .detail:
-            WatchTaskDetailContent(model: model, taskID: task.id)
+            WatchTaskDetailContent(model: model, route: WatchTaskRoute(id: task.id, account: model.phoneAccount))
         case .capture:
             WatchCaptureEntry { _ in }
         case .confirmation:

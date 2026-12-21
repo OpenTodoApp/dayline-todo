@@ -160,7 +160,7 @@ struct MacTaskDetail: View {
             await appends.run()
         }
         // Opening the task removes its snoozed reminder notification (issue #336).
-        .task(id: model.taskID) { await AppReminders.shared.responses.taskOpened(model.taskID) }
+        .task(id: model.taskID) { await AppReminders.shared.responses.taskOpened(lists.ref(model.taskID)) }
         .onChange(of: whenRequest) { isPickingWhen = true }
         .onChange(of: focus.wrappedValue) { old, new in
             if old == .title, new != .title { Task { await model.commitTitle() } }

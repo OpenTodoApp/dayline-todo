@@ -42,7 +42,7 @@ struct WatchTodayView: View {
     /// was known never goes into one that appeared meanwhile, and one begun for an account
     /// the iPhone left meanwhile is kept for no account (the draft stays open, audit G-12).
     @State private var captureAccount = WatchPhoneAccount.unknown
-    @State private var path: [TaskID] = []
+    @State private var path: [WatchTaskRoute] = []
 
     /// The groups of the list, in order. This Evening follows Today (owner decision Q5,
     /// issue #113); with an older iPhone app, whose snapshot does not mark evening tasks,
@@ -90,13 +90,17 @@ struct WatchTodayView: View {
                 }
             }
             .navigationTitle(Text("Today"))
-            .navigationDestination(for: TaskID.self) { taskID in
-                WatchTaskDetailView(model: model, taskID: taskID)
+            .navigationDestination(for: WatchTaskRoute.self) { route in
+                WatchTaskDetailView(model: model, route: route)
             }
-            .onChange(of: reminders?.pendingTaskID, initial: true) { _, pending in
-                // The task of a tapped reminder notification, on top of Today.
-                guard pending != nil, let taskID = reminders?.take() else { return }
-                path = [taskID]
+            .onChange(of: model.phoneAccount) { _, account in
+                if path.last?.account != account { path = [] }
+            }
+            .onChange(of: reminders?.pending, initial: true) { _, pending in
+                guard pending != nil, let route = reminders?.take(), route.account == model.phoneAccount else {
+                    return
+                }
+                path = [route]
             }
             .toolbar {
                 // No capture while the iPhone app is signed out: there is no account to
@@ -266,8 +270,10 @@ struct WatchTodayView: View {
                 WatchButtonLabel("Add to Inbox", systemImage: "tray.and.arrow.down")
             }
         }
+        let account = model.phoneAccount
         ForEach(content.unassigned) { row in
-            taskLink(row)
+            let route = WatchTaskRoute(id: row.id, account: account)
+            taskLink(row, route: route)
                 .swipeActions(edge: .trailing) {
                     Button(role: .destructive) {
                         delete(row)
@@ -287,9 +293,10 @@ struct WatchTodayView: View {
     /// value-based `NavigationLink` would. A link outside the `NavigationStack` (the snapshot
     /// tests draw the sections without one) looks disabled and would hide how rows look
     /// (audit G-16).
-    private func taskLink(_ row: WatchTodayContent.Row) -> some View {
+    private func taskLink(_ row: WatchTodayContent.Row, route: WatchTaskRoute) -> some View {
         Button {
-            path.append(row.id)
+            guard route.account == model.phoneAccount else { return }
+            path.append(route)
         } label: {
             WatchTaskRow(row: row, today: model.day)
                 // The text of a row, not of a control: never in the accent.
@@ -298,14 +305,12 @@ struct WatchTodayView: View {
     }
 
     private func rows(_ rows: [WatchTodayContent.Row]) -> some View {
-        ForEach(rows) { row in
-            taskLink(row)
+        let account = model.phoneAccount
+        return ForEach(rows) { row in
+            let route = WatchTaskRoute(id: row.id, account: account)
+            taskLink(row, route: route)
                 .accessibilityAction(named: row.isCompleted ? Text("Mark as not done") : Text("Complete")) {
-                    if row.isCompleted {
-                        model.uncomplete(row.id)
-                    } else {
-                        model.complete(row.id)
-                    }
+                    model.setCompletion(of: route, to: !row.isCompleted)
                 }
         }
     }

@@ -74,10 +74,10 @@ struct UserNotificationReminderCenter: ReminderNotificationCenter, @unchecked Se
         center.removeDeliveredNotifications(withIdentifiers: delivered)
     }
 
-    func removeDelivered(of taskID: TaskID) async {
+    func removeDelivered(of task: TaskRef) async {
         let delivered = await center.deliveredNotifications().filter { notification in
             Self.isReminderOrSnooze(notification.request.identifier)
-                && ReminderNotificationRequest.taskID(fromUserInfo: notification.request.content.userInfo) == taskID
+                && ReminderNotificationRequest(userInfo: notification.request.content.userInfo)?.taskRef == task
         }
         center.removeDeliveredNotifications(withIdentifiers: delivered.map(\.request.identifier))
     }

@@ -181,24 +181,25 @@ public enum ReminderResponseOutcome: Hashable, Sendable {
 @Observable
 @MainActor
 public final class ReminderTaskRouter {
-    public private(set) var pendingTaskID: TaskID?
+    public private(set) var pending: TaskRef?
+    public var pendingTaskID: TaskID? { pending?.value }
 
     public init() {}
 
-    /// Asks the first window to show `taskID`.
-    public func open(_ taskID: TaskID) {
-        pendingTaskID = taskID
+    public func open(_ task: TaskRef) {
+        pending = task
     }
 
-    /// The task to show, once: the first window that takes it shows it.
-    public func take() -> TaskID? {
-        defer { pendingTaskID = nil }
-        return pendingTaskID
+    /// The front window may have changed since the notification was accepted.
+    /// Consume a mismatch too, so it cannot reopen after a later account switch.
+    public func take(for owner: RouteOwner) -> TaskID? {
+        defer { clear() }
+        guard let pending, pending.owner == owner else { return nil }
+        return pending.value
     }
 
-    /// Forgets the task to show (another account opened, or none).
     public func clear() {
-        pendingTaskID = nil
+        pending = nil
     }
 }
 
@@ -340,8 +341,9 @@ public final class ReminderResponseHandler {
         guard request.accountID == account else { return .ignored(.otherAccount) }
         switch response.action {
         case .open:
-            router.open(request.taskID)
-            await taskOpened(request.taskID)
+            let ref = TaskRef(request.taskID, owner: .account(account))
+            router.open(ref)
+            await taskOpened(ref)
             return .opened(request.taskID)
         case .complete:
             let (outcome, task) = await complete(request, of: account, in: repository)
@@ -358,14 +360,16 @@ public final class ReminderResponseHandler {
     /// The task was opened (its detail, or a notification's tap or Open): its pending
     /// snoozed notifications are removed (issue #336), so it does not remind again of a task
     /// the user is looking at.
-    public func taskOpened(_ taskID: TaskID) async {
-        await removeSnoozes(of: taskID)
+    public func taskOpened(_ task: TaskRef) async {
+        guard let account, task.owner == .account(account) else { return }
+        let identifiers = await center.pendingSnoozes().filter { $0.reminder.taskRef == task }.map(\.identifier)
+        guard self.account == account, !identifiers.isEmpty else { return }
+        await center.removePending(identifiers)
     }
 
     /// A tap on a follow-up (``ReminderFollowUpRequest``), or its Open: opens its task through
-    /// ``router``, only while the account it names is open (any open account when it names
-    /// none, as a location notification's: delivered follow-ups are removed when the
-    /// account changes). `target` is ``ReminderFollowUpRequest/target(fromUserInfo:)``.
+    /// ``router`` only for the account it names. Legacy follow-ups without an account
+    /// cannot identify a task safely, even if only one account remains.
     @discardableResult
     public func openFollowUp(
         identifier: String, target: (taskID: TaskID, accountID: AccountID?)?
@@ -375,8 +379,8 @@ public final class ReminderResponseHandler {
         }
         guard await accountIsKnown() else { return .ignored(.accountUnavailable) }
         guard let account, repository != nil else { return .ignored(.signedOut) }
-        if let named = target.accountID, named != account { return .ignored(.otherAccount) }
-        router.open(target.taskID)
+        guard target.accountID == account else { return .ignored(.otherAccount) }
+        router.open(TaskRef(target.taskID, owner: .account(account)))
         return .opened(target.taskID)
     }
 
@@ -386,7 +390,7 @@ public final class ReminderResponseHandler {
     public func postFollowUp(_ followUp: ReminderFollowUpRequest?, for account: AccountID? = nil) async {
         guard let followUp, let followUps else { return }
         await followUpRemoval?.value
-        guard self.account != nil, account == nil || self.account == account else { return }
+        guard let owner = self.account, followUp.accountID == owner, account == nil || account == owner else { return }
         await followUps.post(followUp)
     }
 
@@ -401,7 +405,7 @@ public final class ReminderResponseHandler {
         guard await accountIsKnown() else { return .ignored(.accountUnavailable) }
         guard let account, repository != nil else { return .ignored(.signedOut) }
         guard account == accountID else { return .ignored(.otherAccount) }
-        router.open(taskID)
+        router.open(TaskRef(taskID, owner: .account(account)))
         return .opened(taskID)
     }
 
@@ -415,7 +419,7 @@ public final class ReminderResponseHandler {
         guard await accountIsKnown() else { return .ignored(.accountUnavailable) }
         guard let account, repository != nil else { return .ignored(.signedOut) }
         guard accountID == account else { return .ignored(.otherAccount) }
-        router.open(taskID)
+        router.open(TaskRef(taskID, owner: .account(account)))
         return .opened(taskID)
     }
 
@@ -463,7 +467,7 @@ public final class ReminderResponseHandler {
     ) async -> ReminderResponseOutcome {
         let taskID = task.id
         if task.isCompleted {
-            await afterCompletion(of: taskID)
+            await afterCompletion(of: taskID, account: account)
             return .alreadyCompleted(taskID)
         }
         if task.isRecurring {
@@ -500,7 +504,7 @@ public final class ReminderResponseHandler {
                 return .ignored(.notStored)
             }
         }
-        await afterCompletion(of: taskID)
+        await afterCompletion(of: taskID, account: account)
         return .completed(taskID)
     }
 
@@ -516,8 +520,11 @@ public final class ReminderResponseHandler {
         guard !task.isCompleted else { return .alreadyCompleted(taskID) }
         let until = choice.fireDate(after: now(), calendar: calendar)
         let snooze = SnoozedReminderRequest(reminder: request, fireAt: until)
+        guard request.accountID == account else { return .ignored(.otherAccount) }
         await makeRoom(for: snooze)
+        guard request.accountID == account else { return .ignored(.otherAccount) }
         await center.addSnooze(showsTitles() ? snooze : snooze.hidingTask())
+        guard request.accountID == account else { return .ignored(.otherAccount) }
         await reschedule()
         return .snoozed(taskID, until: until)
     }
@@ -528,6 +535,7 @@ public final class ReminderResponseHandler {
     /// (``ReminderCoordinator``).
     private func makeRoom(for snooze: SnoozedReminderRequest) async {
         let pending = await center.pendingReminderSchedule()
+        guard snooze.reminder.accountID == account else { return }
         let snoozes = pending.snoozes.filter { $0.identifier != snooze.identifier }.count
         let excess = pending.reminders.count + snoozes + 1 - ReminderSelection.limit
         guard excess > 0 else { return }
@@ -538,15 +546,14 @@ public final class ReminderResponseHandler {
         await center.removePending(latest.prefix(excess).map(\.identifier))
     }
 
-    private func removeSnoozes(of taskID: TaskID) async {
-        let identifiers = await center.pendingSnoozes().filter { $0.taskID == taskID }.map(\.identifier)
-        if !identifiers.isEmpty { await center.removePending(identifiers) }
-    }
-
-    private func afterCompletion(of taskID: TaskID) async {
-        await removeSnoozes(of: taskID)
-        await center.removeDelivered(of: taskID)
+    private func afterCompletion(of taskID: TaskID, account: AccountID) async {
+        let task = TaskRef(taskID, owner: .account(account))
+        await taskOpened(task)
+        guard self.account == account else { return }
+        await center.removeDelivered(of: task)
+        guard self.account == account else { return }
         await reschedule()
+        guard self.account == account else { return }
         await sync?()
     }
 

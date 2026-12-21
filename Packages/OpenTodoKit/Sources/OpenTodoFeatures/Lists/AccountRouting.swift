@@ -1,6 +1,7 @@
 import Foundation
 import OpenTodoCredentials
 import OpenTodoModel
+import OpenTodoRepository
 
 /// Whose data a window shows (issue #54): a signed-in account, or data that belongs to no
 /// server (the demo, the fixtures).
@@ -250,9 +251,28 @@ extension TaskLists {
     /// the drop is refused (``DropRouting``), or the task is gone or may not be moved
     /// (``canMove(_:)``). Tasks of another owner are never looked up in this repository.
     public func droppedTask(_ tasks: [TaskRef]) async -> TaskItem? {
-        guard case let .success(id) = DropRouting.task(of: tasks, droppedInto: owner),
-            let task = await storedTask(id), canMove(task)
-        else { return nil }
-        return task
+        // A single-row target validates the whole drag but only moves its first ID.
+        guard let first = await droppedTasks(tasks).first, first.id == tasks.first?.value else { return nil }
+        return first
+    }
+
+    /// Individual task reads span all workspaces. Re-check the whole selection at
+    /// drop time, including inherited workspaces and projects lost since drag start.
+    func acceptsDrag(_ tasks: [TaskItem]) async -> Bool {
+        guard !tasks.isEmpty, !Task.isCancelled else { return false }
+        let base = repository.unscoped
+        guard let projects = try? await base.currentProjects() else { return false }
+        let active = Set(projects.active.map(\.id))
+        guard tasks.allSatisfy({ $0.projectID.map(active.contains) ?? true }) else { return false }
+        guard let scoped = repository as? WorkspaceScopedRepository else { return true }
+        guard let spaces = await currentValue(of: base.workspaces()) else { return false }
+        let choice = scoped.selection.chosen
+        let scope = WorkspaceScope(workspaces: spaces, projects: projects, chosen: choice)
+        let parents = await ParentResolver(base: base).parents(of: tasks, in: scope)
+        guard !Task.isCancelled, scoped.selection.chosen == choice,
+            scope.missingParents(of: tasks + Array(parents.values)).isEmpty,
+            parents.values.allSatisfy({ $0.projectID.map(active.contains) ?? true })
+        else { return false }
+        return scope.tasks(tasks, parents: parents).count == tasks.count
     }
 }

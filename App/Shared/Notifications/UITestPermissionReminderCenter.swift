@@ -31,7 +31,7 @@ struct UITestPermissionReminderCenter: ReminderNotificationCenter {
 
     func removeAllReminders() async { await wrapped.removeAllReminders() }
 
-    func removeDelivered(of taskID: TaskID) async { await wrapped.removeDelivered(of: taskID) }
+    func removeDelivered(of task: TaskRef) async { await wrapped.removeDelivered(of: task) }
 
     func pendingSnoozes() async -> [SnoozedReminderRequest] { await wrapped.pendingSnoozes() }
 

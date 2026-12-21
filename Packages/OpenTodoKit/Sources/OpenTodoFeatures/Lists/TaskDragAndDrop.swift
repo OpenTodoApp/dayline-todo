@@ -34,10 +34,17 @@ extension TaskLists {
         !task.isDeleted && !task.isCompleted && !team.isReadOnly(task)
     }
 
-    /// Whether a task may be dropped into `projectID` (`nil`: the Inbox): not a project the
-    /// user may only view.
+    /// A target must still be a writable project of this workspace, or the Inbox.
     public func acceptsDrop(in projectID: ProjectID?) -> Bool {
-        !team.isReadOnly(projectID)
+        guard let projectID else { return true }
+        return projects.project(projectID)?.isArchived == false && !team.isReadOnly(projectID)
+    }
+
+    /// The rendered target may outlive its project or the selected workspace.
+    func canDropNow(in projectID: ProjectID?) async -> Bool {
+        guard let projectID else { return true }
+        guard let current = try? await repository.currentProjects() else { return false }
+        return ProjectDestinations.accepts(projectID, in: current) && !team.isReadOnly(projectID)
     }
 
     /// Whether ``reorder(_:in:_:)`` would move `task` by `step` in `list` (VoiceOver's Move
@@ -65,6 +72,7 @@ extension TaskLists {
     @discardableResult
     public func drop(_ task: TaskItem, at index: Int, in list: [TaskItem], heading: TaskListHeading) async -> Bool {
         guard canMove(task) else { return false }
+        if case let .section(projectID, _) = heading, !(await canDropNow(in: projectID)) { return false }
         let target = TaskOrder.insertionIndex(index, moving: task.id, in: list)
         if list.contains(where: { $0.id == task.id }) {
             return await reorder(task, in: list, .index(target))
@@ -76,7 +84,6 @@ extension TaskLists {
             guard task.projectID != nil else { return false }
             return await drop(task, onProject: nil)
         case let .section(projectID, sectionID):
-            guard acceptsDrop(in: projectID) else { return false }
             guard task.projectID == projectID else { return await drop(task, onProject: projectID) }
             let fallback = (now().timeIntervalSince1970 * 1_000).rounded()
             guard let plan = TaskOrder.placing(task.id, at: target, in: list, fallback: fallback, isWritable: canMove),
@@ -101,7 +108,7 @@ extension TaskLists {
     public func drop(_ task: TaskItem, at index: Int, inProjectRows rows: [TaskItem], of projectID: ProjectID) async
         -> Bool
     {
-        guard canMove(task), acceptsDrop(in: projectID) else { return false }
+        guard canMove(task), await canDropNow(in: projectID) else { return false }
         guard task.projectID == projectID else { return await drop(task, onProject: projectID) }
         let heading = Self.headingRows(of: task, in: rows)
         let others = rows.filter { $0.id != task.id }
@@ -137,7 +144,7 @@ extension TaskLists {
     /// position, as upstream's project change does.
     @discardableResult
     public func drop(_ task: TaskItem, onProject projectID: ProjectID?) async -> Bool {
-        guard canMove(task), acceptsDrop(in: projectID) else { return false }
+        guard canMove(task), await canDropNow(in: projectID) else { return false }
         guard task.projectID != projectID else { return true }
         return await move(task, toProject: projectID)
     }

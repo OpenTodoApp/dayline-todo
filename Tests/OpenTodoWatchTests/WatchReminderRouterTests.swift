@@ -11,9 +11,9 @@ import UserNotifications
 // (WatchReminderResponseTests).
 
 extension WatchReminderRouter {
-    /// A response of a notification that names no account, as these tests' router accepts it.
+    /// A response for the test account.
     fileprivate func handle(_ response: WatchReminderResponse) {
-        handle(response, accountKey: nil)
+        handle(response, accountKey: "a")
     }
 }
 
@@ -41,7 +41,7 @@ struct WatchReminderRouterTests {
 
         router.handle(try #require(response("opentodo.followup.series", userInfo: followUpInfo)))
         #expect(router.pendingTaskID == "series")
-        #expect(router.take() == "series")
+        #expect(router.take()?.id == "series")
         #expect(router.take() == nil)
 
         router.handle(
@@ -49,7 +49,7 @@ struct WatchReminderRouterTests {
                 response(
                     "opentodo.followup.series", action: WatchReminderResponse.openAction, tapped: false,
                     userInfo: followUpInfo)))
-        #expect(router.take() == "series")
+        #expect(router.take()?.id == "series")
 
         // Dismissing it, or a Complete it never offers, reaches the router as nothing.
         #expect(response("opentodo.followup.series", action: "dismiss", tapped: false, userInfo: followUpInfo) == nil)
@@ -71,11 +71,11 @@ struct WatchReminderRouterTests {
         ]
 
         router.handle(try #require(response(id, userInfo: info)))
-        #expect(router.take() == "water")
+        #expect(router.take()?.id == "water")
         #expect(router.take() == nil)
         router.handle(
             try #require(response(id, action: WatchReminderResponse.openAction, tapped: false, userInfo: info)))
-        #expect(router.take() == "water")
+        #expect(router.take()?.id == "water")
 
         // Done and Dismiss run on the iPhone: on the Watch they reach the router as nothing.
         for action in ["opentodo.location.done", "opentodo.location.dismiss", WatchReminderResponse.completeAction] {
@@ -93,7 +93,7 @@ struct WatchReminderRouterTests {
         let info: [AnyHashable: Any] = ["opentodo.taskID": "t1"]
 
         router.handle(try #require(response("opentodo.reminder.r.1796724000000", userInfo: info)))
-        #expect(router.take() == "t1")
+        #expect(router.take()?.id == "t1")
         router.handle(
             try #require(
                 response(
@@ -127,7 +127,21 @@ struct WatchReminderRouterTests {
 
         // The open account's own notification still shows its task.
         router.handle(try #require(response(id, userInfo: info)), accountKey: "b")
-        #expect(router.take() == "t1")
+        #expect(router.take()?.id == "t1")
+    }
+
+    @Test("A pending notification is checked again after the phone changes accounts")
+    func switchBeforeTake() {
+        let router = WatchReminderRouter()
+        var account = "a"
+        router.start(opens: { _, key in key == account }, complete: { _, _ in })
+        router.handle(.open("same"), accountKey: nil)
+        #expect(router.pending == nil)
+        router.handle(.open("same"), accountKey: "a")
+        #expect(router.pendingTaskID == "same")
+        account = "b"
+        #expect(router.take() == nil)
+        #expect(router.pending == nil)
     }
 
     @Test("In front, a reminder or location notification has its sound, a follow-up none, anything else is not shown")

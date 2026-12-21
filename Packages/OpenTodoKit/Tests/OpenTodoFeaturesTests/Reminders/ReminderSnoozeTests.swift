@@ -209,7 +209,9 @@ struct ReminderSnoozeTests {
         _ = await handler.handle(response(.snoozeTenMinutes, notification("r2", task: "u")))
         #expect(center.snoozes.count == 2)
         // Its detail opened in the app.
-        await handler.taskOpened("t")
+        await handler.taskOpened(TaskRef("t", owner: .account(AccountID(rawValue: "b"))))
+        #expect(center.snoozes.count == 2)
+        await handler.taskOpened(TaskRef("t", owner: .account(owner)))
         #expect(center.snoozes.map(\.taskID) == ["u"])
         // The notification's Open (or a tap), the snoozed one included.
         #expect(await handler.handle(response(.open, notification("r2", task: "u"), snoozed: true)) == .opened("u"))

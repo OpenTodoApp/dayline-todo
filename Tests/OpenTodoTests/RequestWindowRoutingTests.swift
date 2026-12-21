@@ -74,7 +74,7 @@ struct RequestWindowRoutingTests {
     @Test func tappedReminderWithoutAWindowOpensOne() async throws {
         let (screen, router, intents) = (Screen(), ReminderTaskRouter(), AppIntentBridge())
         let opener = makeOpener(screen, router: router, intents: intents)
-        router.open("task")
+        router.open(TaskRef("task", owner: .fixtures))
         try await settle()
         // A second request before the window is on screen asks for no second window.
         intents.request(.inbox)
@@ -87,7 +87,7 @@ struct RequestWindowRoutingTests {
         let (screen, router, intents) = (Screen(), ReminderTaskRouter(), AppIntentBridge())
         screen.onScreen = true
         let opener = makeOpener(screen, router: router, intents: intents)
-        router.open("task")
+        router.open(TaskRef("task", owner: .fixtures))
         intents.request(.today)
         try await settle()
         #expect(screen.opened == 0)

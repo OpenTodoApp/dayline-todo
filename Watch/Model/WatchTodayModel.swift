@@ -4,6 +4,12 @@ import OpenTodoDesignSystem
 import OpenTodoModel
 import OpenTodoWatchBridge
 
+/// A row or detail action can survive a snapshot change with colliding IDs.
+struct WatchTaskRoute: Hashable {
+    let id: TaskID
+    let account: WatchPhoneAccount
+}
+
 /// The Watch Today screen's state for SwiftUI: a ``WatchTodayStore`` (snapshot, change
 /// queue, compatibility, day; kept on disk and tested in OpenTodoWatchBridge) and the
 /// link to the iPhone. Views read the observed properties and call the actions.
@@ -118,6 +124,11 @@ final class WatchTodayModel {
     }
 
     var calendar: Calendar { store.calendar }
+
+    func setCompletion(of route: WatchTaskRoute, to completed: Bool) {
+        guard route.account == phoneAccount else { return }
+        setCompletion(of: route.id, to: completed)
+    }
 
     func complete(_ taskID: TaskID) {
         setCompletion(of: taskID, to: true)

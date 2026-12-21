@@ -19,7 +19,8 @@ import UserNotifications
 @MainActor
 final class WatchReminderRouter {
     /// The task a tapped notification asks to show, until the Today list takes it.
-    private(set) var pendingTaskID: TaskID?
+    private(set) var pending: WatchTaskRoute?
+    var pendingTaskID: TaskID? { pending?.id }
     @ObservationIgnored private var complete: ((TaskID, String?) -> Void)?
     @ObservationIgnored private var opens: ((TaskID, String?) -> Bool)?
     private let delegate = WatchReminderDelegate()
@@ -39,18 +40,20 @@ final class WatchReminderRouter {
     /// - Parameter accountKey: the account the notification names
     ///   (`WatchReminderResponse.accountKey(fromUserInfo:)`).
     func handle(_ response: WatchReminderResponse, accountKey: String?) {
+        guard let accountKey, !accountKey.isEmpty else { return }
         switch response {
         case let .open(taskID):
             guard opens?(taskID, accountKey) == true else { return }
-            pendingTaskID = taskID
+            pending = WatchTaskRoute(id: taskID, account: .account(accountKey))
         case let .complete(taskID): complete?(taskID, accountKey)
         }
     }
 
     /// The task to show, once.
-    func take() -> TaskID? {
-        defer { pendingTaskID = nil }
-        return pendingTaskID
+    func take() -> WatchTaskRoute? {
+        defer { pending = nil }
+        guard let pending, opens?(pending.id, pending.account.key) == true else { return nil }
+        return pending
     }
 
     /// How a notification is shown while the Watch app is in front: a reminder or a
@@ -84,8 +87,7 @@ private final class WatchReminderDelegate: NSObject, UNUserNotificationCenterDel
                 isDefaultAction: response.actionIdentifier == UNNotificationDefaultActionIdentifier,
                 userInfo: request.content.userInfo)
         else { return }
-        let accountKey = WatchReminderResponse.accountKey(fromUserInfo: request.content.userInfo)
-        if request.identifier.hasPrefix(WatchReminderResponse.locationIdentifierPrefix), accountKey == nil { return }
+        guard let accountKey = WatchReminderResponse.accountKey(fromUserInfo: request.content.userInfo) else { return }
         await MainActor.run { router?.handle(reminder, accountKey: accountKey) }
     }
 }

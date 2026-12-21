@@ -240,8 +240,17 @@ struct ReminderResponseHandlerTests {
         let handler = makeHandler(repository())
         #expect(await handler.handle(response(.open, notification())) == .opened("t"))
         #expect(handler.router.pendingTaskID == "t")
-        #expect(handler.router.take() == "t")
-        #expect(handler.router.take() == nil)
+        #expect(handler.router.take(for: .account(owner)) == "t")
+        #expect(handler.router.take(for: .account(owner)) == nil)
+    }
+
+    @Test("A window that gained focus cannot take another account's reminder")
+    func focusChangesBeforeOpen() async {
+        let handler = makeHandler(repository())
+        #expect(await handler.handle(response(.open, notification())) == .opened("t"))
+        #expect(handler.router.pending == TaskRef("t", owner: .account(owner)))
+        #expect(handler.router.take(for: .account(other)) == nil)
+        #expect(handler.router.take(for: .account(owner)) == nil)
     }
 
     @Test("Complete completes the task and its open subtasks through the repository, at one time")
@@ -264,6 +273,19 @@ struct ReminderResponseHandlerTests {
         #expect(steps.all == ["reschedule", "sync"])
         // Nothing to open.
         #expect(handler.router.pendingTaskID == nil)
+    }
+
+    @Test("Completing a task preserves another owner's notifications with the same task ID")
+    func cleanupByOwner() async {
+        let center = FakeNotificationCenter()
+        let foreign = notification(account: other)
+        center.deliver(foreign)
+        let snooze = SnoozedReminderRequest(reminder: foreign, fireAt: reminderNow.adding(minutes: 10))
+        await center.addSnooze(snooze)
+        let handler = makeHandler(repository(), center: center)
+        #expect(await handler.handle(response(.complete, notification())) == .completed("t"))
+        #expect(center.delivered == [foreign.identifier])
+        #expect(center.snoozes == [snooze])
     }
 
     @Test("Complete goes into the outbox as commands with inverses: undo reopens what it completed")
@@ -491,11 +513,11 @@ struct ReminderResponseHandlerTests {
         let handler = makeHandler(repository())
         #expect(
             await handler.openLocationNotification(identifier: request.identifier, taskID: "t", accountID: owner) == .opened("t"))
-        #expect(handler.router.take() == "t")
+        #expect(handler.router.take(for: .account(owner)) == "t")
         #expect(
             await handler.openLocationNotification(identifier: request.identifier, taskID: "t", accountID: nil)
                 == .ignored(.otherAccount))
-        #expect(handler.router.take() == nil)
+        #expect(handler.router.take(for: .account(owner)) == nil)
         // A time reminder's identifier, or no task: not a location notification to open.
         #expect(
             await handler.openLocationNotification(identifier: notification().identifier, taskID: "t", accountID: owner)
@@ -517,7 +539,7 @@ struct ReminderResponseHandlerTests {
         #expect(
             await handler.openTeamNotification(identifier: request.identifier, taskID: "t", accountID: owner)
                 == .opened("t"))
-        #expect(handler.router.take() == "t")
+        #expect(handler.router.take(for: .account(owner)) == "t")
         #expect(
             await handler.openTeamNotification(identifier: notification().identifier, taskID: "t", accountID: owner)
                 == .ignored(.notReminder))

@@ -45,6 +45,23 @@ struct WatchTodayModelTests {
         #expect(model.content.allRows.allSatisfy { $0.change == nil })
     }
 
+    @Test("A stale detail or rotor action cannot edit the same ID in a new account")
+    func staleTaskRoute() {
+        let (model, link) = makeModel(reachable: false)
+        let old = WatchTaskRoute(id: plumberID, account: model.phoneAccount)
+        var next = fixtureSnapshot(at: referenceNow.addingTimeInterval(60))
+        next.accountKey = "other"
+        link.receive(.snapshot(next))
+        #expect(model.phoneAccount == .account("other"))
+        model.setCompletion(of: old, to: true)
+        #expect(model.queue.changes.isEmpty)
+        let current = WatchTaskRoute(id: plumberID, account: model.phoneAccount)
+        model.setCompletion(of: current, to: true)
+        model.setCompletion(of: old, to: false)
+        #expect(model.queue.changes.map(\.command.accountKey) == ["other"])
+        #expect(model.content.row(for: plumberID)?.isCompleted == true)
+    }
+
     @Test("Every change is sent at once, together with every change not yet confirmed")
     func changesAreSentAtOnce() {
         let (model, link) = makeModel()
