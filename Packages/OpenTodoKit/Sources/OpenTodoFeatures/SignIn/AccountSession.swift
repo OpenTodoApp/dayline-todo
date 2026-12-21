@@ -169,7 +169,8 @@ public final class AccountSession {
     /// The folder of the open account's local data; `nil` while no repository is open (or
     /// without a data directory, in tests).
     public private(set) var dataFolder: AccountDataFolder?
-    /// The open account's Quick Add draft: a file in ``dataFolder`` (in memory without one).
+    /// The open account's Quick Add draft: a file in ``dataFolder`` (in memory without one,
+    /// and always in memory while ``contentExposure`` is restricted: ``AccountDrafts``).
     /// Closed, and so no longer read or written, when the repository closes; `nil` while
     /// signed out.
     public private(set) var quickAddDraftStore: AccountQuickAddDraftStore?
@@ -178,7 +179,8 @@ public final class AccountSession {
     /// so a draft typed there is deleted at sign-out and never reaches another account.
     public private(set) var quickEntryDraftStore: AccountQuickAddDraftStore?
     /// The open account's unsaved task edits: a file in ``dataFolder`` (in memory without
-    /// one), opened and closed with the repository like the other drafts.
+    /// one, or while ``contentExposure`` is restricted), opened and closed with the
+    /// repository like the other drafts.
     public private(set) var taskEditDrafts: TaskEditDraftStore?
     /// The account the UI shows.
     public private(set) var account: StoredAccount?
@@ -780,11 +782,11 @@ public final class AccountSession {
             #endif
             setDatabaseUnavailable(nil)
             dataFolder = folder
-            quickAddDraftStore = AccountQuickAddDraftStore(
-                folder.map { FileQuickAddDraftStore(url: $0.quickAddDraft) } ?? InMemoryQuickAddDraftStore())
-            quickEntryDraftStore = AccountQuickAddDraftStore(
-                folder.map { FileQuickAddDraftStore(url: $0.quickEntryDraft) } ?? InMemoryQuickAddDraftStore())
-            taskEditDrafts = TaskEditDraftStore(file: folder?.taskEditDrafts)
+            // In memory only for a restricted session (issue #81, ``AccountDrafts``).
+            let drafts = AccountDrafts.open(in: folder, exposure: contentExposure)
+            quickAddDraftStore = drafts.quickAdd
+            quickEntryDraftStore = drafts.quickEntry
+            taskEditDrafts = drafts.taskEdits
             repository = opened.repository
             onRepositoryChange?(opened.repository)
             guard running === session else { return }
