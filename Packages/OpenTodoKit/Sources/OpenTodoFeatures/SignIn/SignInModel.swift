@@ -102,7 +102,10 @@ public final class SignInModel {
     public private(set) var connectionMode: ConnectionMode?
     /// Set when the flow is ``Step/done``.
     public private(set) var result: SignInResult?
-    /// Explain the limits before the gate stores credentials or begins the first sync.
+    /// Whether the done step explains what end-to-end encryption means in Dayline (local
+    /// unlock, shared workspaces, Apple integrations) before the gate stores credentials or
+    /// begins the first sync: the verified `GET /api/v1/me` said the account is encrypted
+    /// (``SignedInAccount/encryptionEnabled`` is `true`).
     public private(set) var showsEncryptionNotice = false
     /// The gate can still be counting unsent changes for an account switch.
     private var handedOff = false
@@ -430,7 +433,8 @@ public final class SignInModel {
                 tokenName: info.tokenName,
                 serverVersion: info.serverVersion ?? probe?.serverVersion,
                 userID: info.userID,
-                accessLoginRoute: connectionMode == .accessLogin ? accessLoginRoute ?? .webView : nil
+                accessLoginRoute: connectionMode == .accessLogin ? accessLoginRoute ?? .webView : nil,
+                encryptionEnabled: info.encryptionEnabled
             ),
             credentials: SignInCredentials(apiToken: token, access: accessCredential)
         )

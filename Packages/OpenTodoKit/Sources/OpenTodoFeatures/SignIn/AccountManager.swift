@@ -456,6 +456,9 @@ public final class AccountManager: Sendable {
     /// app signs the old account out first, after its warning (``AccountSession``), so this
     /// is the safety net that keeps one account per device.
     ///
+    /// An account whose ID is kept keeps `true` for ``SignedInAccount/encryptionEnabled``
+    /// once it was seen encrypted, whatever the new sign-in reports (issue #81).
+    ///
     /// What an earlier sign-out could not delete is deleted first.
     ///
     /// Both credentials are stored as accepted: the sign-in's `GET /api/v1/me` answered 2xx
@@ -504,7 +507,13 @@ public final class AccountManager: Sendable {
             account.accessLoginRoute = existing?.account.accessLoginRoute
         }
         // The same user's earlier sign-in that could not be stored gets its folder back.
-        let id = existing?.id ?? unsavedSignIn(of: account) ?? .generate()
+        let reclaimed = existing == nil ? unsavedSignIn(of: account) : nil
+        let id = existing?.id ?? reclaimed?.id ?? .generate()
+        // A folder that is kept keeps what was known about its account's encryption: once
+        // seen encrypted, its database is never taken for an ordinary one (issue #81).
+        account.encryptionEnabled = Self.encryptionEnabled(
+            signedIn: account.encryptionEnabled,
+            known: existing?.account.encryptionEnabled ?? reclaimed?.encryptionEnabled)
         let stored = StoredAccount(
             id: id, account: account, status: .active, signedInAt: existing?.signedInAt ?? now,
             statusChange: AccountStatusChange(.signedIn, at: now))
@@ -697,6 +706,9 @@ public final class AccountManager: Sendable {
     private struct UnsavedSignIn: Codable {
         var server: ServerAddress
         var userID: String?
+        /// ``SignedInAccount/encryptionEnabled`` of the sign-in; `nil` in marks written
+        /// before issue #81.
+        var encryptionEnabled: Bool?
     }
 
     /// Marks `account`'s data folder as belonging to a sign-in that is not on the stored
@@ -704,7 +716,9 @@ public final class AccountManager: Sendable {
     private func markUnsavedSignIn(_ account: StoredAccount) {
         guard let folder = dataFolder(for: account.id),
             let data = try? JSONEncoder().encode(
-                UnsavedSignIn(server: account.account.server, userID: account.account.userID))
+                UnsavedSignIn(
+                    server: account.account.server, userID: account.account.userID,
+                    encryptionEnabled: account.account.encryptionEnabled))
         else { return }
         try? FileManager.default.createDirectory(at: folder.url, withIntermediateDirectories: true)
         try? data.write(to: folder.unsavedSignIn, options: .atomic)
@@ -726,14 +740,15 @@ public final class AccountManager: Sendable {
         }
     }
 
-    /// The ID of the marked folder that belongs to `account`: the same server and the same
-    /// confirmed user ID (security review S18: nothing less says it is the same user).
-    private func unsavedSignIn(of account: SignedInAccount) -> AccountID? {
+    /// The marked folder that belongs to `account`: the same server and the same confirmed
+    /// user ID (security review S18: nothing less says it is the same user), with what its
+    /// mark knew about the account's encryption.
+    private func unsavedSignIn(of account: SignedInAccount) -> (id: AccountID, encryptionEnabled: Bool?)? {
         guard let userID = Self.confirmedUserID(account) else { return nil }
         let pending = Set(state.withLock { $0.list.pendingSignOuts.map(\.id) })
         return unsavedSignIns().first { entry in
             entry.owner?.server == account.server && entry.owner?.userID == userID && !pending.contains(entry.id)
-        }?.id
+        }.map { ($0.id, $0.owner?.encryptionEnabled) }
     }
 
     /// Takes the mark off the folders of the accounts on the list and deletes every other
@@ -1009,6 +1024,19 @@ public final class AccountManager: Sendable {
     }
 
     // MARK: - Helpers
+
+    /// What a stored account records about its end-to-end encryption after a sign-in
+    /// (``SignedInAccount/encryptionEnabled``, issue #81). `known` is what the account
+    /// whose ID and data folder the sign-in keeps recorded until now (`nil` for a new one).
+    ///
+    /// `true` is sticky: an account once seen encrypted stays encrypted on record even when
+    /// the sign-in says `false` or nothing, so a downgrade never makes its database, with
+    /// its unsent changes, pass for an ordinary one. Otherwise the sign-in's verified answer
+    /// counts, and a sign-in that reports nothing keeps what was known.
+    static func encryptionEnabled(signedIn: Bool?, known: Bool?) -> Bool? {
+        if known == true || signedIn == true { return true }
+        return signedIn ?? known
+    }
 
     /// The account's OpenTodo user ID when it is known and not empty: what confirms who an
     /// account is.

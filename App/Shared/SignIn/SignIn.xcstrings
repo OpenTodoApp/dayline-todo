@@ -2517,102 +2517,102 @@
         }
       }
     },
-    "Dayline can’t read encrypted text. New text won’t be end-to-end encrypted. Use the OpenTodo web app for personal tasks.": {
+    "Unlock your encryption on this device with your passphrase or recovery key; it never leaves the device. Personal tasks stay end-to-end encrypted. Tasks in shared workspaces aren’t end-to-end encrypted. Widgets, Spotlight, Siri and Apple Watch may not show encrypted text.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا يمكن لـ Dayline قراءة النص المشفّر. لن يكون النص الجديد مشفّرًا تشفيرًا تامًا بين الطرفين. استخدم تطبيق الويب OpenTodo للمهام الشخصية."
+            "value": "افتح التشفير على هذا الجهاز بعبارة المرور أو مفتاح الاسترداد؛ ولن يغادر الجهاز أبدًا. تبقى المهام الشخصية مشفّرة تشفيرًا تامًا بين الطرفين. المهام في مساحات العمل المشتركة ليست مشفّرة تشفيرًا تامًا بين الطرفين. قد لا تعرض الأدوات وSpotlight وSiri وApple Watch النص المشفّر."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dayline kann verschlüsselte Texte nicht lesen. Neue Texte werden nicht Ende-zu-Ende verschlüsselt. Nutze für persönliche Aufgaben die OpenTodo-Web-App."
+            "value": "Entsperre deine Verschlüsselung auf diesem Gerät mit deiner Passphrase oder deinem Wiederherstellungsschlüssel; sie verlassen das Gerät nie. Persönliche Aufgaben bleiben Ende-zu-Ende verschlüsselt. Aufgaben in geteilten Arbeitsbereichen sind nicht Ende-zu-Ende verschlüsselt. Widgets, Spotlight, Siri und die Apple Watch zeigen verschlüsselte Texte möglicherweise nicht an."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dayline can’t read encrypted text. New text won’t be end-to-end encrypted. Use the OpenTodo web app for personal tasks."
+            "value": "Unlock your encryption on this device with your passphrase or recovery key; it never leaves the device. Personal tasks stay end-to-end encrypted. Tasks in shared workspaces aren’t end-to-end encrypted. Widgets, Spotlight, Siri and Apple Watch may not show encrypted text."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dayline no puede leer el texto cifrado. El texto nuevo no tendrá cifrado de extremo a extremo. Usa la app web de OpenTodo para las tareas personales."
+            "value": "Desbloquea el cifrado en este dispositivo con tu frase de contraseña o tu clave de recuperación; nunca sale del dispositivo. Las tareas personales siguen con cifrado de extremo a extremo. Las tareas de los espacios de trabajo compartidos no tienen cifrado de extremo a extremo. Es posible que los widgets, Spotlight, Siri y el Apple Watch no muestren el texto cifrado."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dayline ne peut pas lire le texte chiffré. Le nouveau texte ne sera pas chiffré de bout en bout. Utilisez l’app web OpenTodo pour les tâches personnelles."
+            "value": "Déverrouillez votre chiffrement sur cet appareil avec votre phrase secrète ou votre clé de récupération ; elle ne quitte jamais l’appareil. Les tâches personnelles restent chiffrées de bout en bout. Les tâches des espaces de travail partagés ne sont pas chiffrées de bout en bout. Les widgets, Spotlight, Siri et l’Apple Watch peuvent ne pas afficher le texte chiffré."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dayline एन्क्रिप्टेड टेक्स्ट नहीं पढ़ सकता। नया टेक्स्ट एंड-टू-एंड एन्क्रिप्टेड नहीं होगा। निजी कार्यों के लिए OpenTodo वेब ऐप का उपयोग करें।"
+            "value": "इस डिवाइस पर अपने पासफ़्रेज़ या रिकवरी की से एन्क्रिप्शन अनलॉक करें; यह कभी डिवाइस से बाहर नहीं जाता। निजी कार्य एंड-टू-एंड एन्क्रिप्टेड रहते हैं। शेयर किए गए वर्कस्पेस के कार्य एंड-टू-एंड एन्क्रिप्टेड नहीं होते। विजेट, Spotlight, Siri और Apple Watch शायद एन्क्रिप्टेड टेक्स्ट न दिखाएँ।"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dayline non può leggere il testo crittografato. Il nuovo testo non sarà crittografato end-to-end. Usa l’app web di OpenTodo per le attività personali."
+            "value": "Sblocca la crittografia su questo dispositivo con la tua passphrase o la chiave di recupero: non lascia mai il dispositivo. Le attività personali restano crittografate end-to-end. Le attività negli spazi di lavoro condivisi non sono crittografate end-to-end. Widget, Spotlight, Siri e Apple Watch potrebbero non mostrare il testo crittografato."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dayline は暗号化されたテキストを読み取れません。新しいテキストはエンドツーエンドで暗号化されません。個人的なタスクには OpenTodo の Web アプリを使ってください。"
+            "value": "この端末でパスフレーズまたは復旧キーを使って暗号化のロックを解除します。これらが端末の外に出ることはありません。個人のタスクはエンドツーエンドで暗号化されたままです。共有ワークスペースのタスクはエンドツーエンドで暗号化されません。ウィジェット、Spotlight、Siri、Apple Watch では暗号化されたテキストが表示されない場合があります。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dayline은 암호화된 텍스트를 읽을 수 없습니다. 새 텍스트는 종단 간 암호화되지 않습니다. 개인 할 일에는 OpenTodo 웹 앱을 사용하세요."
+            "value": "이 기기에서 암호문 또는 복구 키로 암호화를 잠금 해제하세요. 이 정보는 기기 밖으로 나가지 않습니다. 개인 할 일은 계속 종단 간 암호화됩니다. 공유 작업 공간의 할 일은 종단 간 암호화되지 않습니다. 위젯, Spotlight, Siri 및 Apple Watch에는 암호화된 텍스트가 표시되지 않을 수 있습니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dayline kan versleutelde tekst niet lezen. Nieuwe tekst wordt niet end-to-end versleuteld. Gebruik de OpenTodo-webapp voor persoonlijke taken."
+            "value": "Ontgrendel je versleuteling op dit apparaat met je wachtwoordzin of herstelsleutel; die verlaat het apparaat nooit. Persoonlijke taken blijven end-to-end versleuteld. Taken in gedeelde werkruimtes zijn niet end-to-end versleuteld. Widgets, Spotlight, Siri en de Apple Watch tonen versleutelde tekst mogelijk niet."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dayline nie może odczytać zaszyfrowanego tekstu. Nowy tekst nie będzie szyfrowany end-to-end. Do zadań osobistych używaj aplikacji internetowej OpenTodo."
+            "value": "Odblokuj szyfrowanie na tym urządzeniu hasłem lub kluczem odzyskiwania; nigdy nie opuszczają one urządzenia. Zadania osobiste pozostają szyfrowane end-to-end. Zadania we wspólnych obszarach roboczych nie są szyfrowane end-to-end. Widżety, Spotlight, Siri i Apple Watch mogą nie pokazywać zaszyfrowanego tekstu."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Dayline não consegue ler texto criptografado. O novo texto não terá criptografia de ponta a ponta. Use o app web do OpenTodo para tarefas pessoais."
+            "value": "Desbloqueie a criptografia neste dispositivo com sua frase secreta ou chave de recuperação; ela nunca sai do dispositivo. As tarefas pessoais continuam com criptografia de ponta a ponta. As tarefas em espaços de trabalho compartilhados não têm criptografia de ponta a ponta. Widgets, Spotlight, Siri e o Apple Watch podem não mostrar o texto criptografado."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dayline не может читать зашифрованный текст. Новый текст не будет защищен сквозным шифрованием. Для личных задач используйте веб-приложение OpenTodo."
+            "value": "Разблокируйте шифрование на этом устройстве с помощью парольной фразы или ключа восстановления — они никогда не покидают устройство. Личные задачи остаются защищены сквозным шифрованием. Задачи в общих рабочих пространствах не защищены сквозным шифрованием. Виджеты, Spotlight, Siri и Apple Watch могут не показывать зашифрованный текст."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dayline şifreli metni okuyamaz. Yeni metin uçtan uca şifrelenmez. Kişisel görevler için OpenTodo web uygulamasını kullanın."
+            "value": "Şifrelemenin kilidini bu cihazda parolanızla veya kurtarma anahtarınızla açın; bunlar cihazdan asla çıkmaz. Kişisel görevler uçtan uca şifreli kalır. Paylaşılan çalışma alanlarındaki görevler uçtan uca şifrelenmez. Widget’lar, Spotlight, Siri ve Apple Watch şifreli metni göstermeyebilir."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dayline 无法读取加密的文本。新文本不会进行端到端加密。个人任务请使用 OpenTodo 网页版。"
+            "value": "在此设备上使用你的密码短语或恢复密钥解锁加密；它们永远不会离开此设备。个人任务仍保持端到端加密。共享工作区中的任务不进行端到端加密。小组件、Spotlight、Siri 和 Apple Watch 可能不会显示加密的文本。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dayline 無法讀取加密的文字。新的文字不會經過端對端加密。個人任務請使用 OpenTodo 網頁 App。"
+            "value": "在此裝置上使用你的密碼片語或復原密鑰解鎖加密；它們永遠不會離開此裝置。個人任務仍維持端對端加密。共享工作空間中的任務不會經過端對端加密。小工具、Spotlight、Siri 和 Apple Watch 可能不會顯示加密的文字。"
           }
         }
       }

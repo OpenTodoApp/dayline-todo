@@ -177,7 +177,9 @@ public struct TokenInfo: Hashable, Sendable {
     /// The account's ID on the server (`user.id` of `GET /api/v1/me`), if reported. Tells a
     /// new sign-in to the same account apart from one to another account on that server.
     public var userID: String?
-    /// The account's setting when the token was checked. Used only during sign-in.
+    /// The account's end-to-end encryption setting when the token was checked
+    /// (`encryption.enabled` of `GET /api/v1/me`); `nil` when the server did not say. The
+    /// sign-in stores it as ``SignedInAccount/encryptionEnabled``.
     public var encryptionEnabled: Bool?
 
     public init(
@@ -207,6 +209,19 @@ public struct SignedInAccount: Hashable, Sendable, Codable {
     /// `nil` in other modes and for accounts stored before issue #115 (the web view). Not a
     /// secret.
     public var accessLoginRoute: AccessLoginRoute?
+    /// Whether the account uses end-to-end encryption (issue #81), as the verified
+    /// `GET /api/v1/me` of a sign-in reported it (``TokenInfo/encryptionEnabled``).
+    ///
+    /// - `true`: the account was seen encrypted. Sticky: a later sign-in of the same stored
+    ///   account that reports `false` or nothing keeps `true` (``AccountManager``), so its
+    ///   database is never silently treated as an ordinary one.
+    /// - `false`: the server said the account was not encrypted at the latest sign-in.
+    /// - `nil`: unknown: stored before this field existed, or the server did not say.
+    ///   Never read as "not encrypted".
+    ///
+    /// Says what the server reported, not what the local database holds. Optional so
+    /// profiles stored by earlier builds decode, and earlier builds ignore it. Not a secret.
+    public var encryptionEnabled: Bool?
 
     public init(
         server: ServerAddress,
@@ -215,7 +230,8 @@ public struct SignedInAccount: Hashable, Sendable, Codable {
         tokenName: String? = nil,
         serverVersion: String? = nil,
         userID: String? = nil,
-        accessLoginRoute: AccessLoginRoute? = nil
+        accessLoginRoute: AccessLoginRoute? = nil,
+        encryptionEnabled: Bool? = nil
     ) {
         self.server = server
         self.connectionMode = connectionMode
@@ -224,6 +240,7 @@ public struct SignedInAccount: Hashable, Sendable, Codable {
         self.serverVersion = serverVersion
         self.userID = userID
         self.accessLoginRoute = accessLoginRoute
+        self.encryptionEnabled = encryptionEnabled
     }
 }
 
