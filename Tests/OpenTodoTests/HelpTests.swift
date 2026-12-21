@@ -12,7 +12,7 @@ struct HelpTests {
         "Every language is bundled, and others read English",
         arguments: [
             ("en_GB", "first-steps"), ("de_DE", "first-steps"), ("zh_CN", "first-steps"), ("zh_TW", "first-steps"),
-            ("ja_JP", "first-steps"), ("es_MX", "first-steps"),
+            ("ja_JP", "first-steps"), ("fr_FR", "first-steps"), ("es_MX", "first-steps"),
         ])
     func bundled(_ identifier: String, _ first: String) throws {
         let locale = Locale(identifier: identifier)

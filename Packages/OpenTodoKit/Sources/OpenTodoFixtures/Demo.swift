@@ -13,6 +13,7 @@ public enum DemoLanguage: String, CaseIterable, Sendable {
     case german = "de"
     case simplifiedChinese = "zh-Hans"
     case spanish = "es"
+    case french = "fr"
 
     /// The demo for an interface in `locale`, or English when the demo isn't written in it.
     /// Chinese has to be in simplified script.
@@ -286,6 +287,42 @@ private struct DemoText {
                 ("Taquilla de paquetes", "Calle Ejemplo 12, Villaejemplo"),
                 ("Ferretería", "Avenida Muestra 20, Villaejemplo"),
                 ("Vivero", "Paseo Ficticio 8, Villaejemplo"),
+            ]
+        case .french:
+            visit = "Visiter le blog de Caschy"
+            read = "Lire un article sur le blog de Caschy"
+            google = "Ajouter le blog de Caschy comme source préférée sur Google"
+            social = "Suivre le blog de Caschy sur les réseaux sociaux"
+            review = "Lire un test avant mon prochain achat"
+            rss = "Ajouter le blog de Caschy à mon lecteur RSS"
+            latestArticles = "Derniers articles"
+            chooseSource = "Choisir la source"
+            reviews = "Tests"
+            rssFeed = "Flux RSS"
+            home = "Maison"
+            tasks = [
+                .buyMilk: "Acheter du lait",
+                .renewPassport: "Renouveler le passeport",
+                .callPlumber: "Appeler le plombier pour le robinet de la cuisine qui fuit",
+                .packGymBag: "Préparer le sac de sport",
+                .dentist: "Rendez-vous chez le dentiste",
+                .libraryBooks: "Rendre les livres à la bibliothèque",
+                .waterPlants: "Arroser les plantes",
+            ]
+            taskLocations = [.renewPassport: "Mairie", .libraryBooks: "Bibliothèque"]
+            labels = [.errands: "Courses", .phone: "Téléphone", .waiting: "En attente d’une réponse de quelqu’un d’autre"]
+            places = [
+                .postOffice: ("Bureau de poste", "1 rue de l’Exemple, Villexemple"),
+                .gym: ("Salle de sport", "5 avenue du Modèle, Villexemple"),
+                .office: ("Bureau", "10 boulevard Fictif, Villexemple"),
+                .oldFlat: ("Ancien appartement", "7 impasse Imaginaire, Villexemple"),
+            ]
+            placeSearch = [
+                ("Bureau de poste", "1 rue de l’Exemple, Villexemple"),
+                ("Bureau de poste de la place du Marché", "3 place du Marché, Villexemple"),
+                ("Consigne à colis", "12 rue de l’Exemple, Villexemple"),
+                ("Quincaillerie", "20 avenue du Modèle, Villexemple"),
+                ("Jardinerie", "8 boulevard Fictif, Villexemple"),
             ]
         }
     }
