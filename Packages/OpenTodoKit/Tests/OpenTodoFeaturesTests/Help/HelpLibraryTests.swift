@@ -67,8 +67,7 @@ struct HelpLibraryTests {
         arguments: [
             ("de_AT", HelpLanguage.german), ("en_GB", .english), ("de", .german),
             ("zh_CN", .simplifiedChinese), ("zh-Hans", .simplifiedChinese), ("zh-Hans-SG", .simplifiedChinese),
-            ("zh", .simplifiedChinese), ("zh_TW", .english), ("zh-Hant", .english), ("zh-Hant-HK", .english),
-            ("zh_HK", .english), ("ru_RU", .english),
+            ("zh", .simplifiedChinese), ("zh_SG", .simplifiedChinese), ("ru_RU", .english),
             ("es_MX", .spanish),
             ("es-419", .spanish),
             ("es_ES", .spanish),
@@ -83,6 +82,11 @@ struct HelpLibraryTests {
             ("ja", .japanese),
             ("ko_KR", .korean),
             ("ko", .korean),
+            ("zh_TW", .traditionalChinese),
+            ("zh-Hant", .traditionalChinese),
+            ("zh-Hant-HK", .traditionalChinese),
+            ("zh_HK", .traditionalChinese),
+            ("zh_MO", .traditionalChinese),
         ])
     func language(_ identifier: String, _ expected: HelpLanguage) {
         #expect(HelpLanguage(locale: Locale(identifier: identifier)) == expected)
@@ -136,6 +140,12 @@ struct HelpLibraryTests {
             (.korean, "빠른 입력", "quick-entry"),
             (.korean, "휴지통", "complete-and-undo"),
             (.korean, "반복", "repeating-tasks"),
+            (.traditionalChinese, "區段", "sections"),
+            (.traditionalChinese, "離線", "sync-and-offline"),
+            (.traditionalChinese, "權杖", "connect-server"),
+            (.traditionalChinese, "快速輸入", "quick-entry"),
+            (.traditionalChinese, "垃圾桶", "complete-and-undo"),
+            (.traditionalChinese, "spotlight", "search"),
         ])
     func search(_ language: HelpLanguage, _ query: String, _ expected: String) throws {
         let results = try HelpLibrary.bundled(language).search(query)
@@ -186,6 +196,7 @@ struct HelpLibraryTests {
         #expect(HelpKeys.spoken("按下 `⌥⌘↑`。", in: .simplifiedChinese) == "按下 Option Command 上箭头。")
         #expect(HelpKeys.spoken("`⌥⌘↓` を押します。", in: .japanese) == "Option Command 下矢印 を押します。")
         #expect(HelpKeys.spoken("`⌥⌘↑`를 누릅니다.", in: .korean) == "Option Command 위쪽 화살표를 누릅니다.")
+        #expect(HelpKeys.spoken("按下 `⌥⌘↓`。", in: .traditionalChinese) == "按下 Option Command 向下鍵。")
     }
 
     @Test("Every language names every key, each differently", arguments: HelpLanguage.allCases)

@@ -2,7 +2,7 @@
   "sections": [
     {
       "id": "start",
-      "title": { "en": "Get started", "de": "Erste Schritte", "zh-Hans": "开始使用", "es": "Primeros pasos", "fr": "Premiers pas", "it": "Per iniziare", "pt-BR": "Primeiros passos", "ja": "はじめに", "ko": "시작하기" },
+      "title": { "en": "Get started", "de": "Erste Schritte", "zh-Hans": "开始使用", "es": "Primeros pasos", "fr": "Premiers pas", "it": "Per iniziare", "pt-BR": "Primeiros passos", "ja": "はじめに", "ko": "시작하기", "zh-Hant": "開始使用" },
       "articles": [
         { "id": "first-steps", "symbol": "sparkles", "devices": ["iphone", "mac", "watch"] },
         { "id": "connect-server", "symbol": "server.rack", "devices": ["iphone", "mac"] },
@@ -11,7 +11,7 @@
     },
     {
       "id": "plan",
-      "title": { "en": "Add and plan tasks", "de": "Aufgaben erfassen und planen", "zh-Hans": "添加和计划任务", "es": "Añadir y planificar tareas", "fr": "Ajouter et planifier des tâches", "it": "Aggiungere e pianificare attività", "pt-BR": "Adicionar e planejar tarefas", "ja": "タスクの追加と計画", "ko": "할 일 추가 및 계획" },
+      "title": { "en": "Add and plan tasks", "de": "Aufgaben erfassen und planen", "zh-Hans": "添加和计划任务", "es": "Añadir y planificar tareas", "fr": "Ajouter et planifier des tâches", "it": "Aggiungere e pianificare attività", "pt-BR": "Adicionar e planejar tarefas", "ja": "タスクの追加と計画", "ko": "할 일 추가 및 계획", "zh-Hant": "新增和規劃任務" },
       "articles": [
         { "id": "quick-add", "symbol": "plus.circle", "devices": ["iphone", "mac"] },
         { "id": "plan-dates", "symbol": "calendar", "devices": ["iphone", "mac"] },
@@ -22,7 +22,7 @@
     },
     {
       "id": "organise",
-      "title": { "en": "Organise your work", "de": "Aufgaben ordnen", "zh-Hans": "整理你的工作", "es": "Organiza tu trabajo", "fr": "Organiser votre travail", "it": "Organizza il tuo lavoro", "pt-BR": "Organize o seu trabalho", "ja": "作業を整理する", "ko": "작업 정리하기" },
+      "title": { "en": "Organise your work", "de": "Aufgaben ordnen", "zh-Hans": "整理你的工作", "es": "Organiza tu trabajo", "fr": "Organiser votre travail", "it": "Organizza il tuo lavoro", "pt-BR": "Organize o seu trabalho", "ja": "作業を整理する", "ko": "작업 정리하기", "zh-Hant": "整理你的工作" },
       "articles": [
         { "id": "projects", "symbol": "folder", "devices": ["iphone", "mac"] },
         { "id": "sections", "symbol": "list.bullet.indent", "devices": ["iphone", "mac"] },
@@ -35,7 +35,7 @@
     },
     {
       "id": "devices",
-      "title": { "en": "On your devices", "de": "Auf deinen Geräten", "zh-Hans": "在你的设备上", "es": "En tus dispositivos", "fr": "Sur vos appareils", "it": "Sui tuoi dispositivi", "pt-BR": "Nos seus dispositivos", "ja": "お使いのデバイスで", "ko": "내 기기에서" },
+      "title": { "en": "On your devices", "de": "Auf deinen Geräten", "zh-Hans": "在你的设备上", "es": "En tus dispositivos", "fr": "Sur vos appareils", "it": "Sui tuoi dispositivi", "pt-BR": "Nos seus dispositivos", "ja": "お使いのデバイスで", "ko": "내 기기에서", "zh-Hant": "在你的裝置上" },
       "articles": [
         { "id": "mac-shortcuts", "symbol": "keyboard", "devices": ["mac"] },
         { "id": "quick-entry", "symbol": "macwindow.on.rectangle", "devices": ["mac"] },
@@ -47,7 +47,7 @@
     },
     {
       "id": "support",
-      "title": { "en": "Sync, privacy and fixes", "de": "Synchronisierung, Datenschutz und Hilfe", "zh-Hans": "同步、隐私和问题解决", "es": "Sincronización, privacidad y soluciones", "fr": "Synchronisation, confidentialité et dépannage", "it": "Sincronizzazione, privacy e soluzioni", "pt-BR": "Sincronização, privacidade e soluções", "ja": "同期、プライバシー、トラブルシューティング", "ko": "동기화, 개인정보 보호 및 문제 해결" },
+      "title": { "en": "Sync, privacy and fixes", "de": "Synchronisierung, Datenschutz und Hilfe", "zh-Hans": "同步、隐私和问题解决", "es": "Sincronización, privacidad y soluciones", "fr": "Synchronisation, confidentialité et dépannage", "it": "Sincronizzazione, privacy e soluzioni", "pt-BR": "Sincronização, privacidade e soluções", "ja": "同期、プライバシー、トラブルシューティング", "ko": "동기화, 개인정보 보호 및 문제 해결", "zh-Hant": "同步、隱私權和問題解決" },
       "articles": [
         { "id": "sync-and-offline", "symbol": "arrow.triangle.2.circlepath", "devices": ["iphone", "mac", "watch"] },
         { "id": "privacy", "symbol": "hand.raised", "devices": ["iphone", "mac", "watch"] },

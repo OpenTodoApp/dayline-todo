@@ -63,7 +63,7 @@ enum FixtureScenario: String, CaseIterable {
         Locale.current.language.languageCode?.identifier == "de" ? .german : .english
     }
 
-    /// The UI language's demo, with its script (Simplified Chinese); English when the demo
+    /// The UI language's demo, with its script (Simplified or Traditional Chinese); English when the demo
     /// isn't written in it.
     static var demoLanguage: DemoLanguage {
         DemoLanguage(locale: .current)

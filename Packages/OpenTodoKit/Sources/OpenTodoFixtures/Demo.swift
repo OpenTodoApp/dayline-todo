@@ -18,9 +18,11 @@ public enum DemoLanguage: String, CaseIterable, Sendable {
     case brazilianPortuguese = "pt-BR"
     case japanese = "ja"
     case korean = "ko"
+    case traditionalChinese = "zh-Hant"
 
     /// The demo for an interface in `locale`, or English when the demo isn't written in it.
-    /// Chinese has to be in simplified script.
+    /// Chinese follows its script: zh-CN and zh-SG read Simplified, zh-TW, zh-HK and zh-MO
+    /// Traditional Chinese.
     public init(locale: Locale) {
         let identifier = BundledLanguage.match(locale.language, in: Self.allCases.map(\.rawValue))
         self = identifier.flatMap { Self(rawValue: $0) } ?? .english
@@ -454,6 +456,32 @@ private struct DemoText {
             placeSearch = [
                 ("우체국", "예시시 예시로 1"), ("시장광장 우체국", "예시시 시장광장 3"), ("택배 보관함", "예시시 예시로 12"),
                 ("철물점", "예시시 견본대로 20"), ("원예 센터", "예시시 가상길 8"),
+            ]
+        case .traditionalChinese:
+            visit = "造訪 Caschys Blog"
+            read = "在 Caschys Blog 上讀一篇文章"
+            google = "在 Google 上將 Caschys Blog 設為偏好來源"
+            social = "在社群媒體上追蹤 Caschys Blog"
+            review = "下次購物前先讀一篇評測"
+            rss = "在 RSS 閱讀器中訂閱 Caschys Blog"
+            latestArticles = "最新文章"
+            chooseSource = "選擇來源"
+            reviews = "評測"
+            rssFeed = "RSS 訂閱源"
+            home = "家裡"
+            tasks = [
+                .buyMilk: "買牛奶", .renewPassport: "換發護照", .callPlumber: "打電話請水電師傅修廚房漏水的水龍頭",
+                .packGymBag: "整理健身包", .dentist: "看牙醫", .libraryBooks: "去圖書館還書", .waterPlants: "幫花澆水",
+            ]
+            taskLocations = [.renewPassport: "護照申辦櫃台", .libraryBooks: "圖書館"]
+            labels = [.errands: "外出辦事", .phone: "電話", .waiting: "等待別人回覆"]
+            places = [
+                .postOffice: ("郵局", "範例市範例路 1 號"), .gym: ("健身房", "範例市樣板街 5 號"),
+                .office: ("辦公室", "範例市虛構大道 10 號"), .oldFlat: ("舊公寓", "範例市想像巷 7 號"),
+            ]
+            placeSearch = [
+                ("郵局", "範例市範例路 1 號"), ("市場廣場郵局", "範例市市場廣場 3 號"), ("包裹寄物櫃", "範例市範例路 12 號"),
+                ("五金行", "範例市樣板路 20 號"), ("園藝中心", "範例市虛構大道 8 號"),
             ]
         }
     }

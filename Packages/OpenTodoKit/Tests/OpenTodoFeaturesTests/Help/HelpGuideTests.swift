@@ -155,6 +155,7 @@ struct HelpGuideTests {
         .brazilianPortuguese: ["Casa", "Jardim", "Clube de jardinagem"],
         .japanese: ["自宅", "庭", "ガーデニングクラブ"],
         .korean: ["집", "정원", "원예 클럽"],
+        .traditionalChinese: ["家", "花園", "園藝俱樂部"],
     ]
 
     @Test("The other examples of phrases to type are recognised")
@@ -189,6 +190,9 @@ struct HelpGuideTests {
             (.korean, "repeating-tasks", ["every weekday", "every 2 weeks on monday"]),
             (.korean, "first-steps", ["Call the plumber tomorrow at 9", "tomorrow at 9"]),
             (.korean, "quick-add", ["morgen um 9", "화분에 물 주기 every monday p3 #정원"]),
+            (.traditionalChinese, "repeating-tasks", ["every weekday", "every 2 weeks on monday"]),
+            (.traditionalChinese, "first-steps", ["Call the plumber tomorrow at 9", "tomorrow at 9"]),
+            (.traditionalChinese, "quick-add", ["morgen um 9", "澆花 every monday p3 #花園"]),
         ]
         #expect(Set(examples.map(\.0)) == Set(HelpLanguage.allCases))
         for (language, id, examples) in examples {
