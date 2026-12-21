@@ -134,6 +134,14 @@ struct LocalizationTests {
         #expect(Localizer(locale: Locale(identifier: "ko_KR"))(.complete) == "완료하기")
     }
 
+    @Test("Regional locales load the task action from their language catalog")
+    func regionalTaskActions() {
+        #expect(Localizer(locale: Locale(identifier: "ru_RU"))(.complete) == "Выполнить")
+        #expect(Localizer(locale: Locale(identifier: "tr_TR"))(.complete) == "Tamamla")
+        #expect(Localizer(locale: Locale(identifier: "nl_BE"))(.complete) == "Voltooi")
+        #expect(Localizer(locale: Locale(identifier: "pl_PL"))(.complete) == "Ukończ")
+    }
+
     @Test("An unsupported language falls back to a supported one")
     func unsupportedLanguageFallsBack() {
         let fallback = Localizer(locale: Locale(identifier: "qaa"))(.complete)

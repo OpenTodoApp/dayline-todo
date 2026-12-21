@@ -54,6 +54,21 @@ struct ProductNameTests {
         "OpenTodo सर्वर", "OpenTodo वेब ऐप", "OpenTodo अकाउंट", "OpenTodo टोकन",
         "OpenTodo संगठन", "लॉजिक OpenTodo से लिया", "ब्राउज़र में OpenTodo खोलते",
         "OpenTodo में Full access", "OpenTodo में सभी वर्कस्पेस", "OpenTodo में जो प्रोजेक्ट",
+        "сервер OpenTodo", "сервера OpenTodo", "серверу OpenTodo", "сервером OpenTodo", "сервере OpenTodo",
+        "серверов OpenTodo", "токен OpenTodo", "веб-приложение OpenTodo", "веб-приложения OpenTodo",
+        "веб-приложении OpenTodo", "учетной записи OpenTodo", "учетную запись OpenTodo",
+        "организации OpenTodo", "заимствована из OpenTodo", "открываете OpenTodo в браузере",
+        "Создайте в OpenTodo токен", "создаете в OpenTodo",
+        "OpenTodo sunucu", "OpenTodo Sunucunuz", "OpenTodo web uygulama", "OpenTodo belirteci",
+        "OpenTodo hesabı", "OpenTodo organizasyon", "OpenTodo’dan uyarlan", "OpenTodo’yu tarayıcı",
+        "OpenTodo’da oluşturdu", "OpenTodo’da tüm çalışma", "OpenTodo’da Full access",
+        "OpenTodo-server", "OpenTodo-webapp", "OpenTodo-account", "OpenTodo-token", "OpenTodo-organisatie",
+        "overgenomen van OpenTodo", "API-paden van OpenTodo", "OpenTodo in je browser",
+        "Maak in OpenTodo een token", "in OpenTodo maakt",
+        "serwer OpenTodo", "serwera OpenTodo", "serwerem OpenTodo", "serwerze OpenTodo", "serwerów OpenTodo",
+        "konta OpenTodo", "token OpenTodo", "aplikacji internetowej OpenTodo", "organizacji OpenTodo",
+        "zaadaptowana z OpenTodo", "otwierasz OpenTodo w przeglądarce", "Utwórz w OpenTodo token",
+        "utworzone w OpenTodo",
     ]
 
     private struct Entry {

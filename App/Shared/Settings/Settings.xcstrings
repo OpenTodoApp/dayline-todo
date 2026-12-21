@@ -12665,13 +12665,13 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wis"
+            "value" : "Transparant"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wyczyść"
+            "value" : "Przezroczyste"
           }
         },
         "pt-BR" : {
@@ -12683,13 +12683,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Очистить"
+            "value" : "Прозрачные"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Temizle"
+            "value" : "Saydam"
           }
         },
         "zh-Hans" : {

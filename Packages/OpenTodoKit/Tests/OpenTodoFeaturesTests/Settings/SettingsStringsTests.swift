@@ -36,6 +36,23 @@ struct SettingsStringsTests {
         }
     }
 
+    @Test("Clear names an icon style and a separate action in Settings")
+    func clearSidebarStyle() throws {
+        let catalog = try #require(Self.catalog)
+        let style = try #require(catalog["SidebarStyle.clear"])
+        let action = try #require(catalog["Clear"])
+        #expect(style["en"] == "Clear")
+        #expect(action["en"] == "Clear")
+        let languages = [
+            "ar", "de", "es", "fr", "hi", "it", "ja", "ko", "nl", "pl", "pt-BR", "ru", "tr", "zh-Hans", "zh-Hant",
+        ]
+        for language in languages {
+            let label = try #require(style[language])
+            let verb = try #require(action[language])
+            #expect(label != verb, "\(language) uses the clear action for the sidebar style")
+        }
+    }
+
     @Test("Every page title, accent name and shown reason is in the catalog")
     func modelKeysExist() throws {
         let catalog = try #require(Self.catalog)

@@ -1590,7 +1590,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Co %lld lat(a)"
+            "value" : "Odstęp w latach: %lld"
           }
         },
         "pt-BR" : {
@@ -1602,7 +1602,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Раз в %lld г."
+            "value" : "Интервал в годах: %lld"
           }
         },
         "tr" : {
