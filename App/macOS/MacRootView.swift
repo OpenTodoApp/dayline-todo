@@ -92,6 +92,8 @@ struct MacShell: View {
     @State private var sectionsProject: Project?
     @State private var structureFailure: StructureFailure?
     @State private var showsLabels = false
+    /// Plan Today is open (issue #45).
+    @State private var isPlanningToday = false
     /// Schedule › Pick Date… asks the inspector to open its When popover (issue #318):
     /// counts up on each request.
     @State private var whenRequest = 0
@@ -246,6 +248,7 @@ struct MacShell: View {
         .sheet(isPresented: $showsLabels) {
             LabelsManagerSheet(lists: lists)
         }
+        .planToday(isPresented: $isPlanningToday, lists: lists, onClose: focusList)
         .structureDeletion($structureDeletion, structure: lists.structure)
         .structureFailureAlert($structureFailure)
         // The field gets a state's own binding, not one made of closures: SwiftUI keeps the
@@ -366,6 +369,13 @@ struct MacShell: View {
                 .quickAddPopover(quickAdd)
             }
             ToolbarSpacer(.fixed, placement: .primaryAction)
+        }
+        if sidebarSelection == .today, !isSearching {
+            ToolbarItem(placement: .primaryAction) {
+                PlanTodayButton { isPlanningToday = true }
+                    .help(Text("Plan Today", tableName: "PlanToday"))
+                    .disabled(lists.today.buckets.isEmpty)
+            }
         }
         // "Show tasks assigned to others" in Today and Upcoming (issue #159, owner
         // decision Q4), while a shared project has another member.
@@ -911,7 +921,8 @@ struct MacShell: View {
     /// Quick Add or one of the window's sheets is in front of the list.
     private var isCovered: Bool {
         quickAdd.isPresented || movingTasks != nil || palette != nil || structureEditor != nil
-            || sectionsProject != nil || showsLabels || structureDeletion != nil || structureFailure != nil
+            || sectionsProject != nil || showsLabels || isPlanningToday || structureDeletion != nil
+            || structureFailure != nil
     }
 
     /// The tasks the Task menu acts on: the selected one, or the selected ones the list

@@ -24,6 +24,9 @@ struct TodayScreen: View {
     /// in the app.
     @Environment(\.fixedNow) private var fixedNow
 
+    /// Plan Today is open (issue #45).
+    @State private var isPlanning = false
+
     /// Now on the account's day (``DayStart``): the subtitle names the day the list shows.
     private var accountNow: Date {
         DayStart(minutes: dayStartMinutes).accountTime(fixedNow ?? Date(), in: calendar)
@@ -75,13 +78,15 @@ struct TodayScreen: View {
             Text(accountNow, format: HeaderDateFormat.style(isAccessibilitySize: typeSize.isAccessibilitySize))
                 .accessibilityLabel(Text(accountNow, format: HeaderDateFormat.full))
         )
-        // Select (issue #366) and, while someone else shares a project, "Show tasks
-        // assigned to others" (issue #159).
+        // Plan Today (issue #45), Select (issue #366) and, while someone else shares a
+        // project, "Show tasks assigned to others" (issue #159).
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                ListMoreMenu(team: lists.team)
+                ListMoreMenu(
+                    team: lists.team, planToday: model.buckets.isEmpty ? nil : { isPlanning = true })
             }
         }
+        .planToday(isPresented: $isPlanning, lists: lists)
         // When sheet (WP-37b) for Overdue › Reschedule and the rows' Schedule.
         .whenPickerHost(lists: lists)
         .phoneTaskSelection(lists: lists, rows: outline.tasks)
