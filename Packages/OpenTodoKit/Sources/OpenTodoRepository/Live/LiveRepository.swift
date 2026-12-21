@@ -145,9 +145,14 @@ public actor LiveRepository: Repository {
         var carried: [Command] = []
         /// Binds undo to the destination of a confirmed shared change.
         var textDestination: (project: ProjectID, owner: String)?
-        /// The deletion that took back an attempted confirmed shared creation
-        /// (``SharedCreationUndo``): it is never undone, so the task is not restored silently.
+        /// A command that is never undone: the redo of an attempted confirmed shared
+        /// creation (``SharedCreationRedo``), and, without a confirmation, the deletion that
+        /// took that creation back (``SharedCreationUndo``).
         var refusesUndo = false
+        /// For the deletion that took back an attempted confirmed shared creation: the
+        /// creation's command. Its undo (the redo of the creation) is performed only after a
+        /// fresh confirmation (``redoSharedCreation(_:entry:creation:)``), never silently.
+        var confirmsRedoOf: CommandID?
     }
 
     /// How ``plan(_:now:calendar:carry:in:)`` writes a series' open occurrence records.
@@ -1317,6 +1322,11 @@ public actor LiveRepository: Repository {
         if structureSteps[commandID] != nil { return try await undoStructure(commandID) }
         guard let entry = log[commandID] else { throw CommandError.unknownCommand(commandID) }
         guard !entry.isUndone else { throw CommandError.alreadyUndone(commandID) }
+        #if canImport(CryptoKit)
+        if let creation = entry.confirmsRedoOf {
+            return try await redoSharedCreation(commandID, entry: entry, creation: creation)
+        }
+        #endif
         guard !entry.refusesUndo else { throw SharedDisclosureError.inverseUnsupported }
         log[commandID]?.isUndone = true
         let original = entry.command
@@ -1424,7 +1434,7 @@ public actor LiveRepository: Repository {
         }
         log[inverse.id] = LogEntry(
             command: keepingLoggedNotes(inverse), carried: carried, textDestination: entry.textDestination,
-            refusesUndo: refusesUndo)
+            refusesUndo: refusesUndo, confirmsRedoOf: refusesUndo ? original.id : nil)
         await syncEngine.trigger(.localChange)
         return inverse.id
     }

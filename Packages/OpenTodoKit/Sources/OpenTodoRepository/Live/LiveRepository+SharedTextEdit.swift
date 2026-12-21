@@ -193,7 +193,7 @@ struct SharedTextApproval: Sendable {
 /// The one inverse an attempted confirmed shared creation may queue without a new prompt
 /// (issue #81): a deletion timestamp on the same task, for the same user, in the same
 /// shared project with the same owner. It discloses no content. Restoring the task (a
-/// redo) is never covered and stays refused.
+/// redo) is never covered here: it needs a fresh confirmation (``SharedCreationRedo``).
 enum SharedCreationUndo {
     /// Whether `original` and `inverse` are the creation and its deletion this covers.
     static func covers(_ original: Command, inverse: Command) -> Bool {
