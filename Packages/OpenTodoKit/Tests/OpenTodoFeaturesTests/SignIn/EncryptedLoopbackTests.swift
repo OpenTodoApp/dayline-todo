@@ -30,6 +30,7 @@ struct EncryptedLoopbackTests {
         let task: TaskID
         let destination: String
         let user: String
+        let createdTask: TaskID
         let editedTask: TaskID
         let titles: Set<String>
 
@@ -37,6 +38,10 @@ struct EncryptedLoopbackTests {
             guard request.user == user, request.destinationProjectID.rawValue == destination,
                 request.taskCount == 1, request.destinationName == "Synthetic shared project"
             else { return false }
+            if request.taskID == createdTask {
+                return (request.operation == .createSharedTask(notes: "Shared note") && request.title == "New task")
+                    || (request.operation == .editTaskText(notes: nil) && request.title == "Updated task")
+            }
             if case .editTaskText(notes: nil) = request.operation {
                 return request.taskID == editedTask && request.sourceProjectID?.rawValue == destination
                     && titles.contains(request.title)
@@ -95,7 +100,8 @@ struct EncryptedLoopbackTests {
         let offline = "Revoked offline edit " + UUID().uuidString
         let confirmation = ConfirmFixture(
             task: id, destination: fixture.sharedProject, user: fixture.user,
-            editedTask: TaskID(fixture.sharedTask), titles: [shared, offline])
+            createdTask: TaskID(UUID().uuidString.lowercased()), editedTask: TaskID(fixture.sharedTask),
+            titles: [shared, offline])
         let first = try await Device(
             server: server, client: firstClient, user: fixture.user, confirmation: confirmation)
         let second = try await Device(server: server, client: secondClient, user: fixture.user)
@@ -156,6 +162,7 @@ struct EncryptedLoopbackTests {
         let updated = try await first.database.fieldRegisters().first { $0.entity == .task(id) && $0.field == "title" }
         let data = try #require(updated?.value)
         try #require(try JSONDecoder().decode(String.self, from: data) == revised)
+        try await checkOversizedEdit(first, second, task: id, note: note)
         // The server should expose the copy, and only the copy, to the project owner.
         let owner = client(fixture.ownerToken)
         let destination = TaskPlacement(projectID: ProjectID(fixture.sharedProject))
@@ -177,7 +184,7 @@ struct EncryptedLoopbackTests {
         try #require(moved.outcome == .completed)
         try #require(try await first.database.pendingOps(.all, limit: nil).isEmpty)
         let sharedCopy = try await owner.task(id: copy)
-        try #require(sharedCopy.title == revised && sharedCopy.notes == note)
+        try #require(sharedCopy.title == revised && sharedCopy.notes == note + " corrected")
         let ownerDevice = UUID().uuidString
         let ownerPage = try await owner.sync(SyncRequest(device: ownerDevice, cursor: 0, ops: []))
         try #require(!ownerPage.hasMore)
@@ -201,6 +208,7 @@ struct EncryptedLoopbackTests {
             try #require((changes[0].value != .null) == withdrawing)
             cursor = delta.cursor
         }
+        try await checkPrivateMove(confirmation, owner: owner, member: first, second: second, rawClient: secondClient)
         try await checkSharing(fixture, owner: owner, member: first, shared: shared, offline: offline)
         await first.session.close()
         await second.session.close()
@@ -208,6 +216,76 @@ struct EncryptedLoopbackTests {
         try #require(second.session.currentStatus == .blocked(.closed))
         // The launcher distinguishes success from a skipped suite or a filter matching no tests.
         try Data("passed".utf8).write(to: file.appendingPathExtension("result"))
+    }
+
+    private func checkOversizedEdit(_ first: Device, _ second: Device, task: TaskID, note: String) async throws {
+        let huge = String(repeating: "abcde", count: 11_000)
+        let longer = TaskChanges(notes: .init(old: note, new: huge))
+        let blocked = try await first.repository.perform(.update(id: .generate(), taskID: task, changes: longer))
+        let paused = await first.engine.sync()
+        try #require(paused.opsSent == 0)
+        try #require(first.session.currentStatus == .transferPaused(.valueTooLarge))
+        try #require(try await first.database.pendingOps(.command(blocked), limit: nil).count == 1)
+        let short = note + " corrected"
+        let shorter = TaskChanges(notes: .init(old: huge, new: short))
+        try await first.repository.perform(.update(id: .generate(), taskID: task, changes: shorter))
+        let retried = await first.engine.sync()
+        try #require(retried.outcome == .completed && retried.opsSent == 1)
+        try #require(try await first.database.commandRecord(blocked).outcome == .cancelled)
+        try #require(try await first.database.pendingOps(.all, limit: nil).isEmpty)
+        let received = await second.engine.sync()
+        try #require(received.outcome == .completed)
+        try #require(try await second.database.task(task)?.notes == short)
+    }
+
+    private func checkPrivateMove(
+        _ fixture: ConfirmFixture, owner: OpenTodoClient, member: Device, second: Device, rawClient: OpenTodoClient
+    ) async throws {
+        let task = TaskItem(
+            id: fixture.createdTask, title: "New task", notes: "Shared note",
+            projectID: ProjectID(fixture.destination), createdAt: Date())
+        try await member.repository.perform(.create(id: .generate(), task: task))
+        let created = await member.engine.sync()
+        try #require(created.outcome == .completed)
+        try #require(try await owner.task(id: task.id).notes == task.notes)
+        let changes = TaskChanges(title: .init(old: task.title, new: "Updated task"), priority: .init(old: 4, new: 2))
+        try await member.repository.perform(.update(id: .generate(), taskID: task.id, changes: changes))
+        let updated = await member.engine.sync()
+        try #require(updated.outcome == .completed)
+        let visible = try await owner.task(id: task.id)
+        try #require(visible.title == "Updated task" && visible.priority == 2)
+        let completion = try await member.repository.perform(.complete(visible, at: Date()))
+        let completed = await member.engine.sync()
+        try #require(completed.outcome == .completed)
+        try #require(try await owner.task(id: task.id).completedAt != nil)
+        _ = try await member.repository.undo(completion)
+        let reopened = await member.engine.sync()
+        try #require(reopened.outcome == .completed)
+        try #require(try await owner.task(id: task.id).completedAt == nil)
+        try await member.repository.perform(
+            .move(id: .generate(), taskID: task.id, from: task.placement, to: TaskPlacement()))
+        let copy = try #require(await member.repository.replacement(of: task.id))
+        let moved = await member.engine.sync()
+        try #require(moved.outcome == .completed)
+        try #require(try await member.database.pendingOps(.all, limit: nil).isEmpty)
+        let shared = try await owner.sync(SyncRequest(device: UUID().uuidString, cursor: 0, ops: []))
+        try #require(!shared.hasMore && !shared.ops.contains { $0.entityId == copy.rawValue })
+        try #require(
+            shared.ops.contains {
+                $0.entityId == task.id.rawValue && $0.field == "deleted_at" && $0.value != .null
+            })
+        let received = await second.engine.sync()
+        try #require(received.outcome == .completed)
+        let local = try #require(try await second.database.task(copy))
+        try #require(local.projectID == nil && local.title == "Updated task" && local.notes == task.notes)
+        let personal = try await rawClient.sync(SyncRequest(device: UUID().uuidString, cursor: 0, ops: []))
+        for field in ["title", "description"] {
+            let op = try #require(personal.ops.first { $0.entityId == copy.rawValue && $0.field == field })
+            guard case .string(let value) = op.value, value.hasPrefix("enc:v1:") else {
+                Issue.record("Private copy was not sealed")
+                return
+            }
+        }
     }
 
     /// Go through the same repository as the editor, including confirmation and recording.
