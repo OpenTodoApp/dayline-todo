@@ -68,7 +68,7 @@ struct HelpLibraryTests {
             ("de_AT", HelpLanguage.german), ("en_GB", .english), ("de", .german),
             ("zh_CN", .simplifiedChinese), ("zh-Hans", .simplifiedChinese), ("zh-Hans-SG", .simplifiedChinese),
             ("zh", .simplifiedChinese), ("zh_TW", .english), ("zh-Hant", .english), ("zh-Hant-HK", .english),
-            ("zh_HK", .english), ("pt_BR", .english), ("ja_JP", .english),
+            ("zh_HK", .english), ("ja_JP", .english),
             ("es_MX", .spanish),
             ("es-419", .spanish),
             ("es_ES", .spanish),
@@ -77,6 +77,8 @@ struct HelpLibraryTests {
             ("fr-BE", .french),
             ("it_IT", .italian),
             ("it_CH", .italian),
+            ("pt_BR", .brazilianPortuguese),
+            ("pt_PT", .brazilianPortuguese),
         ])
     func language(_ identifier: String, _ expected: HelpLanguage) {
         #expect(HelpLanguage(locale: Locale(identifier: identifier)) == expected)
@@ -112,6 +114,12 @@ struct HelpLibraryTests {
             (.italian, "inserimento rapido", "quick-entry"),
             (.italian, "cestino", "complete-and-undo"),
             (.italian, "ricorrente", "repeating-tasks"),
+            (.brazilianPortuguese, "secoes", "sections"),
+            (.brazilianPortuguese, "offline", "sync-and-offline"),
+            (.brazilianPortuguese, "token", "connect-server"),
+            (.brazilianPortuguese, "entrada rapida", "quick-entry"),
+            (.brazilianPortuguese, "lixeira", "complete-and-undo"),
+            (.brazilianPortuguese, "recorrente", "repeating-tasks"),
         ])
     func search(_ language: HelpLanguage, _ query: String, _ expected: String) throws {
         let results = try HelpLibrary.bundled(language).search(query)
