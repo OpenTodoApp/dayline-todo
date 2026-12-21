@@ -493,6 +493,193 @@
           }
         }
       }
+    },
+    "Encrypted sync paused" : {
+      "comment" : "Encrypted sync and sharing in Debug sessions.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encrypted sync paused"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verschlüsselte Synchronisierung pausiert"
+          }
+        }
+      }
+    },
+    "Check project access before sharing these changes." : {
+      "comment" : "Encrypted sync and sharing in Debug sessions.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check project access before sharing these changes."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfe den Projektzugriff, bevor du diese Änderungen teilst."
+          }
+        }
+      }
+    },
+    "Encrypted sync does not support this change yet." : {
+      "comment" : "Encrypted sync and sharing in Debug sessions.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encrypted sync does not support this change yet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die verschlüsselte Synchronisierung unterstützt diese Änderung noch nicht."
+          }
+        }
+      }
+    },
+    "Dayline could not verify the encrypted content." : {
+      "comment" : "Encrypted sync and sharing in Debug sessions.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline could not verify the encrypted content."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline konnte den verschlüsselten Inhalt nicht überprüfen."
+          }
+        }
+      }
+    },
+    "A change is too large to sync after encryption." : {
+      "comment" : "Encrypted sync and sharing in Debug sessions.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A change is too large to sync after encryption."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Änderung ist nach der Verschlüsselung zu groß für die Synchronisierung."
+          }
+        }
+      }
+    },
+    "Task" : {
+      "comment" : "Encrypted sync and sharing in Debug sessions.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Task"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgabe"
+          }
+        }
+      }
+    },
+    "Shared project" : {
+      "comment" : "Encrypted sync and sharing in Debug sessions.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shared project"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geteiltes Projekt"
+          }
+        }
+      }
+    },
+    "Tasks including subtasks" : {
+      "comment" : "Encrypted sync and sharing in Debug sessions.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasks including subtasks"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgaben inklusive Unteraufgaben"
+          }
+        }
+      }
+    },
+    "Project members and the server can read these tasks and their notes without end-to-end encryption." : {
+      "comment" : "Encrypted sync and sharing in Debug sessions.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project members and the server can read these tasks and their notes without end-to-end encryption."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projektmitglieder und der Server können diese Aufgaben und ihre Notizen ohne Ende-zu-Ende-Verschlüsselung lesen."
+          }
+        }
+      }
+    },
+    "Move and Share" : {
+      "comment" : "Encrypted sync and sharing in Debug sessions.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move and Share"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verschieben und teilen"
+          }
+        }
+      }
+    },
+    "Share tasks?" : {
+      "comment" : "Encrypted sync and sharing in Debug sessions.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share tasks?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgaben teilen?"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

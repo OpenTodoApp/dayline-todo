@@ -34,8 +34,7 @@ struct MacContentExportPrivacyTests {
     @Test("Services sends nothing while the session keeps content in the windows")
     func servicesWithheld() {
         let services = MacServices()
-        var allowed = false
-        services.allowsExport = { allowed }
+        services.allowsExport = { false }
         let commands = MacWindowCommands(undo: MacUndoMenu(firstResponder: { nil }, send: { _ in }))
         commands.provideServicesText { "Private title\n  private note" }
         services.window(commands, appearsActive: true)
@@ -49,7 +48,7 @@ struct MacContentExportPrivacyTests {
         #expect(pasteboard.string(forType: .string) == "unchanged")
 
         // An ordinary launch sends the selection as before.
-        allowed = true
+        services.allowsExport = { true }
         #expect(services.requestor(sendType: .string, returnType: nil) as? MacServices === services)
         #expect(services.writeSelection(to: pasteboard, types: [.string]))
         #expect(pasteboard.string(forType: .string) == "Private title\n  private note")

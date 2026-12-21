@@ -25,6 +25,19 @@ struct EncryptedLoopbackTests {
         var customMirror: Mirror { Mirror(self, children: [:]) }
     }
 
+    /// Only authorize this fixture's explicit move. No general auto-confirmation.
+    private struct ConfirmMove: SharedDisclosureConfirming {
+        let task: TaskID
+        let destination: String
+        let user: String
+
+        func confirm(_ request: SharedDisclosureRequest) async -> Bool {
+            request.taskID == task && request.user == user && request.sourceProjectID == nil
+                && request.destinationProjectID.rawValue == destination && request.taskCount == 1
+                && request.destinationName == "Synthetic shared project"
+        }
+    }
+
     private struct Device {
         let database: SQLiteLocalStore
         let transport: EncryptedAccountTransport
@@ -32,14 +45,16 @@ struct EncryptedLoopbackTests {
         let repository: LiveRepository
         var engine: SyncEngine { repository.syncEngine }
 
-        init(server: ServerAddress, client: OpenTodoClient, user: String) async throws {
+        init(
+            server: ServerAddress, client: OpenTodoClient, user: String, confirmation: ConfirmMove? = nil
+        ) async throws {
             let store = try SQLiteLocalStore.inMemory()
             let owner = AccountID(rawValue: UUID().uuidString)
             let account = SignedInAccount(server: server, connectionMode: .tunnelOnly, userID: user)
             var opened: EncryptedSessionTransport?
             repository = try LiveRepository.accountBound(
                 store: store, accountID: owner.rawValue, client: client,
-                userID: UserID(user), options: .init(autoSync: false)
+                userID: UserID(user), options: .init(autoSync: false), confirmDisclosure: confirmation
             ) { database in
                 let session = try EncryptedSessionTransport(
                     account: StoredAccount(id: owner, account: account, signedInAt: Date()), client: client,
@@ -67,9 +82,11 @@ struct EncryptedLoopbackTests {
         }
         let firstClient = client(fixture.firstToken)
         let secondClient = client(fixture.secondToken)
-        let first = try await Device(server: server, client: firstClient, user: fixture.user)
-        let second = try await Device(server: server, client: secondClient, user: fixture.user)
         let id = TaskID(UUID().uuidString.lowercased())
+        let confirmation = ConfirmMove(task: id, destination: fixture.sharedProject, user: fixture.user)
+        let first = try await Device(
+            server: server, client: firstClient, user: fixture.user, confirmation: confirmation)
+        let second = try await Device(server: server, client: secondClient, user: fixture.user)
         let title = "Synthetic private trip " + UUID().uuidString
         let note = "Synthetic private note " + UUID().uuidString
         let task = TaskItem(id: id, title: title, notes: note, createdAt: Date())
@@ -127,7 +144,25 @@ struct EncryptedLoopbackTests {
         let updated = try await first.database.fieldRegisters().first { $0.entity == .task(id) && $0.field == "title" }
         let data = try #require(updated?.value)
         try #require(try JSONDecoder().decode(String.self, from: data) == revised)
-        try await checkSharing(fixture, owner: client(fixture.ownerToken), member: first)
+        // The server should expose the copy, and only the copy, to the project owner.
+        let owner = client(fixture.ownerToken)
+        let destination = TaskPlacement(projectID: ProjectID(fixture.sharedProject))
+        _ = try await first.repository.perform(
+            .move(id: .generate(), taskID: id, from: task.placement, to: destination))
+        let copy = try #require(await first.repository.replacement(of: id))
+        try #require(copy != id)
+        let moved = await first.engine.sync()
+        if moved.outcome != .completed {
+            let fields = try await first.database.pendingOps(.all, limit: nil).map(\.field)
+            Issue.record("Move paused at \(first.session.currentStatus), fields \(fields.sorted())")
+        }
+        try #require(moved.outcome == .completed)
+        try #require(try await first.database.pendingOps(.all, limit: nil).isEmpty)
+        let sharedCopy = try await owner.task(id: copy)
+        try #require(sharedCopy.title == revised && sharedCopy.notes == note)
+        let ownerPage = try await owner.sync(SyncRequest(device: UUID().uuidString, cursor: 0, ops: []))
+        try #require(!ownerPage.ops.contains { $0.entityId == id.rawValue })
+        try await checkSharing(fixture, owner: owner, member: first)
         await first.session.close()
         await second.session.close()
         try #require(first.session.currentStatus == .blocked(.closed))

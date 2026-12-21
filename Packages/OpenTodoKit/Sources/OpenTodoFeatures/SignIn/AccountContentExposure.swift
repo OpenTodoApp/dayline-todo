@@ -12,7 +12,8 @@ public enum AccountContentExposure: Hashable, Sendable {
     /// An opt-in session may already have decrypted rows on disk while the
     /// database opens. Require a verified state before mounting the task views.
     public func showsAccountContent(at status: EncryptedSessionStatus?) -> Bool {
-        self == .allowed || status == .ordinary || status == .unlocked
+        if case let .transferPaused(reason) = status { return reason != .invalidResponse }
+        return self == .allowed || status == .ordinary || status == .unlocked
     }
 }
 
@@ -45,6 +46,11 @@ public enum EncryptedSessionStatus: Hashable, Sendable {
     case locked
     /// The account's exchanges go through its encrypted transport.
     case unlocked
+    /// Only a reason code reaches the UI. An unreadable reply covers cached content.
+    public enum Pause: Hashable, Sendable {
+        case unconfirmedScope, unsupportedWrite, invalidContent, invalidResponse, valueTooLarge
+    }
+    case transferPaused(Pause)
     /// Nothing syncs until the account is opened again.
     case blocked(Block)
 

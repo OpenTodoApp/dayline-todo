@@ -108,6 +108,10 @@ struct EncryptedSessionStorageTests {
         #expect(throws: EncryptedSessionStorage.Failure.symbolicLink(root.path)) {
             try EncryptedSessionStorage.prepare(root: root)
         }
+        #expect(throws: EncryptedSessionStorage.Failure.symbolicLink(root.path)) {
+            try EncryptedSessionStorage.prepareAccountFolder(forDatabaseAt: database)
+        }
+        #expect(try fileManager.contentsOfDirectory(atPath: elsewhere.path).isEmpty)
         #expect(try permissions(elsewhere) == 0o755)
     }
 

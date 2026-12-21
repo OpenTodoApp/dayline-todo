@@ -161,6 +161,48 @@ struct EncryptedAccountSessionTests {
         }
     }
 
+    @Test("An unconfirmed change pauses transfer without locking or sending, then a valid retry clears it")
+    func pausedTransfer() async throws {
+        let (store, request) = try await plannedStore()
+        let (_, gate) = try openSession(store)
+        let unlocking = try #require(gate.unlocking)
+        try await unlocking.unlock(recovery)
+        var stale = request
+        stale.ops[0].value = .string("An edit made after planning")
+        await #expect(throws: EncryptedExchange.Failure.unresolvedScope) {
+            _ = try await gate.exchange(stale)
+        }
+        #expect(gate.currentStatus == .transferPaused(.unconfirmedScope))
+        #expect(AccountContentExposure.restricted.showsAccountContent(at: gate.currentStatus))
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+        #expect(try await store.pendingOps(.all, limit: nil).count == 1)
+        _ = try await gate.exchange(request)
+        #expect(gate.currentStatus == .unlocked)
+    }
+
+    @Test("An unreadable reply covers the account and cannot settle or replay a partial page")
+    func invalidReply() async throws {
+        let (store, _) = try await plannedStore()
+        let (repository, gate) = try openSession(store)
+        try await #require(gate.unlocking).unlock(recovery)
+        wire.on(
+            "/api/v1/sync",
+            Answer.json(
+                200,
+                """
+                {"applied":1,"cursor":10,"serverTime":100,"ops":[
+                {"id":"bad","entity":"task","entityId":"t1","field":"title","value":"enc:v1:bad","device":"d","ts":2}]}
+                """))
+        let report = await repository.syncEngine.sync()
+        #expect(report.outcome == .transferPaused)
+        #expect(report.opsSent == 1)
+        #expect(report.opsAcknowledged == 0)
+        #expect(gate.currentStatus == .transferPaused(.invalidResponse))
+        #expect(!AccountContentExposure.restricted.showsAccountContent(at: gate.currentStatus))
+        #expect(try await store.pendingOps(.all, limit: nil).count == 1)
+        #expect(try await store.read { try $0.syncCheckpoint().cursor } == 9)
+    }
+
     // MARK: - Ordinary accounts
 
     @Test("An ordinary account syncs as before, with no key, no unlock and no binding by the session")

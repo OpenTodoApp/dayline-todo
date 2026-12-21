@@ -50,7 +50,10 @@ enum EncryptedSessionStorage {
     /// sidecars and drafts a previous launch left are covered on every reopen.
     static func prepareAccountFolder(forDatabaseAt databaseURL: URL) throws {
         let folder = databaseURL.deletingLastPathComponent()
-        try prepareFolder(folder.deletingLastPathComponent())
+        let accounts = folder.deletingLastPathComponent()
+        // Check the root again before following Accounts/<id> on a reopen.
+        try prepareFolder(accounts.deletingLastPathComponent())
+        try prepareFolder(accounts)
         try prepareFolder(folder)
         try hardenContents(of: folder)
     }

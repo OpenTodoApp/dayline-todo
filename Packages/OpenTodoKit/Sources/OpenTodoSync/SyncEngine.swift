@@ -585,7 +585,7 @@ public actor SyncEngine {
             if consecutiveFailures < configuration.retry.maximumAttempts {
                 _ = deferredForServerRetryHint()
             }
-        case .skipped, .localStoreFailure, .credentialsUnavailable, .cancelled:
+        case .skipped, .localStoreFailure, .credentialsUnavailable, .transferPaused, .cancelled:
             broadcast.update { $0.isSyncing = false }
         }
     }
@@ -965,6 +965,15 @@ public actor SyncEngine {
                 report.outcome = .cancelled
                 return (report, nil)
             } catch {
+                #if canImport(CryptoKit)
+                if let failure = error as? EncryptedExchange.Failure {
+                    // Only a reply failure follows a POST. Neither an outgoing refusal
+                    // nor an unreadable reply may acknowledge the planned operations.
+                    if failure != .invalidResponse { report.opsSent -= plan.sent.count }
+                    report.outcome = .transferPaused
+                    return (report, nil)
+                }
+                #endif
                 // The AuthProvider could not produce credentials (a Keychain that cannot be
                 // read): nothing was sent and the ops stay pending. Not a rejected token, so
                 // no error that asks for a sign-in (issue #387); the next trigger tries again.

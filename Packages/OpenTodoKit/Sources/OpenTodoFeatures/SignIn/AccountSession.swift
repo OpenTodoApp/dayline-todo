@@ -30,6 +30,7 @@ package struct OpenedRepository: Sendable {
     #if DEBUG && canImport(CryptoKit) && canImport(CommonCrypto)
     /// The account's encrypted session (``EncryptedSessionOptIn``); `nil` for ordinary ones.
     var encryptedSession: EncryptedSessionTransport?
+    var disclosurePrompt: SharedDisclosurePrompt?
     #endif
 
     package init(
@@ -191,6 +192,9 @@ public final class AccountSession {
     /// Where the open account's encrypted session stands (issue #81, Debug only); `nil` for
     /// ordinary sessions and while no repository is open.
     public private(set) var encryptedSessionStatus: EncryptedSessionStatus?
+    #if DEBUG && canImport(CryptoKit) && canImport(CommonCrypto)
+    public private(set) var disclosurePrompt: SharedDisclosurePrompt?
+    #endif
     @ObservationIgnored private var encryptedStatusObservation: Task<Void, Never>?
     /// Set when the Keychain or the account list could not be written at sign-in: the
     /// account works for this launch only. Also `.registry` while the account list could
@@ -771,6 +775,7 @@ public final class AccountSession {
             #if DEBUG && canImport(CryptoKit) && canImport(CommonCrypto)
             // Before the app hears of the repository and before the launch trigger, so what
             // follows the account sees the status and no status is missed.
+            disclosurePrompt = opened.disclosurePrompt
             observeEncryptedSession(opened.encryptedSession, of: session)
             #endif
             setDatabaseUnavailable(nil)
@@ -815,6 +820,10 @@ public final class AccountSession {
     private func close() -> ClosedAccount {
         let closeOpened = running?.opened.close
         let closed = ClosedAccount(sync: running?.stop(), opening: opening?.task, closeOpened: closeOpened)
+        #if DEBUG && canImport(CryptoKit) && canImport(CommonCrypto)
+        disclosurePrompt?.close()
+        disclosurePrompt = nil
+        #endif
         encryptedStatusObservation?.cancel()
         encryptedStatusObservation = nil
         if encryptedSessionStatus != nil { encryptedSessionStatus = nil }
@@ -898,6 +907,7 @@ extension AccountSession {
         encryptedStatusObservation = Task { [weak self] in
             for await status in statuses {
                 guard !Task.isCancelled, let self, self.running === session else { return }
+                if !self.contentExposure.showsAccountContent(at: status) { self.disclosurePrompt?.cancel() }
                 if self.encryptedSessionStatus != status { self.encryptedSessionStatus = status }
             }
         }

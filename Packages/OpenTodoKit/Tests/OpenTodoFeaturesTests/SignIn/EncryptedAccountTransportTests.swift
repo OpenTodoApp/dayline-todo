@@ -345,6 +345,7 @@ struct EncryptedAccountTransportTests {
             #expect(try await database.read { try $0.syncMetadata(SharedIntentLedger.key) } == nil)
         } else {
             #expect(sent.count == 1)
+            #expect(report.opsSent == 0)
             #expect(try await database.pendingOps(.all, limit: nil).contains { $0.field == "title" })
         }
     }

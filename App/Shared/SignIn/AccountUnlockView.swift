@@ -270,6 +270,15 @@ struct EncryptedSessionUnlockHost: ViewModifier {
                 !session.contentExposure.showsAccountContent(at: session.encryptedSessionStatus)
             {
                 lockedContent(session)
+            } else if let session, let prompt = session.disclosurePrompt {
+                content
+                    .modifier(DisclosureHost(prompt: prompt))
+                    .id(ObjectIdentifier(prompt))
+                    .safeAreaInset(edge: .bottom) {
+                        if case let .transferPaused(reason) = session.encryptedSessionStatus {
+                            pausedTransfer(reason, session: session)
+                        }
+                    }
             } else {
                 content
             }
@@ -292,6 +301,32 @@ struct EncryptedSessionUnlockHost: ViewModifier {
         .onDisappear { close(declining: false) }
     }
 
+    private func pausedTransfer(_ reason: EncryptedSessionStatus.Pause, session: AccountSession) -> some View {
+        VStack {
+            Text("Encrypted sync paused", tableName: "AccountUnlock").bold()
+            switch reason {
+            case .unconfirmedScope:
+                Text("Check project access before sharing these changes.", tableName: "AccountUnlock")
+            case .unsupportedWrite:
+                Text("Encrypted sync does not support this change yet.", tableName: "AccountUnlock")
+            case .invalidContent, .invalidResponse:
+                Text("Dayline could not verify the encrypted content.", tableName: "AccountUnlock")
+            case .valueTooLarge:
+                Text("A change is too large to sync after encryption.", tableName: "AccountUnlock")
+            }
+            Button {
+                Task { await session.sync.refresh() }
+            } label: {
+                Text("Try Again", tableName: "AccountUnlock")
+            }
+        }
+        .multilineTextAlignment(.center)
+        .padding()
+        .frame(maxWidth: .infinity)
+        .background(.regularMaterial)
+        .accessibilityIdentifier("accountUnlock.paused")
+    }
+
     private func lockedContent(_ session: AccountSession) -> some View {
         VStack {
             SignInAgainBanners()
@@ -305,6 +340,8 @@ struct EncryptedSessionUnlockHost: ViewModifier {
                 switch session.encryptedSessionStatus {
                 case .locked:
                     Text("Unlock this account to see your tasks.", tableName: "AccountUnlock")
+                case .transferPaused(.invalidResponse):
+                    Text("Dayline could not verify the encrypted content.", tableName: "AccountUnlock")
                 case .blocked:
                     Text(
                         "The account or its encryption has changed. Check your account on the server.",
@@ -321,7 +358,9 @@ struct EncryptedSessionUnlockHost: ViewModifier {
                         Text("Unlock", tableName: "AccountUnlock")
                     }
                     .accessibilityIdentifier("accountUnlock.retry")
-                } else if session.encryptedSessionStatus == .verifying {
+                } else if session.encryptedSessionStatus == .verifying
+                    || session.encryptedSessionStatus == .transferPaused(.invalidResponse)
+                {
                     Button {
                         Task { await session.sync.refresh() }
                     } label: {
@@ -358,6 +397,78 @@ struct EncryptedSessionUnlockHost: ViewModifier {
         model?.dismiss()
         model = nil
         EncryptedUnlockPresentation.release(claim)
+    }
+}
+
+/// Register only visible, unlocked windows. A dismissed sheet never grants permission.
+private struct DisclosureHost: ViewModifier {
+    let prompt: SharedDisclosurePrompt
+    @State private var window = UUID()
+    @Environment(\.scenePhase) private var phase
+
+    func body(content: Content) -> some View {
+        let shown = prompt.presentation(in: window)
+        content
+            .onChange(of: phase, initial: true) { _, phase in
+                if phase == .active { prompt.attach(window) }
+                if phase == .background { prompt.detach(window) }
+            }
+            .onDisappear { prompt.detach(window) }
+            .sheet(
+                item: Binding(
+                    get: { shown },
+                    set: { value in
+                        if value == nil, let shown { prompt.answer(shown, confirmed: false) }
+                    })
+            ) { request in
+                NavigationStack {
+                    Form {
+                        Section {
+                            LabeledContent {
+                                Text(verbatim: request.title).privacySensitive()
+                            } label: {
+                                Text("Task", tableName: "AccountUnlock")
+                            }
+                            LabeledContent {
+                                Text(verbatim: request.project).privacySensitive()
+                            } label: {
+                                Text("Shared project", tableName: "AccountUnlock")
+                            }
+                            LabeledContent {
+                                Text(request.count, format: .number)
+                            } label: {
+                                Text("Tasks including subtasks", tableName: "AccountUnlock")
+                            }
+                        }
+                        Section {
+                            Text(
+                                "Project members and the server can read these tasks and their notes without end-to-end encryption.",
+                                tableName: "AccountUnlock")
+                            Button(role: .destructive) {
+                                prompt.answer(request, confirmed: true)
+                            } label: {
+                                Text("Move and Share", tableName: "AccountUnlock")
+                            }
+                            .accessibilityIdentifier("accountDisclosure.confirm")
+                        }
+                    }
+                    .formStyle(.grouped)
+                    .navigationTitle(Text("Share tasks?", tableName: "AccountUnlock"))
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(role: .cancel) {
+                                prompt.answer(request, confirmed: false)
+                            } label: {
+                                Text("Cancel", tableName: "AccountUnlock")
+                            }
+                        }
+                    }
+                }
+                #if os(macOS)
+                .frame(minWidth: 420, minHeight: 360)
+                #endif
+                .onDisappear { prompt.answer(request, confirmed: false) }
+            }
     }
 }
 

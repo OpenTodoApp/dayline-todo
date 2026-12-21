@@ -12,22 +12,65 @@ import OpenTodoRepository
 /// one is shown, a cancelled move, or ``cancel()`` when the window goes away.
 @Observable
 @MainActor
-package final class SharedDisclosurePrompt: SharedDisclosureConfirming {
+public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
     /// The move the user is asked about; `nil` when nothing is asked.
     package private(set) var pending: SharedDisclosureRequest?
     @ObservationIgnored private var waiting: CheckedContinuation<Bool, Never>?
 
+    /// Only the details needed on screen cross the package boundary. Each presentation
+    /// gets a fresh ID, even if a cancelled command is retried unchanged.
+    public struct Presentation: Identifiable, Equatable, Sendable {
+        public let id = UUID()
+        public let title: String
+        public let project: String
+        public let count: Int
+    }
+
+    private var presentation: Presentation?
+    private var windows: [UUID] = []
+    private var presentingWindow: UUID?
+    private var closed = false
+
     package init() {}
 
+    public func attach(_ window: UUID) {
+        guard !closed, !windows.contains(window) else { return }
+        windows.append(window)
+    }
+
+    public func detach(_ window: UUID) {
+        windows.removeAll { $0 == window }
+        if presentingWindow == window { cancel() }
+    }
+
+    public func presentation(in window: UUID) -> Presentation? {
+        presentingWindow == window ? presentation : nil
+    }
+
+    public func answer(_ shown: Presentation, confirmed: Bool) {
+        guard presentation?.id == shown.id, let pending else { return }
+        answer(pending, confirmed: confirmed)
+    }
+
+    package func close() {
+        closed = true
+        windows.removeAll()
+        cancel()
+    }
+
     package func confirm(_ request: SharedDisclosureRequest) async -> Bool {
-        guard pending == nil, waiting == nil, !Task.isCancelled else { return false }
+        guard !closed, let window = windows.last, pending == nil, waiting == nil, !Task.isCancelled
+        else { return false }
+        let shown = Presentation(title: request.title, project: request.destinationName, count: request.taskCount)
         return await withTaskCancellationHandler {
             await withCheckedContinuation { continuation in
+                presentingWindow = window
+                presentation = shown
                 pending = request
                 waiting = continuation
             }
         } onCancel: {
-            Task { @MainActor in self.finish(request, with: false) }
+            Task { @MainActor in self.answer(shown, confirmed: false) }
         }
     }
 
@@ -45,6 +88,8 @@ package final class SharedDisclosurePrompt: SharedDisclosureConfirming {
     /// never confirms this one.
     private func finish(_ request: SharedDisclosureRequest, with confirmed: Bool) {
         guard pending == request, let waiting else { return }
+        presentingWindow = nil
+        presentation = nil
         pending = nil
         self.waiting = nil
         waiting.resume(returning: confirmed)

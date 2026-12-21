@@ -206,8 +206,16 @@ actor EncryptedSessionTransport: MembershipAwareTransport {
                 throw failure
             }
         } catch let failure as EncryptedExchange.Failure {
-            // The key works; this batch is held (unknown scope, a value too large, …).
-            if block == nil { channel.publish(.unlocked) }
+            // A rejected upload or an unreadable reply leaves the batch pending.
+            let reason: EncryptedSessionStatus.Pause =
+                switch failure {
+                case .unresolvedScope: .unconfirmedScope
+                case .unsupportedWrite: .unsupportedWrite
+                case .invalidContent: .invalidContent
+                case .invalidResponse: .invalidResponse
+                case .valueTooLarge: .valueTooLarge
+                }
+            if block == nil { channel.publish(.transferPaused(reason)) }
             throw failure
         }
     }
@@ -251,15 +259,17 @@ private final class StatusChannel: Sendable {
 extension OpenedRepository {
     /// Opens the account's own database with an ``EncryptedSessionTransport`` (issue #81,
     /// ``EncryptedSessionOptIn``). The repository sends no content outside that transport
-    /// (``LiveRepository/openAccountBound(databaseAt:accountID:client:userID:transport:)``),
+    /// (``LiveRepository/openAccountBound(databaseAt:accountID:client:userID:confirmDisclosure:transport:)``),
     /// and closing the session ends the transport and removes its key.
     static func encrypted(
-        databaseAt url: URL, account: StoredAccount, client: OpenTodoClient, credentials: any CredentialStore
+        databaseAt url: URL, account: StoredAccount, client: OpenTodoClient, credentials: any CredentialStore,
+        prompt: SharedDisclosurePrompt
     ) throws -> OpenedRepository {
         var made: EncryptedSessionTransport?
         let repository = try LiveRepository.openAccountBound(
             databaseAt: url, accountID: account.id.rawValue, client: client,
-            userID: account.account.userID.flatMap { $0.isEmpty ? nil : UserID($0) }
+            userID: account.account.userID.flatMap { $0.isEmpty ? nil : UserID($0) },
+            confirmDisclosure: prompt
         ) { database in
             let gate = try EncryptedSessionTransport(
                 account: account, client: client, credentials: credentials, database: database)
@@ -267,7 +277,9 @@ extension OpenedRepository {
             return gate
         }
         guard let made else { throw EncryptedSessionTransport.Failure.blocked(.wrongAccount) }
-        return encrypted(repository, gate: made, client: client)
+        var opened = encrypted(repository, gate: made, client: client)
+        opened.disclosurePrompt = prompt
+        return opened
     }
 
     /// The session around a repository whose exchanges go through `gate`.
@@ -287,13 +299,15 @@ extension LiveAccounts {
     static func openEncryptedInBackground(
         databaseAt url: URL, account: StoredAccount, client: OpenTodoClient, credentials: any CredentialStore
     ) async throws -> OpenedRepository {
-        try await withCheckedThrowingContinuation { continuation in
+        let prompt = await SharedDisclosurePrompt()
+        return try await withCheckedThrowingContinuation { continuation in
             DispatchQueue.global(qos: .userInitiated).async {
                 continuation.resume(
                     with: Result {
                         try AccountLaunchSteps.openingDatabase {
                             try OpenedRepository.encrypted(
-                                databaseAt: url, account: account, client: client, credentials: credentials)
+                                databaseAt: url, account: account, client: client, credentials: credentials,
+                                prompt: prompt)
                         }
                     })
             }

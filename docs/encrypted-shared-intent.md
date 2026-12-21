@@ -24,10 +24,12 @@ The code lives in `OpenTodoSync/EncryptedSharedIntent.swift` and builds on the r
 
 ## Integration
 
-1. **Edit time.** Every write path that queues a change to a shared project must call `SharedIntentLedger.record` in the same write transaction, after all of the command's operations are inserted. This covers the repository commands, Quick Add, Apple integrations, extensions and background work. Use `.shared` only when the user is editing inside the shared project. Copying or moving personal content needs a consent the user gave for that project. When no consent can be obtained, leave the operations unrecorded: they stay blocked.
+1. **Edit time.** The opt-in account repository asks before copying a personal task into a shared project. The sheet identifies the task, destination and subtree size. Only an explicit answer for this presentation can authorize the move. The repository rebuilds the typed write plan with fixed IDs and timestamps and compares it in the write transaction, including destination name, owner and account. A mismatch or failed ledger write cancels the transaction. Only copy operations receive disclosure records. Undo and redo still need coverage.
+
+   Every write path that queues a change to a shared project must call `SharedIntentLedger.record` in the same write transaction, after all of the command's operations are inserted. This covers the repository commands, Quick Add, Apple integrations, extensions and background work. Use `.shared` only when the user is editing inside the shared project. Copying or moving personal content needs a consent the user gave for that project. When no consent can be obtained, leave the operations unrecorded: they stay blocked.
 2. **Memberships.** The engine keeps the observation inside one sync run. It is bound to the session that opened that run and becomes usable only after the final page commits. A lock, sign-out or new unlock invalidates the session. A changed server generation clears the ledger. The transaction that applies each answer also reconciles records for this account.
 3. **Sending.** The development transport calls `authorizeShared` before sending. With a recorded intent but stale memberships the engine can pull without sending operations, then replan from the updated store. Missing permissions cannot trigger an endless refresh loop. An unknown role blocks disclosure. Viewers may only comment. Editors cannot change the project itself.
-4. **UI.** Show `refusals` (reason codes only) as blocked transfers. Offer the user a choice to confirm disclosure, discard the change or move it back.
+4. **UI.** The Debug session reports unconfirmed scope, unsupported edits, invalid content and oversized values without including any task data. A reply that fails verification covers the account and leaves the cursor and outbox untouched. Sync counts a submitted request even if its reply fails verification. Operations refused before submission do not count as sent. Retry is available. Recovery by discarding a change or moving it back remains open.
 
 ## Remaining limitations
 
@@ -38,4 +40,4 @@ The code lives in `OpenTodoSync/EncryptedSharedIntent.swift` and builds on the r
 - Membership changes (members joining or leaving) do not invalidate records. An owner change or disappearance revokes the record. A role change is checked on each attempt.
 - The ledger is one JSON value. Every recording, authorization and reconciliation reads the whole ledger and the whole outbox. This is acceptable for the staged path. Measure it before large queues use it.
 - Records are lost if `sync_meta` is cleared (for example by a re-copy from cursor 0). Their operations then stay blocked until the user confirms them again.
-- The SQLite integration uses simulated server responses. Test against a second web client with revoked access and interrupted moves before enabling this in release builds.
+- The SQLite tests include simulated responses and a disposable OpenTodo server with an owner, an editor and revoked access. Test interrupted moves and conflicts in the interactive web client before release.

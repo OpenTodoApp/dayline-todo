@@ -1,6 +1,3 @@
-#if canImport(CryptoKit)
-import CryptoKit
-#endif
 import Foundation
 import OpenTodoModel
 import OpenTodoPersistence
@@ -37,8 +34,10 @@ package struct SharedDisclosureRequest: Hashable, Sendable {
     package var title: String
     /// How many tasks the move copies (the task and its subtasks).
     package var taskCount: Int
-    /// SHA-256 of every value the move writes, with generated IDs and times replaced.
-    package var contentRevision: String
+    package var destinationName: String
+    /// Keep the typed plan in memory for the lifetime of the prompt. No text serialization
+    /// or logging of field values. Generated IDs and times are fixed for both plans.
+    package var contentRevision: [FieldWrite]
 }
 
 /// Shows ``SharedDisclosureRequest`` to the user and returns `true` only for an explicit
@@ -77,9 +76,8 @@ extension LiveRepository {
     func performDisclosingMove(_ command: StructureCommand, gate: SharedDisclosureGate) async throws -> Bool {
         let me = identity.current
         let asked = try await store.read { tx in try Self.disclosureRequest(command, gate: gate, me: me, in: tx) }
-        guard let asked else { return try await performStructureWrite(command) }
-        guard await gate.presenter.confirm(asked) else { throw SharedDisclosureError.declined }
-        let granted = clock.now()
+        if let asked, !(await gate.presenter.confirm(asked)) { throw SharedDisclosureError.declined }
+        try Task.checkCancellation()
         let now = clock.now()
         let account = SharedIntentAccount(accountID: gate.accountID, server: gate.server, user: gate.user)
         let writes = try await store.write { tx in
@@ -90,6 +88,7 @@ extension LiveRepository {
             let writes = try StructurePlanner.plan(command.intent, in: snapshot, now: now)
             guard !writes.isEmpty else { throw SharedDisclosureError.changed }
             try LocalStructure.apply(writes, commandID: command.id, now: now, in: tx)
+            guard let asked else { return writes }
             // The copies' ops; the originals' tombstones stay personal and unrecorded.
             let created = Set(writes.filter { $0.previous == nil }.map(\.id))
             let ops = try tx.pendingOps(.command(command.id), limit: nil)
@@ -97,7 +96,7 @@ extension LiveRepository {
             guard !ops.isEmpty else { throw SharedDisclosureError.changed }
             let consent = DisclosureConsent(
                 user: account.user, projectID: asked.destinationProjectID.rawValue,
-                source: ScopeEntity(kind: EntityKind.task.rawValue, id: asked.taskID.rawValue), grantedAt: granted)
+                source: ScopeEntity(kind: EntityKind.task.rawValue, id: asked.taskID.rawValue), grantedAt: now)
             try SharedIntentLedger.record(
                 ops, in: asked.destinationProjectID.rawValue, origin: .disclosedPersonal(consent),
                 account: account, at: now, tx: tx)
@@ -127,17 +126,15 @@ extension LiveRepository {
                 counter += 1
                 return "copy-\(counter)"
             })
-        let described = writes.map { write in
-            "\(write.entity)\u{1F}\(write.id)\u{1F}\(write.field)\u{1F}\(write.value)\u{1F}"
-                + String(describing: write.previous)
-        }.joined(separator: "\u{1E}")
-        let revision = SHA256.hash(data: Data(described.utf8)).map { String(format: "%02x", $0) }.joined()
+        guard let destinationName = snapshot.projects.first(where: { $0.id == destination })?.name,
+            !destinationName.isEmpty, membership.ownerID != nil
+        else { throw SharedDisclosureError.changed }
         return SharedDisclosureRequest(
             operation: .moveTaskAcrossScopes, accountID: gate.accountID, server: gate.server, user: gate.user,
             commandID: command.id, taskID: taskID, sourceProjectID: current?.projectID,
             destinationProjectID: destination, ownerID: membership.ownerID?.rawValue ?? "",
             title: current?.title ?? "", taskCount: StructurePlanner.taskCopies(in: writes).count,
-            contentRevision: revision)
+            destinationName: destinationName, contentRevision: writes)
     }
 }
 #endif

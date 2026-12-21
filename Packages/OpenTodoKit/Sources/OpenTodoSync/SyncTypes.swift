@@ -232,6 +232,9 @@ public struct SyncRunReport: Hashable, Sendable {
         /// The credentials could not be produced (the Keychain cannot be read yet): nothing
         /// was sent, the ops stay queued, and nothing asks for a sign-in.
         case credentialsUnavailable
+        /// The encrypted session explains why it paused. Keep the pending operations
+        /// and cursor until the user can resolve the problem.
+        case transferPaused
         case cancelled
     }
 

@@ -18,6 +18,7 @@ package struct EncryptedExchange: Sendable {
         case unresolvedScope
         case unsupportedWrite
         case invalidContent
+        case invalidResponse
         case valueTooLarge
     }
 
@@ -65,9 +66,14 @@ package struct EncryptedExchange: Sendable {
         var copy = request
         copy.ops = try request.ops.map { op in
             let field = Field(op)
-            guard field != .unsupported else { throw Failure.unsupportedWrite }
             let destination = scope(op)
             guard destination != .unresolved else { throw Failure.unresolvedScope }
+            if field == .unsupported {
+                // ScopeCopy includes scheduling defaults even on a plain Inbox task.
+                // Accept them only on the authorized shared side of the copy.
+                guard destination == .shared, Self.isSharedCopyField(op) else { throw Failure.unsupportedWrite }
+                return op
+            }
             if field == .metadata || op.value == .null || op.value == .string("") { return op }
             let text: String
             switch (field, op.value) {
@@ -97,6 +103,21 @@ package struct EncryptedExchange: Sendable {
         return copy
     }
 
+    private static func isSharedCopyField(_ op: SyncOp) -> Bool {
+        guard op.entity == "task" else { return false }
+        switch (op.field, op.value) {
+        case ("estimate_minutes", .number), ("estimate_minutes", .null), ("span", .bool):
+            return true
+        case ("recurrence", .null), ("series_id", .null), ("completed_by", .null):
+            return true
+        case ("recurrence", .string(let text)), ("series_id", .string(let text)),
+            ("completed_by", .string(let text)), ("energy", .string(let text)):
+            return !text.hasPrefix("enc:")
+        default:
+            return false
+        }
+    }
+
     /// Fail before the store sees a partial page or advances its cursor. Unknown fields
     /// (including future encrypted content) survive in their original wire form.
     package func receiving(_ response: SyncResponse) throws -> SyncResponse {
@@ -105,12 +126,12 @@ package struct EncryptedExchange: Sendable {
             guard case .string(let envelope) = op.value, envelope.hasPrefix("enc:") else { return op }
             let field = Field(op)
             guard field != .unsupported, field != .metadata else { return op }
-            let text = try cipher.open(envelope, for: op)
+            guard let text = try? cipher.open(envelope, for: op) else { throw Failure.invalidResponse }
             var local = op
             if field == .object {
                 guard let decoded = try? JSONDecoder().decode(JSONValue.self, from: Data(text.utf8)),
                     case .object = decoded
-                else { throw Failure.invalidContent }
+                else { throw Failure.invalidResponse }
                 local.value = decoded
             } else {
                 local.value = .string(text)

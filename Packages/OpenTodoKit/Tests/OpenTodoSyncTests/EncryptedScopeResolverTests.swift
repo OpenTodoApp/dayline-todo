@@ -421,6 +421,32 @@ struct EncryptedScopeResolverTests {
     // MARK: - Encrypted exchange
 
     #if canImport(CryptoKit)
+    @Test("Copy metadata requires a shared destination, expected types and known fields")
+    func copyMetadata() throws {
+        let exchange = EncryptedExchange(cipher: try EncryptedContent(key: SymmetricKey(size: .bits256)))
+        let metadata = [
+            op("task", "copy", "estimate_minutes", .null), op("task", "copy", "span", .bool(false)),
+            op("task", "copy", "recurrence", .string("FREQ=DAILY")), op("task", "copy", "series_id", .null),
+            op("task", "copy", "energy", .string("low")), op("task", "copy", "completed_by", .null),
+        ]
+        let request = SyncRequest(device: "test", cursor: 0, ops: metadata)
+        #expect(try exchange.sending(request) { _ in .shared }.ops == metadata)
+        for field in metadata {
+            let single = SyncRequest(device: "test", cursor: 0, ops: [field])
+            #expect(throws: EncryptedExchange.Failure.unsupportedWrite) {
+                try exchange.sending(single) { _ in .personal }
+            }
+        }
+        for invalid in [
+            op("task", "copy", "span", .string("text")), op("task", "copy", "recurrence", .string("enc:v1:data")),
+            op("task", "copy", "future", .null), op("project", "copy", "series_id", .null),
+        ] {
+            #expect(throws: EncryptedExchange.Failure.unsupportedWrite) {
+                try exchange.sending(SyncRequest(device: "test", cursor: 0, ops: [invalid])) { _ in .shared }
+            }
+        }
+    }
+
     @Test("Only resolved personal content is sealed; one doubt stops the whole request")
     func sealsOnlyResolvedPersonalContent() throws {
         let ops = [

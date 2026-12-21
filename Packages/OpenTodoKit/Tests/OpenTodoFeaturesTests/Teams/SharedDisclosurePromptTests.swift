@@ -1,6 +1,6 @@
 import Foundation
 import OpenTodoModel
-import OpenTodoRepository
+@testable import OpenTodoRepository
 import Testing
 
 @testable import OpenTodoFeatures
@@ -15,7 +15,7 @@ struct SharedDisclosurePromptTests {
             operation: .moveTaskAcrossScopes, accountID: "home", server: URL(string: "https://opentodo.example.com")!,
             user: "u-me", commandID: .generate(), taskID: "own", sourceProjectID: "garden",
             destinationProjectID: "renovation", ownerID: "u-alex", title: "Task", taskCount: 1,
-            contentRevision: revision)
+            destinationName: revision, contentRevision: [])
     }
 
     private func pending(_ prompt: SharedDisclosurePrompt) async -> SharedDisclosureRequest? {
@@ -29,6 +29,7 @@ struct SharedDisclosurePromptTests {
     @Test("Only the confirm answer for the shown request confirms it")
     func confirms() async throws {
         let prompt = SharedDisclosurePrompt()
+        prompt.attach(UUID())
         let shown = request()
         let answer = Task { await prompt.confirm(shown) }
         #expect(await pending(prompt) == shown)
@@ -39,9 +40,35 @@ struct SharedDisclosurePromptTests {
         #expect(prompt.pending == nil)
     }
 
+    @Test("Closing the presenting window revokes only its own prompt, even on an identical retry")
+    func staleWindow() async throws {
+        let prompt = SharedDisclosurePrompt()
+        let request = request()
+        #expect(await prompt.confirm(request) == false)
+        let first = UUID()
+        let second = UUID()
+        prompt.attach(first)
+        prompt.attach(second)
+        let answer = Task { await prompt.confirm(request) }
+        _ = try #require(await pending(prompt))
+        let shown = try #require(prompt.presentation(in: second))
+        #expect(prompt.presentation(in: first) == nil)
+        prompt.detach(second)
+        #expect(await answer.value == false)
+        let retry = Task { await prompt.confirm(request) }
+        _ = try #require(await pending(prompt))
+        prompt.answer(shown, confirmed: true)
+        #expect(prompt.pending == request)
+        prompt.close()
+        #expect(await retry.value == false)
+        prompt.attach(first)
+        #expect(await prompt.confirm(request) == false)
+    }
+
     @Test("Declining, cancelling and a second request all refuse")
     func refuses() async throws {
         let prompt = SharedDisclosurePrompt()
+        prompt.attach(UUID())
         let first = Task { await prompt.confirm(request()) }
         let shown = try #require(await pending(prompt))
         #expect(await prompt.confirm(request("second")) == false, "One request at a time")
