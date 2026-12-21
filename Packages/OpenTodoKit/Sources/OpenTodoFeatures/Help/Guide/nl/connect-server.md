@@ -21,14 +21,20 @@ Gebruik je end-to-end-versleuteling, lees dan [Wat je apparaat verlaat](privacy.
 > [!IMPORTANT]
 > Dayline ondersteunt `http://` alleen op lokale netwerken. HTTP verstuurt je token en taken zonder versleuteling. Gebruik waar mogelijk HTTPS. Controleer bij HTTP het adres op het tokenscherm en sta de verbinding alleen toe op een vertrouwd netwerk. Ga je terug naar het adresscherm, dan vraagt Dayline het opnieuw.
 
-Daarna laadt Dayline een kopie van je taken op dit apparaat. Herhaal deze stappen op elke iPhone, iPad of Mac. De Apple Watch gebruikt het account van je iPhone.
+Daarna laadt Dayline een kopie van je taken op dit apparaat. Herhaal deze stappen op elke iPhone, iPad of Mac. De Apple Watch gebruikt het account dat op je iPhone is geselecteerd.
 
 ## Als Cloudflare Access je server beschermt
 
 Dayline merkt de beveiliging op en vraagt hoe je erlangs wilt. **Ga door in browser** opent het inloggen in je browser. Dat werkt met elke inlogmethode van je server, zoals Google, GitHub, toegangssleutels of je eigen identiteitsprovider zoals PocketID, Authentik of Keycloak. **Log in met e-mailcode** opent het inloggen in de app, voor een eenmalige pincode per e-mail. Heb je een servicetoken van de eigenaar van de server, kies dan **Gebruik servicetoken**. Daarna heb je nog steeds je OpenTodo-token nodig.
 
+## Gebruik meerdere servers
+
+Kies onder **Instellingen** › **Account en server** “Voeg server toe” en log op dezelfde manier in. Wisselen van server geldt voor alle vensters. Alleen de geselecteerde server synchroniseert. Taken die nog niet zijn gesynchroniseerd, blijven bij hun server en worden verstuurd zodra je die weer selecteert.
+
+Je kunt elke server een eigen naam geven. Deze namen blijven op dit apparaat en veranderen niets op de server.
+
 ## Log uit
 
-Kies **Log uit…** onder **Instellingen** › **Account en server**. Je taken blijven op de server en de kopie op dit apparaat wordt verwijderd. Zijn er wijzigingen die nog niet zijn verstuurd, dan waarschuwt Dayline je eerst.
+Om een account te verwijderen, selecteer je de bijbehorende server en laat je wachtende wijzigingen synchroniseren. Kies daarna **Log uit…** onder **Instellingen** › **Account en server**. Alleen dit account en de kopie ervan op dit apparaat worden verwijderd. Je taken blijven op de server en je andere servers blijven verbonden. Zijn er wijzigingen die nog niet zijn verstuurd, dan waarschuwt Dayline je eerst.
 
 Lukt het inloggen niet? Zie [Los inlogproblemen op](fix-sign-in.md).

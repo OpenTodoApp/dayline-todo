@@ -29,6 +29,12 @@ Sur le Mac, sélectionnez **Projets** dans la barre latérale. Sur l’iPhone, o
 
 Le pourcentage indique la part des tâches du projet qui sont terminées. Un tiret signifie qu’il n’y a pas de tâches ou que les nombres sont encore en cours de chargement. Ouvrez une ligne pour voir ses tâches, ou utilisez les trois points pour gérer un projet que vous pouvez modifier.
 
+## Épingler des projets de plusieurs serveurs
+
+Si vous avez ajouté plus d’un serveur, ouvrez le menu d’un projet et choisissez « Ajouter aux favoris ». Les projets épinglés de tous vos serveurs apparaissent alors ensemble. Choisissez-en un pour passer à son serveur et l’ouvrir. Les favoris restent sur cet appareil.
+
+Vous pouvez épingler uniquement les projets des comptes pour lesquels Dayline a confirmé l’absence de chiffrement de bout en bout. Si un compte est chiffré, ou si Dayline ne le sait pas encore, ses projets ne peuvent pas être épinglés.
+
 ## Projets archivés
 
 Ouvrez le menu du projet et choisissez **Archiver…**. Confirmez pour archiver le projet et les sous-projets actifs que vous pouvez gérer. Les tâches et les sections restent intactes.

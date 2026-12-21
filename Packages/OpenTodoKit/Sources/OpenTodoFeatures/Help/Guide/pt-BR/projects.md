@@ -29,6 +29,12 @@ No Mac, selecione **Projetos** na barra lateral. No iPhone, abra **Projetos** e 
 
 A porcentagem mostra quantas tarefas do projeto estão concluídas. Um traço significa que não há tarefas ou que as contagens ainda estão carregando. Abra uma linha para ver as tarefas dela ou use os três pontos para gerenciar um projeto que você pode editar.
 
+## Fixe projetos de vários servidores
+
+Se você adicionou mais de um servidor, abra o menu de um projeto e escolha “Adicionar aos Favoritos”. Os projetos fixados de todos os seus servidores aparecem juntos. Escolha um para trocar para o servidor dele e abri-lo. Os favoritos ficam neste dispositivo.
+
+Você só pode fixar projetos de contas que o Dayline confirmou que não usam criptografia de ponta a ponta. Se uma conta é criptografada, ou se o Dayline ainda não sabe, os projetos dela não podem ser fixados.
+
 ## Projetos arquivados
 
 Abra o menu do projeto e escolha **Arquivar…**. Confirme para arquivar o projeto e os subprojetos ativos que você pode gerenciar. Tarefas e seções ficam intactas.

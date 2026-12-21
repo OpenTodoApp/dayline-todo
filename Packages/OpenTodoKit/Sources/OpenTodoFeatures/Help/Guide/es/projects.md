@@ -29,6 +29,12 @@ En el Mac, selecciona **Proyectos** en la barra lateral. En el iPhone, abre **Pr
 
 El porcentaje indica cuántas tareas del proyecto están completadas. Un guion significa que no hay tareas o que los recuentos aún se están cargando. Abre una fila para ver sus tareas, o usa los tres puntos para gestionar un proyecto que puedes editar.
 
+## Fija proyectos de varios servidores
+
+Si has añadido más de un servidor, abre el menú de un proyecto y elige “Añadir a favoritos”. Los proyectos fijados de todos tus servidores aparecen juntos. Elige uno para cambiar a su servidor y abrirlo. Los favoritos se quedan en este dispositivo.
+
+Solo puedes fijar proyectos de cuentas en las que Dayline ha confirmado que no se usa el cifrado de extremo a extremo. Si una cuenta está cifrada, o Dayline aún no lo sabe, sus proyectos no se pueden fijar.
+
 ## Proyectos archivados
 
 Abre el menú del proyecto y elige **Archivar…**. Confirma para archivar el proyecto y los subproyectos activos que puedes gestionar. Las tareas y las secciones se conservan intactas.

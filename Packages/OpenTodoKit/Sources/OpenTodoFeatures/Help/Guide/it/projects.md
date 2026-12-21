@@ -29,6 +29,12 @@ Su Mac, seleziona **Progetti** nella barra laterale. Su iPhone, apri **Progetti*
 
 La percentuale indica quante attività del progetto sono completate. Un trattino significa che non ci sono attività o che i conteggi sono ancora in caricamento. Apri una riga per vederne le attività, oppure usa i tre puntini per gestire un progetto che puoi modificare.
 
+## Fissa progetti di più server
+
+Se hai aggiunto più di un server, apri il menu di un progetto e scegli “Aggiungi ai preferiti”. I progetti fissati di tutti i tuoi server appaiono insieme. Scegline uno per passare al suo server e aprirlo. I preferiti restano su questo dispositivo.
+
+Puoi fissare solo i progetti degli account per cui Dayline ha confermato che non usano la crittografia end-to-end. Se un account è crittografato, o Dayline non lo sa ancora, i suoi progetti non si possono fissare.
+
 ## Progetti archiviati
 
 Apri il menu del progetto e scegli **Archivia…**. Conferma per archiviare il progetto e i sottoprogetti attivi che puoi gestire. Attività e sezioni restano intatte.

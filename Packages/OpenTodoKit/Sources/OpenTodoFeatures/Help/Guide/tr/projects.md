@@ -29,6 +29,12 @@ Mac’te kenar çubuğunda **Projeler**’i seçin. iPhone’da **Projeler**’i
 
 Yüzde, projedeki görevlerin ne kadarının tamamlandığını gösterir. Tire, görev olmadığı ya da sayıların hâlâ yüklendiği anlamına gelir. Görevlerini görmek için bir satırı açın ya da düzenleyebildiğiniz bir projeyi yönetmek için üç noktayı kullanın.
 
+## Birden fazla sunucudan proje sabitleyin
+
+Birden fazla sunucu eklediyseniz bir projenin menüsünü açın ve “Favorilere Ekle”yi seçin. Tüm sunucularınızdaki sabitlenmiş projeler birlikte görünür. Sunucusuna geçip projeyi açmak için birini seçin. Favoriler bu aygıtta kalır.
+
+Yalnızca Dayline’ın uçtan uca şifreleme kullanmadığını doğruladığı hesapların projelerini sabitleyebilirsiniz. Bir hesap şifreliyse ya da Dayline bunu henüz bilmiyorsa projeleri sabitlenemez.
+
 ## Arşivlenmiş projeler
 
 Proje menüsünü açın ve **Arşivle…**’yi seçin. Projeyi ve yönetebildiğiniz tüm etkin alt projeleri arşivlemek için onaylayın. Görevler ve bölümler olduğu gibi kalır.

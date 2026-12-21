@@ -21,14 +21,20 @@ Si usas cifrado de extremo a extremo, lee [Qué sale de tu dispositivo](privacy.
 > [!IMPORTANT]
 > Dayline solo admite `http://` en redes locales. HTTP envía tu token y tus tareas sin cifrar. Usa HTTPS siempre que puedas. Con HTTP, comprueba la dirección en la pantalla del token y permite la conexión solo en una red de confianza. Si vuelves a la pantalla de la dirección, Dayline vuelve a preguntar.
 
-A continuación, Dayline carga una copia de tus tareas en este dispositivo. Repite estos pasos en cada iPhone, iPad o Mac. El Apple Watch usa la cuenta de tu iPhone.
+A continuación, Dayline carga una copia de tus tareas en este dispositivo. Repite estos pasos en cada iPhone, iPad o Mac. El Apple Watch usa la cuenta seleccionada en tu iPhone.
 
 ## Si Cloudflare Access protege tu servidor
 
 Dayline detecta la protección y te pregunta cómo superarla. **Continuar en el navegador** abre el inicio de sesión en tu navegador. Funciona con todos los métodos de inicio de sesión de tu servidor, como Google, GitHub, llaves de acceso o tu propio proveedor de identidad, por ejemplo PocketID, Authentik o Keycloak. **Iniciar sesión con código por correo** abre el inicio de sesión dentro de la app, con un PIN de un solo uso por correo electrónico. Con un token de servicio del propietario del servidor, elige **Usar token de servicio**. Después seguirás necesitando tu token de OpenTodo.
 
+## Usa varios servidores
+
+En **Ajustes** › **Cuenta y servidor**, elige “Añadir servidor” e inicia sesión de la misma forma. Al cambiar de servidor, cambian todas las ventanas. Solo se sincroniza el servidor seleccionado. Las tareas sin sincronizar se quedan con su servidor y se envían cuando vuelves a seleccionarlo.
+
+Puedes dar a cada servidor un nombre propio. Estos nombres se quedan en este dispositivo y no cambian nada en el servidor.
+
 ## Cierra sesión
 
-Elige **Cerrar sesión…** en **Ajustes** › **Cuenta y servidor**. Tus tareas se quedan en el servidor y se elimina la copia de este dispositivo. Si hay cambios sin enviar, Dayline te avisa antes.
+Para eliminar una cuenta, selecciona su servidor y deja que se sincronicen los cambios pendientes. Después, elige **Cerrar sesión…** en **Ajustes** › **Cuenta y servidor**. Solo se eliminan esta cuenta y su copia en este dispositivo. Tus tareas se quedan en el servidor y tus demás servidores siguen conectados. Si hay cambios sin enviar, Dayline te avisa antes.
 
 ¿No puedes iniciar sesión? Consulta [Soluciona problemas de inicio de sesión](fix-sign-in.md).

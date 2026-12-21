@@ -21,14 +21,20 @@ Uçtan uca şifreleme kullanıyorsanız giriş yapmadan önce [Aygıtınızdan n
 > [!IMPORTANT]
 > Dayline `http://` adreslerini yalnızca yerel ağlarda destekler. HTTP, belirtecinizi ve görevlerinizi şifrelemeden gönderir. Mümkün olduğunda HTTPS kullanın. HTTP için belirteç ekranındaki adresi kontrol edin ve bağlantıya yalnızca güvenilir bir ağda izin verin. Adres ekranına geri dönerseniz Dayline yeniden sorar.
 
-Ardından Dayline görevlerinizin bir kopyasını bu aygıta yükler. Bu adımları her iPhone, iPad ya da Mac’te tekrarlayın. Apple Watch, iPhone’unuzdaki hesabı kullanır.
+Ardından Dayline görevlerinizin bir kopyasını bu aygıta yükler. Bu adımları her iPhone, iPad ya da Mac’te tekrarlayın. Apple Watch, iPhone’unuzda seçili olan hesabı kullanır.
 
 ## Sunucunuzu Cloudflare Access koruyorsa
 
 Dayline korumayı fark eder ve nasıl geçileceğini sorar. **Tarayıcıda Devam Et**, girişi tarayıcınızda açar. Bu, sunucunuzun tüm giriş yöntemleriyle çalışır; örneğin Google, GitHub, geçiş anahtarları ya da PocketID, Authentik veya Keycloak gibi kendi kimlik sağlayıcınız. **E-posta Koduyla Giriş Yap**, girişi uygulamanın içinde açar ve e-postayla tek kullanımlık bir PIN gönderilir. Sunucu sahibinden bir hizmet belirteci aldıysanız **Hizmet Belirteci Kullan**’ı seçin. Sonrasında yine OpenTodo belirtecinize ihtiyacınız olur.
 
+## Birden fazla sunucu kullanın
+
+**Ayarlar** › **Hesap ve Sunucu** altında “Sunucu Ekle”yi seçin ve aynı şekilde giriş yapın. Başka bir sunucuya geçmek tüm pencereleri değiştirir. Yalnızca seçili sunucu eşzamanlanır. Henüz eşzamanlanmamış görevler kendi sunucusunda kalır ve o sunucuyu yeniden seçtiğinizde gönderilir.
+
+Her sunucuya kendi istediğiniz adı verebilirsiniz. Bu adlar bu aygıtta kalır ve sunucuda hiçbir şeyi değiştirmez.
+
 ## Çıkış yapın
 
-**Ayarlar** › **Hesap ve Sunucu** altında **Çıkış Yap…**’ı seçin. Görevleriniz sunucuda kalır, bu aygıttaki kopya silinir. Gönderilmemiş değişiklikler varsa Dayline önce sizi uyarır.
+Bir hesabı kaldırmak için sunucusunu seçin ve bekleyen değişikliklerin eşzamanlanmasını bekleyin. Ardından **Ayarlar** › **Hesap ve Sunucu** altında **Çıkış Yap…**’ı seçin. Yalnızca bu hesap ve bu aygıttaki kopyası kaldırılır. Görevleriniz sunucuda kalır, diğer sunucularınız bağlı kalır. Gönderilmemiş değişiklikler varsa Dayline önce sizi uyarır.
 
 Giriş yapamıyor musunuz? [Giriş sorunlarını giderin](fix-sign-in.md) makalesine bakın.

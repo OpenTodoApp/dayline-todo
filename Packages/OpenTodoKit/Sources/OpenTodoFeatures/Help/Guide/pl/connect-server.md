@@ -21,14 +21,20 @@ Jeśli używasz szyfrowania end-to-end, przed zalogowaniem przeczytaj artykuł [
 > [!IMPORTANT]
 > Dayline obsługuje `http://` tylko w sieciach lokalnych. HTTP przesyła Twój token i zadania bez szyfrowania. W miarę możliwości używaj HTTPS. W przypadku HTTP sprawdź adres na ekranie tokenu i zezwalaj na połączenie tylko w zaufanej sieci. Jeśli wrócisz do ekranu adresu, Dayline zapyta ponownie.
 
-Następnie Dayline wczyta kopię Twoich zadań na to urządzenie. Powtórz te kroki na każdym iPhonie, iPadzie lub Macu. Apple Watch używa konta z Twojego iPhone’a.
+Następnie Dayline wczyta kopię Twoich zadań na to urządzenie. Powtórz te kroki na każdym iPhonie, iPadzie lub Macu. Apple Watch używa konta wybranego na Twoim iPhonie.
 
 ## Jeśli serwer chroni Cloudflare Access
 
 Dayline wykrywa zabezpieczenie i pyta, jak je przejść. **Kontynuuj w przeglądarce** otwiera logowanie w przeglądarce. Działa to z każdą metodą logowania Twojego serwera, na przykład Google, GitHub, kluczami dostępu lub własnym dostawcą tożsamości, takim jak PocketID, Authentik czy Keycloak. **Zaloguj się kodem z e-maila** otwiera logowanie w aplikacji, z jednorazowym kodem PIN wysyłanym e-mailem. Jeśli masz token usługi od właściciela serwera, wybierz **Użyj tokenu usługi**. Potem nadal potrzebujesz tokenu OpenTodo.
 
+## Używaj kilku serwerów
+
+W sekcji **Ustawienia** › **Konto i serwer** wybierz „Dodaj serwer” i zaloguj się w ten sam sposób. Zmiana serwera obejmuje wszystkie okna. Synchronizuje się tylko wybrany serwer. Niezsynchronizowane zadania pozostają przy swoim serwerze i zostaną wysłane, gdy ponownie go wybierzesz.
+
+Każdemu serwerowi możesz nadać własną nazwę. Te nazwy pozostają na tym urządzeniu i niczego nie zmieniają na serwerze.
+
 ## Wyloguj się
 
-Wybierz **Wyloguj się…** w sekcji **Ustawienia** › **Konto i serwer**. Twoje zadania zostają na serwerze, a kopia na tym urządzeniu zostaje usunięta. Jeśli niektóre zmiany nie zostały jeszcze wysłane, Dayline najpierw Cię ostrzeże.
+Aby usunąć konto, wybierz jego serwer i poczekaj na synchronizację oczekujących zmian. Następnie wybierz **Wyloguj się…** w sekcji **Ustawienia** › **Konto i serwer**. Usunięte zostaną tylko to konto i jego kopia na tym urządzeniu. Twoje zadania zostają na serwerze, a pozostałe serwery są nadal połączone. Jeśli niektóre zmiany nie zostały jeszcze wysłane, Dayline najpierw Cię ostrzeże.
 
 Logowanie się nie udaje? Zobacz [Rozwiąż problemy z logowaniem](fix-sign-in.md).

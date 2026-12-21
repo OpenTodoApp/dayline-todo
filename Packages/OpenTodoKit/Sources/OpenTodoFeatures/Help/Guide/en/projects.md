@@ -29,6 +29,12 @@ On the Mac, select **Projects** in the sidebar. On iPhone, open **Projects** and
 
 The percentage shows how many tasks in the project are complete. A dash means there are no tasks or the counts are still loading. Open a row to see its tasks, or use the three dots to manage a project you can edit.
 
+## Pin projects from several servers
+
+If you've added more than one server, open a project's menu and choose Add to Favorites. Pinned projects from all your servers then appear together. Choose one to switch to its server and open it. Favorites stay on this device.
+
+You can pin projects only from accounts that Dayline has confirmed don't use end-to-end encryption. If an account is encrypted, or Dayline doesn't know yet, its projects can't be pinned.
+
 ## Archived projects
 
 Open the project menu and choose **Archive…**. Confirm to archive the project and any active sub-projects you can manage. Tasks and sections stay intact.

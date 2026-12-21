@@ -29,6 +29,12 @@ Selecteer op de Mac **Projecten** in de navigatiekolom. Open op de iPhone **Proj
 
 Het percentage toont hoeveel taken in het project voltooid zijn. Een streepje betekent dat er geen taken zijn of dat de aantallen nog worden geladen. Open een rij om de taken te zien, of gebruik de drie puntjes om een project te beheren dat je mag wijzigen.
 
+## Maak projecten van meerdere servers vast
+
+Heb je meer dan één server toegevoegd, open dan het menu van een project en kies “Voeg toe aan favorieten”. Vastgemaakte projecten van al je servers staan dan bij elkaar. Kies er een om naar de bijbehorende server te wisselen en het project te openen. Favorieten blijven op dit apparaat.
+
+Je kunt alleen projecten vastmaken van accounts waarvan Dayline heeft bevestigd dat ze geen end-to-end-versleuteling gebruiken. Is een account versleuteld, of weet Dayline dat nog niet, dan kun je de projecten ervan niet vastmaken.
+
 ## Gearchiveerde projecten
 
 Open het projectmenu en kies **Archiveer…**. Bevestig om het project en alle actieve subprojecten die je kunt beheren te archiveren. Taken en secties blijven behouden.

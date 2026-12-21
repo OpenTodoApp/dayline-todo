@@ -21,14 +21,20 @@ Wenn du Ende-zu-Ende-Verschlüsselung nutzt, lies vor der Anmeldung [Was dein Ge
 > [!IMPORTANT]
 > Dayline unterstützt `http://` nur im lokalen Netzwerk. Dabei werden dein Token und deine Aufgaben unverschlüsselt übertragen. Verwende möglichst HTTPS. Prüfe bei HTTP vor dem Anmelden die angezeigte Adresse und erlaube die Verbindung nur in einem vertrauenswürdigen Netzwerk. Wenn du zur Eingabe der Adresse zurückgehst, fragt Dayline erneut.
 
-Dayline lädt dann eine Kopie deiner Aufgaben auf dieses Gerät. Wiederhole die Schritte auf jedem iPhone, iPad und Mac. Die Apple Watch nutzt das Konto auf deinem iPhone.
+Dayline lädt dann eine Kopie deiner Aufgaben auf dieses Gerät. Wiederhole die Schritte auf jedem iPhone, iPad und Mac. Die Apple Watch nutzt das Konto, das auf deinem iPhone ausgewählt ist.
 
 ## Wenn Cloudflare Access deinen Server schützt
 
 Dayline erkennt den Schutz und fragt, wie du Zugang bekommst. **Im Browser fortfahren** öffnet die Anmeldung in deinem Browser. Das klappt mit jeder Anmeldeart deines Servers, etwa Google, GitHub, Passkeys oder einem eigenen Identitätsanbieter wie PocketID, Authentik oder Keycloak. **Mit E-Mail-Code anmelden** öffnet die Anmeldung in der App, für eine Einmal-PIN per E-Mail. Hast du ein Service-Token vom Betreiber des Servers, wähle **Service-Token verwenden**. Danach brauchst du trotzdem dein OpenTodo-Token.
 
+## Mehrere Server verwenden
+
+Wähle unter **Einstellungen** › **Konto & Server** „Server hinzufügen“ und melde dich genauso an. Ein Serverwechsel gilt für alle Fenster. Nur der ausgewählte Server wird synchronisiert. Noch nicht synchronisierte Aufgaben bleiben bei ihrem Server und werden gesendet, sobald du ihn wieder auswählst.
+
+Du kannst jedem Server einen eigenen Namen geben. Diese Namen bleiben auf diesem Gerät und ändern nichts auf dem Server.
+
 ## Abmelden
 
-Wähle **Abmelden …** unter **Einstellungen** › **Konto & Server**. Deine Aufgaben bleiben auf dem Server, die Kopie auf diesem Gerät wird gelöscht. Sind noch Änderungen nicht gesendet, warnt dich Dayline vorher.
+Um ein Konto zu entfernen, wähle seinen Server aus und lass wartende Änderungen synchronisieren. Wähle dann **Abmelden …** unter **Einstellungen** › **Konto & Server**. Nur dieses Konto und seine Kopie auf diesem Gerät werden entfernt. Deine Aufgaben bleiben auf dem Server, und deine anderen Server bleiben verbunden. Sind noch Änderungen nicht gesendet, warnt dich Dayline vorher.
 
 Die Anmeldung klappt nicht? Siehe [Probleme bei der Anmeldung lösen](fix-sign-in.md).

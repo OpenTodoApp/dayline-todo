@@ -21,14 +21,20 @@ If you use end-to-end encryption, read [What leaves your device](privacy.md) bef
 > [!IMPORTANT]
 > Dayline supports `http://` only on local networks. HTTP sends your token and tasks without encryption. Use HTTPS whenever possible. For HTTP, check the address on the token screen and allow the connection only on a trusted network. If you go back to the address screen, Dayline asks again.
 
-Dayline then loads a copy of your tasks onto this device. Repeat these steps on each iPhone, iPad or Mac. Apple Watch uses the account on your iPhone.
+Dayline then loads a copy of your tasks onto this device. Repeat these steps on each iPhone, iPad or Mac. Apple Watch uses the account selected on your iPhone.
 
 ## If Cloudflare Access protects your server
 
 Dayline notices the protection and asks how to get past it. **Continue in Browser** opens the login in your browser. It works with every sign-in method of your server, such as Google, GitHub, passkeys or your own identity provider like PocketID, Authentik or Keycloak. **Sign In with Email Code** opens the login inside the app, for a one-time PIN by email. With a service token from the server's owner, choose **Use Service Token**. You still need your OpenTodo token afterwards.
 
+## Use several servers
+
+Under **Settings** › **Account & Server**, choose Add Server and sign in the same way. Switching to another server changes all windows. Only the selected server syncs. Tasks that haven't synced stay with their server and are sent when you select it again.
+
+You can give each server a name of your own. These names stay on this device and change nothing on the server.
+
 ## Sign out
 
-Choose **Sign Out…** under **Settings** › **Account & Server**. Your tasks stay on the server and the copy on this device is deleted. Dayline warns you first if some changes haven't been sent.
+To remove an account, select its server and let waiting changes sync. Then choose **Sign Out…** under **Settings** › **Account & Server**. Only this account and its copy on this device are removed. Your tasks stay on the server, and your other servers stay connected. Dayline warns you first if some changes haven't been sent.
 
 Signing in fails? See [Fix sign-in problems](fix-sign-in.md).

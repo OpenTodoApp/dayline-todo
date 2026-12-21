@@ -21,14 +21,20 @@ Si vous utilisez le chiffrement de bout en bout, lisez [Ce qui quitte votre appa
 > [!IMPORTANT]
 > Dayline n’accepte `http://` que sur les réseaux locaux. HTTP envoie votre jeton et vos tâches sans chiffrement. Utilisez HTTPS dès que possible. Avec HTTP, vérifiez l’adresse sur l’écran du jeton et n’autorisez la connexion que sur un réseau de confiance. Si vous revenez à l’écran de l’adresse, Dayline redemande.
 
-Dayline charge ensuite une copie de vos tâches sur cet appareil. Répétez ces étapes sur chaque iPhone, iPad ou Mac. L’Apple Watch utilise le compte de votre iPhone.
+Dayline charge ensuite une copie de vos tâches sur cet appareil. Répétez ces étapes sur chaque iPhone, iPad ou Mac. L’Apple Watch utilise le compte sélectionné sur votre iPhone.
 
 ## Si Cloudflare Access protège votre serveur
 
 Dayline détecte la protection et vous demande comment la franchir. **Continuer dans le navigateur** ouvre la connexion dans votre navigateur. Cela fonctionne avec toutes les méthodes de connexion de votre serveur, comme Google, GitHub, les clés d’identification ou votre propre fournisseur d’identité tel que PocketID, Authentik ou Keycloak. **Se connecter avec un code par e-mail** ouvre la connexion dans l’app, avec un code PIN à usage unique envoyé par e-mail. Avec un jeton de service fourni par le propriétaire du serveur, choisissez **Utiliser un jeton de service**. Vous aurez ensuite toujours besoin de votre jeton OpenTodo.
 
+## Utiliser plusieurs serveurs
+
+Dans **Réglages** › **Compte et serveur**, choisissez « Ajouter un serveur » et connectez-vous de la même façon. Le changement de serveur s’applique à toutes les fenêtres. Seul le serveur sélectionné se synchronise. Les tâches non synchronisées restent associées à leur serveur et sont envoyées lorsque vous le sélectionnez à nouveau.
+
+Vous pouvez donner à chaque serveur un nom de votre choix. Ces noms restent sur cet appareil et ne changent rien sur le serveur.
+
 ## Se déconnecter
 
-Choisissez **Se déconnecter…** dans **Réglages** › **Compte et serveur**. Vos tâches restent sur le serveur et la copie de cet appareil est supprimée. Dayline vous prévient d’abord si des modifications n’ont pas encore été envoyées.
+Pour supprimer un compte, sélectionnez son serveur et laissez les modifications en attente se synchroniser. Choisissez ensuite **Se déconnecter…** dans **Réglages** › **Compte et serveur**. Seuls ce compte et sa copie sur cet appareil sont supprimés. Vos tâches restent sur le serveur et vos autres serveurs restent connectés. Dayline vous prévient d’abord si des modifications n’ont pas encore été envoyées.
 
 La connexion échoue ? Consultez [Résoudre les problèmes de connexion](fix-sign-in.md).

@@ -29,6 +29,12 @@ Na Macu zaznacz **Projekty** na pasku bocznym. Na iPhonie otwórz **Projekty** i
 
 Wartość procentowa pokazuje, jaka część zadań w projekcie jest ukończona. Kreska oznacza, że nie ma zadań lub liczby wciąż się wczytują. Otwórz wiersz, aby zobaczyć jego zadania, albo użyj trzech kropek, aby zarządzać projektem, który możesz edytować.
 
+## Przypinaj projekty z kilku serwerów
+
+Jeśli masz dodany więcej niż jeden serwer, otwórz menu projektu i wybierz „Dodaj do ulubionych”. Przypięte projekty ze wszystkich serwerów są widoczne razem. Wybierz jeden z nich, aby przejść na jego serwer i go otworzyć. Ulubione pozostają na tym urządzeniu.
+
+Przypinać można tylko projekty z kont, co do których Dayline ma potwierdzenie, że nie używają szyfrowania end-to-end. Jeśli konto jest zaszyfrowane lub Dayline jeszcze tego nie wie, jego projektów nie można przypiąć.
+
 ## Zarchiwizowane projekty
 
 Otwórz menu projektu i wybierz **Zarchiwizuj…**. Potwierdź, aby zarchiwizować projekt i wszystkie aktywne podprojekty, którymi możesz zarządzać. Zadania i sekcje pozostają nienaruszone.
