@@ -4,8 +4,8 @@ import re
 import subprocess
 import sys
 
+from internal_apple import result
 from merge_coverage import covered, OWNER, REPO, read
-GROUPS = ("matrix", "mac", "snapshots", "navigation", "editing", "drag", "remaining")
 
 
 def require(ok, reason):
@@ -38,15 +38,7 @@ def verify(sha, get=read):
     jobs = get(f"actions/runs/{run['id']}/jobs?filter=latest&per_page=100")
     require(all(j["conclusion"] in ("success", "skipped") for j in jobs["jobs"]), "Incomplete CI")
     statuses = get(f"commits/{head}/statuses?per_page=100")
-    for group in GROUPS:
-        key = f"Dayline Private / PR {number} / apple-{group}"
-        s = next((s for s in statuses if s["context"].casefold() == key.casefold()), None)
-        direct = f"Clawmac apple-{group} on {head[:12]}"
-        source = direct if group == "matrix" else f"(?:{direct}|Reused apple-{group} from [0-9a-f]{{12}})"
-        require(s and s["context"] == key and s["creator"]["id"] == OWNER and s["state"] == "success"
-                and s["created_at"] <= run["updated_at"]
-                and re.fullmatch(source + r" \(private run [1-9][0-9]*\)", s["description"] or ""),
-                f"Missing full owner result for {group}")
+    require(result(statuses, number, head, completed_by=run["updated_at"]), "Missing full owner result")
     print(f"Verified PR #{number} at {head}, CI {run['id']}, tree {tree}, main {sha}")
 
 

@@ -1,6 +1,6 @@
 import unittest
 
-from merged_pr import verify, REPO, OWNER, GROUPS
+from merged_pr import verify, REPO, OWNER
 
 
 class MergeProofTests(unittest.TestCase):
@@ -15,7 +15,7 @@ class MergeProofTests(unittest.TestCase):
         self.statuses = [
             dict(context=f"Dayline Private / PR 70 / apple-{g}", creator=dict(id=OWNER), state="success",
                  description=f"Clawmac apple-{g} on {head[:12]} (private run 42)", created_at="2026-12-16T10:50:00Z")
-            for g in GROUPS]
+            for g in ("matrix", "mac", "snapshots", "ipad", "navigation", "editing", "drag", "remaining")]
         self.jobs = [dict(name=name, conclusion="success") for name in
                      ("Change scope", "Swift package tests and lint", "Linux (swift test + lint)", "macOS (Xcode 27)")]
         self.jobs.extend(dict(name=name, conclusion="skipped") for name in
@@ -53,6 +53,18 @@ class MergeProofTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.check()
                 obj[key] = original
+
+    def test_release_requires_a_timely_tablet_result(self):
+        self.statuses[:] = [s for s in self.statuses if not s["context"].endswith("/ apple-ipad")]
+        with self.assertRaises(ValueError):
+            self.check()
+        ipad = dict(self.statuses[0], context="Dayline Private / PR 70 / apple-ipad",
+                    description="Reused apple-ipad from 0123456789ab (private run 81)")
+        self.statuses.insert(0, ipad)
+        self.check()
+        ipad["created_at"] = "2026-12-16T10:52:00Z"
+        with self.assertRaises(ValueError):
+            self.check()
 
     def test_no_fallback_to_superseded_green(self):
         self.statuses.insert(0, dict(self.statuses[0], state="failure"))

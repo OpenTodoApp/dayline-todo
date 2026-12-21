@@ -8,7 +8,15 @@ import subprocess
 import sys
 import time
 
-from private_result import OWNER, REPO, read, require
+from private_result import OWNER, REPO, read
+
+
+FULL_GROUPS = ("mac", "snapshots", "ipad", "navigation", "editing", "drag", "remaining")
+
+
+def require(ok):
+    if not ok:
+        raise ValueError("Invalid private Apple result")
 
 
 def eligible(event):
@@ -31,22 +39,41 @@ def selected(event, git=subprocess.check_output):
     return True
 
 
-def result(statuses, number, sha, *, base="", focus=""):
+def latest(statuses, number, sha, suite, *, allow_reuse=False):
+    key = f"Dayline Private / PR {number} / {suite}"
+    # GitHub returns the newest status first. Never search past a newer
+    # failure, pending result or malformed replacement for the same context.
+    status = next((s for s in statuses if s["context"].casefold() == key.casefold()), None)
+    if status is None:
+        return None
+    direct = f"Clawmac {suite} on {sha[:12]}"
+    source = f"(?:{direct}|Reused {suite} from [0-9a-f]{{12}})" if allow_reuse else direct
+    if (status["creator"]["id"] != OWNER or status["context"] != key
+            or not re.fullmatch(source + r" \(private run [1-9][0-9]*\)", status["description"] or "")
+            or status["state"] not in ("pending", "success")):
+        raise ValueError(f"Invalid or failed private result for {suite}")
+    return status
+
+
+def result(statuses, number, sha, *, base="", focus="", completed_by=None):
     suite = "apple-matrix"
     if focus:
         require(base and re.fullmatch(r"[A-Za-z0-9_]+(?: [A-Za-z0-9_]+){0,2}", focus))
         digest = hashlib.sha256(f"{base}:{focus}".encode()).hexdigest()[:20]
         suite = f"apple-focused-{digest}"
-    key = f"Dayline Private / PR {number} / {suite}"
-    status = next((s for s in statuses if s["context"].casefold() == key.casefold()), None)
-    if status is None:
+    status = latest(statuses, number, sha, suite)
+    if status is None or status["state"] == "pending":
         return None
-    require(status["creator"]["id"] == OWNER and status["context"] == key)
-    require(re.fullmatch(rf"Clawmac {suite} on {sha[:12]} \(private run [1-9][0-9]*\)",
-                         status["description"] or ""))
-    if status["state"] == "pending":
-        return None
-    require(status["state"] == "success")
+    if completed_by and status["created_at"] > completed_by:
+        raise ValueError("Late private Apple result")
+    # Only a completed matrix vouches for reuse. Individual jobs can fail
+    # and be retried while the matrix is pending.
+    if not focus:
+        for group in FULL_GROUPS:
+            proof = latest(statuses, number, sha, "apple-" + group, allow_reuse=True)
+            if (not proof or proof["state"] != "success"
+                    or (completed_by and proof["created_at"] > completed_by)):
+                raise ValueError(f"Missing, pending or late private result for {group}")
     return status["description"]
 
 

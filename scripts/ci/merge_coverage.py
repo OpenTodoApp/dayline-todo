@@ -66,7 +66,8 @@ def covered(base, head, get=read, unchanged=trusted_workflows):
                 or jobs.get("iPad (Pro and mini)") != "skipped"
                 or any(v != "skipped" for k, v in jobs.items() if k.startswith(("iPhone (", "Focused ")))):
             return False
-        return bool(result(get(f"commits/{sha}/statuses?per_page=100"), pr["number"], sha))
+        return bool(result(get(f"commits/{sha}/statuses?per_page=100"), pr["number"], sha,
+                           completed_by=run["updated_at"]))
     except (KeyError, IndexError, TypeError, ValueError, subprocess.SubprocessError, OSError):
         print("No conclusive PR coverage evidence. Running Full.")
         return False
