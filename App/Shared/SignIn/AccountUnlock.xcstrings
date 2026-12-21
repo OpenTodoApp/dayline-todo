@@ -1,0 +1,397 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Account" : {
+      "comment" : "Unlock an encrypted account (development only, issue #81).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konto"
+          }
+        }
+      }
+    },
+    "Passphrase" : {
+      "comment" : "Unlock an encrypted account (development only, issue #81).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passphrase"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passphrase"
+          }
+        }
+      }
+    },
+    "Recovery Key" : {
+      "comment" : "Unlock an encrypted account (development only, issue #81).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recovery Key"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederherstellungsschlüssel"
+          }
+        }
+      }
+    },
+    "Unlock With" : {
+      "comment" : "Unlock an encrypted account (development only, issue #81).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlock With"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entsperren mit"
+          }
+        }
+      }
+    },
+    "Your tasks are end-to-end encrypted. Enter the passphrase or the recovery key you set up in the web app. Dayline doesn’t save either one." : {
+      "comment" : "Unlock an encrypted account (development only, issue #81).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your tasks are end-to-end encrypted. Enter the passphrase or the recovery key you set up in the web app. Dayline doesn’t save either one."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Aufgaben sind Ende-zu-Ende-verschlüsselt. Gib die Passphrase oder den Wiederherstellungsschlüssel ein, den du in der Web-App eingerichtet hast. Dayline speichert keins von beiden."
+          }
+        }
+      }
+    },
+    "Unlocking…" : {
+      "comment" : "Unlock an encrypted account (development only, issue #81).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlocking…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird entsperrt …"
+          }
+        }
+      }
+    },
+    "Unlock" : {
+      "comment" : "Unlock an encrypted account (development only, issue #81).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlock"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entsperren"
+          }
+        }
+      }
+    },
+    "Stop Unlocking" : {
+      "comment" : "Unlock an encrypted account (development only, issue #81).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop Unlocking"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entsperren abbrechen"
+          }
+        }
+      }
+    },
+    "Unlock Account" : {
+      "comment" : "Unlock an encrypted account (development only, issue #81).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlock Account"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konto entsperren"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "comment" : "Unlock an encrypted account (development only, issue #81).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbrechen"
+          }
+        }
+      }
+    },
+    "Enter your passphrase." : {
+      "comment" : "Unlock an encrypted account (development only, issue #81).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter your passphrase."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib deine Passphrase ein."
+          }
+        }
+      }
+    },
+    "Enter your recovery key." : {
+      "comment" : "Unlock an encrypted account (development only, issue #81).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter your recovery key."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib deinen Wiederherstellungsschlüssel ein."
+          }
+        }
+      }
+    },
+    "That passphrase didn’t unlock this account." : {
+      "comment" : "Unlock an encrypted account (development only, issue #81).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That passphrase didn’t unlock this account."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit dieser Passphrase ließ sich das Konto nicht entsperren."
+          }
+        }
+      }
+    },
+    "That recovery key didn’t unlock this account." : {
+      "comment" : "Unlock an encrypted account (development only, issue #81).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That recovery key didn’t unlock this account."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit diesem Wiederherstellungsschlüssel ließ sich das Konto nicht entsperren."
+          }
+        }
+      }
+    },
+    "Check it and try again." : {
+      "comment" : "Unlock an encrypted account (development only, issue #81).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check it and try again."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfe die Eingabe und versuche es erneut."
+          }
+        }
+      }
+    },
+    "The server answered for another account." : {
+      "comment" : "Unlock an encrypted account (development only, issue #81).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server answered for another account."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server hat für ein anderes Konto geantwortet."
+          }
+        }
+      }
+    },
+    "Sign in to this account again, then unlock it." : {
+      "comment" : "Unlock an encrypted account (development only, issue #81).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to this account again, then unlock it."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melde dich erneut bei diesem Konto an und entsperre es dann."
+          }
+        }
+      }
+    },
+    "This account isn’t available." : {
+      "comment" : "Unlock an encrypted account (development only, issue #81).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This account isn’t available."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Konto ist nicht verfügbar."
+          }
+        }
+      }
+    },
+    "It may have been signed out. Close this screen and try again." : {
+      "comment" : "Unlock an encrypted account (development only, issue #81).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It may have been signed out. Close this screen and try again."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Möglicherweise wurde es abgemeldet. Schließe diesen Bildschirm und versuche es erneut."
+          }
+        }
+      }
+    },
+    "Encryption changed on the server while unlocking." : {
+      "comment" : "Unlock an encrypted account (development only, issue #81).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encryption changed on the server while unlocking."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Verschlüsselung wurde während des Entsperrens auf dem Server geändert."
+          }
+        }
+      }
+    },
+    "Try again." : {
+      "comment" : "Unlock an encrypted account (development only, issue #81).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versuche es erneut."
+          }
+        }
+      }
+    },
+    "Unlocking was interrupted." : {
+      "comment" : "Unlock an encrypted account (development only, issue #81).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlocking was interrupted."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Entsperren wurde unterbrochen."
+          }
+        }
+      }
+    },
+    "Dayline couldn’t unlock this account." : {
+      "comment" : "Unlock an encrypted account (development only, issue #81).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline couldn’t unlock this account."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline konnte dieses Konto nicht entsperren."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -1,0 +1,278 @@
+// Development only (issue #81): Release builds leave the unlock flow out until encrypted
+// sync is proven safe. Nothing in the production sign-in presents it.
+#if DEBUG
+import Accessibility
+import OpenTodoDesignSystem
+import OpenTodoFeatures
+import OpenTodoModel
+import SwiftUI
+
+/// Unlocks an encrypted account that is already signed in, with its passphrase or its
+/// recovery key, on iPhone, iPad and Mac.
+///
+/// All logic lives in ``AccountUnlockModel``; this view only lays it out. Both secrets are
+/// typed into secure fields, which keep them out of the keyboard's learning, screenshots and
+/// AutoFill, and are never shown again. Failures are announced to VoiceOver and refocus the
+/// field. Leaving the screen invalidates a running attempt and forgets the typed text.
+///
+/// The host owns the model, one per presentation, and calls
+/// ``AccountUnlockModel/switchAccount(to:)`` when the account to unlock changes.
+struct AccountUnlockView: View {
+    @Bindable var model: AccountUnlockModel
+    /// The account's server or name, as the sign-in shows it. Never a secret.
+    let accountName: String
+    /// The Cancel button; the view has already dismissed the model.
+    var onCancel: () -> Void
+    /// The account is unlocked.
+    var onUnlocked: () -> Void
+
+    @FocusState private var focus: AccountUnlockModel.Method?
+    @Environment(\.locale) private var locale
+    /// `false` only in the screen snapshot tests (``EnvironmentValues/signInFocusesFields``).
+    @Environment(\.signInFocusesFields) private var focusesFields
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    LabeledContent {
+                        Text(verbatim: accountName)
+                    } label: {
+                        Text("Account", tableName: "AccountUnlock")
+                    }
+                    Picker(selection: method) {
+                        Text("Passphrase", tableName: "AccountUnlock").tag(AccountUnlockModel.Method.passphrase)
+                        Text("Recovery Key", tableName: "AccountUnlock").tag(AccountUnlockModel.Method.recoveryKey)
+                    } label: {
+                        Text("Unlock With", tableName: "AccountUnlock")
+                    }
+                    .pickerStyle(.segmented)
+                    .disabled(model.isWorking)
+                    .accessibilityIdentifier("accountUnlock.method")
+                } footer: {
+                    Text(
+                        "Your tasks are end-to-end encrypted. Enter the passphrase or the recovery key you set up in the web app. Dayline doesn’t save either one.",
+                        tableName: "AccountUnlock")
+                }
+
+                Section {
+                    secretField
+                        .privacySensitive()
+                        .autocorrectionDisabled()
+                        #if os(iOS)
+                        .textInputAutocapitalization(.never)
+                        .submitLabel(.go)
+                        #endif
+                        .disabled(model.isWorking)
+                        .onSubmit(submit)
+                } footer: {
+                    if let failure = model.failure {
+                        AccountUnlockFailureLabel(failure: failure, method: model.method)
+                    }
+                }
+
+                Section {
+                    Button(action: submit) {
+                        HStack(spacing: 8) {
+                            if model.isWorking {
+                                ProgressView()
+                                    .controlSize(.small)
+                                Text("Unlocking…", tableName: "AccountUnlock")
+                            } else {
+                                Text("Unlock", tableName: "AccountUnlock")
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(!model.canSubmit)
+                    .accessibilityIdentifier("accountUnlock.unlock")
+                    if model.isWorking {
+                        Button(role: .cancel) {
+                            model.cancel()
+                        } label: {
+                            Text("Stop Unlocking", tableName: "AccountUnlock")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.large)
+                        .accessibilityIdentifier("accountUnlock.stop")
+                    }
+                }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+            }
+            .formStyle(.grouped)
+            .navigationTitle(Text("Unlock Account", tableName: "AccountUnlock"))
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button {
+                        model.dismiss()
+                        onCancel()
+                    } label: {
+                        barButtonLabel(Text("Cancel", tableName: "AccountUnlock"), systemImage: "xmark")
+                    }
+                    .accessibilityIdentifier("accountUnlock.cancel")
+                }
+            }
+        }
+        #if os(macOS)
+        .frame(minWidth: 420, idealWidth: 480, minHeight: 360)
+        #endif
+        .interactiveDismissDisabled(model.isWorking)
+        .task {
+            if focusesFields { focus = model.fieldToFocus }
+        }
+        .onChange(of: model.focusRequests) { _, _ in
+            if focusesFields { focus = model.fieldToFocus }
+        }
+        .onChange(of: model.failure) { _, failure in
+            guard let failure else { return }
+            let text = AccountUnlockFailureText(failure: failure, method: model.method, locale: locale)
+            AccessibilityNotification.Announcement(text.announcement).post()
+        }
+        .onChange(of: model.phase) { _, phase in
+            if phase == .unlocked { onUnlocked() }
+        }
+        .onDisappear {
+            model.dismiss()
+        }
+    }
+
+    @ViewBuilder private var secretField: some View {
+        switch model.method {
+        case .passphrase:
+            SecureField(text: $model.passphrase) {
+                Text("Passphrase", tableName: "AccountUnlock")
+            }
+            .focused($focus, equals: .passphrase)
+            .accessibilityIdentifier("accountUnlock.passphrase")
+        case .recoveryKey:
+            SecureField(text: $model.recoveryKey) {
+                Text("Recovery Key", tableName: "AccountUnlock")
+            }
+            .font(.body.monospaced())
+            .focused($focus, equals: .recoveryKey)
+            .accessibilityIdentifier("accountUnlock.recoveryKey")
+        }
+    }
+
+    private var method: Binding<AccountUnlockModel.Method> {
+        Binding(get: { model.method }, set: { model.choose($0) })
+    }
+
+    private func submit() {
+        guard model.canSubmit else { return }
+        Task { await model.submit() }
+    }
+}
+
+/// The failure under the secret field, with a symbol that does not rely on colour alone.
+private struct AccountUnlockFailureLabel: View {
+    let failure: AccountUnlockModel.Failure
+    let method: AccountUnlockModel.Method
+
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let text = AccountUnlockFailureText(failure: failure, method: method, locale: locale)
+        Label {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: text.title)
+                    .foregroundStyle(.primary)
+                if let message = text.message {
+                    Text(verbatim: message)
+                }
+            }
+        } icon: {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .foregroundStyle(.red)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("accountUnlock.failure")
+    }
+}
+
+/// The words for a failure: the design system's for connection problems, the flow's own
+/// for the rest.
+private struct AccountUnlockFailureText {
+    var title: String
+    var message: String?
+
+    var announcement: String { [title, message].compactMap(\.self).joined(separator: " ") }
+
+    init(failure: AccountUnlockModel.Failure, method: AccountUnlockModel.Method, locale: Locale) {
+        switch failure {
+        case .missingSecret:
+            title =
+                method == .passphrase
+                ? String(localized: "Enter your passphrase.", table: "AccountUnlock", locale: locale)
+                : String(localized: "Enter your recovery key.", table: "AccountUnlock", locale: locale)
+        case .invalidSecret:
+            title =
+                method == .passphrase
+                ? String(
+                    localized: "That passphrase didn’t unlock this account.", table: "AccountUnlock", locale: locale)
+                : String(
+                    localized: "That recovery key didn’t unlock this account.", table: "AccountUnlock", locale: locale)
+            message = String(localized: "Check it and try again.", table: "AccountUnlock", locale: locale)
+        case .wrongAccount:
+            title = String(
+                localized: "The server answered for another account.", table: "AccountUnlock", locale: locale)
+            message = String(
+                localized: "Sign in to this account again, then unlock it.", table: "AccountUnlock", locale: locale)
+        case .accountUnavailable:
+            title = String(localized: "This account isn’t available.", table: "AccountUnlock", locale: locale)
+            message = String(
+                localized: "It may have been signed out. Close this screen and try again.", table: "AccountUnlock",
+                locale: locale)
+        case .encryptionChanged:
+            title = String(
+                localized: "Encryption changed on the server while unlocking.", table: "AccountUnlock", locale: locale)
+            message = String(localized: "Try again.", table: "AccountUnlock", locale: locale)
+        case .interrupted:
+            title = String(localized: "Unlocking was interrupted.", table: "AccountUnlock", locale: locale)
+            message = String(localized: "Try again.", table: "AccountUnlock", locale: locale)
+        case let .connection(error):
+            let presentation = ErrorPresentation(error, locale: locale)
+            title = presentation.title
+            message = presentation.message
+        case .unexpected:
+            title = String(localized: "Dayline couldn’t unlock this account.", table: "AccountUnlock", locale: locale)
+            message = String(localized: "Try again.", table: "AccountUnlock", locale: locale)
+        }
+    }
+}
+
+#Preview("Passphrase") {
+    AccountUnlockView(
+        model: AccountUnlockModel(
+            account: .init(rawValue: "preview-account"),
+            unlock: { _, _ in try await Task.sleep(for: .seconds(1)) }),
+        accountName: "opentodo.example.com", onCancel: {}, onUnlocked: {})
+}
+
+#Preview("Wrong passphrase") {
+    let model = AccountUnlockModel(
+        account: .init(rawValue: "preview-account"),
+        unlock: { _, _ in throw AccountUnlockModel.Failure.invalidSecret })
+    model.passphrase = "not-a-real-passphrase"
+    return AccountUnlockView(model: model, accountName: "opentodo.example.com", onCancel: {}, onUnlocked: {})
+        .task { await model.submit() }
+}
+
+#Preview("Recovery key, offline") {
+    let model = AccountUnlockModel(
+        account: .init(rawValue: "preview-account"),
+        unlock: { _, _ in throw AppError.offline })
+    model.choose(.recoveryKey)
+    model.recoveryKey = "AAAA-BBBB-CCCC"
+    return AccountUnlockView(model: model, accountName: "opentodo.example.com", onCancel: {}, onUnlocked: {})
+        .task { await model.submit() }
+}
+#endif
