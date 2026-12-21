@@ -82,7 +82,8 @@ package struct OpenedRepository: Sendable {
 ///   and the outbox stay.
 /// - **Signed in again:** the transport and the triggers resume and the failed changes
 ///   are sent again (`retryFailed()`).
-/// - **Another account** (issue #154, D7: one account per device): when the token flow of
+/// - **Replacing an account** (issue #154): an already enrolled server must be selected through
+///   the picker. For other servers or a different user on this server, when the token flow of
 ///   "Sign in again" returns another OpenTodo user, or one that nothing confirms to be the
 ///   same (``SignInGateModel/AccountSwitchRequest/identityIsUnconfirmed``), the gate asks first, with the old
 ///   account's unsent changes (``UnsentChanges``). After the user confirms, the old account
@@ -364,6 +365,19 @@ public final class AccountSession {
             self?.recordLearnedIdentity()
             return manager.isAnotherAccount(result)
         }
+        gate.canReplaceAccount = { [weak self] result in
+            guard let self, let current = self.account else { return false }
+            guard manager.allowsMultipleAccounts,
+                let enrolled = manager.accounts.first(where: {
+                    $0.id != current.id && $0.account.server == result.account.server
+                })
+            else { return true }
+            // Even a matching login should renew that account through the picker.
+            // Replacing this one would delete its offline work unnecessarily.
+            self.serverChangeFailure = manager.enrolment(of: result) == .unconfirmed
+                ? .unconfirmedIdentity : .serverInUse(enrolled.id)
+            return false
+        }
         gate.hasUnconfirmedIdentity = { result in manager.hasUnconfirmedIdentity(result) }
         gate.onRetryStorage = { [weak self] in await self?.retryStorage() }
         gate.onRetryDatabase = { [weak self] in
@@ -386,6 +400,9 @@ public final class AccountSession {
         }
         // And what the extensions saved for it that is not taken in yet (audit 1).
         gate.extensionSaves = { [weak self] in self?.extensionSaves }
+        if manager.allowsMultipleAccounts {
+            gate.signOutOwner = { [weak self] in self?.account?.id.rawValue }
+        }
         if let current {
             if let error = current.status.error { channels.pause(because: error) }
             open(current)
@@ -418,6 +435,14 @@ public final class AccountSession {
         if problem != nil { return .signInNotSaved }
         if hasAccount, unreadableCredentials != nil { return .credentialsUnavailable }
         return hasUnfinishedSignOut ? .signOutUnfinished : nil
+    }
+
+    /// During a handoff the registry selects the next account before the previous
+    /// repository closes. The Watch must stop serving the old account at that point.
+    /// An unreadable registry gives no information about removals.
+    public var integrationAccounts: (enrolled: [String], selected: String?)? {
+        guard manager.isStoreAvailable else { return nil }
+        return (manager.accounts.map { $0.id.rawValue }, manager.currentAccount?.id.rawValue)
     }
 
     private func refreshEnrolledAccounts() {

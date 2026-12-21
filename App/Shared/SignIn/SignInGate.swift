@@ -130,6 +130,12 @@ struct SignInGate: ViewModifier {
                     .environment(model)
             }
         }
+        .alert(
+            Text("This server is already connected. Switch to it to sign in again.", tableName: "Servers"),
+            isPresented: Binding(
+                get: { model.replacementRefused },
+                set: { if !$0 { model.dismissReplacementRefusal() } })
+        ) {}
         // Not while the flow that renews the token is open: its own sheet shows the login.
         .accessLoginSheet(model.isRenewingSignIn ? nil : accessLogin)
         .environment(browserLogin)

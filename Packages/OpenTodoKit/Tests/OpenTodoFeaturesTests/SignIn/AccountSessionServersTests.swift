@@ -473,6 +473,84 @@ struct AccountSessionServersTests {
         #expect(session.enrolledAccounts.map(\.id) == [a, b])
     }
 
+    @Test("A Settings confirmation without extension saves still belongs to the account that was counted")
+    func staleRestrictedQuestion() async throws {
+        defer { cleanUp() }
+        let (session, a, b) = try await two(exposure: .restricted)
+        let old = session.gate.signOutQuestion(unsentChangeCount: 0)
+        #expect(old.extensionSaves == nil)
+        try await session.switchServer(to: a)
+        await session.waitUntilOpened()
+        session.gate.signOut(confirming: old)
+        #expect(session.account?.id == a)
+        #expect(session.enrolledAccounts.map(\.id) == [a, b])
+        #expect(try token(of: a) == "ot_token-a")
+    }
+
+    @Test("A cancelled renewal cannot complete after another server opens")
+    func staleRenewal() async throws {
+        defer { cleanUp() }
+        let (session, a, b) = try await two()
+        session.gate.markNeedsSignIn(.tokenRejected)
+        await session.gate.signInAgain()
+        let old = try #require(session.gate.signIn)
+        session.gate.cancelSignInAgain()
+        try await session.switchServer(to: a)
+        await session.waitUntilOpened()
+        old.onFinish?(Self.resultA(token: "ot_late"))
+        #expect(session.account?.id == a)
+        #expect(session.enrolledAccounts.map(\.id) == [a, b])
+        #expect(try token(of: a) == "ot_token-a")
+    }
+
+    @Test("Renewal on another enrolled server cannot discard this account’s offline work",
+        arguments: ["user-2", "user-1", nil] as [String?])
+    func refusedReplacement(user: String?) async throws {
+        defer { cleanUp() }
+        let a = manager().store(Self.resultA()).account.id
+        let session = launchOnDisk()
+        try await session.addServer(Self.resultB())
+        await session.waitUntilOpened()
+        let b = try #require(session.account?.id)
+        try await session.switchServer(to: a)
+        await session.waitUntilOpened()
+        let live = try #require(session.repository as? LiveRepository)
+        try await live.create(TaskDraft(title: "Only on A"), taskID: "one", commandID: "first", at: testNow)
+        session.gate.markNeedsSignIn(.tokenRejected)
+        await session.gate.signInAgain()
+        let flow = try #require(session.gate.signIn)
+        flow.onFinish?(Self.resultB(token: "ot_rejected", userID: user))
+        #expect(session.gate.replacementRefused)
+        #expect(session.gate.accountSwitchRequest == nil)
+        #expect(session.gate.signIn == nil)
+        #expect(session.gate.signInAgainReason == .tokenRejected)
+        #expect(session.serverChangeFailure == (user == nil ? .unconfirmedIdentity : .serverInUse(b)))
+        #expect(session.account?.id == a)
+        #expect(session.enrolledAccounts.map(\.id) == [a, b])
+        #expect(try token(of: a) == "ot_token-a")
+        #expect(try token(of: b) == "ot_token-b")
+        #expect(try await unsent(session) == 1)
+        #expect(try await live.currentTask("one")?.title == "Only on A")
+    }
+
+    @Test("A replacement that becomes invalid while the question is open stops before retirement")
+    func recheckReplacement() async throws {
+        defer { cleanUp() }
+        let (session, a, b) = try await two()
+        session.gate.markNeedsSignIn(.tokenRejected)
+        await session.gate.signInAgain()
+        let flow = try #require(session.gate.signIn)
+        flow.onFinish?(Self.resultB(userID: "someone-else"))
+        try #require(await eventually { session.gate.accountSwitchRequest != nil })
+        session.gate.canReplaceAccount = { _ in false }
+        session.gate.confirmAccountSwitch()
+        #expect(session.gate.replacementRefused)
+        #expect(session.gate.accountSwitchRequest == nil)
+        #expect(session.account?.id == b)
+        #expect(session.enrolledAccounts.map(\.id) == [a, b])
+        #expect(try token(of: b) == "ot_token-b")
+    }
+
     @Test("Signed out, the sign-in flow renews a stored server but never adds a second user to it")
     func signInFlowWhileSignedOut() async throws {
         defer { cleanUp() }
@@ -541,15 +619,18 @@ struct AccountSessionServersTests {
         defer { cleanUp() }
         let (session, a, b) = try await two()
         var atClose: [[AccountID]] = []
+        var selected: [String?] = []
         session.onRepositoryChange = { [weak session] repository in
             guard repository == nil, let session else { return }
             atClose.append(session.enrolledAccounts.map(\.id))
+            selected.append(session.integrationAccounts?.selected)
         }
         try await session.switchServer(to: a)
         await session.waitUntilOpened()
         session.gate.requestSignOut(unsentChangeCount: 0)
         session.gate.confirmSignOut()
         #expect(atClose == [[a, b], [b]])
+        #expect(selected == [a.rawValue, nil])
         #expect(await eventually { !session.isInTransition })
     }
 

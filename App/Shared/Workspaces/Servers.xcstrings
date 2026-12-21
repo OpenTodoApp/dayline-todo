@@ -3919,6 +3919,106 @@
         }
       }
     },
+    "This server is already connected. Switch to it to sign in again." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا الخادم متصل بالفعل. انتقل إليه لتسجيل الدخول مرة أخرى."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Server ist bereits verbunden. Wechsle zu ihm, um dich erneut anzumelden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This server is already connected. Switch to it to sign in again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este servidor ya está conectado. Cambia a él para volver a iniciar sesión."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce serveur est déjà connecté. Sélectionnez-le pour vous reconnecter."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह सर्वर पहले से कनेक्ट है। फिर से साइन इन करने के लिए इस सर्वर पर स्विच करें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo server è già connesso. Selezionalo per accedere di nuovo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このサーバにはすでに接続しています。もう一度サインインするには、このサーバに切り替えてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미 연결된 서버입니다. 다시 로그인하려면 이 서버로 전환하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze server is al verbonden. Schakel naar deze server om opnieuw in te loggen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten serwer jest już połączony. Przełącz się na niego, aby zalogować się ponownie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este servidor já está conectado. Mude para ele para iniciar sessão novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот сервер уже подключен. Переключитесь на него, чтобы войти снова."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu sunucu zaten bağlı. Yeniden giriş yapmak için bu sunucuya geçin."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已连接此服务器。请切换到该服务器以重新登录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已連接此伺服器。請切換到該伺服器以重新登入。"
+          }
+        }
+      }
+    },
     "When this is off, favorites are one list. Your groups are kept." : {
       "comment" : "Note below the Group Favorites switch.",
       "localizations" : {
