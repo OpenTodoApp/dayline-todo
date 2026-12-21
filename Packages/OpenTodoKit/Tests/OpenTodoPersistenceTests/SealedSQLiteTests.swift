@@ -9,18 +9,24 @@ import Testing
 @Suite("Sealed local SQLite images")
 struct SealedSQLiteTests {
     private struct Fixture {
+        private final class Item { var key: Data? }
         let url: URL
-        var key: Data?
+        private let item = Item()
+        // The opener reads the key item back after each write, so keep it live.
+        var key: Data? {
+            get { item.key }
+            nonmutating set { item.key = newValue }
+        }
 
         init() throws { url = try TemporaryDatabase.makeURL() }
 
         func cleanUp() { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
 
         mutating func open(_ id: String = "alice", host: String = "one") throws -> SQLiteLocalStore {
-            let previous = key
+            let item = item
             return try SQLiteLocalStore.sealed(
                 at: url, accountID: id, server: URL(string: "https://\(host).example.invalid")!,
-                loadKey: { previous }, saveKey: { key = $0 })
+                loadKey: { item.key }, saveKey: { item.key = $0 })
         }
     }
 

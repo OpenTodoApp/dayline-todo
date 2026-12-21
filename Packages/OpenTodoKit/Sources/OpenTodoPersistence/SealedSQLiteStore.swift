@@ -21,8 +21,11 @@ extension SQLiteLocalStore {
                 let previous = try SealedImage.read(url)
                 let context = try JSONEncoder().encode(["dayline.sqlite.v1", accountID, server.absoluteString])
                 let stored = try loadKey()
+                let creation = InitialKey.prefix(context)
+                let staged = stored.flatMap { InitialKey.isStaged($0) ? $0 : nil }
                 if let previous, previous.starts(with: Data("SQLite format 3\0".utf8)) {
-                    guard let legacySHA256, let expectedUser, !expectedUser.isEmpty,
+                    // A creation marker never authorizes reading a plaintext file.
+                    guard staged == nil, let legacySHA256, let expectedUser, !expectedUser.isEmpty,
                         !accountID.isEmpty, !server.absoluteString.isEmpty
                     else { throw SealedImage.failure }
                     return try migrateLegacy(
@@ -30,7 +33,17 @@ extension SQLiteLocalStore {
                         stored: stored, loadKey: loadKey, saveKey: saveKey)
                 }
                 let key: SymmetricKey
-                if let stored {
+                // The staged first key, until an authenticated image exists under it.
+                var initial: Data?
+                if let staged {
+                    // Interrupted first open: bound to this account and server, never to an import.
+                    guard staged.starts(with: creation), previous != nil || legacySHA256 == nil else {
+                        throw SealedImage.failure
+                    }
+                    initial = staged
+                    key = SymmetricKey(data: staged.suffix(32))
+                } else if let stored {
+                    // An established or import key never recreates a missing file.
                     guard previous != nil, stored.count == 32 || SealedImage.isPending(stored) else {
                         throw SealedImage.failure
                     }
@@ -38,27 +51,54 @@ extension SQLiteLocalStore {
                 } else {
                     guard previous == nil, legacySHA256 == nil else { throw SealedImage.failure }
                     key = SymmetricKey(size: .bits256)
-                    try saveKey(key.withUnsafeBytes { Data($0) })
+                    let marker = creation + key.withUnsafeBytes { Data($0) }
+                    try saveKey(marker)
+                    initial = marker
                 }
+                // Publish nothing until the key item returns exactly the staged key.
+                if let initial, try loadKey() != initial { throw SealedImage.failure }
                 let image = SealedImage(url: url, key: key, context: context, previous: previous)
                 let queue = try DatabaseQueue(configuration: configuration(restricted: true))
                 if let previous {
                     try image.restore(previous, into: queue)
                     // A crash between rename and promotion leaves the key staged. Only an
                     // authenticated, readable image can finish this step without the flag.
-                    if let stored, SealedImage.isPending(stored) {
+                    if let stored, SealedImage.isPending(stored) || initial != nil {
                         try saveKey(Data(stored.suffix(32)))
                     }
                 }
                 let store = try SQLiteLocalStore(writer: queue, faultInjector: nil, prepareCommit: image.prepare)
                 // Include migrations and the original device ID before returning a new store.
-                try queue.read { db in try image.publish(image.seal(db)) }
+                let sealed = try queue.read { db in try image.seal(db) }
+                try image.publish(sealed)
+                if previous == nil, let initial {
+                    // Promote the first key only once the file on disk authenticates under it.
+                    guard let written = try SealedImage.read(url), written == sealed else {
+                        throw SealedImage.failure
+                    }
+                    try image.restore(written, into: DatabaseQueue(configuration: configuration(restricted: true)))
+                    let raw = Data(initial.suffix(32))
+                    try saveKey(raw)
+                    guard try loadKey() == raw else { throw SealedImage.failure }
+                }
                 return store
             }
         } catch let error as DatabaseUnavailable {
             throw error
         } catch {
             throw SealedImage.failure
+        }
+    }
+
+    /// The very first key of a new sealed store, staged in the key item until the first
+    /// image is published and authenticates. Distinct from the legacy import marker.
+    private enum InitialKey {
+        static let marker = Data("dayline.sqlite.create.v1".utf8)
+
+        static func prefix(_ context: Data) -> Data { marker + Data(CryptoKit.SHA256.hash(data: context)) }
+
+        static func isStaged(_ bytes: Data) -> Bool {
+            bytes.count == marker.count + 64 && bytes.starts(with: marker)
         }
     }
 

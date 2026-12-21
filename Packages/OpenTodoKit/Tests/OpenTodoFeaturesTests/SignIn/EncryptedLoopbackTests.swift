@@ -83,7 +83,9 @@ struct EncryptedLoopbackTests {
             let credentials = InMemoryCredentialStore()
             let store = try SQLiteLocalStore.sealed(
                 at: directory.appendingPathComponent(owner.rawValue), accountID: owner.rawValue, server: server.url,
-                loadKey: { nil },
+                loadKey: {
+                    try credentials.credential(.databaseKey, for: owner).flatMap { Data(base64Encoded: $0.value) }
+                },
                 saveKey: { bytes in
                     try credentials.setCredential(
                         StoredCredential(value: bytes.base64EncodedString()), .databaseKey, for: owner)
