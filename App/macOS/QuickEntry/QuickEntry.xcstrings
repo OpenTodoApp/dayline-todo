@@ -36,6 +36,12 @@
             "state" : "translated",
             "value" : "Dayline Quick Entry"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 快速录入"
+          }
         }
       }
     },
@@ -205,6 +211,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your tasks stay in Dayline's windows until your account is ready."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在账户准备就绪之前，你的任务仅在 Dayline 窗口中显示。"
           }
         }
       }

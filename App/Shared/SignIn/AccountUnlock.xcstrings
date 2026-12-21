@@ -682,6 +682,12 @@
             "state" : "translated",
             "value" : "Verschlüsselte Synchronisierung pausiert"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加密同步已暂停"
+          }
         }
       }
     },
@@ -698,6 +704,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prüfe den Projektzugriff, bevor du diese Änderungen teilst."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共享这些更改前，请检查项目的访问权限。"
           }
         }
       }
@@ -716,6 +728,12 @@
             "state" : "translated",
             "value" : "Die verschlüsselte Synchronisierung unterstützt diese Änderung noch nicht."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加密同步暂不支持此更改。"
+          }
         }
       }
     },
@@ -732,6 +750,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline konnte den verschlüsselten Inhalt nicht überprüfen."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 无法验证加密内容。"
           }
         }
       }
@@ -750,6 +774,12 @@
             "state" : "translated",
             "value" : "Eine Änderung ist nach der Verschlüsselung zu groß für die Synchronisierung."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有一项更改加密后过大，无法同步。"
+          }
         }
       }
     },
@@ -766,6 +796,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aufgabe"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任务"
           }
         }
       }
@@ -784,6 +820,12 @@
             "state" : "translated",
             "value" : "Geteiltes Projekt"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共享项目"
+          }
         }
       }
     },
@@ -800,6 +842,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aufgaben inklusive Unteraufgaben"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任务总数（含子任务）"
           }
         }
       }
@@ -818,6 +866,12 @@
             "state" : "translated",
             "value" : "Projektmitglieder und der Server können diese Aufgaben und ihre Notizen ohne Ende-zu-Ende-Verschlüsselung lesen."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这些任务及其备注将不再受端到端加密保护，项目成员和服务器均可读取。"
+          }
         }
       }
     },
@@ -835,6 +889,12 @@
             "state" : "translated",
             "value" : "Verschieben und teilen"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移动并共享"
+          }
         }
       }
     },
@@ -851,6 +911,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aufgaben teilen?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共享任务？"
           }
         }
       }
