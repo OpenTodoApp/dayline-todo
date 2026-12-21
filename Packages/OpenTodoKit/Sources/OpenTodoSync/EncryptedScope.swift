@@ -582,6 +582,80 @@ package struct EncryptedOutbox: Sendable {
         }
     }
 
+    /// Offers to drop the single private title or description edit of `request` that the
+    /// actual writer refused as too large once sealed, when nothing could replace it: call it
+    /// after `exchange.sending` threw ``EncryptedExchange/Failure/valueTooLarge`` and
+    /// ``retireOversizedText(_:user:exchange:observation:)`` found no later correction.
+    ///
+    /// Reads only. `nil` unless exactly one op of the request is refused that way and it is
+    /// the sole queued edit of a confirmed, live, personal task with a confirmed prior
+    /// plaintext value (``OversizedTextDiscard``). Throws like ``resolve(_:user:)`` when the
+    /// request is not exactly what the outbox holds.
+    package func prepareDiscard(
+        _ request: SyncRequest, user: String, exchange: EncryptedExchange
+    ) async throws -> OversizedTextDiscard? {
+        let account = SharedIntentAccount(accountID: accountID, server: server, user: user)
+        return try await store.read { tx in
+            try Task.checkCancellation()
+            _ = try Self.verify(request, user: user, in: tx)
+            var refused: [SyncOp] = []
+            for op in request.ops where op.entity == "task" && (op.field == "title" || op.field == "description") {
+                guard case .string(let text) = op.value, !text.hasPrefix("enc:") else { continue }
+                var single = request
+                single.ops = [op]
+                do {
+                    // Measured only: the sealed copy is dropped, nothing is sent.
+                    _ = try exchange.sending(single) { $0 == op ? .personal : .unresolved }
+                } catch EncryptedExchange.Failure.valueTooLarge {
+                    refused.append(op)
+                } catch {
+                    continue
+                }
+            }
+            guard refused.count == 1, let op = refused.first else { return nil }
+            return try OversizedTextDiscardCheck.inspect(OpID(op.id), account: account, exchange: exchange, in: tx)
+        }
+    }
+
+    /// Drops the edit `ticket` names, after the user explicitly chose to, and shows the
+    /// server-confirmed value again. Never sends, acknowledges or advances the cursor.
+    ///
+    /// In one write transaction: every condition of ``prepareDiscard(_:user:exchange:)`` is
+    /// checked anew and the ticket must match the store exactly (any change of the op,
+    /// register, row, outbox of the task, checkpoint, memberships, ledger, marker or
+    /// account makes it stale). Then only this op is removed, its command recorded cancelled
+    /// if nothing else of it waits, and the row (and search index) rebuilt from the confirmed
+    /// register. Cancellation and `isCurrent` are polled just before the commit.
+    ///
+    /// - Returns: `false`, with nothing changed, when the ticket is stale, belongs to another
+    ///   account or `isCurrent` turned `false`.
+    /// - Throws: `CancellationError` when cancelled, with nothing changed.
+    package func discard(
+        _ ticket: OversizedTextDiscard, user: String, exchange: EncryptedExchange,
+        isCurrent: @Sendable @escaping () -> Bool
+    ) async throws -> Bool {
+        let account = SharedIntentAccount(accountID: accountID, server: server, user: user)
+        do {
+            return try await store.write { tx in
+                try Task.checkCancellation()
+                guard isCurrent(),
+                    let fresh = try OversizedTextDiscardCheck.inspect(
+                        ticket.opID, account: account, exchange: exchange, in: tx),
+                    fresh == ticket
+                else { return false }
+                try OversizedTextDiscardCheck.apply(ticket, in: tx)
+                guard isCurrent() else { throw DiscardSuperseded() }
+                try Task.checkCancellation()
+                return true
+            }
+        } catch is DiscardSuperseded {
+            return false
+        }
+    }
+
+    /// Rolls a discard back when it stopped being current mid-transaction.
+    private struct DiscardSuperseded: Error {}
+
     /// For a correction outside the planned batch only: both edits come from this device,
     /// are pending and individually personal; the request holds no shared op; nothing of the
     /// task is held or refused; and the correction is the sole winner of every other queued
