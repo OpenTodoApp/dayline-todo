@@ -43,8 +43,23 @@ package protocol ScopeEvidence {
     func confirmedValue(of entity: ScopeEntity, field: String) throws -> JSONValue?
     /// Whether the server confirmed any register of `entity` to this store.
     func isConfirmed(_ entity: ScopeEntity) throws -> Bool
+    /// Both of the above for the relationships of `entity`: `nil` when the server confirmed no
+    /// register of it, otherwise its confirmed ``EncryptedScopeResolver/linkFields`` by field
+    /// (empty when none of its registers is one).
+    func confirmedLinks(of entity: ScopeEntity) throws -> [String: JSONValue]?
     /// Values from the outbox in local order.
     func queuedValues(of entity: ScopeEntity, field: String) throws -> [JSONValue]
+}
+
+extension ScopeEvidence {
+    package func confirmedLinks(of entity: ScopeEntity) throws -> [String: JSONValue]? {
+        guard try isConfirmed(entity) else { return nil }
+        var links: [String: JSONValue] = [:]
+        for field in EncryptedScopeResolver.linkFields {
+            if let value = try confirmedValue(of: entity, field: field) { links[field] = value }
+        }
+        return links
+    }
 }
 
 /// The scope of every op of one request, as ``EncryptedScopeResolver`` decided it.
@@ -160,8 +175,10 @@ package struct ScopeResolution: Sendable, Equatable {
 /// - **Labels, saved locations and saved views** are the account's own (personal).
 /// - Anything else, malformed relationships, cycles and duplicate op IDs block.
 package enum EncryptedScopeResolver {
+    /// The fields that name where an entity lives.
+    package static let linkFields: Set<String> = ["project_id", "parent_id", "task_id"]
     /// The relationship fields read from the outbox.
-    package static let evidenceFields: Set<String> = ["project_id", "parent_id", "task_id", "created_at"]
+    package static let evidenceFields: Set<String> = linkFields.union(["created_at"])
     /// The kinds ``Run`` places by relationship or as the account's own.
     private static let placedKinds: Set<String> = ["task", "section", "comment", "label", "place", "view"]
 
@@ -266,18 +283,25 @@ package enum EncryptedScopeResolver {
             guard EncryptedScopeResolver.placedKinds.contains(entity.kind) else {
                 return .blocked(.unsupportedEntity)
             }
-            guard try isProven(entity) else { return .blocked(.ownershipNotProven) }
+            // One read of the entity's registers proves it and names its confirmed
+            // relationships. It is passed on, never kept: each entity is computed once per run.
+            let confirmed = try evidence.confirmedLinks(of: entity)
+            guard try confirmed != nil || isCreatedHere(entity) else { return .blocked(.ownershipNotProven) }
             switch entity.kind {
-            case "task": return try task(entity)
-            case "section": return try follow(entity, field: "project_id", to: "project")
-            case "comment": return try follow(entity, field: "task_id", to: "task")
+            case "task": return try task(entity, confirmed: confirmed)
+            case "section": return try follow(entity, confirmed: confirmed, field: "project_id", to: "project")
+            case "comment": return try follow(entity, confirmed: confirmed, field: "task_id", to: "task")
             default: return .personal
             }
         }
 
-        private func candidates(_ entity: ScopeEntity, _ field: String) throws -> [Link] {
+        private func candidates(
+            _ entity: ScopeEntity, _ field: String, confirmed: [String: JSONValue]?
+        ) throws -> [Link] {
+            // Any other field is in neither the confirmed nor the queued evidence.
+            assert(EncryptedScopeResolver.linkFields.contains(field))
             var values: [JSONValue] = []
-            if let confirmed = try evidence.confirmedValue(of: entity, field: field) { values.append(confirmed) }
+            if let value = confirmed?[field] { values.append(value) }
             values.append(contentsOf: try evidence.queuedValues(of: entity, field: field))
             values.append(contentsOf: sent[entity]?[field] ?? [])
             return values.map(Link.init)
@@ -293,25 +317,20 @@ package enum EncryptedScopeResolver {
                 }
         }
 
-        private func isProven(_ entity: ScopeEntity) throws -> Bool {
-            if try evidence.isConfirmed(entity) { return true }
-            return try isCreatedHere(entity)
-        }
-
         private mutating func project(_ entity: ScopeEntity) throws -> Decision {
             guard let shared else { return .blocked(.membershipsUnknown) }
-            let confirmed = try evidence.isConfirmed(entity)
+            let confirmed = try evidence.confirmedLinks(of: entity)
             let created = try isCreatedHere(entity)
             let own: Decision
             if shared.contains(entity.id) {
                 // A new local project cannot already be shared: something else is meant.
-                if created && !confirmed { return .blocked(.conflictingEvidence) }
+                if created && confirmed == nil { return .blocked(.conflictingEvidence) }
                 own = .shared
             } else {
-                guard confirmed || created else { return .blocked(.ownershipNotProven) }
+                guard confirmed != nil || created else { return .blocked(.ownershipNotProven) }
                 own = .personal
             }
-            let parents = try candidates(entity, "parent_id")
+            let parents = try candidates(entity, "parent_id", confirmed: confirmed)
             if parents.contains(.malformed) { return .blocked(.malformedRelationship) }
             var sources = [own]
             var reached: Set<String> = own == .shared ? [entity.id] : []
@@ -322,9 +341,9 @@ package enum EncryptedScopeResolver {
             return Self.combine(sources)
         }
 
-        private mutating func task(_ entity: ScopeEntity) throws -> Decision {
-            let projects = try candidates(entity, "project_id")
-            let parents = try candidates(entity, "parent_id")
+        private mutating func task(_ entity: ScopeEntity, confirmed: [String: JSONValue]?) throws -> Decision {
+            let projects = try candidates(entity, "project_id", confirmed: confirmed)
+            let parents = try candidates(entity, "parent_id", confirmed: confirmed)
             if projects.contains(.malformed) || parents.contains(.malformed) { return .blocked(.malformedRelationship) }
             let parentIDs = parents.compactMap(\.id)
             if projects.isEmpty && parentIDs.isEmpty { return .blocked(.missingRelationship) }
@@ -345,8 +364,10 @@ package enum EncryptedScopeResolver {
             return Self.combine(sources)
         }
 
-        private mutating func follow(_ entity: ScopeEntity, field: String, to kind: String) throws -> Decision {
-            let links = try candidates(entity, field)
+        private mutating func follow(
+            _ entity: ScopeEntity, confirmed: [String: JSONValue]?, field: String, to kind: String
+        ) throws -> Decision {
+            let links = try candidates(entity, field, confirmed: confirmed)
             if links.contains(.malformed) { return .blocked(.malformedRelationship) }
             if links.isEmpty || links.contains(.none) { return .blocked(.missingRelationship) }
             var sources: [Decision] = []
@@ -434,6 +455,19 @@ package struct StoreScopeEvidence: ScopeEvidence {
 
     package func isConfirmed(_ entity: ScopeEntity) throws -> Bool {
         try !tx.fieldRegisters(of: Self.reference(entity)).isEmpty
+    }
+
+    /// One query instead of one for ``isConfirmed(_:)`` and one per link field: the store
+    /// holds each field of an entity at most once, so the rows and values are the same.
+    package func confirmedLinks(of entity: ScopeEntity) throws -> [String: JSONValue]? {
+        let registers = try tx.fieldRegisters(of: Self.reference(entity))
+        guard !registers.isEmpty else { return nil }
+        let decoder = JSONDecoder()
+        var links: [String: JSONValue] = [:]
+        for register in registers where EncryptedScopeResolver.linkFields.contains(register.field) {
+            links[register.field] = Self.decode(register.value, with: decoder)
+        }
+        return links
     }
 
     package func queuedValues(of entity: ScopeEntity, field: String) throws -> [JSONValue] {
@@ -806,6 +840,9 @@ package struct EncryptedOutbox: Sendable {
         // Conservatively block an entity with any failed operation.
         let held = Set(pending.lazy.filter { $0.status.isFailed }.map(\.entity))
         for op in pending {
+            // Each planned op is compared once and then gone: with none left, no later row of
+            // a large outbox can match (`SharedIntentLedger` finds IDs queued twice).
+            if expected.isEmpty { break }
             guard let planned = expected.removeValue(forKey: op.id.rawValue) else { continue }
             guard op.status.isSendable, op.attempts > 0, !held.contains(op.entity),
                 OutboxBatchPlanner.wireOp(op, deviceID: checkpoint.deviceID) == planned
