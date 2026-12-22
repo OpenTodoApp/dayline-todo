@@ -24,11 +24,26 @@ Tomorrow Morning uses the calendar day. Move to Tomorrow uses the account's day:
 
 ## Snoozes and switching accounts
 
-Only the open account's notifications are scheduled. When you switch to another account that stays signed in on this device, the app removes the pending snoozes of the account that closes and remembers them in memory: the task and reminder IDs, the reminder's time and the snoozed time, without the title or project.
+Only the open account's notifications are scheduled. When you switch to another account that stays signed in on this device, the app removes the pending snoozes of the account that closes and remembers them: the task and reminder IDs, the reminder's time and the snoozed time, without the title or project. While the account is closed, its snoozes don't show.
 
-When the account opens again, a snooze is scheduled at its original time if that time is still ahead and the reminder still belongs to the same open task and fires at the same time. A snooze whose time passed meanwhile is dropped without a notification.
+When the account opens again, a snooze is scheduled at its original time if that time is still ahead and the reminder still belongs to the same open task and fires at the same time. The title, project and buttons are read again from the account's data. A snooze that no longer fits is dropped without a notification.
 
-Remembered snoozes are also lost when the app ends, the account signs out or becomes encrypted, or reminders are turned off. Accounts that open encrypted schedule no notifications, so they have no snoozes to remember.
+### After a restart
+
+Remembered snoozes survive a restart of the app. They are in `Notifications/held-snoozes.json` in the account's own data folder, next to its database: readable only after the first unlock on iPhone and iPad, not part of backups, and never sent to the server. The file is written before the notifications are removed and deleted once the snoozes are scheduled again. A damaged file counts as empty.
+
+A pending snooze of the open account goes the same way: a launch removes all reminder notifications, so it is remembered first and scheduled again after the check above.
+
+| Event | Remembered snoozes |
+| --- | --- |
+| The snoozed time passes | Dropped at the next launch, switch, background refresh or return to the app |
+| Reminders are turned off in Dayline | All accounts' are deleted, also those not opened since the restart |
+| Notifications are turned off in the system Settings | Kept until their time passes, scheduled again if allowed before |
+| The account signs out | Its file is deleted at once, then its data folder |
+| The account becomes encrypted | Deleted. Accounts that open encrypted schedule no notifications and never get a file |
+| The account list can't be read at launch | Left as they are |
+
+Fixture data has no account folder, so nothing is written for it.
 
 ## When Move to Tomorrow is offered
 
