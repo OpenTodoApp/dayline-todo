@@ -2,7 +2,6 @@ import Foundation
 import OpenTodoAPI
 import OpenTodoModel
 import OpenTodoRepository
-import Synchronization
 
 /// The account's repository as the windows see it: every list, count and label of the
 /// workspace chosen on this device, and new Inbox tasks in that workspace (issue #196).
@@ -619,14 +618,10 @@ final class ParentResolver: Sendable {
     private let base: any Repository
     /// Reads tasks with their ancestors; `nil` when the repository cannot.
     private let together: (@Sendable (Set<TaskID>) -> AsyncStream<[TaskID: TaskItem?]>)?
-    /// Whether to read each parent on its own from now on, because one is damaged. The
-    /// repository's health counts a damaged task for as long as it is read together with
-    /// others, so the lists' notice would come and go with every list update.
-    private let readsEach = Atomic(false)
 
     init(base: any Repository) {
         self.base = base
-        together = (base.unscoped as? LiveRepository)?.ancestorObservation
+        together = (base.unscoped as? LiveRepository)?.ancestorSnapshot
     }
 
     /// The parents `tasks` refer to and do not hold, at any depth (up to
@@ -645,11 +640,7 @@ final class ParentResolver: Sendable {
                 let parent: TaskItem?
                 if let read {
                     // More than the walk needs was read: only what it reaches counts.
-                    guard let entry = read[id] else {
-                        readsEach.store(true, ordering: .relaxed)
-                        continue
-                    }
-                    parent = entry
+                    parent = read[id] ?? nil
                 } else {
                     parent = try? await base.currentTask(id)
                 }
@@ -667,8 +658,8 @@ final class ParentResolver: Sendable {
     /// gone or hidden, no entry for a damaged one. `nil` when each is to be read on its own,
     /// or once the calling task is cancelled.
     private func readTogether(_ ids: Set<TaskID>) async -> [TaskID: TaskItem?]? {
-        guard let together, ids.count > 1, !readsEach.load(ordering: .relaxed) else { return nil }
-        // The first value only: leaving the loop ends the observation.
+        guard let together, ids.count > 1 else { return nil }
+        // A failed snapshot falls back to individual reads.
         for await read in together(ids) { return read }
         return nil
     }

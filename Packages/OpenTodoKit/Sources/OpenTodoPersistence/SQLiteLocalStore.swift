@@ -518,6 +518,22 @@ public final class SQLiteLocalStore: LocalStore {
         }
     }
 
+    /// One snapshot for an ordinary workspace list. Like currentTask, this read
+    /// does not register a transient observer or change the list's health count.
+    /// A cancelled consumer can leave even when the writer is still queued.
+    package func visibleAncestorsSnapshot(from ids: Set<TaskID>) -> AsyncStream<[TaskID: TaskItem?]> {
+        AsyncStream { continuation in
+            let read = Task { [writer] in
+                defer { continuation.finish() }
+                let result = try? await writer.read { db in
+                    try SQLiteQueries.visibleAncestors(db, from: ids, unreadable: UnreadableTasks())
+                }
+                if let result, !Task.isCancelled { continuation.yield(result) }
+            }
+            continuation.onTermination = { _ in read.cancel() }
+        }
+    }
+
     /// The tasks with `ids` and all their ancestors as one observation: a commit reads each
     /// level once, however many tasks there are. The value has `nil` for a task that does not
     /// exist or is hidden, and no entry for one that cannot be read.

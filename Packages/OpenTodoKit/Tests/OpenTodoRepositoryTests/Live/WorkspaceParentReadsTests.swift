@@ -214,7 +214,7 @@ struct WorkspaceParentReadsTests {
         #expect(await inPersonal.reaches(["a", "b", "c"]))
     }
 
-    @Test("A damaged parent counts as none, is read on its own afterwards, and comes back once repaired")
+    @Test("A damaged parent leaves the batch usable and comes back once repaired")
     func damagedParent() async throws {
         let queue = try DatabaseQueue()
         let children = [child("a", of: "good"), child("b", of: "bad")]
@@ -232,13 +232,14 @@ struct WorkspaceParentReadsTests {
         #expect(await resolver.parents(of: children, in: scope(work)).keys.map(\.rawValue) == ["good"])
         #expect(trace.take() == Reads(levels: 1))
         #expect(await resolver.parents(of: children, in: scope(work)).keys.map(\.rawValue) == ["good"])
-        #expect(trace.take() == Reads(single: 2), "The notice of damaged tasks does not come and go")
+        #expect(trace.take() == Reads(levels: 1), "A damaged row does not disable batching")
         let health = account.repository.localDataHealth()
         #expect(await firstValue(from: health) { $0 == .healthy } != nil)
 
         try await account.write([parent("bad", in: work.id)])
         let repaired = await resolver.parents(of: children, in: scope(work))
         #expect(Set(repaired.keys) == ["good", "bad"])
+        #expect(trace.take() == Reads(levels: 1))
     }
 
     @Test("A cancelled list does not wait for a busy database, and reads nothing afterwards")

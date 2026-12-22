@@ -9,6 +9,12 @@ extension LiveRepository {
         try (store as? SQLiteLocalStore)?.closeForUpgrade()
     }
 
+    /// One read per level without subscribing to future commits.
+    package nonisolated var ancestorSnapshot: (@Sendable (Set<TaskID>) -> AsyncStream<[TaskID: TaskItem?]>)? {
+        guard let store = store as? SQLiteLocalStore else { return nil }
+        return { ids in store.visibleAncestorsSnapshot(from: ids) }
+    }
+
     /// Observes any number of tasks with all their ancestors at once
     /// (``SQLiteLocalStore/observeVisibleAncestors(from:)``). `nil` when the store can only
     /// observe each task on its own (``task(_:)``).
