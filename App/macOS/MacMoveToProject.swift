@@ -85,6 +85,7 @@ struct MacMoveToProjectSheet: View {
                 }
                 .keyboardShortcut(.defaultAction)
                 .disabled(!choices.offers(highlighted))
+                .accessibilityIdentifier("move-confirm")
             }
         }
         .padding(20)
