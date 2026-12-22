@@ -9,6 +9,9 @@ import SwiftUI
 /// Each main window adds itself with a view inside it (``SwiftUI/View/registersMacMainWindow()``),
 /// whose public `NSView.window` is the window. They used to be found by the identifier SwiftUI
 /// gives its windows, which is private and may change (audit F-16).
+///
+/// It also follows the window for requests from outside the app (``RequestWindowHost``): it
+/// stays when the account, and with it the window's content, changes.
 @MainActor
 final class MacMainWindows {
     static let shared = MacMainWindows()
@@ -41,8 +44,9 @@ final class MacMainWindows {
 }
 
 extension View {
-    /// Adds the window to ``MacMainWindows``. At the root of `WindowGroup(id: MacWindow.id)`,
-    /// outside the sign-in and the welcome, so the window counts whatever it shows.
+    /// Adds the window to ``MacMainWindows`` and to the windows that can take a request
+    /// (``RequestWindows``). At the root of `WindowGroup(id: MacWindow.id)`, outside the
+    /// sign-in, the welcome and the account's content, so the window counts whatever it shows.
     func registersMacMainWindow() -> some View {
         modifier(RegistersMacMainWindow())
     }
@@ -51,13 +55,17 @@ extension View {
 private struct RegistersMacMainWindow: ViewModifier {
     @State private var id = UUID()
     @State private var host = HostWindow()
+    @Environment(\.openWindow) private var openWindow
 
     func body(content: Content) -> some View {
         content
+            .modifier(RequestWindowHost(window: id))
             .background(HostWindowReader(host: host))
             .onAppear {
                 let host = host
                 MacMainWindows.shared.add(id) { host.window }
+                let openWindow = openWindow
+                MacRequestWindowOpener.shared.start { openWindow(id: MacWindow.id) }
             }
             .onDisappear { MacMainWindows.shared.remove(id) }
     }

@@ -80,6 +80,8 @@ struct MacShell: View {
     @State private var quickAdd: QuickAddModel
     @State private var hasRestored = false
     @State private var pendingProject: ProjectID?
+    /// The task something outside the lists asked for, until it has been read.
+    @State private var taskOpening = MacTaskOpening()
     /// The tasks Move to Project… (⇧⌘M) is moving, while its sheet is open.
     @State private var movingTasks: MovingTasks?
     /// The tasks the command palette (⌘K) was opened for, while it is open.
@@ -362,7 +364,10 @@ struct MacShell: View {
             commands.update(windowMenu, undo: undoRegistrar.menu, perform: perform)
         }
         // A closed window's commands keep nothing of it.
-        .onDisappear { commands.detach() }
+        .onDisappear {
+            commands.detach()
+            taskOpening.cancel()
+        }
     }
 
     // MARK: - Toolbar
@@ -583,10 +588,20 @@ struct MacShell: View {
 
     private func select(_ item: SidebarItem?) {
         pendingProject = nil
+        taskOpening.cancel()
         sidebarSelection = item
         selection = []
         lists.search.query = ""
-        if let item { storedSidebar = item.stored(for: lists.owner) }
+        // The window's storage outlives this content: after a change of account it is the
+        // next account's (issue #54).
+        if let item, showsOpenAccount { storedSidebar = item.stored(for: lists.owner) }
+    }
+
+    /// Whether this content's account is still the open one, and not one whose content is on
+    /// its way out of the window. Always without accounts (previews, tests).
+    private var showsOpenAccount: Bool {
+        guard let serverAccounts else { return true }
+        return serverAccounts.repository as AnyObject === lists.repository as AnyObject
     }
 
     private func restore() {
@@ -673,8 +688,11 @@ struct MacShell: View {
             // The request was taken for this window's owner (issue #54), and the task is
             // read from this window's own repository.
             let (lists, calendar) = (lists, calendar)
-            Task {
-                let task = await lists.storedTask(id)
+            taskOpening.open {
+                await lists.storedTask(id)
+            } isCurrent: {
+                showsOpenAccount
+            } show: { task in
                 select(.destination(opening: task, from: sidebarSelection, now: Date(), calendar: calendar))
                 // The keyboard stays in Quick Add or a sheet that is open.
                 reveal(id, focusing: isCovered ? nil : .list)
