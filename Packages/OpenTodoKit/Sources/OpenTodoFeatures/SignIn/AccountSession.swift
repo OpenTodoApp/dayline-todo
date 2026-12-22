@@ -759,6 +759,9 @@ public final class AccountSession {
             // retry the ordinary outbox through the previous transport in that case.
             let ordinary = repository as? LiveRepository
             account = stored
+            // Closing publishes the account list to favorites and saved views. Retire
+            // the old plaintext metadata now, even if the sealed store never opens.
+            refreshEnrolledAccounts()
             let stopping = close()
             enqueue { [weak self] in
                 await stopping.finish()

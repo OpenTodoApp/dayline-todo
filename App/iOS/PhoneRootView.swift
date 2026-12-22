@@ -391,10 +391,14 @@ struct PhoneShell: View {
         if let navigationStore { navigationStore.wrappedValue = data } else { sceneNavigation = data }
     }
 
+    private var sceneExposure: AccountContentExposure {
+        serverAccounts?.sceneExposure(for: lists) ?? .allowed
+    }
+
     /// The window's storage outlives this content: after a change of account it is the next
     /// account's (issue #54). So only content of the open account writes to it.
     private func storeNavigation(_ state: NavigationState) {
-        if showsOpenAccount { store(state.encoded(for: lists.owner) ?? Data()) }
+        if showsOpenAccount { store(state.encoded(for: lists.owner, exposure: sceneExposure) ?? Data()) }
     }
 
     /// Whether this content's account is the open one: not one that is on its way out of the
@@ -457,7 +461,7 @@ struct PhoneShell: View {
         } else if !resetsNavigation {
             // Projects, tasks and labels come back only for the owner that stored them
             // (issue #54): another account's object with the same ID is never opened.
-            navigation = NavigationState.decoded(from: storedNavigation, for: lists.owner)
+            navigation = NavigationState.decoded(from: storedNavigation, for: lists.owner, exposure: sceneExposure)
         }
         // Another owner's search text is gone from the window now, not at the next change.
         storeNavigation(navigation)

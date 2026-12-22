@@ -14,6 +14,7 @@ struct TaskWindowTitleTests {
         #expect(SceneTitle.title(ofTask: "Pay the electricity bill", locale: english) == "Pay the electricity bill")
         #expect(SceneTitle.title(ofTask: "enc:v1:aW52ZW50ZWQ=", locale: english) == "Encrypted title")
         let untitled = SceneTitle.title(ofTask: nil)
+        #expect(SceneTitle.title(ofTask: "Private task", exposure: .restricted) == untitled)
         #expect(!untitled.isEmpty, "Until the task has loaded the window is a task's")
         #expect(SceneTitle.title(ofTask: "") == untitled)
     }

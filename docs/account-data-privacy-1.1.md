@@ -1,8 +1,8 @@
 # What an encrypted account leaves on the device, checked for 1.1
 
-Refs [#81](https://github.com/OpenTodoApp/dayline-todo/issues/81). This covers logs, exports, search, shared caches and leftover draft files of an encrypted account after an unlock, a switch to another account and a sign-out. Cryptography, the guards, `AccountSession`, `AccountManager`, Quick Add and iPhone navigation were not changed.
+Refs [#81](https://github.com/OpenTodoApp/dayline-todo/issues/81). This covers logs, exports, search, shared caches and leftover draft files of an encrypted account after an unlock, a switch to another account and a sign-out.
 
-One problem is still open and needs a change in iPhone navigation: **the last search of an encrypted account is saved in plain text** (see "Still open").
+The review also covers the app’s inputs to scene storage and the window list. The system’s own copies and backups need a device check.
 
 ## Fixed
 
@@ -13,6 +13,12 @@ One problem is still open and needs a change in iPhone navigation: **the last se
 | List rows remember the previews of up to 1,024 notes for the whole process. Decrypted notes stayed in memory after a switch or a sign-out. They could not appear in another account, because the note's own text is the key. | The app empties this cache whenever an account closes or opens. |
 
 The first case needs an upgrade from a very early TestFlight build whose draft was never picked up by a later one.
+
+## Scene storage and account changes
+
+- **Search.** The previous scene encoder left the last query readable in the stored bytes. In a restricted session, the iPhone and iPad now keep the query in memory only. They ignore any older stored query on restore, then rewrite the scene without that query. The same owner keeps the routes. A different owner cannot restore the object IDs.
+- **Window titles.** A restricted iPad task window uses the generic task title. A restricted Mac window uses a generic project title in the title bar and omits the count subtitle. The project still has its name inside the app. A closing window cannot adopt the next account’s policy.
+- **Favorites.** Reauthentication used to publish the old account list while closing the ordinary database. A test with a failed encrypted open found the pinned project’s name still in the JSON file. The session now publishes the new encryption flag before the close callback reconciles the file.
 
 ## Checked with sentinels
 
@@ -34,27 +40,24 @@ The first case needs an upgrade from a very early TestFlight build whose draft w
 - **Exports on the Mac:** Copy, Print and Services check `MacContentExport` (`MacContentExportPrivacyTests`). Drags carry IDs only.
 - **Spotlight, widgets, Siri, the Watch and notifications:** an encrypted account stays withheld for the whole session, also after the unlock (`IntegrationPrivacyRoutingTests`, `SiriPrivacyTests`).
 - **Network cache:** requests use an ephemeral session, so no answer is cached on disk.
-- **Help, the privacy page and the roadmap:** the roadmap and the 1.1 section of Help match what was seen. The privacy page says that drafts are kept on the device so nothing is lost if the app quits. That isn't true for an encrypted account, whose drafts are in memory only.
+- **Help, privacy and roadmap.** The English and German privacy page now distinguishes saved ordinary drafts from new drafts held in memory for encrypted accounts. Check the published copy before distribution.
 
 ## Tests
 
 ```sh
-swift test --package-path Packages/OpenTodoKit --filter 'EncryptedAccountPrivacyTests|NotesPreviewCacheTests'
+swift test --package-path Packages/OpenTodoKit --filter 'EncryptedAccountPrivacyTests|NotesPreviewCacheTests|AccountRoutingTests|EncryptedAccountSessionLifecycleTests'
 ```
 
-No Xcode or SwiftPM build was run for this change. The changed modules and tests were compiled directly with `swiftc` against copies of already built packages with the same sources, for macOS in Debug.
+The initial isolated checks below used modules and tests compiled directly with `swiftc` against copies of already built packages with the same sources, for macOS in Debug.
 
 - With the three fixes, all 12 tests passed, three times in a row. With only the three fixes taken out, three tests failed with 17 issues: 14 for the old drafts, two for the pictures and one for the previews.
 - The sign-in, workspace and settings suites and `IntegrationPrivacyRoutingTests` passed: 767 tests in three runs, less the two loopback suites that need a real server and were skipped.
 - The Mac app's sources typecheck, and `scripts/ci/lint.sh` reports no rule findings.
 
-The package run, the app tests and an iOS build are still needed. The calls in `AppAccounts` that hand over the old files and empty the preview cache have no test of their own, because its live mode uses the real Keychain and Application Support.
+See the [verification log](1.1-verification.md) for combined runs. The calls in `AppAccounts` that hand over the old files and empty the preview cache have no test of their own, because its live mode uses the real Keychain and Application Support.
 
 ## Still open
 
-- **Last search on iPhone and iPad:** `PhoneRootView` puts the search text into scene storage (`phone.navigation`), also for an encrypted account. `NavigationState.encoded(for:)` was run with a sentinel, and the text was in the stored bytes. The same account gets it back after a relaunch, another account doesn't, and a sign-out clears it. The fix is to leave `searchQuery` empty in both places that write `storedNavigation` when the session is restricted. The file scan above doesn't cover scene storage, which belongs to the system.
-- **Window titles:** an iPad task window uses the task's title as its scene title, and the Mac uses the project's name. Whether the system stores them wasn't checked.
-- **Pinned projects when encryption is turned on:** the names of projects pinned earlier are hidden at once. If the encrypted database then doesn't open, they can stay in `server-favorites.json` until the next launch. This was found by reading `AccountSession.adopt`, not by a test.
 - **Copy buttons in the windows:** copying a note draft or a refused change is the user's own action and stays possible in an encrypted account. Other apps can read the clipboard.
 - **Memory:** emptying a cache doesn't overwrite the freed memory. A window that is still closing can remember a preview again until the next account opens. The toolbar keeps its last four account pictures.
 - **Saves from Share or a widget made before encryption** stay in the App Group until sign-out, and they block switching, as before.

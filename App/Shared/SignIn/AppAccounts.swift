@@ -91,6 +91,13 @@ final class AppAccounts {
         scoped(contentRepository)
     }
 
+    /// Scene restoration and system window titles live outside the account database.
+    /// An outgoing view cannot use the next account's disclosure policy.
+    func sceneExposure(for lists: TaskLists) -> AccountContentExposure {
+        guard repository as AnyObject === lists.repository as AnyObject else { return .restricted }
+        return session?.contentExposure ?? .allowed
+    }
+
     /// The live account's repository, the demo data while signed out (issue #193), or the
     /// fixtures.
     private var contentRepository: any Repository {

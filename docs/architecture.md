@@ -850,6 +850,8 @@ Left as text because the client has no field for them yet (issue #427, "Blocked 
 
 ## Adaptive phone navigation and project progress
 
+**Restoration and privacy.** The navigation data for a restricted account omits the search query. Restoring a window for the same owner also drops a query written before the account was encrypted. A restricted task window on iPad uses the generic title, and the Mac omits project names and counts from system window titles. See [the account data checks](account-data-privacy-1.1.md).
+
 `PhoneTabs` (compact width) and `WideSidebarLayout` (regular width: an iPad, the open iPhone Duo) use the same `NavigationState`. A project, label, Assigned to me, Completed or Trash chosen in the sidebar is the first route of the Projects path. The folded Projects stack uses the whole path. The shell owns the draft and the scene retains the selection, search query and scroll anchors. The regular-width list insets the floating capture and Undo accessory so its last row can scroll clear.
 
 **The open task at regular width.** The open task is the last route of the path in both layouts. `PhoneTabs` pushes it; `WideSidebarLayout` leaves it out of the list column's path (`wideColumnPath`) and shows it in an inspector (`inspectWideTask(_:)`). SwiftUI builds a new detail when the size class changes, so the shell owns `TaskDetailContinuity`: the new screen takes over the same `TaskDetailModel` with its drafts and asks for the field that had the keyboard. Its sheets stay open (`TaskDetailSheet`, "Windows on iPad" below); the position of the cursor is not kept. `WideSidebarVisibility` decides whether the sidebar has room beside the list and the task. `OpenTaskHandOver` opens the next row after a command took the open task out of the list.

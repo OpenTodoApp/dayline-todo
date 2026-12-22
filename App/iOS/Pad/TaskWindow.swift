@@ -60,6 +60,7 @@ private struct TaskWindowContent: View {
     @State private var commands: TaskWindowCommands
 
     @Environment(\.undoManager) private var undoManager
+    @Environment(\.serverAccounts) private var accounts
     @Environment(\.dismissWindow) private var dismissWindow
 
     init(
@@ -104,7 +105,8 @@ private struct TaskWindowContent: View {
             }
         }
         .background {
-            SceneTitle(title: SceneTitle.title(ofTask: continuity.model?.task?.title))
+            let exposure = accounts?.sceneExposure(for: lists) ?? .allowed
+            SceneTitle(title: SceneTitle.title(ofTask: continuity.model?.task?.title, exposure: exposure))
                 .accessibilityHidden(true)
         }
         .onChange(of: undoManager, initial: true) { _, manager in
@@ -228,8 +230,10 @@ struct SceneTitle: UIViewRepresentable {
 
     /// A task's window is named after its task, or "Task" until it has loaded. An encrypted
     /// title is never shown (``TaskTitlePresentation``).
-    static func title(ofTask title: String?, locale: Locale = .current) -> String {
-        guard let title, !title.isEmpty else { return String(localized: "Task") }
+    static func title(
+        ofTask title: String?, exposure: AccountContentExposure = .allowed, locale: Locale = .current
+    ) -> String {
+        guard exposure == .allowed, let title, !title.isEmpty else { return String(localized: "Task") }
         return TaskTitlePresentation(title: title, locale: locale).text
     }
 
