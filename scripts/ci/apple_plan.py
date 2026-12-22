@@ -117,6 +117,7 @@ REQUIRED_FLOWS = {
     "OnboardingTests": ("testGermanDemoIsReachableAboveTheServerButtonAtLargestTextSize",),
     "QuickAddRecoveryUITests": (
         "testChangingProjectDuringInterruptedSaveKeepsBothDestinations",
+        "testDeletedSectionDoesNotReviveAnUnchangedDraft",
         "testInterruptedSaveInSectionWithLabelIsNotOfferedAgain",
         "testSectionDeletedAfterInterruptedSaveNeedsAnotherTarget",
         "testLabelDeletedAfterInterruptedSaveStaysAsText",
@@ -127,6 +128,7 @@ REQUIRED_FLOWS = {
         "testDebugRambleFlagOpensPlaceholderFromQuickAdd", "testOfflineQuickAddAndCompleteInInbox",
         "testKeepingQuotedWordsAndClearedChipsOffline",
     ),
+    "RevokedAccessUITests": ("testWorkspaceRevokedWhileEditingAViewNeverRedirectsANewTask",),
     "SignInFlowTests": ("testLocalHTTPRequiresConsentBeforeSendingTheToken",),
     "SettingsTests": (
         "testCancellingAddServerKeepsTheRenamedAccount",

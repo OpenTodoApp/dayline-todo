@@ -145,11 +145,8 @@ final class QuickAddRecoveryUITests: XCTestCase {
         draftCleanup.draftWasDiscarded()
     }
 
-    /// A section and a label are part of what was stored: a draft with both is recognised as the
-    /// stored task and dropped.
     @MainActor
-    func testInterruptedSaveInSectionWithLabelIsNotOfferedAgain() {
-        let draftCleanup = addQuickAddDraftCleanup()
+    private func interruptLabelledTaskInMarket() {
         let line = "Buy @home batteries"
         let app = launch(.interruptDetails)
         let title = openMarketEditor(in: app)
@@ -158,6 +155,29 @@ final class QuickAddRecoveryUITests: XCTestCase {
         waitForHomeLabel(in: app)
         holdSave(from: title, in: app) { app.typeText("\n") }
         end(app)
+    }
+
+    /// Losing the section after the write must not bring the unchanged draft back.
+    @MainActor
+    func testDeletedSectionDoesNotReviveAnUnchangedDraft() {
+        let draftCleanup = addQuickAddDraftCleanup()
+        interruptLabelledTaskInMarket()
+        let relaunched = launch(.reopenWithoutSection)
+        waitUntilQuickAddStaysClosed(in: relaunched)
+        openErrands(in: relaunched)
+        waitForTasks(["Buy batteries"], of: "Errands", in: relaunched)
+        XCTAssertFalse(element("section-heading-market", in: relaunched).exists)
+        selectTab("Inbox", in: relaunched)
+        waitForUnsentChanges(5, in: relaunched)  // Project, section, label, task, section deletion.
+        draftCleanup.draftWasDiscarded()
+    }
+
+    /// A section and a label are part of what was stored: a draft with both is recognised as the
+    /// stored task and dropped.
+    @MainActor
+    func testInterruptedSaveInSectionWithLabelIsNotOfferedAgain() {
+        let draftCleanup = addQuickAddDraftCleanup()
+        interruptLabelledTaskInMarket()
 
         let relaunched = launch(.reopen)
         waitUntilQuickAddStaysClosed(in: relaunched)
