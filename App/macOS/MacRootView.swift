@@ -138,6 +138,7 @@ struct MacShell: View {
     @State private var searchText = ""
     @Environment(\.serverAccounts) private var serverAccounts
     @Environment(\.serverNavigation) private var serverNavigation
+    @Environment(SignInGateModel.self) private var gate: SignInGateModel?
     @Environment(\.undoManager) private var undoManager
     @Environment(\.calendar) private var calendar
     @Environment(\.fixedNow) private var fixedNow
@@ -369,6 +370,8 @@ struct MacShell: View {
             commands.detach()
             taskOpening.cancel()
         }
+        // Outermost, so everything above that takes a request asks it.
+        .leavesRequestsWhileStandingIn()
     }
 
     // MARK: - Toolbar
@@ -504,7 +507,8 @@ struct MacShell: View {
         case .completed: isLoaded = completed?.hasLoaded ?? false
         case .filters, .reporting, .projects, .trash, nil: isLoaded = false
         }
-        guard isLoaded, !isSearching else { return Text(verbatim: "") }
+        // The empty data that stands in for an account says nothing about its open tasks.
+        guard isLoaded, !isSearching, !lists.owner.standsInForAccount(of: gate) else { return Text(verbatim: "") }
         // All of them, those after Show More included (#168).
         if sidebarSelection == .completed { return CompletedText.count(completed?.totalCount ?? 0) }
         if sidebarSelection == .today {
@@ -602,14 +606,20 @@ struct MacShell: View {
         sidebarSelection = item
         selection = []
         lists.search.query = ""
-        // The window's storage outlives this content: after a change of account it is the
-        // next account's (issue #54).
-        if let item, showsOpenAccount { storedSidebar = item.stored(for: lists.owner) }
+        if let item { store(item) }
     }
 
-    /// Whether this content's account is still the open one, and not one whose content is on
-    /// its way out of the window. Always without accounts (previews, tests).
+    /// The window's storage outlives this content: after a change of account it is the next
+    /// account's (issue #54). So only content of the open account writes to it.
+    private func store(_ item: SidebarItem) {
+        if showsOpenAccount { storedSidebar = item.stored(for: lists.owner) }
+    }
+
+    /// Whether this content's account is the open one: not one that is on its way out of the
+    /// window, and not what stands in until the account's data is open
+    /// (``RouteOwner/standsInForAccount(of:)``). Always without accounts (previews, tests).
     private var showsOpenAccount: Bool {
+        guard !lists.owner.standsInForAccount(of: gate) else { return false }
         guard let serverAccounts else { return true }
         return serverAccounts.repository as AnyObject === lists.repository as AnyObject
     }
@@ -633,7 +643,7 @@ struct MacShell: View {
             return
         }
         sidebarSelection = item
-        if restored.outcome != .restored { storedSidebar = item.stored(for: lists.owner) }
+        if restored.outcome != .restored { store(item) }
     }
 
     /// The sidebar as the user left it in this window (audit F-11); the UI tests' fresh
