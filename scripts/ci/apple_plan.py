@@ -133,7 +133,11 @@ REQUIRED_FLOWS = {
         "testDebugRambleFlagOpensPlaceholderFromQuickAdd", "testOfflineQuickAddAndCompleteInInbox",
         "testKeepingQuotedWordsAndClearedChipsOffline",
     ),
-    "QuickAddRevokedProjectUITests": ("testProjectTurnedViewOnlyKeepsTheTextUntilAnotherTargetIsChosen",),
+    "QuickAddRevokedProjectUITests": (
+        "testProjectTurnedViewOnlyKeepsTheTextUntilAnotherTargetIsChosen",
+        "testProjectTurnedViewOnlyWithOneAccount",
+        "testProjectTurnedViewOnlyWithAProfileFromVersionOne",
+    ),
     "RevokedAccessUITests": ("testWorkspaceRevokedWhileEditingAViewNeverRedirectsANewTask",),
     "SignInFlowTests": ("testLocalHTTPRequiresConsentBeforeSendingTheToken",),
     "SettingsTests": (
