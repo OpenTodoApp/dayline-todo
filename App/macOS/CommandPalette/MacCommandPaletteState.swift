@@ -152,7 +152,15 @@ struct MacPaletteEntry: Identifiable, Equatable {
         return entries
     }
 
-    /// The row ↑ or ↓ goes to: the next one that can run, or the same one at the end.
+    /// The row that typing picks: the first match that can run. `nil` while nothing is typed,
+    /// so Return right after ⌘K runs no command.
+    static func firstMatch(for query: String, in entries: [MacPaletteEntry]) -> MacPaletteEntry? {
+        guard !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        return entries.first(where: \.isEnabled)
+    }
+
+    /// The row ↑ or ↓ goes to: the next one that can run, or the same one at the end. With
+    /// no row picked, ↓ goes to the first one and ↑ to the last.
     static func highlight(
         after current: MacPaletteCommand?, by offset: Int, in entries: [MacPaletteEntry]
     ) -> MacPaletteCommand? {
@@ -172,6 +180,66 @@ extension MacPaletteEntry.Group {
         case .move: String(localized: "Move to Project", table: "Mac", locale: locale)
         case .search: ""
         }
+    }
+}
+
+/// Tells a Return that runs a command from one that belongs to an input method (Japanese,
+/// Chinese, Korean). While text is composed, Return only accepts it, also when the input
+/// method accepts the text and then passes the same key press on to the field.
+struct MacPaletteReturnKey {
+    /// When Return was pressed while text was composed.
+    private var composingPress: TimeInterval?
+
+    /// Notes a Return before the input method and the field handle it.
+    ///
+    /// - Parameter press: The key press's event timestamp.
+    mutating func willHandle(press: TimeInterval?, isComposing: Bool) {
+        composingPress = isComposing ? press : nil
+    }
+
+    /// Whether the picked command may run now.
+    ///
+    /// - Parameter press: The event timestamp of the key press being handled; `nil` for a
+    ///   click or VoiceOver's press, which always run it.
+    func runsCommand(press: TimeInterval?, isComposing: Bool) -> Bool {
+        guard let press else { return true }
+        return !isComposing && press != composingPress
+    }
+}
+
+/// Has VoiceOver say which row Return runs once typing pauses. Said at every letter, it
+/// would talk over the typed text and name rows that are already filtered out.
+@MainActor
+final class MacPaletteAnnouncer {
+    static let pause = Duration.milliseconds(500)
+
+    /// The announcement waiting for the pause, or the last one made.
+    private(set) var pending: Task<Void, Never>?
+    private let sleep: @Sendable (Duration) async throws -> Void
+    private let post: @MainActor (String) -> Void
+
+    init(
+        sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
+        post: @escaping @MainActor (String) -> Void = { ActionAnnouncement.success($0).post() }
+    ) {
+        self.sleep = sleep
+        self.post = post
+    }
+
+    /// Replaces the waiting announcement with `text`; `nil` only drops it.
+    func announceAfterPause(_ text: String?) {
+        cancel()
+        guard let text else { return }
+        pending = Task { [sleep, post] in
+            do { try await sleep(Self.pause) } catch { return }
+            guard !Task.isCancelled else { return }
+            post(text)
+        }
+    }
+
+    func cancel() {
+        pending?.cancel()
+        pending = nil
     }
 }
 #endif

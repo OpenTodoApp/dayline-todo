@@ -1,4 +1,5 @@
 #if os(macOS)
+import AppKit
 import OpenTodoDesignSystem
 import OpenTodoFeatures
 import OpenTodoModel
@@ -6,8 +7,9 @@ import SwiftUI
 
 /// Edit › Command Palette… (⌘K): a sheet that schedules, prioritizes or moves the window's
 /// selected tasks, or searches, with the keyboard only. Type to filter, ↑/↓ to pick, Return
-/// or a click to run, Esc to cancel. Every command is the Task menu's, so Edit › Undo names
-/// it. The keyboard stays in the filter field, as in ``MacMoveToProjectSheet``.
+/// or a click to run, Esc to cancel. Nothing is picked until the user types or presses an
+/// arrow key, so ⌘K and Return alone change no task. Every command is the Task menu's, so
+/// Edit › Undo names it. The keyboard stays in the filter field, as in ``MacMoveToProjectSheet``.
 struct MacCommandPalette: View {
     let state: MacCommandPaletteState
     /// Runs a command with what was typed; `false` when the window's state no longer allows it.
@@ -16,6 +18,8 @@ struct MacCommandPalette: View {
     @State private var query = ""
     @State private var highlighted: MacPaletteCommand?
     @State private var hasCommitted = false
+    @State private var returnKey = MacPaletteReturnKey()
+    @State private var announcer = MacPaletteAnnouncer()
     @FocusState private var isFilterFocused: Bool
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
@@ -32,6 +36,11 @@ struct MacCommandPalette: View {
             .focused($isFilterFocused)
             .onKeyPress(.downArrow) { moveHighlight(by: 1) }
             .onKeyPress(.upArrow) { moveHighlight(by: -1) }
+            .onKeyPress(.return) {
+                // Only noted here: the input method, the field or Run handles the key.
+                returnKey.willHandle(press: keyPress, isComposing: composingText != nil)
+                return .ignored
+            }
             .onSubmit(commitHighlighted)
             .accessibilityIdentifier("palette-filter")
 
@@ -73,15 +82,14 @@ struct MacCommandPalette: View {
         }
         .padding(20)
         .frame(width: 440)
-        .onAppear {
-            highlightFirst()
-            isFilterFocused = true
-        }
-        .onChange(of: query) { highlightFirst() }
+        .onAppear { isFilterFocused = true }
+        .onDisappear { announcer.cancel() }
+        .onChange(of: query) { highlightMatch() }
         .onChange(of: state) { old, new in
             // A row that can no longer run is not left highlighted.
-            if !self.entries.contains(where: { $0.id == highlighted && $0.isEnabled }) { highlightFirst() }
+            if !self.entries.contains(where: { $0.id == highlighted && $0.isEnabled }) { highlightMatch() }
             if new.status != old.status, new.status == .selectionChanged {
+                announcer.cancel()
                 ActionAnnouncement.failure(
                     String(
                         localized: "The selection changed. Close the palette and open it again.",
@@ -196,22 +204,50 @@ struct MacCommandPalette: View {
 
     // MARK: - Keys
 
-    private func highlightFirst() {
-        highlighted = entries.first(where: \.isEnabled)?.id
+    /// Picks the first match of what was typed, and nothing while the filter is empty.
+    /// VoiceOver hears the picked row once typing pauses.
+    private func highlightMatch() {
+        let match = MacPaletteEntry.firstMatch(for: query, in: entries)
+        highlighted = match?.id
+        announcer.announceAfterPause(match.map { spokenTitle(of: $0) })
     }
 
     private func moveHighlight(by offset: Int) -> KeyPress.Result {
+        // While an input method composes text, the arrow keys choose among its candidates.
+        guard composingText == nil else { return .ignored }
         let entries = entries
         guard let next = MacPaletteEntry.highlight(after: highlighted, by: offset, in: entries) else { return .ignored }
         highlighted = next
+        announcer.cancel()
         if let entry = entries.first(where: { $0.id == next }) {
             ActionAnnouncement.success(spokenTitle(of: entry)).post()
         }
         return .handled
     }
 
+    /// Return or Run: runs the picked row, unless this Return belongs to an input method.
     private func commitHighlighted() {
+        let composingText = composingText
+        guard returnKey.runsCommand(press: keyPress, isComposing: composingText != nil) else {
+            // Run's shortcut got the key before the input method did: accept the text, as
+            // Return would have.
+            composingText?.unmarkText()
+            composingText?.inputContext?.discardMarkedText()
+            return
+        }
         if let highlighted { commit(highlighted) }
+    }
+
+    /// The text view with the keyboard while an input method composes text in it.
+    private var composingText: NSTextView? {
+        guard let text = NSApp.keyWindow?.firstResponder as? NSTextView, text.hasMarkedText() else { return nil }
+        return text
+    }
+
+    /// When the key being handled was pressed; `nil` for a click or VoiceOver's press.
+    private var keyPress: TimeInterval? {
+        guard let event = NSApp.currentEvent, event.type == .keyDown else { return nil }
+        return event.timestamp
     }
 
     /// Runs `command` once and closes. Refused, the palette stays open and says why.
@@ -220,6 +256,7 @@ struct MacCommandPalette: View {
             run(command, query.trimmingCharacters(in: .whitespacesAndNewlines))
         else { return }
         hasCommitted = true
+        announcer.cancel()
         dismiss()
     }
 }

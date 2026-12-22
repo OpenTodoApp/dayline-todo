@@ -152,6 +152,74 @@ struct MacCommandPaletteTests {
         #expect(Self.entries(state, "abcdef").map(\.id) == [.search])
     }
 
+    /// ⌘K and Return alone must not schedule the task for today.
+    @Test("Nothing is picked until something is typed; then the first match is")
+    func firstMatch() {
+        let state = Self.state(opened: ["a"], rows: [Self.task("a")])
+        func picked(_ query: String) -> MacPaletteCommand? {
+            MacPaletteEntry.firstMatch(for: query, in: Self.entries(state, query))?.id
+        }
+        #expect(!Self.entries(state).isEmpty)
+        #expect(picked("") == nil)
+        #expect(picked(" \n ") == nil)
+        #expect(picked("gard") == .task(.move("garden")))
+        #expect(picked("herbs") == .search)
+    }
+
+    @Test("A Return that accepts composed text runs nothing; the next one and a click do")
+    func composedText() {
+        var key = MacPaletteReturnKey()
+        key.willHandle(press: 1, isComposing: true)
+        // Run's shortcut comes before the input method, or the same press after it.
+        #expect(!key.runsCommand(press: 1, isComposing: true))
+        #expect(!key.runsCommand(press: 1, isComposing: false))
+        #expect(key.runsCommand(press: nil, isComposing: true))
+
+        key.willHandle(press: 2, isComposing: false)
+        #expect(key.runsCommand(press: 2, isComposing: false))
+        // Pressed with the keyboard in the list: the field never noted it.
+        #expect(key.runsCommand(press: 3, isComposing: false))
+    }
+
+    /// What VoiceOver was asked to say.
+    @MainActor
+    private final class Spoken {
+        var texts: [String] = []
+    }
+
+    @Test("Typing announces only the last picked row")
+    func announcesLastMatch() async {
+        let spoken = Spoken()
+        let announcer = MacPaletteAnnouncer(
+            sleep: { _ in try Task.checkCancellation() }, post: { spoken.texts.append($0) })
+        announcer.announceAfterPause("Schedule, Today")
+        let first = announcer.pending
+        announcer.announceAfterPause("Schedule, Tomorrow")
+        #expect(spoken.texts.isEmpty)
+        await first?.value
+        await announcer.pending?.value
+        #expect(spoken.texts == ["Schedule, Tomorrow"])
+    }
+
+    @Test("An arrow key, closing or an empty filter drops the waiting announcement")
+    func dropsAnnouncement() async {
+        let spoken = Spoken()
+        let announcer = MacPaletteAnnouncer(
+            sleep: { _ in try await Task.sleep(for: .seconds(60)) }, post: { spoken.texts.append($0) })
+        announcer.announceAfterPause("Schedule, Today")
+        let first = announcer.pending
+        announcer.cancel()
+        #expect(announcer.pending == nil)
+        await first?.value
+
+        announcer.announceAfterPause("Schedule, Today")
+        let second = announcer.pending
+        announcer.announceAfterPause(nil)
+        #expect(announcer.pending == nil)
+        await second?.value
+        #expect(spoken.texts.isEmpty)
+    }
+
     @Test("↑ and ↓ skip dimmed rows and stop at the ends")
     func arrows() {
         let rows = [
@@ -166,6 +234,7 @@ struct MacCommandPaletteTests {
         #expect(next(3, 1) == .task(.setPriority(3)))
         #expect(next(3, -1) == .task(.setPriority(1)))
         #expect(next(nil, 1) == .task(.setPriority(1)))
+        #expect(next(nil, -1) == .task(.setPriority(3)))
         #expect(MacPaletteEntry.highlight(after: nil, by: 1, in: [rows[1]]) == nil)
     }
 }
