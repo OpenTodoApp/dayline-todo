@@ -117,6 +117,9 @@ REQUIRED_FLOWS = {
     "OnboardingTests": ("testGermanDemoIsReachableAboveTheServerButtonAtLargestTextSize",),
     "QuickAddRecoveryUITests": (
         "testChangingProjectDuringInterruptedSaveKeepsBothDestinations",
+        "testInterruptedSaveInSectionWithLabelIsNotOfferedAgain",
+        "testSectionDeletedAfterInterruptedSaveNeedsAnotherTarget",
+        "testLabelDeletedAfterInterruptedSaveStaysAsText",
         "testInterruptedSaveIsNotOfferedAgain",
         "testTitleShortenedDuringInterruptedSaveIsSavedOnceOnItsOwn",
     ),
