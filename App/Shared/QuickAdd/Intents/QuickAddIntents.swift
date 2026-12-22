@@ -13,12 +13,14 @@ import OpenTodoRepository
 /// Adds a task without opening the app: a title, optionally a project and a due
 /// date with or without a time (``ShortcutDue``). Answers "Added “Buy milk” to the Inbox.",
 /// or with the project and the due it resolved: "Added “Buy milk” to Errands for Friday,
-/// 18 December 2026 at 09:00." (``answer(title:destination:due:)``).
+/// 18 December 2026 at 09:00." (``answer(title:destination:account:due:)``). While several
+/// accounts are signed in it also says in which one: "… to Errands in the “Work” account."
+/// (issue #60).
 ///
 /// While the device is locked (audit R4) it still adds, but says nothing the person at the
-/// device did not just say or the shortcut did not already show: no project's name ("Added
-/// “Buy milk” for Friday …", ``Destination/unnamedProject``), and the project picker offers no
-/// projects (``ProjectEntityQuery/suggestions(from:)``).
+/// device did not just say or the shortcut did not already show: no project's or account's name
+/// ("Added “Buy milk” for Friday …", ``Destination/unnamedProject``), and the project picker
+/// offers no projects (``ProjectEntityQuery/suggestions(from:)``).
 struct AddTaskIntent: AppIntent {
     static let title = LocalizedStringResource("Add Task", table: "QuickAdd")
     static let description = IntentDescription(
@@ -120,14 +122,18 @@ struct AddTaskIntent: AppIntent {
     }
 
     /// What Add Task says about `added`. Once another account is open, neither a project nor
-    /// "the Inbox" is named: it would be taken for that account's.
+    /// "the Inbox" is named: it would be taken for that account's. While several accounts are
+    /// signed in, the one it went to is named wherever its project may be (issue #60).
     @MainActor
     static func answer(for added: Added, through bridge: QuickAddIntentBridge) -> LocalizedStringResource {
-        let destination =
-            added.target.isSame(as: bridge.intentTarget)
-            ? destination(projectName: added.projectName, mayNameProject: bridge.mayNameProject(in: added.target))
-            : .unnamedProject
-        return answer(title: added.draft.trimmedTitle, destination: destination, due: added.draft.due)
+        let (title, due) = (added.draft.trimmedTitle, added.draft.due)
+        guard added.target.isSame(as: bridge.intentTarget) else {
+            return answer(title: title, destination: .unnamedProject, due: due)
+        }
+        let mayName = bridge.mayNameProject(in: added.target)
+        return answer(
+            title: title, destination: destination(projectName: added.projectName, mayNameProject: mayName),
+            account: mayName ? bridge.accountName(of: added.target)?.spoken : nil, due: due)
     }
 
     /// Where Add Task says the task went.
@@ -147,7 +153,7 @@ struct AddTaskIntent: AppIntent {
         return mayNameProject ? .project(StructureNamePresentation.text(.project, projectName)) : .unnamedProject
     }
 
-    /// ``answer(title:destination:due:)`` with the project's name, if any.
+    /// ``answer(title:destination:account:due:)`` with the project's name, if any.
     static func answer(title: String, projectName: String?, due: Due?) -> LocalizedStringResource {
         answer(
             title: title,
@@ -157,18 +163,33 @@ struct AddTaskIntent: AppIntent {
     /// What Add Task says once the task is stored: the project the shortcut names and the
     /// day and time it resolved, so a time that was not meant is heard at once. The due is
     /// said with a project too (December 2026 audit, D-4: it was left out). A project that is
-    /// not named is not called the Inbox either.
-    static func answer(title: String, destination: Destination, due: Due?) -> LocalizedStringResource {
-        switch (destination, due.flatMap { ShortcutDue.text(for: $0) }) {
-        case let (.project(project), when?):
+    /// not named is not called the Inbox either, and its account is not named.
+    ///
+    /// - Parameter account: The account's name while several are signed in, else `nil`.
+    static func answer(
+        title: String, destination: Destination, account: String? = nil, due: Due?
+    ) -> LocalizedStringResource {
+        switch (destination, account, due.flatMap { ShortcutDue.text(for: $0) }) {
+        case let (.project(project), account?, when?):
+            LocalizedStringResource(
+                "Added “\(title)” to \(project) in the “\(account)” account for \(when).", table: "QuickAdd")
+        case let (.project(project), account?, nil):
+            LocalizedStringResource(
+                "Added “\(title)” to \(project) in the “\(account)” account.", table: "QuickAdd")
+        case let (.inbox, account?, when?):
+            LocalizedStringResource(
+                "Added “\(title)” to the Inbox in the “\(account)” account for \(when).", table: "QuickAdd")
+        case let (.inbox, account?, nil) where due == nil:
+            LocalizedStringResource("Added “\(title)” to the Inbox in the “\(account)” account.", table: "QuickAdd")
+        case let (.project(project), nil, when?):
             LocalizedStringResource("Added “\(title)” to \(project) for \(when).", table: "QuickAdd")
-        case let (.project(project), nil):
+        case let (.project(project), nil, nil):
             LocalizedStringResource("Added “\(title)” to \(project).", table: "QuickAdd")
-        case let (.inbox, when?), let (.unnamedProject, when?):
+        case let (.inbox, nil, when?), let (.unnamedProject, _, when?):
             LocalizedStringResource("Added “\(title)” for \(when).", table: "QuickAdd")
-        case (.inbox, nil) where due == nil:
+        case (.inbox, nil, nil) where due == nil:
             LocalizedStringResource("Added “\(title)” to the Inbox.", table: "QuickAdd")
-        case (.inbox, nil), (.unnamedProject, nil):
+        case (.inbox, _, nil), (.unnamedProject, _, nil):
             // A due that can't be said, or a project that is not named.
             LocalizedStringResource("Added “\(title)”.", table: "QuickAdd")
         }
@@ -219,7 +240,8 @@ struct OpenQuickAddIntent: AppIntent {
     }
 }
 
-/// A project to add a task to, from the app's repository.
+/// A project to add a task to, from the app's repository. While several accounts are signed in,
+/// its account's name is below it (issue #60).
 struct ProjectEntity: AppEntity {
     static let typeDisplayRepresentation = TypeDisplayRepresentation(
         name: LocalizedStringResource("Project", table: "QuickAdd"))
@@ -228,10 +250,14 @@ struct ProjectEntity: AppEntity {
     /// The project with its owner (``ProjectRef/intentIdentifier``), never the bare ID.
     let id: String
     let name: String
+    /// ``IntentAccountName/saved``: Shortcuts keeps it with the project. `nil` with a single
+    /// account and wherever ``name`` is withheld.
+    let accountName: String?
 
     /// An encrypted name is its placeholder, never the stored value (issue #32).
-    init(_ project: Project, owner: RouteOwner, hideName: Bool = false) {
+    init(_ project: Project, owner: RouteOwner, accountName: String? = nil, hideName: Bool = false) {
         id = ProjectRef(project.id, owner: owner).intentIdentifier
+        self.accountName = hideName ? nil : accountName
         name =
             hideName
             ? String(localized: "Project", table: "QuickAdd") : StructureNamePresentation.text(.project, project.name)
@@ -242,10 +268,14 @@ struct ProjectEntity: AppEntity {
     init(unresolved identifier: String) {
         id = identifier
         name = String(localized: "Project", table: "QuickAdd")
+        accountName = nil
     }
 
     var displayRepresentation: DisplayRepresentation {
-        DisplayRepresentation(title: "\(name)")
+        if let accountName {
+            return DisplayRepresentation(title: "\(name)", subtitle: "\(accountName)")
+        }
+        return DisplayRepresentation(title: "\(name)")
     }
 }
 
@@ -283,14 +313,18 @@ struct ProjectEntityQuery: EntityQuery {
         guard target.isSame(as: bridge.intentTarget) else { return [] }
         // Issue #81: the name stays in the app while the policy withholds the account's content.
         let hideName = bridge.isDeviceLocked() || !bridge.showsContent(of: target)
-        return projects.map { ProjectEntity($0, owner: target.owner, hideName: hideName) }
+        let accountName = bridge.accountName(of: target)?.saved
+        return projects.map {
+            ProjectEntity($0, owner: target.owner, accountName: accountName, hideName: hideName)
+        }
     }
 
     @MainActor
     static func suggestions(from bridge: QuickAddIntentBridge) async -> [ProjectEntity] {
         await bridge.visibleEntities { target in
-            await ProjectShortcutQuery.suggestedProjects(in: target.repository)
-                .map { ProjectEntity($0, owner: target.owner) }
+            let projects = await ProjectShortcutQuery.suggestedProjects(in: target.repository)
+            let accountName = bridge.accountName(of: target)?.saved
+            return projects.map { ProjectEntity($0, owner: target.owner, accountName: accountName) }
         }
     }
 }
