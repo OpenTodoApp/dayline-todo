@@ -37,12 +37,14 @@ struct MacSidebar: View {
     @Binding var deletion: StructureDeletion?
     @Binding var sectionsProject: Project?
     @Binding var failure: StructureFailure?
+    /// The shell's Combined Lists sheet, which the View menu opens too.
+    @Binding var showsCombinedLists: Bool
     /// The Archived section is open (issue #418). It starts closed.
     @State private var showsArchived = false
 
     var body: some View {
         List(selection: $selection) {
-            ServerSidebar(workspaces: lists.workspaces) {
+            ServerSidebar(workspaces: lists.workspaces, combinedLists: $showsCombinedLists) {
                 if case .project? = selection { selection = .inbox }
             }
 

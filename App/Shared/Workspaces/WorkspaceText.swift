@@ -15,6 +15,14 @@ enum WorkspaceText {
         return Text(verbatim: workspace.name)
     }
 
+    /// "Server · Workspace", for a row that has to name its server itself.
+    static func title(of workspace: Workspace, on server: String) -> String {
+        let name =
+            workspace.usesTranslatedDefaultName
+            ? String(localized: "Personal", table: "Workspaces") : workspace.name
+        return server + " · " + name
+    }
+
     /// Under a workspace's name in the menu: its open Inbox and Today tasks.
     static func counts(_ counts: WorkspaceCounts) -> Text {
         Text("\(counts.inbox) in Inbox · \(counts.today) today", tableName: "Workspaces")

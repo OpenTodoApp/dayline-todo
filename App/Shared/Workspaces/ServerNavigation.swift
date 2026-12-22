@@ -128,19 +128,49 @@ final class ServerNavigation {
         }
     }
 
-    private func reject(_ request: Request, problem: ServerSwitchProblem? = nil) {
+    /// Opens a server itself, without a destination to check: this device knows none of its
+    /// workspaces, or it needs a new sign-in. This window says why it did not open.
+    func switchServer(to id: StoredAccount.ID, accounts: AppAccounts) {
+        failed = false
+        pending = nil
+        opening = nil
+        guard let session = accounts.session, session.enrolledAccounts.contains(where: { $0.id == id }) else {
+            return fail(ServerSwitchProblem.unavailable.message)
+        }
+        guard !session.isInTransition, !session.isChangingServer, !session.gate.isRenewingSignIn else {
+            return fail(ServerSwitchProblem.busy.message)
+        }
+        guard id != session.account?.id else { return }
+        let attempt = UUID()
+        opening = attempt
+        Task {
+            guard opening == attempt else { return }
+            do throws(ServerChangeError) {
+                try await session.switchServer(to: id)
+                if opening == attempt { opening = nil }
+            } catch {
+                if opening == attempt { fail(ServerSwitchProblem(error).message) }
+            }
+        }
+    }
+
+    private func fail(_ message: Text) {
         opening = nil
         pending = nil
-        if let problem {
-            failureMessage = problem.message
-        } else if case .task = request.action {
-            failureMessage = Text("Task no longer available", tableName: "Servers")
-        } else if request.project == nil {
-            failureMessage = Text("This server or workspace is no longer available.", tableName: "Servers")
-        } else {
-            failureMessage = Text("This project is no longer available on that server.", tableName: "Servers")
-        }
+        failureMessage = message
         failed = true
+    }
+
+    private func reject(_ request: Request, problem: ServerSwitchProblem? = nil) {
+        if let problem {
+            fail(problem.message)
+        } else if case .task = request.action {
+            fail(Text("Task no longer available", tableName: "Servers"))
+        } else if request.project == nil {
+            fail(Text("This server or workspace is no longer available.", tableName: "Servers"))
+        } else {
+            fail(Text("This project is no longer available on that server.", tableName: "Servers"))
+        }
     }
 
     /// Check the full directory, including inherited workspaces, even if the

@@ -97,6 +97,8 @@ enum MacWindowCommand: Hashable {
     case task(MacTaskCommand)
     /// The Project menu, on the project selected in the sidebar.
     case project(MacProjectCommand)
+    /// View › Switch Server, Combined Lists and Favorites, with several servers (issue #57).
+    case server(MacServerCommand)
 }
 
 /// The Task menu's commands on the selected tasks (``MacSelectionCommands``).
@@ -119,6 +121,7 @@ enum MacProjectCommand: Hashable {
     case edit
     case newSubproject
     case sections
+    case toggleFavorite
     case move(ManualOrder.Step)
     case archive
     case restore
@@ -149,6 +152,8 @@ struct MacWindowMenu: Equatable {
     var project: MacProjectMenu?
     /// Changes failed to sync.
     var canRetrySync = false
+    /// The signed-in servers; `nil` (no items at all) with fewer than two.
+    var servers: MacServerMenu?
 
     /// Whether `command` can run now.
     func allows(_ command: MacWindowCommand) -> Bool {
@@ -162,6 +167,7 @@ struct MacWindowMenu: Equatable {
         case .retrySync: canRetrySync
         case let .task(command): selection?.allows(command) ?? false
         case let .project(command): project?.allows(command) ?? false
+        case let .server(command): !isCovered && servers?.allows(command) == true
         }
     }
 }
@@ -241,6 +247,8 @@ struct MacProjectMenu: Equatable {
     var canEdit = false
     var canAddSubproject = false
     var canEditSections = false
+    var canToggleFavorite = false
+    var isFavorite = false
     var canMove = false
     var canArchive = false
     var canRestore = false
@@ -253,6 +261,8 @@ struct MacProjectMenu: Equatable {
         canEdit = commands.edit != nil
         canAddSubproject = commands.newSubproject != nil
         canEditSections = commands.sections != nil
+        canToggleFavorite = commands.toggleFavorite != nil
+        isFavorite = commands.isFavorite
         canMove = commands.move != nil
         canArchive = commands.archive != nil
         canRestore = commands.restore != nil
@@ -264,6 +274,7 @@ struct MacProjectMenu: Equatable {
         case .edit: canEdit
         case .newSubproject: canAddSubproject
         case .sections: canEditSections
+        case .toggleFavorite: canToggleFavorite
         case .move: canMove
         case .archive: canArchive
         case .restore: canRestore
@@ -352,6 +363,10 @@ struct MacProjectCommands {
     var edit: (() -> Void)?
     var newSubproject: (() -> Void)?
     var sections: (() -> Void)?
+    /// The project is a favorite: Add to Favorites reads Remove from Favorites.
+    var isFavorite = false
+    /// Adds the project to the favorites or removes it (``ProjectPin``).
+    var toggleFavorite: (() -> Void)?
     var move: ((ManualOrder.Step) -> Void)?
     var archive: (() -> Void)?
     /// An archived project's only action.
@@ -365,6 +380,7 @@ struct MacProjectCommands {
         case .edit: edit?()
         case .newSubproject: newSubproject?()
         case .sections: sections?()
+        case .toggleFavorite: toggleFavorite?()
         case let .move(step): move?(step)
         case .archive: archive?()
         case .restore: restore?()
@@ -405,6 +421,8 @@ extension MacProjectCommands {
             edit: menu.canEdit ? { run(.edit) } : nil,
             newSubproject: menu.canAddSubproject ? { run(.newSubproject) } : nil,
             sections: menu.canEditSections ? { run(.sections) } : nil,
+            isFavorite: menu.isFavorite,
+            toggleFavorite: menu.canToggleFavorite ? { run(.toggleFavorite) } : nil,
             move: menu.canMove ? { run(.move($0)) } : nil,
             archive: menu.canArchive ? { run(.archive) } : nil,
             restore: menu.canRestore ? { run(.restore) } : nil,
@@ -433,7 +451,8 @@ extension FocusedValues {
 ///   or Help, they undo typing (``MacUndoMenuItems``). Find… ⌘F focuses the toolbar's
 ///   search field, and Command Palette… ⌘K opens ``MacCommandPalette``. The system's
 ///   Copy ⌘C and Delete act on the selected tasks while the list has the keyboard.
-/// - View: Inbox ⌘1, Today ⌘2, Upcoming ⌘3, Completed ⌘4, Show Completed ⇧⌘H (the
+/// - View: Inbox ⌘1, Today ⌘2, Upcoming ⌘3, Completed ⌘4, with several servers Switch
+///   Server, Combined Lists and Favorites (``MacServerMenuItems``), Show Completed ⇧⌘H (the
 ///   selected project's completed tasks, #168; dimmed without a project), Show/Hide
 ///   Inspector ⌥⌘I, and the system's sidebar toggle.
 /// - Task: Complete ⌘↩ (or Mark as Not Done), Skip (a repeating task's current
@@ -445,7 +464,8 @@ extension FocusedValues {
 ///   None of them reaches the selection while Quick Add, a sheet or a popover is in front of
 ///   the list. The context menu keeps Move to Project as a submenu;
 ///   docs/help/mac-commands.md lists every command.
-/// - Project: the selected project's context menu (``MacProjectCommands``). No shortcuts.
+/// - Project: the selected project's context menu (``MacProjectCommands``), with Add to
+///   Favorites where several servers are signed in. No shortcuts.
 ///
 /// Several tasks (issue #194): Shift-click and Command-click select several rows, ⌘A
 /// selects every row and Esc clears the selection. Complete, When…, Schedule, Move to
@@ -580,6 +600,13 @@ struct MacCommands: Commands {
 
             Divider()
 
+            // The top of the sidebar with several servers (issues #57 and #61).
+            if let window, let servers = window.menu.servers {
+                MacServerMenuItems(menu: servers, window: window)
+
+                Divider()
+            }
+
             // The selected project's completed tasks below its open ones (#168), as
             // Show Completed in Reminders.
             Toggle(
@@ -710,7 +737,7 @@ struct MacCommands: Commands {
         }
 
         CommandMenu(Text("Project", tableName: "Mac")) {
-            MacProjectMenuItems(project: projectCommands)
+            MacProjectMenuItems(project: projectCommands, offersFavorites: window?.menu.servers != nil)
         }
     }
 
@@ -776,12 +803,20 @@ struct MacUndoMenuItems: View {
 /// dimmed where they don't apply. Restore takes Archive's place for an archived project.
 private struct MacProjectMenuItems: View {
     let project: MacProjectCommands?
+    /// Several servers are signed in: without them there are no favorites to add to.
+    let offersFavorites: Bool
 
     var body: some View {
         item(Text("Edit…", tableName: "Structure"), project?.edit)
         item(Text("New Sub-project…", tableName: "Structure"), project?.newSubproject)
         item(Text("Sections…", tableName: "Structure"), project?.sections)
         Divider()
+        if offersFavorites {
+            item(
+                Text(project?.isFavorite == true ? ServerFavoritesText.remove : ServerFavoritesText.add),
+                project?.toggleFavorite)
+            Divider()
+        }
         item(Text("Move Up", tableName: "Structure"), project?.move.map { move in { move(.up) } })
         item(Text("Move Down", tableName: "Structure"), project?.move.map { move in { move(.down) } })
         Divider()

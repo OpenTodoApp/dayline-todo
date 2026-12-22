@@ -5,31 +5,62 @@ import SwiftUI
 
 struct CombinedListsButton: View {
     @Environment(\.serverAccounts) private var accounts
-    @Environment(\.serverNavigation) private var navigation
     @State private var showing = false
+    /// Set where the window presents the sheet itself (`View.combinedListsSheet(isPresented:)`),
+    /// because something else opens it too: a window never has two of them.
+    var presentation: Binding<Bool>?
 
     var body: some View {
-        if let accounts, let session = accounts.session, session.canShowCombinedLists {
-            Button {
-                showing = true
-            } label: {
-                Label {
-                    Text("Combined Lists", tableName: "Servers")
-                } icon: {
-                    Image(systemName: "square.stack.3d.up")
-                }
-            }
-            .accessibilityIdentifier("combined-lists")
-            .sheet(isPresented: $showing) {
-                CombinedLists(session: session, store: accounts.serverViews) { request in
-                    showing = false
-                    navigation?.open(request, accounts: accounts)
-                }
-                #if os(macOS)
-                .frame(minWidth: 480, idealWidth: 560, minHeight: 450, idealHeight: 600)
-                #endif
+        if accounts?.session?.canShowCombinedLists == true {
+            if let presentation {
+                button { presentation.wrappedValue = true }
+            } else {
+                button { showing = true }.combinedListsSheet(isPresented: $showing)
             }
         }
+    }
+
+    private func button(_ show: @escaping () -> Void) -> some View {
+        Button(action: show) {
+            Label {
+                Text("Combined Lists", tableName: "Servers")
+            } icon: {
+                Image(systemName: "square.stack.3d.up")
+            }
+        }
+        .accessibilityIdentifier("combined-lists")
+    }
+}
+
+extension View {
+    /// The Combined Lists sheet. It closes when the session can't show them any more.
+    func combinedListsSheet(isPresented: Binding<Bool>) -> some View {
+        modifier(CombinedListsSheet(isPresented: isPresented))
+    }
+}
+
+/// Implements `View.combinedListsSheet(isPresented:)`.
+private struct CombinedListsSheet: ViewModifier {
+    @Environment(\.serverAccounts) private var accounts
+    @Environment(\.serverNavigation) private var navigation
+    @Binding var isPresented: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(isPresented: $isPresented) {
+                if let accounts, let session = accounts.session {
+                    CombinedLists(session: session, store: accounts.serverViews) { request in
+                        isPresented = false
+                        navigation?.open(request, accounts: accounts)
+                    }
+                    #if os(macOS)
+                    .frame(minWidth: 480, idealWidth: 560, minHeight: 450, idealHeight: 600)
+                    #endif
+                }
+            }
+            .onChange(of: accounts?.session?.canShowCombinedLists) { _, canShow in
+                if canShow != true { isPresented = false }
+            }
     }
 }
 
