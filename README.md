@@ -7,7 +7,8 @@
 **Plan your day on iPhone, iPad, Mac and Apple Watch.**<br>
 Keep your tasks on your own [OpenTodo](https://open-todo.app/) server and work offline.
 
-[![Join the public beta on TestFlight](https://img.shields.io/badge/TestFlight-Join_the_beta-5052D6?style=for-the-badge&logo=apple&logoColor=white)](https://testflight.apple.com/join/XfPDGUBB)
+[![Download on the App Store](https://img.shields.io/badge/App_Store-Download-5052D6?style=for-the-badge&logo=apple&logoColor=white)](https://apps.apple.com/us/app/dayline-for-opentodo/id6844406491)
+[![Download for Mac](https://img.shields.io/badge/macOS-Download-24292f?style=for-the-badge&logo=apple&logoColor=white)](https://dayline-todo.app/start#mac)
 [![GitHub Sponsors](https://img.shields.io/badge/GitHub_Sponsors-24292f?style=for-the-badge&logo=githubsponsors&logoColor=ea4aaa)](https://github.com/sponsors/Olli0103)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy_Me_a_Coffee-ffdd00?style=for-the-badge&logo=buymeacoffee&logoColor=111111)](https://buymeacoffee.com/dayline)
 
@@ -25,11 +26,11 @@ Maintained by [@Olli0103](https://github.com/Olli0103) · [MIT licence](LICENSE)
 
 ## Try Dayline
 
-1. Install Apple's TestFlight app and [join the public beta](https://testflight.apple.com/join/XfPDGUBB).
+1. [Get Dayline on the App Store](https://apps.apple.com/us/app/dayline-for-opentodo/id6844406491) for iPhone, iPad and Apple Watch, or [download the native Mac app](https://dayline-todo.app/start#mac).
 2. Choose **demo data** to explore the app, or enter your OpenTodo server address.
 3. For your own tasks, create an API token in OpenTodo under **Settings → Integrations → API tokens** and sign in.
 
-Dayline is free and available in English and German. You don't need a Dayline account.
+Dayline is free and available in English and German. You don't need a Dayline account. If you'd like to test upcoming builds, the [TestFlight beta](https://testflight.apple.com/join/XfPDGUBB) is optional.
 
 **Using end-to-end encryption?** With Dayline 1.0, use the OpenTodo web app for encrypted personal tasks. The 1.1 development build unlocks existing encrypted accounts on your device with your passphrase or recovery key. Shared projects remain in plaintext. [What leaves your device](Packages/OpenTodoKit/Sources/OpenTodoFeatures/Help/Guide/en/privacy.md)
 
