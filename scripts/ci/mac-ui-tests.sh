@@ -117,7 +117,8 @@ build() {
         tail -n 25 "$log"
     fi
     rm -f "$log"
-    return "$status"
+    if [[ "$status" -ne 0 ]]; then return "$status"; fi
+    bash scripts/release/check-mac-frameworks.sh "$DERIVED_DATA/Build/Products/Debug/Dayline.app"
 }
 
 lock_info() { cat "$LOCK_DIR/owner" 2>/dev/null || echo "unknown holder"; }

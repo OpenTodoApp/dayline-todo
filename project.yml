@@ -66,6 +66,9 @@ targets:
       base:
         PRODUCT_NAME: Dayline
         PRODUCT_MODULE_NAME: OpenTodo
+        # On macOS the executable is in Contents/MacOS, beside Contents/Frameworks.
+        # The iOS runpath from XcodeGen cannot locate the embedded SQLCipher there.
+        "LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]": "$(inherited) @executable_path/../Frameworks"
         # A warning fails the build of every shipped target: the app, its extensions, the
         # Watch app and its complication (WP-16; docs/workflow.md, "CI"). The package's own
         # targets are held to it by the full matrix's package tests on macOS
