@@ -14,6 +14,11 @@ public enum SwitchingFixture {
         return arguments.contains("--fixtures") && arguments.contains("--switching-fixture")
     }
 
+    /// With `--two-workspaces --revocable-alpha-team`, a UI test posts this Darwin notification
+    /// when Alpha is to lose Team, as in a sync that no longer lists it. The test repeats the name.
+    nonisolated static let revokeTeamNotification = "dayline.fixture.revoke-alpha-team"
+    private static var revocable: FixtureRepository?
+
     private struct Offline: HTTPTransport {
         func send(_ request: HTTPRequest) async throws -> HTTPResponse { throw URLError(.notConnectedToInternet) }
     }
@@ -80,6 +85,10 @@ public enum SwitchingFixture {
                     FixtureRepository(projects: [project], tasks: tasks, workspaces: workspaces)
                 )
             })
+        if ProcessInfo.processInfo.arguments.contains("--revocable-alpha-team") {
+            revocable = repositories[AccountID(rawValue: "switch-qa-Alpha")]
+            observeRevocation()
+        }
         let favorites = ServerFavorites.shared
         favorites.reconcile(accounts: accounts)
         for account in accounts where account.id != emptyAccount {
@@ -104,6 +113,25 @@ public enum SwitchingFixture {
         }
         session.combinedFixtures = repositories
         return session
+    }
+
+    /// Never removed: the fixture lives as long as the app.
+    private static func observeRevocation() {
+        CFNotificationCenterAddObserver(
+            CFNotificationCenterGetDarwinNotifyCenter(), nil,
+            { _, _, _, _, _ in
+                Task { @MainActor in
+                    await SwitchingFixture.revokeTeam()
+                }
+            },
+            revokeTeamNotification as CFString, nil, .deliverImmediately)
+    }
+
+    /// Team's task goes first. Personal is then the only workspace and lists everything left.
+    private static func revokeTeam() async {
+        guard let repository = revocable else { return }
+        await repository.simulatePurge(of: "team-inbox")
+        await repository.setWorkspaces([Workspace(id: "default", name: "Personal", isDefault: true)])
     }
 }
 #endif
