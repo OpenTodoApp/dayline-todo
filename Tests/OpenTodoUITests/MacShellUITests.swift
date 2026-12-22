@@ -216,8 +216,21 @@ final class MacShellUITests: XCTestCase {
         XCTAssertTrue(wait(for: element("task-title-field", in: app), value: "Buy milk"))
 
         app.pressKey("m", modifierFlags: [.command, .shift])  // Task › Move to Project…
-        XCTAssertTrue(element("move-filter", in: app).waitForExistence(timeout: 5))
+        let filter = element("move-filter", in: app)
+        let move = element("move-confirm", in: app)
+        XCTAssertTrue(filter.waitForExistence(timeout: 5))
+        XCTAssertTrue(move.waitForExistence(timeout: 5))
+        XCTAssertFalse(move.isEnabled)
+        app.pressKey(.return, modifierFlags: [])
         app.typeText("Work")
+        guard waitUntil("Work is selected", in: app, { move.exists && move.isEnabled }) else { return }
+        app.pressKey("a", modifierFlags: .command)
+        app.pressKey(.delete, modifierFlags: [])
+        guard waitUntil("Clearing the filter clears the selection", in: app, { move.exists && !move.isEnabled })
+        else { return }
+        app.pressKey(.return, modifierFlags: [])
+        app.typeText("Work")
+        guard waitUntil("Work can be selected again", in: app, { move.exists && move.isEnabled }) else { return }
         app.pressKey(.return, modifierFlags: [])
         XCTAssertTrue(milk.waitForNonExistence(timeout: 5), "The task left the Inbox for Work")
 

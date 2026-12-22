@@ -193,6 +193,9 @@ public actor LiveRepository: Repository {
     private nonisolated let countsFeed = SharedObservation<AccountList, OpenTaskCounts>()
     private nonisolated let completedCountsFeed = SharedObservation<AccountList, [ProjectID: Int]>()
     private nonisolated let inboxRowsFeed = SharedObservation<AccountList, [TaskItem]>()
+    private nonisolated let plannedRowsFeed = SharedObservation<AccountList, [TaskItem]>()
+    private nonisolated let assignedRowsFeed = SharedObservation<UserID, [TaskItem]>()
+    private nonisolated let labelRowsFeed = SharedObservation<LabelID, [TaskItem]>()
     /// Every window's outline reads all subtask rows (``TaskLists``): one observation for all
     /// of them, not one per window (audit A-4). After a commit it reads only the children of
     /// the parents the commit touched, and nothing for a commit that touched none (audit R6).
@@ -202,8 +205,8 @@ public actor LiveRepository: Repository {
     private nonisolated let searchRowsFeed = SharedObservation<String, [TaskItem]>()
     /// The outbox counts of every ``status()`` observer: one query per change, not one each
     /// (issue #61). Only for readers of the counts. Equal counts are not sent again here, so
-    /// what takes the outbox as a signal to read something else (``observeSyncedValue(default:_:)``,
-    /// ``noteAppends(of:)``) keeps an observation of its own.
+    /// what takes the outbox as a signal to read something else
+    /// (``observeSyncedValue(default:_:)``) follows its commits instead.
     private nonisolated let outboxFeed = SharedObservation<AccountList, OutboxSummary>()
     /// The account's `user_prefs.day_start`, applied to Today, Upcoming and the counts.
     private let dayStart: AccountDayStart
@@ -459,6 +462,21 @@ public actor LiveRepository: Repository {
         return inboxRowsFeed.stream(.current) { store.observeInboxRows() }
     }
 
+    public nonisolated func plannedRows() -> AsyncStream<[TaskItem]> {
+        let store = store
+        return plannedRowsFeed.stream(.current) { store.observePlannedRows() }
+    }
+
+    public nonisolated func labelRows(_ id: LabelID) -> AsyncStream<[TaskItem]> {
+        let store = store
+        return labelRowsFeed.stream(id) { store.observeLabelRows(id) }
+    }
+
+    public nonisolated func assignedRows() -> AsyncStream<[TaskItem]> {
+        let (store, feed) = (store, assignedRowsFeed)
+        return assigned { user in feed.stream(user) { store.observeAssignedRows(to: user) } }
+    }
+
     public nonisolated func projectRows(_ id: ProjectID) -> AsyncStream<[TaskItem]> {
         let store = store
         return projectRowsFeed.stream(id) { store.observeProjectRows(id) }
@@ -601,14 +619,24 @@ public actor LiveRepository: Repository {
         observeSyncedValue(default: false, read)
     }
 
-    /// Read a value initially and after outbox or sync activity changes. On read
-    /// failure keep the last value, or `unreadable` if there is none.
-    private nonisolated func observeSyncedValue<Value: Equatable & Sendable>(
-        default unreadable: Value, _ read: @escaping @Sendable (any LocalStore) async throws -> Value
+    /// What `read` returns now, after every change of the outbox and after every change of the
+    /// sync engine's activity, without repeats.
+    ///
+    /// SQLite signals the commits that change an op or store an exchange, without counting the
+    /// outbox for it (``SQLiteLocalStore/outboxChanges()``, issue #61). Any other store sends
+    /// its counts, the one in memory after every commit; `read` must not write, or it would
+    /// follow itself there.
+    ///
+    /// The stream stays open through failed reads (audit A-5): it keeps the last value, or
+    /// sends `unreadable` when there is none, and reads again after a growing delay
+    /// (``readRetryDelay(afterFailures:)``) or at the next change.
+    nonisolated func observeSyncedValue<Value: Equatable & Sendable>(
+        default unreadable: Value? = nil, _ read: @escaping @Sendable (any LocalStore) async throws -> Value
     ) -> AsyncStream<Value> {
         let store = store
+        // Both are followed before the first read, which the current activity starts.
         let activity = syncEngine.activity()
-        let outbox = store.observeOutbox()
+        let commits = (store as? SQLiteLocalStore)?.outboxChanges()
         let (stream, continuation) = AsyncStream.makeStream(of: Value.self, bufferingPolicy: .bufferingNewest(1))
         let task = Task {
             // One reader for both sources, so an older read never follows a newer one.
@@ -616,17 +644,42 @@ public actor LiveRepository: Repository {
             let feeders = Task {
                 await withDiscardingTaskGroup { group in
                     group.addTask { for await _ in activity { change.yield() } }
-                    group.addTask { for await _ in outbox { change.yield() } }
+                    group.addTask {
+                        if let commits {
+                            for await _ in commits { change.yield() }
+                        } else {
+                            for await _ in store.observeOutbox() { change.yield() }
+                        }
+                    }
                 }
                 change.finish()
             }
+            let retry = TaskSlot()
             var last: Value?
+            var failures = 0
             for await _ in changes {
-                let value = (try? await read(store)) ?? last ?? unreadable
+                retry.cancel()
+                let value: Value
+                do {
+                    value = try await read(store)
+                    failures = 0
+                } catch {
+                    guard !Task.isCancelled else { break }
+                    failures += 1
+                    let delay = Self.readRetryDelay(afterFailures: failures)
+                    retry.replace(
+                        with: Task {
+                            guard (try? await Task.sleep(for: delay)) != nil else { return }
+                            change.yield()
+                        })
+                    guard last == nil, let unreadable else { continue }
+                    value = unreadable
+                }
                 guard value != last else { continue }
                 last = value
                 continuation.yield(value)
             }
+            retry.cancel()
             feeders.cancel()
             continuation.finish()
         }
@@ -634,12 +687,21 @@ public actor LiveRepository: Repository {
         return stream
     }
 
+    /// The wait before ``observeSyncedValue(default:_:)`` reads again after its `failures`-th
+    /// failed read in a row: half a second, doubled each time, at most 30 seconds, as the
+    /// store's observed lists wait (`SQLiteLocalStore.retryDelay(afterFailures:)`).
+    static func readRetryDelay(afterFailures failures: Int) -> Duration {
+        .milliseconds(min(500 << min(max(failures, 1) - 1, 6), 30_000))
+    }
+
     /// The account's day order (``UserPreferences/dayOrder(in:)-(LocalStore)``, issue #390),
     /// read now, after every change of the outbox (a move made here) and after every
     /// change of the sync engine's activity (one made elsewhere), without repeats. A
     /// failed read keeps the last order; ``DayOrderSettings/none`` only before the first.
     public nonisolated func dayOrder() -> AsyncStream<DayOrderSettings> {
-        observeSyncedValue(default: .none) { store in try await UserPreferences.dayOrder(in: store) }
+        observeSyncedValue(default: DayOrderSettings.none) { store in
+            try await UserPreferences.dayOrder(in: store)
+        }
     }
 
     /// The synced `user_prefs.day_parts` (``DayPartsPreference``), re-read after every sync
@@ -717,6 +779,13 @@ public actor LiveRepository: Repository {
     /// list while the account's ID is unknown, and the account's tasks once it is learned
     /// (``AccountIdentity``).
     public nonisolated func assignedToMe() -> AsyncStream<[TaskItem]> {
+        let store = store
+        return assigned { user in store.observeAssigned(to: user) }
+    }
+
+    private nonisolated func assigned(
+        observe: @escaping @Sendable (UserID) -> AsyncStream<[TaskItem]>
+    ) -> AsyncStream<[TaskItem]> {
         let (store, identity, server) = (store, identity, identityTransport)
         let identityActivity = syncEngine.activity()
         let identities = identity.changes()
@@ -735,7 +804,7 @@ public actor LiveRepository: Repository {
                             continuation.yield([])
                             continue
                         }
-                        let assigned = store.observeAssigned(to: id)
+                        let assigned = observe(id)
                         observation = Task { for await tasks in assigned { continuation.yield(tasks) } }
                     }
                     observation?.cancel()

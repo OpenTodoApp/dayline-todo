@@ -344,10 +344,12 @@ enum SQLiteQueries {
     /// ``SectorPlan/isPlanned(_:)``: open, a time sector and no due date, with or without a
     /// project (issue #188). The sector column holds `NULL` for "no sector" (an empty wire
     /// value is stored as `NULL`, ``SyncedRows/sector(_:)``).
-    static func planned(_ db: Database, unreadable: UnreadableTasks? = nil) throws -> [TaskItem] {
+    static func planned(
+        _ db: Database, includeDetails: Bool = true, unreadable: UnreadableTasks? = nil
+    ) throws -> [TaskItem] {
         try tasks(db, where: """
             t.sector IS NOT NULL AND t.due_date IS NULL AND \(openProjectTask) AND \(projectNotArchived)
-            """, unreadable: unreadable).sortedForList()
+            """, includeDetails: includeDetails, unreadable: unreadable).sortedForList()
     }
 
     /// Open tasks assigned to `user` (issue #159): every open task a project's screen or the
@@ -728,12 +730,15 @@ enum SQLiteQueries {
     private static let labelTaskSource = "task_label_membership m CROSS JOIN tasks t ON t.id = m.task_id"
 
     /// Open tasks carrying a visible label.
-    static func labelTasks(_ db: Database, labelID: LabelID, unreadable: UnreadableTasks? = nil) throws -> [TaskItem] {
+    static func labelTasks(
+        _ db: Database, labelID: LabelID, includeDetails: Bool = true, unreadable: UnreadableTasks? = nil
+    ) throws -> [TaskItem] {
         try tasks(db, from: labelTaskSource, where: """
             m.label_id = ? AND t.completed_at IS NULL AND t.deleted_at IS NULL AND \(projectVisible)
                 AND \(projectNotArchived)
                 AND EXISTS (SELECT 1 FROM labels l WHERE l.id = m.label_id AND l.deleted_at IS NULL)
-            """, arguments: [labelID.rawValue], unreadable: unreadable).sortedForList()
+            """, arguments: [labelID.rawValue], includeDetails: includeDetails, unreadable: unreadable
+        ).sortedForList()
     }
 
     /// The tasks that are not deleted in a section, open and completed (issue #320).

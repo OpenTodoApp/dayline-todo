@@ -97,6 +97,60 @@ struct SyncTriggerTests {
         #expect(!sleeper.durations.isEmpty && sleeper.durations.allSatisfy { $0 == 0.25 })
     }
 
+    @Test("A manual run retires only an edit timer whose upload succeeded", arguments: [false, true])
+    func refreshDuringDebounce(offline: Bool) async throws {
+        let server = FakeSyncServer()
+        if offline { server.update { $0.faults = [.offline] } }
+        let device = Device("opentodo-apple:device-a")
+        let sleeper = ManualSleeper()
+        let engine = device.engine(server, configuration: automaticConfiguration, clock: automatic(device, sleeper))
+        try await device.createTask("t", title: "Pending")
+        await engine.trigger(.localChange)
+        await sleeper.waitForSleepers(1)
+        try #require(sleeper.waiting == 1)
+
+        let report = await engine.sync()
+        #expect(report.outcome == (offline ? .stopped(.offline) : .completed))
+        #expect(sleeper.waiting == (offline ? 1 : 0))
+        let requests = server.requests.count
+        sleeper.releaseAll()
+        await engine.waitUntilIdle()
+        #expect(server.requests.count == requests + (offline ? 1 : 0))
+        #expect(try await device.store.pendingOps(.all, limit: nil).isEmpty)
+    }
+
+    @Test("An edit timer started while a refresh is on the wire outlives that refresh")
+    func newerTimer() async throws {
+        let server = FakeSyncServer()
+        let device = Device("opentodo-apple:device-a")
+        let sleeper = ManualSleeper()
+        let (started, ready) = AsyncStream.makeStream(of: Void.self)
+        let (release, proceed) = AsyncStream.makeStream(of: Void.self)
+        let transport = HookedTransport(server) { index in
+            if index == 0 {
+                ready.finish()
+                for await _ in release {}
+            }
+        }
+        let engine = device.engine(transport, configuration: automaticConfiguration, clock: automatic(device, sleeper))
+        try await device.createTask("t", title: "Pending")
+        await engine.trigger(.localChange)
+        let run = Task {
+            defer { ready.finish() }  // Also release the test if a regression prevents the exchange.
+            return await engine.sync()
+        }
+        defer { proceed.finish() }
+        for await _ in started {}
+        await engine.trigger(.localChange)
+        proceed.finish()
+        #expect(await run.value.outcome == .completed)
+        await sleeper.waitForSleepers(1)
+        try #require(sleeper.waiting == 1)
+        sleeper.releaseAll()
+        await engine.waitUntilIdle()
+        #expect(server.requests.count == 2)
+    }
+
     @Test("A steady stream of edits still syncs within the maximum delay of 2 s")
     func debounceMaximum() async throws {
         let server = FakeSyncServer()

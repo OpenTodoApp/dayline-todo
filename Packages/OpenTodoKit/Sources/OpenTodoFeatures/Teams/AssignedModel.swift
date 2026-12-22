@@ -53,7 +53,7 @@ public final class AssignedModel {
     }
 
     private func observeTasks() async {
-        for await tasks in repository.assignedToMe() {
+        for await tasks in repository.assignedRows() {
             self.tasks = Self.ordered(tasks, calendar: calendar)
             hasLoaded = true
         }

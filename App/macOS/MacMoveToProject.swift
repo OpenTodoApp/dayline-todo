@@ -1,19 +1,17 @@
 #if os(macOS)
+import AppKit
 import OpenTodoDesignSystem
 import OpenTodoFeatures
 import OpenTodoModel
 import SwiftUI
 
 /// Task › Move to Project… (⇧⌘M): a sheet to move the selected task, or the selected
-/// tasks (issue #194), with the keyboard only. Type to filter the projects, ↑/↓ to pick, Return to move, Esc to cancel. The
-/// move is the same undoable command as the Move to Project submenu (``TaskLists``'s
-/// `move(_:toProject:)`), so Edit › Undo names it.
+/// tasks (issue #194), with the keyboard only. Type to filter the projects, ↑/↓ or a click to
+/// pick, Return to move, Esc to cancel. Nothing is picked until then, so ⇧⌘M and Return alone
+/// move no task (issue #47). The move is the same undoable command as the Move to Project
+/// submenu (``TaskLists``'s `move(_:toProject:)`), so Edit › Undo names it.
 struct MacMoveToProjectSheet: View {
-    /// Where the task can go.
-    enum Choice: Hashable {
-        case noProject
-        case project(ProjectID)
-    }
+    typealias Choice = MacMoveChoices.Choice
 
     /// The tasks to move: one, or several (one undo step).
     let tasks: [TaskItem]
@@ -25,10 +23,14 @@ struct MacMoveToProjectSheet: View {
     @State private var query = ""
     @State private var highlighted: Choice?
     @State private var hasCommitted = false
+    @State private var returnKey = MacPaletteReturnKey()
+    @State private var announcer = MacPaletteAnnouncer()
     @FocusState private var isFilterFocused: Bool
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.locale) private var locale
 
     var body: some View {
+        let choices = choices
         VStack(alignment: .leading, spacing: 12) {
             title
                 .font(.headline)
@@ -41,14 +43,18 @@ struct MacMoveToProjectSheet: View {
             .focused($isFilterFocused)
             .onKeyPress(.downArrow) { moveHighlight(by: 1) }
             .onKeyPress(.upArrow) { moveHighlight(by: -1) }
+            .onKeyPress(.return) {
+                // Only noted here: the input method, the field or Move handles the key.
+                returnKey.willHandle(press: keyPress, isComposing: composingText != nil)
+                return .ignored
+            }
             .onSubmit(commit)
             .accessibilityIdentifier("move-filter")
 
             ScrollViewReader { proxy in
                 List(selection: $highlighted) {
-                    ForEach(choices, id: \.choice) { row in
-                        choiceRow(row)
-                            .tag(row.choice)
+                    ForEach(choices.rows) { row in
+                        choiceRow(row, isFiltered: choices.isFiltered)
                     }
                 }
                 // ↑ and ↓ in the filter field move the highlight; the list follows it, also
@@ -60,7 +66,7 @@ struct MacMoveToProjectSheet: View {
             .listStyle(.bordered)
             .frame(minHeight: 220)
             .overlay {
-                if choices.isEmpty {
+                if choices.rows.isEmpty {
                     ContentUnavailableView.search(text: query)
                 }
             }
@@ -78,18 +84,26 @@ struct MacMoveToProjectSheet: View {
                     Text("Move", tableName: "Mac")
                 }
                 .keyboardShortcut(.defaultAction)
-                .disabled(highlighted == nil)
+                .disabled(!choices.offers(highlighted))
+                .accessibilityIdentifier("move-confirm")
             }
         }
         .padding(20)
         .frame(width: 380)
-        .onAppear {
-            highlighted = choices.first?.choice
-            isFilterFocused = true
+        .onAppear { isFilterFocused = true }
+        .onDisappear { announcer.cancel() }
+        .onChange(of: query) { highlightMatch() }
+        .onChange(of: projects) {
+            // A project that is no longer offered is not left highlighted, and no other one
+            // takes its place: Return would move to a project the user didn't pick.
+            guard highlighted != nil, !self.choices.offers(highlighted) else { return }
+            highlighted = nil
+            announcer.cancel()
         }
-        .onChange(of: query) {
-            highlighted = choices.first?.choice
-        }
+    }
+
+    private var choices: MacMoveChoices {
+        MacMoveChoices(projects: projects, query: query, locale: locale)
     }
 
     private var title: Text {
@@ -101,34 +115,6 @@ struct MacMoveToProjectSheet: View {
 
     // MARK: - Choices
 
-    private struct Row {
-        var choice: Choice
-        var name: String
-        var depth: Int
-        var color: String?
-    }
-
-    /// "No Project" (without a filter) and the projects whose name contains the
-    /// filter; indented by depth when unfiltered.
-    private var choices: [Row] {
-        let filter = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        var rows: [Row] = []
-        if filter.isEmpty {
-            rows.append(Row(choice: .noProject, name: String(localized: "No Project", table: "Mac"), depth: 0))
-        }
-        // An encrypted name never matches: its stored value is not what the row shows.
-        for row in projects
-        where filter.isEmpty
-            || (!EncryptedValue.isEncrypted(row.project.name) && row.project.name.localizedStandardContains(filter))
-        {
-            rows.append(
-                Row(
-                    choice: .project(row.id), name: row.project.name, depth: filter.isEmpty ? min(row.depth, 4) : 0,
-                    color: row.project.color))
-        }
-        return rows
-    }
-
     /// The project every task is in is checked; none when they are in different ones.
     private func isCurrent(_ choice: Choice) -> Bool {
         guard let first = tasks.first, tasks.allSatisfy({ $0.projectID == first.projectID }) else { return false }
@@ -138,51 +124,85 @@ struct MacMoveToProjectSheet: View {
         }
     }
 
-    private func choiceRow(_ row: Row) -> some View {
+    private func choiceRow(_ row: MacMoveChoices.Row, isFiltered: Bool) -> some View {
         HStack(spacing: 8) {
             Group {
-                if case .noProject = row.choice {
+                if let project = row.project {
+                    ProjectColorDot(project.project.color)
+                } else {
                     Image(systemName: "tray")
                         .foregroundStyle(.secondary)
                         .accessibilityHidden(true)
-                } else {
-                    ProjectColorDot(row.color)
                 }
             }
-            .padding(.leading, CGFloat(row.depth) * 14)
+            .padding(.leading, isFiltered ? 0 : CGFloat(min(row.project?.depth ?? 0, 4)) * 14)
             Group {
-                if case .noProject = row.choice {
-                    Text(verbatim: row.name)
+                if let project = row.project {
+                    Text(projectName: project.project.name, locale: locale)
                 } else {
-                    Text(projectName: row.name)
+                    Text(verbatim: row.title)
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
-            if isCurrent(row.choice) {
+            if isCurrent(row.id) {
                 Image(systemName: "checkmark")
                     .accessibilityHidden(true)
             }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityValue(isCurrent(row.choice) ? Text("Current project", tableName: "Mac") : Text(verbatim: ""))
+        .accessibilityValue(isCurrent(row.id) ? Text("Current project", tableName: "Mac") : Text(verbatim: ""))
         // The keyboard stays in the filter field: VoiceOver hears which project Return picks.
-        .accessibilityAddTraits(highlighted == row.choice ? .isSelected : [])
+        .accessibilityAddTraits(highlighted == row.id ? .isSelected : [])
+        // VoiceOver's press picks the row, as a click does; Return or Move then moves.
+        .accessibilityAction { highlighted = row.id }
     }
 
     // MARK: - Keys
 
+    /// Picks the first project that matches what was typed, and nothing while the filter is
+    /// empty. VoiceOver hears the picked row once typing pauses.
+    private func highlightMatch() {
+        let match = choices.typedMatch
+        highlighted = match?.id
+        announcer.announceAfterPause(match?.title)
+    }
+
     private func moveHighlight(by offset: Int) -> KeyPress.Result {
-        let all = choices.map(\.choice)
-        guard !all.isEmpty else { return .ignored }
-        let index = highlighted.flatMap { all.firstIndex(of: $0) } ?? (offset > 0 ? -1 : all.count)
-        highlighted = all[min(max(index + offset, 0), all.count - 1)]
+        // While an input method composes text, the arrow keys choose among its candidates.
+        guard composingText == nil, let next = choices.row(after: highlighted, by: offset) else { return .ignored }
+        highlighted = next.id
+        announcer.cancel()
+        ActionAnnouncement.success(next.title).post()
         return .handled
     }
 
+    /// The text view with the keyboard while an input method composes text in it.
+    private var composingText: NSTextView? {
+        guard let text = NSApp.keyWindow?.firstResponder as? NSTextView, text.hasMarkedText() else { return nil }
+        return text
+    }
+
+    /// When the key being handled was pressed; `nil` for a click or VoiceOver's press.
+    private var keyPress: TimeInterval? {
+        guard let event = NSApp.currentEvent, event.type == .keyDown else { return nil }
+        return event.timestamp
+    }
+
+    /// Return or Move: moves to the picked row once and closes, unless nothing is picked, the
+    /// project is no longer offered or this Return belongs to an input method.
     private func commit() {
-        guard !hasCommitted, let highlighted else { return }
+        let composingText = composingText
+        guard returnKey.runsCommand(press: keyPress, isComposing: composingText != nil) else {
+            // Move's shortcut got the key before the input method did: accept the text, as
+            // Return would have.
+            composingText?.unmarkText()
+            composingText?.inputContext?.discardMarkedText()
+            return
+        }
+        guard !hasCommitted, let highlighted, choices.offers(highlighted) else { return }
         hasCommitted = true
+        announcer.cancel()
         switch highlighted {
         case .noProject: onMove(nil)
         case let .project(id): onMove(id)

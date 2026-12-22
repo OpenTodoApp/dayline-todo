@@ -137,6 +137,9 @@ public protocol LocalStore: Sendable {
     func observeTodayRows(calendar: Calendar, now: @escaping @Sendable () -> Date) -> AsyncStream<TodayBuckets>
     func observeUpcomingRows(calendar: Calendar, now: @escaping @Sendable () -> Date) -> AsyncStream<[UpcomingDay]>
     func observeInboxRows() -> AsyncStream<[TaskItem]>
+    func observePlannedRows() -> AsyncStream<[TaskItem]>
+    func observeAssignedRows(to user: UserID) -> AsyncStream<[TaskItem]>
+    func observeLabelRows(_ id: LabelID) -> AsyncStream<[TaskItem]>
     func observeProjectRows(_ id: ProjectID) -> AsyncStream<[TaskItem]>
     func observeGroupedProjectRows(_ id: ProjectID) -> AsyncStream<[SectionGroup]>
     func observeSearchRows(_ text: String) -> AsyncStream<[TaskItem]>
@@ -602,6 +605,18 @@ extension LocalStore {
 
     public func observeInboxRows() -> AsyncStream<[TaskItem]> {
         observeInbox()
+    }
+
+    public func observePlannedRows() -> AsyncStream<[TaskItem]> {
+        observePlanned()
+    }
+
+    public func observeAssignedRows(to user: UserID) -> AsyncStream<[TaskItem]> {
+        observeAssigned(to: user)
+    }
+
+    public func observeLabelRows(_ id: LabelID) -> AsyncStream<[TaskItem]> {
+        observeLabelTasks(id)
     }
 
     public func observeProjectRows(_ id: ProjectID) -> AsyncStream<[TaskItem]> {

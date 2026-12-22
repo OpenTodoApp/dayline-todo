@@ -216,8 +216,7 @@ struct ServerSettings: View {
 
 struct ServerSidebar: View {
     let workspaces: WorkspaceSwitcherModel
-    /// Where the window presents Combined Lists itself (``CombinedListsButton``).
-    var combinedLists: Binding<Bool>?
+    @Binding var combinedLists: Bool
     var onWorkspaceChange: () -> Void = {}
 
     @Environment(\.serverAccounts) private var accounts
@@ -226,7 +225,7 @@ struct ServerSidebar: View {
     var body: some View {
         if let accounts, let session = accounts.session, session.enrolledAccounts.count > 1 {
             ServerSwitcher(workspaces: workspaces, onWorkspaceChange: onWorkspaceChange).selectionDisabled()
-            CombinedListsButton(presentation: combinedLists).selectionDisabled()
+            CombinedListsButton(presentation: $combinedLists).selectionDisabled()
             ServerFavoritesSection(accounts: session.enrolledAccounts) { ref, workspace in
                 navigation?.open(.init(project: ref, workspace: workspace), accounts: accounts)
             }

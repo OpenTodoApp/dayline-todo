@@ -61,6 +61,8 @@ extension CombinedTaskList {
         case .upcoming:
             return grouped(repository.upcomingRows(), repository: repository) { ServerListRows(upcoming: $0) }
         case .assigned:
+            // CombinedServer checks for encrypted notes. The ordinary assigned row query
+            // deliberately omits those notes and cannot provide that evidence.
             source = repository.assignedToMe()
         case let .search(text):
             let wanted = text.trimmingCharacters(in: .whitespacesAndNewlines)

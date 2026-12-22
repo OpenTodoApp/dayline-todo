@@ -95,6 +95,9 @@ public final class WorkspaceScopedRepository: Repository {
     }
 
     public func inboxRows() -> AsyncStream<[TaskItem]> { scopedTasks(base.inboxRows()) }
+    public func plannedRows() -> AsyncStream<[TaskItem]> { scopedTasks(base.plannedRows()) }
+    public func assignedRows() -> AsyncStream<[TaskItem]> { scopedTasks(base.assignedRows()) }
+    public func labelRows(_ id: LabelID) -> AsyncStream<[TaskItem]> { scopedTasks(base.labelRows(id)) }
     public func searchRows(_ text: String) -> AsyncStream<[TaskItem]> { scopedTasks(base.searchRows(text)) }
     public func projectRows(_ id: ProjectID) -> AsyncStream<[TaskItem]> { base.projectRows(id) }
     public func groupedProjectRows(_ id: ProjectID) -> AsyncStream<[SectionGroup]> { base.groupedProjectRows(id) }

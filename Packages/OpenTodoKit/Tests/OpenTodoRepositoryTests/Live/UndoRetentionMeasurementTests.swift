@@ -6,10 +6,6 @@ import OpenTodoPersistence
 import Testing
 @testable import OpenTodoRepository
 
-#if os(macOS)
-import Darwin
-#endif
-
 /// What a long session keeps for undo (audit R8): large notes edited many times in two
 /// windows of one account, each with an undo stack of its own, then undone and redone in
 /// both, offline and after sync, and every command repeated once more.
@@ -78,10 +74,10 @@ struct UndoRetentionMeasurementTests {
     @Test(.timeLimit(.minutes(10)))
     func noteEditsInTwoWindows() async throws {
         let workload = Workload.current
-        let footprintAtStart = Self.footprint()
+        let footprintAtStart = ProcessMemory.footprint()
         let session = try await session(workload)
         // The windows, the repository, its database and the fake server are gone now.
-        let footprintAtEnd = Self.footprint()
+        let footprintAtEnd = ProcessMemory.footprint()
 
         guard Self.measures else { return }
         print(
@@ -93,9 +89,10 @@ struct UndoRetentionMeasurementTests {
             print(
                 "PERF undo, \(phase.name): \(phase.retention.entries) history entries, text "
                     + "\(phase.retention.textBytes) bytes, distinct text \(phase.retention.distinctTextBytes) bytes, "
-                    + "footprint \(Self.megabytes(phase.footprint, since: footprintAtStart)) MB above the start")
+                    + "footprint \(ProcessMemory.megabytes(phase.footprint, since: footprintAtStart)) MB above the start"
+            )
         }
-        let closed = Self.megabytes(footprintAtEnd, since: footprintAtStart)
+        let closed = ProcessMemory.megabytes(footprintAtEnd, since: footprintAtStart)
         print("PERF undo, closed: footprint \(closed) MB above the start")
     }
 
@@ -135,7 +132,7 @@ struct UndoRetentionMeasurementTests {
         ]
         var session = Session()
         func record(_ phase: String) async {
-            session.phases.append((phase, await repository.undoRetention(), Self.footprint()))
+            session.phases.append((phase, await repository.undoRetention(), ProcessMemory.footprint()))
         }
         func expectStoredNotes() async throws {
             for id in ids {
@@ -232,26 +229,6 @@ struct UndoRetentionMeasurementTests {
         var text = String(repeating: line, count: bytes / line.utf8.count + 1)
         text.removeLast(text.utf8.count - bytes)
         return text
-    }
-
-    /// Only macOS exposes proc_pid_rusage. Every platform still checks undo and text retention.
-    private static func footprint() -> UInt64? {
-        #if os(macOS)
-        var info = rusage_info_v4()
-        let result = withUnsafeMutablePointer(to: &info) { pointer in
-            pointer.withMemoryRebound(to: rusage_info_t?.self, capacity: 1) {
-                proc_pid_rusage(getpid(), RUSAGE_INFO_V4, $0)
-            }
-        }
-        return result == 0 ? info.ri_phys_footprint : nil
-        #else
-        return nil
-        #endif
-    }
-
-    private static func megabytes(_ value: UInt64?, since start: UInt64?) -> String {
-        guard let value, let start else { return "n/a" }
-        return String(format: "%.1f", (Double(value) - Double(start)) / 1_048_576)
     }
 
     private static func percentiles(_ values: [Duration]) -> String {

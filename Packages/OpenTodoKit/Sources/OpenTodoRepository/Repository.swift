@@ -49,6 +49,9 @@ public protocol Repository: Sendable {
     func todayRows() -> AsyncStream<TodayBuckets>
     func upcomingRows() -> AsyncStream<[UpcomingDay]>
     func inboxRows() -> AsyncStream<[TaskItem]>
+    func plannedRows() -> AsyncStream<[TaskItem]>
+    func assignedRows() -> AsyncStream<[TaskItem]>
+    func labelRows(_ id: LabelID) -> AsyncStream<[TaskItem]>
     func projectRows(_ id: ProjectID) -> AsyncStream<[TaskItem]>
     func groupedProjectRows(_ id: ProjectID) -> AsyncStream<[SectionGroup]>
     func searchRows(_ text: String) -> AsyncStream<[TaskItem]>
@@ -525,6 +528,9 @@ extension Repository {
     public func upcomingRows() -> AsyncStream<[UpcomingDay]> { upcoming() }
     public func subtaskRows() -> AsyncStream<[TaskItem]> { AsyncStream { $0.finish() } }
     public func inboxRows() -> AsyncStream<[TaskItem]> { inbox() }
+    public func plannedRows() -> AsyncStream<[TaskItem]> { planned() }
+    public func assignedRows() -> AsyncStream<[TaskItem]> { assignedToMe() }
+    public func labelRows(_ id: LabelID) -> AsyncStream<[TaskItem]> { labelTasks(id) }
     public func projectRows(_ id: ProjectID) -> AsyncStream<[TaskItem]> { project(id) }
     public func groupedProjectRows(_ id: ProjectID) -> AsyncStream<[SectionGroup]> { groupedProject(id) }
     public func searchRows(_ text: String) -> AsyncStream<[TaskItem]> { search(text) }

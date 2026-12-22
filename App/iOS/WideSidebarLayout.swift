@@ -38,6 +38,7 @@ struct WideSidebarLayout: View {
     @Environment(\.wideTaskList) private var wide
     @State private var model: ProjectsOverviewModel
     @State private var showsHelp = false
+    @State private var showsCombinedLists = false
     @State private var projectsOpen = true
     @State private var labelsOpen = false
     @State private var archiveOpen = false
@@ -83,10 +84,11 @@ struct WideSidebarLayout: View {
                 archiveOpen = true
             }
         }
+        .combinedListsSheet(isPresented: $showsCombinedLists)
         .sheet(isPresented: $showsHelp) {
             SidebarHelpSheet()
         }
-        .coversWindow(while: showsHelp)
+        .coversWindow(while: showsHelp || showsCombinedLists)
         .task { await model.run() }
         // The bar offers Add Task on every list of the column (``CaptureEmptyState``).
         .environment(\.showsCaptureAccessory, accessory != nil)
@@ -183,7 +185,7 @@ struct WideSidebarLayout: View {
 
     private func sidebar(isShort: Bool) -> some View {
         List(selection: selection) {
-            ServerSidebar(workspaces: lists.workspaces)
+            ServerSidebar(workspaces: lists.workspaces, combinedLists: $showsCombinedLists)
             destinations(isShort: isShort)
             groups
         }
