@@ -47,32 +47,20 @@ private func makeServer(_ prefix: String, workspaces: [Workspace] = [personal, w
     )
 }
 
-/// The first value of `stream` that satisfies `predicate`, or `nil` after a while.
-private func value<Element: Sendable>(
-    of stream: AsyncStream<Element>, where predicate: @escaping @Sendable (Element) -> Bool = { _ in true }
-) async -> Element? {
-    await withTaskGroup(of: Element?.self) { group in
-        group.addTask {
-            for await element in stream where predicate(element) { return element }
-            return nil
-        }
-        group.addTask {
-            try? await Task.sleep(for: .seconds(5))
-            return nil
-        }
-        let first = await group.next() ?? nil
-        group.cancelAll()
-        return first
-    }
+/// Check the first snapshot, including an empty one. Let Swift Testing report a stalled
+/// stream separately from an incorrect set of rows.
+private func value<Element: Sendable>(of stream: AsyncStream<Element>) async -> Element? {
+    var values = stream.makeAsyncIterator()
+    return await values.next()
 }
 
 private func ids(_ tasks: [TaskItem]?) -> Set<TaskID>? {
     tasks.map { Set($0.map(\.id)) }
 }
 
-@Suite("Combined task lists per source workspace (issue #58)")
+@Suite("Combined task lists per source workspace (issue #58)", .timeLimit(.minutes(1)))
 struct CombinedTaskListTests {
-    @Test("An initial nil sync date is delivered, then only changes of date", .timeLimit(.minutes(1)))
+    @Test("An initial nil sync date is delivered, then only changes of date")
     func statusProjection() async throws {
         let (statuses, sink) = AsyncStream.makeStream(of: RepositoryStatus.self)
         let dates = statuses.mapDistinct { $0.lastSyncedAt }
@@ -187,7 +175,7 @@ struct CombinedTaskListTests {
         #expect(fromB?.map(\.title).sorted() == ["B inbox work", "B inbox work sub"])
     }
 
-    @Test("A removed workspace lists nothing, never the default's tasks, and comes back", .timeLimit(.minutes(1)))
+    @Test("A removed workspace lists nothing, never the default's tasks, and comes back")
     func workspaceRemoval() async {
         let server = makeServer("A")
         let stream = CombinedTaskList.rows(.today, repository: server, workspace: "ws-work")
@@ -258,7 +246,7 @@ struct CombinedTaskListTests {
         #expect(server.sources.first { $0.workspace == personal }?.headings == ["home": .upcoming(day)])
     }
 
-    @Test("A subscription follows live writes and stops when cancelled", .timeLimit(.minutes(1)))
+    @Test("A subscription follows live writes and stops when cancelled")
     func cancellation() async throws {
         let server = makeServer("A")
         let stream = CombinedTaskList.rows(.inbox, repository: server, workspace: "ws-work")
