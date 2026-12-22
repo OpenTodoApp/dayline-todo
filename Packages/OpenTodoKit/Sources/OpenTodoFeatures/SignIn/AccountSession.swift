@@ -1240,7 +1240,7 @@ public final class AccountSession {
         else { return }
         manager.markNeedsSignIn(id, because: error)
         // Nothing learned with the credential that stopped working counts later.
-        opened?.ordinaryCheck?.reset()
+        opened?.ordinaryCheck?.reset(signedIn: false)
         account?.status = status
         refreshEnrolledAccounts()
         channels.pause(because: status.error ?? error)
