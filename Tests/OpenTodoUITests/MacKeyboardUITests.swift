@@ -6,9 +6,10 @@ import XCTest
 /// schedules, prioritizes, moves and searches, Esc changes nothing, and the changes undo as one
 /// step. The rules behind the rows are in `MacCommandPaletteTests`.
 ///
-/// Only the check of Edit › Undo's name uses the pointer, to open the menu. Return on an empty
-/// filter is followed by typing: the text only arrives in the filter if the sheet is still
-/// open, so no test waits a fixed time to see that nothing happened.
+/// Only the check of Edit › Undo's name and one of the two tests of View › Favorites use the
+/// pointer, to open the menu. Return on an empty filter is followed by typing: the text only
+/// arrives in the filter if the sheet is still open, so no test waits a fixed time to see that
+/// nothing happened.
 ///
 /// The macOS CI job runs these on the Mac's screen (`scripts/ci/mac-ui-tests.sh`,
 /// docs/workflow.md, "macOS UI tests").
@@ -161,6 +162,43 @@ final class MacKeyboardUITests: XCTestCase {
         }
     }
 
+    /// The same with key presses only, from the menu bar (⌃F2) to Return. ↓ then selects the
+    /// task of the server that was asked for, so the keyboard is in its list.
+    ///
+    /// The launch keeps the app's own restoration on (`resetsNavigation: false`), as in
+    /// `MacWindowAccountUITests`: a switch builds the window's content again. With the reset that
+    /// brings the sidebar back, and the app then leaves the keyboard alone.
+    @MainActor
+    func testKeyboardOpensTheOtherServersFavoriteWithTheSidebarHidden() {
+        let app = XCUIApplication.launchMac(
+            defaults: [
+                "OpenTodoResetQuickAddDraft": "YES",
+                "startPage.account:switch-qa-Alpha": "today",
+                "startPage.account:switch-qa-Beta": "today",
+            ],
+            flags: ["--switching-fixture"], resetsNavigation: false)
+        hideSidebar(in: app)
+        let window = app.windows.firstMatch
+        let sidebarRow = element("sidebar-inbox", in: app)
+        let task = element("task-row-one", in: app)
+        let title = element("task-title-field", in: app)
+
+        for server in ["Beta", "Alpha"] {
+            openFavoriteFromMenuBar(on: server, in: app)
+            waitUntil("Launch on \(server) opens with nothing selected", in: app) {
+                window.title.hasPrefix("Launch") && task.exists && task.label.contains(server + " only")
+                    && !title.exists
+            }
+            // Pressed once: a second ↓ would hide that the first one went nowhere.
+            app.pressKey(.downArrow, modifierFlags: [])
+            waitForValue(server + " only", of: title, "The keyboard is in the list of Launch on \(server)")
+            XCTAssertFalse(sidebarRow.exists && sidebarRow.isHittable, "The sidebar is still hidden on \(server)")
+        }
+
+        app.pressKey("s", modifierFlags: [.command, .control])
+        waitUntil("⌃⌘S shows the sidebar again", in: app) { sidebarRow.exists && sidebarRow.isHittable }
+    }
+
     /// With the sidebar hidden (⌃⌘S), ⌘1, ⇧↓ and ⌘K select two tasks and move both to Work as
     /// one undo step. The sidebar stays hidden until ⌃⌘S.
     @MainActor
@@ -231,6 +269,40 @@ final class MacKeyboardUITests: XCTestCase {
     }
 
     // MARK: - Helpers
+
+    /// View › Favorites › Launch of `server` with key presses only. Favorites have no shortcut of
+    /// their own, so without the sidebar the way there is ⌃F2, the system's "Move focus to the
+    /// menu bar". Each step waits for the highlight, so Return runs no other command.
+    @MainActor
+    private func openFavoriteFromMenuBar(
+        on server: String, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line
+    ) {
+        func waitForHighlight(_ item: XCUIElement, _ what: String) {
+            waitUntil(what, in: app, file: file, line: line) { item.exists && item.isSelected }
+        }
+        let menus = app.menuBars.menuBarItems
+        // F2 (`NSF2FunctionKey`). A keyboard sets fn with every function key, and the system's
+        // shortcut is stored with it.
+        app.pressKey("\u{F705}", modifierFlags: [.control, .function])
+        waitForHighlight(
+            menus["Apple"].firstMatch,
+            "⌃F2 goes to the menu bar (System Settings › Keyboard › Keyboard Shortcuts › Keyboard)")
+        // Dayline, File, Edit, View
+        for _ in 0..<4 { app.pressKey(.rightArrow, modifierFlags: []) }
+        waitForHighlight(menus["View"].firstMatch, "→ goes on to View")
+
+        app.pressKey(.downArrow, modifierFlags: [])  // Opens the menu.
+        app.pressKey("f", modifierFlags: [])
+        waitForHighlight(app.menuItems["Favorites"].firstMatch, "F goes to Favorites in the open menu")
+        app.pressKey(.rightArrow, modifierFlags: [])
+        // The fixture pins Alpha's project first.
+        waitForHighlight(app.menuItems["Launch · Alpha"].firstMatch, "→ opens Favorites on its first row")
+        if server != "Alpha" {
+            app.pressKey(.downArrow, modifierFlags: [])
+            waitForHighlight(app.menuItems["Launch · " + server].firstMatch, "↓ goes on to \(server)")
+        }
+        app.pressKey(.return, modifierFlags: [])
+    }
 
     /// ⌘1 and ↓: the Inbox with its first task selected.
     @MainActor

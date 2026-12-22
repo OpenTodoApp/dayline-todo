@@ -88,8 +88,13 @@ each of two servers. The projects and tasks share IDs. The test checks the task 
 after each switch. Debug builds on Mac and the iOS Simulator can use these two sample
 accounts with `--fixtures --switching-fixture`.
 
-Input methods, spoken VoiceOver, keyboard-only access to the Favorites submenu and
-interactions between two windows still need manual checks.
+`testKeyboardOpensTheOtherServersFavoriteWithTheSidebarHidden` opens the same two favorites with
+key presses only: ⌃F2, → to View, ↓, F for Favorites, → and Return. It checks the project and
+the task's server, that the next ↓ selects that task, and that the sidebar stays hidden. macOS
+must have "Move focus to the menu bar" (⌃F2) turned on under Keyboard Shortcuts, as it is by
+default. This test was only parsed and linted so far, not compiled or run.
+
+Input methods, spoken VoiceOver and interactions between two windows still need manual checks.
 
 ## Manual checks pending
 
@@ -100,6 +105,8 @@ None of these has been done yet:
       palette stays open. ↓ and Return then run the first row.
 - [ ] ⌘K while editing a title, the notes and the search field: the text and the insertion point
       are still there after Esc.
+- [ ] View › Favorites with ⌃F2 on a hardware keyboard while the sidebar is hidden: the project
+      opens on its own server and ↓ selects its first task.
 - [ ] Undo and Redo after scheduling, a priority and a move, with one task and with several.
 - [ ] Two windows with different selections: only the key window's tasks change.
 - [ ] A sync that removes the selected task while the palette is open.
