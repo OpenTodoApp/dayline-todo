@@ -7,62 +7,106 @@ extension EnvironmentValues {
     @Entry var serverNavigation: ServerNavigation?
 }
 
-/// A request belongs to the window that opened the pin. The app can rebuild the
-/// window's entire list hierarchy while the account changes.
+/// Only the initiating window follows a shortcut. All windows change account.
 @Observable
 @MainActor
 final class ServerNavigation {
     struct Request: Equatable {
-        let project: ProjectRef
+        let owner: RouteOwner
         let workspace: WorkspaceID?
+        let project: ProjectID?
         let id = UUID()
+
+        init(project: ProjectRef, workspace: WorkspaceID?) {
+            owner = project.owner
+            self.workspace = workspace
+            self.project = project.value
+        }
+
+        init(workspace: WorkspaceID, owner: RouteOwner) {
+            self.owner = owner
+            self.workspace = workspace
+            project = nil
+        }
+
+        var destination: SidebarItem { project.map(SidebarItem.project) ?? .inbox }
     }
 
     private(set) var pending: Request?
+    private var opening: UUID?
+    private(set) var workspaceFailed = false
     var failed = false
 
-    func open(_ project: ProjectRef, workspace: WorkspaceID?, accounts: AppAccounts) {
+    func open(_ request: Request, accounts: AppAccounts) {
+        pending = nil
+        opening = nil
         guard let session = accounts.session, !session.isInTransition, !session.isChangingServer,
             !session.gate.isRenewingSignIn,
-            let target = session.enrolledAccounts.first(where: { RouteOwner.account($0.id) == project.owner }),
+            let target = session.enrolledAccounts.first(where: { RouteOwner.account($0.id) == request.owner }),
             target.account.encryptionEnabled == false, target.status == .active
         else {
-            failed = true
+            reject(request)
             return
         }
-        let request = Request(project: project, workspace: workspace)
-        pending = request
-        guard target.id != session.account?.id else { return }
+        guard target.id != session.account?.id else {
+            pending = request
+            return
+        }
+        opening = request.id
         Task {
-            guard pending == request else { return }
+            guard opening == request.id else { return }
             do {
                 try await session.switchServer(to: target.id)
+                await session.waitUntilOpened()
             } catch {
-                if pending == request { reject() }
+                if opening == request.id { reject(request) }
+                return
             }
+            guard opening == request.id else { return }
+            opening = nil
+            guard let current = session.account, current.id == target.id,
+                current.account.server == target.account.server, current.account.userID == target.account.userID,
+                current.status == .active, current.account.encryptionEnabled == false,
+                session.contentExposure == .allowed, session.repository != nil
+            else {
+                reject(request)
+                return
+            }
+            pending = request
         }
     }
 
-    func reject() {
+    private func reject(_ request: Request) {
+        opening = nil
         pending = nil
+        workspaceFailed = request.project == nil
         failed = true
     }
 
-    /// Check the full, unfiltered project list, including inherited workspaces.
-    /// A vanished workspace must never resolve to the default by accident.
+    /// Check the full directory, including inherited workspaces, even if the
+    /// requested workspace was the only one last time this account was open.
     static func canOpen(_ request: Request, owner: RouteOwner, scope: WorkspaceScope) -> Bool {
-        request.project.owner == owner
-            && ServerFavorites.canOpen(request.project.value, in: request.workspace, scope: scope)
+        guard request.owner == owner, case .account = owner else { return false }
+        if let project = request.project {
+            return ServerFavorites.canOpen(project, in: request.workspace, scope: scope)
+        }
+        guard let id = request.workspace, id.isWellFormed else { return false }
+        let matches = scope.workspaces.filter { $0.id == id }
+        return matches.count == 1 && !EncryptedValue.isEncrypted(matches[0].name)
     }
 
-    func follow(_ lists: TaskLists, open: (ProjectID, WorkspaceID?) -> Void) async {
-        guard let request = pending, request.project.owner == lists.owner,
+    func follow(_ lists: TaskLists, accounts: AppAccounts, open: (SidebarItem, WorkspaceID?) -> Void) async {
+        guard let request = pending, request.owner == lists.owner,
             let repository = lists.repository as? WorkspaceScopedRepository
         else { return }
         for await scope in repository.scopes() {
             guard !Task.isCancelled, pending == request else { return }
-            guard Self.canOpen(request, owner: lists.owner, scope: scope) else {
-                reject()
+            guard accounts.repository as AnyObject === repository,
+                let session = accounts.session, let current = session.account,
+                request.owner == .account(current.id), current.status == .active, session.contentExposure == .allowed,
+                current.account.encryptionEnabled == false, Self.canOpen(request, owner: lists.owner, scope: scope)
+            else {
+                reject(request)
                 return
             }
             if let workspace = request.workspace, scope.isPartitioned, scope.current != workspace {
@@ -70,26 +114,31 @@ final class ServerNavigation {
                 continue
             }
             pending = nil
-            open(request.project.value, request.workspace)
+            open(request.destination, request.workspace)
             return
         }
     }
 }
 
 extension View {
-    func followsServerFavorite(_ lists: TaskLists, open: @escaping (ProjectID, WorkspaceID?) -> Void) -> some View {
-        modifier(FollowServerFavorite(lists: lists, open: open))
+    func followsServerNavigation(_ lists: TaskLists, open: @escaping (SidebarItem, WorkspaceID?) -> Void) -> some View {
+        modifier(FollowServerNavigation(lists: lists, open: open))
     }
 }
 
-private struct FollowServerFavorite: ViewModifier {
+private struct FollowServerNavigation: ViewModifier {
     @Environment(\.serverNavigation) private var navigation
+    @Environment(\.serverAccounts) private var accounts
     let lists: TaskLists
-    let open: (ProjectID, WorkspaceID?) -> Void
+    let open: (SidebarItem, WorkspaceID?) -> Void
 
     func body(content: Content) -> some View {
-        content.task(id: navigation?.pending?.id) {
-            await navigation?.follow(lists, open: open)
-        }
+        content
+            .onChange(of: lists.workspaces.pickerSnapshot, initial: true) { _, snapshot in
+                if let snapshot { accounts?.remember(snapshot, from: lists) }
+            }
+            .task(id: navigation?.pending?.id) {
+                if let accounts { await navigation?.follow(lists, accounts: accounts, open: open) }
+            }
     }
 }

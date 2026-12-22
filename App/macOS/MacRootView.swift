@@ -310,7 +310,7 @@ struct MacShell: View {
         .task(id: sidebarSelection) { await observeCompleted() }
         .task(id: shownCompletedProject) { await observeProjectCompleted() }
         .onAppear(perform: restore)
-        .followsServerFavorite(lists) { id, _ in select(.project(id)) }
+        .followsServerNavigation(lists) { destination, _ in select(destination) }
         .onChange(of: lists.projects.hasLoaded) { _, loaded in
             if loaded { restorePendingProject() }
         }

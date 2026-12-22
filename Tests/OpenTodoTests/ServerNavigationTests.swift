@@ -14,6 +14,21 @@ struct ServerNavigationTests {
     private let child = Project(id: "child", name: "Child", parentID: "parent")
     private let parent = Project(id: "parent", name: "Parent", workspaceID: "team")
 
+    @Test("An inactive workspace opens its Inbox only under the exact account and a current membership")
+    func workspaceRoute() {
+        let request = ServerNavigation.Request(workspace: team.id, owner: owner)
+        #expect(request.destination == .inbox)
+        for workspaces in [[personal, team], [team]] {
+            let scope = WorkspaceScope(workspaces: workspaces, projects: [], chosen: personal.id)
+            #expect(ServerNavigation.canOpen(request, owner: owner, scope: scope))
+            #expect(!ServerNavigation.canOpen(request, owner: other, scope: scope))
+        }
+        for workspaces in [[personal], [], [Workspace(id: team.id, name: "enc:v1:hidden")]] {
+            let scope = WorkspaceScope(workspaces: workspaces, projects: [], chosen: team.id)
+            #expect(!ServerNavigation.canOpen(request, owner: owner, scope: scope))
+        }
+    }
+
     @Test("The parent determines the target, independent of the current selection")
     func route() {
         let request = ServerNavigation.Request(project: ProjectRef(child.id, owner: owner), workspace: team.id)

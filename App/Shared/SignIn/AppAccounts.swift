@@ -351,6 +351,18 @@ final class AppAccounts {
         #endif
     }
 
+    let workspaceDirectory = ServerWorkspaceDirectory()
+
+    /// A window from the previous login can still be closing, even after a switch back.
+    func remember(_ snapshot: WorkspaceSwitcherModel.PickerSnapshot, from lists: TaskLists) {
+        guard let session, let current = session.account, session.contentExposure == .allowed,
+            lists.owner == .account(current.id), let scopedStore,
+            lists.repository as AnyObject === scopedStore, let base = session.repository,
+            scopedStore.base as AnyObject === base as AnyObject
+        else { return }
+        workspaceDirectory.update(account: current, workspaces: snapshot.workspaces, counts: snapshot.counts)
+    }
+
     @ObservationIgnored private var favoriteObservation: Task<Void, Never>?
 
     private func followFavorites() {
@@ -362,6 +374,7 @@ final class AppAccounts {
         #endif
         let favorites = ServerFavorites.shared
         guard session.integrationAccounts != nil else { return }
+        workspaceDirectory.reconcile(accounts: session.enrolledAccounts)
         SidebarPreferences.shared.reconcile(accounts: session.enrolledAccounts)
         favorites.reconcile(accounts: session.enrolledAccounts)
         guard let account = session.account, session.contentExposure == .allowed,

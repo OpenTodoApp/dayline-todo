@@ -117,6 +117,89 @@ final class LabSidebarUITests: XCTestCase {
     }
 
     @MainActor
+    func testChooseInactiveWorkspaceOpensOnlyItsInbox() {
+        let app = XCUIApplication.launchWithFixtures(flags: ["--switching-fixture", "--two-workspaces"])
+        let projects = app.tabBars.buttons["Projects"].firstMatch
+        let picker = app.buttons["server-switcher"].firstMatch
+        func openPicker(on name: String) {
+            XCTAssertTrue(projects.waitForPresence(timeout: 12))
+            projects.tap()
+            guard waitUntil("Picker shows \(name)", in: app, { picker.isHittable && picker.label.contains(name) })
+            else { return }
+            picker.tap()
+        }
+        func chooseTeam(on server: String) {
+            // iOS drops the identifiers of menu actions with subtitles. Both Team
+            // rows have the same title and counts. Check the inactive section too.
+            let header = app.staticTexts["\(server) · Last known counts"].firstMatch
+            XCTAssertTrue(header.waitForPresence(timeout: 6))
+            let teams = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Team, 1 in Inbox"))
+            XCTAssertEqual(teams.count, 2)
+            let target = teams.element(boundBy: 1)
+            XCTAssertGreaterThan(target.frame.midY, header.frame.maxY)
+            target.tap()
+        }
+        openPicker(on: "Alpha")
+        let beta = app.descendants(matching: .any)["server-choice-switch-qa-Beta"].firstMatch
+        XCTAssertTrue(beta.waitForPresence(timeout: 6))
+        beta.tap()
+        openPicker(on: "Beta")
+        captureSidebar(app, name: "Workspace counts by server")
+        chooseTeam(on: "Alpha")
+        let row = app.descendants(matching: .any)["task-row-team-inbox"].firstMatch
+        XCTAssertTrue(row.waitForPresence(timeout: 10))
+        XCTAssertTrue(row.label.contains("Alpha team only"))
+        openPicker(on: "Alpha")
+        chooseTeam(on: "Beta")
+        XCTAssertTrue(row.waitForPresence(timeout: 10))
+        XCTAssertTrue(row.label.contains("Beta team only"))
+    }
+
+    @MainActor
+    func testGermanWorkspaceCountsAtLargestTextSize() {
+        let app = XCUIApplication.launchWithFixtures(
+            defaults: [
+                "AppleLanguages": "(de)", "AppleLocale": "de_DE",
+                "UIPreferredContentSizeCategoryName": "UICTContentSizeCategoryAccessibilityXXXL",
+            ],
+            flags: ["--switching-fixture", "--two-workspaces"])
+        let projects = app.tabBars.buttons["Projekte"].firstMatch
+        let picker = app.buttons["server-switcher"].firstMatch
+        for name in ["Alpha", "Beta"] {
+            XCTAssertTrue(projects.waitForPresence(timeout: 12))
+            projects.tap()
+            guard waitUntil("Picker shows \(name)", in: app, { picker.isHittable && picker.label.contains(name) })
+            else { return }
+            picker.tap()
+            if name == "Alpha" {
+                let beta = app.descendants(matching: .any)["server-choice-switch-qa-Beta"].firstMatch
+                XCTAssertTrue(beta.waitForPresence(timeout: 6))
+                beta.tap()
+            }
+        }
+        let header = app.staticTexts["Alpha · Zuletzt bekannte Anzahl"].firstMatch
+        XCTAssertTrue(header.waitForPresence(timeout: 6))
+        func button(_ prefix: String) -> XCUIElement {
+            app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
+        }
+        let target = button("Alpha · Team")
+        XCTAssertTrue(button("Beta · Team").waitForPresence(timeout: 6))
+        for _ in 0..<4 {
+            if target.isHittable { break }
+            let rows = [button("Alpha · Persönlich"), button("Beta · Team"), button("Beta · Persönlich")]
+            guard let visible = rows.first(where: { $0.isHittable }) else { break }
+            visible.swipeUp()
+        }
+        guard waitUntil("Alpha's Team is reachable", in: app, { target.isHittable }) else { return }
+        XCTAssertTrue(target.label.contains("1 im Eingang"))
+        captureSidebar(app, name: "German counts by server at AX5")
+        target.tap()
+        let row = app.descendants(matching: .any)["task-row-team-inbox"].firstMatch
+        XCTAssertTrue(row.waitForPresence(timeout: 10))
+        XCTAssertTrue(row.label.contains("Alpha team only"))
+    }
+
+    @MainActor
     func testRegularSidebarCanHideAndRestoreFiltersAcrossServers() {
         let app = XCUIApplication.launchWithFixtures(flags: ["--switching-fixture"])
         let projects = app.tabBars.buttons["Projects"].firstMatch

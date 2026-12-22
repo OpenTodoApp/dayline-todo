@@ -24,6 +24,7 @@ ISOLATED = {"drag": DRAG, "accent": ACCENT}
 # the wide shard's iPad Pro, without the flows in SMALL_IPAD_SKIPS.
 LARGEST_TEXT = tuple("OpenTodoUITests/" + case for case in (
     "LabSidebarUITests/testGermanServerFavoritesAtLargestTextSize",
+    "LabSidebarUITests/testGermanWorkspaceCountsAtLargestTextSize",
     "OnboardingTests/testGermanDemoIsReachableAboveTheServerButtonAtLargestTextSize",
     "PhoneShellUITests/testStatusWrapsAboveTheAccessoryAtLargestTextSize",
     "QuickAddTests/testChipsVisibleAtLargestTextSize",

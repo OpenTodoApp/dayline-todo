@@ -111,7 +111,7 @@ REQUIRED_FLOWS = {
     ),
     "FocusRestorationTests": ("testClosingTheDetailReturnsToItsRow",),
     "OnboardingTests": ("testGermanDemoIsReachableAboveTheServerButtonAtLargestTextSize",),
-    "QuickAddTests": ("testDebugRambleFlagOpensPlaceholderFromQuickAdd",),
+    "QuickAddTests": ("testDebugRambleFlagOpensPlaceholderFromQuickAdd", "testOfflineQuickAddAndCompleteInInbox"),
     "SignInFlowTests": ("testLocalHTTPRequiresConsentBeforeSendingTheToken",),
     "TaskDetailTests": ("testAddSubtaskWithReturnInInbox",),
     "PhoneShellUITests": (
@@ -155,6 +155,7 @@ REQUIRED_FLOWS = {
     "MacProjectSectionCaptureUITests": SECTION_FLOWS,
     "LabSidebarUITests": (
         "testGermanServerFavoritesAtLargestTextSize", "testServerFavoriteOpensOnlyItsOwnProject",
+        "testGermanWorkspaceCountsAtLargestTextSize", "testChooseInactiveWorkspaceOpensOnlyItsInbox",
         "testRegularSidebarCanHideAndRestoreFiltersAcrossServers",
         "testFavoritesAndFoldingSurviveRelaunch",
         "testWorkspaceFilterLeavesTodayAndInboxAlone",

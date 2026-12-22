@@ -123,8 +123,8 @@ struct AccountSessionServerWorkTests {
         defer { for run in runs { run.cancel() } }
         /// The shared task's detail on screen, as a window of the open account shows it.
         func openDetail(_ session: AccountSession) async throws -> TaskDetailModel {
-            let lists = TaskLists(
-                repository: try #require(session.repository), editDrafts: try #require(session.taskEditDrafts))
+            let drafts = try #require(session.taskEditDrafts)
+            let lists = TaskLists(repository: try #require(session.repository), editDrafts: drafts)
             let detail = lists.detailModel(Self.task)
             runs.append(Task { await detail.run() })
             try #require(await eventually { detail.phase == .loaded })
