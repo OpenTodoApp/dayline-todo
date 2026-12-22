@@ -33,5 +33,32 @@ struct TaskWindowTitleTests {
         view.title = "Call the plumber"
         #expect(scene.title == "Call the plumber")
     }
+
+    /// While the account changes, the previous content's view fades out behind the next one's
+    /// (issue #54).
+    @Test("A task's title leaves the scene with its content, and never replaces the next one's")
+    func titleLeavesWithTheContent() throws {
+        let window = try #require(
+            UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows).first)
+        let scene = try #require(window.windowScene)
+        let previous = scene.title
+        defer { scene.title = previous }
+        scene.title = nil
+        let unnamed = scene.title
+
+        let (old, next) = (SceneTitle.SceneTitleView(), SceneTitle.SceneTitleView())
+        old.title = "Home's task"
+        window.addSubview(old)
+        #expect(scene.title == "Home's task")
+        next.title = "Task"
+        window.addSubview(next)
+        #expect(scene.title == "Task")
+        old.title = "Home's task, renamed"
+        #expect(scene.title == "Task", "A late change of the previous content")
+        old.removeFromSuperview()
+        #expect(scene.title == "Task")
+        next.removeFromSuperview()
+        #expect(scene.title == unnamed, "Nothing names a task that is no longer shown")
+    }
 }
 #endif
