@@ -2,6 +2,7 @@ import Foundation
 import OpenTodoAPI
 import OpenTodoModel
 import OpenTodoRepository
+import Synchronization
 
 /// The account's repository as the windows see it: every list, count and label of the
 /// workspace chosen on this device, and new Inbox tasks in that workspace (issue #196).
@@ -607,34 +608,69 @@ actor WorkspaceScopeHub {
 }
 
 /// Finds the parent tasks the partition needs and a list does not hold: a task without
-/// a known project follows its parent task (upstream `Partition.taskRow`). Few tasks need
-/// this (subtasks without a project whose parent is listed elsewhere), so each is read
-/// once per list update through ``Repository/currentTask(_:)``.
+/// a known project follows its parent task (upstream `Partition.taskRow`). They are read
+/// again for every list update.
+///
+/// The live repository on SQLite reads several parents and all their ancestors together
+/// (`LiveRepository.ancestorObservation`), one query per level however many there are
+/// (issue #61). Each is read through ``Repository/currentTask(_:)`` where the repository
+/// cannot do that, and when there is only one, which costs one query per level anyway.
 final class ParentResolver: Sendable {
     private let base: any Repository
+    /// Reads tasks with their ancestors; `nil` when the repository cannot.
+    private let together: (@Sendable (Set<TaskID>) -> AsyncStream<[TaskID: TaskItem?]>)?
+    /// Whether to read each parent on its own from now on, because one is damaged. The
+    /// repository's health counts a damaged task for as long as it is read together with
+    /// others, so the lists' notice would come and go with every list update.
+    private let readsEach = Atomic(false)
 
     init(base: any Repository) {
         self.base = base
+        together = (base.unscoped as? LiveRepository)?.ancestorObservation
     }
 
     /// The parents `tasks` refer to and do not hold, at any depth (up to
     /// ``WorkspacePartition``'s limit); empty while nothing is filtered.
     func parents(of tasks: [TaskItem], in scope: WorkspaceScope) async -> [TaskID: TaskItem] {
-        var found: [TaskID: TaskItem] = [:]
         var missing = scope.missingParents(of: tasks)
+        guard !missing.isEmpty else { return [:] }
+        let listed = Set(tasks.map(\.id))
+        let read = await readTogether(missing)
+        var found: [TaskID: TaskItem] = [:]
         var rounds = 0
         while !missing.isEmpty, rounds < 64, !Task.isCancelled {
             rounds += 1
             var next: [TaskItem] = []
             for id in missing {
-                if let parent = try? await base.currentTask(id) {
+                let parent: TaskItem?
+                if let read {
+                    // More than the walk needs was read: only what it reaches counts.
+                    guard let entry = read[id] else {
+                        readsEach.store(true, ordering: .relaxed)
+                        continue
+                    }
+                    parent = entry
+                } else {
+                    parent = try? await base.currentTask(id)
+                }
+                if let parent {
                     found[id] = parent
                     next.append(parent)
                 }
             }
-            missing = scope.missingParents(of: next, known: found).subtracting(tasks.map(\.id))
+            missing = scope.missingParents(of: next, known: found).subtracting(listed)
         }
         return found
+    }
+
+    /// The tasks with `ids` and their ancestors as of one moment: `nil` for a task that is
+    /// gone or hidden, no entry for a damaged one. `nil` when each is to be read on its own,
+    /// or once the calling task is cancelled.
+    private func readTogether(_ ids: Set<TaskID>) async -> [TaskID: TaskItem?]? {
+        guard let together, ids.count > 1, !readsEach.load(ordering: .relaxed) else { return nil }
+        // The first value only: leaving the loop ends the observation.
+        for await read in together(ids) { return read }
+        return nil
     }
 }
 
