@@ -215,7 +215,9 @@ public struct SignedInAccount: Hashable, Sendable, Codable {
     /// - `true`: the account was seen encrypted. Sticky: a later sign-in of the same stored
     ///   account that reports `false` or nothing keeps `true` (``AccountManager``), so its
     ///   database is never silently treated as an ordinary one.
-    /// - `false`: the server said the account was not encrypted at the latest sign-in.
+    /// - `false`: the server said the account was not encrypted: at the latest sign-in, or
+    ///   for an account stored as `nil`, in a later check of the open account
+    ///   (``AccountManager/confirmUnencrypted(_:of:)``).
     /// - `nil`: unknown: stored before this field existed, or the server did not say.
     ///   Never read as "not encrypted".
     ///

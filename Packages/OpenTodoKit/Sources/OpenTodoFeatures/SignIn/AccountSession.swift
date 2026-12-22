@@ -22,6 +22,10 @@ package struct OpenedRepository: Sendable {
     /// so a profile stored without one can prove who it is at its next sign-in (security
     /// review S18). `nil` when the repository learns none (tests).
     package var userID: (@Sendable () -> String?)?
+    /// What the ordinary client's own profile checks found, for an account stored before its
+    /// encryption setting was (``AccountManager/confirmUnencrypted(_:of:)``). `nil` for
+    /// encrypted sessions, and when there is no client (tests).
+    package var ordinaryCheck: OrdinaryAccountCheck?
     /// Ends what was opened beside the repository before the account's data is deleted or
     /// another account opens (issue #81: an encrypted session's transport and its key).
     /// The session calls it once, also for a database whose opening it no longer wants.
@@ -50,13 +54,16 @@ package struct OpenedRepository: Sendable {
     package static func live(databaseAt url: URL, client: OpenTodoClient, userID: String? = nil) throws
         -> OpenedRepository
     {
+        let check = OrdinaryAccountCheck()
         let repository = try LiveRepository.open(
-            databaseAt: url, client: client.requiringOrdinaryAccount(userID: userID),
+            databaseAt: url, client: client.requiringOrdinaryAccount(userID: userID, reportingTo: check),
             userID: userID.flatMap { $0.isEmpty ? nil : UserID($0) })
-        return OpenedRepository(
+        var opened = OpenedRepository(
             repository: repository, sync: .live(repository),
             live: .live(client: client, engine: repository.syncEngine),
             userID: { repository.userID?.rawValue })
+        opened.ordinaryCheck = check
+        return opened
     }
 }
 
@@ -244,6 +251,11 @@ public final class AccountSession {
     /// re-registers what uses it. ``dataFolder``, ``quickAddDraftStore`` and
     /// ``quickEntryDraftStore`` are already set for the new state when it is called.
     @ObservationIgnored public var onRepositoryChange: (@MainActor ((any Repository)?) -> Void)?
+    /// Called when the open account turned out not to be encrypted while its repository
+    /// stays open (an account stored by 1.0, issue #54). ``account`` and ``enrolledAccounts``
+    /// are already set. What keeps its own copy of the accounts (favorites, saved lists)
+    /// reads them again; nothing else has to follow, and undo and drafts stay.
+    @ObservationIgnored public var onAccountConfirmedUnencrypted: (@MainActor () -> Void)?
     /// The App Group folder the live app shares with its extensions
     /// (``AppLaunchMode/sharesDataWithExtensions``), set once at launch: the sign-out and
     /// account-switch questions count what the Share extension and the widgets saved there
@@ -771,6 +783,8 @@ public final class AccountSession {
             // The client asks for the credentials with every request, so a database that is
             // still being opened for this account goes on with the new ones too.
             account = stored
+            // Whatever this sign-in did not say, a check from before it must not answer.
+            opened?.ordinaryCheck?.reset()
             retryFailedChanges()
             return
         }
@@ -856,6 +870,19 @@ public final class AccountSession {
         else { return }
         self.account = stored
         refreshEnrolledAccounts()
+    }
+
+    /// Records once that the open account is not encrypted, when it was stored without
+    /// saying (1.0) and the server has just said so to its own client. The repository, sync
+    /// and drafts go on as they are.
+    private func recordUnencryptedAccount() {
+        guard let account, account.account.encryptionEnabled == nil, running?.owner == account.id,
+            let profile = opened?.ordinaryCheck?.confirmed,
+            let stored = manager.confirmUnencrypted(profile, of: account.id)
+        else { return }
+        self.account = stored
+        refreshEnrolledAccounts()
+        onAccountConfirmedUnencrypted?()
     }
 
     // MARK: - Several servers
@@ -1139,6 +1166,7 @@ public final class AccountSession {
                 self.recordLearnedIdentity()
                 self.refreshCredentialsProblem()
                 if let error { self.needsSignIn(owner, because: error) }
+                self.recordUnencryptedAccount()
             }
             refreshCredentialsProblem()
             if retriesFailed { retryFailedChanges() }
@@ -1211,6 +1239,8 @@ public final class AccountSession {
         guard id == account?.id, channels.transport.pauseReason == nil, let status = AccountStatus(signInError: error)
         else { return }
         manager.markNeedsSignIn(id, because: error)
+        // Nothing learned with the credential that stopped working counts later.
+        opened?.ordinaryCheck?.reset()
         account?.status = status
         refreshEnrolledAccounts()
         channels.pause(because: status.error ?? error)

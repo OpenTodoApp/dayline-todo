@@ -451,6 +451,27 @@ public final class AccountManager: Sendable {
         return changed
     }
 
+    /// Records that `account` is not encrypted, for one stored before
+    /// ``SignedInAccount/encryptionEnabled`` existed (issue #54): `nil` becomes `false`, and
+    /// nothing else ever changes, so `true` stays `true`.
+    ///
+    /// `profile` is what the account's own ordinary client was told before a request
+    /// (``OrdinaryAccountCheck``). It has to name the stored account's server and its
+    /// confirmed user ID, and the account must not wait for a sign-in. A list that cannot
+    /// be written leaves the account as it was; the next check tries again.
+    /// - Returns: the account as stored now, or `nil` when nothing changed.
+    package func confirmUnencrypted(_ profile: OrdinaryProfile, of account: AccountID) -> StoredAccount? {
+        // Sign-ins change the flag under this lock, so none can record `true` meanwhile.
+        profileChange.lock()
+        defer { profileChange.unlock() }
+        guard let stored = state.withLock({ $0.list[account] }), stored.status == .active,
+            stored.account.encryptionEnabled == nil, stored.account.server.url == profile.server.baseURL,
+            Self.confirmedUserID(stored.account) == profile.userID,
+            commit({ $0[account]?.account.encryptionEnabled = false })
+        else { return nil }
+        return state.withLock { $0.list[account] }
+    }
+
     // MARK: - Changing
 
     /// Stores a finished sign-in and makes it the current, and only, account.
