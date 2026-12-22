@@ -51,16 +51,17 @@ struct OccurrenceUndo: Sendable {
     var recordID: TaskID? { answer.id == seriesID ? nil : answer.id }
 }
 
-/// An occurrence of a task that a completion is being performed for
+/// An occurrence of a task that a completion or skip is being performed for
 /// (``LiveRepository/takeOccurrence(of:)``, C-3).
 struct CompletingOccurrence: Hashable, Sendable {
     var taskID: TaskID
     var date: CalendarDay
 }
 
-/// An occurrence action whose request failed without an answer (issue #223). Retry sends
-/// the same action, for the same date, even when a pull has moved the series since, and
-/// compares with the series as it was before the first attempt.
+/// An occurrence action whose request failed without an answer (issue #223). Retry first
+/// pulls and compares with the series as it was before that request
+/// (``LiveRepository/settled(_:)``). It sends the same action, for the same date, only when
+/// the request never arrived.
 struct OccurrenceAttempt: Sendable, Codable {
     var action: OccurrenceAction
     var before: OccurrenceSnapshot
@@ -92,13 +93,15 @@ struct OccurrenceSnapshot: Sendable, Codable {
 ///   the free date the series moved to instead of the recorded one, which the server
 ///   would refuse (`not_an_occurrence`). A retry after a lost answer is not repaired: it
 ///   names the same date as the first attempt.
-/// - **A lost answer** (issue #223). A repeat of an applied action is refused with
-///   `not_an_occurrence`; after a pull the client looks for what the first request wrote:
-///   the record with the action's completion time, or for a plain series' skip (which
-///   writes no record) the series' due moved past the action's date by a REST write
-///   (device `server:…`) newer than the due it had, with no record on that date. Then the
-///   action counts as done. Retry after a failure without an answer compares with the
-///   series as it was before the first attempt (``LiveRepository/occurrenceAttempts``).
+/// - **A lost answer** (issues #223 and #10). A repeat of an applied action is refused with
+///   `not_an_occurrence`, or with `not_recurring` when it ended the series. After a pull the
+///   client looks for what the first request wrote (``appliedEarlier(_:before:)``): the
+///   record with the action's completion time, the series' own completion at that time, or
+///   for a plain series' skip (which writes no record) the series' due moved on by a REST
+///   write (device `server:…`) newer than the due it had, with no record on that date. Then
+///   the action counts as done. Retry after a failure without an answer looks before it
+///   sends (``settled(_:)``): an action that was applied is not sent again, nor one whose
+///   series changed in another way since.
 /// - **Undo** writes ordinary sync ops in one batch, as the web app's undo of a
 ///   completion does (web/src/lib/undoActions.ts v1.15.0, `completeUndoable`): the
 ///   series' dates (and completion, when the action ended it) back, the record the action
@@ -116,16 +119,27 @@ extension LiveRepository {
 
     /// Sends `action` to the server and pulls its result. See the extension's notes. A
     /// call with the ID of an action being sent waits for its result
-    /// (``performOnce(_:start:)``).
+    /// (``performOnce(_:start:)``). Like a completion, the action takes its occurrence
+    /// (C-3): two windows cannot skip it twice, or skip and complete it at once.
     ///
-    /// - Throws: ``CommandError/taskNotFound(_:)`` for an unknown or deleted series;
+    /// - Throws: ``CommandError/occurrenceMoved(_:)`` while another completion or skip of the
+    ///   occurrence is being performed, and for a Retry whose series changed in another way
+    ///   since its request got no answer;
+    ///   ``CommandError/taskNotFound(_:)`` for an unknown or deleted series;
     ///   ``CommandError/unsupported(_:_:)`` with ``UnsupportedWrite/recurringCompletion``
     ///   for a task that is not an open series, or when no server is configured; the
     ///   sync run's ``AppError`` (``AppError/offline`` when there is none) while the
     ///   series has unsent changes; whatever the request throws.
     @discardableResult
     public func actOnOccurrence(_ action: OccurrenceAction) async throws -> CommandID {
-        try await performOnce(action.id) { { repository in try await repository.actOnOccurrenceNow(action) } }
+        try await performOnce(action.id) {
+            let taken = try takeOccurrence(
+                CompletingOccurrence(taskID: action.seriesID, date: action.date), for: action.id)
+            return { repository in
+                defer { if let taken { repository.completingOccurrences[taken] = nil } }
+                return try await repository.actOnOccurrenceNow(action)
+            }
+        }
     }
 
     /// The run of ``actOnOccurrence(_:)`` and of a completion of a series
@@ -195,16 +209,21 @@ extension LiveRepository {
     /// - Returns: The occurrence to give back, or `nil` when nothing was taken: `command`
     ///   names no occurrence, or it is a repeat of the command that holds it, which waits
     ///   for that command's result (``performOnce(_:start:)``) and takes nothing.
-    /// - Throws: ``CommandError/occurrenceMoved(_:)`` while another completion of the
+    /// - Throws: ``CommandError/occurrenceMoved(_:)`` while another completion or skip of the
     ///   occurrence is being performed.
     func takeOccurrence(of command: Command) throws(CommandError) -> CompletingOccurrence? {
         guard let date = command.occurrence else { return nil }
-        let occurrence = CompletingOccurrence(taskID: command.taskID, date: date)
+        return try takeOccurrence(CompletingOccurrence(taskID: command.taskID, date: date), for: command.id)
+    }
+
+    private func takeOccurrence(_ occurrence: CompletingOccurrence, for id: CommandID) throws(CommandError)
+        -> CompletingOccurrence?
+    {
         if let holder = completingOccurrences[occurrence] {
-            guard holder == command.id else { throw .occurrenceMoved(command.taskID) }
+            guard holder == id else { throw .occurrenceMoved(occurrence.taskID) }
             return nil
         }
-        completingOccurrences[occurrence] = command.id
+        completingOccurrences[occurrence] = id
         return occurrence
     }
 
@@ -216,18 +235,22 @@ extension LiveRepository {
         case let .action(action, undo):
             occurrenceSteps[id]?.isUndone = true
             do {
-                let undoID = try await writeUndo(undo)
+                let undoID = try await writeUndo(undo, of: id)
                 occurrenceSteps[undoID] = OccurrenceStep(kind: .undo(action))
                 await syncEngine.trigger(.localChange)
                 return undoID
             } catch {
-                occurrenceSteps[id]?.isUndone = false
+                // Taken back elsewhere stays undone: asking again would find the same.
+                if (error as? CommandError) != .alreadyUndone(id) { occurrenceSteps[id]?.isUndone = false }
                 throw error
             }
         case let .undo(action):
             occurrenceSteps[id]?.isUndone = true
             do {
-                return try await actOnOccurrence(action.withID(.generate()))
+                // A redo that got no answer before is the same request, so it is looked up first
+                // (``settled(_:)``) instead of being sent again under a new ID.
+                let unanswered = occurrenceAttempts.values.first { $0.action == action.withID($0.action.id) }
+                return try await actOnOccurrence(unanswered?.action ?? action.withID(.generate()))
             } catch {
                 occurrenceSteps[id]?.isUndone = false
                 throw error
@@ -324,53 +347,80 @@ extension LiveRepository {
             }
             if confirmed { return OccurrenceAnswer(id: record, fields: [:]) }
         }
-        // At the end of a series the server completes the series itself without a record.
-        let at = JSONValue.number(Double(JSONCoding.milliseconds(action.at)))
-        let before = attempt.before.seriesCompletion
-        return try await store.write { tx in
-            guard let row = try WriteSafety.current(action.seriesID, in: tx), row.due?.date == action.date,
-                let completed = try tx.fieldRegister(.task(action.seriesID), field: "completed_at"),
-                completed.device.hasPrefix("server:"), Self.json(completed.value) == at,
-                Self.json(before?.value) != at
-            else { return nil }
-            return OccurrenceAnswer(id: action.seriesID, fields: [:])
-        }
+        guard try await seriesEnded(action, before: attempt.before) else { return nil }
+        return OccurrenceAnswer(id: action.seriesID, fields: [:])
     }
 
     // MARK: - Sending
 
-    /// Sends `action` (after a repair of its series, the action for the date the series
-    /// moved to) and returns the action sent with what its undo needs.
-    private func send(_ action: OccurrenceAction, through occurrences: any OccurrenceTransport) async throws
+    /// Sends `requested` (after a repair of its series, the action for the date the series
+    /// moved to) and returns the action sent with what its undo needs. A Retry after a
+    /// request without an answer looks first whether that request was applied
+    /// (``settled(_:)``).
+    private func send(_ requested: OccurrenceAction, through occurrences: any OccurrenceTransport) async throws
         -> (OccurrenceAction, OccurrenceUndo)
     {
-        let seriesID = action.seriesID
-        let action = try await prepare(action)
-        var before = try await snapshot(of: seriesID)
+        if let attempt = occurrenceAttempts[requested.id], let applied = try await settled(attempt) {
+            return try await finish(attempt.action, answer: applied, before: attempt.before)
+        }
+        let action = try await prepare(requested)
+        let before = try await snapshot(of: action.seriesID)
         let answer: OccurrenceAnswer
         try await syncEngine.requireCheckedConnection()
         do {
             answer = try await occurrences.actOnOccurrence(
-                action.kind, taskID: seriesID, date: action.date, completedAt: action.at)
+                action.kind, taskID: action.seriesID, date: action.date, completedAt: action.at)
         } catch let refusal as OpenTodoRefusal {
-            let first = occurrenceAttempts.removeValue(forKey: action.id)?.before ?? before
-            // Pull what the server holds, so the lists show it.
-            await syncEngine.sync()
-            // A retried request after a lost answer: the first one was applied.
-            guard refusal.code == .notAnOccurrence, let applied = try await appliedEarlier(action, before: first)
-            else { throw refusal }
-            answer = applied
-            before = first
+            guard refusal.code == .notAnOccurrence || refusal.code == .notRecurring else {
+                occurrenceAttempts[action.id] = nil
+                // Pull what the server holds, so the lists show it.
+                await syncEngine.sync()
+                throw refusal
+            }
+            return try await finishRefused(action, before: before, refusal: refusal)
         } catch {
             // No answer: the request may have been applied. Retry compares with this.
-            if occurrenceAttempts[action.id] == nil {
-                occurrenceAttempts[action.id] = OccurrenceAttempt(action: action, before: before)
-            }
+            occurrenceAttempts[action.id] = OccurrenceAttempt(action: action, before: before)
             throw error
         }
-        occurrenceAttempts[action.id] = nil
         // Pull the result. Offline now, the next sync run pulls it; undo waits for it.
         await syncEngine.sync()
+        return try await finish(action, answer: answer, before: before)
+    }
+
+    /// The series does not stand on the action's date (`not_an_occurrence`), or has ended
+    /// (`not_recurring`). An earlier request whose answer was lost may be the reason: the
+    /// client's own repeat of this action, or one the user gave up before tapping again. Only
+    /// a complete pull can tell. Until there is one, the action counts as unanswered and
+    /// Retry looks again.
+    ///
+    /// - Throws: `refusal` when nothing shows such a request; the sync run's ``AppError``
+    ///   while not everything was pulled.
+    private func finishRefused(
+        _ action: OccurrenceAction, before: OccurrenceSnapshot, refusal: OpenTodoRefusal
+    ) async throws -> (OccurrenceAction, OccurrenceUndo) {
+        let own = OccurrenceAttempt(action: action, before: before)
+        occurrenceAttempts[action.id] = own
+        guard case .completed = try await syncEngine.syncForOccurrence() else {
+            throw syncEngine.currentActivity.lastError ?? AppError.offline
+        }
+        let others = occurrenceAttempts.values.filter {
+            $0.action.id != action.id && $0.action.kind == action.kind && $0.action.seriesID == action.seriesID
+                && $0.action.date == action.date
+        }
+        for attempt in [own] + others {
+            guard let applied = try await appliedEarlier(attempt.action, before: attempt.before) else { continue }
+            return try await finish(action, answer: applied, before: attempt.before)
+        }
+        occurrenceAttempts[action.id] = nil
+        throw refusal
+    }
+
+    /// Records that the server stored `action`, and returns it with what its undo needs.
+    private func finish(_ action: OccurrenceAction, answer: OccurrenceAnswer, before: OccurrenceSnapshot) async throws
+        -> (OccurrenceAction, OccurrenceUndo)
+    {
+        occurrenceAttempts[action.id] = nil
         let now = clock.now()
         _ = try await store.write { tx in
             // Issue #75: the action has no op of its own; the server stored it.
@@ -378,9 +428,33 @@ extension LiveRepository {
         }
         let recordBefore = before.records[answer.id] ?? nil
         let undo = OccurrenceUndo(
-            seriesID: seriesID, series: before.series, answer: answer,
-            recordBefore: answer.id == seriesID ? nil : recordBefore)
+            seriesID: action.seriesID, series: before.series, answer: answer,
+            recordBefore: answer.id == action.seriesID ? nil : recordBefore)
         return (action, undo)
+    }
+
+    /// What became of a request that got no answer, looked up before Retry sends it again
+    /// (issue #10): pulls everything the server has and compares it with the series as it
+    /// was before the request.
+    ///
+    /// - Returns: What the request wrote, as the answer it would have had. `nil` when the
+    ///   series still has the due date and the completion of then, down to their clocks:
+    ///   every action writes one of the two, so the request never arrived and may be sent.
+    /// - Throws: ``CommandError/occurrenceMoved(_:)`` when the series changed in another way,
+    ///   also when it is back on the action's date, for example after an undo on another
+    ///   device: the server would then apply the action a second time. The attempt is kept,
+    ///   so the same action is never sent again. The sync run's ``AppError`` while not
+    ///   everything was pulled.
+    private func settled(_ attempt: OccurrenceAttempt) async throws -> OccurrenceAnswer? {
+        guard case .completed = try await syncEngine.syncForOccurrence() else {
+            throw syncEngine.currentActivity.lastError ?? AppError.offline
+        }
+        if let applied = try await appliedEarlier(attempt.action, before: attempt.before) { return applied }
+        let current = try await snapshot(of: attempt.action.seriesID)
+        guard current.seriesDue == attempt.before.seriesDue,
+            current.seriesCompletion == attempt.before.seriesCompletion
+        else { throw CommandError.occurrenceMoved(attempt.action.seriesID) }
+        return nil
     }
 
     /// `action` once its series can be acted on: the series as stored, and its unsent
@@ -455,17 +529,36 @@ extension LiveRepository {
         }
     }
 
-    /// After `not_an_occurrence` for a repeated request, and a pull: what the first request
-    /// wrote, as the answer it would have had, or `nil` when the store shows nothing of
-    /// it. See the extension's notes, "A lost answer".
+    /// After a complete pull: what an earlier request of `action` wrote, as the answer it
+    /// would have had, or `nil` when the store shows nothing of it. See the extension's
+    /// notes, "A lost answer".
     private func appliedEarlier(_ action: OccurrenceAction, before: OccurrenceSnapshot) async throws
         -> OccurrenceAnswer?
     {
         if let record = try await ownRecord(action, before: before) {
             return OccurrenceAnswer(id: record, fields: [:])
         }
-        guard action.kind == .skip, try await seriesSkipped(action, before: before) else { return nil }
-        return OccurrenceAnswer(id: action.seriesID, fields: [:])
+        let applied =
+            switch action.kind {
+            case .complete: try await seriesEnded(action, before: before)
+            case .skip: try await seriesSkipped(action, before: before)
+            }
+        return applied ? OccurrenceAnswer(id: action.seriesID, fields: [:]) : nil
+    }
+
+    /// `true` when the store shows that the completion ended the series: "at the end
+    /// condition the series completes instead and no record is written". The series is still
+    /// on the action's date, and a REST write (device `server:…`) gave it the action's
+    /// completion time, which it did not have before.
+    private func seriesEnded(_ action: OccurrenceAction, before: OccurrenceSnapshot) async throws -> Bool {
+        let at = JSONValue.number(Double(JSONCoding.milliseconds(action.at)))
+        return try await store.write { tx in
+            guard let series = try WriteSafety.current(action.seriesID, in: tx), series.due?.date == action.date,
+                let completed = try tx.fieldRegister(.task(action.seriesID), field: "completed_at")
+            else { return false }
+            return completed.device.hasPrefix("server:") && Self.json(completed.value) == at
+                && Self.json(before.seriesCompletion?.value) != at
+        }
     }
 
     /// The live record of the action's date that holds the action's completion time and did
@@ -491,14 +584,19 @@ extension LiveRepository {
     /// later and was written by the server for a REST request (device `server:…`,
     /// docs/server-contract.md, "What comes back through sync") after the due it had, and
     /// no live record of the series is on that date.
+    ///
+    /// A rule that repeats after completion is skipped "as if completed today", the server's
+    /// today. An occurrence skipped ahead of its date can therefore move the series to an
+    /// earlier date, so any other date the server wrote counts.
     private func seriesSkipped(_ action: OccurrenceAction, before: OccurrenceSnapshot) async throws -> Bool {
         guard let earlier = before.seriesDue, Self.dueDate(earlier.value) == action.date else { return false }
         return try await store.write { tx in
             guard let series = try WriteSafety.current(action.seriesID, in: tx), series.isRecurring,
                 !series.isCompleted, !series.isDeleted,
                 let due = try Self.register(of: action.seriesID, field: "due", in: tx),
-                due.device.hasPrefix("server:"), due.wins(over: earlier),
-                let date = Self.dueDate(due.value), date > action.date
+                due.device.hasPrefix("server:"), due.wins(over: earlier), let date = Self.dueDate(due.value),
+                date > action.date
+                    || (date < action.date && series.serverFacts.recurrence.map(Self.repeatsAfterCompletion) == true)
             else { return false }
             return try Self.liveRecords(of: action.seriesID, on: action.date, in: tx).isEmpty
         }
@@ -506,10 +604,13 @@ extension LiveRepository {
 
     // MARK: - Undo
 
-    private func writeUndo(_ undo: OccurrenceUndo) async throws -> CommandID {
+    private func writeUndo(_ undo: OccurrenceUndo, of id: CommandID) async throws -> CommandID {
         if !(try await isPulled(undo)) {
-            try await syncEngine.syncForOccurrence()
-            guard try await isPulled(undo) else { throw syncEngine.currentActivity.lastError ?? AppError.offline }
+            let outcome = try await syncEngine.syncForOccurrence()
+            if !(try await isPulled(undo)) {
+                guard outcome == .completed else { throw syncEngine.currentActivity.lastError ?? AppError.offline }
+                try await checkChangedSince(undo, of: id)
+            }
         }
         let undoID = CommandID.generate()
         let now = clock.now()
@@ -540,6 +641,26 @@ extension LiveRepository {
             let values = try Self.values(of: undo.answer.id, fields: fields, in: tx)
             return fields.allSatisfy { Self.json(values[$0] ?? nil) == (undo.answer.fields[$0] ?? .null) }
         }
+    }
+
+    /// Everything was pulled, and the store does not hold what the server answered: another
+    /// change replaced it since. That is no missing connection (issue #10).
+    ///
+    /// Returns when the undo is still right: the skipped series only moved on from the date it
+    /// got. Its dates go back then, as with the undo of a completion, and the occurrences done
+    /// meanwhile keep their records, so the server passes over their dates.
+    ///
+    /// - Throws: ``CommandError/alreadyUndone(_:)`` when the completion (or a habit's skip) was
+    ///   taken back or replaced elsewhere: its record may hold newer work, so it is not trashed.
+    ///   ``CommandError/occurrenceMoved(_:)`` when the series ended after the skip, or was moved
+    ///   after this action ended it.
+    private func checkChangedSince(_ undo: OccurrenceUndo, of id: CommandID) async throws {
+        let answered = undo.answer.fields["completed_at"] ?? .null
+        let current = try await store.write { tx in
+            Self.json(try Self.values(of: undo.answer.id, fields: ["completed_at"], in: tx)["completed_at"] ?? nil)
+        }
+        if current != answered, answered != .null { throw CommandError.alreadyUndone(id) }
+        guard current == answered, answered == .null else { throw CommandError.occurrenceMoved(undo.seriesID) }
     }
 
     /// The ops of an undo, in one batch.

@@ -171,6 +171,19 @@ struct LiveSeriesRepairTests {
         #expect(try await h.outbox().isEmpty)
     }
 
+    @Test("The dates of the piece that continues a split series are not taken", arguments: StoreKind.allCases)
+    func continuingPiece(kind: StoreKind) async throws {
+        let h = try await seriesOnServer(kind, rule: "every week until 2026-03-11", next: [])
+        h.server.update { $0.continuingPieces["series"] = ("piece", [Self.today.adding(days: 7)]) }
+        seedRecordOfToday(in: h)
+
+        await h.repository.refresh()
+
+        #expect(reads(h).count == 1)
+        #expect(try await h.task("series")?.due?.date == Self.today, "the series would repeat next to its later piece")
+        #expect(try await h.outbox().isEmpty)
+    }
+
     @Test(
         "Complete and Skip repair the series first and name the date it moved to",
         arguments: StoreKind.allCases, [OccurrenceAction.Kind.complete, .skip])

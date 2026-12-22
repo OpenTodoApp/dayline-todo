@@ -237,8 +237,8 @@ public actor LiveRepository: Repository {
     /// Occurrence actions whose request failed without an answer, by the action's ID, for
     /// Retry (issue #223): the first attempt may have been applied.
     var occurrenceAttempts: [CommandID: OccurrenceAttempt] = [:]
-    /// The occurrences that a completion naming them is being performed for, with that
-    /// completion's ID (C-3, ``takeOccurrence(of:)``).
+    /// The occurrences that a completion naming them or a skip is being performed for, with
+    /// that command's ID (C-3, ``takeOccurrence(of:)``).
     var completingOccurrences: [CompletingOccurrence: CommandID] = [:]
     /// Repairs of series that stood on a recorded date (issue #223,
     /// LiveRepository+SeriesRepair.swift).

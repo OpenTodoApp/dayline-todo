@@ -191,12 +191,17 @@ extension LiveRepository {
         guard let series = try WriteSafety.current(id, in: tx), let rule = series.serverFacts.recurrence,
             !series.isCompleted, !series.isDeleted, series.serverFacts.seriesID == nil, let due = series.due
         else { return nil }
-        // "every <pattern> [after completion] [until …|for N times]": a fixed word, not the grammar.
-        if rule.lowercased().contains("after completion") { return nil }
+        if repeatsAfterCompletion(rule) { return nil }
         if try Team(me: nil, memberships: TeamDirectory.read(tx)).isReadOnly(series) { return nil }
         if try tx.pendingOps(.entity(.task(id)), limit: nil).contains(where: { !$0.status.isRejected }) { return nil }
         return try WriteSafety.isException(of: series, on: due.date, in: tx, lineage: lineage, recordLinks: recordLinks)
             ? series : nil
+    }
+
+    /// `true` for a rule that repeats after completion. "every <pattern> [after completion]
+    /// [until …|for N times]": a fixed word, not the grammar.
+    static func repeatsAfterCompletion(_ rule: String) -> Bool {
+        rule.lowercased().contains("after completion")
     }
 
     private static func string(_ value: Data) -> String? {

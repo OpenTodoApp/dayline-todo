@@ -88,4 +88,38 @@ struct CompletingAnOccurrenceTwiceTests {
         #expect(left.failure == nil && right.failure == nil, "No error banner in either window")
         #expect(left.completionFeedbackCount + right.completionFeedbackCount == 1)
     }
+
+    @Test(
+        "While one window's skip is being sent, another window's skip or completion of the occurrence is dropped",
+        arguments: OccurrenceAction.Kind.allCases)
+    func secondWindowDuringSkip(second: OccurrenceAction.Kind) async throws {
+        let (h, seen) = try await seriesShown()
+        let transport = HeldOccurrences(server: h.server)
+        let repository = h.repository(transport: transport)
+        await repository.refresh()
+        func window() -> UndoCoordinator {
+            UndoCoordinator(repository: repository, toastDuration: .seconds(60), now: { h.clock.now })
+        }
+        let left = window()
+        let right = window()
+        await transport.hold.arm()
+        let first = Task { await left.skip(seen) }
+        try await transport.hold.reached()
+
+        let stored =
+            switch second {
+            case .skip: await right.skip(seen)
+            case .complete: await right.toggleCompletion(of: seen, playsFeedback: true)
+            }
+        await transport.hold.release()
+
+        #expect(await first.value)
+        #expect(!stored)
+        let actions = h.server.requests.filter { $0.contains("/occurrences/") }
+        #expect(actions == ["POST /api/v1/tasks/series/occurrences/2026-03-11/skip"])
+        #expect(try await h.task("series")?.due == .allDay(Self.nextWeek))
+        #expect(left.failure == nil && right.failure == nil, "No error banner in either window")
+        #expect(right.toast == nil, "and only one step to undo")
+        #expect(await repository.completingOccurrences.isEmpty)
+    }
 }

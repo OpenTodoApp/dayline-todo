@@ -339,8 +339,8 @@ public struct WriteFailure: Identifiable, Hashable, Sendable {
 /// server would complete or skip the next occurrence too, or refuse the change, and the
 /// failure banner would blame the user for a change that was made. Each window has a
 /// coordinator of its own, so two windows completing the same occurrence at once both get
-/// past these checks; every completion names the occurrence the screen showed
-/// (``Command/occurrence``), and the repository drops the second one
+/// past these checks; every completion and skip names the occurrence the screen showed
+/// (``Command/occurrence``, `OccurrenceAction.date`), and the repository drops the second one
 /// (``CommandError/occurrenceMoved(_:)``, C-3b). That drop keeps no failure either.
 @Observable
 @MainActor
@@ -850,7 +850,9 @@ public final class UndoCoordinator {
         }
     }
 
-    /// Sends an occurrence action and offers to undo it, like ``perform(_:action:playsCompletionFeedback:)``.
+    /// Sends an occurrence action and offers to undo it, like
+    /// ``perform(_:action:playsCompletionFeedback:)``. One the repository drops
+    /// (``CommandError/occurrenceMoved(_:)``) keeps no failure either.
     @discardableResult
     public func act(_ occurrence: OccurrenceAction, action: UndoAction) async -> Bool {
         do {
@@ -861,6 +863,8 @@ public final class UndoCoordinator {
             await offer(id, action)
             return true
         } catch is CancellationError {
+            return false
+        } catch CommandError.occurrenceMoved {
             return false
         } catch {
             failure = WriteFailure(reason: Self.reason(for: error), operation: .occurrence(occurrence, action))
