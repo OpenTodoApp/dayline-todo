@@ -85,25 +85,16 @@ struct HeldSnoozes {
         files?.save(held, of: account)
     }
 
-    /// The snoozes of `account` to schedule again: still ahead of `now`, and about a reminder
-    /// that `snapshot` still has for the same task and firing time and that still fires
-    /// (``ReminderSelection/fires(_:task:projects:)``). A completed task, a dismissed or moved
-    /// reminder and an occurrence that is over are left out.
+    /// The snoozes of `account` to schedule again: still ahead of `now`, and still right by
+    /// what `snapshot` holds (``SnoozeCheck``).
     func returning(
         to account: AccountID?, in snapshot: ReminderSnapshot, now: Date, showsTitles: Bool,
         moves: ReminderMovePolicy?
     ) -> [SnoozedReminderRequest] {
         guard let account, let held = entries[account] else { return [] }
-        let tasks = Dictionary(snapshot.tasks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let projects = Dictionary(snapshot.projects.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        return snapshot.reminders.compactMap { reminder in
-            guard let entry = held[reminder.id], entry.taskID == reminder.taskID, entry.untilDate > now,
-                let due = ReminderSelection.dueReminder(
-                    reminder, task: tasks[reminder.taskID], projects: projects, moves: moves)
-            else { return nil }
-            let request = ReminderNotificationRequest(due, showsTitles: showsTitles, account: account)
-            guard request.fireAtMilliseconds == entry.remindedAt else { return nil }
-            return SnoozedReminderRequest(reminder: request, fireAt: entry.untilDate)
+        let check = SnoozeCheck(snapshot, account: account, showsTitles: showsTitles, moves: moves)
+        return held.values.filter { $0.untilDate > now }.sorted { $0.reminderID < $1.reminderID }.compactMap {
+            check.snooze(of: $0.reminderID, taskID: $0.taskID, remindedAt: $0.remindedAt, until: $0.untilDate)
         }
     }
 }

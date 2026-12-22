@@ -1,6 +1,6 @@
 # Reminder actions in 1.1
 
-Refs [#44](https://github.com/OpenTodoApp/dayline-todo/issues/44). This covers the buttons of time reminders on iPhone, iPad and Mac. Location reminders keep Done and Dismiss.
+Refs [#44](https://github.com/OpenTodoApp/dayline-todo/issues/44) and the reminder part of [#60](https://github.com/OpenTodoApp/dayline-todo/issues/60). This covers the buttons of time reminders on iPhone, iPad and Mac. Location reminders keep Done and Dismiss.
 
 ## Buttons
 
@@ -9,6 +9,8 @@ Refs [#44](https://github.com/OpenTodoApp/dayline-todo/issues/44). This covers t
 | Task that can be completed | Complete, Snooze 1 Hour, Snooze 10 Min, Tomorrow Morning, Open |
 | The same, and it can move to tomorrow | Complete, Snooze 1 Hour, Move to Tomorrow, Snooze 10 Min, Tomorrow Morning, Open |
 | Task that can't be completed here | Snooze 1 Hour, Snooze 10 Min, Tomorrow Morning, Open |
+
+A snoozed notification has the buttons that fit the time it shows again, not the time it was snoozed. A task due tomorrow gets Move to Tomorrow once tomorrow has come.
 
 Where the system has room for only two buttons it shows the first two. The app can't choose a different pair for the compact view.
 
@@ -22,17 +24,57 @@ Where the system has room for only two buttons it shows the first two. The app c
 
 Tomorrow Morning uses the calendar day. Move to Tomorrow uses the account's day: with a day start of 04:00, at 02:00 on Wednesday it still counts as Tuesday, and the task moves to Wednesday.
 
+## When a snooze is still right
+
+A snooze repeats one firing of one reminder. It stays while all of these hold:
+
+- The reminder still belongs to the same task and still fires at the time it was snoozed from.
+- The task is open, and the reminder is neither dismissed nor deleted.
+- The reminder's account is the open one.
+
+One rule covers pending snoozes and those remembered for a closed account. Before 1.1 a pending snooze only checked that its task was open. A task moved to another day then reminded twice: from the old snooze and at its new time.
+
+| Change | Effect on a pending snooze |
+| --- | --- |
+| Task completed or deleted, or its detail opened on this device | Removed |
+| Reminder dismissed, deleted or moved, here or on another device | Removed at the next sync the app takes in |
+| Repeating task went on to its next occurrence | Removed. The next occurrence has its own reminder |
+| Title, project, due date shown, or the right to edit changed | Written again with the new text and buttons, at the same time |
+| Task can't be read on this device | Kept as it is. Its state is unknown, so the user's choice counts |
+
+The snooze buttons follow the same rule. If the reminder was moved, dismissed or deleted since its notification appeared, no snooze is scheduled.
+
+A snooze whose time has come is not written again, because the system would show it twice.
+
 ## Snoozes and switching accounts
 
 Only the open account's notifications are scheduled. When you switch to another account that stays signed in on this device, the app removes the pending snoozes of the account that closes and remembers them: the task and reminder IDs, the reminder's time and the snoozed time, without the title or project. While the account is closed, its snoozes don't show.
 
-When the account opens again, a snooze is scheduled at its original time if that time is still ahead and the reminder still belongs to the same open task and fires at the same time. The title, project and buttons are read again from the account's data. A snooze that no longer fits is dropped without a notification.
+When the account opens again, a snooze is scheduled at its original time if that time is still ahead and the snooze is still right by the rule above. The title, project and buttons are read again from the account's data. A snooze that no longer fits is dropped without a notification.
+
+### Order of changes
+
+A launch and an account switch remove all reminder notifications and then schedule the open account's. Snoozing from a notification and opening a task now wait their turn behind that work:
+
+- A snooze button that starts the app is scheduled after the launch has cleaned up, so the cleanup can't take it away.
+- A snooze that is being scheduled when the account changes is remembered for its own account. If that account signs out, the snooze is dropped.
+- Opening a task during the launch also removes a snooze that the launch is about to bring back.
+
+### Why other accounts stay silent
+
+Reminders of accounts that are not open are neither scheduled nor synced in the background. This is deliberate:
+
+- A notification of a closed account would show that account's task on the Lock Screen while another one is in use.
+- Its buttons would have to write to an account that isn't open.
+- Without a sync, the app can't know whether the reminder was completed or moved on another device. A schedule left behind would go stale.
+
+The cost is that a reminder or snooze whose time passes while its account is closed does not show later. A reminder that fired is still listed under the bell when the account opens. A snooze is not, because it exists only on this device.
 
 ### After a restart
 
 Remembered snoozes survive a restart of the app. They are in `Notifications/held-snoozes.json` in the account's own data folder, next to its database: readable only after the first unlock on iPhone and iPad, not part of backups, and never sent to the server. The file is written before the notifications are removed and deleted once the snoozes are scheduled again. A damaged file counts as empty.
 
-A pending snooze of the open account goes the same way: a launch removes all reminder notifications, so it is remembered first and scheduled again after the check above.
+A pending snooze of the open account goes the same way: a launch removes all reminder notifications, so it is remembered first and scheduled again after the check above. The same happens when titles have to disappear because an encrypted account opens.
 
 | Event | Remembered snoozes |
 | --- | --- |
@@ -52,10 +94,21 @@ All of these must hold:
 - The task is open, does not repeat and is not an occurrence of a repeating task.
 - It is due today or earlier. A later due date would move closer.
 - The user may write in its project.
-- The reminder is relative to the due date, so it moves along and fires again tomorrow. Fixed-time and deadline reminders would stay where they are, so they don't offer it.
+- The reminder is relative to the due date, so it moves along. Fixed-time and deadline reminders would stay where they are, so they don't offer it.
+- The reminder's distance to the due date is known on this device. Without it the change would be refused after the confirmation.
+- The reminder's new time is still ahead. See [Before the day start](#before-the-day-start).
 - A due time in another time zone uses a zone this device knows.
 
 The buttons are chosen when the notification is scheduled, so the rules are checked again when the button is used.
+
+### Before the day start
+
+Before the account's day start, tomorrow is the calendar's today. With a day start of 04:00, a task due at 01:30 and moved at 02:00 would be due at 01:30 the same night. That is half an hour ago, so it would never remind again. The button is not offered then. The same goes for a reminder set so long before the due time that its new time has passed too, for example two days before.
+
+## Time zones
+
+- **Snoozes** are fixed moments, like the server's reminder times. Tomorrow Morning means 09:00 in the zone the device is in when you tap it. After a flight it shows at the same moment, not at 09:00 local time. The due time in its text is written again for the new zone.
+- **Move to Tomorrow** keeps the task's own time and zone. Whether the task is due today or earlier is judged by the day it falls on here. A zone change between the button and the confirmation can change tomorrow. The question then writes nothing and says so.
 
 ## From the button to the change
 
@@ -75,6 +128,10 @@ Dayline does not mark reminders as Time Sensitive, and this change adds no entit
 ## Known gaps
 
 - **Watch.** The Watch mirrors the iPhone's buttons. Move to Tomorrow opens an app, so watchOS may hand it to the Watch app, which ignores it: nothing is written and nothing is shown. Hiding the button or opening the task there needs a change to the Watch app.
+- **Outdated notifications.** Snoozing one whose reminder was moved, dismissed or deleted does nothing and doesn't say so. A follow-up needs new text in all languages.
+- **Snoozing while the account closes.** If the account closes in the moment the app still reads the task, the snooze is lost.
+- **Buttons after a changed setting.** A new day start or project role reaches notifications that are already scheduled only at the next replan. The rules are checked again when the button is used, so nothing wrong is written.
+- **Notification Center after a launch.** Every launch removes the reminders already delivered, also those of the same account and when a button started the app. They stay under the bell. 1.1 does not change this.
 - **Cancel.** The system removes a notification when one of its buttons is used, so Cancel does not bring it back. The task keeps its due date.
 - **Concurrent edits.** The write transaction checks the reviewed schedule, task state and relative reminder again. A conflicting sync leaves the newer data intact, including on Retry.
 - **Untracked sheets.** The question may be delayed or not appear if the app opens under a sheet that doesn't report itself to the window.

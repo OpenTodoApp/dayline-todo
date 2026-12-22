@@ -51,6 +51,8 @@ final class FakeNotificationCenter: ReminderNotificationCenter {
     let state = Mutex(State())
     /// Awaited before a snooze is added, as the system takes its time.
     let beforeSnooze = Mutex<(@Sendable () async -> Void)?>(nil)
+    /// Awaited before every reminder notification is removed.
+    let beforeRemoveAll = Mutex<(@Sendable () async -> Void)?>(nil)
 
     init(authorization: ReminderAuthorization = .authorized, answer: Bool = true) {
         state.withLock { state in
@@ -128,6 +130,8 @@ final class FakeNotificationCenter: ReminderNotificationCenter {
     }
 
     func removeAllReminders() async {
+        let hold = beforeRemoveAll.withLock { $0 }
+        await hold?()
         state.withLock { state in
             state.calls.append("removeAll")
             state.pending = [:]
@@ -175,12 +179,19 @@ final class FakeReminderSource: ReminderSource {
     private let state: Mutex<(snapshot: ReminderSnapshot, reads: Int, revision: UInt64)>
 
     private let firstReadGate: AsyncStream<Void>?
+    private let moves: ReminderMovePolicy?
     private let changes = AsyncStream.makeStream(of: Void.self, bufferingPolicy: .bufferingNewest(1))
 
-    init(_ snapshot: ReminderSnapshot = ReminderSnapshot(), firstReadGate: AsyncStream<Void>? = nil) {
+    init(
+        _ snapshot: ReminderSnapshot = ReminderSnapshot(), firstReadGate: AsyncStream<Void>? = nil,
+        moves: ReminderMovePolicy? = nil
+    ) {
         state = Mutex((snapshot, 0, 0))
         self.firstReadGate = firstReadGate
+        self.moves = moves
     }
+
+    func reminderMovePolicy() async -> ReminderMovePolicy? { moves }
 
     var reads: Int { state.withLock { $0.reads } }
 
@@ -188,16 +199,19 @@ final class FakeReminderSource: ReminderSource {
 
     func reminderChanges() -> AsyncStream<Void> { changes.stream }
 
-    /// Tasks whose snoozed notifications are stale (completed or gone); any other task's
-    /// status is unknown, so its snooze is kept.
-    private let closed = Mutex<Set<TaskID>>([])
+    /// The tasks that can be read, and whether they are open. Any other task's status is
+    /// unknown, so its snooze is kept.
+    private let readable = Mutex<[TaskID: Bool]>([:])
 
-    func closeForSnooze(_ id: TaskID) {
-        closed.withLock { _ = $0.insert(id) }
+    /// The task of a snooze is completed or gone.
+    func closeForSnooze(_ id: TaskID) { readForSnooze(id, isOpen: false) }
+
+    func readForSnooze(_ id: TaskID, isOpen: Bool) {
+        readable.withLock { $0[id] = isOpen }
     }
 
     func isTaskOpenForSnooze(_ id: TaskID) async -> Bool? {
-        closed.withLock { $0.contains(id) } ? false : nil
+        readable.withLock { $0[id] }
     }
 
     func set(_ snapshot: ReminderSnapshot) {

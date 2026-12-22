@@ -80,7 +80,8 @@ final class AppReminders {
         // A follow-up says why Complete or Done wrote nothing (issue #239). After a button
         // the queue is read again: a snooze takes a slot of the system's 64 (finding D-7).
         let responses = ReminderResponseHandler(
-            center: center, reschedule: { await coordinator.rescheduleNow(reconcileSince: .now) },
+            center: center, serialized: { await coordinator.serialized($0) },
+            reschedule: { await coordinator.rescheduleNow(reconcileSince: .now) },
             followUps: UserNotificationFollowUpPoster(),
             showsTitles: { settings.preferences.showsTitles && titleGate.showsTitles })
         self.responses = responses
