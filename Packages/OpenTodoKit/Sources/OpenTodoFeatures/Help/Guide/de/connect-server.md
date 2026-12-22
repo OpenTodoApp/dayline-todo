@@ -35,6 +35,14 @@ Nur der ausgewählte Server kann dich benachrichtigen. Erinnerungen der anderen 
 
 Du kannst jedem Server einen eigenen Namen geben. Diese Namen bleiben auf diesem Gerät und ändern nichts auf dem Server.
 
+Unter „Kombinierte Listen“ siehst du Aufgaben mehrerer Server zusammen. Du öffnest sie in der Seitenleiste oder, wenn Dayline Tabs zeigt, unter „Projekte“. Dafür brauchst du mindestens zwei Server, und das ausgewählte Konto darf keine Verschlüsselung verwenden. Verschlüsselte Konten erscheinen dort nie. Verlangt ein Server eine neue Anmeldung, bleiben seine Aufgaben verborgen, bis du ihn auswählst und dich erneut anmeldest.
+
+Wähle eine Liste wie „Eingang“ oder „Demnächst“ oder suche nach einer Aufgabe. „Neue Ansicht“ sichert eine Auswahl von Arbeitsbereichen unter einem eigenen Namen. Solange diese Ansicht ausgewählt ist, umfassen Listen und Suche nur diese Arbeitsbereiche. Ansichten bleiben auf diesem Gerät.
+
+Nicht ausgewählte Server sind als „Lokale Kopie“ gekennzeichnet, mit dem Zeitpunkt ihrer letzten Synchronisierung. „Aktualisieren“ liest diese Kopien neu ein, fragt aber die Server nicht ab. Öffnest du eine Aufgabe eines anderen Servers, wechseln alle Fenster zu diesem Server. Er wird dann synchronisiert.
+
+Um eine Aufgabe hinzuzufügen, wähle „Neue Aufgabe“ und dann Server und Arbeitsbereich. Hast du einen Standard festgelegt oder wird nur ein Arbeitsbereich angezeigt, öffnet sich die Schnelleingabe direkt dafür. Auch beim Hinzufügen auf einem anderen Server wechseln alle Fenster. Prüfe oben den Server und den Arbeitsbereich, bevor du schreibst. Ändern kannst du sie nur, solange die Schnelleingabe leer ist.
+
 ## Abmelden
 
 Um ein Konto zu entfernen, wähle seinen Server aus und lass wartende Änderungen synchronisieren. Wähle dann **Abmelden …** unter **Einstellungen** › **Konto & Server**. Nur dieses Konto und seine Kopie auf diesem Gerät werden entfernt. Deine Aufgaben bleiben auf dem Server, und deine anderen Server bleiben verbunden. Sind noch Änderungen nicht gesendet, warnt dich Dayline vorher.

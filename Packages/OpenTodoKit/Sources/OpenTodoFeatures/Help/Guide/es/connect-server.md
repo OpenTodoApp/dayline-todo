@@ -35,6 +35,14 @@ Solo el servidor seleccionado puede enviarte notificaciones. Los recordatorios d
 
 Puedes dar a cada servidor un nombre propio. Estos nombres se quedan en este dispositivo y no cambian nada en el servidor.
 
+En “Listas combinadas” ves juntas las tareas de varios servidores. Se abre desde la barra lateral, o desde “Proyectos” cuando Dayline muestra pestañas. Necesitas al menos dos servidores, y la cuenta seleccionada no puede usar cifrado. Las cuentas cifradas nunca aparecen. Si un servidor requiere un nuevo inicio de sesión, sus tareas permanecen ocultas hasta que lo selecciones y vuelvas a iniciar sesión.
+
+Elige una lista, como “Entrada” o “Próximo”, o busca una tarea. “Nueva vista” guarda una selección de espacios de trabajo con el nombre que quieras. Mientras esa vista está seleccionada, las listas y la búsqueda abarcan solo esos espacios de trabajo. Las vistas se quedan en este dispositivo.
+
+Los servidores no seleccionados aparecen como “Copia local” con la hora de su última sincronización. “Actualizar” vuelve a leer esas copias, pero no contacta con los servidores. Al abrir una tarea de otro servidor, todas las ventanas cambian a ese servidor, que entonces se sincroniza.
+
+Para añadir una tarea, elige “Nueva tarea” y luego un servidor y un espacio de trabajo. Si has definido un destino por omisión o solo se muestra un espacio de trabajo, el Añadido rápido se abre directamente ahí. Al añadir en otro servidor también cambian todas las ventanas. Antes de escribir, comprueba el servidor y el espacio de trabajo en la parte superior. Solo puedes cambiarlos mientras el Añadido rápido está vacío.
+
 ## Cierra sesión
 
 Para eliminar una cuenta, selecciona su servidor y deja que se sincronicen los cambios pendientes. Después, elige **Cerrar sesión…** en **Ajustes** › **Cuenta y servidor**. Solo se eliminan esta cuenta y su copia en este dispositivo. Tus tareas se quedan en el servidor y tus demás servidores siguen conectados. Si hay cambios sin enviar, Dayline te avisa antes.

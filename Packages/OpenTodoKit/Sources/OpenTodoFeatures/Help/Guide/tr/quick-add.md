@@ -12,6 +12,8 @@ Bir görevi söyleyeceğiniz gibi yazın. Dayline tarihi, saati, önceliği, yin
 
 Nerede başladığınız önemlidir. Bir projede görev o projeye gider. **Bugün** ve **Yaklaşan** günü belirler. Geri kalan her şey **Gelen Kutusu**’na gider.
 
+Birden fazla sunucu eklediyseniz ve geçerli hesabınız şifreli değilse Hızlı Ekle’nin üstündeki bir menü, görevin sunucusunu ve çalışma alanını gösterir. Yazmaya başlamadan önce bunu kontrol edin. Yalnızca Hızlı Ekle boşken değiştirebilirsiniz. Başka bir sunucu seçerseniz Dayline o sunucuya geçer.
+
 ## Dayline’ın anladığı sözcükler
 
 | Ne istiyorsunuz | Ne yazmalısınız |

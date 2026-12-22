@@ -12,6 +12,8 @@ Scrivi un’attività come la diresti. Dayline trova data, ora, priorità, ripet
 
 Conta da dove inizi. In un progetto, l’attività va in quel progetto. **Oggi** e **In programma** impostano il giorno. Tutto il resto va in **In arrivo**.
 
+Se hai aggiunto più server e il tuo account attuale non è crittografato, un menu in alto nell’aggiunta rapida mostra il server e lo spazio di lavoro dell’attività. Controllalo prima di scrivere. Puoi cambiarlo solo finché l’aggiunta rapida è vuota. Se scegli un altro server, Dayline passa a quello.
+
 ## Le parole che Dayline capisce
 
 | Cosa vuoi | Cosa scrivi |

@@ -12,6 +12,8 @@ Wpisz zadanie tak, jak mówisz o nim na głos. Dayline znajduje datę, godzinę,
 
 Liczy się to, gdzie zaczynasz. W projekcie zadanie trafia do tego projektu. **Dzisiaj** i **Nadchodzące** ustawiają dzień. Wszystko inne trafia na listę **Skrzynka odbiorcza**.
 
+Jeśli masz kilka serwerów, a Twoje bieżące konto nie jest zaszyfrowane, menu u góry szybkiego dodawania pokazuje serwer i obszar roboczy zadania. Sprawdź je, zanim zaczniesz pisać. Możesz je zmienić tylko wtedy, gdy szybkie dodawanie jest puste. Po wybraniu innego serwera Dayline przełączy się na niego.
+
 ## Słowa, które Dayline rozumie
 
 | Czego chcesz | Co wpisać |

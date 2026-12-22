@@ -12,6 +12,8 @@ Escribe una tarea como la dirías. Dayline encuentra la fecha, la hora, la prior
 
 Importa dónde empiezas. En un proyecto, la tarea va a ese proyecto. **Hoy** y **Próximo** fijan el día. Todo lo demás va a la **Entrada**.
 
+Si has añadido varios servidores y tu cuenta actual no está cifrada, un menú en la parte superior del Añadido rápido muestra el servidor y el espacio de trabajo de la tarea. Compruébalo antes de escribir. Solo puedes cambiarlo mientras el Añadido rápido está vacío. Si eliges otro servidor, Dayline cambia a él.
+
 ## Palabras que Dayline entiende
 
 | Lo que quieres | Lo que escribes |

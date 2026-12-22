@@ -12,6 +12,8 @@ Tapez une tâche comme vous la diriez. Dayline repère la date, l’heure, la pr
 
 L’endroit où vous commencez compte. Dans un projet, la tâche va dans ce projet. **Aujourd’hui** et **À venir** fixent le jour. Tout le reste va dans la **Boîte de réception**.
 
+Si vous avez ajouté plusieurs serveurs et que votre compte actuel n’est pas chiffré, un menu en haut de l’ajout rapide indique le serveur et l’espace de travail de la tâche. Vérifiez-le avant la saisie. Vous ne pouvez le modifier que tant que l’ajout rapide est vide. Si vous choisissez un autre serveur, Dayline passe à celui-ci.
+
 ## Les mots que Dayline comprend
 
 | Ce que vous voulez | Ce que vous tapez |

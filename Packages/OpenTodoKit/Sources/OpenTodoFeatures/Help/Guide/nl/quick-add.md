@@ -12,6 +12,8 @@ Typ een taak zoals je haar zou zeggen. Dayline vindt de datum, tijd, prioriteit,
 
 Waar je begint, maakt uit. In een project komt de taak in dat project. **Vandaag** en **Binnenkort** stellen de dag in. Al het andere gaat naar de **Inbox**.
 
+Heb je meerdere servers toegevoegd en is je huidige account niet versleuteld, dan toont een menu bovenaan Snel toevoegen de server en werkruimte voor de taak. Controleer dit voordat je typt. Je kunt het alleen wijzigen zolang Snel toevoegen leeg is. Kies je een andere server, dan schakelt Dayline daarnaar over.
+
 ## Woorden die Dayline begrijpt
 
 | Wat je wilt | Wat je typt |

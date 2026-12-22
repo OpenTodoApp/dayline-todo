@@ -35,6 +35,14 @@ Yalnızca seçili sunucu size bildirim gönderebilir. Diğer sunucularınızın 
 
 Her sunucuya kendi istediğiniz adı verebilirsiniz. Bu adlar bu aygıtta kalır ve sunucuda hiçbir şeyi değiştirmez.
 
+“Birleşik Listeler” birden fazla sunucudaki görevleri bir arada gösterir. Kenar çubuğundan ya da Dayline sekmeleri gösterdiğinde “Projeler”den açın. En az iki sunucu gerekir ve seçili hesap şifreleme kullanmamalıdır. Şifreli hesaplar burada hiçbir zaman görünmez. Bir sunucu yeniden giriş istiyorsa, onu seçip yeniden giriş yapana kadar görevleri gizli kalır.
+
+“Gelen Kutusu” veya “Yaklaşan” gibi bir liste seçin ya da bir görev arayın. “Yeni Görünüm”, seçtiğiniz çalışma alanlarını kendi verdiğiniz bir adla kaydeder. Bu görünümü kullanırken listeler ve arama yalnızca o çalışma alanlarını kapsar. Görünümler bu aygıtta kalır.
+
+Seçili olmayan sunucular, son eşzamanlama zamanıyla birlikte “Yerel kopya” olarak gösterilir. “Yenile” bu kopyaları yeniden okur ama sunuculara bağlanmaz. Başka bir sunucudaki görevi açtığınızda tüm pencereler o sunucuya geçer ve o sunucu eşzamanlanır.
+
+Görev eklemek için “Yeni Görev”i, ardından sunucuyu ve çalışma alanını seçin. Bir varsayılan belirlediyseniz veya yalnızca bir çalışma alanı gösteriliyorsa Hızlı Ekle doğrudan orada açılır. Başka bir sunucuya eklemek de tüm pencereleri değiştirir. Yazmaya başlamadan önce üstteki sunucuyu ve çalışma alanını kontrol edin. Bunları yalnızca Hızlı Ekle boşken değiştirebilirsiniz.
+
 ## Çıkış yapın
 
 Bir hesabı kaldırmak için sunucusunu seçin ve bekleyen değişikliklerin eşzamanlanmasını bekleyin. Ardından **Ayarlar** › **Hesap ve Sunucu** altında **Çıkış Yap…**’ı seçin. Yalnızca bu hesap ve bu aygıttaki kopyası kaldırılır. Görevleriniz sunucuda kalır, diğer sunucularınız bağlı kalır. Gönderilmemiş değişiklikler varsa Dayline önce sizi uyarır.

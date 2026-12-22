@@ -35,6 +35,14 @@ Tylko wybrany serwer może wysyłać powiadomienia. Przypomnienia z pozostałych
 
 Każdemu serwerowi możesz nadać własną nazwę. Te nazwy pozostają na tym urządzeniu i niczego nie zmieniają na serwerze.
 
+„Połączone listy” pokazują razem zadania z kilku serwerów. Otworzysz je na pasku bocznym albo w sekcji „Projekty”, gdy Dayline pokazuje karty. Potrzebujesz co najmniej dwóch serwerów, a wybrane konto nie może używać szyfrowania. Zaszyfrowane konta nigdy się tam nie pojawiają. Jeśli serwer wymaga ponownego logowania, jego zadania pozostają ukryte, dopóki go nie wybierzesz i nie zalogujesz się ponownie.
+
+Wybierz listę, na przykład „Skrzynka odbiorcza” lub „Nadchodzące”, albo znajdź zadanie. „Nowy widok” zachowuje wybrane obszary robocze pod Twoją własną nazwą. Gdy ten widok jest wybrany, listy i wyszukiwanie obejmują tylko te obszary robocze. Widoki pozostają na tym urządzeniu.
+
+Serwery, które nie są wybrane, mają oznaczenie „Kopia lokalna” i czas ostatniej synchronizacji. „Odśwież” ponownie odczytuje te kopie, ale nie łączy się z serwerami. Gdy otworzysz zadanie z innego serwera, wszystkie okna przełączą się na ten serwer, a on zacznie się synchronizować.
+
+Aby dodać zadanie, wybierz „Nowe zadanie”, a potem serwer i obszar roboczy. Jeśli masz ustawione domyślne miejsce lub widać tylko jeden obszar roboczy, szybkie dodawanie otworzy się od razu w tym miejscu. Dodawanie na innym serwerze także przełącza wszystkie okna. Zanim zaczniesz pisać, sprawdź u góry serwer i obszar roboczy. Możesz je zmienić tylko wtedy, gdy szybkie dodawanie jest puste.
+
 ## Wyloguj się
 
 Aby usunąć konto, wybierz jego serwer i poczekaj na synchronizację oczekujących zmian. Następnie wybierz **Wyloguj się…** w sekcji **Ustawienia** › **Konto i serwer**. Usunięte zostaną tylko to konto i jego kopia na tym urządzeniu. Twoje zadania zostają na serwerze, a pozostałe serwery są nadal połączone. Jeśli niektóre zmiany nie zostały jeszcze wysłane, Dayline najpierw Cię ostrzeże.

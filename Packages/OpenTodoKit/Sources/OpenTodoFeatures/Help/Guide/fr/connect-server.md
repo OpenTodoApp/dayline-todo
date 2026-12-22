@@ -35,6 +35,14 @@ Seul le serveur sélectionné peut vous envoyer des notifications. Les rappels d
 
 Vous pouvez donner à chaque serveur un nom de votre choix. Ces noms restent sur cet appareil et ne changent rien sur le serveur.
 
+Les « Listes combinées » réunissent les tâches de plusieurs serveurs. Ouvrez-les depuis la barre latérale, ou depuis « Projets » quand Dayline affiche des onglets. Il faut au moins deux serveurs, et le compte sélectionné ne doit pas utiliser le chiffrement. Les comptes chiffrés n’y figurent jamais. Si un serveur demande une nouvelle connexion, ses tâches restent masquées jusqu’à ce que vous le sélectionniez et vous reconnectiez.
+
+Choisissez une liste, comme « Boîte de réception » ou « À venir », ou recherchez une tâche. « Nouvelle vue » enregistre une sélection d’espaces de travail sous le nom de votre choix. Tant que cette vue est sélectionnée, les listes et la recherche se limitent à ces espaces de travail. Les vues restent sur cet appareil.
+
+Les serveurs non sélectionnés portent la mention « Copie locale » et l’heure de leur dernière synchronisation. « Actualiser » relit ces copies sans contacter les serveurs. Lorsque vous ouvrez une tâche d’un autre serveur, toutes les fenêtres passent à ce serveur, qui se synchronise alors.
+
+Pour ajouter une tâche, choisissez « Nouvelle tâche », puis un serveur et un espace de travail. Si vous avez défini une destination par défaut ou si un seul espace de travail est affiché, l’ajout rapide s’y ouvre directement. L’ajout sur un autre serveur change aussi toutes les fenêtres. Avant la saisie, vérifiez le serveur et l’espace de travail indiqués en haut. Vous ne pouvez les modifier que tant que l’ajout rapide est vide.
+
 ## Se déconnecter
 
 Pour supprimer un compte, sélectionnez son serveur et laissez les modifications en attente se synchroniser. Choisissez ensuite **Se déconnecter…** dans **Réglages** › **Compte et serveur**. Seuls ce compte et sa copie sur cet appareil sont supprimés. Vos tâches restent sur le serveur et vos autres serveurs restent connectés. Dayline vous prévient d’abord si des modifications n’ont pas encore été envoyées.

@@ -12,6 +12,8 @@ Schreibe eine Aufgabe so, wie du sie sagen würdest. Dayline erkennt Datum, Uhrz
 
 Es kommt darauf an, wo du beginnst. In einem Projekt landet die Aufgabe in diesem Projekt. **Heute** und **Demnächst** setzen den Tag. Alles andere kommt in den **Eingang**.
 
+Hast du mehrere Server hinzugefügt und ist dein aktuelles Konto nicht verschlüsselt, zeigt ein Menü oben in der Schnelleingabe den Server und den Arbeitsbereich für die Aufgabe. Prüfe es, bevor du schreibst. Ändern kannst du es nur, solange die Schnelleingabe leer ist. Wählst du dort ein anderes Ziel, wechselt Dayline bei Bedarf den Server.
+
 ## Was Dayline versteht
 
 | Was du willst | Was du schreibst |

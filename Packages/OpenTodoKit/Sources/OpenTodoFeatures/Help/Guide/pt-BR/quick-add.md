@@ -12,6 +12,8 @@ Digite uma tarefa do jeito que você a diria. O Dayline encontra a data, a hora,
 
 O lugar onde você começa importa. Em um projeto, a tarefa vai para esse projeto. **Hoje** e **Próximas** definem o dia. Todo o resto vai para a **Entrada**.
 
+Se você adicionou vários servidores e a sua conta atual não é criptografada, um menu na parte superior da Adição Rápida mostra o servidor e o espaço de trabalho da tarefa. Confira antes de digitar. Você só pode mudá-lo enquanto a Adição Rápida estiver vazia. Se você escolher outro servidor, o Dayline muda para ele.
+
 ## Palavras que o Dayline entende
 
 | O que você quer | O que digitar |

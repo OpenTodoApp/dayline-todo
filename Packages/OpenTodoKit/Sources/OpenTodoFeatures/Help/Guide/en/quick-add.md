@@ -12,6 +12,8 @@ Type a task the way you'd say it. Dayline finds the date, time, priority, repeti
 
 Where you start matters. In a project the task goes to that project. **Today** and **Upcoming** set the day. Everything else goes to the **Inbox**.
 
+If you've added several servers and your current account isn't encrypted, a menu at the top of Quick Add shows the server and workspace for the task. Check it before you type. You can change it only while Quick Add is empty. If you choose another server, Dayline switches to it.
+
 ## Words Dayline understands
 
 | What you want | What to type |

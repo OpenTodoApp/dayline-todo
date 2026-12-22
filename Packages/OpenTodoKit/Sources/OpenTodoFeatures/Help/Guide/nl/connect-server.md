@@ -35,6 +35,14 @@ Alleen de geselecteerde server kan je meldingen sturen. Herinneringen van je and
 
 Je kunt elke server een eigen naam geven. Deze namen blijven op dit apparaat en veranderen niets op de server.
 
+In “Gecombineerde lijsten” zie je taken van meerdere servers bij elkaar. Open ze via de navigatiekolom, of via “Projecten” als Dayline tabbladen toont. Je hebt minstens twee servers nodig en het geselecteerde account mag geen versleuteling gebruiken. Versleutelde accounts staan er nooit bij. Moet je bij een server opnieuw inloggen, dan blijven de taken ervan verborgen totdat je die server selecteert en weer inlogt.
+
+Kies een lijst zoals “Inbox” of “Binnenkort”, of zoek een taak. “Nieuwe weergave” legt een selectie van werkruimtes vast onder een eigen naam. Zolang die weergave is geselecteerd, omvatten de lijsten en het zoeken alleen die werkruimtes. Weergaven blijven op dit apparaat.
+
+Servers die niet zijn geselecteerd, zijn gemarkeerd als “Lokale kopie” met het tijdstip van hun laatste synchronisatie. “Vernieuw” leest die kopieën opnieuw, maar maakt geen verbinding met de servers. Open je een taak van een andere server, dan gaan alle vensters naar die server, die daarna synchroniseert.
+
+Om een taak toe te voegen, kies je “Nieuwe taak” en daarna een server en werkruimte. Heb je een standaard ingesteld of wordt er maar één werkruimte getoond, dan gaat Snel toevoegen daar meteen open. Ook bij toevoegen op een andere server wisselen alle vensters. Controleer de server en werkruimte bovenaan voordat je typt. Je kunt ze alleen wijzigen zolang Snel toevoegen leeg is.
+
 ## Log uit
 
 Om een account te verwijderen, selecteer je de bijbehorende server en laat je wachtende wijzigingen synchroniseren. Kies daarna **Log uit…** onder **Instellingen** › **Account en server**. Alleen dit account en de kopie ervan op dit apparaat worden verwijderd. Je taken blijven op de server en je andere servers blijven verbonden. Zijn er wijzigingen die nog niet zijn verstuurd, dan waarschuwt Dayline je eerst.
