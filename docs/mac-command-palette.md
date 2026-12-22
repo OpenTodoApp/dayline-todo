@@ -76,8 +76,15 @@ again. `QuickEntryPanelTests.secondInvocationKeepsTheDraft` covers both.
 
 `MacCommandPaletteTests` covers the rows, unavailable commands, a changed selection, filtering, the
 arrow keys, the empty filter, which Return runs a command, and the delayed announcement.
-`MacWindowCommandsTests` covers ⌘K under a sheet. They use invented data only. No test
-drives the sheet with a real keyboard, input method or VoiceOver.
+`MacWindowCommandsTests` covers ⌘K under a sheet. They use invented data only.
+
+`MacKeyboardUITests` presses the keys in the real window: Return on an empty filter, ↓ and Return,
+Esc, search, scheduling, a priority and a move with Undo and Redo, two selected tasks with the sidebar
+hidden, and Return and Esc in Move to Project…. XCUITest sends the key presses, so the hardware
+keyboard check below stays open.
+
+None of them uses an input method, VoiceOver or two windows, or opens a favorite with the sidebar hidden:
+favorites need two servers, and the sample data with two servers is only in iOS Simulator builds.
 
 ## Manual checks pending
 
