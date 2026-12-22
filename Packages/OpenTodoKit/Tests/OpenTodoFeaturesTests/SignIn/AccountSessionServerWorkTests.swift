@@ -22,7 +22,8 @@ struct AccountSessionServerWorkTests {
     private let accounts = AccountSessionServersTests()
 
     private func live(_ session: AccountSession) throws -> LiveRepository {
-        try #require(session.repository as? LiveRepository)
+        try #require(
+            session.repository as? LiveRepository, "Open failed: \(String(describing: session.databaseUnavailable))")
     }
 
     private func stored(_ repository: any Repository) async throws -> TaskItem {
@@ -103,7 +104,12 @@ struct AccountSessionServerWorkTests {
             alpha = try await enqueue("Alpha", on: session)
             b = try await addSecondServer(to: session)
             beta = try await enqueue("Beta", on: session)
-            if selectFirst { try await open(a, in: session) }
+            if selectFirst {
+                try await open(a, in: session)
+                // A selected account alone does not mean its SQLite file reopened.
+                let reopened = try live(session)
+                #expect(try await reopened.store.pendingOps(.all, limit: nil) == alpha)
+            }
         }
         let saved = try Data(contentsOf: file)
         do {

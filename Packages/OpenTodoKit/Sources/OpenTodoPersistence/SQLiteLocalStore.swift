@@ -86,7 +86,12 @@ public final class SQLiteLocalStore: LocalStore {
     convenience init(fileURL: URL, faultInjector: FaultInjector?, restricted: Bool = false) throws {
         let pool: DatabasePool
         do {
-            pool = try DatabasePool(path: fileURL.path, configuration: Self.configuration(restricted: restricted))
+            var configuration = Self.configuration(restricted: restricted)
+            // A fast switch back can overlap the last connection's WAL cleanup or a
+            // finishing write. Give the pool writer a bounded wait, including during
+            // setup and account binding. GRDB handles the pool readers separately.
+            configuration.busyMode = .timeout(0.5)
+            pool = try DatabasePool(path: fileURL.path, configuration: configuration)
         } catch {
             // The file is kept as it is; the underlying failure names a path and is not passed on.
             throw DatabaseUnavailable(.openFailed)
