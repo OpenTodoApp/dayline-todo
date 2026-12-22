@@ -112,12 +112,19 @@ extension XCTestCase {
         guard !alerts.isEmpty else { return }
         let alert = alerts.reduce(CGRect.null) { $0.union($1) }
 
-        // The title bar, right of the window buttons and above the content.
-        let grip = CGVector(dx: 100, dy: 10)
-        guard !alert.contains(CGPoint(x: frame.minX + grip.dx, y: frame.minY + grip.dy)) else {
+        // The usual grip can be hidden behind a security prompt on the narrower
+        // Quick Entry panel. Keep the entire vertical drag outside system windows.
+        let offsets: [CGFloat] = [100, frame.width - 30, frame.width / 2]
+        guard
+            let x = offsets.first(where: { offset in
+                let point = frame.minX + offset
+                return offset > 0 && offset < frame.width && (point < alert.minX || point > alert.maxX)
+            })
+        else {
             XCTFail("A macOS alert at \(alert) covers the title bar of the window at \(frame)", file: file, line: line)
             return
         }
+        let grip = CGVector(dx: x, dy: 10)
         let start = window.coordinate(withNormalizedOffset: .zero).withOffset(grip)
         let end = start.withOffset(CGVector(dx: 0, dy: alert.maxY + 20 - frame.minY))
         start.click(forDuration: 0.1, thenDragTo: end)
@@ -131,7 +138,8 @@ extension XCTestCase {
     @MainActor
     private func systemAlertFrames() -> [CGRect] {
         let owners = Set(
-            NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.UserNotificationCenter")
+            ["com.apple.UserNotificationCenter", "com.apple.SecurityAgent"]
+                .flatMap { NSRunningApplication.runningApplications(withBundleIdentifier: $0) }
                 .map { Int($0.processIdentifier) })
         let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
         return list.compactMap { info in

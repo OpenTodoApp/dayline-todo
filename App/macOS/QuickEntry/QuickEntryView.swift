@@ -49,6 +49,15 @@ private struct QuickEntrySurface: ViewModifier {
         // updates the hosting controller's size even when the scroll view already fits.
         ScrollView {
             content
+                // The scroll view intercepts background drags on this borderless
+                // panel. Use the form's top padding and let it scroll with the form.
+                .overlay(alignment: .top) {
+                    Color.clear
+                        .frame(height: 16)
+                        .contentShape(Rectangle())
+                        .gesture(WindowDragGesture())
+                        .accessibilityHidden(true)
+                }
                 .onGeometryChange(for: CGFloat.self) { proxy in
                     proxy.size.height.rounded(.up)
                 } action: { height in
