@@ -25,7 +25,7 @@ struct TaskDetailNotesField: View {
     init(text: Binding<String>, prompt: Text) {
         _text = text
         self.prompt = prompt
-        _shown = State(initialValue: text.wrappedValue)
+        _shown = State(initialValue: Self.fieldText(text.wrappedValue))
     }
 
     var body: some View {
@@ -55,8 +55,17 @@ struct TaskDetailNotesField: View {
     /// Shows a text that was not typed here, with the selection in its place.
     private func follow() {
         guard shown != text else { return }
-        selection = Self.selection(selection, from: shown, to: text)
-        shown = text
+        let replacement = Self.fieldText(text)
+        selection = Self.selection(selection, from: shown, to: replacement)
+        shown = replacement
+    }
+
+    // The multiline iOS field reports UTF-16 indices. Keep selection endpoints and
+    // the displayed text in the same encoding when a note changes under the caret.
+    private static func fieldText(_ text: String) -> String {
+        guard text.utf8.count != text.utf16.count else { return text }
+        let units = Array(text.utf16)
+        return NSString(characters: units, length: units.count) as String
     }
 
     /// `selection` in `old` at the same words of `new`. Without one that fits `old`, the
@@ -75,7 +84,8 @@ struct TaskDetailNotesField: View {
         }
         let moved = ranges.map { range($0, from: old, to: new) }
         let selected = moved.filter { !$0.isEmpty }
-        guard selected.count > 1 else { return TextSelection(range: selected.first ?? moved[0]) }
+        guard let first = selected.first else { return TextSelection(insertionPoint: moved[0].lowerBound) }
+        guard selected.count > 1 else { return TextSelection(range: first) }
         return TextSelection(ranges: RangeSet(selected))
     }
 

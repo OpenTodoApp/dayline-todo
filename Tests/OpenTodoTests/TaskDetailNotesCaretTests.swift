@@ -73,6 +73,18 @@ struct TaskDetailNotesCaretTests {
             "a skin tone added to the emoji before it", "Danke 👍", "Danke 👍🏽",
             at: NSRange(location: 8, length: 0), expect: NSRange(location: 10, length: 0)),
         Case(
+            "English, end of first line", "Jam\nMilk", "Egg\nJam\nMilk",
+            at: NSRange(location: 3, length: 0), expect: NSRange(location: 7, length: 0)),
+        Case(
+            "Arabic, middle of first line", "خبز\nحليب", "بيض\nخبز\nحليب",
+            at: NSRange(location: 2, length: 0), expect: NSRange(location: 6, length: 0)),
+        Case(
+            "Chinese, before the last character", "你好", "早点你好",
+            at: NSRange(location: 1, length: 0), expect: NSRange(location: 3, length: 0)),
+        Case(
+            "Emoji before a selection", "🍎🍞🍋", "🍐🍎🍞🍋",
+            at: NSRange(location: 2, length: 2), expect: NSRange(location: 4, length: 2)),
+        Case(
             "Arabic, a line above", "خبز\nحليب", "بيض\nخبز\nحليب",
             at: NSRange(location: 3, length: 0), expect: NSRange(location: 7, length: 0)),
     ]
@@ -225,7 +237,8 @@ struct TaskDetailNotesCaretTests {
         try await hosted.wait(for: "The field shows the new note") { field.text == example.new }
         #expect(hosted.field(showing: example.new) === field, "The same editor goes on")
         #expect(field.isFirstResponder)
-        #expect(field.selectedRange == example.expected)
+        let actual = field.selectedRange
+        #expect(actual == example.expected)
         #expect(note.text == example.new, "Showing a note is no edit")
 
         field.insertText("ö")
