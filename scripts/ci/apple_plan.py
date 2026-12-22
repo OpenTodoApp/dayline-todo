@@ -77,6 +77,11 @@ def selectors(platform, suites):
         raise ValueError(platform)
     if {"ProjectsTests", "QuickAddTests"}.intersection(suites):
         chosen.add("MacProjectSectionCaptureUITests" if platform == "Mac" else "ProjectSectionCaptureUITests")
+    if platform == "iPhone":
+        if {"ProjectsTests", "QuickAddTests"}.intersection(suites):
+            chosen.add("QuickAddRevokedProjectUITests")
+        if "SettingsTests" in suites:
+            chosen.add("RevokedAccessUITests")
     if platform == "Mac" and {"CompletedTests", "TaskTreesTests", "ProjectsTests"}.intersection(suites):
         chosen.add("MacFocusTests")
     if "QuickAddTests" in suites:
@@ -128,6 +133,7 @@ REQUIRED_FLOWS = {
         "testDebugRambleFlagOpensPlaceholderFromQuickAdd", "testOfflineQuickAddAndCompleteInInbox",
         "testKeepingQuotedWordsAndClearedChipsOffline",
     ),
+    "QuickAddRevokedProjectUITests": ("testProjectTurnedViewOnlyKeepsTheTextUntilAnotherTargetIsChosen",),
     "RevokedAccessUITests": ("testWorkspaceRevokedWhileEditingAViewNeverRedirectsANewTask",),
     "SignInFlowTests": ("testLocalHTTPRequiresConsentBeforeSendingTheToken",),
     "SettingsTests": (
