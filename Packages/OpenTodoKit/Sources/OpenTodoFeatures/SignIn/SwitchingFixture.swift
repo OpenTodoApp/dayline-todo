@@ -19,6 +19,14 @@ public enum SwitchingFixture {
     nonisolated static let revokeTeamNotification = "dayline.fixture.revoke-alpha-team"
     private static var revocable: FixtureRepository?
 
+    /// With `--revocable-alpha-launch`, Alpha's Launch is shared and the user may edit it, and
+    /// Alpha has a second project of the user's own, Garden. A UI test posts this Darwin
+    /// notification when the user is to become a viewer of Launch, as in a sync that lists the
+    /// new role. ``launchRevokedNotification`` answers. The test repeats the names and the IDs.
+    nonisolated static let revokeLaunchNotification = "dayline.fixture.revoke-alpha-launch"
+    /// Posted once Alpha's repository takes no more tasks for Launch.
+    nonisolated static let launchRevokedNotification = "dayline.fixture.alpha-launch-revoked"
+
     private struct Offline: HTTPTransport {
         func send(_ request: HTTPRequest) async throws -> HTTPResponse { throw URLError(.notConnectedToInternet) }
     }
@@ -44,6 +52,7 @@ public enum SwitchingFixture {
             registry: registry, credentials: credentials, presenter: nil,
             transport: Offline(), allowsMultipleAccounts: true)
         let multiple = ProcessInfo.processInfo.arguments.contains("--two-workspaces")
+        let losesLaunch = ProcessInfo.processInfo.arguments.contains("--revocable-alpha-launch")
         let emptyAccount = ProcessInfo.processInfo.arguments.contains("--empty-alpha") ? accounts.first?.id : nil
         let repositories = Dictionary(
             uniqueKeysWithValues: accounts.map { account in
@@ -80,6 +89,14 @@ public enum SwitchingFixture {
                     deadline.deadline = today.adding(days: 1)
                     tasks.append(deadline)
                 }
+                if losesLaunch, account.id == accounts.first?.id {
+                    return (
+                        account.id,
+                        FixtureRepository(
+                            projects: [project, Project(id: "garden", name: "Garden")], tasks: tasks,
+                            workspaces: workspaces, team: launchTeam(role: .editor))
+                    )
+                }
                 return (
                     account.id,
                     FixtureRepository(projects: [project], tasks: tasks, workspaces: workspaces)
@@ -88,6 +105,10 @@ public enum SwitchingFixture {
         if ProcessInfo.processInfo.arguments.contains("--revocable-alpha-team") {
             revocable = repositories[AccountID(rawValue: "switch-qa-Alpha")]
             observeRevocation()
+        }
+        if losesLaunch {
+            revocable = repositories[AccountID(rawValue: "switch-qa-Alpha")]
+            observeLaunchRevocation()
         }
         let favorites = ServerFavorites.shared
         favorites.reconcile(accounts: accounts)
@@ -132,6 +153,38 @@ public enum SwitchingFixture {
         guard let repository = revocable else { return }
         await repository.simulatePurge(of: "team-inbox")
         await repository.setWorkspaces([Workspace(id: "default", name: "Personal", isDefault: true)])
+    }
+
+    /// Never removed, like ``observeRevocation()``.
+    private static func observeLaunchRevocation() {
+        CFNotificationCenterAddObserver(
+            CFNotificationCenterGetDarwinNotifyCenter(), nil,
+            { _, _, _, _, _ in
+                Task { @MainActor in
+                    await SwitchingFixture.revokeLaunch()
+                }
+            },
+            revokeLaunchNotification as CFString, nil, .deliverImmediately)
+    }
+
+    /// Launch and its task stay visible. Only the role changes.
+    private static func revokeLaunch() async {
+        guard let repository = revocable else { return }
+        await repository.setTeam(launchTeam(role: .viewer))
+        CFNotificationCenterPostNotification(
+            CFNotificationCenterGetDarwinNotifyCenter(),
+            CFNotificationName(launchRevokedNotification as CFString), nil, nil, true)
+    }
+
+    /// Alpha's user in Launch, which belongs to someone else.
+    private static func launchTeam(role: ProjectRole) -> Team {
+        let members = [
+            ProjectMember(id: "owner", name: "Mika", role: .owner),
+            ProjectMember(id: "user", name: "Alpha", role: role),
+        ]
+        return Team(
+            me: "user",
+            memberships: [ProjectMembership(projectID: "launch", role: role, ownerID: "owner", members: members)])
     }
 }
 #endif

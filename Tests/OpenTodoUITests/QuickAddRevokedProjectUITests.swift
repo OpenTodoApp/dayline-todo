@@ -1,0 +1,155 @@
+import XCTest
+
+#if os(iOS)
+/// The selected project stops taking tasks while Quick Add is open for it (issue #59, checklist
+/// 2A): the user's role in it goes from editor to viewer, as in a sync.
+///
+/// The app runs on the regular picker's sample servers, Alpha and Beta. Alpha is open. Its
+/// project Launch is shared, and Garden is the user's own. Beta has a Launch of the same ID, which
+/// keeps taking tasks.
+/// QuickAddDestinationRetryTests and QuickAddModelTests cover the rules below the app.
+final class QuickAddRevokedProjectUITests: XCTestCase {
+    /// `SwitchingFixture.revokeLaunchNotification`, which this target can't import.
+    private static let revokeLaunchNotification = "dayline.fixture.revoke-alpha-launch"
+    /// `SwitchingFixture.launchRevokedNotification`.
+    private static let launchRevokedNotification = "dayline.fixture.alpha-launch-revoked"
+
+    override func setUp() {
+        continueAfterFailure = false
+    }
+
+    /// Add refuses the project, keeps the text and writes nothing. It never picks another target
+    /// itself. Once the user has chosen Garden, the task is saved there, once.
+    @MainActor
+    func testProjectTurnedViewOnlyKeepsTheTextUntilAnotherTargetIsChosen() {
+        let app = XCUIApplication.launchWithFixtures(flags: ["--switching-fixture", "--revocable-alpha-launch"])
+        let line = "Order the invitations"
+        let alphaTask = element("task-row-one", in: app)
+        let viewerNote = element("viewer-note", in: app)
+        let target = element("quick-add-target", in: app)
+        let refusal = element("quick-add-error", in: app)
+        let added = app.descendants(matching: .any).matching(
+            NSPredicate(format: "identifier BEGINSWITH 'task-row-' AND label BEGINSWITH %@", line))
+
+        // Quick Add opens for Launch, which takes tasks.
+        selectTab("Projects", in: app)
+        guard openProject("launch", in: app),
+            waitUntil(
+                "Alpha's Launch lists its task", in: app,
+                { alphaTask.exists && alphaTask.label.contains("Alpha only") })
+        else { return }
+        XCTAssertFalse(viewerNote.exists, "Launch can be edited at first")
+        let title = tapAddTask(in: app)
+        guard waitUntil("Quick Add adds to Launch", in: app, { target.exists && target.label == "Add to: Launch" }),
+            waitUntil(
+                "The title has the keyboard focus", in: app,
+                { (title.value(forKey: "hasKeyboardFocus") as? Bool) == true })
+        else { return }
+        app.typeText(line)
+        waitForValue(line, of: title)
+
+        // The role changes under the open sheet.
+        revokeLaunch()
+        waitForValue(line, of: title, "The text stays when the role changes")
+        XCTAssertEqual(target.label, "Add to: Launch", "The lost target is not replaced")
+
+        // Add refuses.
+        guard tapAdd(in: app) else { return }
+        let isRefused = waitUntil("Add says that Launch is unavailable and picks nothing else", in: app) {
+            refusal.exists && refusal.label.contains("This project is unavailable")
+                && target.exists && target.label == "Add to: Launch"
+        }
+        guard isRefused else { return }
+        waitForValue(line, of: title, "The refused text is kept")
+
+        // The user chooses Garden and adds the same text.
+        guard chooseGarden(from: target, in: app),
+            waitUntil("The refusal was about Launch only", in: app, { !refusal.exists })
+        else { return }
+        waitForValue(line, of: title, "The text stays with the new target")
+        guard tapAdd(in: app) else { return }
+
+        // Launch is behind the sheet, now view-only and without the task.
+        let isUnchanged = waitUntil("Quick Add closes over the view-only Launch", in: app) {
+            !title.exists && viewerNote.exists && alphaTask.exists
+        }
+        guard isUnchanged else { return }
+        XCTAssertEqual(added.count, 0, "Launch did not get the task")
+
+        // Garden has it once, and the Inbox nothing.
+        goBack(in: app)
+        guard openProject("garden", in: app),
+            waitUntil("Garden lists the task once", in: app, { !alphaTask.exists && added.count == 1 })
+        else { return }
+        selectTab("Inbox", in: app)
+        let empty = app.buttons["empty-state-add-task"].firstMatch
+        waitUntil("The Inbox is empty", in: app) { empty.exists && empty.isHittable && !added.firstMatch.exists }
+    }
+
+    // MARK: Helpers
+
+    /// Makes the user a viewer of Launch, and returns once the account says so. The window can
+    /// follow a moment later: Add has to refuse either way.
+    @MainActor
+    private func revokeLaunch() {
+        // Listens before asking: the answer is posted once.
+        let revoked = XCTDarwinNotificationExpectation(notificationName: Self.launchRevokedNotification)
+        CFNotificationCenterPostNotification(
+            CFNotificationCenterGetDarwinNotifyCenter(),
+            CFNotificationName(Self.revokeLaunchNotification as CFString), nil, nil, true)
+        XCTAssertEqual(XCTWaiter.wait(for: [revoked], timeout: UIWait.timeout), .completed, "Launch is view-only")
+    }
+
+    /// From the list of the Projects tab.
+    @MainActor
+    private func openProject(_ id: String, in app: XCUIApplication) -> Bool {
+        let row = element("project-row-\(id)", in: app)
+        scrollClearOfBottomBars(row, in: app)
+        guard waitForStableControl(row, "The project \(id) can be opened", in: app) else { return false }
+        row.tap()
+        let menu = app.buttons["project-more-menu"].firstMatch
+        return waitUntil("The project \(id) opens", in: app) { menu.exists }
+    }
+
+    /// Only the menu's buttons can be tapped while it is open. It no longer offers Launch.
+    @MainActor
+    private func chooseGarden(from target: XCUIElement, in app: XCUIApplication) -> Bool {
+        guard waitForStableControl(target, "The target menu can be opened", in: app) else { return false }
+        target.tap()
+        var garden: XCUIElement?
+        let isOffered = waitUntil("The menu offers Garden, and not Launch", in: app) {
+            garden = tappableButton(labelled: "Garden", in: app)
+            return garden != nil && tappableButton(labelled: "Launch", in: app) == nil
+        }
+        guard isOffered, let garden else { return false }
+        garden.tap()
+        return waitUntil("Garden is selected", in: app) { target.exists && target.label == "Add to: Garden" }
+    }
+
+    @MainActor
+    private func tappableButton(labelled label: String, in app: XCUIApplication) -> XCUIElement? {
+        app.buttons.matching(NSPredicate(format: "label == %@", label)).allElementsBoundByIndex
+            .first { $0.isHittable }
+    }
+
+    @MainActor
+    private func tapAdd(in app: XCUIApplication) -> Bool {
+        let add = app.buttons["quick-add-save"].firstMatch
+        guard waitForStableControl(add, "Add can be tapped", in: app) else { return false }
+        add.tap()
+        return true
+    }
+
+    @MainActor
+    private func selectTab(_ name: String, in app: XCUIApplication) {
+        let tab = app.tabBars.buttons[name].firstMatch
+        guard waitForStableControl(tab, "The \(name) tab can be tapped", in: app) else { return }
+        tab.tap()
+    }
+
+    @MainActor
+    private func element(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+    }
+}
+#endif
