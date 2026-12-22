@@ -34,6 +34,6 @@ Les mots reconnus apparaissent sous forme de pastilles. Retirez une pastille pou
 Si un nom correspond à plusieurs projets, Dayline vous le signale et ne devine pas. Tapez davantage du nom.
 
 > [!NOTE]
-> Une tâche commencée est conservée comme brouillon, même si vous quittez Dayline. Elle se rouvre la prochaine fois que vous ajoutez une tâche.
+> Une tâche commencée est conservée comme brouillon et se rouvre la prochaine fois que vous ajoutez une tâche, même si vous avez quitté Dayline entre-temps. Les comptes chiffrés dans la version 1.1, qui est en développement, font exception. Leurs nouveaux brouillons restent uniquement en mémoire et sont perdus à la fin de la session, par exemple lorsque vous quittez Dayline.
 
 La reconnaissance se désactive dans **Réglages** › **Ajout rapide** avec **Reconnaître les dates, priorités et #projets**. [Ce qui quitte votre appareil](privacy.md) explique qui lit le texte. La reconnaissance sur le serveur envoie le texte à votre serveur pendant la saisie. Sinon, le texte reste sur cet appareil jusqu’à l’enregistrement.

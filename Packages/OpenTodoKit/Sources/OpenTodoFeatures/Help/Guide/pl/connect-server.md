@@ -4,7 +4,7 @@
 
 Potrzebujesz dwóch rzeczy: adresu, pod którym otwierasz OpenTodo w przeglądarce, i tokenu API z aplikacji internetowej OpenTodo.
 
-Jeśli używasz szyfrowania end-to-end, przed zalogowaniem przeczytaj artykuł [Co opuszcza Twoje urządzenie](privacy.md). Do pracy z zaszyfrowanym tekstem używaj aplikacji internetowej OpenTodo.
+Jeśli używasz szyfrowania end-to-end, przed zalogowaniem przeczytaj artykuł [Co opuszcza Twoje urządzenie](privacy.md). Opisuje on wersję 1.0 oraz plany dla wersji 1.1, która jest w trakcie tworzenia. W wersji 1.0 do pracy z zaszyfrowanym tekstem używaj aplikacji internetowej OpenTodo.
 
 ## Utwórz token
 

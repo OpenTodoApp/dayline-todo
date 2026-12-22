@@ -4,7 +4,7 @@
 
 İki şeye ihtiyacınız var: OpenTodo’yu tarayıcıda açtığınız adres ve OpenTodo web uygulamasından bir API belirteci.
 
-Uçtan uca şifreleme kullanıyorsanız giriş yapmadan önce [Aygıtınızdan neler çıkar](privacy.md) makalesini okuyun. Şifreli metinle çalışmak için OpenTodo web uygulamasını kullanın.
+Uçtan uca şifreleme kullanıyorsanız giriş yapmadan önce [Aygıtınızdan neler çıkar](privacy.md) makalesini okuyun. Makale, sürüm 1.0’ı ve geliştirme aşamasındaki sürüm 1.1 için planlananları anlatır. Sürüm 1.0’da şifreli metinle çalışmak için OpenTodo web uygulamasını kullanın.
 
 ## Belirteç oluşturun
 

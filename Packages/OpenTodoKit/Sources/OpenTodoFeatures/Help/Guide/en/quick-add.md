@@ -34,6 +34,6 @@ Recognised words appear as chips. Remove a chip to keep its words as plain text.
 If a name fits several projects, Dayline says so and doesn't guess. Type more of the name.
 
 > [!NOTE]
-> An unfinished task is kept as a draft, even if you quit Dayline. It opens again the next time you add a task.
+> An unfinished task is kept as a draft and opens again the next time you add a task, even after you quit Dayline. Encrypted accounts in version 1.1, which is in development, are an exception. Their new drafts stay in memory only and are lost when the session ends, for example when you quit Dayline.
 
 Recognition can be turned off under **Settings** › **Quick Add** with **Recognise dates, priorities and #projects**. [What leaves your device](privacy.md) explains who reads the text. Server recognition sends text as you type to your server. Otherwise, text stays on this device until you save.

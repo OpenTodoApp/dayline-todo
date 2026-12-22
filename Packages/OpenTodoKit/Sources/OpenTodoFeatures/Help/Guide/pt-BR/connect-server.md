@@ -4,7 +4,7 @@
 
 Você precisa de duas coisas: o endereço que você usa para abrir o OpenTodo no navegador e um token de API do app web do OpenTodo.
 
-Se você usa criptografia de ponta a ponta, leia [O que sai do seu dispositivo](privacy.md) antes de iniciar sessão. Use o app web do OpenTodo para trabalhar com texto criptografado.
+Se você usa criptografia de ponta a ponta, leia [O que sai do seu dispositivo](privacy.md) antes de iniciar sessão. O artigo descreve a versão 1.0 e o que está previsto para a versão 1.1, que está em desenvolvimento. Na versão 1.0, use o app web do OpenTodo para trabalhar com texto criptografado.
 
 ## Crie um token
 

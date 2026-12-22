@@ -34,6 +34,6 @@ Tanınan sözcükler etiketçik olarak görünür. Sözcüklerini düz metin ola
 Bir ad birden fazla projeye uyuyorsa Dayline bunu söyler ve tahmin etmez. Adın daha fazlasını yazın.
 
 > [!NOTE]
-> Bitmemiş bir görev, Dayline’dan çıksanız bile taslak olarak saklanır. Bir dahaki görev eklediğinizde yeniden açılır.
+> Bitmemiş bir görev taslak olarak saklanır ve Dayline’dan çıkmış olsanız bile bir dahaki sefere görev eklediğinizde yeniden açılır. Geliştirme aşamasındaki sürüm 1.1’de şifreli hesaplar bunun istisnasıdır. Bu hesapların yeni taslakları yalnızca bellekte tutulur ve oturum sona erdiğinde, örneğin Dayline’dan çıktığınızda kaybolur.
 
 Tanıma, **Ayarlar** › **Hızlı Ekle** altında **Tarihleri, öncelikleri ve #projeleri tanı** ile kapatılabilir. Metni kimin okuduğunu [Aygıtınızdan neler çıkar](privacy.md) açıklar. Sunucuda tanıma açıkken metin siz yazarken sunucunuza gönderilir. Aksi halde siz kaydedene kadar bu aygıtta kalır.
