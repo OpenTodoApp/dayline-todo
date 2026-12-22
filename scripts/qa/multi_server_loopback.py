@@ -6,8 +6,9 @@ Pass a trusted executable, never a server URL. No existing server or user data i
 One server is seeded and stopped, and its data directory is copied. Both copies then run at the
 same time on 127.0.0.1, on different ports, so user and task IDs really are identical on the two.
 API tokens are created after the copy: each server knows only its own. The Swift test signs in
-to both, queues offline edits, reopens the accounts, reconnects one after the other and revokes
-one token. No token, cookie or password is printed. The servers and their data are removed.
+to both, queues offline edits, reopens the accounts and reconnects one after the other.
+It also checks an offline Quick Add and completion on a second client, then revokes one token.
+No token, cookie or password is printed. The servers and their data are removed.
 """
 
 import argparse
@@ -185,7 +186,7 @@ def run(binary, folder, skip_build):
         result = folder / "fixture.json.result"
         if not result.is_file() or result.read_bytes() != b"passed":
             raise RuntimeError("The Swift test did not complete the two-server run")
-        print("Two-server isolation, offline queues, reconnect and token revocation passed.")
+        print("Two-server isolation, offline Quick Add and completion, reconnect and token revocation passed.")
 
 
 def main():

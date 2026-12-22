@@ -203,6 +203,65 @@ struct MultiServerLoopbackTests {
         try #require((200..<300).contains(response.statusCode))
     }
 
+    /// Two independent installations signed in to A. Only the phone loses connectivity.
+    @MainActor
+    private func offlineQuickAdd(
+        phone: Opened, network: LoopbackTransport, fixture: Fixture, directory: URL,
+        direct: any HTTPTransport, auditA: OpenTodoClient, auditB: OpenTodoClient
+    ) async throws {
+        let server = fixture.a
+        let macNetwork = LoopbackTransport(direct, servers: [server])
+        let macProfile = Profile(directory: directory.appendingPathComponent("Mac"), network: macNetwork)
+        try FileManager.default.createDirectory(at: macProfile.directory, withIntermediateDirectories: true)
+        let manager = macProfile.launch()
+        let login = try await signIn(server, token: server.token, user: fixture.user, over: macNetwork)
+        let account = try manager.add(login).account
+        let mac = try macProfile.open(account.id, in: manager)
+        try #require(await mac.sync().outcome == .completed)
+        let beforeB = try await log(auditB)
+        network.disconnect(server)
+        let add = QuickAddModel(
+            repository: phone.repository, projects: TaskLists(repository: phone.repository).projects,
+            store: InMemoryQuickAddDraftStore())
+        let title = "Offline capture " + UUID().uuidString
+        add.present(in: .inbox)
+        add.title = title
+        try #require(await add.save())
+        let id = try #require(add.lastSaved?.task.id)
+        let item = try #require(try await phone.store.inboxSnapshot().first { $0.id == id })
+        try #require(item.title == title && !item.isCompleted)
+        try await phone.repository.perform(.complete(item, at: Date()))
+        try #require(await phone.sync().outcome == .stopped(.offline))
+        try #require(try await phone.repository.currentTask(id)?.isCompleted == true)
+        try #require(await mac.sync().outcome == .completed)
+        try #require(try await mac.repository.currentTask(id) == nil)
+        let queued = try await phone.queue()
+        try #require(queued.contains { $0.field == "completed_at" })
+        network.connect(server)
+        let upload = await phone.sync()
+        try #require(upload.outcome == .completed && upload.refused.isEmpty)
+        try #require(try await phone.queue().isEmpty)
+        for _ in 0..<2 {
+            try #require(await mac.sync().outcome == .completed)
+            let completed = try await mac.store.completedSnapshot(.all, limit: 100).tasks
+            try #require(completed.filter { $0.title == title && $0.isCompleted }.map(\.id) == [id])
+            let inbox = try await mac.store.inboxSnapshot()
+            try #require(!inbox.contains { $0.id == id || $0.title == title })
+            try #require(await phone.sync().opsSent == 0)
+        }
+        let served = try await log(auditA).filter { $0.entityId == id.rawValue }
+        // Creation may initialise completed_at to null. Only a non-null write checks it off.
+        let creations = served.filter { $0.field == "created_at" }
+        let completions = served.filter { $0.field == "completed_at" && $0.value != .null }
+        try #require(creations.count == 1)
+        try #require(completions.count == 1)
+        try #require(served.filter { $0.field == "title" && $0.value == .string(title) }.count == 1)
+        try #require(Set(served.map(\.id)).count == served.count)
+        try #require(try await log(auditB) == beforeB)
+        try #require(macNetwork.misrouted == 0)
+        try await mac.close()
+    }
+
     @Test("Two accounts with identical IDs keep their queues, writes and credentials on their own server")
     func isolation() async throws {
         let path = try #require(ProcessInfo.processInfo.environment["DAYLINE_MULTI_SERVER_FIXTURE"])
@@ -320,6 +379,10 @@ struct MultiServerLoopbackTests {
                 try #require(try await audit.task(id: id).title == title)
             }
         }
+
+        try await offlineQuickAdd(
+            phone: openA, network: network, fixture: fixture, directory: directory,
+            direct: direct, auditA: auditA, auditB: auditB)
 
         // A's token is revoked while both hold one more offline edit.
         network.disconnect(serverA)
