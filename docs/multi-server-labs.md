@@ -39,6 +39,15 @@ Run `python3 scripts/qa/multi_server_loopback.py /path/to/verified/opentodo` fro
 
 The test disconnects a client of A, saves through Quick Add and completes the task. An independent client of A must see nothing before reconnection and exactly one completed task after the first pull and the next one. The server log must contain one creation and one non-null completion. B's log must be unchanged. The separate iPhone simulator test `QuickAddTests.testOfflineQuickAddAndCompleteInInbox` covers the offline UI with fixtures. The simulator does not connect to the local servers.
 
+To exercise different server versions with the same task and user IDs, start with the older release. Only the second temporary database is upgraded.
+
+```sh
+python3 scripts/qa/multi_server_loopback.py /path/to/verified/opentodo-1.6.0 \
+    --second-binary /path/to/verified/opentodo-1.25.1
+```
+
+The test passed on macOS with two 1.6.0 servers, two 1.14.0 servers and a 1.6.0 / 1.25.1 pair. Both sign-ins must report the expected user and explicitly report encryption off. The test uses ordinary accounts. It does not check encrypted sync on the older releases. `OrdinaryAccountTests.blocked` covers an absent or malformed encryption flag separately and checks that the client sends no sync or search payload.
+
 ### Reauthentication and stale windows
 
 1. Keep A selected with an unsent change and B enrolled. Revoke A’s token. In Sign In Again, enter B’s server with another user. Dayline should explain that the server is already connected before it offers to remove anything. Verify A’s pending task and both accounts after relaunch.
