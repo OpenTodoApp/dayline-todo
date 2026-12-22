@@ -57,8 +57,9 @@ Dayline doesn't split a series. It acts on one piece at a time: the last occurre
 - Retry also sends nothing if only the due time was changed since. Tap again to complete it.
 - A skip by another client through the server's API looks the same as one's own lost skip and counts as done.
 - Undo writes the earlier dates back even if someone changed them after the action.
-- A yearly series that stands on a recorded date isn't moved when a 29 February lies before its next date. That date is 366 days away, one more than Dayline's request covers.
 - A series or piece with no free date left stays on its recorded date.
+
+The repair request starts one day after the already recorded date. All 366 days of the inclusive range can then contain a free date, including the next yearly occurrence across February 29.
 
 ## Checked and not checked
 
