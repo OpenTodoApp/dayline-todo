@@ -109,6 +109,31 @@ struct LiveStatusObservationTests {
         #expect(await staying.latest { $0.pendingChangeCount == 1 })
     }
 
+    @Test("Cancelled status readers release a closed SQLite store", arguments: [false, true])
+    func closedStoreReleased(pooled: Bool) async throws {
+        let folder = FileManager.default.temporaryDirectory
+            .appendingPathComponent("opentodo-closed-status-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+
+        weak var store: SQLiteLocalStore?
+        let observers: [Statuses]
+        do {
+            let account = try await Account(pool: pooled ? folder.appendingPathComponent("store.sqlite") : nil)
+            store = account.store
+            observers = (0..<5).map { _ in Statuses(account.repository.status()) }
+            try await account.queueChange(1)
+            for observer in observers { try #require(await observer.latest { $0.pendingChangeCount == 1 }) }
+            try await account.repository.closeForUpgrade()
+        }
+        for observer in observers { await observer.cancel() }
+        let deadline = ContinuousClock.now + .seconds(10)
+        while store != nil, ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(2)) }
+        #expect(store == nil)
+        // Keep the windows' cancelled reader handles alive through the release check.
+        #expect(observers.allSatisfy { $0.pendingCounts.last == 1 })
+    }
+
     @Test("Observers neither keep the repository alive nor stop with it")
     func repositoryReleased() async throws {
         let account = try await Account()
