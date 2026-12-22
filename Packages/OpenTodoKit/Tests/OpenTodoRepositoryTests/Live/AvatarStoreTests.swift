@@ -2,6 +2,7 @@ import Foundation
 import OpenTodoAPI
 import OpenTodoFixtures
 import OpenTodoModel
+import OpenTodoPersistence
 import Synchronization
 import Testing
 
@@ -545,6 +546,24 @@ struct LiveAvatarTests {
                 ]),
             ])
         ]
+    }
+
+    @Test("Only a successful membership read may remove a cached teammate", arguments: [false, true])
+    func unavailableDirectory(closed: Bool) async throws {
+        let folder = try temporaryFolder()
+        defer { try? FileManager.default.removeItem(at: folder.deletingLastPathComponent()) }
+        let h = try await Harness()
+        let store = try SQLiteLocalStore.inMemory()
+        let repository = LiveRepository(
+            store: store, client: h.client, options: .init(autoSync: false), userID: sam, avatarFolder: folder)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
+        let filename = "\(alex.rawValue).1.avatar"
+        try picture.write(to: folder.appendingPathComponent(filename))
+        if closed { try store.closeForUpgrade() }
+        // Both answers have no known profile version. Only the open database confirmed
+        // that nobody else is listed.
+        try #require(await firstValue(from: repository.ownAvatarVersion()) == .some(nil))
+        #expect(names(in: folder) == (closed ? [filename] : []))
     }
 
     @Test("A member of a shared project reads its own version from the memberships, without asking the profile")

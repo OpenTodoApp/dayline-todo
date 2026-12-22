@@ -53,7 +53,7 @@ No data race was found.
 
 Open for the owner of capture: `QuickAddModel.waitUntilReady()` waits for the check of the stored draft that runs when it is called. If another check replaces it, the wait ends early, and text from Services could join a draft that was already saved. The save compares the stored task again, so no text is lost, but its title could contain the earlier task's.
 
-Also open: `LastRead` answers a failed first read with its empty value. If that read fails without being cancelled, the cached pictures of other people are still deleted and then downloaded again.
+A failed membership read keeps the last value for display. Only a successful read permits pruning. `LiveAvatarTests.unavailableDirectory` checks a database closed before the first read against an open database with no members.
 
 ## Tests
 

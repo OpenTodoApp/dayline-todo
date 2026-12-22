@@ -43,11 +43,13 @@ extension LiveRepository {
             for await _ in changes {
                 var value: Int?
                 if let me = identity.current {
-                    let memberships = await directory(store)
+                    let (memberships, succeeded) = await directory.reading(store)
                     let team = Team(me: me, memberships: memberships)
-                    var listed: Set<UserID> = [me]
-                    for membership in memberships { listed.formUnion(membership.members.map(\.id)) }
-                    await avatars.prune(keeping: listed)
+                    if succeeded {
+                        var listed: Set<UserID> = [me]
+                        for membership in memberships { listed.formUnion(membership.members.map(\.id)) }
+                        await avatars.prune(keeping: listed)
+                    }
                     if let version = team.avatarVersion(of: me) {
                         value = version
                     } else {

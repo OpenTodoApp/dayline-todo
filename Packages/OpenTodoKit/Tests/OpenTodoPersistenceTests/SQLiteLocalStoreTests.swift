@@ -11,6 +11,18 @@ import Testing
 struct SQLiteLocalStoreTests {
     let now = Fixtures.referenceDate
 
+    @Test("An async read after the connection closes throws before entering the transaction", arguments: [false, true])
+    func readAfterClose(pooled: Bool) async throws {
+        let store = try pooled ? SQLiteLocalStore(fileURL: TemporaryDatabase.makeURL()) : SQLiteLocalStore.inMemory()
+        try store.closeForUpgrade()
+        do {
+            try await store.read { _ -> Void in Issue.record("Read entered a closed connection") }
+            Issue.record("The closed store accepted a read")
+        } catch let error as DatabaseError {
+            #expect(error.resultCode == .SQLITE_MISUSE)
+        }
+    }
+
     @Test("An ordinary account can reopen while the previous connection finishes a short transaction")
     func briefWriterOverlap() throws {
         let url = try TemporaryDatabase.makeURL()
