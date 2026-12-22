@@ -37,12 +37,17 @@ public enum SwitchingFixture {
             registry: registry, credentials: credentials, presenter: nil,
             transport: Offline(), allowsMultipleAccounts: true)
         let multiple = ProcessInfo.processInfo.arguments.contains("--two-workspaces")
+        let emptyAccount = ProcessInfo.processInfo.arguments.contains("--empty-alpha") ? accounts.first?.id : nil
         let repositories = Dictionary(
             uniqueKeysWithValues: accounts.map { account in
+                let personal = Workspace(id: "default", name: "Personal", isDefault: true)
+                if account.id == emptyAccount {
+                    return (account.id, FixtureRepository(projects: [], tasks: [], workspaces: [personal]))
+                }
                 let task = TaskItem(
                     id: "one", title: (account.account.accountName ?? "") + " only", projectID: project.id,
                     createdAt: Date(), position: 1)
-                var workspaces = [Workspace(id: "default", name: "Personal", isDefault: true)]
+                var workspaces = [personal]
                 var tasks = [task]
                 if multiple {
                     workspaces.append(Workspace(id: "team", name: "Team"))
@@ -69,7 +74,7 @@ public enum SwitchingFixture {
             })
         let favorites = ServerFavorites.shared
         favorites.reconcile(accounts: accounts)
-        for account in accounts {
+        for account in accounts where account.id != emptyAccount {
             favorites.toggle(account: account, project: project, workspace: "default")
         }
         let session = AccountSession(

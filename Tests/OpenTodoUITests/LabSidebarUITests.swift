@@ -117,6 +117,25 @@ final class LabSidebarUITests: XCTestCase {
     }
 
     @MainActor
+    func testEmptyServerKeepsTheOtherServersFavoriteReachable() {
+        let app = XCUIApplication.launchWithFixtures(flags: ["--switching-fixture", "--empty-alpha"])
+        let projects = app.tabBars.buttons["Projects"].firstMatch
+        XCTAssertTrue(projects.waitForPresence(timeout: 12))
+        projects.tap()
+        let picker = app.buttons["server-switcher"].firstMatch
+        guard waitUntil("Alpha is selected", in: app, { picker.exists && picker.label.contains("Alpha") }) else {
+            return
+        }
+        let beta = app.buttons["server-favorite-account:switch-qa-Beta-launch"].firstMatch
+        guard waitUntil("Beta's favorite is reachable", in: app, { beta.exists && beta.isHittable }) else { return }
+        XCTAssertFalse(app.buttons["server-favorite-account:switch-qa-Alpha-launch"].firstMatch.exists)
+        beta.tap()
+        let row = app.descendants(matching: .any)["task-row-one"].firstMatch
+        XCTAssertTrue(row.waitForPresence(timeout: 10))
+        XCTAssertTrue(row.label.contains("Beta only"))
+    }
+
+    @MainActor
     func testCombinedListsIdentifyServersAtLargestTextSize() {
         let app = XCUIApplication.launchWithFixtures(
             defaults: [
