@@ -30,16 +30,30 @@ final class WideSidebarUITests: XCTestCase {
     @MainActor
     func testCombinedListOpensTheOtherServersTask() throws {
         let app = XCUIApplication.launchWithFixtures(flags: ["--switching-fixture", "--two-workspaces"])
-        try requireWideSidebar(element("wide-sidebar-today", in: app))
+        // On a landscape iPhone the server controls can fill the sidebar before
+        // its lazy list creates Today. The footer stays pinned at every height.
+        try requireWideSidebar(element("sidebar-help", in: app))
         let button = element("combined-lists", in: app)
-        XCTAssertTrue(button.waitForPresence(timeout: 10))
+        waitUntil("Combined Lists is ready in the sidebar", in: app) { button.exists && button.isHittable }
         button.tap()
         let beta = element("combined-task-account:switch-qa-Beta-team-inbox", in: app)
         XCTAssertTrue(element("combined-new", in: app).waitForPresence(timeout: 8))
-        for _ in 0..<4 where !beta.exists || !beta.isHittable {
-            app.swipeUp(velocity: .slow)
+        // A full-screen swipe can start in the search toolbar in landscape.
+        // Keep both ends of the drag inside the sheet's list.
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.68))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.32))
+        // A partly covered row still reports as hittable, but tapping its
+        // centre can focus the floating search bar instead of opening the task.
+        let search = app.searchFields.firstMatch
+        for _ in 0..<6 {
+            if beta.exists, beta.isHittable,
+                !search.exists || !beta.frame.intersects(search.frame)
+            {
+                break
+            }
+            start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0.1)
         }
-        XCTAssertTrue(beta.waitForPresence(timeout: 8))
+        waitUntil("Beta's team task is visible", in: app) { beta.exists && beta.isHittable }
         XCTAssertTrue(beta.label.contains("Beta team only"))
         let lists = XCTAttachment(screenshot: app.screenshot())
         lists.name = "Wide combined lists"
