@@ -56,7 +56,7 @@ Suggesting reads the text and the task's local subtasks. It writes nothing and m
 
 - The model's wording can change with a system update. Tests use fixed answers and never ask it.
 - Steps get a title only, no dates, priorities or labels.
-- Text in the sheet is not kept when the sheet is closed or the app ends. Choosing **Notes** or **Title** starts again from that text and drops the edits.
+- The sheet keeps separate copies of **Notes** and **Title** as you switch between them. Only the selected copy is used to suggest steps. Both drafts are discarded when the sheet closes or the app quits.
 - In an end-to-end encrypted session, subtasks added in a shared project stay on the device, as with "Add subtask": `SharedTextApproval` doesn't cover tasks with a parent.
 - The translations other than English and German have not been reviewed by native speakers.
 

@@ -99,7 +99,11 @@ public final class SubtaskSuggestionsModel {
 
     public private(set) var stage: Stage = .text
     /// The text steps are suggested from. Editing it doesn't change the task.
-    public var text: String
+    public var text: String {
+        get { edits[choice] ?? texts[choice] ?? "" }
+        set { edits[choice] = newValue == (texts[choice] ?? "") ? nil : newValue }
+    }
+    private var edits: [TextChoice: String] = [:]
     public private(set) var choice: TextChoice
     /// What the user can start from: the notes and the title, where there are any.
     public let choices: [TextChoice]
@@ -141,7 +145,6 @@ public final class SubtaskSuggestionsModel {
         self.texts = texts
         self.choices = choices
         self.choice = choice
-        text = texts[choice] ?? ""
         parentID = task.id
         parentProjectID = task.projectID
         self.generator = generator
@@ -162,11 +165,10 @@ public final class SubtaskSuggestionsModel {
         (stage == .text || stage == .review) && !isTextTooLong && !SubtaskSteps.normalizedTitle(text).isEmpty
     }
 
-    /// Starts again from the task's notes or title.
+    /// Keep each copy, including an intentionally emptied one, until the sheet closes.
     public func choose(_ choice: TextChoice) {
-        guard stage == .text, let text = texts[choice] else { return }
+        guard stage == .text, texts[choice] != nil else { return }
         self.choice = choice
-        self.text = text
     }
 
     /// Back from the list to the text. The steps go: they belong to the text as it was.
@@ -262,10 +264,7 @@ public final class SubtaskSuggestionsModel {
     }
 
     /// Closing now loses edited text or steps, or would leave a write unreported.
-    public var hasWork: Bool { stage == .adding || !proposals.isEmpty || isTextEdited }
-
-    /// ``text`` is no longer the copy the user started from.
-    private var isTextEdited: Bool { text != texts[choice] ?? "" }
+    public var hasWork: Bool { stage == .adding || !proposals.isEmpty || !edits.isEmpty }
 
     /// The first thing in the list that the user can act on.
     public var reviewStart: ReviewStart {

@@ -135,6 +135,28 @@ struct SubtaskSuggestionsModelTests {
 
     // MARK: Closing
 
+    @Test("Switching sources keeps both drafts and protects hidden edits from dismissal")
+    func sourceDrafts() async throws {
+        let (model, _) = try await suggestions("Original notes", title: "Garden")
+        model.text = "Buy roses"
+        model.choose(.title)
+        #expect(model.text == "Garden")
+        #expect(model.hasWork)
+        model.text = ""
+        model.choose(.notes)
+        #expect(model.text == "Buy roses")
+        await model.suggest(usingModel: false)?.value
+        #expect(model.proposals.map(\.title) == ["Buy roses"])
+        model.changeText()
+        model.text = "Original notes"
+        #expect(model.hasWork)
+        model.choose(.title)
+        #expect(model.text.isEmpty)
+        #expect(!model.canSuggest)
+        model.text = "Garden"
+        #expect(!model.hasWork)
+    }
+
     @Test("Edited text keeps the sheet from being swiped away; the untouched copy doesn't")
     func editedText() async throws {
         let (model, _) = try await suggestions(Self.english, title: "Garden")
