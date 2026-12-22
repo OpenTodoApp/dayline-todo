@@ -2,7 +2,7 @@ import Foundation
 import OpenTodoCredentials
 import OpenTodoModel
 import OpenTodoPersistence
-import OpenTodoRepository
+@testable import OpenTodoRepository
 import Testing
 @testable import OpenTodoFeatures
 
@@ -67,6 +67,70 @@ struct AccountSessionServerWorkTests {
         try await session.addServer(AccountSessionServersTests.resultB())
         await session.waitUntilOpened()
         return try #require(session.account?.id)
+    }
+
+    @Test("Disabling multiple accounts and retrying leaves both offline queues intact", arguments: [false, true])
+    func singleServerRollback(selectFirst: Bool) async throws {
+        defer { accounts.cleanUp() }
+        let fixture = accounts.fixture
+        let file = LiveAccounts.registry(in: fixture.directory).fileURL
+        func manager(multiple: Bool) -> AccountManager {
+            AccountManager(
+                registry: LiveAccounts.registry(in: fixture.directory),
+                credentials: fixture.credentials, presenter: nil, transport: fixture.transport,
+                dataDirectory: fixture.directory.appendingPathComponent("Accounts", isDirectory: true),
+                allowsMultipleAccounts: multiple)
+        }
+
+        // Keep only value snapshots across launches. Never inspect a repository retained
+        // from the original session when checking what the next session recovered.
+        func enqueue(_ name: String, on session: AccountSession) async throws -> [PendingOp] {
+            let repository = try live(session)
+            try await createWork(name, in: repository)
+            try await retitle(name + " edited", in: repository)
+            let queue = try await repository.store.pendingOps(.all, limit: nil)
+            try #require(!queue.isEmpty)
+            return queue
+        }
+        let first = manager(multiple: true)
+        let a = first.store(AccountSessionServersTests.resultA()).account.id
+        let b: AccountID
+        let alpha: [PendingOp]
+        let beta: [PendingOp]
+        do {
+            let session = accounts.launchOnDisk(using: first)
+            await session.waitUntilOpened()
+            alpha = try await enqueue("Alpha", on: session)
+            b = try await addSecondServer(to: session)
+            beta = try await enqueue("Beta", on: session)
+            if selectFirst { try await open(a, in: session) }
+        }
+        let saved = try Data(contentsOf: file)
+        do {
+            let disabled = accounts.launchOnDisk(using: manager(multiple: false))
+            #expect(disabled.storageNotice == .storeUnavailable)
+            await disabled.retryStorage()
+            #expect(disabled.storageNotice == .storeUnavailable)
+            #expect(disabled.account == nil)
+            #expect(disabled.repository == nil)
+            #expect(!disabled.canAddServer)
+            #expect(try Data(contentsOf: file) == saved)
+            #expect(try accounts.token(of: a) == "ot_token-a")
+            #expect(try accounts.token(of: b) == "ot_token-b")
+        }
+        let restored = accounts.launchOnDisk(using: manager(multiple: true))
+        await restored.waitUntilOpened()
+        try #require(restored.account?.id == (selectFirst ? a : b))
+        #expect(restored.enrolledAccounts.map(\.id) == [a, b])
+        for (id, name, queue) in [(a, "Alpha", alpha), (b, "Beta", beta)] {
+            if restored.account?.id != id { try await open(id, in: restored) }
+            let repository = try live(restored)
+            #expect(try await stored(repository).title == name + " edited")
+            #expect(try await projectName(repository) == name)
+            #expect(try await repository.store.pendingOps(.all, limit: nil) == queue)
+            #expect(try await repository.commandSyncStateSnapshot(Self.edit) == .pending)
+        }
+        #expect(fixture.transport.requests.isEmpty)
     }
 
     @Test("Late undo and edits from a closed server's window change only that server, also after a relaunch")

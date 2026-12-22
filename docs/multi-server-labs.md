@@ -35,7 +35,7 @@ The simulator tests `testCombinedResultOpensOnlyItsOwnTask` and `testCombinedCap
 
 ### Offline capture and completion
 
-Run `python3 scripts/qa/multi_server_loopback.py /path/to/verified/opentodo` from the repository root for the offline test. The launcher creates two disposable local servers with identical user and task IDs. It checks token isolation, local edits, reopening both databases, reconnecting in stages, revocation on A while B continues working, and renewal of A. It uses synthetic data and in-memory credentials. It does not cover a physical Watch, a system Keychain upgrade or mixed server versions.
+Run `python3 scripts/qa/multi_server_loopback.py /path/to/verified/opentodo` from the repository root for the offline test. The launcher creates two disposable local servers with identical user and task IDs. It checks token isolation, local edits, reopening both databases, reconnecting in stages, revocation on A while B continues working, and renewal of A. It uses synthetic data and in-memory credentials. By default both servers run the same version. A physical Watch and a system Keychain upgrade remain separate checks.
 
 The test disconnects a client of A, saves through Quick Add and completes the task. An independent client of A must see nothing before reconnection and exactly one completed task after the first pull and the next one. The server log must contain one creation and one non-null completion. B's log must be unchanged. The separate iPhone simulator test `QuickAddTests.testOfflineQuickAddAndCompleteInInbox` covers the offline UI with fixtures. The simulator does not connect to the local servers.
 
@@ -47,6 +47,14 @@ python3 scripts/qa/multi_server_loopback.py /path/to/verified/opentodo-1.6.0 \
 ```
 
 The test passed on macOS with two 1.6.0 servers, two 1.14.0 servers and a 1.6.0 / 1.25.1 pair. Both sign-ins must report the expected user and explicitly report encryption off. The test uses ordinary accounts. It does not check encrypted sync on the older releases. `OrdinaryAccountTests.blocked` covers an absent or malformed encryption flag separately and checks that the client sends no sync or search payload.
+
+### Returning to single-account mode
+
+Run `swift test --package-path Packages/OpenTodoKit --filter singleServerRollback`. The test uses a temporary account list and two SQLite databases. It creates a project, a task and an offline edit on each server with the same IDs but different titles. It runs once with A selected and once with B selected.
+
+With multiple accounts disabled, the session reports that storage is unavailable. Retry must leave the registry byte-for-byte unchanged and retain both credentials. Re-enabling multiple accounts must restore the selected account, both titles and every pending operation on its original server. No network request is expected.
+
+Both 1.0.0 tags (`macos/1.0.0` and `app-store/1.0.0`) use the same registry codec and the same check in `AccountManager.loadList` for refusing a multi-account file when support is disabled. The test exercises the current build with that setting and in-memory credentials. A signed downgrade still needs a disposable install with real Keychain access. Keep the two queues offline through the downgrade and verify them again after reinstalling 1.1 without deleting the data.
 
 ### Reauthentication and stale windows
 

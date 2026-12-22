@@ -58,9 +58,9 @@ struct AccountSessionServersTests {
     }
 
     /// A launch on the accounts' own SQLite stores, which sync only when a test asks.
-    func launchOnDisk() -> AccountSession {
+    func launchOnDisk(using storage: AccountManager? = nil) -> AccountSession {
         AccountSession(
-            manager: manager(), signInService: service(), transport: PausableTransport(fixture.transport)
+            manager: storage ?? manager(), signInService: service(), transport: PausableTransport(fixture.transport)
         ) { account, client, url in
             let user = account.account.userID
             return OpenedRepository(
