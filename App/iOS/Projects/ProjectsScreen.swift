@@ -35,6 +35,7 @@ struct ProjectsScreen: View {
     @State private var collapsed: Set<ProjectID> = []
     /// The Archived section is open (issue #418). It starts folded away.
     @State private var showsArchived = false
+    @State private var showsCombinedLists = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The project or label editor, while open (issue #320).
     @State private var editor: StructureEditorRoute?
@@ -110,7 +111,7 @@ struct ProjectsScreen: View {
                 // A workspace without projects and labels can still be left.
                 if enrolled.count > 1 {
                     ServerSwitcher(workspaces: lists.workspaces)
-                    CombinedListsButton()
+                    CombinedListsButton(presentation: $showsCombinedLists)
                     SidebarEditButton(accounts: enrolled)
                 } else if lists.workspaces.isVisible {
                     WorkspaceSwitcher(model: lists.workspaces)
@@ -120,7 +121,7 @@ struct ProjectsScreen: View {
             }
         } rows: {
             if enrolled.count > 1 {
-                ServerSidebar(workspaces: lists.workspaces)
+                ServerSidebar(workspaces: lists.workspaces, combinedLists: $showsCombinedLists)
             }
             if shows(.filters) { filtersLink }
             if shows(.reporting) { reportingLink }
@@ -246,13 +247,14 @@ struct ProjectsScreen: View {
                 }
             }
         }
+        .combinedListsSheet(isPresented: $showsCombinedLists)
         .sheet(item: $editor) { route in
             StructureEditorSheet(route: route, structure: lists.structure)
         }
         .structureDeletion($deletion, structure: lists.structure)
         .structureFailureAlert($failure)
         // The iPad's menu bar commands are dimmed under the editors (audit E-1).
-        .coversWindow(while: editor != nil || deletion != nil || failure != nil)
+        .coversWindow(while: showsCombinedLists || editor != nil || deletion != nil || failure != nil)
         .task { await model.run() }
     }
 

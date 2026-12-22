@@ -5,30 +5,23 @@ import SwiftUI
 
 struct CombinedListsButton: View {
     @Environment(\.serverAccounts) private var accounts
-    @State private var showing = false
-    /// Set where the window presents the sheet itself (`View.combinedListsSheet(isPresented:)`),
-    /// because something else opens it too: a window never has two of them.
-    var presentation: Binding<Bool>?
+    // The surrounding screen owns the sheet. Rebuilding a lazy sidebar row must
+    // not recreate the sheet's query, saved view editor or scroll position.
+    @Binding var presentation: Bool
 
     var body: some View {
         if accounts?.session?.canShowCombinedLists == true {
-            if let presentation {
-                button { presentation.wrappedValue = true }
-            } else {
-                button { showing = true }.combinedListsSheet(isPresented: $showing)
+            Button {
+                presentation = true
+            } label: {
+                Label {
+                    Text("Combined Lists", tableName: "Servers")
+                } icon: {
+                    Image(systemName: "square.stack.3d.up")
+                }
             }
+            .accessibilityIdentifier("combined-lists")
         }
-    }
-
-    private func button(_ show: @escaping () -> Void) -> some View {
-        Button(action: show) {
-            Label {
-                Text("Combined Lists", tableName: "Servers")
-            } icon: {
-                Image(systemName: "square.stack.3d.up")
-            }
-        }
-        .accessibilityIdentifier("combined-lists")
     }
 }
 
