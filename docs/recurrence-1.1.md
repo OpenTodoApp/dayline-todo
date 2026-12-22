@@ -59,13 +59,27 @@ A later piece can end up on a date that an earlier piece has already used, for e
 - Retry also sends nothing if only the due time was changed since. Tap again to complete it.
 - A skip by another client through the server's API looks the same as one's own lost skip and counts as done.
 - Undo writes the earlier dates back even if someone changed them after the action.
-- A series or piece with no free date left stays on its recorded date. So does one whose next free date is more than 366 days later, such as `every 2 years`: the repair reads one range, and the server answers at most 366 days.
+- A series or piece with no free date left stays on its recorded date. So does one whose next free date is more than 1,464 days (four years) later, such as `every 5 years` or any series more than four years overdue.
+- An earlier piece also stays if a later piece was moved to before the split and its dates come up in an earlier range than the earlier piece's own next date.
+- A repair can replace a date that another device set while the repair was reading. It notices that change only if a pull brings it or the new date is in a range read afterwards.
 
-The repair request starts one day after the already recorded date. All 366 days of the inclusive range can then contain a free date, including the next yearly occurrence across February 29. A yearly task due on February 29 moves to February 28 in common years, which is within the range too.
+### How far a repair looks ahead
+
+The server answers at most 366 days per request. The first request starts one day after the recorded date, so all 366 days can contain a free date, including the next yearly occurrence across February 29. A yearly task due on February 29 moves to February 28 in common years, which is within the range too.
+
+If that range lists no date to come, the repair reads the next 366 days, up to four ranges in total. `every 2 years` needs two, or four if its next date is recorded too. The dates always come from the server, which applies the end condition and leaves out recorded dates in every range.
+
+| During the search | Repair |
+| --- | --- |
+| A free date of the series itself | Moves there and reads no further |
+| Only dates of a later piece | Stops, this piece has ended |
+| The series was edited here, or a range shows it on another date | Stops and writes nothing |
+| A request fails or the repair is cancelled | Writes nothing. A later pull starts over |
+| Four ranges without a free date | Writes nothing. Pulls don't ask again until the due date changes or the app restarts. Complete and Skip do |
 
 ## Verification
 
-The regression tests simulate the documented routes. `LiveOccurrenceBoundaryTests` also moves a piece of a split series onto both clock changes, loses the answer to its completion, retries and undoes it. The [loopback test](../scripts/qa/multi_server_loopback.py) checks a split weekly series and an annual series on two disposable OpenTodo 1.25.1 servers. It finishes the earlier piece through the server and checks that a pull repairs the later piece before anyone uses Complete. It drops a response after the server commits, checks the next date on a second replica, retries the original action, checks the request count and log, and syncs Undo. See the [results](1.1-verification.md#retry-after-a-series-split).
+The regression tests simulate the documented routes. `LiveSeriesRepairTests` covers the ranges after the first one, with a failed request, an edit, a move on another device and a cancellation in between. These ranges have not run against a real server yet. `LiveOccurrenceBoundaryTests` also moves a piece of a split series onto both clock changes, loses the answer to its completion, retries and undoes it. The [loopback test](../scripts/qa/multi_server_loopback.py) checks a split weekly series and an annual series on two disposable OpenTodo 1.25.1 servers. It finishes the earlier piece through the server and checks that a pull repairs the later piece before anyone uses Complete. It drops a response after the server commits, checks the next date on a second replica, retries the original action, checks the request count and log, and syncs Undo. See the [results](1.1-verification.md#retry-after-a-series-split).
 
 ```sh
 python3 scripts/qa/multi_server_loopback.py "$OPENTODO_1251" --recurrence

@@ -3,6 +3,7 @@ import OpenTodoAPI
 import OpenTodoFixtures
 import OpenTodoModel
 import OpenTodoPersistence
+import Synchronization
 import Testing
 @testable import OpenTodoRepository
 
@@ -69,6 +70,14 @@ struct LiveSeriesRepairTests {
 
     private func reads(_ h: Harness) -> [[String: String]] {
         h.server.state.withLock { $0.occurrenceReads }
+    }
+
+    /// The first `count` ranges a repair of the series due ``today`` reads, back to back.
+    private func ranges(_ count: Int) -> [[String: String]] {
+        (0..<count).map { index in
+            let from = Self.today.adding(days: 366 * index + 1)
+            return ["from": from.description, "to": from.adding(days: 365).description]
+        }
     }
 
     private func fields(_ ops: [PendingOp]) -> Set<String> {
@@ -173,29 +182,33 @@ struct LiveSeriesRepairTests {
     }
 
     @Test(
-        "No free date listed: nothing is written, and the next pull does not ask again", arguments: StoreKind.allCases)
-    func noFreeDate(kind: StoreKind) async throws {
-        let h = try await seriesOnServer(kind, next: [])
+        "No free date within four ranges: nothing is written, and the next pull does not ask again",
+        arguments: StoreKind.allCases, [[], [4 * 366 + 1]] as [[Int]])
+    func noFreeDate(kind: StoreKind, daysAhead: [Int]) async throws {
+        let h = try await seriesOnServer(kind, next: daysAhead.map { Self.today.adding(days: $0) })
         seedRecord(in: h)
 
         await h.repository.refresh()
+        #expect(reads(h) == ranges(4))
         h.server.write("series", "title", .string("Water the plants!"), ts: 1_773_223_300_000)
         await h.repository.refresh()
 
-        #expect(reads(h).count == 1)
+        #expect(reads(h).count == 4)
         #expect(try await h.task("series")?.due?.date == Self.today)
         #expect(try await h.outbox().isEmpty)
     }
 
-    @Test("The dates of the piece that continues a split series are not taken", arguments: StoreKind.allCases)
-    func continuingPiece(kind: StoreKind) async throws {
+    @Test(
+        "The dates of the piece that continues a split series are not taken, and end the search",
+        arguments: StoreKind.allCases, [7, 400])
+    func continuingPiece(kind: StoreKind, daysAhead: Int) async throws {
         let h = try await seriesOnServer(kind, rule: "every week until 2026-03-11", next: [])
-        h.server.update { $0.continuingPieces["series"] = ("piece", [Self.today.adding(days: 7)]) }
+        h.server.update { $0.continuingPieces["series"] = ("piece", [Self.today.adding(days: daysAhead)]) }
         seedRecord(in: h)
 
         await h.repository.refresh()
 
-        #expect(reads(h).count == 1)
+        #expect(reads(h) == ranges(daysAhead > 366 ? 2 : 1))
         #expect(try await h.task("series")?.due?.date == Self.today, "the series would repeat next to its later piece")
         #expect(try await h.outbox().isEmpty)
     }
@@ -228,5 +241,181 @@ struct LiveSeriesRepairTests {
             #expect(try await h.task("series")?.due?.date == Self.today.adding(days: 7))
             #expect(try await h.task("occ-series-2026-03-18")?.isDeleted == true)
         }
+    }
+
+    // MARK: - A free date past the first range (issue #10)
+
+    private static let inTwoYears = CalendarDay(year: 2028, month: 3, day: 11)
+    private static let inFourYears = CalendarDay(year: 2030, month: 3, day: 11)
+
+    private func everyTwoYears(_ kind: StoreKind) async throws -> Harness {
+        try await seriesOnServer(kind, rule: "every 2 years", next: [Self.inTwoYears, Self.inFourYears])
+    }
+
+    @Test("A series every two years moves to its next date, which a second range lists", arguments: StoreKind.allCases)
+    func secondRange(kind: StoreKind) async throws {
+        let h = try await everyTwoYears(kind)
+        seedRecord(in: h)
+
+        await h.repository.refresh()
+
+        #expect(
+            reads(h) == [
+                ["from": "2026-03-12", "to": "2027-03-12"], ["from": "2027-03-13", "to": "2028-03-12"],
+            ])
+        let series = try #require(try await h.task("series"))
+        #expect(series.due == .zoned(Self.inTwoYears, hour: 9, timeZone: Self.berlin), "time and zone kept")
+        #expect(series.deadline == Self.inTwoYears.adding(days: 2))
+        #expect(series.start == .date(Self.inTwoYears.adding(days: -1)))
+        let ops = try await h.outbox()
+        #expect(Set(ops.map(\.ts)).count == 1, "one batch")
+
+        await h.repository.flush()
+        #expect(
+            h.server.task("series")?["due"]
+                == .object(["date": .string("2028-03-11"), "time": .string("09:00"), "tz": .string("Europe/Berlin")]))
+        h.server.write("series", "title", .string("Water the plants!"), ts: 1_773_223_300_000)
+        await h.repository.refresh()
+        #expect(reads(h).count == 2)
+    }
+
+    @Test("The last range still finds the date after a second recorded one", arguments: StoreKind.allCases)
+    func recordedNextDate(kind: StoreKind) async throws {
+        let h = try await everyTwoYears(kind)
+        seedRecord(in: h)
+        seedRecord(in: h, on: Self.inTwoYears)
+
+        await h.repository.refresh()
+
+        #expect(reads(h) == ranges(4))
+        #expect(try await h.task("series")?.due?.date == Self.inFourYears)
+    }
+
+    @Test(
+        "A failed second read writes nothing and is not taken for the end of the series", arguments: StoreKind.allCases)
+    func laterReadFails(kind: StoreKind) async throws {
+        let h = try await everyTwoYears(kind)
+        seedRecord(in: h)
+        let network = InterceptedReads(server: h.server)
+        let repository = h.repository(transport: network)
+        network.beforeEachRead { number in if number == 2 { throw URLError(.notConnectedToInternet) } }
+
+        await repository.refresh()
+
+        let series = try #require(try await h.task("series"))
+        #expect(series.due?.date == Self.today)
+        #expect(await repository.seriesRepairs.unrepairable.isEmpty)
+        let command = Command.complete(series, at: h.clock.now)
+        network.beforeEachRead { number in if number == 2 { throw URLError(.notConnectedToInternet) } }
+        await #expect(throws: AppError.offline) { try await repository.perform(command) }
+        #expect(reads(h) == ranges(1) + ranges(1))
+        #expect(!h.server.requests.contains { $0.contains("/occurrences/") }, "the recorded date is not completed")
+        #expect(try await h.outbox().isEmpty)
+
+        network.beforeEachRead { _ in }
+        try await repository.perform(command)
+
+        #expect(
+            h.server.requests.filter { $0.contains("/occurrences/") }
+                == ["POST /api/v1/tasks/series/occurrences/2028-03-11/complete"])
+        #expect(try await h.task("series")?.due?.date == Self.inFourYears)
+    }
+
+    @Test("An edit during a read ends the search and stays", arguments: StoreKind.allCases, [1, 2])
+    func editedDuringRead(kind: StoreKind, read: Int) async throws {
+        let h = try await everyTwoYears(kind)
+        let series = try #require(try await h.task("series"))
+        var noted = series
+        noted.notes = "Only the ferns"
+        let edit = try #require(Command.update(series, to: noted))
+        seedRecord(in: h)
+        let network = InterceptedReads(server: h.server)
+        network.beforeEachRead { [editor = h.repository] number in
+            if number == read { try await editor.perform(edit) }
+        }
+
+        await h.repository(transport: network).refresh()
+
+        #expect(reads(h) == ranges(read), "no range is read after the edit")
+        #expect(try await h.task("series")?.due?.date == Self.today)
+        #expect(fields(try await h.outbox()) == ["series.description"])
+    }
+
+    @Test("A series that another device moved between two reads keeps that date", arguments: StoreKind.allCases)
+    func movedOnServer(kind: StoreKind) async throws {
+        let h = try await everyTwoYears(kind)
+        seedRecord(in: h)
+        let network = InterceptedReads(server: h.server)
+        let repository = h.repository(transport: network)
+        network.beforeEachRead { [server = h.server] number in
+            guard number == 2 else { return }
+            server.write("series", "due", .object(["date": .string("2027-06-01")]), ts: 1_773_223_300_000)
+        }
+
+        await repository.refresh()
+
+        #expect(reads(h) == ranges(2))
+        #expect(try await h.task("series")?.due?.date == Self.today)
+        #expect(try await h.outbox().isEmpty)
+        await repository.refresh()
+        #expect(try await h.task("series")?.due == .allDay(CalendarDay(year: 2027, month: 6, day: 1)))
+        #expect(reads(h).count == 2)
+        #expect(try await h.outbox().isEmpty)
+    }
+
+    @Test("A repair cancelled during a read reads no further range and writes nothing", arguments: [1, 2])
+    func cancelledDuringRead(read: Int) async throws {
+        let h = try await everyTwoYears(.inMemory)
+        seedRecord(in: h)
+        let network = InterceptedReads(server: h.server)
+        let repository = h.repository(transport: network)
+        network.beforeEachRead { _ in throw URLError(.notConnectedToInternet) }
+        await repository.refresh()
+        let hold = Hold()
+        await hold.arm()
+        // The answer still arrives: the repair itself has to notice the cancellation.
+        network.beforeEachRead { number in if number == read { try? await hold.pass() } }
+
+        let repair = Task { try await repository.repairSeries("series", beforeAction: true) }
+        try await hold.reached()
+        repair.cancel()
+        await hold.release()
+
+        await #expect(throws: CancellationError.self) { try await repair.value }
+        #expect(reads(h) == ranges(read))
+        #expect(try await h.task("series")?.due?.date == Self.today)
+        #expect(try await h.outbox().isEmpty)
+        #expect(await repository.seriesRepairs.unrepairable.isEmpty)
+    }
+}
+
+/// The fake server, with a step before each read of a series' dates.
+private final class InterceptedReads: HTTPTransport {
+    private struct State {
+        var reads = 0
+        var step: @Sendable (Int) async throws -> Void = { _ in }
+    }
+
+    private let server: FakeServer
+    private let state = Mutex(State())
+
+    init(server: FakeServer) {
+        self.server = server
+    }
+
+    /// Runs `step` before each following read, with the read's number from 1.
+    func beforeEachRead(_ step: @escaping @Sendable (Int) async throws -> Void) {
+        state.withLock { $0 = State(step: step) }
+    }
+
+    func send(_ request: HTTPRequest) async throws -> HTTPResponse {
+        if request.method == .get, request.url.path.hasSuffix("/occurrences") {
+            let (number, step) = state.withLock { state in
+                state.reads += 1
+                return (state.reads, state.step)
+            }
+            try await step(number)
+        }
+        return try await server.send(request)
     }
 }

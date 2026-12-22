@@ -59,9 +59,11 @@ final class AfterPullForwarder: Sendable {
 ///    upstream `seriesUpkeep`), and a series
 ///    with unsent changes.
 /// 3. **Read** `GET /api/v1/tasks/{id}/occurrences?from=<due + 1 day>&to=<due + 366 days>` and take
-///    the first `projected` date of this series' own `series_id`. None (the end condition,
-///    the end of a split piece, or past the range): nothing is written; upstream devices
-///    complete the series or write its `until`.
+///    the first `projected` date of this series' own `series_id`. While a range lists no date
+///    to come, the next one is read, up to ``repairRangeLimit``
+///    (``searchFreeDate(of:standingOn:through:)``). None (the end condition, the end of a
+///    split piece, or past the last range): nothing is written; upstream devices complete
+///    the series or write its `until`.
 /// 4. **Write** through the due-change path, in one batch: `due` with that date (time and
 ///    zone kept), `deadline` and a start date moved by the same days, a cleared time
 ///    sector (``Command/resolved(current:)``) and the reminder ops of any due and deadline
@@ -78,6 +80,10 @@ extension LiveRepository {
     /// The due date is already recorded. Use all 366 inclusive days for future dates
     /// so the next yearly date is in range even across February 29.
     static let repairRangeDays = OpenTodoClient.seriesOccurrenceMaximumDays
+    /// The most ranges read for one repair, back to back: four years. `every 2 years` fits
+    /// even when its next date is recorded too. After pulls, a series without a free date
+    /// costs this many reads once per due date and session.
+    static let repairRangeLimit = 4
 
     /// Repairs every series that stands on a recorded date (``SyncEngine``'s `afterPull`
     /// hook). Failures are left for the next pull: nothing is written then.
@@ -106,10 +112,9 @@ extension LiveRepository {
         else { return nil }
         if !beforeAction, seriesRepairs.unrepairable[seriesID] == due { return nil }
         try Task.checkCancellation()
-        let dates: SeriesOccurrences
+        let search: FreeDateSearch
         do {
-            dates = try await occurrences.seriesOccurrences(
-                of: seriesID, from: due.date.adding(days: 1), to: due.date.adding(days: Self.repairRangeDays))
+            search = try await searchFreeDate(of: seriesID, standingOn: due, through: occurrences)
         } catch let error as AppError where beforeAction {
             throw error
         } catch is CancellationError where beforeAction {
@@ -118,13 +123,13 @@ extension LiveRepository {
             return nil
         }
         try Task.checkCancellation()
-        guard
-            let next = dates.occurrences.first(where: {
-                $0.isProjected && $0.seriesID == seriesID && $0.date > due.date
-            })?.date
-        else {
+        let next: CalendarDay
+        switch search {
+        case let .found(date): next = date
+        case .exhausted:
             seriesRepairs.unrepairable[seriesID] = due
             return nil
+        case .moved: return nil
         }
         let now = clock.now()
         let calendar = calendar
@@ -157,6 +162,44 @@ extension LiveRepository {
         seriesRepairs.unrepairable[seriesID] = nil
         if !Task.isCancelled { await syncEngine.trigger(.localChange) }
         return repair
+    }
+
+    /// What the server's dates say about a series that stands on a recorded date.
+    private enum FreeDateSearch {
+        /// The series' first free date.
+        case found(CalendarDay)
+        /// No free date in the ranges read, or a later piece of the split series follows.
+        case exhausted
+        /// The series left the recorded date meanwhile, here or on the server.
+        case moved
+    }
+
+    /// Reads the series' dates after `due` range by range until one lists a date to come.
+    ///
+    /// The server walks the rule from the series' due date for every range and lists the part
+    /// inside it, with the end condition and the recorded dates applied (upstream
+    /// internal/recurrence/occurrences.go v1.15.0, `OccurrencesExcept`). Ranges back to back
+    /// therefore miss no date, and an empty one says that none is free up to its end.
+    private func searchFreeDate(
+        of seriesID: TaskID, standingOn due: Due, through occurrences: any OccurrenceTransport
+    ) async throws -> FreeDateSearch {
+        for range in 0..<Self.repairRangeLimit {
+            try Task.checkCancellation()
+            if range > 0 {
+                // A pull or an edit during the last read ends the search.
+                let current = try await store.write { tx in try Self.repairableSeries(seriesID, in: tx)?.due }
+                guard current == due else { return .moved }
+            }
+            let from = due.date.adding(days: range * Self.repairRangeDays + 1)
+            let dates = try await occurrences.seriesOccurrences(
+                of: seriesID, from: from, to: from.adding(days: Self.repairRangeDays - 1))
+            let ahead = dates.occurrences.filter { $0.date >= from && ($0.isProjected || $0.state == "current") }
+            let own = ahead.first { $0.seriesID == seriesID }
+            if let own { return own.isProjected ? .found(own.date) : .moved }
+            // Past a split the list continues into the later pieces: this one has ended.
+            if !ahead.isEmpty { return .exhausted }
+        }
+        return .exhausted
     }
 
     /// The series that may stand on a recorded date and that may be repaired, by ID: the
