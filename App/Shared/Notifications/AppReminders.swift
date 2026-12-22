@@ -195,7 +195,8 @@ final class AppReminders {
 
     /// The account's repository changed: every notification of the previous account is
     /// removed, then the new account's are scheduled (none for `nil`); taps and buttons act
-    /// on the new account only.
+    /// on the new account only. An account that stays signed in gets its snoozes back when it
+    /// opens again while the app is still running.
     func follow(_ repository: (any Repository)?, session: AccountSession?) {
         self.repository = repository
         followedSession = session
@@ -210,7 +211,10 @@ final class AppReminders {
         let notified = disclosure == .none ? nil : repository
         coordinator.follow(
             notified.map { RepositoryReminderSource(repository: $0) },
-            account: notified == nil ? nil : session?.account?.id)
+            account: notified == nil ? nil : session?.account?.id,
+            // Issue #60: a switch keeps the snoozes of the account that closes, in memory.
+            holdingSnoozesOf: ReminderCoordinator.snoozeHolders(
+                in: session, disclosesOpenAccount: disclosure == .full))
         responses.follow(session: notified == nil ? nil : session)
         // Before the team notifications, which write into it. Its file goes with the
         // account's data folder at sign-out. In the app only, so not withheld.

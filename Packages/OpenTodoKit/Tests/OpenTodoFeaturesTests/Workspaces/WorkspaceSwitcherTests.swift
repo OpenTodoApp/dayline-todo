@@ -53,6 +53,20 @@ private func makeWindow(
 @Suite("Workspace switcher (issue #196)")
 @MainActor
 struct WorkspaceSwitcherTests {
+    @Test("A delayed subscription cannot restart a closed account’s workspace observations", .timeLimit(.minutes(1)))
+    func lateSubscription() async {
+        let hub = WorkspaceScopeHub(
+            base: makeData(), selection: WorkspaceSelection(account: "a", store: InMemoryWorkspaceChoiceStore()))
+        var original = await hub.subscribe().makeAsyncIterator()
+        let first = await original.next()
+        #expect(first != nil)
+        await hub.stop()
+        var late = await hub.subscribe().makeAsyncIterator()
+        let next = await late.next()
+        #expect(next == nil)
+        #expect(await hub.latest == nil)
+    }
+
     @Test("Two workspaces: the lists, labels and counts show the chosen one, the default first")
     func filtersByWorkspace() async {
         let (lists, _, run) = makeWindow(makeData())

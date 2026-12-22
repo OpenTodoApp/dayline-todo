@@ -150,6 +150,68 @@ final class LabSidebarUITests: XCTestCase {
     }
 
     @MainActor
+    func testCombinedResultOpensOnlyItsOwnTask() {
+        let app = XCUIApplication.launchWithFixtures(flags: ["--switching-fixture", "--two-workspaces"])
+        let projects = app.tabBars.buttons["Projects"].firstMatch
+        XCTAssertTrue(projects.waitForPresence(timeout: 12))
+        projects.tap()
+        let button = app.buttons["combined-lists"].firstMatch
+        XCTAssertTrue(button.waitForPresence(timeout: 8))
+        button.tap()
+        let beta = app.buttons["combined-task-account:switch-qa-Beta-team-inbox"].firstMatch
+        XCTAssertTrue(app.buttons["combined-new"].firstMatch.waitForPresence(timeout: 8))
+        if !beta.exists || !beta.isHittable { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(beta.waitForPresence(timeout: 8))
+        beta.tap()
+        let field = app.descendants(matching: .any)["task-title-field"].firstMatch
+        XCTAssertTrue(field.waitForPresence(timeout: 10))
+        XCTAssertEqual(field.value as? String, "Beta team only")
+        captureSidebar(app, name: "Beta task from combined lists")
+    }
+
+    @MainActor
+    func testCombinedCaptureRequiresDestinationAndSavesOnBeta() {
+        let app = XCUIApplication.launchWithFixtures(flags: ["--switching-fixture", "--two-workspaces"])
+        let projects = app.tabBars.buttons["Projects"].firstMatch
+        XCTAssertTrue(projects.waitForPresence(timeout: 12))
+        projects.tap()
+        let button = app.buttons["combined-lists"].firstMatch
+        XCTAssertTrue(button.waitForPresence(timeout: 8))
+        button.tap()
+        let add = app.buttons["combined-add"].firstMatch
+        guard waitUntil("A destination is available", in: app, { add.exists && add.isEnabled }) else { return }
+        add.tap()
+        let editor = app.descendants(matching: .any)["quick-add-title"].firstMatch
+        let destination = app.buttons["Beta · Team"].firstMatch
+        XCTAssertTrue(destination.waitForPresence(timeout: 6))
+        XCTAssertFalse(editor.exists)
+        captureSidebar(app, name: "Choose capture destination")
+        destination.tap()
+        XCTAssertTrue(editor.waitForPresence(timeout: 10))
+        let picker = app.buttons["capture-destination"].firstMatch
+        XCTAssertTrue(picker.waitForPresence(timeout: 6))
+        XCTAssertTrue(picker.label.contains("Beta"))
+        XCTAssertTrue(picker.label.contains("Team"))
+        captureSidebar(app, name: "Beta Team Quick Add")
+        app.typeText("Book the studio")
+        app.typeText("\n")
+        let rows = app.descendants(matching: .any).matching(
+            NSPredicate(format: "identifier BEGINSWITH 'task-row-' AND label BEGINSWITH %@", "Book the studio"))
+        let row = rows.firstMatch
+        XCTAssertTrue(row.waitForPresence(timeout: 8))
+        XCTAssertEqual(rows.count, 1)
+        let team = app.descendants(matching: .any)["task-row-team-inbox"].firstMatch
+        XCTAssertTrue(team.label.contains("Beta team only"))
+        row.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 38, dy: 28)).tap()
+        XCTAssertTrue(row.waitForNonExistence(timeout: 8))
+        let undo = app.buttons["undo-button"].firstMatch
+        XCTAssertTrue(undo.waitForPresence(timeout: 5))
+        undo.tap()
+        XCTAssertTrue(row.waitForPresence(timeout: 8))
+        XCTAssertEqual(rows.count, 1)
+    }
+
+    @MainActor
     func testCombinedRegularListsKeepSearchInSavedWorkspace() {
         let app = XCUIApplication.launchWithFixtures(flags: ["--switching-fixture", "--two-workspaces"])
         let projects = app.tabBars.buttons["Projects"].firstMatch
@@ -162,11 +224,15 @@ final class LabSidebarUITests: XCTestCase {
         let alpha = rows["combined-task-account:switch-qa-Alpha-team-inbox"].firstMatch
         let beta = rows["combined-task-account:switch-qa-Beta-team-inbox"].firstMatch
         XCTAssertTrue(alpha.waitForPresence(timeout: 8))
-        XCTAssertTrue(beta.waitForPresence(timeout: 8))
         XCTAssertTrue(alpha.label.contains("Alpha team only"))
-        XCTAssertTrue(beta.label.contains("Beta team only"))
         captureSidebar(app, name: "Combined workspaces")
-        app.buttons["combined-new"].firstMatch.tap()
+        let create = app.buttons["combined-new"].firstMatch
+        let needsScroll = !beta.exists
+        if needsScroll { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(beta.waitForPresence(timeout: 8))
+        XCTAssertTrue(beta.label.contains("Beta team only"))
+        if needsScroll { beta.swipeDown(velocity: .slow) }
+        create.tap()
         let choice = app.switches["combined-switch-qa-Beta-team"].firstMatch
         XCTAssertTrue(choice.waitForPresence(timeout: 6))
         let control = choice.switches.firstMatch
@@ -265,6 +331,7 @@ final class LabSidebarUITests: XCTestCase {
         }
         guard waitUntil("Alpha's Team is reachable", in: app, { target.isHittable }) else { return }
         XCTAssertTrue(target.label.contains("1 im Eingang"))
+        XCTAssertTrue(target.label.contains("Zuletzt bekannte Anzahl"))
         captureSidebar(app, name: "German counts by server at AX5")
         target.tap()
         let row = app.descendants(matching: .any)["task-row-team-inbox"].firstMatch

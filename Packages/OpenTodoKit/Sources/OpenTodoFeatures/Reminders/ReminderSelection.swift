@@ -92,22 +92,29 @@ public enum ReminderSelection {
         var seen: Set<ReminderID> = []
         let due = snapshot.reminders.compactMap { reminder -> DueReminder? in
             guard seen.insert(reminder.id).inserted else { return nil }
-            let task = tasks[reminder.taskID]
-            guard let fireAt = reminder.fireAt, fireAt > now, fireAt <= end,
-                fires(reminder, task: task, projects: projects), let task
-            else { return nil }
-            return DueReminder(
-                reminderID: reminder.id, taskID: task.id, fireAt: fireAt,
-                taskTitle: task.isTitleEncrypted ? nil : task.title,
-                canComplete: canComplete(task, from: reminder, at: fireAt),
-                canMoveToTomorrow: moves?.movedDue(of: task, from: reminder, at: fireAt) != nil,
-                due: shownDue(of: task, for: reminder),
-                project: ReminderNotificationProject(task: task, projects: projects))
+            guard let fireAt = reminder.fireAt, fireAt > now, fireAt <= end else { return nil }
+            return dueReminder(reminder, task: tasks[reminder.taskID], projects: projects, moves: moves)
         }
         let sorted = due.sorted { a, b in
             a.fireAt != b.fireAt ? a.fireAt < b.fireAt : a.reminderID < b.reminderID
         }
         return Array(sorted.prefix(max(0, limit)))
+    }
+
+    /// `reminder` as its notification shows it, whenever it fires; `nil` when it does not
+    /// (``fires(_:task:projects:)``).
+    static func dueReminder(
+        _ reminder: Reminder, task: TaskItem?, projects: [ProjectID: Project], moves: ReminderMovePolicy?
+    ) -> DueReminder? {
+        guard let fireAt = reminder.fireAt, fires(reminder, task: task, projects: projects), let task
+        else { return nil }
+        return DueReminder(
+            reminderID: reminder.id, taskID: task.id, fireAt: fireAt,
+            taskTitle: task.isTitleEncrypted ? nil : task.title,
+            canComplete: canComplete(task, from: reminder, at: fireAt),
+            canMoveToTomorrow: moves?.movedDue(of: task, from: reminder, at: fireAt) != nil,
+            due: shownDue(of: task, for: reminder),
+            project: ReminderNotificationProject(task: task, projects: projects))
     }
 
     /// What the notification of `reminder` shows as the due time (issue #416): the task's

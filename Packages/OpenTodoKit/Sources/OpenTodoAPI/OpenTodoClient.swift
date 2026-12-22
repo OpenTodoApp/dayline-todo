@@ -140,16 +140,20 @@ public final class OpenTodoClient: Sendable {
 
     private struct OrdinaryAccount: Sendable {
         let userID: String?
+        let check: OrdinaryAccountCheck?
     }
 
     /// The ordinary repository must stop sending when encryption is enabled on another
     /// device. Live profile checks include side channels (Quick Add and map searches).
-    package func requiringOrdinaryAccount(userID: String?) -> OpenTodoClient {
-        OpenTodoClient(ordinary: self, userID: userID)
+    /// `check` learns what they find; it causes no request.
+    package func requiringOrdinaryAccount(
+        userID: String?, reportingTo check: OrdinaryAccountCheck? = nil
+    ) -> OpenTodoClient {
+        OpenTodoClient(ordinary: self, account: OrdinaryAccount(userID: userID, check: check))
     }
 
-    private init(ordinary client: OpenTodoClient, userID: String?) {
-        ordinaryAccount = OrdinaryAccount(userID: userID)
+    private init(ordinary client: OpenTodoClient, account: OrdinaryAccount) {
+        ordinaryAccount = account
         preferredLanguage = client.preferredLanguage
         server = client.server
         transport = client.transport
@@ -388,6 +392,10 @@ public final class OpenTodoClient: Sendable {
     }
 
     private func verifyOrdinary(_ account: OrdinaryAccount, using provided: Authorization) async throws {
+        let number = account.check?.begin()
+        // Set only once every check below has passed: whatever throws confirms nothing.
+        var confirmed: OrdinaryProfile?
+        defer { if let number { account.check?.end(number, confirming: confirmed) } }
         let probe = OpenTodoClient(
             server: server, transport: transport, auth: BoundAuth(value: provided, source: auth),
             retryPolicy: .never, environment: environment)
@@ -404,8 +412,12 @@ public final class OpenTodoClient: Sendable {
             throw AppError.contract()
         }
         // Request a new sign-in so the gate selects the sealed account store.
-        guard !enabled, account.userID == nil || account.userID == id else { throw AppError.expired }
+        guard !enabled, account.userID == nil || account.userID == id else {
+            account.check?.refuse()
+            throw AppError.expired
+        }
         try Task.checkCancellation()
+        confirmed = OrdinaryProfile(server: server, userID: id)
     }
 
     private func attemptOnce<Response>(_ endpoint: Endpoint<Response>) async throws -> AttemptOutcome {

@@ -65,6 +65,12 @@ public final class ServerViewStore {
         change { $0.remove(id) }
     }
 
+    /// A preference only. The caller must still resolve it against the visible, writable sources.
+    public func setCaptureDefault(_ source: WorkspaceRef?) {
+        guard source.map({ allowed.contains($0.owner) }) ?? true else { return }
+        change { $0.captureDefault = source }
+    }
+
     // MARK: Storage
 
     private struct Stored: Codable {

@@ -156,6 +156,7 @@ REQUIRED_FLOWS = {
     "LabSidebarUITests": (
         "testGermanServerFavoritesAtLargestTextSize", "testServerFavoriteOpensOnlyItsOwnProject",
         "testGermanWorkspaceCountsAtLargestTextSize", "testChooseInactiveWorkspaceOpensOnlyItsInbox",
+        "testCombinedResultOpensOnlyItsOwnTask", "testCombinedCaptureRequiresDestinationAndSavesOnBeta",
         "testCombinedRegularListsKeepSearchInSavedWorkspace", "testCombinedListsIdentifyServersAtLargestTextSize",
         "testRegularSidebarCanHideAndRestoreFiltersAcrossServers",
         "testFavoritesAndFoldingSurviveRelaunch",

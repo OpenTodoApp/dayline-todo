@@ -22,6 +22,14 @@ Where the system has room for only two buttons it shows the first two. The app c
 
 Tomorrow Morning uses the calendar day. Move to Tomorrow uses the account's day: with a day start of 04:00, at 02:00 on Wednesday it still counts as Tuesday, and the task moves to Wednesday.
 
+## Snoozes and switching accounts
+
+Only the open account's notifications are scheduled. When you switch to another account that stays signed in on this device, the app removes the pending snoozes of the account that closes and remembers them in memory: the task and reminder IDs, the reminder's time and the snoozed time, without the title or project.
+
+When the account opens again, a snooze is scheduled at its original time if that time is still ahead and the reminder still belongs to the same open task and fires at the same time. A snooze whose time passed meanwhile is dropped without a notification.
+
+Remembered snoozes are also lost when the app ends, the account signs out or becomes encrypted, or reminders are turned off. Accounts that open encrypted schedule no notifications, so they have no snoozes to remember.
+
 ## When Move to Tomorrow is offered
 
 All of these must hold:

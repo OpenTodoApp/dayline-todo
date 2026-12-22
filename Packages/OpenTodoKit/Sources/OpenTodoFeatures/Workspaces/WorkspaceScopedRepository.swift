@@ -258,6 +258,32 @@ public final class WorkspaceScopedRepository: Repository {
         try await base.perform(try await placed(command))
     }
 
+    /// Creates `task` in `workspace`, the one it was written for, or nowhere (issue #59).
+    ///
+    /// ``perform(_:)`` puts a new Inbox task into whatever workspace this device shows by
+    /// then. Here the workspace is checked against the account and the choice as they are
+    /// now, and an Inbox task is placed from that same check, so a switch while the task is
+    /// written never sends it elsewhere.
+    /// - Parameter workspace: `nil` for a task written while the account had no workspaces.
+    /// - Throws: ``WorkspaceScopeError/notShown`` or ``WorkspaceScopeError/gone`` when the
+    ///   task does not belong into the workspace shown now, ``WorkspaceScopeError/unavailable``
+    ///   when the account cannot say; nothing is written then.
+    @discardableResult
+    public func create(_ task: TaskItem, id: CommandID, in workspace: Workspace?) async throws -> CommandID {
+        let scope = try await placementScope()
+        if let problem = scope.problem(placing: workspace) { throw problem }
+        var placed = task
+        if task.projectID == nil, task.parentID == nil { placed.workspaceID = scope.workspaceIDForNewItems }
+        return try await base.perform(.create(id: id, task: placed))
+    }
+
+    /// The workspaces and the choice as they are now, read from the account and not from what
+    /// the lists follow. Without the projects, so that projects that cannot be read never hold
+    /// up a capture.
+    func placementScope() async throws -> WorkspaceScope {
+        try await hub.placement()
+    }
+
     /// `command` with the workspace it needs: the current one written into a new Inbox
     /// task (upstream web/src/lib/ops.ts v1.15.0: "A task without a project or parent lands
     /// in the current workspace's Inbox"), and, for a task leaving its project for no
@@ -445,6 +471,25 @@ extension Repository {
 public enum WorkspaceScopeError: Error, Hashable, Sendable {
     /// The account's workspaces could not be read, so nothing says where the item belongs.
     case unavailable
+    /// This device shows another workspace than the one the item was written for.
+    case notShown
+    /// The account is not in the workspace the item was written for any more.
+    case gone
+}
+
+extension WorkspaceScope {
+    /// The workspace new items go to: the current one, or an account's only one; `nil` while
+    /// the account has none (a server without workspaces, or before the first sync).
+    var home: Workspace? { currentWorkspace ?? workspaces.first }
+
+    /// Why an item written for `workspace` can't be placed here; `nil` when it can. Without
+    /// any workspaces everything is in the default one.
+    func problem(placing workspace: Workspace?) -> WorkspaceScopeError? {
+        guard let home else { return workspace?.isDefault == false ? .gone : nil }
+        guard let workspace else { return .notShown }
+        if workspace.id == home.id { return nil }
+        return workspaces.contains { $0.id == workspace.id } ? .notShown : .gone
+    }
 }
 
 /// The latest ``WorkspaceScope`` of one account, shared by every filtered stream of a
@@ -456,6 +501,7 @@ actor WorkspaceScopeHub {
     private(set) var latest: WorkspaceScope?
     private var subscribers: [UUID: AsyncStream<WorkspaceScope>.Continuation] = [:]
     private var observation: Task<Void, Never>?
+    private var stopped = false
 
     init(base: any Repository, selection: WorkspaceSelection) {
         self.base = base
@@ -466,9 +512,23 @@ actor WorkspaceScopeHub {
     func subscribe() -> AsyncStream<WorkspaceScope> {
         let (stream, continuation) = AsyncStream.makeStream(
             of: WorkspaceScope.self, bufferingPolicy: .bufferingNewest(1))
+        // A list can enqueue its subscription just before its repository goes away.
+        guard !stopped else {
+            continuation.finish()
+            return stream
+        }
         let token = UUID()
         subscribers[token] = continuation
-        if let latest { continuation.yield(latest) }
+        if let latest {
+            // The observation follows a new choice a moment later; a list read meanwhile must
+            // not show the previous workspace.
+            let follows = latest.current == chosenWorkspace(in: latest.workspaces)
+            continuation.yield(
+                follows
+                    ? latest
+                    : WorkspaceScope(
+                        workspaces: latest.workspaces, projects: latest.allProjects, chosen: selection.chosen))
+        }
         continuation.onTermination = { _ in Task { await self.unsubscribe(token) } }
         startIfNeeded()
         return stream
@@ -494,6 +554,16 @@ actor WorkspaceScopeHub {
         return WorkspaceScope(workspaces: known, projects: [], chosen: selection.chosen).workspaceIDForNewItems
     }
 
+    /// See ``WorkspaceScopedRepository/placementScope()``. ``latest`` follows a change of the
+    /// workspaces a moment later, so it only stands in when the account no longer answers.
+    func placement() async throws -> WorkspaceScope {
+        var workspaces = await currentValue(of: base.workspaces())
+        try Task.checkCancellation()
+        if workspaces == nil { workspaces = latest?.workspaces }
+        guard let workspaces else { throw Self.unavailable() }
+        return WorkspaceScope(workspaces: workspaces, projects: [], chosen: selection.chosen)
+    }
+
     /// Why a read ended without a value.
     private static func unavailable() -> any Error {
         Task.isCancelled ? CancellationError() : WorkspaceScopeError.unavailable
@@ -506,6 +576,8 @@ actor WorkspaceScopeHub {
 
     /// Ends the observation and every subscription.
     func stop() {
+        stopped = true
+        latest = nil
         observation?.cancel()
         observation = nil
         for subscriber in subscribers.values { subscriber.finish() }
@@ -528,6 +600,7 @@ actor WorkspaceScopeHub {
     }
 
     private func publish(_ scope: WorkspaceScope) {
+        guard !stopped else { return }
         latest = scope
         for subscriber in subscribers.values { subscriber.yield(scope) }
     }

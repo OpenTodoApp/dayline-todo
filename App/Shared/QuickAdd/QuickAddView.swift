@@ -205,6 +205,7 @@ struct QuickAddView: View {
 
     private var fields: some View {
         VStack(alignment: .leading, spacing: 12) {
+            if style != .inline { CaptureDestinationMenu(model: model) }
             titleEditor
             if let completion {
                 completionList(completion)
@@ -212,8 +213,11 @@ struct QuickAddView: View {
             if let notes = model.attachedNotes {
                 attachedNotesMessage(notes)
             }
-            if let failure = model.failure {
+            if let failure = model.failure ?? model.workspaceFailure {
                 failureMessage(failure)
+                if failure.isAboutWorkspace {
+                    DraftWorkspaceActions(model: model)
+                }
             }
             if let problem = model.draftProblem {
                 draftProblemMessage(problem)
@@ -964,6 +968,10 @@ struct QuickAddView: View {
         switch failure {
         case let .error(error):
             ErrorPresentation(error, locale: locale).title
+        case .otherWorkspace:
+            String(localized: "This draft belongs to another workspace.", table: "Servers", locale: locale)
+        case .workspaceUnavailable:
+            String(localized: "Workspace no longer available", table: "Servers", locale: locale)
         case .sectionUnavailable:
             String(localized: "This section is unavailable. Choose another project or Inbox.", table: "QuickAdd", locale: locale)
         case .projectUnavailable:

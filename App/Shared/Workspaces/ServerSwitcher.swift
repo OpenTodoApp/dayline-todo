@@ -101,7 +101,9 @@ struct ServerSwitcher: View {
         let name =
             workspace.usesTranslatedDefaultName
             ? String(localized: "Personal", table: "Workspaces") : workspace.name
-        return Text(verbatim: ServerFavorites.shared.displayName(for: server) + " · " + name)
+        let row = ServerFavorites.shared.displayName(for: server) + " · " + name
+        if accounts?.session?.account?.id == server.id { return Text(verbatim: row) }
+        return Text(verbatim: row + " · " + String(localized: "Last known counts", table: "Servers"))
     }
 
     private func serverButton(_ server: StoredAccount, selected: Bool, session: AccountSession) -> some View {

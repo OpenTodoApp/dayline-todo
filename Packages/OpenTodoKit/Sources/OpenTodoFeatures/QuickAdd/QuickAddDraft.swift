@@ -60,6 +60,12 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
         guard initialSection?.projectID == projectID else { return nil }
         return initialSection
     }
+    /// The workspace the draft was begun in, as it was then (issue #59): the task is saved
+    /// there or not at all. Kept with its name, to say where the draft belongs once the
+    /// account has left the workspace. `nil` while nothing is typed, before the account's
+    /// workspaces are known, without a ``WorkspaceScopedRepository``, and in drafts stored
+    /// before this existed; ``QuickAddModel`` fills it in.
+    public var workspace: Workspace?
     /// `nil`: no due date.
     public var due: Due?
     /// Listed under This Evening in Today: the When chip's This Evening (issue #121). A
@@ -128,14 +134,15 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
         self.optionsFromWords = optionsFromWords
     }
 
-    /// Reads drafts stored before recognised words, `evening`, `start`, `recurrence` and
-    /// `labelIDs` existed, too.
+    /// Reads drafts stored before recognised words, `evening`, `start`, `recurrence`,
+    /// `labelIDs` and `workspace` existed, too.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         context = try container.decode(QuickAddContext.self, forKey: .context)
         title = try container.decode(String.self, forKey: .title)
         initialSection = try container.decodeIfPresent(ProjectSection.self, forKey: .initialSection)
         projectID = try container.decodeIfPresent(ProjectID.self, forKey: .projectID)
+        workspace = try container.decodeIfPresent(Workspace.self, forKey: .workspace)
         due = try container.decodeIfPresent(Due.self, forKey: .due)
         evening = try container.decodeIfPresent(Bool.self, forKey: .evening) ?? false
         start = try container.decodeIfPresent(StartValue.self, forKey: .start)
@@ -202,6 +209,15 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
         keptAsText += tokens(for: option)
         tokens.removeAll { $0.option == option }
         optionsFromWords.remove(option)
+    }
+
+    /// Takes the draft to another workspace, which the user chose. Labels belong to one
+    /// workspace: their words stay in the title and are read again there.
+    mutating func move(to workspace: Workspace?) {
+        self.workspace = workspace
+        tokens.removeAll { $0.option == .labels }
+        optionsFromWords.remove(.labels)
+        labelIDs = []
     }
 
     /// Sets `option` back to how the context started.

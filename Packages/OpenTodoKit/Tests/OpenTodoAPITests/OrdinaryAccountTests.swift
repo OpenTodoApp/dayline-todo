@@ -54,4 +54,108 @@ struct OrdinaryAccountTests {
         #expect(result)
         #expect(wire.requests.map { $0.url.lastPathComponent } == ["me", "search"])
     }
+
+    // MARK: - What the checks report (OrdinaryAccountCheck)
+
+    private let search = Endpoint(method: .get, path: "/api/v1/maps/search", query: [.init("q", "park")]) { _ in true }
+
+    @Test("An explicit false is reported with its server and user, without a request of its own")
+    func confirms() async throws {
+        for expected in ["a", nil] as [String?] {
+            let wire = StubTransport([Reply.json(200, ordinary), Reply.json(200, "{}")])
+            let check = OrdinaryAccountCheck()
+            let client = makeClient(wire).requiringOrdinaryAccount(userID: expected, reportingTo: check)
+            #expect(check.confirmed == nil)
+            _ = try await client.send(search)
+            #expect(check.confirmed == OrdinaryProfile(server: testServer, userID: "a"))
+            #expect(wire.requests.map { $0.url.lastPathComponent } == ["me", "search"])
+        }
+    }
+
+    @Test("An unknown, malformed or anonymous profile and a failed check confirm nothing and take an earlier one back")
+    func takesBack() async throws {
+        let answers: [StubTransport.Handler] = [
+            Reply.json(200, #"{"user":{"id":"a"}}"#),
+            Reply.json(200, #"{"user":{"id":"a"},"encryption":{"enabled":0}}"#),
+            Reply.json(200, #"{"user":{"id":"a"},"encryption":null}"#),
+            Reply.json(200, #"{"encryption":{"enabled":false}}"#),
+            Reply.json(200, #"{"user":{"id":""},"encryption":{"enabled":false}}"#),
+            Reply.openTodoError(401, "unauthorized"), Reply.openTodoError(503, "busy"),
+            Reply.fail(.notConnectedToInternet),
+        ]
+        for answer in answers {
+            let wire = StubTransport([
+                answer, Reply.json(200, ordinary), Reply.json(200, "{}"), answer,
+                Reply.json(200, ordinary), Reply.json(200, "{}"),
+            ])
+            let check = OrdinaryAccountCheck()
+            let client = makeClient(wire).requiringOrdinaryAccount(userID: "a", reportingTo: check)
+            #expect(await caught { _ = try await client.send(search) } != nil)
+            #expect(check.confirmed == nil)
+            _ = try await client.send(search)
+            #expect(check.confirmed != nil)
+            #expect(await caught { _ = try await client.send(search) } != nil)
+            #expect(check.confirmed == nil)
+            _ = try await client.send(search)
+            #expect(check.confirmed != nil, "Nothing was contradicted: the next answer counts")
+        }
+    }
+
+    @Test("After encryption or another user was reported, a later false confirms nothing")
+    func contradicted() async throws {
+        for answer in [encrypted, #"{"user":{"id":"b"},"encryption":{"enabled":false}}"#] {
+            let wire = StubTransport([
+                Reply.json(200, ordinary), Reply.json(200, "{}"), Reply.json(200, answer),
+                Reply.json(200, ordinary), Reply.json(200, "{}"),
+            ])
+            let check = OrdinaryAccountCheck()
+            let client = makeClient(wire).requiringOrdinaryAccount(userID: "a", reportingTo: check)
+            _ = try await client.send(search)
+            #expect(check.confirmed != nil)
+            #expect(await caught { _ = try await client.send(search) } as? AppError == .expired)
+            #expect(check.confirmed == nil)
+            _ = try await client.send(search)
+            #expect(check.confirmed == nil)
+        }
+    }
+
+    @Test("A check that was under way when the sign-in changed does not count; the next one does")
+    func stale() async throws {
+        let check = OrdinaryAccountCheck()
+        let answer = Reply.json(200, ordinary)
+        let wire = StubTransport([
+            { request in
+                check.reset()
+                return try answer(request)
+            }, Reply.json(200, "{}"), answer, Reply.json(200, "{}"),
+        ])
+        let client = makeClient(wire).requiringOrdinaryAccount(userID: "a", reportingTo: check)
+        _ = try await client.send(search)
+        #expect(check.confirmed == nil)
+        _ = try await client.send(search)
+        #expect(check.confirmed != nil)
+        check.reset()
+        #expect(check.confirmed == nil)
+    }
+
+    @Test("Of checks that overlap, the newest counts; a report of encryption counts in any order")
+    func overlapping() {
+        let profile = OrdinaryProfile(server: testServer, userID: "a")
+        let check = OrdinaryAccountCheck()
+        let (first, second) = (check.begin(), check.begin())
+        check.end(second, confirming: nil)
+        check.end(first, confirming: profile)
+        #expect(check.confirmed == nil, "The older answer came last")
+
+        let (third, fourth) = (check.begin(), check.begin())
+        check.end(fourth, confirming: profile)
+        check.end(third, confirming: nil)
+        #expect(check.confirmed == profile)
+
+        let (fifth, sixth) = (check.begin(), check.begin())
+        check.refuse()
+        check.end(fifth, confirming: nil)
+        check.end(sixth, confirming: profile)
+        #expect(check.confirmed == nil)
+    }
 }

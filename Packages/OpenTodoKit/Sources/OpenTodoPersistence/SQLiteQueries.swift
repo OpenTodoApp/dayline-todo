@@ -934,7 +934,24 @@ enum SQLiteQueries {
         return result
     }
 
+    /// The counts of ``QueryLogic/summary(of:lastSyncedAt:)``, worked out by SQLite: every
+    /// observer runs this after each outbox change, and a long offline queue is thousands of ops.
     static func outboxSummary(_ db: Database) throws -> OutboxSummary {
+        guard let row = try Row.fetchOne(db.cachedStatement(sql: outboxCounts)), !(row["isIrregular"] as Bool) else {
+            return try decodedOutboxSummary(db)
+        }
+        return OutboxSummary(
+            pendingChangeCount: row["unsent"],
+            failedChangeCount: row["failed"],
+            rejectedChangeCount: row["rejected"],
+            sendableOpCount: row["sendable"],
+            lastSyncedAt: try syncCheckpoint(db).lastSyncedAt
+        )
+    }
+
+    /// ``outboxSummary(_:)`` from decoded rows, for an outbox SQLite would count differently
+    /// (``outboxCounts``). Throws for a status that cannot be read.
+    static func decodedOutboxSummary(_ db: Database) throws -> OutboxSummary {
         let ops = try Row.fetchAll(db, sql: "SELECT id, command_id, status, status_detail FROM pending_ops")
             .map { row -> (commandID: CommandID?, opID: OpID, status: PendingOpStatus) in
                 let commandID: String? = row["command_id"]
@@ -945,6 +962,48 @@ enum SQLiteQueries {
                 )
             }
         return QueryLogic.summary(of: ops, lastSyncedAt: try syncCheckpoint(db).lastSyncedAt)
+    }
+
+    /// One row of outbox counts. Commands are counted in their index; only ops that are not
+    /// pending or have no command (the `NULL` group, each a change of its own) are grouped.
+    ///
+    /// SQLite compares IDs by their bytes, Swift by canonical equivalence. `isIrregular` is
+    /// set when that could differ, for any ID that is not printable ASCII text, and for an
+    /// unknown status. The IDs are checked joined together, which is cheaper than one by one;
+    /// the lengths differ after a NUL, where `GLOB` stops reading.
+    static let outboxCounts = """
+        SELECT commands.total - others.refusedOnly + others.unsentAlone AS unsent,
+            others.failed AS failed, others.rejected AS rejected,
+            (SELECT COUNT(status) FROM pending_ops WHERE status = 'pending') AS sendable,
+            commands.isIrregular OR others.isIrregular AS isIrregular
+        FROM (
+            SELECT COUNT(command) AS total,
+                COALESCE(MAX(command >= x'') OR \(isIrregularText("group_concat(command, '')")), 0) AS isIrregular
+            FROM (SELECT command_id AS command FROM pending_ops WHERE command_id IS NOT NULL GROUP BY command_id)
+        ) commands, (
+            SELECT COALESCE(SUM(CASE WHEN command IS NULL THEN pending + failed END), 0) AS unsentAlone,
+                COALESCE(SUM(CASE WHEN command IS NULL THEN failed ELSE failed > 0 END), 0) AS failed,
+                COALESCE(SUM(CASE WHEN command IS NULL THEN rejected ELSE rejected > 0 END), 0) AS rejected,
+                COUNT(CASE WHEN command IS NOT NULL AND failed = 0 AND NOT EXISTS (
+                    SELECT 1 FROM pending_ops p WHERE p.command_id = command AND p.status = 'pending'
+                ) THEN 1 END) AS refusedOnly,
+                COALESCE(MAX(pending + failed + rejected <> ops OR hasIrregularID), 0) AS isIrregular
+            FROM (
+                SELECT command_id AS command, COUNT(status) AS ops,
+                    COUNT(CASE WHEN status = 'pending' THEN 1 END) AS pending,
+                    COUNT(CASE WHEN status = 'failed' THEN 1 END) AS failed,
+                    COUNT(CASE WHEN status = 'rejected' THEN 1 END) AS rejected,
+                    command_id IS NULL AND (MAX(id >= x'')
+                        OR \(isIrregularText("group_concat(CASE WHEN command_id IS NULL THEN id END, '')"))
+                    ) AS hasIrregularID
+                FROM pending_ops NOT INDEXED WHERE status <> 'pending' OR command_id IS NULL
+                GROUP BY command_id
+            )
+        ) others
+        """
+
+    private static func isIrregularText(_ text: String) -> String {
+        "length(\(text)) <> length(CAST(\(text) AS BLOB)) OR \(text) GLOB '*[^ -~]*'"
     }
 
     // MARK: Registers, sync state, drafts

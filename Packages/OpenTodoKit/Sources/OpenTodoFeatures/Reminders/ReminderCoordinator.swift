@@ -26,6 +26,9 @@ public final class ReminderCoordinator {
     /// notifications that fire first and drops the rest, so each snooze takes the slot of a
     /// reminder (finding D-7): the reminders that fire last wait until a slot frees.
     private var snoozeCount = 0
+    /// The snoozes of accounts that are not open. Changed only by queued operations, so a
+    /// switch and a schedule never work on them at the same time.
+    private var heldSnoozes = HeldSnoozes()
     /// How many reminders may be pending next to the snoozes.
     private var reminderBudget: Int { max(0, scheduler.limit - snoozeCount) }
     /// Titles and project names stay out of every notification, whatever Show Task Titles
@@ -47,13 +50,26 @@ public final class ReminderCoordinator {
 
     /// Removes the previous account's pending and delivered reminders before scheduling
     /// the new account's. Every notification names `account`.
-    public func follow(_ source: (any ReminderSource)?, account: AccountID? = nil) {
+    /// - Parameter holders: The accounts whose pending snoozes are kept in memory while
+    ///   another account is open, and scheduled again when they return (``HeldSnoozes``). What
+    ///   is held of any other account is dropped.
+    public func follow(
+        _ source: (any ReminderSource)?, account: AccountID? = nil, holdingSnoozesOf holders: Set<AccountID> = []
+    ) {
+        let previous = self.account
         resetSchedule()
         changes?.cancel()
         changes = nil
         self.source = source
         self.account = source == nil ? nil : account
-        enqueue { coordinator in await coordinator.scheduler.removeAll() }
+        enqueue { coordinator in
+            coordinator.heldSnoozes.keepOnly(holders)
+            if let previous, holders.contains(previous) {
+                let snoozes = await coordinator.scheduler.center.pendingSnoozes()
+                coordinator.heldSnoozes.hold(snoozes, of: previous)
+            }
+            await coordinator.scheduler.removeAll()
+        }
         guard let source else { return }
         let updates = source.reminderChanges()
         changes = Task { [weak self] in
@@ -127,7 +143,10 @@ public final class ReminderCoordinator {
             requestReplan(reconcileSince: .now)
         } else {
             resetSchedule()
-            enqueue { coordinator in await coordinator.scheduler.removeAll() }
+            enqueue { coordinator in
+                coordinator.heldSnoozes.dropAll()
+                await coordinator.scheduler.removeAll()
+            }
         }
     }
 
@@ -203,7 +222,13 @@ public final class ReminderCoordinator {
         if wanted != lastWanted || needsReconcile {
             let pending = await scheduler.center.pendingReminderSchedule()
             guard current == generation else { return }
-            snoozeCount = pending.snoozes.count
+            // The first plan after the account opened: its held snoozes come back, unless the
+            // reminder was snoozed again meanwhile.
+            let pendingSnoozes = Set(pending.snoozes.map(\.identifier))
+            let returning = heldSnoozes.returning(
+                to: account, in: snapshot, now: now, showsTitles: self.showsTitles, moves: moves
+            ).filter { !pendingSnoozes.contains($0.identifier) }
+            snoozeCount = pending.snoozes.count + returning.count
             budget = reminderBudget
             wanted = Array(candidates.prefix(budget))
             let plan = await scheduler.apply(wanted, pending: pending.reminders)
@@ -223,7 +248,13 @@ public final class ReminderCoordinator {
             for snooze in pending.snoozes where rewritesSnoozes || (!showsTitles && snooze.showsTask) {
                 await scheduler.center.addSnooze(showsTitles ? snooze : snooze.hidingTask())
             }
+            for snooze in returning {
+                guard current == generation else { return }
+                await scheduler.center.addSnooze(snooze)
+            }
             guard current == generation else { return }
+            // Only now: a plan that was cut short leaves them held for the next one.
+            heldSnoozes.drop(account)
             lastWanted = wanted
             lastReconcile = started
             snoozes = pending.snoozes

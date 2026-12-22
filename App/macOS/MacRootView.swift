@@ -310,7 +310,15 @@ struct MacShell: View {
         .task(id: sidebarSelection) { await observeCompleted() }
         .task(id: shownCompletedProject) { await observeProjectCompleted() }
         .onAppear(perform: restore)
-        .followsServerNavigation(lists) { destination, _ in select(destination) }
+        .followsServerNavigation(lists) { request in
+            switch request.action {
+            case .browse: select(request.destination)
+            case let .task(id): handle(.task(id))
+            case .capture, .resumeCapture:
+                select(.inbox)
+                quickAdd.present(in: .inbox)
+            }
+        }
         .onChange(of: lists.projects.hasLoaded) { _, loaded in
             if loaded { restorePendingProject() }
         }
