@@ -200,6 +200,11 @@ public actor LiveRepository: Repository {
     private nonisolated let projectRowsFeed = SharedObservation<ProjectID, [TaskItem]>()
     private nonisolated let groupedRowsFeed = SharedObservation<ProjectID, [SectionGroup]>()
     private nonisolated let searchRowsFeed = SharedObservation<String, [TaskItem]>()
+    /// The outbox counts of every ``status()`` observer: one query per change, not one each
+    /// (issue #61). Only for readers of the counts. Equal counts are not sent again here, so
+    /// what takes the outbox as a signal to read something else (``observeSyncedValue(default:_:)``,
+    /// ``noteAppends(of:)``) keeps an observation of its own.
+    private nonisolated let outboxFeed = SharedObservation<AccountList, OutboxSummary>()
     /// The account's `user_prefs.day_start`, applied to Today, Upcoming and the counts.
     private let dayStart: AccountDayStart
 
@@ -773,16 +778,20 @@ public actor LiveRepository: Repository {
 
     /// The outbox counts and the last sync time from the store, plus the state of the
     /// last sync run (offline, last error). Repeats of the same status are not sent.
+    ///
+    /// The observers share the query of the counts (``outboxFeed``); each follows the sync
+    /// engine itself. One that joins others starts with the counts they were last sent, so a
+    /// change committed just before may follow as a second status.
     public nonisolated func status() -> AsyncStream<RepositoryStatus> {
         let (stream, continuation) = AsyncStream.makeStream(
             of: RepositoryStatus.self, bufferingPolicy: .bufferingNewest(1))
-        let store = store
+        let (store, outbox) = (store, outboxFeed)
         let activity = syncEngine.activity()
         let latest = StatusParts()
         let task = Task {
             await withTaskGroup(of: Void.self) { group in
                 group.addTask {
-                    for await summary in store.observeOutbox() {
+                    for await summary in outbox.stream(.current, observe: { store.observeOutbox() }) {
                         if let status = latest.set(summary) { continuation.yield(status) }
                     }
                 }
