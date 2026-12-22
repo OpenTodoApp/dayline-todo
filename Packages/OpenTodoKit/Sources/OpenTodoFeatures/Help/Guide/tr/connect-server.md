@@ -31,6 +31,8 @@ Dayline korumayı fark eder ve nasıl geçileceğini sorar. **Tarayıcıda Devam
 
 **Ayarlar** › **Hesap ve Sunucu** altında “Sunucu Ekle”yi seçin ve aynı şekilde giriş yapın. Başka bir sunucuya geçmek tüm pencereleri değiştirir. Yalnızca seçili sunucu eşzamanlanır. Henüz eşzamanlanmamış görevler kendi sunucusunda kalır ve o sunucuyu yeniden seçtiğinizde gönderilir.
 
+Yalnızca seçili sunucu size bildirim gönderebilir. Diğer sunucularınızın hatırlatıcıları duraklatılır. Bir sunucuyu yeniden seçtiğinizde, ertelenenler dahil, zamanı henüz gelmemiş hatırlatıcıları devam eder. Zamanı geçmiş olanlar sessiz kalır.
+
 Her sunucuya kendi istediğiniz adı verebilirsiniz. Bu adlar bu aygıtta kalır ve sunucuda hiçbir şeyi değiştirmez.
 
 ## Çıkış yapın

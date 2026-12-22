@@ -31,6 +31,8 @@ Dayline wykrywa zabezpieczenie i pyta, jak je przejść. **Kontynuuj w przegląd
 
 W sekcji **Ustawienia** › **Konto i serwer** wybierz „Dodaj serwer” i zaloguj się w ten sam sposób. Zmiana serwera obejmuje wszystkie okna. Synchronizuje się tylko wybrany serwer. Niezsynchronizowane zadania pozostają przy swoim serwerze i zostaną wysłane, gdy ponownie go wybierzesz.
 
+Tylko wybrany serwer może wysyłać powiadomienia. Przypomnienia z pozostałych serwerów są wstrzymywane. Gdy ponownie wybierzesz serwer, jego nadchodzące przypomnienia zostaną wznowione, także te odłożone drzemką. Te, których czas już minął, nie wywołają powiadomienia.
+
 Każdemu serwerowi możesz nadać własną nazwę. Te nazwy pozostają na tym urządzeniu i niczego nie zmieniają na serwerze.
 
 ## Wyloguj się

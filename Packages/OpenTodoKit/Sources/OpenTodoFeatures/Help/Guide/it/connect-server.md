@@ -31,6 +31,8 @@ Dayline rileva la protezione e ti chiede come superarla. **Continua nel browser*
 
 In **Impostazioni** › **Account e server**, scegli “Aggiungi server” e accedi allo stesso modo. Il cambio di server vale per tutte le finestre. Si sincronizza solo il server selezionato. Le attività non ancora sincronizzate restano con il loro server e vengono inviate quando lo selezioni di nuovo.
 
+Solo il server selezionato può inviarti notifiche. I promemoria degli altri server vengono sospesi. Quando selezioni di nuovo un server, riprendono i suoi promemoria non ancora scaduti, anche quelli posticipati. Quelli scaduti restano silenziosi.
+
 Puoi dare a ogni server un nome a tua scelta. Questi nomi restano su questo dispositivo e non cambiano nulla sul server.
 
 ## Esci
