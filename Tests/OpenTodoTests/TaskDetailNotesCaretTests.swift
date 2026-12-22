@@ -13,9 +13,8 @@ import UIKit
 /// with unsaved text. The field alone first, then the detail's own screen on a repository that
 /// receives another device's revisions. Invented data only.
 ///
-/// The insertion point is set before a field takes the keyboard and moved by typing afterwards:
-/// setting it while UIKit attaches the keyboard can block the main thread
-/// (`TaskDetailTitleSelectionTests`).
+/// Move the caret only after the field has focus and keyboard attachment has settled.
+/// Setting a range during attachment can block UIKit's keyboard task queue.
 @MainActor
 @Suite("Task detail notes: the insertion point stays put", .serialized)
 struct TaskDetailNotesCaretTests {
@@ -190,8 +189,13 @@ struct TaskDetailNotesCaretTests {
         func edit(_ text: String, at selection: NSRange) async throws -> UITextView {
             try await wait(for: "The note is in a text view") { self.field(showing: text) != nil }
             let field = try #require(self.field(showing: text))
+            if !field.isFirstResponder {
+                try #require(field.becomeFirstResponder(), "The field takes the keyboard")
+                try await settle()
+            }
+            // A pre-focus selection is not always reported to the SwiftUI binding.
+            // Move as a reader would, after the editor has the keyboard.
             field.selectedRange = selection
-            try #require(field.becomeFirstResponder(), "The field takes the keyboard")
             try await settle()
             try #require(field.isFirstResponder)
             try #require(field.selectedRange == selection)
@@ -305,7 +309,7 @@ struct TaskDetailNotesCaretTests {
     // MARK: The screen, and another device
 
     /// The detail of a task with "Milk" and "Bread" in its notes, on its screen, with the
-    /// keyboard in the notes and the insertion point where the system puts it.
+    /// keyboard in the notes and the insertion point explicitly placed at the end.
     @MainActor
     private final class Detail {
         static let start = "Milk\nBread"
@@ -335,7 +339,7 @@ struct TaskDetailNotesCaretTests {
                 try await hosted.wait(for: "The notes have the keyboard") {
                     hosted.field(showing: Self.start)?.isFirstResponder == true
                 }
-                field = try #require(hosted.field(showing: Self.start))
+                field = try await hosted.edit(Self.start, at: NSRange(location: Self.start.utf16.count, length: 0))
             } catch {
                 hosted.close()
                 throw error

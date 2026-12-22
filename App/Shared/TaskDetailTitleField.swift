@@ -11,18 +11,27 @@ enum TitleSelection {
         let new = Array(new.utf16)
         var prefix = 0
         while prefix < old.count, prefix < new.count, old[prefix] == new[prefix] { prefix += 1 }
+        guard selection.location != NSNotFound else { return NSRange(location: new.count, length: 0) }
+        // At an insertion, an empty caret stays on the left. A range starting
+        // there follows the selected words on the right, even when the inserted
+        // line and those words start with the same letter.
+        if NSMaxRange(selection) <= prefix { return selection }
         var suffix = 0
-        while suffix < old.count - prefix, suffix < new.count - prefix,
+        while suffix < old.count, suffix < new.count,
             old[old.count - 1 - suffix] == new[new.count - 1 - suffix]
         {
             suffix += 1
         }
+        if selection.location >= old.count - suffix, NSMaxRange(selection) <= old.count {
+            return NSRange(location: selection.location + new.count - old.count, length: selection.length)
+        }
+        // A selection spanning the edit must not count an overlapping part twice.
+        suffix = min(suffix, old.count - prefix, new.count - prefix)
         func moved(_ offset: Int) -> Int {
             if offset <= prefix { return offset }
             if offset >= old.count - suffix { return min(max(offset + new.count - old.count, 0), new.count) }
             return new.count - suffix
         }
-        guard selection.location != NSNotFound else { return NSRange(location: new.count, length: 0) }
         let start = moved(selection.location)
         let end = max(moved(selection.location + selection.length), start)
         return NSRange(location: start, length: end - start)

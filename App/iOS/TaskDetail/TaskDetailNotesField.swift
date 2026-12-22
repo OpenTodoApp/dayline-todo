@@ -82,20 +82,7 @@ struct TaskDetailNotesField: View {
     private static func range(
         _ range: Range<String.Index>, from old: String, to new: String
     ) -> Range<String.Index> {
-        let selected = NSRange(range, in: old)
-        let sameStart = zip(old.utf16, new.utf16).prefix(while: { $0 == $1 }).count
-        let sameEnd = zip(old.utf16.reversed(), new.utf16.reversed()).prefix(while: { $0 == $1 }).count
-        let moved: NSRange
-        if NSMaxRange(selected) <= sameStart {
-            moved = selected
-        } else if old.utf16.count - selected.location <= sameEnd {
-            // Everything from the selection on is still there. A line inserted right above a
-            // selected one stays out of the selection, so typing doesn't replace it.
-            let location = selected.location + new.utf16.count - old.utf16.count
-            moved = NSRange(location: location, length: selected.length)
-        } else {
-            moved = TitleSelection.range(selected, from: old, to: new)
-        }
+        let moved = TitleSelection.range(NSRange(range, in: old), from: old, to: new)
 
         // On whole characters: when 👍 before the insertion point becomes 👍🏽, typing between
         // its two parts would break it.
