@@ -122,32 +122,9 @@ extension LiveRepository {
     /// Re-read now, after every change of the outbox (an append queued here) and after
     /// every sync activity (one pulled or folded elsewhere), without repeats.
     public nonisolated func noteAppends(of taskID: TaskID) -> AsyncStream<[NoteAppend]> {
-        let store = store
-        let activity = syncEngine.activity()
-        let outbox = store.observeOutbox()
-        let (stream, continuation) = AsyncStream.makeStream(of: [NoteAppend].self, bufferingPolicy: .bufferingNewest(1))
-        let task = Task {
-            let (changes, change) = AsyncStream.makeStream(of: Void.self, bufferingPolicy: .bufferingNewest(1))
-            let feeders = Task {
-                await withDiscardingTaskGroup { group in
-                    group.addTask { for await _ in activity { change.yield() } }
-                    group.addTask { for await _ in outbox { change.yield() } }
-                }
-                change.finish()
-            }
-            var last: [NoteAppend]?
-            for await _ in changes {
-                let value = (try? await store.read { tx in try LocalStructure.noteAppends(of: taskID, in: tx) })
-                    ?? last ?? []
-                guard value != last else { continue }
-                last = value
-                continuation.yield(value)
-            }
-            feeders.cancel()
-            continuation.finish()
+        observeSyncedValue(default: []) { store in
+            try await store.read { tx in try LocalStructure.noteAppends(of: taskID, in: tx) }
         }
-        continuation.onTermination = { _ in task.cancel() }
-        return stream
     }
 
     /// Queues `appends.<appendID>` on the task (upstream docs/sync.md v1.15.0, "Mergeable

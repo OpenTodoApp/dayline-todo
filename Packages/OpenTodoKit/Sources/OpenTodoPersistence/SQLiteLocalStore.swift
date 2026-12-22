@@ -41,11 +41,13 @@ public final class SQLiteLocalStore: LocalStore {
     private let completedCounter: CompletedTaskCounter
     private let subtaskRows: SubtaskRowsCache
     private let reminderObservation: AnyDatabaseCancellable
+    private let outboxSignal: CommitSignal
+    private let outboxObservation: AnyDatabaseCancellable
     private let readFaultInjector: ReadFaultInjector?
     private let retryDelay: @Sendable (Int) -> Duration
     private let health = ReadHealthMonitor()
     private let reminderHealthID = UUID()
-    /// Whether a query was ever observed, and so may have a read queued.
+    /// Whether a query or the outbox was ever observed, and so may have a read queued.
     private let hasObserved = Atomic(false)
     private let observationQueue = DispatchQueue(label: "OpenTodoPersistence.SQLiteLocalStore.observation")
 
@@ -59,6 +61,7 @@ public final class SQLiteLocalStore: LocalStore {
     /// the old repository, no reader may hold its WAL open across replacement.
     package func closeForUpgrade() throws {
         reminderObservation.cancel()
+        outboxObservation.cancel()
         // A commit queues reads for connections of the pool (``QueryTracking/fixed(_:)``), and
         // one still queued when the pool closes would open the file again. So no commit may
         // queue another, and the queued ones go first: those of a commit in progress, then
@@ -123,6 +126,16 @@ public final class SQLiteLocalStore: LocalStore {
         reminderObservation = DatabaseRegionObservation(tracking: [
             Table("reminders"), Table("tasks"), Table("projects"), Table("places"),
         ]).start(in: writer, onError: { _ in }, onChange: { _ in cache.invalidate() })
+        let signal = CommitSignal()
+        outboxSignal = signal
+        // Every column of an op but `attempts`: handing an op to the network changes no value.
+        // An exchange may change none of the ops, but always the last sync time.
+        outboxObservation = DatabaseRegionObservation(tracking: [
+            Table("pending_ops").select(
+                Column("id"), Column("command_id"), Column("entity"), Column("entity_id"), Column("field"),
+                Column("value"), Column("ts"), Column("device"), Column("status"), Column("status_detail")),
+            Table("sync_state").select(Column("last_synced_at")),
+        ]).start(in: writer, onError: { _ in }, onChange: { _ in signal.send() })
         health.add(reminderHealthID) {}
     }
 
@@ -565,6 +578,18 @@ public final class SQLiteLocalStore: LocalStore {
         observe(.outbox) { db, _ in try SQLiteQueries.outboxSummary(db) }
     }
 
+    /// Signals every commit from now on that changed an op or stored an exchange, also when
+    /// ``observeOutbox()`` has nothing new to send because the counts stay equal. For readers
+    /// of something else than the counts: nothing is counted for them (issue #61).
+    ///
+    /// The stream sends nothing at first, and stays open without signals once the database
+    /// is closed. A read that starts after a signal sees its commit.
+    package func outboxChanges() -> AsyncStream<Void> {
+        // The listener reads, so a read can be queued when the database closes.
+        hasObserved.store(true, ordering: .sequentiallyConsistent)
+        return outboxSignal.stream()
+    }
+
     public func observeCompletedToday(
         calendar: Calendar,
         dayStartMinutes: Int,
@@ -588,7 +613,11 @@ public final class SQLiteLocalStore: LocalStore {
 
     public func observeDataHealth() -> AsyncStream<LocalDataHealth> { health.stream() }
 
-    public func retryFailedReads() { health.retry() }
+    public func retryFailedReads() {
+        health.retry()
+        // Those who read after a signal report no failure here, so all of them read again.
+        outboxSignal.send()
+    }
 
     /// Runs `fetch` now and after every relevant commit, and again after a failure
     /// (``QueryObservation``). Ends only when the stream is dropped.

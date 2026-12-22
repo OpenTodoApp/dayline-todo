@@ -8,66 +8,13 @@ extension LiveRepository {
     ///
     /// The stream stays open through the database's failures, as the store's observed lists
     /// do (audit A-5): a task whose stored values cannot be decoded is left out and its row
-    /// stays stored, and a read that fails keeps the last list and is tried again after a
-    /// growing delay (``trashRetryDelay(afterFailures:)``), or at the next change.
+    /// stays stored, and a read that fails keeps the last list and is tried again
+    /// (``observeSyncedValue(default:_:)``). Nothing is sent before the first list is read:
+    /// a Trash that cannot be read is not an empty one.
     public nonisolated func trash() -> AsyncStream<[TrashItem]> {
-        let store = store
-        let activity = syncEngine.activity()
-        let outbox = store.observeOutbox()
-        let (stream, continuation) = AsyncStream.makeStream(of: [TrashItem].self, bufferingPolicy: .bufferingNewest(1))
-        let task = Task {
-            let (changes, changed) = AsyncStream.makeStream(of: Void.self, bufferingPolicy: .bufferingNewest(1))
-            let feeders = Task {
-                await withDiscardingTaskGroup { group in
-                    group.addTask { for await _ in activity { changed.yield() } }
-                    group.addTask {
-                        var last: OutboxSummary?
-                        for await summary in outbox where summary != last {
-                            last = summary
-                            changed.yield()
-                        }
-                    }
-                }
-                changed.finish()
-            }
-            let retry = TaskSlot()
-            var last: [TrashItem]?
-            var failures = 0
-            for await _ in changes {
-                retry.cancel()
-                let items: [TrashItem]
-                do {
-                    items = try await store.write { tx in
-                        try TrashContents.read(in: tx).items(tasks: tx.listedTrashTasks())
-                    }
-                    failures = 0
-                } catch {
-                    failures += 1
-                    let delay = Self.trashRetryDelay(afterFailures: failures)
-                    retry.replace(
-                        with: Task {
-                            guard (try? await Task.sleep(for: delay)) != nil else { return }
-                            changed.yield()
-                        })
-                    continue
-                }
-                guard items != last else { continue }
-                last = items
-                continuation.yield(items)
-            }
-            retry.cancel()
-            feeders.cancel()
-            continuation.finish()
+        observeSyncedValue { store in
+            try await store.read { tx in try TrashContents.read(in: tx).items(tasks: tx.listedTrashTasks()) }
         }
-        continuation.onTermination = { _ in task.cancel() }
-        return stream
-    }
-
-    /// The wait before the Trash is read again after its `failures`-th failed read in a row:
-    /// half a second, doubled each time, at most 30 seconds, as the store's observed lists
-    /// wait (`SQLiteLocalStore.retryDelay(afterFailures:)`).
-    static func trashRetryDelay(afterFailures failures: Int) -> Duration {
-        .milliseconds(min(500 << min(max(failures, 1) - 1, 6), 30_000))
     }
 
     public func restore(_ item: TrashItem.ID) async throws {

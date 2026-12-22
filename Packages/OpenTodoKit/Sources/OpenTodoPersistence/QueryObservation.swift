@@ -193,6 +193,29 @@ final class QueryObservation<Value: Sendable & Equatable>: Sendable {
     }
 }
 
+/// Tells its listeners that a commit changed what they wait for. It reads nothing, so a
+/// listener costs a commit no query (issue #61).
+final class CommitSignal: Sendable {
+    private let listeners = Mutex<[UUID: AsyncStream<Void>.Continuation]>([:])
+
+    /// The signals from now on, until the stream is dropped. Those a listener has not taken
+    /// yet count as one.
+    func stream() -> AsyncStream<Void> {
+        let (stream, continuation) = AsyncStream.makeStream(of: Void.self, bufferingPolicy: .bufferingNewest(1))
+        let id = UUID()
+        listeners.withLock { $0[id] = continuation }
+        continuation.onTermination = { [weak self] _ in
+            _ = self?.listeners.withLock { $0.removeValue(forKey: id) }
+        }
+        return stream
+    }
+
+    func send() {
+        // Outside the lock, which a stream that ends meanwhile needs.
+        for listener in listeners.withLock({ Array($0.values) }) { listener.yield() }
+    }
+}
+
 /// What the observed queries of a store cannot read, together (``LocalDataHealth``).
 final class ReadHealthMonitor: Sendable {
     private struct Query {
