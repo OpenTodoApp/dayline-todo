@@ -352,6 +352,9 @@ final class AppAccounts {
     }
 
     let workspaceDirectory = ServerWorkspaceDirectory()
+    let serverViews = ServerViewStore(
+        fileURL: AppLaunchMode.current == .live && NSClassFromString("XCTestCase") == nil
+            ? (try? LiveAccounts.defaultDirectory())?.appendingPathComponent("server-views.json") : nil)
 
     /// A window from the previous login can still be closing, even after a switch back.
     func remember(_ snapshot: WorkspaceSwitcherModel.PickerSnapshot, from lists: TaskLists) {
@@ -375,6 +378,7 @@ final class AppAccounts {
         let favorites = ServerFavorites.shared
         guard session.integrationAccounts != nil else { return }
         workspaceDirectory.reconcile(accounts: session.enrolledAccounts)
+        serverViews.reconcile(accounts: session.enrolledAccounts)
         SidebarPreferences.shared.reconcile(accounts: session.enrolledAccounts)
         favorites.reconcile(accounts: session.enrolledAccounts)
         guard let account = session.account, session.contentExposure == .allowed,

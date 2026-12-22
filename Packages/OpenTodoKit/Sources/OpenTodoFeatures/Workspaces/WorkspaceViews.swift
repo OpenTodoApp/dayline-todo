@@ -23,6 +23,13 @@ public struct WorkspaceViews: Codable, Hashable, Sendable {
 
     public init() {}
 
+    /// No source may match a view file that could not be opened.
+    static var unavailable: Self {
+        var views = Self()
+        views.selection = .saved(UUID())
+        return views
+    }
+
     public var selectedView: Saved? {
         guard case let .saved(id) = selection else { return nil }
         return saved.first { $0.id == id }

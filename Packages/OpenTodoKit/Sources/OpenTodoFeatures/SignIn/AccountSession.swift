@@ -258,6 +258,10 @@ public final class AccountSession {
     /// (``ServerChangeError/unsavedEdits``).
     @ObservationIgnored public var prepareForServerChange: (@MainActor () async -> Bool)?
 
+    #if DEBUG && os(iOS) && targetEnvironment(simulator)
+    @ObservationIgnored var combinedFixtures: [AccountID: FixtureRepository] = [:]
+    #endif
+
     private let manager: AccountManager
     private let signInService: any SignInService
     /// The network of what is open now. Paused for good when it closes, so a window or a
@@ -1299,3 +1303,88 @@ extension AccountSession {
     }
 }
 #endif
+
+extension AccountSession {
+    public var canShowCombinedLists: Bool {
+        guard let account, account.status == .active, account.account.encryptionEnabled == false,
+            contentExposure == .allowed, repository != nil, manager.isStoreAvailable,
+            !isChangingServer, !isInTransition, !gate.isRenewingSignIn
+        else { return false }
+        return enrolledAccounts.count > 1
+    }
+
+    /// Each account can deliver rows while another one is still loading.
+    public func followCombinedLists(
+        _ list: CombinedTaskList, servers: [StoredAccount],
+        receive: @escaping @MainActor @Sendable (RouteOwner, CombinedServer) -> Void
+    ) async {
+        await withDiscardingTaskGroup { group in
+            for server in servers {
+                group.addTask {
+                    await self.followCombinedList(list, on: server) { result in
+                        receive(.account(server.id), result)
+                    }
+                }
+            }
+        }
+    }
+
+    /// The caller owns the subscription and cancels it on a query or session change.
+    /// No account is selected, opened for writing or synced on behalf of this view.
+    func followCombinedList(
+        _ list: CombinedTaskList, on server: StoredAccount,
+        receive: @MainActor (CombinedServer) -> Void
+    ) async {
+        let owner = RouteOwner.account(server.id)
+        let active = account?.id
+        let original = repository as AnyObject?
+        func eligible() -> Bool {
+            canShowCombinedLists && account?.id == active && repository as AnyObject? === original
+                && server.status == .active && server.account.encryptionEnabled == false
+                && enrolledAccounts.contains(server) && manager.accounts.contains(server)
+        }
+        guard eligible(), let user = server.account.userID, !user.isEmpty else {
+            receive(CombinedServer(owner: owner))
+            return
+        }
+        var live = server.id == active ? repository : nil
+        #if DEBUG && os(iOS) && targetEnvironment(simulator)
+        if live == nil { live = combinedFixtures[server.id] }
+        #endif
+        if let live {
+            let groups = CombinedTaskList.groups(list, repository: live)
+            for await (rows, status) in StreamCombiner.combine(groups, live.status()) {
+                guard !Task.isCancelled else { return }
+                guard eligible() else {
+                    receive(CombinedServer(owner: owner))
+                    return
+                }
+                receive(
+                    CombinedServer(owner: owner, groups: rows, synced: status.lastSyncedAt, live: server.id == active))
+            }
+            return
+        }
+        guard let url = manager.databaseURL(for: server.id),
+            url.deletingLastPathComponent().lastPathComponent == server.id.rawValue
+        else {
+            receive(CombinedServer(owner: owner))
+            return
+        }
+        do {
+            repeat {
+                guard eligible() else { break }
+                let cached = try await LiveRepository.cachedList(
+                    at: url, user: user, query: list.cachedQuery, now: Date(), calendar: .current)
+                try Task.checkCancellation()
+                guard eligible() else { break }
+                let rows = WorkspaceGroup.split(cached.tasks, scope: cached.scope, parents: cached.parents)
+                receive(CombinedServer(owner: owner, groups: rows, synced: cached.synced))
+                guard list == .today || list == .upcoming else { return }
+                try await Task.sleep(for: .seconds(max(1, cached.next.timeIntervalSinceNow)))
+            } while !Task.isCancelled
+        } catch is CancellationError {
+            return
+        } catch {}
+        if !Task.isCancelled { receive(CombinedServer(owner: owner)) }
+    }
+}

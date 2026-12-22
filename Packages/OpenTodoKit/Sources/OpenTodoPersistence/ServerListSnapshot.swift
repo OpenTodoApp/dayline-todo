@@ -25,6 +25,9 @@ package struct ServerListSnapshot: Sendable {
     /// Every visible ancestor of `tasks`, whether or not `tasks` lists it too.
     package let parents: [TaskID: TaskItem]
 
+    package let lastSyncedAt: Date?
+    package let nextDay: Date
+
     /// The longest parent chain followed, as in ``WorkspacePartition``.
     private static let maxDepth = 64
 
@@ -33,7 +36,7 @@ package struct ServerListSnapshot: Sendable {
     ///
     /// - Parameters:
     ///   - userID: The account's verified ID on its server. The file must record exactly it.
-    ///   - now: Moved back by the account's day start by the caller, as for ``LocalStore``.
+    ///   - now: The current instant, before applying this account’s day start.
     /// - Throws: ``DatabaseUnavailable`` for every failure, never a partial or empty list: a
     ///   missing or unreadable file, another or no recorded user, an encrypted account or
     ///   value, another schema version, or a value that cannot be decoded.
@@ -50,10 +53,13 @@ package struct ServerListSnapshot: Sendable {
                 try checkSchema(db)
                 try checkAccount(db, userID: userID)
                 try checkPlaintext(db)
-                let rows = try tasks(db, query: query, userID: userID, now: now, calendar: calendar)
+                let start = try dayStart(db)
+                let rows = try tasks(
+                    db, query: query, userID: userID, now: start.accountTime(now, in: calendar), calendar: calendar)
                 return ServerListSnapshot(
                     workspaces: try workspaces(db), projects: try SQLiteQueries.visibleProjects(db), tasks: rows,
-                    parents: try parents(db, of: rows))
+                    parents: try parents(db, of: rows), lastSyncedAt: try SQLiteQueries.syncCheckpoint(db).lastSyncedAt,
+                    nextDay: start.interval(containing: now, in: calendar).upperBound)
             }
         } catch let error as DatabaseUnavailable {
             throw error
@@ -104,6 +110,17 @@ package struct ServerListSnapshot: Sendable {
         while let value = try candidates.next() {
             guard !EncryptedValue.isEncrypted(value) else { throw DatabaseUnavailable(.openFailed) }
         }
+    }
+
+    private static func dayStart(_ db: Database) throws -> DayStart {
+        let sql = """
+            SELECT value FROM field_registers
+            WHERE entity = 'user_prefs' AND entity_id = 'me' AND field = 'day_start'
+            """
+        guard let data = try Data.fetchOne(db, sql: sql),
+            let value = try? JSONDecoder().decode(String.self, from: data)
+        else { return .midnight }
+        return DayStart(minutes: DayStart.parseMinutes(value))
     }
 
     // MARK: - Reads

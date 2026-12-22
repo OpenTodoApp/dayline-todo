@@ -1,0 +1,445 @@
+import OpenTodoFeatures
+import OpenTodoModel
+import SwiftUI
+
+struct CombinedListsButton: View {
+    @Environment(\.serverAccounts) private var accounts
+    @Environment(\.serverNavigation) private var navigation
+    @State private var showing = false
+
+    var body: some View {
+        if let accounts, let session = accounts.session, session.canShowCombinedLists {
+            Button {
+                showing = true
+            } label: {
+                Label {
+                    Text("Combined Lists", tableName: "Servers")
+                } icon: {
+                    Image(systemName: "square.stack.3d.up")
+                }
+            }
+            .accessibilityIdentifier("combined-lists")
+            .sheet(isPresented: $showing) {
+                CombinedLists(session: session, store: accounts.serverViews) { request in
+                    showing = false
+                    navigation?.open(request, accounts: accounts)
+                }
+                #if os(macOS)
+                .frame(minWidth: 480, idealWidth: 560, minHeight: 450, idealHeight: 600)
+                #endif
+            }
+        }
+    }
+}
+
+private struct CombinedLists: View {
+    let session: AccountSession
+    let store: ServerViewStore
+    let open: (ServerNavigation.Request) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var phase
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var list = CombinedTaskList.inbox
+    @State private var search = ""
+    @State private var refresh = UUID()
+    @State private var editor: ViewDraft?
+    @State private var deleting: WorkspaceViews.Saved?
+
+    private struct Query: Equatable {
+        let list: CombinedTaskList
+        let servers: [StoredAccount]
+        let active: RouteOwner?
+        let refresh: UUID
+    }
+
+    private var query: Query {
+        let term = search.trimmingCharacters(in: .whitespacesAndNewlines)
+        return Query(
+            list: term.isEmpty ? list : .search(term),
+            servers: session.enrolledAccounts.filter { $0.account.encryptionEnabled == false },
+            active: session.account.map { .account($0.id) }, refresh: refresh)
+    }
+
+    @State private var loaded: Query?
+    @State private var results: [RouteOwner: CombinedServer] = [:]
+
+    private var hasSelection: Bool {
+        results.values.contains { result in
+            !result.selected(in: store.views).isEmpty
+        }
+    }
+
+    private var visible: [StoredAccount] {
+        let views = store.views
+        if views.selection == .all { return query.servers }
+        let owners = Set(views.selectedView?.sources.map(\.owner) ?? [])
+        return query.servers.filter { owners.contains(.account($0.id)) }
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                if store.isAvailable { controls }
+                if !store.isAvailable {
+                    Text("Saved views are unavailable.", tableName: "Servers")
+                } else if visible.isEmpty {
+                    Text("No workspaces selected", tableName: "Servers")
+                } else if session.canShowCombinedLists {
+                    if loaded == query && hasSelection {
+                        CombinedCalendar(list: query.list)
+                    }
+                    ForEach(visible) { server in
+                        serverSection(server, result: loaded == query ? results[.account(server.id)] : nil)
+                    }
+                }
+                if session.enrolledAccounts.count > query.servers.count {
+                    Text("Only accounts without encryption are shown.", tableName: "Servers")
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .navigationTitle(Text("Combined Lists", tableName: "Servers"))
+            .searchable(text: $search, prompt: Text("Search", tableName: "Servers"))
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Text("Close", tableName: "Servers")
+                    }
+                }
+                ToolbarItem {
+                    Button {
+                        refresh = UUID()
+                    } label: {
+                        Label {
+                            Text("Refresh", tableName: "Servers")
+                        } icon: {
+                            Image(systemName: "arrow.clockwise")
+                        }
+                    }
+                }
+            }
+        }
+        .task(id: query) { await follow(query) }
+        .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in
+            refresh = UUID()
+        }
+        .onChange(of: phase) { _, value in
+            if value == .active { refresh = UUID() }
+        }
+        .sheet(item: $editor) { draft in
+            ViewEditor(draft: draft, store: store, servers: query.servers, results: results)
+        }
+        .alert(
+            Text("Delete View", tableName: "Servers"),
+            isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+            presenting: deleting
+        ) { view in
+            Button(role: .destructive) {
+                store.remove(view.id)
+            } label: {
+                Text("Delete View", tableName: "Servers")
+            }
+            Button(role: .cancel) {
+            } label: {
+                Text("Cancel", tableName: "Servers")
+            }
+        } message: { view in
+            Text(verbatim: view.name)
+        }
+    }
+
+    private var controls: some View {
+        Section {
+            Picker(selection: Binding(get: { store.views.selection }, set: { store.select($0) })) {
+                if case .saved = store.views.selection, store.views.selectedView == nil {
+                    Text("Unavailable", tableName: "Servers").tag(store.views.selection)
+                }
+                Text("All Workspaces", tableName: "Servers").tag(WorkspaceViews.Selection.all)
+                ForEach(store.views.saved) { view in
+                    Text(verbatim: view.name).tag(WorkspaceViews.Selection.saved(view.id))
+                }
+            } label: {
+                Text("Select a view", tableName: "Servers")
+            }
+            .accessibilityIdentifier("combined-select")
+            if search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                Picker(selection: $list) {
+                    Text("Inbox", tableName: "Servers").tag(CombinedTaskList.inbox)
+                    Text("Today", tableName: "Servers").tag(CombinedTaskList.today)
+                    Text("Upcoming", tableName: "Servers").tag(CombinedTaskList.upcoming)
+                    Text("Assigned to Me", tableName: "Servers").tag(CombinedTaskList.assigned)
+                } label: {
+                    Text("Combined Lists", tableName: "Servers")
+                }
+                .pickerStyle(.menu)
+            }
+            let actions =
+                typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout())
+            actions {
+                Button {
+                    editor = ViewDraft(nil)
+                } label: {
+                    Text("New View", tableName: "Servers")
+                }
+                .accessibilityIdentifier("combined-new")
+                if let view = store.views.selectedView {
+                    if !typeSize.isAccessibilitySize { Spacer() }
+                    Button {
+                        editor = ViewDraft(view)
+                    } label: {
+                        Text("Edit View", tableName: "Servers")
+                    }
+                    if !typeSize.isAccessibilitySize { Spacer() }
+                    Button(role: .destructive) {
+                        deleting = view
+                    } label: {
+                        Text("Delete View", tableName: "Servers")
+                    }
+                }
+            }
+            .buttonStyle(.borderless)
+        }
+        .disabled(!store.isAvailable)
+    }
+
+    private func serverSection(_ server: StoredAccount, result: CombinedServer?) -> some View {
+        let name = ServerFavorites.shared.displayName(for: server)
+        let view = store.views.selectedView
+        return Section {
+            if let result {
+                if result.isUnavailable {
+                    Text("This server is unavailable.", tableName: "Servers")
+                } else {
+                    ForEach(result.selected(in: store.views)) { source in
+                        sourceRows(source, serverName: name)
+                    }
+                    ForEach(result.missing(in: view), id: \.self) { _ in
+                        Text("Workspace no longer available", tableName: "Servers")
+                    }
+                }
+            } else {
+                ProgressView()
+            }
+        } header: {
+            VStack(alignment: .leading) {
+                Text(verbatim: name).font(.headline)
+                if let result, !result.isUnavailable {
+                    HStack {
+                        if !result.isLive { Image(systemName: "internaldrive") }
+                        if let date = result.lastSyncedAt {
+                            Text("Last synced data", tableName: "Servers")
+                            Text(date, format: .dateTime.month().day().hour().minute())
+                        } else {
+                            Text("Not synced yet", tableName: "Structure")
+                        }
+                    }
+                    .font(.caption)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            .textCase(nil)
+        }
+    }
+
+    @ViewBuilder private func sourceRows(_ source: CombinedServer.Source, serverName: String) -> some View {
+        let title = source.workspace.map { WorkspaceText.name(of: $0) } ?? Text(verbatim: serverName)
+        HStack {
+            title.font(.subheadline.bold())
+            Spacer()
+            Text(source.tasks.count, format: .number).monospacedDigit().foregroundStyle(.secondary)
+                .font(.subheadline).fixedSize()
+            if let workspace = source.workspace {
+                Button {
+                    open(.init(workspace: workspace.id, owner: source.id.owner))
+                } label: {
+                    Image(systemName: "arrow.up.forward.square")
+                        .accessibilityLabel(Text("Open Workspace", tableName: "Servers"))
+                        .accessibilityValue(Text("\(serverName) · \(title)"))
+                }
+                .buttonStyle(.borderless)
+            }
+        }
+        if source.tasks.isEmpty {
+            if case .search = query.list {
+                Text("No matching tasks", tableName: "Servers").foregroundStyle(.secondary)
+            } else {
+                Text("No tasks", tableName: "Servers").foregroundStyle(.secondary)
+            }
+        }
+        ForEach(source.tasks) { task in
+            VStack(alignment: .leading, spacing: 3) {
+                Text(verbatim: task.title)
+                HStack {
+                    Text(verbatim: serverName)
+                    if source.workspace != nil { title }
+                }
+                .font(.caption).foregroundStyle(.secondary)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("combined-task-\(source.id.owner.storageValue)-\(task.id.rawValue)")
+        }
+    }
+
+    private func follow(_ request: Query) async {
+        results = [:]
+        loaded = request
+        guard store.isAvailable else { return }
+        if case .search = request.list {
+            do { try await Task.sleep(for: .milliseconds(250)) } catch { return }
+        }
+        await session.followCombinedLists(request.list, servers: request.servers) { owner, result in
+            guard !Task.isCancelled, loaded == request else { return }
+            results[owner] = result
+        }
+    }
+}
+
+private struct ViewDraft: Identifiable {
+    let id = UUID()
+    let original: WorkspaceViews.Saved?
+    var name: String
+    var sources: Set<WorkspaceRef>
+
+    init(_ view: WorkspaceViews.Saved?) {
+        original = view
+        name = view?.name ?? ""
+        sources = view?.sources ?? []
+    }
+}
+
+private struct ViewEditor: View {
+    @State var draft: ViewDraft
+    let store: ServerViewStore
+    let servers: [StoredAccount]
+    let results: [RouteOwner: CombinedServer]
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    TextField(text: $draft.name) { Text("View name", tableName: "Servers") }
+                        .accessibilityIdentifier("combined-name")
+                } footer: {
+                    Text("Changes to this view stay on this device.", tableName: "Servers")
+                }
+                ForEach(servers) { server in
+                    section(server)
+                }
+            }
+            .formStyle(.grouped)
+            .navigationTitle(Text("Choose workspaces", tableName: "Servers"))
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Text("Cancel", tableName: "Servers")
+                    }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button {
+                        store.save(id: draft.original?.id, name: draft.name, sources: draft.sources)
+                        dismiss()
+                    } label: {
+                        Text("Save", tableName: "Servers")
+                    }
+                    .disabled(
+                        draft.sources.isEmpty || draft.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                    )
+                    .accessibilityIdentifier("combined-save")
+                }
+            }
+        }
+        #if os(macOS)
+        .frame(minWidth: 420, minHeight: 360)
+        #endif
+    }
+
+    private func section(_ server: StoredAccount) -> some View {
+        let owner = RouteOwner.account(server.id)
+        let result = results[owner]
+        let name = ServerFavorites.shared.displayName(for: server)
+        let originals = draft.original?.sources.filter { $0.owner == owner } ?? []
+        let available = result?.sources ?? []
+        let missing = Set(originals).subtracting(available.map(\.id)).sorted {
+            ($0.value?.rawValue ?? "") < ($1.value?.rawValue ?? "")
+        }
+        return Section {
+            ForEach(available) { source in
+                Toggle(isOn: includes(source.id)) {
+                    if let space = source.workspace {
+                        WorkspaceText.name(of: space)
+                    } else {
+                        Text(verbatim: name)
+                    }
+                }
+                .accessibilityIdentifier("combined-\(server.id.rawValue)-\(source.id.value?.rawValue ?? "")")
+            }
+            if result == nil {
+                ProgressView()
+            } else if available.isEmpty && missing.isEmpty {
+                Text("This server is unavailable.", tableName: "Servers")
+            }
+            ForEach(missing, id: \.self) { ref in
+                Toggle(isOn: includes(ref)) {
+                    if available.isEmpty {
+                        Text("Unavailable", tableName: "Servers")
+                    } else {
+                        Text("Workspace no longer available", tableName: "Servers")
+                    }
+                }
+            }
+        } header: {
+            Text(verbatim: name)
+        }
+    }
+
+    private func includes(_ source: WorkspaceRef) -> Binding<Bool> {
+        Binding {
+            draft.sources.contains(source)
+        } set: { included in
+            if included {
+                draft.sources.insert(source)
+            } else {
+                draft.sources.remove(source)
+            }
+        }
+    }
+}
+
+/// Device calendars belong to the window. Render them once, outside the server loop.
+private struct CombinedCalendar: View {
+    let list: CombinedTaskList
+    @Environment(\.calendarEvents) private var events
+    @Environment(\.accountDayStartMinutes) private var minutes
+    @Environment(\.calendar) private var calendar
+
+    var body: some View {
+        if let events, list == .today || list == .upcoming {
+            let today = DayStart(minutes: minutes).day(of: .now, in: calendar)
+            let end = list == .today ? today : today.adding(days: 7)
+            let days = list == .today ? [today] : events.eventDays(after: today).filter { $0 <= end }
+            Group {
+                ForEach(days, id: \.self) { day in
+                    let rows = list.calendarRows(events.occurrences(on: day), today: today)
+                    if !rows.isEmpty {
+                        Section {
+                            CalendarEventListRows(occurrences: rows)
+                        } header: {
+                            HStack {
+                                Text("Calendar Events", tableName: "CalendarEvents")
+                                if let date = DayStart.midnight.start(of: day, in: calendar) {
+                                    Text(date, format: .dateTime.weekday().month().day())
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            .calendarEventDays(events, through: end)
+        }
+    }
+}

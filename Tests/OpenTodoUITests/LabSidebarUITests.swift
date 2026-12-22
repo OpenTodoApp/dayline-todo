@@ -117,6 +117,79 @@ final class LabSidebarUITests: XCTestCase {
     }
 
     @MainActor
+    func testCombinedListsIdentifyServersAtLargestTextSize() {
+        let app = XCUIApplication.launchWithFixtures(
+            defaults: [
+                "AppleLanguages": "(de)", "AppleLocale": "de_DE",
+                "UIPreferredContentSizeCategoryName": "UICTContentSizeCategoryAccessibilityXXXL",
+            ],
+            flags: ["--switching-fixture", "--two-workspaces"])
+        let projects = app.tabBars.buttons["Projekte"].firstMatch
+        XCTAssertTrue(projects.waitForPresence(timeout: 12))
+        projects.tap()
+        let button = app.buttons["combined-lists"].firstMatch
+        scrollClearOfBottomBars(button, in: app)
+        button.tap()
+        XCTAssertTrue(app.buttons["combined-new"].firstMatch.waitForPresence(timeout: 8))
+        for server in ["Alpha", "Beta"] {
+            let id = "combined-task-account:switch-qa-\(server)-team-inbox"
+            let row = app.descendants(matching: .any)[id].firstMatch
+            // The sheet has its own search field. Scroll it in short steps without
+            // using the Quick Add bar of the Projects tab behind it as the boundary.
+            for _ in 0..<8 {
+                if row.exists, row.isHittable, row.frame.maxY <= app.searchFields.firstMatch.frame.minY { break }
+                app.swipeUp(velocity: .slow)
+            }
+            guard waitUntil("The task from \(server) is visible", in: app, { row.exists && row.isHittable }) else {
+                return
+            }
+            XCTAssertTrue(row.label.contains("\(server) team only"))
+            XCTAssertTrue(row.label.contains("Team"))
+            captureSidebar(app, name: "Combined German \(server) AX5")
+        }
+    }
+
+    @MainActor
+    func testCombinedRegularListsKeepSearchInSavedWorkspace() {
+        let app = XCUIApplication.launchWithFixtures(flags: ["--switching-fixture", "--two-workspaces"])
+        let projects = app.tabBars.buttons["Projects"].firstMatch
+        XCTAssertTrue(projects.waitForPresence(timeout: 12))
+        projects.tap()
+        let button = app.buttons["combined-lists"].firstMatch
+        XCTAssertTrue(button.waitForPresence(timeout: 8))
+        button.tap()
+        let rows = app.descendants(matching: .any)
+        let alpha = rows["combined-task-account:switch-qa-Alpha-team-inbox"].firstMatch
+        let beta = rows["combined-task-account:switch-qa-Beta-team-inbox"].firstMatch
+        XCTAssertTrue(alpha.waitForPresence(timeout: 8))
+        XCTAssertTrue(beta.waitForPresence(timeout: 8))
+        XCTAssertTrue(alpha.label.contains("Alpha team only"))
+        XCTAssertTrue(beta.label.contains("Beta team only"))
+        captureSidebar(app, name: "Combined workspaces")
+        app.buttons["combined-new"].firstMatch.tap()
+        let choice = app.switches["combined-switch-qa-Beta-team"].firstMatch
+        XCTAssertTrue(choice.waitForPresence(timeout: 6))
+        let control = choice.switches.firstMatch
+        (control.exists ? control : choice).tap()
+        let name = app.textFields["combined-name"].firstMatch
+        name.tap()
+        name.typeText("Weekend")
+        let save = app.buttons["combined-save"].firstMatch
+        guard waitUntil("A name and a workspace enable Save", in: app, { save.isEnabled }) else { return }
+        save.tap()
+        guard waitUntil("Only Beta is selected", in: app, { beta.exists && !alpha.exists }) else { return }
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForPresence(timeout: 6))
+        search.tap()
+        search.typeText("only")
+        XCTAssertTrue(beta.waitForPresence(timeout: 6))
+        XCTAssertFalse(alpha.exists)
+        search.typeText(" missing")
+        XCTAssertTrue(app.staticTexts["No matching tasks"].firstMatch.waitForPresence(timeout: 6))
+        XCTAssertFalse(beta.exists)
+    }
+
+    @MainActor
     func testChooseInactiveWorkspaceOpensOnlyItsInbox() {
         let app = XCUIApplication.launchWithFixtures(flags: ["--switching-fixture", "--two-workspaces"])
         let projects = app.tabBars.buttons["Projects"].firstMatch

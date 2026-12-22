@@ -61,12 +61,14 @@ public enum SwitchingFixture {
         for account in accounts {
             favorites.toggle(account: account, project: project, workspace: "default")
         }
-        return AccountSession(
+        let session = AccountSession(
             manager: manager, signInService: FakeSignInService(), transport: PausableTransport(Offline())
         ) { account, _, _ in
             guard let repository = repositories[account.id] else { throw AccountStorageError.registry }
             return OpenedRepository(repository: repository)
         }
+        session.combinedFixtures = repositories
+        return session
     }
 }
 #endif

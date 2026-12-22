@@ -42,6 +42,16 @@ extension CombinedTaskList {
     public static func rows(
         _ list: CombinedTaskList, repository: any Repository, workspace: WorkspaceID?
     ) -> AsyncStream<[TaskItem]> {
+        if case let .search(text) = list, text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            return AsyncStream { $0.yield([]) }
+        }
+        return groups(list, repository: repository).mapRows { groups in
+            groups.first { $0.workspace?.id == workspace }?.tasks ?? []
+        }
+    }
+
+    /// One subscription per account, even when a view contains many of its workspaces.
+    static func groups(_ list: CombinedTaskList, repository: any Repository) -> AsyncStream<[WorkspaceGroup]> {
         let source: AsyncStream<[TaskItem]>
         switch list {
         case .today:
@@ -54,16 +64,25 @@ extension CombinedTaskList {
             source = repository.assignedToMe()
         case let .search(text):
             let wanted = text.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !wanted.isEmpty else {
-                // Nothing to look for: an empty list, kept open like every other list.
-                let (stream, continuation) = AsyncStream.makeStream(
-                    of: [TaskItem].self, bufferingPolicy: .bufferingNewest(1))
-                continuation.yield([])
-                return stream
-            }
+            guard !wanted.isEmpty else { return AsyncStream { $0.yield([]) } }
             source = repository.searchRows(wanted)
         }
-        return scoped(source, repository: repository, workspace: workspace)
+        return grouped(source, repository: repository)
+    }
+
+    /// One device calendar per view. Repeated occurrences of the same event on the
+    /// same day share an ID. A multi-day event still has one row on each day.
+    public func calendarRows(
+        _ occurrences: [CalendarEventOccurrence], today: CalendarDay
+    ) -> [CalendarEventOccurrence] {
+        let days: ClosedRange<CalendarDay>
+        switch self {
+        case .today: days = today...today
+        case .upcoming: days = today.adding(days: 1)...today.adding(days: 7)
+        case .inbox, .assigned, .search: return []
+        }
+        var seen = Set<String>()
+        return occurrences.filter { days.contains($0.day) && seen.insert($0.id).inserted }
     }
 
     /// Each task once, at its first day.
@@ -72,31 +91,19 @@ extension CombinedTaskList {
         return days.flatMap(\.tasks).filter { seen.insert($0.id).inserted }
     }
 
-    /// The scope `rows` filters by: `nil` when nothing may be listed.
-    static func scope(
-        for workspace: WorkspaceID?, workspaces: [Workspace], projects: [Project]
-    ) -> WorkspaceScope? {
-        guard let workspace else { return workspaces.isEmpty ? .everything : nil }
-        guard workspaces.contains(where: { $0.id == workspace }) else { return nil }
-        let scope = WorkspaceScope(workspaces: workspaces, projects: projects, chosen: workspace)
-        // Two or more: resolved to the one asked for (it exists). One: everything.
-        guard scope.current == nil || scope.current == workspace else { return nil }
-        return scope
-    }
-
     /// One consumer handles the rows, the workspaces, the projects and the parents in turn,
     /// so nothing computed for an older workspace list is yielded after a newer one.
-    private static func scoped(
-        _ source: AsyncStream<[TaskItem]>, repository: any Repository, workspace: WorkspaceID?
-    ) -> AsyncStream<[TaskItem]> {
+    private static func grouped(
+        _ source: AsyncStream<[TaskItem]>, repository: any Repository
+    ) -> AsyncStream<[WorkspaceGroup]> {
         let structure = StreamCombiner.combine(repository.workspaces(), repository.projects())
         let inputs = StreamCombiner.combine(source, structure)
         let (events, sink) = AsyncStream.makeStream(of: ScopeEvent.self)
         let (stream, continuation) = AsyncStream.makeStream(
-            of: [TaskItem].self, bufferingPolicy: .bufferingNewest(1))
+            of: [WorkspaceGroup].self, bufferingPolicy: .bufferingNewest(1))
         let forwarding = Task {
             for await (tasks, (workspaces, projects)) in inputs {
-                sink.yield(.input(tasks, scope(for: workspace, workspaces: workspaces, projects: projects)))
+                sink.yield(.input(tasks, WorkspaceScope(workspaces: workspaces, projects: projects, chosen: nil)))
             }
             sink.finish()
         }
@@ -104,14 +111,15 @@ extension CombinedTaskList {
             var parents = ObservedParents(repository: repository, sink: sink)
             var tasks: [TaskItem] = []
             var scope: WorkspaceScope?
-            var last: [TaskItem]?
+            var last: [WorkspaceGroup]?
             for await event in events {
                 switch event {
                 case let .input(newTasks, newScope): (tasks, scope) = (newTasks, newScope)
                 case let .parent(id, observation, value):
                     guard parents.receive(value, for: id, from: observation) else { continue }
                 }
-                let rows = parents.rows(of: tasks, in: scope)
+                guard let scope else { continue }
+                let rows = parents.groups(of: tasks, in: scope)
                 guard !Task.isCancelled else { break }
                 guard rows != last else { continue }
                 last = rows
@@ -130,8 +138,8 @@ extension CombinedTaskList {
 
 /// What can change the rows of one source workspace.
 private enum ScopeEvent: Sendable {
-    /// The unfiltered rows and the scope to filter them by (`nil`: nothing may be listed).
-    case input([TaskItem], WorkspaceScope?)
+    /// One account’s rows and workspace directory.
+    case input([TaskItem], WorkspaceScope)
     /// A parent as the numbered observation read it; `nil` when there is no such task.
     case parent(TaskID, Int, TaskItem?)
 }
@@ -167,16 +175,16 @@ private struct ObservedParents {
 
     /// The rows of `tasks` in `scope`, without those whose parents are still being read.
     /// Observes exactly the parents these rows need.
-    mutating func rows(of tasks: [TaskItem], in scope: WorkspaceScope?) -> [TaskItem] {
-        guard let scope, scope.isPartitioned else {
+    mutating func groups(of tasks: [TaskItem], in scope: WorkspaceScope) -> [WorkspaceGroup] {
+        guard scope.isPartitioned else {
             stop()
-            return scope == nil ? [] : tasks
+            return [.init(workspace: scope.workspaces.first, tasks: tasks)]
         }
         let listed = Dictionary(tasks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         var needed: Set<TaskID> = []
         let resolved = tasks.filter { isResolved($0, listed: listed, partition: scope.partition, needed: &needed) }
         observe(needed)
-        return scope.tasks(resolved, parents: entries.compactMapValues(\.value))
+        return WorkspaceGroup.split(resolved, scope: scope, parents: entries.compactMapValues(\.value))
     }
 
     mutating func stop() { observe([]) }
@@ -228,7 +236,12 @@ extension AsyncStream where Element: Sendable {
     ) -> AsyncStream<[TaskItem]> {
         let (stream, continuation) = AsyncStream<[TaskItem]>.makeStream(bufferingPolicy: .bufferingNewest(1))
         let task = Task {
-            for await value in self { continuation.yield(transform(value)) }
+            var last: [TaskItem]?
+            for await value in self {
+                let rows = transform(value)
+                if rows != last { continuation.yield(rows) }
+                last = rows
+            }
             continuation.finish()
         }
         continuation.onTermination = { _ in task.cancel() }

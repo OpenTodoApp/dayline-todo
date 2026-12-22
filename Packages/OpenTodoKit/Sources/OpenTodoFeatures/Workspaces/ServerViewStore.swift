@@ -29,7 +29,7 @@ public final class ServerViewStore {
     /// - Parameter fileURL: Where the lists are stored; `nil` keeps them in memory only.
     public init(fileURL: URL?) {
         file = fileURL.map { ServerFavoritesFile(fileURL: $0) }
-        views = Self.closed
+        views = .unavailable
         load()
     }
 
@@ -76,12 +76,6 @@ public final class ServerViewStore {
 
     private struct Unreadable: Error {}
 
-    /// Selects a list that is not there, which `WorkspaceViews` resolves to nothing.
-    private static var closed: WorkspaceViews {
-        let json = #"{"saved":[],"selection":{"saved":{"_0":"00000000-0000-0000-0000-000000000000"}}}"#
-        return (try? JSONDecoder().decode(WorkspaceViews.self, from: Data(json.utf8))) ?? WorkspaceViews()
-    }
-
     private func change(_ apply: (inout WorkspaceViews) -> Void) {
         if !isAvailable { load() }
         guard isAvailable else { return }
@@ -107,6 +101,7 @@ public final class ServerViewStore {
             if let data = try file?.load() {
                 let stored = try JSONDecoder().decode(Stored.self, from: data)
                 guard stored.version == Stored.currentVersion,
+                    stored.views.selection != .current,
                     Set(stored.views.saved.map(\.id)).count == stored.views.saved.count
                 else { throw Unreadable() }
                 views = stored.views

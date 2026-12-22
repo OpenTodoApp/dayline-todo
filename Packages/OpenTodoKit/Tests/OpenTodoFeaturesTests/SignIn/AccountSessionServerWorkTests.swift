@@ -224,3 +224,54 @@ struct AccountSessionServerWorkTests {
         #expect(accounts.fixture.transport.requests.isEmpty)
     }
 }
+
+extension AccountSessionServerWorkTests {
+    @Test("The regular combined list searches two SQLite stores with equal IDs without switching or syncing")
+    func combinedServerSearch() async throws {
+        defer { accounts.cleanUp() }
+        var first = AccountSessionServersTests.resultA()
+        var second = AccountSessionServersTests.resultB()
+        first.account.encryptionEnabled = false
+        second.account.encryptionEnabled = false
+        let a = accounts.manager().store(first).account
+        let session = accounts.launchOnDisk()
+        try await createWork("Workshop Alpha", in: live(session))
+        try await session.addServer(second)
+        await session.waitUntilOpened()
+        let b = try #require(session.account)
+        try await createWork("Workshop Beta", in: live(session))
+        try #require(session.canShowCombinedLists)
+
+        var cached: CombinedServer?
+        await session.followCombinedList(.search("Workshop"), on: a) { cached = $0 }
+        let source = try #require(cached?.sources.first)
+        #expect(source.id == WorkspaceRef(nil, owner: .account(a.id)))
+        #expect(source.tasks.map(\.title) == ["Workshop Alpha"])
+        #expect(cached?.isLive == false)
+        #expect(session.account?.id == b.id)
+
+        var current: CombinedServer?
+        let observation = Task {
+            await session.followCombinedList(.search("Workshop"), on: b) { current = $0 }
+        }
+        defer { observation.cancel() }
+        #expect(await eventually { current?.sources.first?.tasks.first?.title == "Workshop Beta" })
+        #expect(current?.isLive == true)
+        #expect(current?.sources.first?.id == WorkspaceRef(nil, owner: .account(b.id)))
+        try await retitle("Workshop revised", in: live(session))
+        #expect(await eventually { current?.sources.first?.tasks.first?.title == "Workshop revised" })
+        observation.cancel()
+        await observation.value
+        #expect(try await live(session).unsentChangeCount() == 3)
+        #expect(source.tasks.first?.title == "Workshop Alpha")
+
+        var changed = a
+        changed.account.userID = "another"
+        await session.followCombinedList(.inbox, on: changed) { cached = $0 }
+        #expect(cached?.isUnavailable == true)
+        let relaunched = accounts.launchOnDisk()
+        await relaunched.followCombinedList(.search("Workshop"), on: a) { cached = $0 }
+        #expect(cached?.sources.first?.tasks.map(\.title) == ["Workshop Alpha"])
+        #expect(accounts.fixture.transport.requests.isEmpty)
+    }
+}

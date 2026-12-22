@@ -91,7 +91,9 @@ final class ServerViewStoreTests {
         let text = try String(contentsOf: file, encoding: .utf8)
         #expect(text.contains("Both") && text.contains("account:home"))
         for secret in ["example.com", "Alex", "token-name", "user-of"] { #expect(!text.contains(secret)) }
+        #if canImport(Darwin)
         #expect(try file.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true)
+        #endif
     }
 
     @Test("Without a file everything stays in memory")

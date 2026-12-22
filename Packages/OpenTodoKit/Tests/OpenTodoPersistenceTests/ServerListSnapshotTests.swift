@@ -200,3 +200,38 @@ struct ServerListSnapshotTests {
         #expect(try read(indexed).tasks.isEmpty)
     }
 }
+
+extension ServerListSnapshotTests {
+    @Test("The inactive server turns the day at its own day start")
+    func dayBoundary() async throws {
+        let url = try await file(tasks: [task("due", due: 0)])
+        let store = try SQLiteLocalStore(fileURL: url)
+        try await store.write { tx in
+            try tx.writeFieldRegister(
+                FieldRegister(
+                    entity: EntityRef(kind: "user_prefs", id: "me"), field: "day_start",
+                    value: Data(#""04:00""#.utf8), ts: 1, device: "test"))
+        }
+        try store.closeForUpgrade()
+        let boundary = try #require(DayStart(minutes: 240).start(of: today, in: calendar))
+        func at(_ now: Date) throws -> ServerListSnapshot {
+            try ServerListSnapshot.read(fileURL: url, userID: Self.user, query: .today, now: now, calendar: calendar)
+        }
+        let early = try at(boundary.addingTimeInterval(-1))
+        #expect(early.tasks.isEmpty)
+        #expect(early.nextDay == boundary)
+        #expect(try at(boundary).tasks.map(\.id) == ["due"])
+    }
+
+    @Test("A regular open records the user once and refuses a different user without rebinding")
+    func ordinaryBinding() async throws {
+        let url = try await file(user: nil, tasks: [task("existing")])
+        let store = try SQLiteLocalStore(fileURL: url)
+        try store.bindOrdinaryUser(Self.user)
+        try store.bindOrdinaryUser(Self.user)
+        #expect(throws: DatabaseUnavailable.self) { try store.bindOrdinaryUser("someone-else") }
+        try store.closeForUpgrade()
+        #expect(try read(url).tasks.map(\.id) == ["existing"])
+        #expect(throws: DatabaseUnavailable.self) { try read(url, user: "someone-else") }
+    }
+}

@@ -25,6 +25,7 @@ ISOLATED = {"drag": DRAG, "accent": ACCENT}
 LARGEST_TEXT = tuple("OpenTodoUITests/" + case for case in (
     "LabSidebarUITests/testGermanServerFavoritesAtLargestTextSize",
     "LabSidebarUITests/testGermanWorkspaceCountsAtLargestTextSize",
+    "LabSidebarUITests/testCombinedListsIdentifyServersAtLargestTextSize",
     "OnboardingTests/testGermanDemoIsReachableAboveTheServerButtonAtLargestTextSize",
     "PhoneShellUITests/testStatusWrapsAboveTheAccessoryAtLargestTextSize",
     "QuickAddTests/testChipsVisibleAtLargestTextSize",
