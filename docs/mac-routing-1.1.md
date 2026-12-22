@@ -6,7 +6,7 @@ One account is open at a time, in every window. A switch in one window changes t
 
 ## Tests
 
-`MacWindowAccountUITests` and `MacWindowLinkTests` are new and have been parsed and linted only. They count as evidence once they have been compiled and have passed.
+On 22 December 2026 all three `MacWindowAccountUITests` passed on macOS with Xcode 27.2 at `8fc5660f`. All 285 hosted tests passed in the same build, including the three `MacWindowLinkTests`. The app ran with fictional accounts. The hosted tests deliver the requests directly.
 
 ```
 -only-testing:OpenTodoUITests/MacWindowAccountUITests

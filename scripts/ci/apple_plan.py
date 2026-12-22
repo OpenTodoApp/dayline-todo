@@ -84,6 +84,8 @@ def selectors(platform, suites):
     if "ProjectsTests" in suites:
         chosen.add("MacProjectOverviewUITests" if platform == "Mac" else "ProjectOverviewUITests")
     if "SettingsTests" in suites:
+        if platform == "Mac":
+            chosen.add("MacWindowAccountUITests")
         chosen.add("MacHelpUITests" if platform == "Mac" else "HelpUITests")
     return ["OpenTodoTests"] + ["OpenTodoUITests/" + name for name in sorted(chosen)]
 
@@ -186,6 +188,11 @@ REQUIRED_FLOWS = {
         "testProjectDraftKeepsDestinationThroughRelaunch",
     ),
     "MacLabSidebarUITests": ("testFavoritesAndFoldingSurviveRelaunch", "testWorkspaceFilterLeavesTodayAlone"),
+    "MacWindowAccountUITests": (
+        "testSwitchingInOneWindowNeverOpensTheMatchingTaskInTheOther",
+        "testReopenedWindowTakesNothingFromTheClosedOne",
+        "testTaskPickedOnAnotherServerOpensOnlyInItsWindow",
+    ),
     "MacQuickEntryRecoveryUITests": (
         "testInterruptedSaveIsNotOfferedAgain",
         "testTitleShortenedDuringInterruptedSaveIsSavedOnceOnItsOwn",

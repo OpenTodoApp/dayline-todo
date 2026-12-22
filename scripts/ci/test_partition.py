@@ -38,6 +38,13 @@ class PartitionTests(unittest.TestCase):
             self.assertIn("OpenTodoUITests/" + suite, selectors("iPhone", [area]))
             self.assertIn("OpenTodoUITests/Mac" + suite, selectors("Mac", [area]))
 
+    def test_server_change_requires_both_mac_windows(self):
+        suite = "MacWindowAccountUITests"
+        self.assertIn("OpenTodoUITests/" + suite, selectors("Mac", ["SettingsTests"]))
+        self.assertNotIn("OpenTodoUITests/" + suite, selectors("iPhone", ["SettingsTests"]))
+        text = Path("Tests/OpenTodoUITests", suite + ".swift").read_text()
+        self.assertEqual(set(REQUIRED_FLOWS[suite]), set(re.findall(r"func (test\w+)\(", text)))
+
     def test_interrupted_capture_is_required_on_both_platforms(self):
         for platform, suite in (("iPhone", "QuickAddRecoveryUITests"), ("Mac", "MacQuickEntryRecoveryUITests")):
             selector = "OpenTodoUITests/" + suite
