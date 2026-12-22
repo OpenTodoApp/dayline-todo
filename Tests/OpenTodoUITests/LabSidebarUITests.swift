@@ -345,9 +345,15 @@ final class LabSidebarUITests: XCTestCase {
         XCTAssertEqual(beta.frame.midY, before, accuracy: 3)
 
         search.tap()
-        search.typeText("Beta team x")
+        // A trailing space is trimmed by the query. Use two distinct query
+        // changes and check the field after each key before inspecting the rows.
+        search.typeText("Beta team99")
+        guard waitForValue("Beta team99", of: search) else { return }
         XCTAssertTrue(app.staticTexts["No matching tasks"].firstMatch.waitForPresence(timeout: 8))
-        search.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 2))
+        for expected in ["Beta team9", "Beta team"] {
+            search.typeText(XCUIKeyboardKey.delete.rawValue)
+            guard waitForValue(expected, of: search) else { return }
+        }
         guard waitUntil("Only Beta matches", in: app, { beta.exists && !alpha.exists }) else { return }
         // The system hides toolbar items during search. Reactivation refreshes the same list.
         XCUIDevice.shared.press(.home)
@@ -357,7 +363,7 @@ final class LabSidebarUITests: XCTestCase {
         XCTAssertEqual(search.value as? String, "Beta team")
         XCTAssertTrue((search.value(forKey: "hasKeyboardFocus") as? Bool) == true)
         search.typeText(" only")
-        XCTAssertEqual(search.value as? String, "Beta team only")
+        guard waitForValue("Beta team only", of: search) else { return }
         XCTAssertTrue(beta.waitForPresence(timeout: 6))
         XCTAssertFalse(alpha.exists)
     }
