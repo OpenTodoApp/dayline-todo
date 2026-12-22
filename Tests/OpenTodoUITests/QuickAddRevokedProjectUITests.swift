@@ -6,7 +6,8 @@ import XCTest
 ///
 /// The app runs on the regular picker's sample servers, Alpha and Beta. Alpha is open. Its
 /// project Launch is shared, and Garden is the user's own. Beta has a Launch of the same ID, which
-/// keeps taking tasks.
+/// keeps taking tasks. Two more launches have Alpha alone: once with an account of this
+/// version, and once with one read from an account file of 1.0.
 /// QuickAddDestinationRetryTests and QuickAddModelTests cover the rules below the app.
 final class QuickAddRevokedProjectUITests: XCTestCase {
     /// `SwitchingFixture.revokeLaunchNotification`, which this target can't import.
@@ -18,16 +19,36 @@ final class QuickAddRevokedProjectUITests: XCTestCase {
         continueAfterFailure = false
     }
 
+    @MainActor
+    func testProjectTurnedViewOnlyKeepsTheTextUntilAnotherTargetIsChosen() {
+        captureWhileLaunchTurnsViewOnly(account: "Alpha", hasOtherServer: true)
+    }
+
+    /// `--enrol-server` starts with Alpha alone. Nothing is enrolled here.
+    @MainActor
+    func testProjectTurnedViewOnlyWithOneAccount() {
+        captureWhileLaunchTurnsViewOnly(flags: ["--enrol-server"], account: "Alpha", hasOtherServer: false)
+    }
+
+    /// 1.0 kept one account and did not store whether it is encrypted. Its name in the task's
+    /// title shows that the app opened the account from that file.
+    @MainActor
+    func testProjectTurnedViewOnlyWithAProfileFromVersionOne() {
+        captureWhileLaunchTurnsViewOnly(flags: ["--profile-from-1.0"], account: "Alpha 1.0", hasOtherServer: false)
+    }
+
     /// Add refuses the project, keeps the text and writes nothing. It never picks another target
     /// itself. Once the user has chosen Garden, the task is saved there, once.
     @MainActor
-    func testProjectTurnedViewOnlyKeepsTheTextUntilAnotherTargetIsChosen() {
-        let app = XCUIApplication.launchWithFixtures(flags: ["--switching-fixture", "--revocable-alpha-launch"])
+    private func captureWhileLaunchTurnsViewOnly(flags: [String] = [], account: String, hasOtherServer: Bool) {
+        let app = XCUIApplication.launchWithFixtures(
+            flags: ["--switching-fixture", "--revocable-alpha-launch"] + flags)
         let line = "Order the invitations"
         let alphaTask = element("task-row-one", in: app)
         let viewerNote = element("viewer-note", in: app)
         let target = element("quick-add-target", in: app)
         let refusal = element("quick-add-error", in: app)
+        let serverMenu = app.buttons["capture-destination"].firstMatch
         let added = app.descendants(matching: .any).matching(
             NSPredicate(format: "identifier BEGINSWITH 'task-row-' AND label BEGINSWITH %@", line))
 
@@ -35,12 +56,15 @@ final class QuickAddRevokedProjectUITests: XCTestCase {
         selectTab("Projects", in: app)
         guard openProject("launch", in: app),
             waitUntil(
-                "Alpha's Launch lists its task", in: app,
-                { alphaTask.exists && alphaTask.label.contains("Alpha only") })
+                "\(account)'s Launch lists its task", in: app,
+                { alphaTask.exists && alphaTask.label.contains("\(account) only") })
         else { return }
         XCTAssertFalse(viewerNote.exists, "Launch can be edited at first")
         let title = tapAddTask(in: app)
         guard waitUntil("Quick Add adds to Launch", in: app, { target.exists && target.label == "Add to: Launch" }),
+            waitUntil(
+                hasOtherServer ? "Quick Add offers the other server" : "Quick Add offers no other server", in: app,
+                { serverMenu.exists == hasOtherServer }),
             waitUntil(
                 "The title has the keyboard focus", in: app,
                 { (title.value(forKey: "hasKeyboardFocus") as? Bool) == true })

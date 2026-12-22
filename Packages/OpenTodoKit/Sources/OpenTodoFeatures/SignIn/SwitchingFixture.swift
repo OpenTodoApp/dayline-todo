@@ -27,6 +27,39 @@ public enum SwitchingFixture {
     /// Posted once Alpha's repository takes no more tasks for Launch.
     nonisolated static let launchRevokedNotification = "dayline.fixture.alpha-launch-revoked"
 
+    /// `accounts.json` as 1.0.0 writes it after a sign-in: one account, and no
+    /// `encryptionEnabled`. With `--profile-from-1.0`, the app's own registry reads this file, as
+    /// in the first launch after the update, and its Alpha is the only account. The name tells
+    /// it from the Alpha of the other launches. Invented values.
+    private static let firstVersionAccounts = #"""
+        {
+          "accounts" : [
+            {
+              "account" : {
+                "accountName" : "Alpha 1.0",
+                "connectionMode" : "tunnelOnly",
+                "server" : {
+                  "url" : "https:\/\/alpha.example.test"
+                },
+                "serverVersion" : "1.20.0",
+                "userID" : "user"
+              },
+              "id" : "switch-qa-Alpha",
+              "signedInAt" : 1797850000.25,
+              "status" : "active",
+              "statusChange" : {
+                "at" : 1797850000.25,
+                "reason" : "signedIn"
+              }
+            }
+          ],
+          "currentID" : "switch-qa-Alpha",
+          "pendingSignOuts" : [
+
+          ]
+        }
+        """#
+
     private struct Offline: HTTPTransport {
         func send(_ request: HTTPRequest) async throws -> HTTPResponse { throw URLError(.notConnectedToInternet) }
     }
@@ -36,7 +69,7 @@ public enum SwitchingFixture {
         let project = Project(id: "launch", name: "Launch")
         let enrolment = ProcessInfo.processInfo.arguments.contains("--enrol-server")
         let names = enrolment ? ["Alpha"] : ["Alpha", "Beta"]
-        let accounts = try names.map { name in
+        var accounts = try names.map { name in
             let id = AccountID(rawValue: "switch-qa-" + name)
             try credentials.setCredential(StoredCredential(value: "fixture"), .openTodoToken, for: id)
             return StoredAccount(
@@ -46,8 +79,14 @@ public enum SwitchingFixture {
                     connectionMode: .tunnelOnly, accountName: name, userID: "user", encryptionEnabled: false),
                 signedInAt: Date())
         }
-        let registry = InMemoryAccountRegistry(
+        var registry: any AccountRegistry = InMemoryAccountRegistry(
             AccountList(accounts: accounts, currentID: accounts.first?.id, format: .multiple))
+        if ProcessInfo.processInfo.arguments.contains("--profile-from-1.0") {
+            let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            try Data(firstVersionAccounts.utf8).write(to: file)
+            registry = FileAccountRegistry(fileURL: file)
+            accounts = try registry.load().accounts
+        }
         let manager = AccountManager(
             registry: registry, credentials: credentials, presenter: nil,
             transport: Offline(), allowsMultipleAccounts: true)
