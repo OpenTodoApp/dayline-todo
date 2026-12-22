@@ -97,17 +97,8 @@ struct CompleteTaskIntent: UndoableIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog & ShowsSnippetView {
-        // The target is read once: everything below uses this repository, also when the
-        // account changes meanwhile.
         let bridge = QuickAddIntentBridge.shared
-        let target = try await bridge.requiredTarget()
-        guard case let .success(taskID) = IntentRouting.task(task.id, for: target.owner) else {
-            throw TaskIntentError.taskUnavailable
-        }
-        // Issue #81: nothing is written while the account is locked or its state unknown.
-        try bridge.requireWrites(in: target)
-        let repository = target.repository
-        let outcome = await CompleteTaskAction.complete(taskID, in: repository)
+        let (target, outcome) = try await Self.complete(task.id, through: bridge)
         // The reply names the task only where the policy shows the account's content.
         let namesTask = bridge.showsContent(of: target)
         switch outcome {
@@ -117,7 +108,7 @@ struct CompleteTaskIntent: UndoableIntent {
             }
             // Also keeps the title out of the Reopen button's stored parameter.
             if !namesTask { receipt.title = nil }
-            AppIntentBridge.shared.syncAfterWrite()
+            AppIntentBridge.shared.syncAfterWrite(to: target)
             let undoTarget = CompletionUndoTarget(target: target, commands: receipt.commands)
             undoManager?.registerUndo(withTarget: undoTarget) { target in
                 target.undo()
@@ -144,7 +135,28 @@ struct CompleteTaskIntent: UndoableIntent {
             throw TaskIntentError.notFound
         case .notStored:
             throw TaskIntentError.notStored
+        case .refused:
+            throw TaskIntentError.accountUnavailable
         }
+    }
+
+    /// Completes the task `identifier` names (``TaskEntity/id``) in the account it was picked
+    /// in, or throws why nothing was looked up. The target is read once: everything uses its
+    /// repository, and never the one of an account that opens meanwhile (issue #60).
+    @MainActor
+    static func complete(
+        _ identifier: String, through bridge: QuickAddIntentBridge
+    ) async throws -> (target: IntentTarget, outcome: CompleteTaskOutcome) {
+        let target = try await bridge.requiredTarget()
+        guard case let .success(taskID) = IntentRouting.task(identifier, for: target.owner) else {
+            throw TaskIntentError.taskUnavailable
+        }
+        // Issue #81: nothing is written while the account is locked or its state unknown.
+        // Asked again once the task was read: the account can change or lock meanwhile.
+        try bridge.requireWrites(in: target)
+        let outcome = await CompleteTaskAction.complete(
+            taskID, in: target.repository, mayWrite: { bridge.allowsWrites(in: target) })
+        return (target, outcome)
     }
 }
 
@@ -261,7 +273,7 @@ struct ReopenTaskIntent: AppIntent {
         let title = bridge.showsContent(of: target) ? taskTitle : nil
         switch outcome {
         case .reopened:
-            AppIntentBridge.shared.syncAfterWrite()
+            AppIntentBridge.shared.syncAfterWrite(to: target)
             return .result(dialog: IntentDialog(TaskIntentText.reopened(title)))
         case .alreadyReopened:
             return .result(dialog: IntentDialog(TaskIntentText.alreadyReopened(title)))
@@ -286,12 +298,13 @@ private final class CompletionUndoTarget {
     }
 
     func undo() {
-        // Issue #81: not while the account is locked or its state unknown.
-        guard (try? QuickAddIntentBridge.shared.requireWrites(in: target)) != nil else { return }
-        let (repository, commands) = (target.repository, commands)
+        let (target, commands) = (target, commands)
         Task {
-            await CompleteTaskAction.undo(commands, in: repository)
-            AppIntentBridge.shared.syncAfterWrite()
+            // Asked when it runs: the account can change before. Issue #81: not while the
+            // account is locked or its state unknown.
+            guard QuickAddIntentBridge.shared.allowsWrites(in: target) else { return }
+            await CompleteTaskAction.undo(commands, in: target.repository)
+            AppIntentBridge.shared.syncAfterWrite(to: target)
         }
     }
 }

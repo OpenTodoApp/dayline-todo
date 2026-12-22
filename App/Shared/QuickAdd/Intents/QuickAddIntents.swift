@@ -50,13 +50,38 @@ struct AddTaskIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
+        let bridge = QuickAddIntentBridge.shared
+        let due = dueDate.map { ShortcutDue.due(for: $0, includesTime: includesTime) }
+        let added = try await Self.add(taskTitle, to: project?.id, due: due, through: bridge)
+        // Launched in the background for Siri or the Action Button: send it before the
+        // system suspends the app (WP-50).
+        AppIntentBridge.shared.syncAfterWrite(to: added.target)
+        return .result(dialog: IntentDialog(Self.answer(for: added, through: bridge)))
+    }
+
+    /// What Add Task stored.
+    struct Added {
+        /// Where it was stored.
+        let target: IntentTarget
+        let draft: TaskDraft
+        /// The project's name as the account has it now; `nil` in the Inbox.
+        let projectName: String?
+    }
+
+    /// Stores the task in the account that is open when the intent starts, or throws why it
+    /// did not. With a project picked in another account nothing is stored: the task never goes
+    /// to the open account's Inbox, or to its project with the same ID, instead (issue #60).
+    @MainActor
+    static func add(
+        _ title: String, to projectIdentifier: String?, due: Due?, through bridge: QuickAddIntentBridge
+    ) async throws -> Added {
         // Signed out: no account to keep the task in. Signed in, but its data can't be
         // opened right now: Siri says that instead (December 2026 audit, D-3).
         let target: IntentTarget
         do {
-            target = try await QuickAddIntentBridge.shared.requiredTarget()
+            target = try await bridge.requiredTarget()
         } catch {
-            guard !taskTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            guard !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                 throw AddTaskIntentError.emptyTitle
             }
             throw error
@@ -64,37 +89,53 @@ struct AddTaskIntent: AppIntent {
         // A project picked in another account (or stored without one by an earlier build)
         // is never looked up here, where another project can have its ID (issue #60).
         var projectID: ProjectID?
-        if let project {
-            guard case let .success(id) = IntentRouting.project(project.id, for: target.owner) else {
+        if let projectIdentifier {
+            guard case let .success(id) = IntentRouting.project(projectIdentifier, for: target.owner) else {
                 throw AddTaskIntentError.projectUnavailable
             }
             projectID = id
         }
         // Issue #81: nothing is stored while the account is locked or its state unknown.
-        try QuickAddIntentBridge.shared.requireWrites(in: target)
-        let repository = target.repository
-        let due = dueDate.map { ShortcutDue.due(for: $0, includesTime: includesTime) }
-        let draft = TaskDraft(title: taskTitle, due: due, projectID: projectID)
+        try bridge.requireWrites(in: target)
+        var projectName: String?
+        if let projectID {
+            // A saved shortcut can outlive its project: it is archived or gone by now.
+            let projects = try? await target.repository.unscoped.currentProjects()
+            // The account can change or lock while the local copy is read.
+            try bridge.requireWrites(in: target)
+            guard let projects else { throw AddTaskIntentError.notSaved }
+            guard let project = ProjectDestinations.projects(in: projects).first(where: { $0.id == projectID }) else {
+                throw AddTaskIntentError.projectUnavailable
+            }
+            projectName = project.name
+        }
+        let draft = TaskDraft(title: title, due: due, projectID: projectID)
         guard draft.canSave else { throw AddTaskIntentError.emptyTitle }
         do {
-            try await repository.create(draft)
+            try await target.repository.create(draft)
         } catch {
             throw AddTaskIntentError.notSaved
         }
-        // Launched in the background for Siri or the Action Button: send it before the
-        // system suspends the app (WP-50).
-        AppIntentBridge.shared.syncAfterWrite()
-        let destination = Self.destination(
-            projectName: project?.name, mayNameProject: QuickAddIntentBridge.shared.mayNameProject(in: target))
-        let answer = Self.answer(title: draft.trimmedTitle, destination: destination, due: due)
-        return .result(dialog: IntentDialog(answer))
+        return Added(target: target, draft: draft, projectName: projectName)
+    }
+
+    /// What Add Task says about `added`. Once another account is open, neither a project nor
+    /// "the Inbox" is named: it would be taken for that account's.
+    @MainActor
+    static func answer(for added: Added, through bridge: QuickAddIntentBridge) -> LocalizedStringResource {
+        let destination =
+            added.target.isSame(as: bridge.intentTarget)
+            ? destination(projectName: added.projectName, mayNameProject: bridge.mayNameProject(in: added.target))
+            : .unnamedProject
+        return answer(title: added.draft.trimmedTitle, destination: destination, due: added.draft.due)
     }
 
     /// Where Add Task says the task went.
     enum Destination: Hashable {
         case inbox
         case project(String)
-        /// A project that is not named: the device is locked (audit R4).
+        /// A project that is not named: the device is locked (audit R4). Also any place in an
+        /// account that is not open any more.
         case unnamedProject
     }
 
@@ -138,7 +179,7 @@ enum AddTaskIntentError: Error, CustomLocalizedStringResourceConvertible {
     case emptyTitle
     case notSaved
     /// The shortcut's project was picked in another account, or by a build that did not
-    /// store whose project it is (issue #60).
+    /// store whose project it is (issue #60), or it is archived or gone by now.
     case projectUnavailable
 
     var localizedStringResource: LocalizedStringResource {
@@ -196,14 +237,21 @@ struct ProjectEntity: AppEntity {
             ? String(localized: "Project", table: "QuickAdd") : StructureNamePresentation.text(.project, project.name)
     }
 
+    /// A saved project that is not in the open account's data (``ProjectEntityQuery/saved(_:from:)``):
+    /// its identifier as stored, and no name.
+    init(unresolved identifier: String) {
+        id = identifier
+        name = String(localized: "Project", table: "QuickAdd")
+    }
+
     var displayRepresentation: DisplayRepresentation {
         DisplayRepresentation(title: "\(name)")
     }
 }
 
 struct ProjectEntityQuery: EntityQuery {
-    /// Only projects picked in the account that is open now, in any of its workspaces
-    /// (``ProjectShortcutQuery``).
+    /// The saved projects: those of the account that is open now, in any of its workspaces
+    /// (``ProjectShortcutQuery``), by name, all others without one.
     func entities(for identifiers: [ProjectEntity.ID]) async throws -> [ProjectEntity] {
         await Self.saved(identifiers, from: .shared)
     }
@@ -214,8 +262,21 @@ struct ProjectEntityQuery: EntityQuery {
 
     /// A saved shortcut can still add to the selected project while protected data is
     /// unavailable. Carry the account-qualified identifier without giving Siri its name.
+    ///
+    /// Every identifier comes back, also one of another account, of an earlier build, or asked
+    /// for before the account's data is open (issue #60). Add Task's project is optional: left
+    /// out here, the shortcut could run as if it had none and add the task to the open
+    /// account's Inbox. With it, ``AddTaskIntent/add(_:to:due:through:)`` says that the project
+    /// has to be picked again. Nothing is looked up for them.
     @MainActor
     static func saved(_ identifiers: [String], from bridge: QuickAddIntentBridge) async -> [ProjectEntity] {
+        let found = await known(identifiers, from: bridge)
+        return identifiers.map { id in found.first { $0.id == id } ?? ProjectEntity(unresolved: id) }
+    }
+
+    /// The projects of `identifiers` in the open account's data.
+    @MainActor
+    private static func known(_ identifiers: [String], from bridge: QuickAddIntentBridge) async -> [ProjectEntity] {
         guard let target = await bridge.readyTarget() else { return [] }
         let ids = IntentRouting.projects(identifiers, for: target.owner)
         let projects = await ProjectShortcutQuery.projects(for: ids, in: target.repository)
