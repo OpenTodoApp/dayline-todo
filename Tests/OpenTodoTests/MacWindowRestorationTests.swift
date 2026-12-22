@@ -77,14 +77,29 @@ struct MacWindowRestorationTests {
         }
     }
 
+    /// Compare the stored owner as well as the destination, independently of JSON key order.
+    /// Calling restoring(_:for:) alone would accept Today even with a missing or wrong owner.
+    private struct Selection: Decodable, Equatable {
+        let version: Int
+        let owner: RouteOwner
+        let item: String
+
+        static func read(_ value: String?) throws -> Self {
+            let text = try #require(value)
+            return try JSONDecoder().decode(Self.self, from: Data(text.utf8))
+        }
+    }
+
     /// Opens the window and returns the list it settled on, as stored: every restoration
     /// that opens a project, or gives one up, is written back.
-    private func restored(_ sidebar: String, in repository: FixtureRepository, _ owner: RouteOwner) async -> String? {
+    private func restored(_ sidebar: String, in repository: FixtureRepository, _ owner: RouteOwner) async throws
+        -> Selection
+    {
         let stored = Stored(sidebar)
         let window = open(repository, owner, stored)
         defer { close([window]) }
         await waitForWrite([stored])
-        return stored.written.last
+        return try Selection.read(stored.written.last)
     }
 
     private func waitForWrite(_ stored: [Stored]) async {
@@ -94,36 +109,42 @@ struct MacWindowRestorationTests {
         }
     }
 
+    private func expected(_ item: SidebarItem, _ owner: RouteOwner) -> Selection {
+        Selection(version: 1, owner: owner, item: item.rawValue)
+    }
+
     @Test("Two windows with the same project ID on two servers each open their own again")
-    func twoWindows() async {
+    func twoWindows() async throws {
         let project = SidebarItem.project("p")
         let (first, second) = (Stored(project.stored(for: Self.home)), Stored(project.stored(for: Self.work)))
         let windows = [open(server("Home"), Self.home, first), open(server("Work"), Self.work, second)]
         defer { close(windows) }
         await waitForWrite([first, second])
-        #expect(first.written.last == project.stored(for: Self.home))
-        #expect(second.written.last == project.stored(for: Self.work))
+        #expect(try Selection.read(first.written.last) == expected(project, Self.home))
+        #expect(try Selection.read(second.written.last) == expected(project, Self.work))
     }
 
     @Test("Another account's or a removed account's project opens Today, though the ID exists here")
-    func otherOwner() async {
+    func otherOwner() async throws {
         let stored = SidebarItem.project("p").stored(for: Self.home)
         for owner in [Self.work, .demo] {
-            #expect(await restored(stored, in: server("Work"), owner) == SidebarItem.today.stored(for: owner))
+            let actual = try await restored(stored, in: server("Work"), owner)
+            #expect(actual == expected(.today, owner))
         }
     }
 
     @Test("A project stored before windows knew their account opens Today")
-    func legacy() async {
-        #expect(
-            await restored("project:p", in: server("Home"), Self.home) == SidebarItem.today.stored(for: Self.home))
+    func legacy() async throws {
+        let actual = try await restored("project:p", in: server("Home"), Self.home)
+        #expect(actual == expected(.today, Self.home))
     }
 
     @Test("A project this account lost access to opens Today and is not stored any more")
-    func revoked() async {
+    func revoked() async throws {
         let stored = SidebarItem.project("p").stored(for: Self.home)
         let repository = server("Home", hasProject: false)
-        #expect(await restored(stored, in: repository, Self.home) == SidebarItem.today.stored(for: Self.home))
+        let actual = try await restored(stored, in: repository, Self.home)
+        #expect(actual == expected(.today, Self.home))
     }
 }
 #endif
