@@ -51,6 +51,17 @@ public enum SwitchingFixture {
                             id: "team-inbox", title: (account.account.accountName ?? "") + " team only",
                             workspaceID: "team", createdAt: Date()))
                 }
+                if ProcessInfo.processInfo.arguments.contains("--combined-dates") {
+                    let today = CalendarDay(Date(), in: .current)
+                    tasks.append(
+                        TaskItem(
+                            id: "late", title: "Take books back", due: .allDay(today.adding(days: -1)),
+                            createdAt: Date()))
+                    tasks.append(TaskItem(id: "now", title: "Water plants", due: .allDay(today), createdAt: Date()))
+                    var deadline = TaskItem(id: "deadline", title: "Renew library card", createdAt: Date())
+                    deadline.deadline = today.adding(days: 1)
+                    tasks.append(deadline)
+                }
                 return (
                     account.id,
                     FixtureRepository(projects: [project], tasks: tasks, workspaces: workspaces)

@@ -67,8 +67,18 @@ struct ServerListSnapshotTests {
                 Project(id: "old", name: "Shed", position: 2, isArchived: true),
             ])
 
-        #expect(try await read(url, .today).tasks.map(\.id) == ["overdue", "today", "evening"])
-        #expect(try await read(url, .upcoming).tasks.map(\.id) == ["tomorrow", "later"])
+        let current = try await read(url, .today)
+        #expect(current.tasks.map(\.id) == ["overdue", "today", "evening"])
+        #expect(
+            current.rows.sections == [
+                "overdue": .today(.overdue), "today": .today(.today), "evening": .today(.evening),
+            ])
+        let later = try await read(url, .upcoming)
+        #expect(later.tasks.map(\.id) == ["tomorrow", "later"])
+        #expect(
+            later.rows.sections == [
+                "tomorrow": .upcoming(today.adding(days: 1)), "later": .upcoming(today.adding(days: 5)),
+            ])
         #expect(try await read(url, .inbox).tasks.map(\.id) == ["inbox"])
         #expect(try await read(url, .assigned).tasks.map(\.id) == ["mine"])
         #expect(try Set(await read(url, .search("zeb")).tasks.map(\.id)) == ["inbox", "archived"])

@@ -21,7 +21,8 @@ package struct ServerListSnapshot: Sendable {
     /// Every project that is not deleted, archived ones included.
     package let projects: [Project]
     /// The whole account's rows, not filtered by workspace, in the list's order.
-    package let tasks: [TaskItem]
+    package let rows: ServerListRows
+    package var tasks: [TaskItem] { rows.tasks }
     /// Every visible ancestor of `tasks`, whether or not `tasks` lists it too.
     package let parents: [TaskID: TaskItem]
 
@@ -57,8 +58,9 @@ package struct ServerListSnapshot: Sendable {
                 let rows = try tasks(
                     db, query: query, userID: userID, now: start.accountTime(now, in: calendar), calendar: calendar)
                 return ServerListSnapshot(
-                    workspaces: try workspaces(db), projects: try SQLiteQueries.visibleProjects(db), tasks: rows,
-                    parents: try parents(db, of: rows), lastSyncedAt: try SQLiteQueries.syncCheckpoint(db).lastSyncedAt,
+                    workspaces: try workspaces(db), projects: try SQLiteQueries.visibleProjects(db), rows: rows,
+                    parents: try parents(db, of: rows.tasks),
+                    lastSyncedAt: try SQLiteQueries.syncCheckpoint(db).lastSyncedAt,
                     nextDay: start.interval(containing: now, in: calendar).upperBound)
             }
             try Task.checkCancellation()
@@ -158,21 +160,20 @@ package struct ServerListSnapshot: Sendable {
     /// filter. Strict: a task that cannot be decoded throws instead of being left out.
     private static func tasks(
         _ db: Database, query: ServerListQuery, userID: String, now: Date, calendar: Calendar
-    ) throws -> [TaskItem] {
+    ) throws -> ServerListRows {
         switch query {
         case .today:
-            return try SQLiteQueries.today(db, now: now, calendar: calendar, includeDetails: false).all
+            return try ServerListRows(
+                today: SQLiteQueries.today(db, now: now, calendar: calendar, includeDetails: false))
         case .inbox:
-            return try SQLiteQueries.inbox(db, includeDetails: false)
+            return try ServerListRows(SQLiteQueries.inbox(db, includeDetails: false))
         case .upcoming:
-            // Each task once, at its first day.
-            var seen: Set<TaskID> = []
-            return try SQLiteQueries.upcoming(db, now: now, calendar: calendar, includeDetails: false)
-                .flatMap(\.tasks).filter { seen.insert($0.id).inserted }
+            return try ServerListRows(
+                upcoming: SQLiteQueries.upcoming(db, now: now, calendar: calendar, includeDetails: false))
         case .assigned:
-            return try SQLiteQueries.assigned(db, to: UserID(userID), includeDetails: false)
+            return try ServerListRows(SQLiteQueries.assigned(db, to: UserID(userID), includeDetails: false))
         case .search(let text):
-            return try SQLiteQueries.search(db, text: text, includeDetails: false)
+            return try ServerListRows(SQLiteQueries.search(db, text: text, includeDetails: false))
         }
     }
 

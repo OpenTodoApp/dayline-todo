@@ -136,7 +136,7 @@ private struct CombinedLists: View {
                 }
                 if session.enrolledAccounts.count > query.servers.count {
                     Text("Only accounts without encryption are shown.", tableName: "Servers")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.secondaryText)
                 }
             }
             .navigationTitle(
@@ -306,9 +306,10 @@ private struct CombinedLists: View {
                     Text("Upcoming", tableName: "Servers").tag(CombinedTaskList.upcoming)
                     Text("Assigned to Me", tableName: "Servers").tag(CombinedTaskList.assigned)
                 } label: {
-                    Text("Combined Lists", tableName: "Servers")
+                    Text("Lists", tableName: "Servers")
                 }
                 .pickerStyle(.menu)
+                .accessibilityIdentifier("combined-list")
             }
             let actions =
                 typeSize.isAccessibilitySize
@@ -395,7 +396,7 @@ private struct CombinedLists: View {
         HStack {
             title.font(.subheadline.bold())
             Spacer()
-            Text(source.tasks.count, format: .number).monospacedDigit().foregroundStyle(.secondary)
+            Text(source.tasks.count, format: .number).monospacedDigit().foregroundStyle(.secondaryText)
                 .font(.subheadline).fixedSize()
             if let workspace = source.workspace {
                 Button {
@@ -414,27 +415,34 @@ private struct CombinedLists: View {
             Text("No matching tasks", tableName: "Servers").foregroundStyle(.secondaryText)
         }
         ForEach(source.tasks) { task in
-            Button {
-                open(.init(source: source.id, action: .task(task.id)))
-            } label: {
-                VStack(alignment: .leading, spacing: 3) {
-                    HStack(alignment: .firstTextBaseline) {
-                        if task.priority != TaskItem.defaultPriority { PriorityCue(priority: task.priority) }
-                        Text(verbatim: task.title)
-                    }
-                    if let due = task.due { DueLabel(due: due, isCompleted: task.isCompleted) }
-                    HStack {
-                        Text(verbatim: serverName)
-                        if source.workspace != nil { title }
-                    }
-                    .font(.caption).foregroundStyle(.secondaryText)
+            VStack(alignment: .leading, spacing: 6) {
+                if let heading = source.headings[task.id] {
+                    CombinedHeading(heading: heading)
+                        .accessibilityIdentifier(
+                            "combined-heading-\(source.id.owner.storageValue)-\(task.id.rawValue)")
                 }
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .contentShape(Rectangle())
+                Button {
+                    open(.init(source: source.id, action: .task(task.id)))
+                } label: {
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(alignment: .firstTextBaseline) {
+                            if task.priority != TaskItem.defaultPriority { PriorityCue(priority: task.priority) }
+                            Text(verbatim: task.title)
+                        }
+                        if let due = task.due { DueLabel(due: due, isCompleted: task.isCompleted) }
+                        HStack {
+                            Text(verbatim: serverName)
+                            if source.workspace != nil { title }
+                        }
+                        .font(.caption).foregroundStyle(.secondaryText)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("combined-task-\(source.id.owner.storageValue)-\(task.id.rawValue)")
             }
-            .buttonStyle(.plain)
-            .accessibilityElement(children: .combine)
-            .accessibilityIdentifier("combined-task-\(source.id.owner.storageValue)-\(task.id.rawValue)")
         }
     }
 
@@ -451,6 +459,28 @@ private struct CombinedLists: View {
             if loaded?.list != request.list { results = [:] }
             loaded = request
             results[owner] = result
+        }
+    }
+}
+
+private struct CombinedHeading: View {
+    let heading: ServerListHeading
+    @Environment(\.calendar) private var calendar
+
+    var body: some View {
+        switch heading {
+        case .today(.overdue):
+            ListHeading(Text("Overdue"))
+        case .today(.today):
+            ListHeading(Text("Today", tableName: "Servers"))
+        case .today(.evening):
+            ListHeading(Text("This Evening"), symbol: "moon.stars")
+        case .upcoming(let day):
+            if let date = DayStart.midnight.start(of: day, in: calendar) {
+                ListHeading(
+                    Text(date, format: .dateTime.weekday(.wide)),
+                    detail: Text(date, format: .dateTime.day().month().year()))
+            }
         }
     }
 }

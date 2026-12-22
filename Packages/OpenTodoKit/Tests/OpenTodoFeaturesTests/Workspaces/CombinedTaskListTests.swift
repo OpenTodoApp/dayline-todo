@@ -236,8 +236,26 @@ struct CombinedTaskListTests {
         let day = CalendarDay(now, in: Fixtures.referenceCalendar)
         let task = TaskItem(id: "weekly", title: "Weekly", createdAt: now)
         let other = TaskItem(id: "once", title: "Once", createdAt: now)
-        let days = [UpcomingDay(day: day, tasks: [task]), UpcomingDay(day: day, tasks: [other, task])]
-        #expect(CombinedTaskList.firstOccurrences(days).map(\.id) == ["weekly", "once"])
+        let next = day.adding(days: 1)
+        let days = [UpcomingDay(day: day, tasks: [task]), UpcomingDay(day: next, tasks: [other, task])]
+        let rows = ServerListRows(upcoming: days)
+        #expect(rows.tasks.map(\.id) == ["weekly", "once"])
+        #expect(rows.sections == ["weekly": .upcoming(day), "once": .upcoming(next)])
+    }
+
+    @Test("Each workspace starts its own day after filtering and retains the original section")
+    func headings() {
+        let now = Fixtures.referenceDate
+        let day = CalendarDay(now, in: Fixtures.referenceCalendar)
+        let office = TaskItem(id: "office", title: "Work", workspaceID: work.id, createdAt: now)
+        let home = TaskItem(id: "home", title: "Home", createdAt: now)
+        let next = TaskItem(id: "next", title: "Next", createdAt: now)
+        let scope = WorkspaceScope(workspaces: [personal, work], projects: [], chosen: nil)
+        let rows = ServerListRows(upcoming: [UpcomingDay(day: day, tasks: [office, home, next])])
+        let groups = WorkspaceGroup.split(rows.tasks, scope: scope, parents: [:], sections: rows.sections)
+        let server = CombinedServer(owner: .account(AccountID(rawValue: "a")), groups: groups)
+        #expect(server.sources.first { $0.workspace == work }?.headings == ["office": .upcoming(day)])
+        #expect(server.sources.first { $0.workspace == personal }?.headings == ["home": .upcoming(day)])
     }
 
     @Test("A subscription follows live writes and stops when cancelled", .timeLimit(.minutes(1)))

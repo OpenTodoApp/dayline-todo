@@ -90,11 +90,13 @@ extension LiveRepository {
 
     package static func cachedList(
         at file: URL, user: String, query: CachedQuery, now: Date, calendar: Calendar
-    ) async throws -> (scope: WorkspaceScope, tasks: [TaskItem], parents: [TaskID: TaskItem], synced: Date?, next: Date) {
+    ) async throws -> (
+        scope: WorkspaceScope, rows: ServerListRows, parents: [TaskID: TaskItem], synced: Date?, next: Date
+    ) {
         try Task.checkCancellation()
         let snapshot = try await ServerListSnapshot.read(
             fileURL: file, userID: user, query: query, now: now, calendar: calendar)
         let scope = WorkspaceScope(workspaces: snapshot.workspaces, projects: snapshot.projects, chosen: nil)
-        return (scope, snapshot.tasks, snapshot.parents, snapshot.lastSyncedAt, snapshot.nextDay)
+        return (scope, snapshot.rows, snapshot.parents, snapshot.lastSyncedAt, snapshot.nextDay)
     }
 }

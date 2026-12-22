@@ -237,6 +237,34 @@ final class LabSidebarUITests: XCTestCase {
     }
 
     @MainActor
+    func testCombinedDatesFollowTheOriginatingList() {
+        let app = XCUIApplication.launchWithFixtures(flags: ["--switching-fixture", "--combined-dates"])
+        let projects = app.tabBars.buttons["Projects"].firstMatch
+        XCTAssertTrue(projects.waitForPresence(timeout: 12))
+        projects.tap()
+        let open = app.buttons["combined-lists"].firstMatch
+        XCTAssertTrue(open.waitForPresence(timeout: 8))
+        open.tap()
+        let elements = app.descendants(matching: .any)
+        let picker = elements["combined-list"].firstMatch
+        for (list, first) in [("Today", "late"), ("Upcoming", "deadline")] {
+            XCTAssertTrue(picker.waitForPresence(timeout: 8))
+            picker.tap()
+            let choice = app.buttons[list].firstMatch
+            XCTAssertTrue(choice.waitForPresence(timeout: 5))
+            choice.tap()
+            let heading = elements["combined-heading-account:switch-qa-Alpha-\(first)"].firstMatch
+            XCTAssertTrue(heading.waitForPresence(timeout: 8))
+            if list == "Today" { XCTAssertTrue(heading.label.contains("Overdue")) }
+            let row = elements["combined-task-account:switch-qa-Alpha-\(first)"].firstMatch
+            XCTAssertTrue(row.waitForPresence(timeout: 6))
+            XCTAssertFalse(heading.label.isEmpty)
+            XCTAssertLessThan(heading.frame.midY, row.frame.midY)
+            captureSidebar(app, name: "Combined \(list)")
+        }
+    }
+
+    @MainActor
     func testCombinedRegularListsKeepSearchInSavedWorkspace() {
         let app = XCUIApplication.launchWithFixtures(flags: ["--switching-fixture", "--two-workspaces"])
         let projects = app.tabBars.buttons["Projects"].firstMatch

@@ -72,7 +72,7 @@ The iPhone 18 Pro simulator shows the same two Team workspaces in the regular pi
 | --- | --- | --- |
 | ![Beta and Alpha with workspace counts](images/multi-server/workspaces-light.png) | ![Both groups in dark mode](images/multi-server/workspaces-dark.png) | ![The inactive Team button includes its server name](images/multi-server/workspaces-large-de.png) |
 
-Combined Lists uses one section per server and identifies each task by server and workspace. An inactive account has a Local copy label. Refresh reads the local databases again. Only the selected account syncs. The time is the last successful sync, so a local edit can be newer than that time.
+Combined Lists uses one section per server and identifies each task by server and workspace. Within each workspace, Today separates Overdue, Today and This Evening. Upcoming labels each day, including tasks listed by a deadline or start alone. These headings follow the day start of the account that supplies the rows. An inactive account has a Local copy label. Refresh reads the local databases again. Only the selected account syncs. The time is the last successful sync, so a local edit can be newer than that time.
 
 | Light | Dark | German, largest text |
 | --- | --- | --- |

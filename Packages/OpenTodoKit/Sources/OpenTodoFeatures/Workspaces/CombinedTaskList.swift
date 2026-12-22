@@ -55,11 +55,11 @@ extension CombinedTaskList {
         let source: AsyncStream<[TaskItem]>
         switch list {
         case .today:
-            source = repository.todayRows().mapDistinct { $0.all }
+            return grouped(repository.todayRows(), repository: repository) { ServerListRows(today: $0) }
         case .inbox:
             source = repository.inboxRows()
         case .upcoming:
-            source = repository.upcomingRows().mapDistinct { firstOccurrences($0) }
+            return grouped(repository.upcomingRows(), repository: repository) { ServerListRows(upcoming: $0) }
         case .assigned:
             source = repository.assignedToMe()
         case let .search(text):
@@ -67,7 +67,7 @@ extension CombinedTaskList {
             guard !wanted.isEmpty else { return AsyncStream { $0.yield([]) } }
             source = repository.searchRows(wanted)
         }
-        return grouped(source, repository: repository)
+        return grouped(source, repository: repository) { ServerListRows($0) }
     }
 
     /// One device calendar per view. Repeated occurrences of the same event on the
@@ -85,16 +85,11 @@ extension CombinedTaskList {
         return occurrences.filter { days.contains($0.day) && seen.insert($0.id).inserted }
     }
 
-    /// Each task once, at its first day.
-    static func firstOccurrences(_ days: [UpcomingDay]) -> [TaskItem] {
-        var seen: Set<TaskID> = []
-        return days.flatMap(\.tasks).filter { seen.insert($0.id).inserted }
-    }
-
     /// One consumer handles the rows, the workspaces, the projects and the parents in turn,
     /// so nothing computed for an older workspace list is yielded after a newer one.
-    private static func grouped(
-        _ source: AsyncStream<[TaskItem]>, repository: any Repository
+    private static func grouped<Input: Sendable>(
+        _ source: AsyncStream<Input>, repository: any Repository,
+        rows: @escaping @Sendable (Input) -> ServerListRows
     ) -> AsyncStream<[WorkspaceGroup]> {
         let structure = StreamCombiner.combine(repository.workspaces(), repository.projects())
         let inputs = StreamCombiner.combine(source, structure)
@@ -103,13 +98,14 @@ extension CombinedTaskList {
             of: [WorkspaceGroup].self, bufferingPolicy: .bufferingNewest(1))
         let forwarding = Task {
             for await (tasks, (workspaces, projects)) in inputs {
-                sink.yield(.input(tasks, WorkspaceScope(workspaces: workspaces, projects: projects, chosen: nil)))
+                let scope = WorkspaceScope(workspaces: workspaces, projects: projects, chosen: nil)
+                sink.yield(.input(rows(tasks), scope))
             }
             sink.finish()
         }
         let task = Task {
             var parents = ObservedParents(repository: repository, sink: sink)
-            var tasks: [TaskItem] = []
+            var tasks = ServerListRows([])
             var scope: WorkspaceScope?
             var last: [WorkspaceGroup]?
             for await event in events {
@@ -143,7 +139,7 @@ private typealias ReadTasks = [TaskID: TaskItem?]
 /// What can change the rows of one source workspace.
 private enum ScopeEvent: Sendable {
     /// One account’s rows and workspace directory.
-    case input([TaskItem], WorkspaceScope)
+    case input(ServerListRows, WorkspaceScope)
     /// Parents as the numbered observation read them.
     case parents(ReadTasks, Int)
 }
@@ -187,10 +183,11 @@ private struct ObservedParents {
 
     /// The rows of `tasks` in `scope`, without those whose parents have not been read.
     /// Observes exactly the parents these rows need.
-    mutating func groups(of tasks: [TaskItem], in scope: WorkspaceScope) -> [WorkspaceGroup] {
+    mutating func groups(of rows: ServerListRows, in scope: WorkspaceScope) -> [WorkspaceGroup] {
+        let tasks = rows.tasks
         guard scope.isPartitioned else {
             stop()
-            return [.init(workspace: scope.workspaces.first, tasks: tasks)]
+            return [.init(workspace: scope.workspaces.first, tasks: tasks, sections: rows.sections)]
         }
         let listed = Dictionary(tasks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let read = observations.values.reduce(into: ReadTasks()) { all, observation in
@@ -205,7 +202,8 @@ private struct ObservedParents {
         } else {
             observeEach(needed)
         }
-        return WorkspaceGroup.split(resolved, scope: scope, parents: read.compactMapValues { $0 })
+        return WorkspaceGroup.split(
+            resolved, scope: scope, parents: read.compactMapValues { $0 }, sections: rows.sections)
     }
 
     mutating func stop() {
