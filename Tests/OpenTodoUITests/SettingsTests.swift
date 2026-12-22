@@ -72,6 +72,75 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(other.label.contains("Beta"))
     }
 
+    /// A duplicate sign-in must not create another copy. After signing out of Beta
+    /// once, only Alpha should remain. Signing out of Alpha ends the session.
+    @MainActor
+    func testExpiredTokenThenRenewalAndLastSignOut() {
+        let app = XCUIApplication.launchWithFixtures(
+            defaults: ["OpenTodoResetSettings": "YES", "OpenTodoStubPermissions": "YES"],
+            flags: ["--switching-fixture", "--enrol-server"])
+        let picker = app.buttons["server-switcher"].firstMatch
+        let close = app.buttons["settings-close"].firstMatch
+        let signIn = app.textFields["signIn.server"].firstMatch
+        let start = app.buttons["signIn.start"].firstMatch
+        let add = app.buttons["settings-add-server"].firstMatch
+
+        func accountPage() {
+            if !close.exists { openSettings(in: app) }
+            if !add.exists { open(page: "account", in: app) }
+        }
+
+        func signOut() {
+            let button = app.buttons["settings-sign-out"].firstMatch
+            if !button.isHittable { add.swipeUp(velocity: .slow) }
+            guard waitForStableControl(button, "Can sign out", in: app) else { return }
+            button.tap()
+            let confirm = app.buttons["signOut.confirm"].firstMatch
+            XCTAssertTrue(confirm.waitForPresence(timeout: 8))
+            confirm.tap()
+            XCTAssertTrue(signIn.waitForPresence(timeout: 12))
+        }
+
+        for first in [true, false] {
+            accountPage()
+            if !add.isHittable { app.swipeUp(velocity: .slow) }
+            guard waitForStableControl(add, "Can add a server", in: app) else { return }
+            add.tap()
+            app.enterServer("beta.example.test")
+            if first {
+                app.enterAPIToken("ot_expired-fixture")
+                XCTAssertTrue(
+                    app.element(containing: "Your OpenTodo token is no longer valid").waitForExistence(timeout: 10))
+                XCTAssertFalse(start.exists)
+                app.buttons["signIn.cancel"].firstMatch.tap()
+                XCTAssertTrue(add.waitForPresence(timeout: 8))
+                XCTAssertFalse(picker.exists)
+                add.tap()
+                app.enterServer("beta.example.test")
+            }
+            app.enterAPIToken(first ? "ot_first-fixture" : "ot_renewed-fixture")
+            XCTAssertTrue(start.waitForPresence(timeout: 10))
+            start.tap()
+            XCTAssertTrue(start.waitForNonExistence(timeout: 10))
+            accountPage()
+            guard waitUntil("Beta is the active server", in: app, { picker.exists && picker.label.contains("Beta") })
+            else { return }
+        }
+        signOut()
+        guard waitForStableControl(picker, "Can return to Alpha after deletion", in: app) else { return }
+        picker.tap()
+        let alpha = app.descendants(matching: .any)["server-choice-switch-qa-Alpha"].firstMatch
+        XCTAssertTrue(alpha.waitForPresence(timeout: 8))
+        alpha.tap()
+        XCTAssertTrue(signIn.waitForNonExistence(timeout: 10))
+        accountPage()
+        XCTAssertTrue(add.waitForPresence(timeout: 8))
+        XCTAssertFalse(picker.exists)
+        signOut()
+        XCTAssertFalse(picker.exists)
+        XCTAssertFalse(app.buttons["account-button"].firstMatch.exists)
+    }
+
     @MainActor
     func testTextSizePreviewPersistsAndResets() {
         let app = launch(resettingSettings: true)

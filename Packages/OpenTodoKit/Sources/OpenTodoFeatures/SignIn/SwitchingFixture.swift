@@ -21,7 +21,9 @@ public enum SwitchingFixture {
     public static func session() throws -> AccountSession {
         let credentials = InMemoryCredentialStore()
         let project = Project(id: "launch", name: "Launch")
-        let accounts = try ["Alpha", "Beta"].map { name in
+        let enrolment = ProcessInfo.processInfo.arguments.contains("--enrol-server")
+        let names = enrolment ? ["Alpha"] : ["Alpha", "Beta"]
+        let accounts = try names.map { name in
             let id = AccountID(rawValue: "switch-qa-" + name)
             try credentials.setCredential(StoredCredential(value: "fixture"), .openTodoToken, for: id)
             return StoredAccount(
@@ -83,10 +85,21 @@ public enum SwitchingFixture {
         for account in accounts where account.id != emptyAccount {
             favorites.toggle(account: account, project: project, workspace: "default")
         }
+        // Enrol Beta through the normal form. The first token has expired. Later sign-ins
+        // confirm the same user, so the session must reuse Beta's account and repository.
+        let token = TokenInfo(scope: .full, accountName: "Beta", userID: "user", encryptionEnabled: false)
+        let service =
+            enrolment
+            ? FakeSignInService(.init(tokenValidation: [.failure(.expired), .success(token)]))
+            : FakeSignInService()
+        var opened = repositories
         let session = AccountSession(
-            manager: manager, signInService: FakeSignInService(), transport: PausableTransport(Offline())
+            manager: manager, signInService: service, transport: PausableTransport(Offline())
         ) { account, _, _ in
-            guard let repository = repositories[account.id] else { throw AccountStorageError.registry }
+            if enrolment, opened[account.id] == nil {
+                opened[account.id] = FixtureRepository(projects: [], tasks: [])
+            }
+            guard let repository = opened[account.id] else { throw AccountStorageError.registry }
             return OpenedRepository(repository: repository)
         }
         session.combinedFixtures = repositories

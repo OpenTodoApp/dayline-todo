@@ -294,7 +294,7 @@ public final class AccountSession {
     private var opened: OpenedRepository? { running?.opened }
     /// The sign-out or account switch whose background part still runs; the next
     /// transition waits for it.
-    @ObservationIgnored private var transition: Task<Void, Never>?
+    private var transition: Task<Void, Never>?
     @ObservationIgnored private var pendingTransitions = 0
     /// Counts the gate's sign-outs, so a sign-in that waited for a transition knows whether
     /// it is still wanted.
@@ -654,7 +654,8 @@ public final class AccountSession {
         }
     }
 
-    /// Whether a sign-out's or an account switch's background work still runs (tests).
+    /// The server menu can appear during sign-out. Observe the queue draining so the
+    /// remaining accounts become selectable when the last deletion finishes.
     public var isInTransition: Bool { transition != nil }
 
     private func signedIn(_ result: SignInResult) {

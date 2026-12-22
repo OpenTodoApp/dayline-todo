@@ -102,6 +102,45 @@ final class QuickAddTests: XCTestCase {
         }
     }
 
+    /// The English word in smart quotes is part of the title. Remove the German date
+    /// and priority independently, then check what Return actually puts in the Inbox.
+    @MainActor
+    func testKeepingQuotedWordsAndClearedChipsOffline() {
+        let cleanup = addQuickAddDraftCleanup()
+        let app = launch(defaults: ["OpenTodoFixtureScenario": "offline", "OpenTodoResetSettings": "YES"])
+        selectTab("Inbox", in: app)
+        let sheet = openSheet(in: app)
+        let line = "Read “today” morgen p3"
+        app.typeText(line)
+        waitForValue(line, of: sheet.title)
+        let date = app.buttons["quick-add-clear-due"].firstMatch
+        let priority = app.buttons["quick-add-clear-priority"].firstMatch
+        guard
+            waitUntil(
+                "Only the unquoted date and priority are applied", in: app,
+                {
+                    date.exists && priority.exists && sheet.date.label.contains("Tomorrow")
+                        && date.label.contains("morgen") && sheet.priority.label == "Priority 3"
+                })
+        else { return }
+        priority.tap()
+        XCTAssertTrue(priority.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(date.isHittable)
+        date.tap()
+        XCTAssertTrue(date.waitForNonExistence(timeout: 5))
+        waitForValue(line, of: sheet.title)
+        sheet.title.tap()
+        app.typeText("\n")
+        XCTAssertTrue(sheet.title.waitForNonExistence(timeout: 8))
+        selectTab("Today", in: app)
+        XCTAssertFalse(taskRows(titled: line, in: app).firstMatch.exists)
+        selectTab("Inbox", in: app)
+        let rows = taskRows(titled: line, in: app)
+        XCTAssertTrue(rows.firstMatch.waitForPresence(timeout: 8))
+        XCTAssertEqual(rows.count, 1)
+        cleanup.draftWasDiscarded()
+    }
+
     @MainActor
     func testOfflineQuickAddAndCompleteInInbox() {
         _ = addQuickAddDraftCleanup()

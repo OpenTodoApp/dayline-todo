@@ -83,6 +83,72 @@ final class QuickAddRecoveryUITests: XCTestCase {
         draftCleanup.draftWasDiscarded()
     }
 
+    /// Only the destination changed after the write. A matching title alone does not
+    /// identify a confirmed draft, even when both tasks have exactly the same title.
+    @MainActor
+    func testChangingProjectDuringInterruptedSaveKeepsBothDestinations() {
+        let draftCleanup = addQuickAddDraftCleanup()
+        let app = launch(.interrupt)
+        let project = "Workshop"
+        let task = "Buy batteries"
+        selectTab("Projects", in: app)
+        let create = app.buttons["projects-empty-new-project"].firstMatch
+        guard waitForStableControl(create, "Can create the first project", in: app) else { return }
+        create.tap()
+        let name = app.textFields["structure-name-field"].firstMatch
+        XCTAssertTrue(name.waitForPresence(timeout: 8))
+        name.tap()
+        name.typeText(project)
+        waitForValue(project, of: name)
+        app.buttons["structure-save"].firstMatch.tap()
+        XCTAssertTrue(name.waitForNonExistence(timeout: 8))
+
+        holdSave(of: task, in: app)
+        let target = element("quick-add-target", in: app)
+        target.tap()
+        let choice = app.buttons.matching(NSPredicate(format: "label == %@", project)).firstMatch
+        XCTAssertTrue(choice.waitForPresence(timeout: 8))
+        choice.tap()
+        guard waitUntil("The new destination is selected", in: app, { target.label == "Add to: Workshop" })
+        else { return }
+        end(app)
+
+        let restored = launch(.reopen)
+        let title = element("quick-add-title", in: restored)
+        XCTAssertTrue(title.waitForPresence(timeout: 10))
+        waitForValue(task, of: title)
+        let destination = element("quick-add-target", in: restored)
+        guard
+            waitUntil(
+                "The project survives the restart", in: restored,
+                {
+                    destination.exists && destination.label == "Add to: Workshop"
+                })
+        else { return }
+        let add = restored.buttons["quick-add-save"].firstMatch
+        guard waitForStableControl(add, "Add can be tapped", in: restored) else { return }
+        add.tap()
+        waitUntilQuickAddStaysClosed(in: restored)
+        end(restored)
+
+        let last = launch(.reopen)
+        waitUntilQuickAddStaysClosed(in: last)
+        waitForInbox([task], in: last)
+        selectTab("Projects", in: last)
+        let row = last.descendants(matching: .any).matching(
+            NSPredicate(format: "identifier BEGINSWITH 'project-row-' AND label CONTAINS %@", project)
+        ).firstMatch
+        guard waitForStableControl(row, "The project can be opened", in: last) else { return }
+        row.tap()
+        let tasks = last.descendants(matching: .any).matching(
+            NSPredicate(format: "identifier BEGINSWITH 'task-row-' AND label BEGINSWITH %@", task))
+        XCTAssertTrue(tasks.firstMatch.waitForPresence(timeout: 8))
+        XCTAssertEqual(tasks.count, 1)
+        selectTab("Inbox", in: last)
+        waitForUnsentChanges(3, in: last)  // The new project and the two tasks.
+        draftCleanup.draftWasDiscarded()
+    }
+
     // MARK: Interrupting
 
     /// Only the first launch starts clean. The later ones keep the draft, which a reset of the

@@ -112,12 +112,19 @@ REQUIRED_FLOWS = {
     "FocusRestorationTests": ("testClosingTheDetailReturnsToItsRow",),
     "OnboardingTests": ("testGermanDemoIsReachableAboveTheServerButtonAtLargestTextSize",),
     "QuickAddRecoveryUITests": (
+        "testChangingProjectDuringInterruptedSaveKeepsBothDestinations",
         "testInterruptedSaveIsNotOfferedAgain",
         "testTitleShortenedDuringInterruptedSaveIsSavedOnceOnItsOwn",
     ),
-    "QuickAddTests": ("testDebugRambleFlagOpensPlaceholderFromQuickAdd", "testOfflineQuickAddAndCompleteInInbox"),
+    "QuickAddTests": (
+        "testDebugRambleFlagOpensPlaceholderFromQuickAdd", "testOfflineQuickAddAndCompleteInInbox",
+        "testKeepingQuotedWordsAndClearedChipsOffline",
+    ),
     "SignInFlowTests": ("testLocalHTTPRequiresConsentBeforeSendingTheToken",),
-    "SettingsTests": ("testCancellingAddServerKeepsTheRenamedAccount",),
+    "SettingsTests": (
+        "testCancellingAddServerKeepsTheRenamedAccount",
+        "testExpiredTokenThenRenewalAndLastSignOut",
+    ),
     "TaskDetailTests": ("testAddSubtaskWithReturnInInbox",),
     "PhoneShellUITests": (
         "testStatusWrapsAboveTheAccessoryAtLargestTextSize",
