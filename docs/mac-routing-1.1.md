@@ -13,6 +13,7 @@ On 22 December 2026 all three `MacWindowAccountUITests` passed on macOS with Xco
 -only-testing:OpenTodoTests/MacWindowLinkTests
 -only-testing:OpenTodoTests/MacWindowRestorationTests
 -only-testing:OpenTodoTests/MacAccountChangeRoutingTests
+-only-testing:OpenTodoTests/MacAccountStandInTests
 ```
 
 | Test | What it checks |
@@ -24,11 +25,14 @@ On 22 December 2026 all three `MacWindowAccountUITests` passed on macOS with Xco
 
 The UI tests use `--switching-fixture` and keep the app's own restoration on. `OpenTodoResetNavigation` would send every window to Today after each switch and hide a mistake. The hosted windows are invisible and never take the keyboard focus. All data is invented and no URL is opened.
 
+## While an account opens
+
+The shell can briefly have the demo repository while a real account opens. With the Mac window guards removed, the seven hosted `MacAccountStandInTests` reported 14 failed expectations, including a lost link, a reminder consumed too soon, projects replaced with Today and a stale subtitle. All seven passed with the guards. The Mac and iOS shells now share [the same check](../App/Shared/SignIn/AccountStandIn.swift). The tests supply the placeholder directly. They do not measure the duration of a real transition.
+
 ## Not covered
 
 - A relaunch by macOS with real scene storage. The UI tests start with `ApplePersistenceIgnoreState`, and "reopened" there means a new window in the same run.
 - A link, widget tap or notification delivered by the system. The hosted tests start at `AppIntentBridge`.
-- A link that arrives while the next account's database is still opening. The hosted test has no content in that gap. The app can build a window on the empty stand-in repository there. `AccountStandIn.swift` makes such content leave requests alone, but only on iOS. From reading the code, a Mac window could drop the link or replace its stored place with Today in that gap. This has not been reproduced.
 
 ## Check on a Mac
 

@@ -134,7 +134,7 @@ The first run of `TaskDetailAccountSwitchTests.subtaskTypedAtTheSwitch` reproduc
 
 ## Notes on iPhone and iPad
 
-The notes were a plain `TextField`, and nothing moved the caret when another device changed the note. [`TaskDetailNotesField`](../App/iOS/TaskDetail/TaskDetailNotesField.swift) is still SwiftUI's field, now with a selection binding. The field gets the new note and the moved selection in one step, so it never gets a selection past the end of a note that became shorter. This and its [tests](#tests) still have to run on a simulator.
+The notes were a plain `TextField`, and nothing moved the caret when another device changed the note. [`TaskDetailNotesField`](../App/iOS/TaskDetail/TaskDetailNotesField.swift) is still SwiftUI's field, now with a selection binding. The field gets the new note and the moved selection in one step, so it never gets a selection past the end of a note that became shorter. The [simulator tests](1.1-verification.md#editor-and-calendar-isolation) reproduced a jump to the end of Arabic and Chinese notes. The field now gives SwiftUI the same UTF-16 representation for the displayed note and its replacement.
 
 | When another device changes the note | What happens |
 | --- | --- |
@@ -143,11 +143,13 @@ The notes were a plain `TextField`, and nothing moved the caret when another dev
 | There is unsaved text | Text and caret stay. `TaskDetailModel` keeps both notes until the user chooses. |
 | A key is pressed before the new note is on screen | The key press is dropped. It was an edit of the old note and would have replaced the new one. |
 
+## Cancelled edits
+
+If typing or composition is undone back to the original draft, leaving the field adopts the remote version. This applies to notes and titles, including a failed title save. A deliberate change made during a pending save remains an edit. `TaskDetailNoteDraftTests`, `TaskEditDraftTests` and `TaskDetailAccountSwitchTests` exercise these paths. `TitleSelection` also keeps a word or line inserted immediately before a selection out of the selected range.
+
 ## Open
 
-1. **Text typed and deleted again can bring back an old note.** The user types into a note, another device changes it, and the user deletes what they typed or cancels a composition. `TaskDetailModel.noteConflict` is then `nil`, because the draft equals the note it started from, and `commitNotes()` writes that old note over the other device's. This was found by reading the code and has no test yet. It affects iPhone, iPad and Mac.
-2. **Mac notes and all titles can select too much.** `TitleSelection` adds a line or word inserted right before a selection to that selection. Typing then replaces it.
-3. **Rules that only comments hold:** the queue of `SystemTaskSoundOutput` (`dispatchPrecondition` would enforce it) and classes for `CredentialStore`.
+The serial queue used by `SystemTaskSoundOutput` and the use of classes for `CredentialStore` are still conventions.
 
 ## Tests
 

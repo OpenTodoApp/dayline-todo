@@ -142,7 +142,7 @@ A repeating task counts once. Left open, it is overdue after the day start, and 
 | Badge and Today in two workspaces while the day starts at midnight and at 04:00, with a daily task completed just before and one left open | `LiveBadgeDayBoundaryTests/dayStart` |
 | Badge after a day start the app slept through, one second before and at the first instant | `LiveBadgeDayBoundaryTests/missedDayStart` |
 
-`LiveBadgeDayBoundaryTests` is new. Until then the badge was only tested with a clock that stood still. It uses SQLite, the fake server, invented tasks and the app's own day timer on a clock the test moves. It was parsed and linted, but not compiled or run yet.
+`LiveBadgeDayBoundaryTests` uses SQLite, the fake server, invented tasks and the app's own day timer on a clock the test moves. Both cases passed for midnight and 04:00. The [verification log](1.1-verification.md#snooze-during-a-switch) records the package run.
 
 ```
 swift test --package-path Packages/OpenTodoKit --filter 'LiveBadgeDayBoundaryTests|AppBadgeTests|LiveTodayGroupsTests|LiveDayStartTests'
