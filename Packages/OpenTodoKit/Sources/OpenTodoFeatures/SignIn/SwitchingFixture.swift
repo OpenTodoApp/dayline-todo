@@ -27,6 +27,21 @@ public enum SwitchingFixture {
     /// Posted once Alpha's repository takes no more tasks for Launch.
     nonisolated static let launchRevokedNotification = "dayline.fixture.alpha-launch-revoked"
 
+    /// With `--hold-alpha-save`, Alpha's first new task is held before it is stored, so a UI test
+    /// can switch servers during the save. This Darwin notification says that it is held. The test
+    /// then posts ``storeHeldSaveNotification`` or ``failHeldSaveNotification``, and
+    /// ``heldSaveEndedNotification`` answers. The test repeats the names. The accounts' drafts are
+    /// files in a temporary folder of this launch: in memory they would end with the switch.
+    nonisolated static let saveHeldNotification = "dayline.fixture.alpha-save-held"
+    /// Alpha stores the held task.
+    nonisolated static let storeHeldSaveNotification = "dayline.fixture.store-alpha-save"
+    /// Alpha stores nothing, and the held save fails.
+    nonisolated static let failHeldSaveNotification = "dayline.fixture.fail-alpha-save"
+    /// Posted once Alpha has stored the held task or refused to.
+    nonisolated static let heldSaveEndedNotification = "dayline.fixture.alpha-save-ended"
+    /// Whether the held task is to be stored.
+    private nonisolated static let heldSave = AsyncStream.makeStream(of: Bool.self)
+
     /// `accounts.json` as 1.0.0 writes it after a sign-in: one account, and no
     /// `encryptionEnabled`. With `--profile-from-1.0`, the app's own registry reads this file, as
     /// in the first launch after the update, and its Alpha is the only account. The name tells
@@ -87,9 +102,11 @@ public enum SwitchingFixture {
             registry = FileAccountRegistry(fileURL: file)
             accounts = try registry.load().accounts
         }
+        let holdsSave = ProcessInfo.processInfo.arguments.contains("--hold-alpha-save")
+        let drafts = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let manager = AccountManager(
             registry: registry, credentials: credentials, presenter: nil,
-            transport: Offline(), allowsMultipleAccounts: true)
+            transport: Offline(), dataDirectory: holdsSave ? drafts : nil, allowsMultipleAccounts: true)
         let multiple = ProcessInfo.processInfo.arguments.contains("--two-workspaces")
         let losesLaunch = ProcessInfo.processInfo.arguments.contains("--revocable-alpha-launch")
         let emptyAccount = ProcessInfo.processInfo.arguments.contains("--empty-alpha") ? accounts.first?.id : nil
@@ -148,6 +165,9 @@ public enum SwitchingFixture {
         if losesLaunch {
             revocable = repositories[AccountID(rawValue: "switch-qa-Alpha")]
             observeLaunchRevocation()
+        }
+        if holdsSave, let alpha = repositories[AccountID(rawValue: "switch-qa-Alpha")] {
+            holdFirstSave(of: alpha)
         }
         let favorites = ServerFavorites.shared
         favorites.reconcile(accounts: accounts)
@@ -213,6 +233,31 @@ public enum SwitchingFixture {
         CFNotificationCenterPostNotification(
             CFNotificationCenterGetDarwinNotifyCenter(),
             CFNotificationName(launchRevokedNotification as CFString), nil, nil, true)
+    }
+
+    /// The observers are never removed, like ``observeRevocation()``.
+    private static func holdFirstSave(of repository: FixtureRepository) {
+        let center = CFNotificationCenterGetDarwinNotifyCenter()
+        CFNotificationCenterAddObserver(
+            center, nil, { _, _, _, _, _ in SwitchingFixture.heldSave.continuation.yield(true) },
+            storeHeldSaveNotification as CFString, nil, .deliverImmediately)
+        CFNotificationCenterAddObserver(
+            center, nil, { _, _, _, _, _ in SwitchingFixture.heldSave.continuation.yield(false) },
+            failHeldSaveNotification as CFString, nil, .deliverImmediately)
+        Task {
+            await repository.holdNextCreate(
+                until: {
+                    post(saveHeldNotification)
+                    var answers = heldSave.stream.makeAsyncIterator()
+                    guard await answers.next() == true else { throw AppError.offline }
+                },
+                ended: { post(heldSaveEndedNotification) })
+        }
+    }
+
+    private nonisolated static func post(_ name: String) {
+        CFNotificationCenterPostNotification(
+            CFNotificationCenterGetDarwinNotifyCenter(), CFNotificationName(name as CFString), nil, nil, true)
     }
 
     /// Alpha's user in Launch, which belongs to someone else.
