@@ -157,7 +157,11 @@ private struct AccountWindow: ViewModifier {
             .environment(\.serverAccounts, accounts)
             .environment(\.serverNavigation, servers)
             .alert(
-                servers.workspaceFailed
+                servers.switchFailed
+                    ? Text("Couldn’t switch servers. Check your drafts and try again.", tableName: "Servers")
+                    : servers.taskFailed
+                    ? Text("Task no longer available", tableName: "Servers")
+                    : servers.workspaceFailed
                     ? Text("This server or workspace is no longer available.", tableName: "Servers")
                     : Text("This project is no longer available on that server.", tableName: "Servers"),
                 isPresented: Bindable(servers).failed

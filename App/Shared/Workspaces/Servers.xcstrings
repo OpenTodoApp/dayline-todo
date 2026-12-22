@@ -4535,7 +4535,7 @@
       }
     },
     "Refresh" : {
-      "comment" : "Button that loads the combined list again from its servers.",
+      "comment" : "Button that rereads the local data for each server in the combined list.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {

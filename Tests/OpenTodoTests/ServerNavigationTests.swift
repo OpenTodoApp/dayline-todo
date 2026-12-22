@@ -1,3 +1,4 @@
+import Foundation
 import OpenTodoCredentials
 import OpenTodoFeatures
 import OpenTodoModel
@@ -60,5 +61,42 @@ struct ServerNavigationTests {
             let scope = WorkspaceScope(workspaces: [personal, team], projects: items, chosen: nil)
             #expect(!ServerNavigation.canOpen(request, owner: owner, scope: scope))
         }
+    }
+
+    @Test("An inactive result must still belong to its own account and workspace, including through parents")
+    func taskRoute() {
+        let request = ServerNavigation.Request(source: WorkspaceRef(team.id, owner: owner), action: .task("t"))
+        let scope = WorkspaceScope(workspaces: [personal, team], projects: [parent, child], chosen: team.id)
+        let task = TaskItem(id: "t", title: "Work", parentID: "root", createdAt: Date())
+        var root = TaskItem(id: "root", title: "Parent", projectID: child.id, createdAt: Date())
+        let chain = [task.id: task, root.id: root]
+        #expect(ServerNavigation.canOpenTask(request, owner: owner, scope: scope, tasks: chain))
+        #expect(!ServerNavigation.canOpenTask(request, owner: other, scope: scope, tasks: chain))
+        #expect(!ServerNavigation.canOpenTask(request, owner: owner, scope: scope, tasks: [task.id: task]))
+        root.projectID = nil
+        func valid() -> Bool {
+            ServerNavigation.canOpenTask(request, owner: owner, scope: scope, tasks: [task.id: task, root.id: root])
+        }
+        #expect(!valid())
+        root.workspaceID = team.id
+        #expect(valid())
+        root.parentID = task.id
+        #expect(!valid())
+        root.parentID = nil
+        root.deletedAt = Date()
+        #expect(!valid())
+        root.deletedAt = nil
+        root.title = "enc:v1:hidden"
+        #expect(!valid())
+    }
+
+    @Test("An account without a workspace cannot silently acquire a new destination")
+    func capture() {
+        let request = ServerNavigation.Request(source: WorkspaceRef(nil, owner: owner), action: .capture)
+        let empty = WorkspaceScope(workspaces: [], projects: [], chosen: nil)
+        let added = WorkspaceScope(workspaces: [personal], projects: [], chosen: nil)
+        #expect(ServerNavigation.canOpen(request, owner: owner, scope: empty))
+        #expect(!ServerNavigation.canOpen(request, owner: other, scope: empty))
+        #expect(!ServerNavigation.canOpen(request, owner: owner, scope: added))
     }
 }

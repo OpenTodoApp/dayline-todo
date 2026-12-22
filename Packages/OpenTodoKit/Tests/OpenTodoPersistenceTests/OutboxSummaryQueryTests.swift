@@ -130,7 +130,8 @@ struct OutboxSummaryQueryTests {
             try await queue.read { db in
                 let expected = try SQLiteQueries.decodedOutboxSummary(db)
                 let statements = try Self.statements(db) {
-                    #expect(try SQLiteQueries.outboxSummary(db) == expected)
+                    let actual = try SQLiteQueries.outboxSummary(db)
+                    #expect(actual == expected)
                 }
                 #expect(statements.count == 2 && statements.first == SQLiteQueries.outboxCounts, "\(statements)")
                 return expected

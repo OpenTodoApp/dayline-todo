@@ -63,6 +63,40 @@ import SwiftUI
 @MainActor
 final class QuickEntryController {
     static let shared = QuickEntryController()
+    weak var accounts: AppAccounts?
+
+    /// The floating panel has no window's ServerNavigation. Its old form is
+    /// invalidated by the bridge and a fresh one opens on the selected account.
+    func switchDestination(_ target: StoredAccount, workspace: WorkspaceID?, model: QuickAddModel) {
+        guard let accounts, let active = accounts.session, session?.model === model,
+            !model.isEdited, !model.isSaving, model.attachedNotes == nil
+        else { return }
+        Task {
+            guard self.session?.model === model, !model.isEdited, !model.isSaving, model.attachedNotes == nil,
+                active.canShowCombinedLists, active.enrolledAccounts.contains(target),
+                target.status == .active, target.account.encryptionEnabled == false
+            else { return }
+            do {
+                try await active.switchServer(to: target.id)
+                await active.waitUntilOpened()
+                guard active.account == target, active.canShowCombinedLists,
+                    let scoped = bridge.repository as? WorkspaceScopedRepository
+                else { return }
+                if let workspace {
+                    let request = ServerNavigation.Request(workspace: workspace, owner: .account(target.id))
+                    let scope = try await scoped.currentScope()
+                    guard active.account == target, bridge.repository as AnyObject? === scoped,
+                        ServerNavigation.canOpen(request, owner: .account(target.id), scope: scope)
+                    else { return }
+                    scoped.selection.choose(workspace)
+                }
+                guard active.account == target, active.canShowCombinedLists else { return }
+                await present(from: .menu)
+            } catch {
+                NSSound.beep()
+            }
+        }
+    }
 
     /// What opened the panel.
     enum Source {
@@ -309,6 +343,7 @@ final class QuickEntryController {
                 // Outside the app's scenes nothing else sets it, and the When picker would
                 // read the placeholder's week start and tasks instead of the account's.
                 QuickEntryView(model: session.model, room: room, onClose: close)
+                    .environment(\.serverAccounts, accounts)
                     .environment(\.repository, session.repository))
         case .signIn:
             let openApp: @MainActor () -> Void = { [weak self] in self?.openApp() }

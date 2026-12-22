@@ -1,3 +1,4 @@
+import OpenTodoDesignSystem
 import OpenTodoFeatures
 import OpenTodoModel
 import SwiftUI
@@ -63,6 +64,11 @@ private struct CombinedLists: View {
     @State private var loaded: Query?
     @State private var results: [RouteOwner: CombinedServer] = [:]
 
+    private var canShowRows: Bool {
+        guard let loaded else { return false }
+        return loaded.servers == query.servers && loaded.active == query.active
+    }
+
     private var hasSelection: Bool {
         results.values.contains { result in
             !result.selected(in: store.views).isEmpty
@@ -89,7 +95,7 @@ private struct CombinedLists: View {
                         CombinedCalendar(list: query.list)
                     }
                     ForEach(visible) { server in
-                        serverSection(server, result: loaded == query ? results[.account(server.id)] : nil)
+                        serverSection(server, result: canShowRows ? results[.account(server.id)] : nil)
                     }
                 }
                 if session.enrolledAccounts.count > query.servers.count {
@@ -106,6 +112,9 @@ private struct CombinedLists: View {
                     } label: {
                         Text("Close", tableName: "Servers")
                     }
+                }
+                ToolbarItem {
+                    captureMenu
                 }
                 ToolbarItem {
                     Button {
@@ -147,6 +156,94 @@ private struct CombinedLists: View {
         } message: { view in
             Text(verbatim: view.name)
         }
+    }
+
+    private struct Destination: Identifiable {
+        let id: WorkspaceRef
+        let label: Text
+    }
+
+    /// The selection is only a starting point. Never infer a unique target from
+    /// one fast server while another is still loading or access has been lost.
+    private var destinations: [Destination] {
+        guard loaded == query, store.isAvailable else { return [] }
+        return visible.flatMap { server -> [Destination] in
+            guard server.status == .active, let result = results[.account(server.id)] else { return [] }
+            let name = ServerFavorites.shared.displayName(for: server)
+            return result.selected(in: store.views).map { source in
+                let label = source.workspace.map { Text("\(name) · \(WorkspaceText.name(of: $0))") }
+                return Destination(id: source.id, label: label ?? Text(verbatim: name))
+            }
+        }
+    }
+
+    private var captureMenu: some View {
+        let options = destinations
+        let ids = options.map(\.id)
+        let partial =
+            visible.contains { server in
+                server.status != .active || results[.account(server.id)]?.isUnavailable != false
+            } || !(store.views.selectedView?.sources.isSubset(of: Set(ids)) ?? true)
+        let suggested = store.views.initialInbox(in: ids, partial: partial)
+        let choices = Group {
+            Section {
+                ForEach(options) { option in
+                    Button {
+                        capture(option.id)
+                    } label: {
+                        option.label
+                    }
+                }
+            } header: {
+                Text("Choose Destination", tableName: "Servers")
+            }
+            Menu {
+                Picker(
+                    selection: Binding(
+                        get: { options.first { $0.id == store.views.captureDefault }?.id },
+                        set: { store.setCaptureDefault($0) })
+                ) {
+                    Text("Ask Every Time", tableName: "Servers").tag(WorkspaceRef?.none)
+                    ForEach(options) { option in
+                        option.label.tag(Optional(option.id))
+                    }
+                } label: {
+                    Text("Default for New Tasks", tableName: "Servers")
+                }
+                .pickerStyle(.inline)
+            } label: {
+                Text("Default for New Tasks", tableName: "Servers")
+            }
+        }
+        let label = Label {
+            Text("New Task", tableName: "QuickAdd")
+        } icon: {
+            Image(systemName: "plus")
+        }
+        return Group {
+            if let suggested {
+                Menu {
+                    choices
+                } label: {
+                    label
+                } primaryAction: {
+                    capture(suggested)
+                }
+            } else {
+                Menu {
+                    choices
+                } label: {
+                    label
+                }
+            }
+        }
+        .accessibilityIdentifier("combined-add")
+        .disabled(options.isEmpty)
+    }
+
+    private func capture(_ source: WorkspaceRef) {
+        guard destinations.contains(where: { $0.id == source }) else { return }
+        open(.init(source: source, action: .capture))
     }
 
     private var controls: some View {
@@ -226,8 +323,14 @@ private struct CombinedLists: View {
             VStack(alignment: .leading) {
                 Text(verbatim: name).font(.headline)
                 if let result, !result.isUnavailable {
-                    HStack {
-                        if !result.isLive { Image(systemName: "internaldrive") }
+                    let layout =
+                        typeSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+                    layout {
+                        if !result.isLive {
+                            Image(systemName: "internaldrive")
+                                .accessibilityLabel(Text("On this device", tableName: "Settings"))
+                        }
                         if let date = result.lastSyncedAt {
                             Text("Last synced data", tableName: "Servers")
                             Text(date, format: .dateTime.month().day().hour().minute())
@@ -255,42 +358,54 @@ private struct CombinedLists: View {
                     open(.init(workspace: workspace.id, owner: source.id.owner))
                 } label: {
                     Image(systemName: "arrow.up.forward.square")
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
                         .accessibilityLabel(Text("Open Workspace", tableName: "Servers"))
                         .accessibilityValue(Text("\(serverName) · \(title)"))
                 }
                 .buttonStyle(.borderless)
             }
         }
-        if source.tasks.isEmpty {
-            if case .search = query.list {
-                Text("No matching tasks", tableName: "Servers").foregroundStyle(.secondary)
-            } else {
-                Text("No tasks", tableName: "Servers").foregroundStyle(.secondary)
-            }
+        if source.tasks.isEmpty, case .search = query.list {
+            Text("No matching tasks", tableName: "Servers").foregroundStyle(.secondaryText)
         }
         ForEach(source.tasks) { task in
-            VStack(alignment: .leading, spacing: 3) {
-                Text(verbatim: task.title)
-                HStack {
-                    Text(verbatim: serverName)
-                    if source.workspace != nil { title }
+            Button {
+                open(.init(source: source.id, action: .task(task.id)))
+            } label: {
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(alignment: .firstTextBaseline) {
+                        if task.priority != TaskItem.defaultPriority { PriorityCue(priority: task.priority) }
+                        Text(verbatim: task.title)
+                    }
+                    if let due = task.due { DueLabel(due: due, isCompleted: task.isCompleted) }
+                    HStack {
+                        Text(verbatim: serverName)
+                        if source.workspace != nil { title }
+                    }
+                    .font(.caption).foregroundStyle(.secondaryText)
                 }
-                .font(.caption).foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("combined-task-\(source.id.owner.storageValue)-\(task.id.rawValue)")
         }
     }
 
     private func follow(_ request: Query) async {
-        results = [:]
-        loaded = request
+        // Never reuse rows across identities. During debounce leave the previous
+        // list in place, then replace each server as its new result arrives.
+        if !canShowRows { results = [:] }
         guard store.isAvailable else { return }
         if case .search = request.list {
             do { try await Task.sleep(for: .milliseconds(250)) } catch { return }
         }
         await session.followCombinedLists(request.list, servers: request.servers) { owner, result in
-            guard !Task.isCancelled, loaded == request else { return }
+            guard !Task.isCancelled, query == request else { return }
+            if loaded?.list != request.list { results = [:] }
+            loaded = request
             results[owner] = result
         }
     }

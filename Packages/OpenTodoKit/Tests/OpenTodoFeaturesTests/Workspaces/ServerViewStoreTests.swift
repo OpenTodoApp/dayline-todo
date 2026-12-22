@@ -46,6 +46,23 @@ final class ServerViewStoreTests {
         return store
     }
 
+    @Test("The Inbox default stays with its server, and never substitutes another visible account")
+    func captureDefault() throws {
+        let store = opened()
+        store.setCaptureDefault(workOne)
+        let next = opened()
+        #expect(next.views.initialInbox(in: available, partial: false) == workOne)
+        #expect(next.views.initialInbox(in: [homeOne], partial: true) == nil)
+        #expect(next.views.initialInbox(in: [homeOne], partial: false) == homeOne)
+        next.reconcile(accounts: [home, try Self.account("work", encrypted: true)])
+        next.setCaptureDefault(workOne)
+        #expect(opened().views.captureDefault == nil)
+        next.setCaptureDefault(homeNone)
+        #expect(opened().views.captureDefault == homeNone)
+        next.setCaptureDefault(nil)
+        #expect(opened().views.initialInbox(in: available, partial: false) == nil)
+    }
+
     private func resolved(_ store: ServerViewStore) -> [WorkspaceRef] {
         store.views.resolve(available: available, current: Set(available))
     }

@@ -501,6 +501,7 @@ actor WorkspaceScopeHub {
     private(set) var latest: WorkspaceScope?
     private var subscribers: [UUID: AsyncStream<WorkspaceScope>.Continuation] = [:]
     private var observation: Task<Void, Never>?
+    private var stopped = false
 
     init(base: any Repository, selection: WorkspaceSelection) {
         self.base = base
@@ -511,6 +512,11 @@ actor WorkspaceScopeHub {
     func subscribe() -> AsyncStream<WorkspaceScope> {
         let (stream, continuation) = AsyncStream.makeStream(
             of: WorkspaceScope.self, bufferingPolicy: .bufferingNewest(1))
+        // A list can enqueue its subscription just before its repository goes away.
+        guard !stopped else {
+            continuation.finish()
+            return stream
+        }
         let token = UUID()
         subscribers[token] = continuation
         if let latest {
@@ -570,6 +576,8 @@ actor WorkspaceScopeHub {
 
     /// Ends the observation and every subscription.
     func stop() {
+        stopped = true
+        latest = nil
         observation?.cancel()
         observation = nil
         for subscriber in subscribers.values { subscriber.finish() }
@@ -592,6 +600,7 @@ actor WorkspaceScopeHub {
     }
 
     private func publish(_ scope: WorkspaceScope) {
+        guard !stopped else { return }
         latest = scope
         for subscriber in subscribers.values { subscriber.yield(scope) }
     }

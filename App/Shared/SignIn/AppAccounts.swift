@@ -177,6 +177,9 @@ final class AppAccounts {
     /// Watch command): App Intents, Quick Add's draft and the Watch link follow the account
     /// (issue #123), and the network path reaches the sync triggers.
     func connect() {
+        #if os(macOS)
+        QuickEntryController.shared.accounts = self
+        #endif
         updateWatchAccounts()
         session?.prepareForServerChange = { [weak self] in
             guard let self else { return false }
@@ -197,6 +200,7 @@ final class AppAccounts {
         // Reminder notifications and the background refresh (issue #156). The signposts in
         // here say where the launch's time goes (issue #414, `LaunchSignpost`).
         LaunchSignpost.interval("LaunchReminders") { AppReminders.shared.connect(session: session) }
+        session?.onAccountConfirmedUnencrypted = { [weak self] in self?.followFavorites() }
         session?.onRepositoryChange = { [weak self] repository in
             self?.updateWatchAccounts()
             // The profile can change on sign-in or reauthentication. Publish the policy
