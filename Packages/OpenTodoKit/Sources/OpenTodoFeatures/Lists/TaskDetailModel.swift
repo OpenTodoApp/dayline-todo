@@ -316,10 +316,13 @@ public final class TaskDetailModel {
     // MARK: - Edits
 
     /// Saves the title draft. A blank title is never saved; the draft goes back to
-    /// the stored title. Line breaks become spaces.
+    /// the stored title. So does one that is again the title it was typed over, when that
+    /// changed elsewhere meanwhile: nothing typed is left to save over the newer title.
+    /// Line breaks become spaces.
     public func commitTitle() async {
         await serially { [self] in
             guard let task else { return }
+            let isTakenBack = isTitleTakenBack
             heldTitleBase = nil
             // An encrypted title is never in the draft and can't be replaced (issue #401).
             guard task.canEditTitle else {
@@ -327,7 +330,7 @@ public final class TaskDetailModel {
                 return
             }
             let title = Self.normalizedTitle(titleDraft)
-            guard !title.isEmpty else {
+            guard !title.isEmpty, !isTakenBack else {
                 titleDraft = task.title
                 return
             }
@@ -346,8 +349,10 @@ public final class TaskDetailModel {
     /// Nothing is saved over a version the user has not seen (issue #27): while another
     /// device's revision stands against the draft (``noteConflict``) both are kept until
     /// ``resolveNoteConflict(_:keeping:)``, and a draft of a note that became read-only
-    /// is set aside for copying (``unsavedNoteDraft``). A task that is gone or out of the
-    /// user's reach takes no write.
+    /// is set aside for copying (``unsavedNoteDraft``). A draft that is again the note it
+    /// started from has nothing typed left: the field shows the stored note, also another
+    /// device's revision, and nothing is saved. A task that is gone or out of the user's
+    /// reach takes no write.
     public func commitNotes() async {
         await serially { [self] in
             guard let task, phase == .loaded else { return }
@@ -360,6 +365,7 @@ public final class TaskDetailModel {
                 return
             }
             guard noteConflict == nil else { return }
+            guard notesDraft != notesDraftBase else { return followNotes(of: task, isFirst: false) }
             await saveNotesDraft(over: task)
         }
     }
@@ -898,16 +904,17 @@ public final class TaskDetailModel {
 
     /// Follows the stored note of `new`, the task about to be shown (issue #27). A draft
     /// without unsaved text shows the stored note, as after an undo or a sync. One with
-    /// unsaved text stays as typed: saved here, it is no longer unsaved; a note that
-    /// became read-only sets it aside (``unsavedNoteDraft``); otherwise it remains an
-    /// edit of the note it started from, which makes another device's revision a
+    /// unsaved text stays as typed: saved here, it is no longer unsaved, and what was typed
+    /// during the save, also back to the note before it, is an edit of the saved note; a
+    /// note that became read-only sets it aside (``unsavedNoteDraft``); otherwise it
+    /// remains an edit of the note it started from, which makes another device's revision a
     /// ``noteConflict`` instead of something to write over.
     private func followNotes(of new: TaskItem, isFirst: Bool) {
         let stored = new.editableNotes
         // This model's own save, also when the user typed on while it was written.
         let isOwnSave = stored == notesBeingSaved
         if isOwnSave { notesBeingSaved = nil }
-        if isFirst || notesDraft == notesDraftBase {
+        if isFirst || (notesDraft == notesDraftBase && !isOwnSave) {
             notesDraft = stored
             notesDraftBase = stored
             isNotesDraftHeld = false
@@ -988,6 +995,13 @@ public final class TaskDetailModel {
         }
     }
 
+    /// The title changed elsewhere, and the draft is again the one it was typed over: the
+    /// user took the typing back, so the draft is no edit of the newer title.
+    private var isTitleTakenBack: Bool {
+        guard let heldTitleBase else { return false }
+        return Self.normalizedTitle(titleDraft) == Self.normalizedTitle(heldTitleBase)
+    }
+
     /// Runs edits one after another, so an edit always starts from the state the
     /// previous one left (a title committed on Return and again on losing focus is
     /// saved once).
@@ -1066,7 +1080,10 @@ public final class TaskDetailModel {
 
     /// - Returns: `true` when the edit has no place here and stays on the device.
     private func adoptTitle(_ edit: TaskEditDraft.Edit, over task: TaskItem) -> Bool {
-        guard !task.isTitleEncrypted, Self.normalizedTitle(edit.text) != task.title, edit.text != titleDraft
+        let title = Self.normalizedTitle(edit.text)
+        // Equal to its base: typing that was taken back, as earlier builds kept it.
+        guard !task.isTitleEncrypted, title != task.title, title != Self.normalizedTitle(edit.base),
+            edit.text != titleDraft
         else { return false }
         guard task.canEditTitle, !isReadOnly, titleDraft == task.editableTitle else { return true }
         titleDraft = edit.text
@@ -1129,11 +1146,14 @@ public final class TaskDetailModel {
         let old = task
         if old == nil { openedTitle = new.title }
         // The drafts hold what the fields may show: never an encrypted value (issue #401).
-        if old == nil || titleDraft == old?.editableTitle || !new.canEditTitle {
-            titleDraft = new.editableTitle
-        } else if let old, heldTitleBase == nil, new.editableTitle != old.editableTitle,
-            new.editableTitle != titleBeingSaved
+        // The title before this model's own save is typed text too: the user took the edit
+        // back while it was being saved.
+        let isOwnSave = new.editableTitle == titleBeingSaved
+        if old == nil || !new.canEditTitle || titleDraft == heldTitleBase
+            || (titleDraft == old?.editableTitle && !isOwnSave)
         {
+            titleDraft = new.editableTitle
+        } else if let old, heldTitleBase == nil, new.editableTitle != old.editableTitle, !isOwnSave {
             // The title changed elsewhere while the user typed over it (audit C-4): the draft
             // is an edit of the old one, so only the user leaving the field saves it.
             heldTitleBase = old.editableTitle
@@ -1305,7 +1325,9 @@ extension TaskDetailModel: TaskEditor {
         guard let task, phase == .loaded else { return nil }
         var draft = TaskEditDraft(id: editorID, taskID: taskID)
         let title = Self.normalizedTitle(titleDraft)
-        if task.canEditTitle, !title.isEmpty, title != task.title, titleDraft != task.editableTitle {
+        if task.canEditTitle, !title.isEmpty, title != task.title, titleDraft != task.editableTitle,
+            !isTitleTakenBack
+        {
             draft.title = TaskEditDraft.Edit(text: titleDraft, base: heldTitleBase ?? task.editableTitle)
         }
         if !task.areNotesEncrypted {

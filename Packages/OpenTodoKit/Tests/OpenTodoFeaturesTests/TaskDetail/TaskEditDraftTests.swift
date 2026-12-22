@@ -398,6 +398,121 @@ struct TaskEditDraftTests {
         #expect(await repository.base.task("a")?.title == "Plan the herb garden")
     }
 
+    @Test("A title typed over and taken back does not replace the one that came from elsewhere")
+    func titleTakenBack() async throws {
+        defer { cleanUp() }
+        let repository = makeRepository()
+        let first = try await launch(repository)
+        defer { first.kill() }
+        first.detail.titleDraft = "Plan the garden party"
+        var theirs = try #require(await repository.task("a"))
+        theirs.title = "Plan the balcony"
+        await repository.receiveRevision(theirs)
+        #expect(await eventually { first.detail.task?.title == "Plan the balcony" })
+
+        // Deleted again up to a space, which a title never keeps.
+        first.detail.titleDraft = "Plan the garden "
+        #expect(!first.store.needsSaving)
+        await first.detail.commitTitle()
+        #expect(await repository.task("a")?.title == "Plan the balcony")
+        #expect(first.detail.titleDraft == "Plan the balcony")
+        #expect(first.lists.undo.toast == nil)
+
+        // The next edit is saved as usual.
+        first.detail.titleDraft = "Plan the balcony boxes"
+        await first.detail.commitTitle()
+        #expect(await repository.task("a")?.title == "Plan the balcony boxes")
+
+        // Taken back before the field is left: it follows the task again.
+        first.detail.titleDraft = "Plan the balcony boxes now"
+        theirs = try #require(await repository.task("a"))
+        theirs.title = "Plan the roof"
+        await repository.receiveRevision(theirs)
+        #expect(await eventually { first.detail.task?.title == "Plan the roof" })
+        first.detail.titleDraft = "Plan the balcony boxes"
+        theirs.title = "Plan the roof garden"
+        await repository.receiveRevision(theirs)
+        #expect(await eventually { first.detail.titleDraft == "Plan the roof garden" })
+    }
+
+    @Test("A title taken back while it is being saved is an edit of the saved one, and is saved too")
+    func titleTakenBackDuringSave() async throws {
+        let gate = WriteGate()
+        let repository = FailingWritesRepository(
+            base: makeRepository(), beforeWrite: { _ in await gate.pass() }, fails: { _ in false })
+        let lists = TaskLists(
+            repository: repository, editDrafts: TaskEditDraftStore(), toastDuration: .seconds(60),
+            now: { Self.now }, calendar: Fixtures.referenceCalendar)
+        let detail = lists.detailModel("a")
+        let run = Task { await detail.run() }
+        defer { run.cancel() }
+        try #require(await eventually { detail.phase == .loaded })
+        detail.titleDraft = "Plan the herb garden"
+        let saving = Task { await detail.commitTitle() }
+        await gate.reached()
+        detail.titleDraft = "Plan the garden"
+        await gate.open()
+        await saving.value
+        #expect(await eventually { detail.task?.title == "Plan the herb garden" })
+        #expect(detail.titleDraft == "Plan the garden")
+        #expect(detail.unfinishedEdit?.title?.base == "Plan the herb garden")
+        await detail.finishEdits(addsSubtask: false)
+        #expect(await repository.base.task("a")?.title == "Plan the garden")
+    }
+
+    @Test("Edits restored at the next launch and taken back there leave the other versions and the device's file alone")
+    func takenBackAfterRelaunch() async throws {
+        defer { cleanUp() }
+        let repository = makeRepository()
+        let first = try await launch(repository)
+        first.detail.titleDraft = "Plan the herb garden"
+        first.detail.notesDraft = "Tomatoes and basil"
+        var theirs = try #require(await repository.task("a"))
+        theirs.title = "Plan the balcony"
+        theirs.notes = "Chives"
+        await repository.receiveRevision(theirs)
+        #expect(await eventually { first.detail.noteConflict != nil })
+        #expect(await first.store.saveAll(addsSubtasks: false))
+        first.kill()
+
+        let second = try await launch(repository)
+        #expect(await eventually { second.detail.titleDraft == "Plan the herb garden" })
+        #expect(second.detail.noteConflict == NoteDraftConflict(draft: "Tomatoes and basil", storedNotes: "Chives"))
+        second.detail.titleDraft = "Plan the garden"
+        second.detail.notesDraft = "Tomatoes"
+        #expect(await second.store.saveAll(addsSubtasks: false))
+        #expect(TaskEditDraftStore(file: file).drafts(of: "a", for: second.comments).isEmpty)
+        await second.detail.commitTitle()
+        second.kill()
+        #expect(await repository.task("a")?.title == "Plan the balcony")
+        #expect(await repository.task("a")?.notes == "Chives")
+
+        let third = try await launch(repository)
+        defer { third.kill() }
+        #expect(await staysTrue { third.detail.titleDraft == "Plan the balcony" })
+        #expect(third.detail.notesDraft == "Chives")
+        #expect(third.detail.noteConflict == nil)
+    }
+
+    @Test("A title that an earlier build kept after it was taken back is dropped, not put into the field")
+    func titleTakenBackInEarlierBuild() async throws {
+        struct Stored: Encodable {
+            var version = 1
+            var drafts: [TaskEditDraft]
+        }
+        defer { cleanUp() }
+        let kept = TaskEditDraft(
+            id: UUID(), taskID: "a", title: TaskEditDraft.Edit(text: "Plan the terrace", base: "Plan the terrace"))
+        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try JSONEncoder().encode(Stored(drafts: [kept])).write(to: file)
+
+        let first = try await launch(makeRepository())
+        defer { first.kill() }
+        #expect(await eventually { first.store.drafts(of: "a", for: first.comments).isEmpty })
+        #expect(first.detail.titleDraft == "Plan the garden")
+        #expect(first.detail.unfinishedEdit == nil)
+    }
+
     @Test("Text of an encrypted note is not written to the device")
     func encrypted() async throws {
         defer { cleanUp() }
