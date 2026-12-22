@@ -150,6 +150,53 @@ struct TodayPlanModelTests {
         #expect(await window.repository.task(proposal.task.id)?.due == due)
     }
 
+    @Test("A move within the same project invalidates a scheduling proposal", arguments: [true, false])
+    func changedLocation(workspace: Bool) async throws {
+        let window = await Self.open()
+        defer { window.run.cancel() }
+        let proposal = try window.proposal()
+        var moved = try #require(await window.repository.task(proposal.task.id))
+        if workspace {
+            moved.workspaceID = WorkspaceID("other-workspace")
+        } else {
+            moved.parentID = TaskID("other-parent")
+        }
+        await window.repository.receiveRevision(moved)
+        #expect(await window.model.command(for: proposal) == nil)
+        #expect(window.model.skipped == .taskChanged)
+        #expect(await window.repository.task(moved.id) == moved)
+        #expect(window.lists.undo.latestUndo == nil)
+    }
+
+    @Test("Of two free gaps, only the one still available can be confirmed and undone")
+    func twoGaps() async throws {
+        let events = [Self.event(0...1), Self.event(1.5...2), Self.event(2.5...7)]
+        let window = await Self.open(events: events)
+        defer { window.run.cancel() }
+        let noon = Fixtures.referenceDate.addingTimeInterval(3_600)
+        let one = noon.addingTimeInterval(3_600)
+        let first = noon..<noon.addingTimeInterval(1_800)
+        let second = one..<one.addingTimeInterval(1_800)
+        #expect(window.plan.freeTime == .known([first, second], slot: first))
+        let stale = try window.proposal()
+        window.source.setEvents(events + [Self.event(1...1.5)])
+        #expect(await window.model.command(for: stale) == nil)
+        #expect(window.model.skipped == .timeTaken)
+        #expect(window.lists.undo.latestUndo == nil)
+
+        let fresh = try window.proposal()
+        #expect(fresh.task.id == stale.task.id)
+        #expect(fresh.slot == second)
+        let command = try #require(await window.model.command(for: fresh))
+        #expect(await window.model.schedule(command))
+        #expect(
+            await window.repository.task(fresh.task.id)?.due
+                == .floating(CalendarDay(year: 2026, month: 3, day: 11), hour: 13))
+        await window.lists.undo.undo()
+        #expect(await window.repository.task(fresh.task.id)?.due == stale.task.due)
+        #expect(window.lists.undo.latestUndo == nil)
+    }
+
     @Test("A time taken by a new event is skipped, and the plan moves on")
     func staleTime() async throws {
         let window = await Self.open()
