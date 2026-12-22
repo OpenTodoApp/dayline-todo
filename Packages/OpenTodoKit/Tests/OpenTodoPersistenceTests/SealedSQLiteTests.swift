@@ -291,6 +291,7 @@ struct SealedSQLiteTests {
             try tx.setSyncMetadata(Data("u".utf8), for: "account_user_id")
             try tx.setSyncMetadata(Data([1]), for: "requires_encrypted_sync")
             try tx.setSyncCheckpoint(SyncCheckpoint(deviceID: "device", cursor: 9))
+            try tx.upsertTask(TaskItem(id: "t1", title: "unsent test title", createdAt: Date()))
             _ = try tx.insertPendingOp(
                 PendingOp(
                     id: "edit", entity: .task("t1"), field: "title", value: Data(#""unsent test title""#.utf8),
@@ -340,6 +341,7 @@ struct SealedSQLiteTests {
         let reopened = try open(nil)
         let checkpoint = try await reopened.syncCheckpoint()
         #expect(checkpoint.deviceID == "device" && checkpoint.cursor == 9)
+        #expect(try await reopened.searchSnapshot("unsent").map(\.id) == ["t1"])
         let ops = try await reopened.read { try $0.pendingOps(.all, limit: nil) }
         #expect(ops.map(\.id) == ["edit"])
         #expect(ops.first?.value == Data(#""unsent test title""#.utf8))
