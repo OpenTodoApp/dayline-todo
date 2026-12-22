@@ -133,7 +133,8 @@ public final class SQLiteLocalStore: LocalStore {
         outboxObservation = DatabaseRegionObservation(tracking: [
             Table("pending_ops").select(
                 Column("id"), Column("command_id"), Column("entity"), Column("entity_id"), Column("field"),
-                Column("value"), Column("ts"), Column("device"), Column("status"), Column("status_detail")),
+                Column("value"), Column("ts"), Column("device"), Column("status"), Column("status_detail"),
+                Column("sequence"), Column("created_at")),
             Table("sync_state").select(Column("last_synced_at")),
         ]).start(in: writer, onError: { _ in }, onChange: { _ in signal.send() })
         health.add(reminderHealthID) {}

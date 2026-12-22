@@ -264,6 +264,41 @@ struct MultiServerRequestVolumeTests {
 
     // MARK: - Tests
 
+    @Test("Enrolling a second server adds no requests to a refresh, an edit burst or a poll on the first")
+    func singleServerBaseline() async throws {
+        defer { accounts.cleanUp() }
+        var first = AccountSessionServersTests.resultA()
+        first.account.encryptionEnabled = false
+        let a = accounts.manager().store(first).account.id
+        let session = launch()
+        try await settle(session)
+        #expect(try servers.take() == [Self.a: .opening()])
+
+        func measure() async throws -> [[String: Volume]] {
+            let repository = try live(session)
+            await session.sync.refresh()
+            let refresh = try servers.take()
+            try await create("Alpha one", "Alpha two", in: repository)
+            await endDelays(of: repository)
+            let edits = try servers.take()
+            try #require(session.sync.backgroundPoll())
+            try await settle(session)
+            return [refresh, edits, try servers.take()]
+        }
+
+        let baseline = try await measure()
+        #expect(
+            baseline == [[Self.a: .exchange()], [Self.a: .exchange("Alpha one", "Alpha two")], [Self.a: .exchange()]])
+        var second = AccountSessionServersTests.resultB()
+        second.account.encryptionEnabled = false
+        try await session.addServer(second)
+        try await settle(session)
+        #expect(try servers.take() == [Self.b: .opening()])
+        try await open(a, in: session)
+        #expect(try servers.take() == [Self.a: .opening()])
+        #expect(try await measure() == baseline)
+    }
+
     @Test("A switch costs one exchange on the server that opens and nothing on the other; its queue waits for it")
     func switching() async throws {
         defer { accounts.cleanUp() }

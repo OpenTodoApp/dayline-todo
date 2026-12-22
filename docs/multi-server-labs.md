@@ -56,6 +56,20 @@ The test passed on macOS with two 1.6.0 servers, two 1.14.0 servers and a 1.6.0 
 
 The automated cases are in `AccountSessionServersTests`. The two-server network test exercises credentials and replay separately from the picker.
 
+### Request volume on the regular account switcher
+
+Run `swift test --package-path Packages/OpenTodoKit --filter 'MultiServerRequestVolumeTests|SyncTriggerTests'` from the repository root. The test uses two temporary SQLite accounts, the regular session and sync engines, and a scripted transport. It compares the first server alone with that same server after enrolling another account.
+
+| Action | Profile checks | Sync exchanges | Version checks |
+| --- | ---: | ---: | ---: |
+| Launch, add a server, or switch | 1 | 1 | 1 |
+| Manual refresh with an empty queue or three edits | 1 | 1 | 0 |
+| Two quick edits | 1 | 1 | 0 |
+| One poll | 1 | 1 | 0 |
+| Read all five combined lists twice | 0 | 0 | 0 |
+
+Only the server being opened or used receives requests. A manual upload that finishes before its edit timer fires cancels that timer. A failed upload leaves the timer in place, and the refresh cannot cancel a timer set while the request was in flight. These counts apply to successful single-page runs on ordinary accounts. They exclude live event streams and retries. They do not measure energy use.
+
 ### Simulator screenshots
 
 The regular Projects tab shows two projects named Launch. The account name below each title identifies its server. The iPhone 17e simulator uses the in-memory Alpha and Beta accounts on iOS 27.2.

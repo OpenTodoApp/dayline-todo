@@ -52,6 +52,38 @@ struct LiveRowPayloadTests {
         }
     }
 
+    @Test("Two windows follow edits after an empty first read and keep separate list filters")
+    func livePreviews() async throws {
+        let h = try await Harness(.sqlite, labels: [Self.label], userID: "me")
+        let streams = screens(h.repository) + screens(h.repository)
+        for stream in streams {
+            #expect(await firstValue(from: stream) == [])
+        }
+        let task = Self.task("new", notes: String(repeating: "abc", count: 10_000))
+        try await h.store.write { try $0.upsertTask(task) }
+        for stream in streams {
+            let rows = try #require(await firstValue(from: stream, where: { !$0.isEmpty }))
+            #expect(rows.map(\.id) == [task.id])
+            #expect(rows.first?.notes?.count == SQLiteQueries.rowNotesLength)
+        }
+
+        try await h.store.write { tx in
+            var changed = task
+            changed.assigneeID = "another"
+            changed.labelIDs = []
+            changed.notes = "Revised"
+            try tx.upsertTask(changed)
+        }
+        for (index, stream) in streams.enumerated() {
+            if index.isMultiple(of: 3) {
+                let rows = try #require(await firstValue(from: stream, where: { $0.first?.notes == "Revised" }))
+                #expect(rows.map(\.id) == [task.id])
+            } else {
+                #expect(await firstValue(from: stream, where: { $0.isEmpty }) == [])
+            }
+        }
+    }
+
     @Test("An encrypted note never reaches a preview, but remains detectable on the full read")
     func encryptedNotes() async throws {
         let task = Self.task("sealed", notes: "enc:v2:YWJjZA")
