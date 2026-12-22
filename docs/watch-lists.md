@@ -38,7 +38,7 @@ Notes, labels, assignees and server addresses are not sent.
 ## Limits
 
 - 3 projects, 25 rows per list, 5 of them completed on the Watch that day.
-- 24 KiB for all lists, within the 60 KiB of a snapshot. Long titles are shortened, then rows leave from the end of the longest list, no more than needed. The number of rows is found by halving, so even full lists are encoded at most eight times (`withinWireLimit`). If the snapshot is still too big, the lists go before any row of Today.
+- 24 KiB for all lists, within the 60 KiB of a snapshot. Long titles are shortened, then rows leave from the end of the longest list, no more than needed. The number of rows is found by halving, so even full lists are encoded at most eight times (`withinWireLimit`). If the snapshot is still too big, the lists go before any row of Today. The phone tries progressively larger cuts, then halves the interval to find the smallest cut that fits. Even a full snapshot takes at most 16 encodings of the body after the separate list check.
 - `openCount` always counts every open task; what did not fit reads "3 more on iPhone".
 
 ## Privacy
@@ -72,5 +72,5 @@ The [Watch screen tests](../Tests/OpenTodoWatchSnapshotTests/WatchScreenSnapshot
 | Projects | [English](../Tests/__Snapshots__/WatchScreenSnapshotTests/favoriteProjects.40mm-default-en.png) | [German](../Tests/__Snapshots__/WatchScreenSnapshotTests/favoriteProjects.40mm-ax3-de.png) | [English](../Tests/__Snapshots__/WatchScreenSnapshotTests/favoriteProjects.40mm-alwaysOn-en.png) |
 | Next 7 Days | [English](../Tests/__Snapshots__/WatchScreenSnapshotTests/nextSevenDays.40mm-default-en.png) | [German](../Tests/__Snapshots__/WatchScreenSnapshotTests/nextSevenDays.40mm-ax3-de.png) | [English](../Tests/__Snapshots__/WatchScreenSnapshotTests/nextSevenDays.40mm-alwaysOn-en.png) |
 
-- `WatchListsTests` in `OpenTodoWatchBridgeTests`: wire format, limits, privacy, queue, bridge. `WatchListsLimitTests` next to it: the byte limit leaves out exactly what encoding again after every row did, on lists from fixed seeds. `WatchListsFeedTests` in `OpenTodoFeaturesTests`: workspace, favorites, live changes. `WatchListsTests` in `OpenTodoWatchTests`: navigation, model, complications, and the layout of a row in the choice of lists.
+- `WatchListsTests` in `OpenTodoWatchBridgeTests`: wire format, limits, privacy, queue, bridge. `WatchListsLimitTests` next to it: the byte limit leaves out exactly what encoding again after every row did, on lists from fixed seeds. `WatchSnapshotLimitTests` compares the complete snapshot with the original row-by-row cut at the 60 KiB boundary and checks the encoding count. `WatchListsFeedTests` in `OpenTodoFeaturesTests`: workspace, favorites, live changes. `WatchListsTests` in `OpenTodoWatchTests`: navigation, model, complications, and the layout of a row in the choice of lists.
 - Previews in `Watch/Lists/WatchListsView.swift` use the fictional fixtures: 40 mm, German at AX3 (also with long project names), Always On, an old snapshot, empty. The Debug prototype (`--prototype`) has the lists too.
