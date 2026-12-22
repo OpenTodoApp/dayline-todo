@@ -179,11 +179,7 @@ final class MacFocusTests: XCTestCase {
         let originalY = window.frame.minY
         moveClearOfSystemAlert(window, in: app)
         showArchivedProjects(true, in: app)
-        let offset = originalY - window.frame.minY
-        if abs(offset) > 1 {
-            let grip = window.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 100, dy: 10))
-            grip.click(forDuration: 0.1, thenDragTo: grip.withOffset(CGVector(dx: 0, dy: offset)))
-        }
+        dragWindow(window, toY: originalY, in: app) { abs($0.minY - originalY) <= 8 }
         checkProjectOverview(app)
         app.pressKey("h", modifierFlags: [.command, .shift])
         waitUntil("Work lists its archived history", in: app) { flights.exists }

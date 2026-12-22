@@ -112,24 +112,50 @@ extension XCTestCase {
         guard !alerts.isEmpty else { return }
         let alert = alerts.reduce(CGRect.null) { $0.union($1) }
 
-        // The usual grip can be hidden behind a security prompt on the narrower
-        // Quick Entry panel. Keep the entire vertical drag outside system windows.
-        let offsets: [CGFloat] = [100, frame.width - 30, frame.width / 2]
-        guard
-            let x = offsets.first(where: { offset in
-                let point = frame.minX + offset
-                return offset > 0 && offset < frame.width && (point < alert.minX || point > alert.maxX)
-            })
-        else {
-            XCTFail("A macOS alert at \(alert) covers the title bar of the window at \(frame)", file: file, line: line)
+        dragWindow(window, toY: alert.maxY + 20, in: app, file: file, line: line) {
+            !$0.intersects(alert)
+        }
+    }
+
+    /// The main window has a search field at its right edge. Prefer the title
+    /// area, reserving the narrow edge grips for the borderless Quick Entry panel.
+    /// Check the entire drag path in both directions, including when moving back.
+    @MainActor
+    func dragWindow(
+        _ window: XCUIElement, toY target: CGFloat, in app: XCUIApplication,
+        file: StaticString = #filePath, line: UInt = #line, reached: (CGRect) -> Bool
+    ) {
+        let initial = window.frame
+        let width = initial.width
+        let offsets: [CGFloat] =
+            window.elementType == .dialog
+            ? [100, width / 2, width - 30, 30]
+            : [100, width / 2, width * 0.6, width * 0.4, width * 0.7]
+        var attempted = false
+        for x in offsets where x > 0 && x < width {
+            let frame = window.frame
+            if reached(frame) { return }
+            let path = CGRect(
+                x: frame.minX + x - 5, y: min(frame.minY, target) + 5,
+                width: 10, height: abs(target - frame.minY) + 10)
+            guard !systemAlertFrames().contains(where: { $0.intersects(path) }) else { continue }
+            let start = window.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: 10))
+            let end = start.withOffset(CGVector(dx: 0, dy: target - frame.minY))
+            print("Moving Dayline window from \(frame) to y=\(target) at offset \(x)")
+            attempted = true
+            start.click(forDuration: 0.2, thenDragTo: end)
+            // A toolbar control may consume the drag. Try a different grip only
+            // if the window did not move at all.
+            if window.frame != frame { break }
+        }
+        guard attempted else {
+            XCTFail("No clear drag path from \(initial) to y=\(target)", file: file, line: line)
             return
         }
-        let grip = CGVector(dx: x, dy: 10)
-        let start = window.coordinate(withNormalizedOffset: .zero).withOffset(grip)
-        let end = start.withOffset(CGVector(dx: 0, dy: alert.maxY + 20 - frame.minY))
-        start.click(forDuration: 0.1, thenDragTo: end)
-        waitUntil("The window moves clear of the macOS alert at \(alert)", in: app, file: file, line: line) {
-            !window.frame.intersects(alert)
+        waitUntil(
+            "Dayline window at \(window.frame) reaches y=\(target) from \(initial)", in: app, file: file, line: line
+        ) {
+            reached(window.frame)
         }
     }
 
