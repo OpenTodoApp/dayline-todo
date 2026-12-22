@@ -435,6 +435,29 @@ struct TaskEditDraftTests {
         #expect(await eventually { first.detail.titleDraft == "Plan the roof garden" })
     }
 
+    @Test("Taking back a failed title edit still keeps the revision from the other device")
+    func titleTakenBackAfterFailure() async throws {
+        defer { cleanUp() }
+        let repository = makeRepository()
+        let first = try await launch(repository)
+        defer { first.kill() }
+        first.detail.titleDraft = "Plan the garden party"
+        var theirs = try #require(await repository.task("a"))
+        theirs.title = "Plan the balcony"
+        await repository.receiveRevision(theirs)
+        try #require(await eventually { first.detail.task?.title == "Plan the balcony" })
+        await repository.setFailure(.throwingOnce(.offline))
+        await first.detail.commitTitle()
+        try #require(first.lists.undo.failure != nil)
+        #expect(first.detail.unfinishedEdit?.title?.base == "Plan the garden")
+        first.detail.titleDraft = "Plan the garden"
+        await first.detail.commitTitle()
+        #expect(first.detail.titleDraft == "Plan the balcony")
+        #expect(await repository.task("a")?.title == "Plan the balcony")
+        #expect(await repository.pendingCommands().isEmpty)
+        #expect(first.detail.unfinishedEdit?.title == nil)
+    }
+
     @Test("A title taken back while it is being saved is an edit of the saved one, and is saved too")
     func titleTakenBackDuringSave() async throws {
         let gate = WriteGate()

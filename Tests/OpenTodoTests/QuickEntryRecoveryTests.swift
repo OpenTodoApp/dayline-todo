@@ -123,12 +123,22 @@ struct QuickEntryRecoveryTests {
     @Test("A locked account's draft is not read (issue #81)")
     func lockedAccount() async throws {
         let interrupted = try await interruptSave(of: "Buy milk")
-        bridge.applyPrivacy(.locked("fixtures"))
-        start()
+        // The default .fixtures owner always allows disclosure, even with a locked policy.
+        let owner = RouteOwner.account(.init(rawValue: "home"))
+        bridge.applyPrivacy(.locked("home"))
+        bridge.follow(repository, owner: owner)
+        drafts.use(draft)
+        let target = try #require(bridge.intentTarget)
+        try #require(!QuickEntryController.showsForm(for: target, in: bridge))
         // The check runs in a task of its own.
         for _ in 0..<20 { await Task.yield() }
         #expect(controller.session == nil)
         #expect(draft.draft == interrupted)
+
+        // The same store is checked once the session permits it.
+        bridge.applyPrivacy(.unencrypted("home"))
+        bridge.follow(repository, owner: owner)
+        #expect(await eventually { draft.draft == nil })
     }
 
     // MARK: - Helpers

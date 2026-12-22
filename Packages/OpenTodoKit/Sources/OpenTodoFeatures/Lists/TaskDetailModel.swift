@@ -322,15 +322,15 @@ public final class TaskDetailModel {
     public func commitTitle() async {
         await serially { [self] in
             guard let task else { return }
-            let isTakenBack = isTitleTakenBack
-            heldTitleBase = nil
             // An encrypted title is never in the draft and can't be replaced (issue #401).
             guard task.canEditTitle else {
+                heldTitleBase = nil
                 titleDraft = task.editableTitle
                 return
             }
             let title = Self.normalizedTitle(titleDraft)
-            guard !title.isEmpty, !isTakenBack else {
+            guard !title.isEmpty, !isTitleTakenBack, title != task.title else {
+                heldTitleBase = nil
                 titleDraft = task.title
                 return
             }
@@ -1149,6 +1149,9 @@ public final class TaskDetailModel {
         // The title before this model's own save is typed text too: the user took the edit
         // back while it was being saved.
         let isOwnSave = new.editableTitle == titleBeingSaved
+        // Keep the draft's original base until the write succeeds. A failed write must
+        // still let the user take the edit back without overwriting a remote revision.
+        if isOwnSave { heldTitleBase = nil }
         if old == nil || !new.canEditTitle || titleDraft == heldTitleBase
             || (titleDraft == old?.editableTitle && !isOwnSave)
         {
