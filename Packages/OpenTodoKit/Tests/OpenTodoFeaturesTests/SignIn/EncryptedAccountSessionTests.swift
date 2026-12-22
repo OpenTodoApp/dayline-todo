@@ -917,12 +917,42 @@ struct EncryptedAccountSessionLifecycleTests {
         #expect(session.contentExposure == .allowed)
         login.account.encryptionEnabled = true
         session.gate.onSignedIn?(login)
+        #expect(session.isAccountDataPending)
+        #expect(session.gate.isOpeningDatabase)
+        await session.waitUntilOpened()
+        #expect(!session.gate.isOpeningDatabase)
+        #expect(session.repository != nil)
         #expect(await eventually { session.repository != nil && !session.isInTransition })
         #expect(session.account?.id == id)
         #expect(opened == [false, true])
         #expect(published == [.restricted])
         #expect(session.contentExposure == .restricted)
         #expect(!session.contentExposure.showsAccountContent(at: nil))
+    }
+
+    @Test("Sign-out during an encryption upgrade prevents the queued open")
+    func signOutDuringUpgrade() async throws {
+        defer { cleanUp() }
+        let manager = fixture.manager()
+        var login = signInResult(access: nil, userID: "u")
+        login.account.encryptionEnabled = false
+        _ = manager.store(login)
+        var opens = 0
+        let session = session(manager) { _, _, _ in
+            opens += 1
+            return OpenedRepository(repository: FixtureRepository(projects: [], tasks: []))
+        }
+        login.account.encryptionEnabled = true
+        session.gate.onSignedIn?(login)
+        #expect(session.gate.isOpeningDatabase)
+        session.gate.requestSignOut(unsentChangeCount: 0)
+        session.gate.confirmSignOut()
+        #expect(await eventually { !session.isInTransition })
+        #expect(opens == 1)
+        #expect(session.account == nil)
+        #expect(session.repository == nil)
+        #expect(!session.gate.isOpeningDatabase)
+        #expect(!session.isAccountDataPending)
     }
 
     @Test("Reauthentication removes pinned project names before the encrypted database opens, even if it fails")
@@ -949,6 +979,11 @@ struct EncryptedAccountSessionLifecycleTests {
         }
         login.account.encryptionEnabled = true
         session.gate.onSignedIn?(login)
+        #expect(session.isAccountDataPending)
+        #expect(session.gate.isOpeningDatabase)
+        await session.waitUntilOpened()
+        #expect(!session.gate.isOpeningDatabase)
+        #expect(session.databaseUnavailable != nil)
         #expect(await eventually { session.databaseUnavailable != nil && !session.isInTransition })
         #expect(try file.load()?.range(of: name) == nil)
     }

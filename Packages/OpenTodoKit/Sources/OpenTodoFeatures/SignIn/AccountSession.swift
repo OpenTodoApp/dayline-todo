@@ -764,23 +764,31 @@ public final class AccountSession {
             // the old plaintext metadata now, even if the sealed store never opens.
             refreshEnrolledAccounts()
             let stopping = close()
+            // Closing the ordinary store is part of opening the sealed one. Keep the
+            // window gate up and let waitUntilOpened follow both stages.
+            let attempt = Opening()
+            opening = attempt
+            setOpeningDatabase(true)
             enqueue { [weak self] in
                 await stopping.finish()
+                let ready: Bool
                 do {
                     try await ordinary?.closeForUpgrade()
                     // And what a window kept from before the account was closed for another.
-                    if await self?.closeLingeringRepositories(of: stored) == false {
-                        throw DatabaseUnavailable(.openFailed)
-                    }
+                    ready = await self?.closeLingeringRepositories(of: stored) ?? false
                 } catch {
-                    if self?.account?.id == stored.id {
-                        self?.setDatabaseUnavailable(DatabaseUnavailable(.openFailed))
-                    }
+                    ready = false
+                }
+                guard let self, self.opening === attempt else { return }
+                self.opening = nil
+                self.setOpeningDatabase(false)
+                guard ready else {
+                    self.setDatabaseUnavailable(DatabaseUnavailable(.openFailed))
                     return
                 }
-                guard self?.account?.id == stored.id else { return }
-                self?.open(stored)
+                self.open(stored)
             }
+            attempt.task = transition
             return
         }
         if stored.id == account?.id, opened != nil || opening != nil {
