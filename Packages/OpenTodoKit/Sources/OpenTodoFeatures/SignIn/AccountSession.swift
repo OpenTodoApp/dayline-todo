@@ -822,6 +822,9 @@ public final class AccountSession {
         refreshEnrolledAccounts()
         guard signedIn, self.account?.id == account.id else { return false }
         self.account?.status = .active
+        // The rejected Access login suspended the profile guard too. The next sync
+        // must check the profile again with the replacement login.
+        opened?.ordinaryCheck?.reset()
         refreshCredentialsProblem()
         channels.resume()
         retryFailedChanges()
