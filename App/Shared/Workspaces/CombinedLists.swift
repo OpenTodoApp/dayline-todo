@@ -67,35 +67,37 @@ private struct CombinedLists: View {
     @State private var list = CombinedTaskList.inbox
     @State private var search = ""
     @State private var refresh = UUID()
-    @State private var editor: ViewDraft?
+    @State private var editor: CombinedViewDraft?
     @State private var deleting: WorkspaceViews.Saved?
 
-    private struct Query: Equatable {
-        let list: CombinedTaskList
-        let servers: [StoredAccount]
-        let active: RouteOwner?
-        let refresh: UUID
-    }
-
-    private var query: Query {
+    private var query: CombinedListResults.Request {
         let term = search.trimmingCharacters(in: .whitespacesAndNewlines)
-        return Query(
+        return CombinedListResults.Request(
             list: term.isEmpty ? list : .search(term),
             servers: session.enrolledAccounts.filter { $0.account.encryptionEnabled == false },
             active: session.account.map { .account($0.id) }, refresh: refresh)
     }
 
-    @State private var loaded: Query?
-    @State private var results: [RouteOwner: CombinedServer] = [:]
+    /// Every server is checked against ``query`` when it is shown: ``follow(_:)`` drops what
+    /// is no longer allowed only after the view has updated.
+    @State private var results = CombinedListResults()
 
-    private var canShowRows: Bool {
-        guard let loaded else { return false }
-        return loaded.servers == query.servers && loaded.active == query.active
+    /// Nothing read earlier stays on screen while the sheet closes.
+    private var readable: CombinedListResults {
+        session.canShowCombinedLists ? results : CombinedListResults()
     }
 
+    /// `nil` while the saved views can't be read. The lists are read as soon as they can.
+    private var reading: CombinedListResults.Request? {
+        store.isAvailable ? query : nil
+    }
+
+    /// Holds through a refresh. Calendar rows that come and go above the tasks would move
+    /// the list under the reader.
     private var hasSelection: Bool {
-        results.values.contains { result in
-            !result.selected(in: store.views).isEmpty
+        let (results, request) = (readable, query)
+        return visible.contains { server in
+            results.shown(for: server, in: request)?.selected(in: store.views).isEmpty == false
         }
     }
 
@@ -115,11 +117,11 @@ private struct CombinedLists: View {
                 } else if visible.isEmpty {
                     Text("No workspaces selected", tableName: "Servers")
                 } else if session.canShowCombinedLists {
-                    if loaded == query && hasSelection {
+                    if hasSelection {
                         CombinedCalendar(list: query.list)
                     }
                     ForEach(visible) { server in
-                        serverSection(server, result: canShowRows ? results[.account(server.id)] : nil)
+                        serverSection(server, result: readable.shown(for: server, in: query))
                     }
                 }
                 if session.canShowCombinedLists && visible.contains(where: { $0.id != session.account?.id }) {
@@ -161,7 +163,9 @@ private struct CombinedLists: View {
                 }
             }
         }
-        .task(id: query) { await follow(query) }
+        .task(id: reading) {
+            if let reading { await follow(reading) }
+        }
         .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in
             refresh = UUID()
         }
@@ -169,7 +173,7 @@ private struct CombinedLists: View {
             if value == .active { refresh = UUID() }
         }
         .sheet(item: $editor) { draft in
-            ViewEditor(draft: draft, store: store, servers: query.servers, results: results)
+            ViewEditor(draft: draft, store: store, request: query, results: readable)
         }
         .alert(
             Text("Delete View", tableName: "Servers"),
@@ -197,10 +201,12 @@ private struct CombinedLists: View {
 
     /// The selection is only a starting point. Never infer a unique target from
     /// one fast server while another is still loading or access has been lost.
+    /// Rows kept through a refresh don't count: their workspace may be gone.
     private var destinations: [Destination] {
-        guard loaded == query, store.isAvailable else { return [] }
+        guard store.isAvailable else { return [] }
+        let (results, request) = (readable, query)
         return visible.flatMap { server -> [Destination] in
-            guard server.status == .active, let result = results[.account(server.id)] else { return [] }
+            guard server.status == .active, let result = results.answer(of: server, to: request) else { return [] }
             let name = ServerFavorites.shared.displayName(for: server)
             return result.selected(in: store.views).map { source in
                 let label = source.workspace.map { Text("\(name) · \(WorkspaceText.name(of: $0))") }
@@ -212,9 +218,10 @@ private struct CombinedLists: View {
     private var captureMenu: some View {
         let options = destinations
         let ids = options.map(\.id)
+        let (results, request) = (readable, query)
         let partial =
             visible.contains { server in
-                server.status != .active || results[.account(server.id)]?.isUnavailable != false
+                server.status != .active || results.answer(of: server, to: request)?.isUnavailable != false
             } || !(store.views.selectedView?.sources.isSubset(of: Set(ids)) ?? true)
         let suggested = store.views.initialInbox(in: ids, partial: partial)
         let choices = Group {
@@ -337,6 +344,9 @@ private struct CombinedLists: View {
     private func serverSection(_ server: StoredAccount, result: CombinedServer?) -> some View {
         let name = ServerFavorites.shared.displayName(for: server)
         let view = store.views.selectedView
+        let request = query
+        let isSearched =
+            if case .search = request.list { readable.hasAnswered(server, listOf: request) } else { false }
         return Section {
             if let result {
                 if result.isUnavailable {
@@ -349,7 +359,7 @@ private struct CombinedLists: View {
                     }
                 } else {
                     ForEach(result.selected(in: store.views)) { source in
-                        sourceRows(source, serverName: name)
+                        sourceRows(source, serverName: name, isSearched: isSearched)
                     }
                     ForEach(result.missing(in: view), id: \.self) { _ in
                         Text("Workspace no longer available", tableName: "Servers")
@@ -384,7 +394,9 @@ private struct CombinedLists: View {
         }
     }
 
-    @ViewBuilder private func sourceRows(_ source: CombinedServer.Source, serverName: String) -> some View {
+    @ViewBuilder private func sourceRows(
+        _ source: CombinedServer.Source, serverName: String, isSearched: Bool
+    ) -> some View {
         let title = source.workspace.map { WorkspaceText.name(of: $0) } ?? Text(verbatim: serverName)
         HStack {
             title.font(.subheadline.bold())
@@ -404,7 +416,7 @@ private struct CombinedLists: View {
                 .buttonStyle(.borderless)
             }
         }
-        if source.tasks.isEmpty, case .search = query.list {
+        if source.tasks.isEmpty, isSearched {
             Text("No matching tasks", tableName: "Servers").foregroundStyle(.secondaryText)
         }
         ForEach(source.tasks) { task in
@@ -439,19 +451,16 @@ private struct CombinedLists: View {
         }
     }
 
-    private func follow(_ request: Query) async {
-        // Never reuse rows across identities. During debounce leave the previous
-        // list in place, then replace each server as its new result arrives.
-        if !canShowRows { results = [:] }
-        guard store.isAvailable else { return }
+    private func follow(_ request: CombinedListResults.Request) async {
+        // Never keep rows across identities. During debounce the previous matches
+        // stay, then each server is replaced as its new result arrives.
+        results.prepare(for: request)
         if case .search = request.list {
             do { try await Task.sleep(for: .milliseconds(250)) } catch { return }
         }
         await session.followCombinedLists(request.list, servers: request.servers) { owner, result in
-            guard !Task.isCancelled, query == request else { return }
-            if loaded?.list != request.list { results = [:] }
-            loaded = request
-            results[owner] = result
+            guard !Task.isCancelled else { return }
+            results.receive(result, from: owner, for: request, current: query)
         }
     }
 }
@@ -478,24 +487,12 @@ private struct CombinedHeading: View {
     }
 }
 
-private struct ViewDraft: Identifiable {
-    let id = UUID()
-    let original: WorkspaceViews.Saved?
-    var name: String
-    var sources: Set<WorkspaceRef>
-
-    init(_ view: WorkspaceViews.Saved?) {
-        original = view
-        name = view?.name ?? ""
-        sources = view?.sources ?? []
-    }
-}
-
 private struct ViewEditor: View {
-    @State var draft: ViewDraft
+    @State var draft: CombinedViewDraft
     let store: ServerViewStore
-    let servers: [StoredAccount]
-    let results: [RouteOwner: CombinedServer]
+    let request: CombinedListResults.Request
+    let results: CombinedListResults
+    @State private var isRefused = false
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -507,7 +504,7 @@ private struct ViewEditor: View {
                 } footer: {
                     Text("Changes to this view stay on this device.", tableName: "Servers")
                 }
-                ForEach(servers) { server in
+                ForEach(request.servers) { server in
                     section(server)
                 }
             }
@@ -523,14 +520,11 @@ private struct ViewEditor: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
-                        store.save(id: draft.original?.id, name: draft.name, sources: draft.sources)
-                        dismiss()
+                        if draft.save(in: store) { dismiss() } else { isRefused = true }
                     } label: {
                         Text("Save", tableName: "Servers")
                     }
-                    .disabled(
-                        draft.sources.isEmpty || draft.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                    )
+                    .disabled(!draft.canSave(on: request.servers))
                     .accessibilityIdentifier("combined-save")
                 }
             }
@@ -538,19 +532,22 @@ private struct ViewEditor: View {
         #if os(macOS)
         .frame(minWidth: 420, minHeight: 360)
         #endif
-        .interactiveDismissDisabled(
-            draft.name != (draft.original?.name ?? "") || draft.sources != (draft.original?.sources ?? []))
+        .interactiveDismissDisabled(draft.isEdited)
+        .alert(Text("Saved views are unavailable.", tableName: "Servers"), isPresented: $isRefused) {
+            Button(role: .cancel) {
+            } label: {
+                Text("Close", tableName: "Servers")
+            }
+        }
     }
 
     private func section(_ server: StoredAccount) -> some View {
         let owner = RouteOwner.account(server.id)
-        let result = results[owner]
+        let result = results.shown(for: server, in: request)
         let name = ServerFavorites.shared.displayName(for: server)
-        let originals = draft.original?.sources.filter { $0.owner == owner } ?? []
         let available = result?.sources ?? []
-        let missing = Set(originals).subtracting(available.map(\.id)).sorted {
-            ($0.value?.rawValue ?? "") < ($1.value?.rawValue ?? "")
-        }
+        // Before the server answers, no workspace is known to be missing.
+        let missing = result.map { draft.missing(from: $0, of: owner) } ?? []
         return Section {
             ForEach(available) { source in
                 Toggle(isOn: includes(source.id)) {
