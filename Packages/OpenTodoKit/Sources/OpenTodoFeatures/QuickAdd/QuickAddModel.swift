@@ -28,7 +28,10 @@ import OpenTodoRepository
 ///   ``discardEarlierDraft()``; typing and saving go on.
 /// - **Saved once:** the app can end, or the account change, after a task was stored and
 ///   before its draft was removed. That draft is not offered as an unsaved task again, and
-///   text added to it becomes a task of its own (``settleStoredDraft()``, issue #59).
+///   text added to it becomes a task of its own (``settleStoredDraft()``, issue #59). A
+///   command is only ever repeated for the same task: the repository takes a second one with
+///   its ID for stored, so changed text goes under a new ID. ``waitUntilReady()`` says when
+///   text from outside can be added.
 /// - **Recognised words:** with a ``QuickAddParsing``, the line is parsed while the user types; recognised words set their
 ///   option, are highlighted (``tokens``) and are left out of the saved title. Choosing
 ///   an option by hand, or ``clear(_:)``, keeps the words as text.
@@ -123,8 +126,7 @@ public final class QuickAddModel {
     public func presentInline(in project: ProjectID, section: ProjectSection?) {
         guard !isPresented, acceptsTasks(project),
               section == nil || (section?.projectID == project && section?.deletedAt == nil) else { return }
-        if draftProblem != nil { retryDraft() }
-        takeFreeDraft()
+        openStoredDraft()
         if draft.isEdited && (draft.projectID != project || draft.section?.id != section?.id) {
             presentRestoredDraft()
             return
@@ -255,10 +257,16 @@ public final class QuickAddModel {
     @ObservationIgnored private var beginning: Beginning?
     /// The line was not read because this device shows another workspace than the draft's.
     @ObservationIgnored private var readingWaits = false
-    /// The draft's command when it may have been stored before: the draft came from the store,
-    /// or its last save failed. Asked once, by ``settle(_:)``.
-    @ObservationIgnored private var unsettled: CommandID?
-    @ObservationIgnored private var settling: Task<Void, Never>?
+    /// What may be stored already under the draft's IDs: the draft came from the store, or a
+    /// save of it was sent and did not succeed. `nil` for a draft that is new.
+    @ObservationIgnored private var unsettled: Attempt?
+    /// The running check of ``settleStoredDraft()``. Whoever cancels one takes its place or
+    /// clears it, so a cancelled check never says anything about the draft that came after it.
+    @ObservationIgnored private var settling: Task<Void, Never>? {
+        didSet { isSettling = settling != nil }
+    }
+    /// Whether ``settling`` runs, for ``waitUntilReady()``.
+    private var isSettling = false
     /// Where the user opened capture; `nil` when only a stored draft opened it.
     @ObservationIgnored private var openedIn: QuickAddContext?
     /// The project ``lostProject(in:found:)`` kept: the line's words named it once, and no
@@ -817,8 +825,7 @@ public final class QuickAddModel {
     /// Opens capture in `context` (see ``adopt(_:)``).
     /// - Parameter sourceID: The control that opened it, for the sheet's transition.
     public func present(in context: QuickAddContext, from sourceID: String? = nil) {
-        if draftProblem != nil { retryDraft() }
-        takeFreeDraft()
+        openStoredDraft()
         inlineHeading = nil
         if !draft.isEdited || draft.initialSection == nil { adopt(context) }
         openedIn = context
@@ -900,10 +907,19 @@ public final class QuickAddModel {
             windows.stored(self)
         }
         store.retry()
-        guard !draft.isEdited, let earlier = store.load(), !windows.isHeld(earlier, byOtherThan: self) else { return }
+        guard !draft.isEdited, let earlier = store.load(), earlier.isEdited,
+            !windows.isHeld(earlier, byOtherThan: self)
+        else { return }
         take(earlier)
         readLine = nil
         scheduleParse()
+    }
+
+    /// Looks for a stored draft, as every opening of capture does: again for one that could
+    /// not be read or written, then for one that no window holds.
+    private func openStoredDraft() {
+        if draftProblem != nil { retryDraft() }
+        takeFreeDraft()
     }
 
     /// With nothing typed here, takes the stored draft when no window holds it any more: its
@@ -917,26 +933,33 @@ public final class QuickAddModel {
         scheduleParse()
     }
 
-    /// Finds out whether the stored draft that just opened was saved already: the app ended,
-    /// or the account changed, between storing the task and removing its draft. Such a draft
-    /// is dropped. Text its task does not have stays, as a draft with IDs of its own: under
-    /// the old ones the repository would take the task for stored and drop the text.
+    /// Finds out whether the draft was saved already: the app ended, or the account changed,
+    /// between storing the task and removing its draft, or its last save failed only on the
+    /// way back. Such a draft is dropped. Text its task does not have stays, as a draft with
+    /// IDs of its own: under the old ones the repository would take the task for stored and
+    /// drop the text.
     ///
-    /// ``save()`` asks again when this has no answer yet.
+    /// ``save()`` asks again when this has no answer yet, and ``waitUntilReady()``, too.
     private func settleStoredDraft() {
         let opened = draft
+        let notes = attachedNotes
         let edits = handEdits
-        unsettled = opened.commandID
+        // Asked again, it is still about what was sent first.
+        if unsettled?.draft.commandID != opened.commandID {
+            unsettled = Attempt(draft: opened, notes: notes?.text)
+        }
         settling?.cancel()
         settling = Task { [weak self, repository] in
-            guard let earlier = try? await Self.earlierSave(of: opened, in: repository) else { return }
-            guard let self, !Task.isCancelled, !invalidated, !isSaving, unsettled == opened.commandID else { return }
+            let earlier = try? await Self.earlierSave(of: opened, in: repository)
+            guard let self, !Task.isCancelled else { return }
+            settling = nil
+            guard !invalidated, !isSaving, unsettled?.draft.commandID == opened.commandID else { return }
             // Not stored: the save asks once more, as a write of the last session can still end.
-            guard case let .stored(task) = earlier else { return }
+            guard case let .stored(task)? = earlier else { return }
             // Use the same comparison as an immediate retry. A shorter title or a changed
             // project still needs its own draft even when the previous task exists.
-            guard draft.title == opened.title, handEdits == edits, attachedNotes == nil, let task,
-                opened.isStored(as: task)
+            guard draft.title == opened.title, handEdits == edits, attachedNotes == notes, let task,
+                isStored(opened, notes: notes?.text, as: task)
             else {
                 renewIDs()
                 return
@@ -945,6 +968,20 @@ public final class QuickAddModel {
             reset()
             isConfirmingDiscard = false
             if let context { adopt(context) } else { isPresented = false }
+        }
+    }
+
+    /// A draft as it was when it may have been stored as a task.
+    private struct Attempt {
+        var draft: QuickAddDraft
+        /// Unknown, so `nil`, for a draft that came from the store.
+        var notes: String?
+
+        /// Whether `other` is the same task in the same place. Only that may be sent under the
+        /// same IDs again.
+        func isRepeated(by other: QuickAddDraft, notes: String?) -> Bool {
+            if let own = draft.workspace, let workspace = other.workspace, own.id != workspace.id { return false }
+            return notes == self.notes && other.isStored(as: draft.task(createdAt: .distantPast, notes: notes))
         }
     }
 
@@ -965,37 +1002,70 @@ public final class QuickAddModel {
         return .stored(task)
     }
 
-    /// Waits for a running save, and until it is known whether the stored draft was saved
-    /// already, so that text added from outside (the Mac's Services) goes into the next task
-    /// and not into one that is stored.
+    /// Waits until text from outside (the Mac's Services) can be added: it goes into the next
+    /// task then, and not into one that is stored. No save runs, and the repository was asked
+    /// about a draft that may have been saved already, also when that draft took the place of
+    /// another one or its save failed meanwhile.
+    ///
+    /// Opens a stored draft first, as ``present(in:from:)`` does. Taken only there, it would
+    /// get the text before it was known whether it is stored. So call that, and add the text,
+    /// without waiting for anything in between.
+    ///
+    /// Returns at once when the model has ended (``invalidate()``), and not early when the
+    /// calling task is cancelled.
     public func waitUntilReady() async {
-        // A retry or a window closing can hand us another draft during either wait.
-        while !Task.isCancelled {
-            if let check = settling {
-                await check.value
-                if settling == check { settling = nil }
+        var asked: CommandID?
+        while !invalidated {
+            if isBusy {
+                await waitWhileBusy()
                 continue
             }
-            guard isSaving else { return }
-            let saves = Observations { @MainActor [weak self] in self?.isSaving ?? false }
-            for await isRunning in saves where !isRunning { break }
+            openStoredDraft()
+            guard !isBusy else { continue }
+            // There may be no answer: the data could not be read, or a save ran. "Not stored"
+            // can be outdated, too, since a write of the last session ended.
+            guard let unsettled, unsettled.draft.commandID != asked else { return }
+            asked = unsettled.draft.commandID
+            settleStoredDraft()
         }
     }
 
+    /// A save or a check of the draft runs. Never for a model that has ended: neither changes
+    /// it any more, and the answer of an account that was left can take long.
+    private var isBusy: Bool { !invalidated && (isSaving || isSettling) }
+
+    private func waitWhileBusy() async {
+        let states = Observations { @MainActor [weak self] in self?.isBusy ?? false }
+        // In a task of its own: in a cancelled one the states end at once.
+        await Task { for await isBusy in states where !isBusy { return } }.value
+    }
+
     /// For ``save()``: whether `saving` was stored before, exactly as it is now. When only
-    /// something like it was, the draft gets new IDs and is a task of its own.
-    private func wasSaved(_ saving: QuickAddDraft) async throws -> Bool {
-        guard unsettled == saving.commandID else { return false }
-        guard case let .stored(task) = try await Self.earlierSave(of: saving, in: repository) else {
-            unsettled = nil
-            return false
+    /// something like it was, or may still be, the draft gets new IDs and is a task of its own.
+    private func wasSaved(_ saving: QuickAddDraft, notes: String?) async throws -> Bool {
+        guard let attempt = unsettled, attempt.draft.commandID == saving.commandID else { return false }
+        switch try await Self.earlierSave(of: saving, in: repository) {
+        case .none:
+            // A write that has not ended yet is stored once, whichever comes first, but only
+            // with the text of the first.
+            if attempt.isRepeated(by: saving, notes: notes) { return false }
+        case let .stored(task):
+            if let task, isStored(saving, notes: notes, as: task) { return true }
         }
-        // An Inbox task is another one in another workspace, which the user can have chosen since.
-        let isHere = saving.projectID != nil || liveScope.map { $0.workspaceIDForNewItems == task?.workspaceID } ?? true
-        if isHere, attachedNotes == nil, let task, saving.isStored(as: task) { return true }
         // Not of an ended session, and not of a draft that gave way meanwhile.
         if !invalidated, draft.commandID == saving.commandID { renewIDs() }
         return false
+    }
+
+    /// Whether `task` is what saving `draft` with `notes` stores. An Inbox task is another one
+    /// in another workspace, which the user can have chosen since.
+    private func isStored(_ draft: QuickAddDraft, notes: String?, as task: TaskItem) -> Bool {
+        if draft.projectID == nil, let own = draft.workspace, let scope = workspaceScope, scope.isPartitioned,
+            scope.partition.own(own.id) != scope.partition.own(task.workspaceID)
+        {
+            return false
+        }
+        return draft.isStored(as: task, notes: notes)
     }
 
     /// Makes the draft a task of its own, apart from the one stored under its old IDs.
@@ -1326,7 +1396,7 @@ public final class QuickAddModel {
         // A draft can outlive its section, its project or the right to write there.
         let isAvailable: Bool
         do {
-            if try await wasSaved(saving) {
+            if try await wasSaved(saving, notes: notes) {
                 guard !invalidated else { return false }
                 // Nothing to write, and nothing this session could undo.
                 reset(keeping: Self.typedWhileSaving(saving.title, line: draft.title))
@@ -1345,6 +1415,10 @@ public final class QuickAddModel {
         let task = saving.task(createdAt: now(), notes: notes)
         // If the app ends before the draft is removed, the stored one is what was saved.
         if windows.writer === self { store.flush() }
+        // An error or a cancellation from here on does not say that nothing was stored. Only a
+        // refused target does: this attempt does not count then.
+        let earlier = unsettled
+        unsettled = Attempt(draft: saving, notes: notes)
         do {
             let id = try await create(task, from: saving)
             guard !invalidated else { return false }
@@ -1361,9 +1435,12 @@ public final class QuickAddModel {
             return endSave(nil)
         } catch CommandError.unsupported(_, .readOnlyProject) {
             // The repository knows of a lost role before the window's team does.
+            unsettled = earlier
             return endSave(Self.unavailableTarget(of: saving))
         } catch {
-            return endSave(Self.failure(for: error))
+            let failure = Self.failure(for: error)
+            if failure.needsAnotherTarget { unsettled = earlier }
+            return endSave(failure)
         }
     }
 
@@ -1400,7 +1477,6 @@ public final class QuickAddModel {
     /// - Returns: `false`, for ``save()``.
     private func endSave(_ failure: Failure?) -> Bool {
         phase = failure.map(Phase.failed) ?? .editing
-        if let failure, !failure.needsAnotherTarget { unsettled = draft.commandID }
         let target = draft.projectID.map { TaskListHeading.section($0, draft.section?.id) }
         let lostHeading = failure?.needsAnotherTarget == true && target == inlineHeading
         if leavesInlineAfterSave || lostHeading {
@@ -1457,6 +1533,7 @@ public final class QuickAddModel {
         parseTask?.cancel()
         scopeFollower?.cancel()
         settling?.cancel()
+        settling = nil
         onSave = nil
         lastSaved = nil
         attachedNotes = nil
@@ -1590,6 +1667,7 @@ public final class QuickAddModel {
         beginning = nil
         unsettled = nil
         settling?.cancel()
+        settling = nil
         keptProject = nil
         // What was typed on belongs where the saved task was typed.
         let (workspace, section) = typed.isEmpty ? (nil, nil) : (draft.workspace, draft.initialSection)

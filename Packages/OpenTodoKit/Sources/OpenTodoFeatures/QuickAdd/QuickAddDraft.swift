@@ -273,8 +273,11 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
 
     /// Whether `stored` is the task this draft creates, with everything Quick Add sets and
     /// nothing changed since.
-    func isStored(as stored: TaskItem) -> Bool {
-        let own = task(createdAt: stored.createdAt)
+    /// - Parameter notes: The notes it is created with; `nil` when they are not known, as for
+    ///   a draft from the store, which has none.
+    func isStored(as stored: TaskItem, notes: String? = nil) -> Bool {
+        let own = task(createdAt: stored.createdAt, notes: notes)
+        guard own.notes == nil || own.notes == stored.notes else { return false }
         return own.id == stored.id && own.title == stored.title && own.due == stored.due
             && own.priority == stored.priority && own.evening == stored.evening && own.start == stored.start
             && own.serverFacts.recurrence == stored.serverFacts.recurrence && own.projectID == stored.projectID
