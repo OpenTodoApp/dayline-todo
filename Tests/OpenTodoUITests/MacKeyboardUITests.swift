@@ -145,8 +145,8 @@ final class MacKeyboardUITests: XCTestCase {
     /// Both projects and both tasks have identical IDs. Only the title tells them apart.
     @MainActor
     func testViewMenuOpensTheOtherServersFavoriteWithTheSidebarHidden() {
-        let app = XCUIApplication.launchMac(flags: ["--switching-fixture"])
-        hideSidebar(in: app)
+        let app = launchWithHiddenSidebar()
+        let sidebarRow = element("sidebar-inbox", in: app)
         for server in ["Beta", "Alpha"] {
             app.menuBars.menuBarItems["View"].click()
             let favorites = app.menuItems["Favorites"].firstMatch
@@ -159,25 +159,17 @@ final class MacKeyboardUITests: XCTestCase {
             waitUntil("The favorite opened on " + server, in: app) {
                 task.exists && task.label.contains(server + " only")
             }
+            XCTAssertFalse(sidebarRow.exists && sidebarRow.isHittable, "The sidebar is still hidden on \(server)")
         }
+        app.pressKey("s", modifierFlags: [.command, .control])
+        waitUntil("⌃⌘S shows the sidebar again", in: app) { sidebarRow.exists && sidebarRow.isHittable }
     }
 
     /// The same with key presses only, from the menu bar (⌃F2) to Return. ↓ then selects the
     /// task of the server that was asked for, so the keyboard is in its list.
-    ///
-    /// The launch keeps the app's own restoration on (`resetsNavigation: false`), as in
-    /// `MacWindowAccountUITests`: a switch builds the window's content again. With the reset that
-    /// brings the sidebar back, and the app then leaves the keyboard alone.
     @MainActor
     func testKeyboardOpensTheOtherServersFavoriteWithTheSidebarHidden() {
-        let app = XCUIApplication.launchMac(
-            defaults: [
-                "OpenTodoResetQuickAddDraft": "YES",
-                "startPage.account:switch-qa-Alpha": "today",
-                "startPage.account:switch-qa-Beta": "today",
-            ],
-            flags: ["--switching-fixture"], resetsNavigation: false)
-        hideSidebar(in: app)
+        let app = launchWithHiddenSidebar()
         let window = app.windows.firstMatch
         let sidebarRow = element("sidebar-inbox", in: app)
         let task = element("task-row-one", in: app)
@@ -269,6 +261,22 @@ final class MacKeyboardUITests: XCTestCase {
     }
 
     // MARK: - Helpers
+
+    /// The launch keeps the app's own restoration on (`resetsNavigation: false`), as in
+    /// `MacWindowAccountUITests`: a switch builds the window's content again. With the reset that
+    /// brings the sidebar back, and the app then leaves the keyboard alone.
+    @MainActor
+    private func launchWithHiddenSidebar() -> XCUIApplication {
+        let app = XCUIApplication.launchMac(
+            defaults: [
+                "OpenTodoResetQuickAddDraft": "YES",
+                "startPage.account:switch-qa-Alpha": "today",
+                "startPage.account:switch-qa-Beta": "today",
+            ],
+            flags: ["--switching-fixture"], resetsNavigation: false)
+        hideSidebar(in: app)
+        return app
+    }
 
     /// View › Favorites › Launch of `server` with key presses only. Favorites have no shortcut of
     /// their own, so without the sidebar the way there is ⌃F2, the system's "Move focus to the

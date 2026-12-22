@@ -105,6 +105,10 @@ final class QuickAddRevokedProjectUITests: XCTestCase {
         guard openProject("garden", in: app),
             waitUntil("Garden lists the task once", in: app, { !alphaTask.exists && added.count == 1 })
         else { return }
+        // A project detail can minimize the tab bar to the selected Projects button.
+        goBack(in: app)
+        let projects = app.tabBars.buttons["Projects"].firstMatch
+        if projects.exists, projects.value as? String == "Collapsed" { projects.tap() }
         selectTab("Inbox", in: app)
         let empty = app.buttons["empty-state-add-task"].firstMatch
         waitUntil("The Inbox is empty", in: app) { empty.exists && empty.isHittable && !added.firstMatch.exists }

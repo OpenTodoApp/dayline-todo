@@ -92,7 +92,8 @@ accounts with `--fixtures --switching-fixture`.
 key presses only: ⌃F2, → to View, ↓, F for Favorites, → and Return. It checks the project and
 the task's server, that the next ↓ selects that task, and that the sidebar stays hidden. macOS
 must have "Move focus to the menu bar" (⌃F2) turned on under Keyboard Shortcuts, as it is by
-default. This test was only parsed and linted so far, not compiled or run.
+default. Both the pointer and keyboard tests passed on 23 December 2026 with Xcode 27.2.
+Both checked the hidden sidebar after each switch.
 
 Input methods, spoken VoiceOver and interactions between two windows still need manual checks.
 

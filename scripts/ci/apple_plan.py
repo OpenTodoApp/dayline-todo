@@ -82,6 +82,8 @@ def selectors(platform, suites):
             chosen.add("QuickAddRevokedProjectUITests")
         if "SettingsTests" in suites:
             chosen.add("RevokedAccessUITests")
+        if {"SettingsTests", "QuickAddTests"}.intersection(suites):
+            chosen.add("RevokedTaskDefaultUITests")
     if platform == "Mac" and {"CompletedTests", "TaskTreesTests", "ProjectsTests"}.intersection(suites):
         chosen.add("MacFocusTests")
     if "QuickAddTests" in suites:
@@ -139,6 +141,7 @@ REQUIRED_FLOWS = {
         "testProjectTurnedViewOnlyWithAProfileFromVersionOne",
     ),
     "RevokedAccessUITests": ("testWorkspaceRevokedWhileEditingAViewNeverRedirectsANewTask",),
+    "RevokedTaskDefaultUITests": ("testLostDefaultKeepsTheTextAndIsNeverReplaced",),
     "SignInFlowTests": ("testLocalHTTPRequiresConsentBeforeSendingTheToken",),
     "SettingsTests": (
         "testCancellingAddServerKeepsTheRenamedAccount",
@@ -221,6 +224,7 @@ REQUIRED_FLOWS = {
         "testPaletteArrowPicksAnotherPriorityAndReturnsToTheList", "testPaletteSearchesWithoutASelection",
         "testEscapeClosesThePaletteThenClearsTheSelection", "testPaletteMovesSeveralTasksWithTheSidebarHidden",
         "testViewMenuOpensTheOtherServersFavoriteWithTheSidebarHidden",
+        "testKeyboardOpensTheOtherServersFavoriteWithTheSidebarHidden",
         "testMoveSheetReturnAndEscapeLeaveTheTaskInItsProject",
     ),
 }

@@ -43,6 +43,8 @@ class PartitionTests(unittest.TestCase):
             ("QuickAddRevokedProjectUITests", "ProjectsTests"),
             ("QuickAddRevokedProjectUITests", "QuickAddTests"),
             ("RevokedAccessUITests", "SettingsTests"),
+            ("RevokedTaskDefaultUITests", "SettingsTests"),
+            ("RevokedTaskDefaultUITests", "QuickAddTests"),
         ):
             selector = "OpenTodoUITests/" + suite
             self.assertIn(selector, partition("remaining")[1])
