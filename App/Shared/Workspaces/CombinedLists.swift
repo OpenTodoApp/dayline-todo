@@ -98,6 +98,11 @@ private struct CombinedLists: View {
                         serverSection(server, result: canShowRows ? results[.account(server.id)] : nil)
                     }
                 }
+                if session.canShowCombinedLists && visible.contains(where: { $0.id != session.account?.id }) {
+                    Text("Only the selected server syncs. Refresh reads the local copies.", tableName: "Servers")
+                        .font(.footnote)
+                        .foregroundStyle(.secondaryText)
+                }
                 if session.enrolledAccounts.count > query.servers.count {
                     Text("Only accounts without encryption are shown.", tableName: "Servers")
                         .foregroundStyle(.secondary)
@@ -307,7 +312,13 @@ private struct CombinedLists: View {
         return Section {
             if let result {
                 if result.isUnavailable {
-                    Text("This server is unavailable.", tableName: "Servers")
+                    if server.status != .active {
+                        ServerSwitchProblem.signIn.message
+                    } else if server.id != session.account?.id {
+                        Text("Open this server to update its local data.", tableName: "Servers")
+                    } else {
+                        ServerSwitchProblem.unavailable.message
+                    }
                 } else {
                     ForEach(result.selected(in: store.views)) { source in
                         sourceRows(source, serverName: name)
@@ -317,7 +328,7 @@ private struct CombinedLists: View {
                     }
                 }
             } else {
-                ProgressView()
+                ProgressView { Text(verbatim: name) }
             }
         } header: {
             VStack(alignment: .leading) {
@@ -328,8 +339,7 @@ private struct CombinedLists: View {
                         ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
                     layout {
                         if !result.isLive {
-                            Image(systemName: "internaldrive")
-                                .accessibilityLabel(Text("On this device", tableName: "Settings"))
+                            Text("Local copy", tableName: "Servers")
                         }
                         if let date = result.lastSyncedAt {
                             Text("Last synced data", tableName: "Servers")
@@ -471,6 +481,8 @@ private struct ViewEditor: View {
         #if os(macOS)
         .frame(minWidth: 420, minHeight: 360)
         #endif
+        .interactiveDismissDisabled(
+            draft.name != (draft.original?.name ?? "") || draft.sources != (draft.original?.sources ?? []))
     }
 
     private func section(_ server: StoredAccount) -> some View {
@@ -494,9 +506,13 @@ private struct ViewEditor: View {
                 .accessibilityIdentifier("combined-\(server.id.rawValue)-\(source.id.value?.rawValue ?? "")")
             }
             if result == nil {
-                ProgressView()
+                ProgressView { Text(verbatim: name) }
             } else if available.isEmpty && missing.isEmpty {
-                Text("This server is unavailable.", tableName: "Servers")
+                if server.status == .active {
+                    ServerSwitchProblem.unavailable.message
+                } else {
+                    ServerSwitchProblem.signIn.message
+                }
             }
             ForEach(missing, id: \.self) { ref in
                 Toggle(isOn: includes(ref)) {

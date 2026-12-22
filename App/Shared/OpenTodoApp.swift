@@ -156,16 +156,7 @@ private struct AccountWindow: ViewModifier {
             .signInGate(accounts)
             .environment(\.serverAccounts, accounts)
             .environment(\.serverNavigation, servers)
-            .alert(
-                servers.switchFailed
-                    ? Text("Couldn’t switch servers. Check your drafts and try again.", tableName: "Servers")
-                    : servers.taskFailed
-                    ? Text("Task no longer available", tableName: "Servers")
-                    : servers.workspaceFailed
-                    ? Text("This server or workspace is no longer available.", tableName: "Servers")
-                    : Text("This project is no longer available on that server.", tableName: "Servers"),
-                isPresented: Bindable(servers).failed
-            ) {}
+            .alert(servers.failureMessage, isPresented: Bindable(servers).failed) {}
             // The first-run onboarding, and Show Welcome from Settings (issue #193).
             .onboardingGate(accounts.onboarding)
             // `.foreground` and the poll.

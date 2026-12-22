@@ -15,6 +15,17 @@ struct ServerNavigationTests {
     private let child = Project(id: "child", name: "Child", parentID: "parent")
     private let parent = Project(id: "parent", name: "Parent", workspaceID: "team")
 
+    @Test(
+        "Temporary switch blockers have their own recovery messages",
+        arguments: [
+            (ServerChangeError.busy, ServerSwitchProblem.busy),
+            (.unsavedEdits, .drafts), (.extensionSavesWaiting, .extensionSaves),
+            (.unknownServer, .unavailable), (.unavailable, .unavailable),
+        ])
+    func switchBlockers(error: ServerChangeError, problem: ServerSwitchProblem) {
+        #expect(ServerSwitchProblem(error) == problem)
+    }
+
     @Test("An inactive workspace opens its Inbox only under the exact account and a current membership")
     func workspaceRoute() {
         let request = ServerNavigation.Request(workspace: team.id, owner: owner)

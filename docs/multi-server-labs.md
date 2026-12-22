@@ -19,6 +19,8 @@ After opening two ordinary accounts, open Projects and choose a workspace under 
 
 ### Combined lists
 
+Try a favorite, workspace or task shortcut while the current account has a draft that cannot be saved or a pending extension save. Resolve the specific problem in the alert and try again. A target that needs new credentials should ask for sign-in. A removed project or workspace should still report that it is unavailable.
+
 Use two accounts confirmed as unencrypted. Open each once on this build. Give A a personal workspace and a team workspace, and B a team workspace with the same ID as A’s. Make the titles distinguishable. Use Projects on iPhone or the sidebar on iPad and Mac.
 
 1. Choose Combined Lists. Check that All Workspaces shows three sources. Create a view containing just the two team workspaces. Compare Inbox, Today, Upcoming, Assigned to Me and a search with the individual lists. Each source shows its own count. Recurring tasks appear once in Upcoming. Device calendar events appear once per day outside the server groups, using the active account’s day start for Today and the next seven days.
@@ -61,7 +63,7 @@ The iPhone 18 Pro simulator shows the same two Team workspaces in the regular pi
 | --- | --- | --- |
 | ![Beta and Alpha with workspace counts](images/multi-server/workspaces-light.png) | ![Both groups in dark mode](images/multi-server/workspaces-dark.png) | ![The inactive Team button includes its server name](images/multi-server/workspaces-large-de.png) |
 
-Combined Lists uses one section per server and identifies each task by server and workspace. The disk icon marks an inactive account. The time is the last successful sync, so a local edit can be newer than that time.
+Combined Lists uses one section per server and identifies each task by server and workspace. An inactive account has a Local copy label. Refresh reads the local databases again. Only the selected account syncs. The time is the last successful sync, so a local edit can be newer than that time.
 
 | Light | Dark | German, largest text |
 | --- | --- | --- |

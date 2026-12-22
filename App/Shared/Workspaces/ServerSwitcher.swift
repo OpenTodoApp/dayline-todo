@@ -9,7 +9,7 @@ struct ServerSwitcher: View {
     @Environment(\.serverNavigation) private var navigation
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
-    @State private var failed = false
+    @State private var problem: ServerSwitchProblem?
     var includesCurrent = true
     var workspaces: WorkspaceSwitcherModel?
     var onWorkspaceChange: () -> Void = {}
@@ -46,7 +46,7 @@ struct ServerSwitcher: View {
                 ForEach(session.enrolledAccounts) { server in
                     let selected = session.account?.id == server.id
                     let rows = accounts.workspaceDirectory.rows(for: server)
-                    if !selected, workspaces != nil, let navigation, !rows.isEmpty {
+                    if !selected, server.status == .active, workspaces != nil, let navigation, !rows.isEmpty {
                         Section {
                             ForEach(rows) { row in
                                 Button {
@@ -87,10 +87,13 @@ struct ServerSwitcher: View {
                 .contentShape(Rectangle())
             }
             .disabled(session.isInTransition || session.isChangingServer || session.gate.isRenewingSignIn)
+            .accessibilityHint(
+                Text("Switching changes all windows. Only the selected server syncs.", tableName: "Servers")
+            )
             .accessibilityIdentifier("server-switcher")
             .alert(
-                Text("Couldn’t switch servers. Check your drafts and try again.", tableName: "Servers"),
-                isPresented: $failed
+                (problem ?? .unavailable).message,
+                isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })
             ) {}
         }
     }
@@ -109,9 +112,9 @@ struct ServerSwitcher: View {
     private func serverButton(_ server: StoredAccount, selected: Bool, session: AccountSession) -> some View {
         Button {
             Task {
-                do {
+                do throws(ServerChangeError) {
                     try await session.switchServer(to: server.id)
-                } catch { failed = true }
+                } catch { problem = ServerSwitchProblem(error) }
             }
         } label: {
             Label {
