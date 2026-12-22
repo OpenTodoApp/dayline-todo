@@ -4,7 +4,7 @@
 
 Du brauchst zwei Dinge: die Adresse, unter der du OpenTodo im Browser öffnest, und ein API-Token aus der OpenTodo-Web-App.
 
-Wenn du Ende-zu-Ende-Verschlüsselung nutzt, lies vor der Anmeldung [Was dein Gerät verlässt](privacy.md). Der Artikel beschreibt Version 1.0 und was für Version 1.1 geplant ist, die noch in Entwicklung ist. Verwende in Version 1.0 für verschlüsselte Texte die OpenTodo-Web-App.
+Wenn du Ende-zu-Ende-Verschlüsselung nutzt, lies vor der Anmeldung [Was dein Gerät verlässt](privacy.md). Dort erfährst du, was Version 1.0 unterstützt und was für die kommende Version 1.1 geplant ist. Bearbeite verschlüsselte Texte in Version 1.0 mit der OpenTodo-Web-App.
 
 ## Token erstellen
 

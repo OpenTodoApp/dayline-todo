@@ -18,7 +18,7 @@ Dayline bağladığınız sunucuyla konuşur, kendine ait hiçbir hizmetle konu�
 
 Sunucunuz Cloudflare’in arkasındaysa bağlantı Cloudflare üzerinden geçer. Sunucunuzu çalıştıran kişi, üzerinde saklananlara erişebilir.
 
-## Sürüm 1.0’de şifreli hesaplar
+## Sürüm 1.0’da şifreli hesaplar
 
 Dayline şifreli metnin kilidini açamaz. Korunan görev başlıkları, notlar, proje adları, bölüm adları ve etiket adları için bir yer tutucu gösterir. İzniniz varsa bir bitiş tarihini yine de değiştirebilir ya da bir görevi tamamlayabilirsiniz.
 
