@@ -118,6 +118,43 @@ struct QuickAddParserWiringTests {
         #expect(await transport.calls == 0)
     }
 
+    @Test(
+        "A line read at every key, a chip's ×, a choice by hand and Add send no request (issue #42)",
+        arguments: [
+            ("Call Anna tomorrow at 9 every Friday p2", "Call Anna tomorrow at 9 every Friday"),
+            ("Anna anrufen morgen um 9 jeden Freitag p2", "Anna anrufen morgen um 9 jeden Freitag"),
+        ])
+    func typingOnDevice(line: String, title: String) async throws {
+        let transport = ParseTransport()
+        await transport.reconnect()
+        let store = InMemoryLocalStore()
+        let repository = try liveRepository(transport: transport, store: store)
+        let model = QuickAddModel(
+            repository: repository,
+            projects: ProjectsModel(repository: repository, status: StatusModel(repository: repository)),
+            store: InMemoryQuickAddDraftStore(),
+            parsing: QuickAddRecognition.parser(for: repository, mode: { .onDevice }), parseDelay: .seconds(60))
+        for key in line {
+            model.title = QuickAddLine.input(old: model.title, new: model.title + String(key)).line
+            _ = model.completion(caret: model.title.count)
+            await model.parseNow()
+        }
+        #expect(model.isRecognised(.due) && model.isRecognised(.recurrence) && model.priority == 2)
+
+        model.clear(.due)
+        model.priority = 3
+        await model.parseNow()
+        #expect(model.tokens.isEmpty && model.due == nil && model.priority == 3)
+        // The last key, and Add at once.
+        model.title = "\(title) p1"
+        model.title += "0"
+        #expect(await model.save())
+        let ops = await store.pendingOps(.all, limit: nil)
+        let saved = try #require(ops.first { $0.field == "title" })
+        #expect(try JSONDecoder().decode(String.self, from: saved.value) == "\(title) p10")
+        #expect(await transport.calls == 0)
+    }
+
     @Test("Device-only is the default and respects existing choices")
     func recognitionMode() throws {
         let suite = UUID().uuidString

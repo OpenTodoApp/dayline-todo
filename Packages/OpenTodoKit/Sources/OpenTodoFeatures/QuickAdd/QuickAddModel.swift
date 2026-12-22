@@ -287,9 +287,9 @@ public final class QuickAddModel {
     /// The value of ``handEdits`` when each option was last chosen by hand, so an answer
     /// can tell which options were chosen after its line was read.
     @ObservationIgnored private var handEditOfOption: [QuickAddOption: Int] = [:]
-    /// The line when each option was last chosen by hand. Its words for that option are
-    /// text, also when they are only read after the choice.
-    @ObservationIgnored private var lineAtHandEdit: [QuickAddOption: String] = [:]
+    /// The words the line had when each option was last chosen by hand, while they stay in it.
+    /// The ones for that option are text, also when they are only read after the choice.
+    @ObservationIgnored private var wordsAtHandEdit: [QuickAddOption: Set<String>] = [:]
     /// The line the options and tokens were last read from; `nil` once it was edited, or
     /// when nothing was read yet.
     @ObservationIgnored private var readLine: String?
@@ -367,6 +367,9 @@ public final class QuickAddModel {
                 draft.keptAsText.removeAll { !newValue.contains($0.text) }
             }
             hints.removeAll { !newValue.contains($0.text) }
+            // Words deleted and typed again are new ones: they are read, also after an ×.
+            let words = QuickAddLine.words(newValue)
+            wordsAtHandEdit = wordsAtHandEdit.mapValues { $0.intersection(words) }
             readLine = nil
             scheduleParse()
         }
@@ -382,9 +385,10 @@ public final class QuickAddModel {
     /// The user chose `options` by hand: a chip's menu or picker, or its ×.
     private func choseByHand(_ options: QuickAddOption...) {
         handEdits += 1
+        let words = QuickAddLine.words(draft.title)
         for option in options {
             handEditOfOption[option] = handEdits
-            lineAtHandEdit[option] = draft.title
+            wordsAtHandEdit[option] = words
         }
     }
 
@@ -838,12 +842,14 @@ public final class QuickAddModel {
     }
 
     /// What to suggest while an `@label` or `#project` is typed with the insertion point
-    /// at `caret` (``QuickAddCompletion``); `nil` without recognition or when nothing fits.
+    /// at `caret` (``QuickAddCompletion``); `nil` without recognition or when nothing fits,
+    /// and while the line waits for its own workspace: names of the one shown would not be read.
     /// Projects are the ones the user can add tasks to (``projectOptions``).
     public func completion(caret: Int) -> QuickAddCompletion? {
-        guard parsing != nil, recognitionEnabled() else { return nil }
+        guard parsing != nil, recognitionEnabled(), readsDraftWorkspace else { return nil }
         return QuickAddCompletion.suggestions(
-            in: draft.title, caret: caret, labels: knownLabels, projects: projectOptions.map(\.project))
+            in: draft.title, caret: caret, labels: knownLabels, projects: projectOptions.map(\.project),
+            known: projects.rows.map(\.project))
     }
 
     /// Makes `context` the draft's context. The draft takes the context's project and
@@ -1153,7 +1159,7 @@ public final class QuickAddModel {
         guard !handEditOfOption.isEmpty, var result else { return result }
         func isText(_ token: QuickAddToken) -> Bool {
             (handEditOfOption[token.option] ?? 0) > edits
-                || lineAtHandEdit[token.option]?.contains(token.text) == true
+                || wordsAtHandEdit[token.option]?.isSuperset(of: QuickAddLine.words(token.text)) == true
         }
         let late = result.tokens.filter(isText)
             .compactMap { QuickAddToken(value: $0.value, range: $0.range, in: line) }
@@ -1578,7 +1584,7 @@ public final class QuickAddModel {
         hints = []
         serverTokens = []
         handEditOfOption = [:]
-        lineAtHandEdit = [:]
+        wordsAtHandEdit = [:]
         readLine = nil
         readingWaits = false
         beginning = nil

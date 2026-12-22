@@ -119,12 +119,25 @@ struct LocalDuePhraseTests {
         #expect(time.title == "Run")
     }
 
+    @Test("“am” before a German day is the day's, not the time's (issue #42)")
+    func germanAm() throws {
+        let monday = CalendarDay(year: 2026, month: 12, day: 14)
+        let noon = try #require(phrase("Treffen um 12 am Montag"))
+        #expect(noon.due == .floating(monday, hour: 12) && noon.words == ["um 12", "Montag"])
+        #expect(noon.title == "Treffen")
+        let chapter = try #require(phrase("Kapitel 3 am Montag"))
+        #expect(chapter.due == .allDay(monday) && chapter.title == "Kapitel 3")
+    }
+
     @Test(
         "Nothing is found in plain, ambiguous, repeating or shielded lines",
         arguments: [
             "Call Anna", "", "Pay 3/4 of the bill", "Meet Monday or Tuesday", "Water plants every Monday",
             "Jeden Montag Blumen gießen", "Read \"tomorrow never dies\"", "Open https://example.com/tomorrow",
             "File under #tomorrow", "Version 1.2.3",
+            // Issue #42: typographic quotes, links without https, mail addresses, possessives, mornings.
+            "Read “tomorrow never dies”", "Lies „Ruf morgen an“", "See www.example.invalid/tomorrow",
+            "Mail tom.o'brien@example.invalid", "Print today's menu", "Laufen jeden Morgen",
         ])
     func nothing(line: String) {
         #expect(phrase(line) == nil)

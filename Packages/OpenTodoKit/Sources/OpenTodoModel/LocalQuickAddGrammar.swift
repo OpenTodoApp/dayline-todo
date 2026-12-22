@@ -49,9 +49,11 @@ package struct LocalQuickAddGrammar {
         package let time: Phrase<WallTime>?
         package let repetition: Phrase<Repetition>?
         package let priority: Phrase<Int>?
-        /// Every `#name` reference, without the `#`.
+        /// Every `#name` reference, without the `#`. Empty for a `#` that no letter or number
+        /// follows: a name can start with an emoji ("#🚀 Launch"), which only the reader who
+        /// knows the names can tell.
         package let projects: [Phrase<String>]
-        /// Every `@name` reference, without the `@`.
+        /// Every `@name` reference, without the `@`; empty as for ``projects``.
         package let labels: [Phrase<String>]
         /// Two dates, two times, or a date and a time in the same words: left as text.
         package let hasDueConflict: Bool
@@ -85,6 +87,13 @@ package struct LocalQuickAddGrammar {
         let instant = Due(date: day, time: time, timeZoneIdentifier: calendar.timeZone.identifier).zonedInstant
         let currentMinute = calendar.dateInterval(of: .minute, for: now)?.start ?? now
         return instant.map { $0 < currentMinute } == true ? day.adding(days: 1) : day
+    }
+
+    /// Whether `index` is in a part of `line` that is never read: a quote, a link, a mail
+    /// address or `{…}`.
+    package static func isShielded(_ index: String.Index, in line: String) -> Bool {
+        protected.matches(in: line, range: NSRange(line.startIndex..<line.endIndex, in: line))
+            .contains { Range($0.range, in: line)?.contains(index) == true }
     }
 
     /// Reads the line.
@@ -578,31 +587,56 @@ package struct LocalQuickAddGrammar {
     }
 
     private static let word = #"[\p{L}\p{M}\p{N}_]"#
-    private static let protected = pattern(
-        // Quotes, links, mail addresses, and Todoist's `{deadline}`, which Quick Add does not set.
-        #""[^"]*(?:"|$)|https?://\S+|[\p{L}\p{M}\p{N}_.+-]+@[\p{L}\p{M}\p{N}.-]+|\{[^{}]*\}"#)
-    private static let references = bounded(##"[#@][\p{L}\p{M}\p{N}_/-]+"##)
+    /// No word right before. The last mark of "❤️" or "1️⃣" belongs to the emoji, not to a word,
+    /// so "❤️tomorrow" is read like "🏠tomorrow".
+    private static let wordStart = #"(?<![[\p{L}\p{M}\p{N}_]--[\x{FE0F}\x{20E3}]])"#
+    private static let protected: NSRegularExpression = {
+        let mail = #"[\p{L}\p{M}\p{N}_.+-]"#
+        return pattern(
+            [
+                // Quotes, straight and as keyboards with smart punctuation write them: “…”, „…“.
+                // One that is still open covers the rest of the line.
+                #""[^"]*(?:"|$)"#, #"[“„][^“”„"]*(?:[“”"]|$)"#,
+                // «…», »…« and single quotes only as a pair: » is an arrow, too, and ' an apostrophe.
+                #"«[^«»]*»|»[^«»]*«"#,
+                #"\#(wordStart)['‘‚](?:[^'‘’‚]|['’](?=\#(word)))+['‘’](?!\#(word))"#,
+                // Links, also without their scheme when a path follows.
+                #"[a-z][a-z0-9+.-]*://\S+|\#(wordStart)www\.\S+"#,
+                #"\#(wordStart)(?:[\p{L}\p{N}-]+\.)+\p{L}{2,}/\S*"#,
+                // Mail addresses, with an apostrophe in the name as well ("tom.o'brien@…").
+                #"(?!\p{M})\#(mail)+(?:['’%&=]\#(mail)+)*@[\p{L}\p{M}\p{N}.-]+"#,
+                // Todoist's `{deadline}`, which Quick Add does not set.
+                #"\{[^{}]*\}"#,
+            ].joined(separator: "|"))
+    }()
+    private static let references = bounded(##"[#@][\p{L}\p{M}\p{N}_/-]*"##)
     private static let priorities = bounded(#"p([1-4])"#)
     /// The short forms are lowercase only: "EV" and "Jed" are words of their own.
     private static let repeatStart = pattern(
-        #"(?<!\#(word))(?:(?:every|alle)!(?=\h)|(?:every|jede[ns]?|alle|(?-i:ev|jed)|daily|weekly|monthly|yearly"#
+        #"\#(wordStart)(?:(?:every|alle)!(?=\h)|(?:every|jede[ns]?|alle|(?-i:ev|jed)|daily|weekly|monthly|yearly"#
             + #"|t(?:ä|ae)glich|w(?:ö|oe)chentlich|monatlich|j(?:ä|ae)hrlich)(?!\#(word)))"#)
     private static let repeatWord = pattern(#"[\p{L}\p{M}\p{N}]+(?:-[\p{L}\p{M}\p{N}]+)*|[^\s]"#)
 
+    /// The German two-letter weekdays, as German writes them: "Mo", "Di".
+    private static let shortWeekdays = germanWeekdays.map { String($0.prefix(2)).capitalized }.joined(separator: "|")
+
     private static let dates: NSRegularExpression = {
         // The German two-letter forms are words of other languages too ("to do", "so", "mi"):
-        // as a date they are capitalised as in German, not the first word, and no "Fr." title.
-        let short = germanWeekdays.map { String($0.prefix(2)).capitalized }.joined(separator: "|")
-        // Not after "to" either: "To Do" in a title is not Thursday.
+        // as a date they are capitalised as in German, not the first word (an emoji or a dash
+        // before it is no word), and no "Fr." title. Not after "to" either: "To Do" in a title
+        // is not Thursday.
         let weekday =
-            alternation(weekdays.keys.filter { $0.count > 2 }) + #"|(?<=\h)(?<!\b[Tt][Oo]\h)(?-i:\#(short))(?!\.)"#
+            alternation(weekdays.keys.filter { $0.count > 2 })
+            + #"|(?<=\h)(?<!\b[Tt][Oo]\h)(?<!^[^\p{L}\p{N}]{1,24})(?-i:\#(shortWeekdays))(?!\.)"#
         let month = alternation(months.keys)
         let unit = alternation(offsetUnits.keys)
         let next = #"n(?:ä|ae)chste"#
         let numeric = #"(?<![0-9][./:-])"#
         // The short forms are lowercase only: "Tom" is a name and "Tod" a German noun.
+        // "jeden Morgen", "am Morgen" and "guten Morgen" are the morning, not tomorrow.
         let alternatives = [
-            #"(?<relative>today|heute|(?:the\h+)?day\h+after\h+tomorrow|tomorrow|morgen|übermorgen|uebermorgen"#
+            #"(?<relative>today|heute|(?:the\h+)?day\h+after\h+tomorrow|tomorrow"#
+                + #"|(?<!\b(?:jede[nm]|diesen|guten|am)\h)morgen|übermorgen|uebermorgen"#
                 + #"|(?-i:tod|tom|tmrw|tmr|heu|mor))"#,
             #"(?<nextWeek>next\h+week|(?:\#(next)|kommende)\h+woche)"#,
             #"(?<nextMonth>next\h+month|(?:\#(next)n|kommenden)\h+monat)"#,
@@ -627,19 +661,28 @@ package struct LocalQuickAddGrammar {
             #"am\h+(?<dotOnlyDay>[0-9]{1,2})\.(?![0-9]|\h*(?:\#(month))(?!\#(word)))"#,
         ]
         // "starting aug 3", "ab 3. Aug": the first date of a series is the due date.
+        // "Today's menu" and "monday.com" are names, not dates.
         return pattern(
-            #"(?<!\#(word))(?:(?:starting|ab)\h+)?(?:"# + alternatives.joined(separator: "|") + #")(?!\#(word))"#)
+            #"\#(wordStart)(?:(?:starting|ab)\h+)?(?:"# + alternatives.joined(separator: "|")
+                + #")(?!\#(word)|['’]\#(word)|\.(?-i:[a-z]{2}))"#)
     }()
 
     private static let times: NSRegularExpression = {
         let unit = alternation(offsetUnits.keys)
+        // "um 12 am Montag", "Kapitel 3 am 24.12.": the German "am" belongs to the day after it.
+        let germanDay =
+            #"(?:\#(germanWeekdays.joined(separator: "|"))|sonnabend|wochenende|monatsende|[0-9]{1,2}\."#
+            + #"|(?:n(?:ä|ae)chsten|kommenden|diesen)\h|(?-i:\#(shortWeekdays))(?!\#(word)))"#
+        let suffix = #"am(?!\h+\#(germanDay))|pm|uhr"#
+        // "halb 9 Uhr" is 8:30 and "quarter to 3pm" 2:45: not read rather than read wrongly.
+        let fraction = #"(?<!\b(?:halb|(?:drei)?viertel(?:\h(?:vor|nach))?|half(?:\hpast)?|quarter\h(?:to|past))\h)"#
         return bounded(
             [
                 #"(?:at\h+)?(?<namedTime>noon|midday)"#,
                 #"(?<germanPart>morgens|vormittags|mittags|nachmittags|abends|nachts)"#,
                 #"in\h+the\h+(?<partOfDay>morning|afternoon|evening)|at\h+(?<atNight>night)"#,
-                #"(?:(?:at|um)\h+)?(?<![0-9][.:/+-])(?=[0-9]{1,2}(?::|\h*(?:am|pm|uhr)))"#
-                    + #"(?<hour>[0-9]{1,2})(?::(?<minute>[0-9]{2}))?(?:\h*(?<suffix>am|pm|uhr))?(?![.:/+-][0-9])"#,
+                #"(?:(?:at|um)\h+)?(?<![0-9][.:/+-])\#(fraction)(?=[0-9]{1,2}(?::|\h*(?:\#(suffix))))"#
+                    + #"(?<hour>[0-9]{1,2})(?::(?<minute>[0-9]{2}))?(?:\h*(?<suffix>\#(suffix)))?(?![.:/+-][0-9])"#,
                 // "at 10", "um 9": a bare hour needs its preposition, and no unit after it.
                 #"(?:at|um)\h+(?<bareHour>[0-9]{1,2})(?![0-9]|[.,:/+-][0-9]|\h*(?:[%€$]|(?:\#(unit))(?!\#(word))))"#,
             ].joined(separator: "|"))
@@ -651,7 +694,7 @@ package struct LocalQuickAddGrammar {
             + #"|abend|nacht)(?!\#(word))"#)
 
     private static func bounded(_ source: String) -> NSRegularExpression {
-        pattern("(?<!\(word))(?:\(source))(?!\(word))")
+        pattern("\(wordStart)(?:\(source))(?!\(word))")
     }
 
     private static func pattern(_ source: String) -> NSRegularExpression {

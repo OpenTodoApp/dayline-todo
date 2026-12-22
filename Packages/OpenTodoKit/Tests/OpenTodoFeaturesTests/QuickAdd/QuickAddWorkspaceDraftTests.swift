@@ -172,6 +172,26 @@ struct QuickAddWorkspaceDraftTests {
         #expect(task?.projectID == "work-plans" && task?.labelIDs == ["work-client"])
     }
 
+    @Test("While another workspace is shown, its names are not suggested for the draft (issue #42)")
+    func suggestions() async throws {
+        let repository = scoped(showing: "ws-work")
+        let model = makeModel(repository, parsing: parser(repository))
+        model.present(in: .inbox)
+        #expect(await isKnown(model))
+        model.title = "Call Sam @cl"
+        #expect(await eventually { model.completion(caret: 12)?.items.map(\.text) == ["client"] })
+
+        // The same label name exists there, but the line would not be read with it.
+        repository.selection.choose("ws-personal")
+        model.refreshLabels()
+        #expect(await eventually { model.completion(caret: 12) == nil })
+        #expect(await staysTrue { model.completion(caret: 12) == nil })
+
+        repository.selection.choose("ws-work")
+        model.refreshLabels()
+        #expect(await eventually { model.completion(caret: 12)?.items.map(\.text) == ["client"] })
+    }
+
     @Test("A project chosen where the user is now takes the draft there; its labels are read again")
     func chosenElsewhere() async {
         let repository = scoped(showing: "ws-work")

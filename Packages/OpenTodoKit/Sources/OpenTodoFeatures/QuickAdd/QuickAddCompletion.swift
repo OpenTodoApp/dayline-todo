@@ -16,8 +16,8 @@ public struct QuickAddCompletion: Hashable, Sendable {
 
     /// One name to choose.
     public struct Item: Hashable, Sendable, Identifiable {
-        /// What goes after the `@` or `#`: the name, or `Parent/Name` for a project whose
-        /// name another project has too (the parent's name without spaces).
+        /// What goes after the `@` or `#`: the name; for a project whose name another project
+        /// has too, `Parent/Name`, or `/Name` at the top level (names without their spaces).
         public var text: String
         /// The name as shown.
         public var name: String
@@ -51,10 +51,15 @@ public struct QuickAddCompletion: Hashable, Sendable {
     /// insertion point is not right after an `@` or `#` word, or no name fits.
     ///
     /// The word starts at the line's start or after a space, so a mail address or a `#`
-    /// inside a link is no reference. A word that already spells out the only name that
-    /// fits is left alone: there is nothing to choose.
+    /// inside a link is no reference; nor is one in a quote, which is never read. A word that
+    /// already spells out the only name that fits is left alone: there is nothing to choose.
+    /// - Parameters:
+    ///   - projects: The projects to offer.
+    ///   - known: Every project the line is read with, also the ones that are not offered
+    ///     because the user may only view them: a name one of them has too needs its path.
+    ///     `nil`: the same as `projects`.
     public static func suggestions(
-        in line: String, caret: Int, labels: [TaskLabel], projects: [Project]
+        in line: String, caret: Int, labels: [TaskLabel], projects: [Project], known: [Project]? = nil
     ) -> QuickAddCompletion? {
         let characters = Array(line)
         guard caret > 0, caret <= characters.count else { return nil }
@@ -76,11 +81,13 @@ public struct QuickAddCompletion: Hashable, Sendable {
             candidates = labels.filter { !EncryptedValue.isEncrypted($0.name) && !$0.name.isEmpty }
                 .map { Item(text: $0.name, name: $0.name) }
         case .project:
-            candidates = projectItems(projects)
+            candidates = projectItems(projects, among: known ?? projects)
         }
         let items = ranked(candidates, typed: typed)
         guard !items.isEmpty else { return nil }
-        if items.count == 1, ProjectMatcher.normalized(items[0].text) == ProjectMatcher.normalized(typed) {
+        let spelledOut = items.contains { path($0.text) == path(typed) }
+        if spelledOut, items.count == 1 || typed.contains("/") { return nil }
+        guard !LocalQuickAddGrammar.isShielded(line.index(line.startIndex, offsetBy: triggerIndex), in: line) else {
             return nil
         }
         return QuickAddCompletion(kind: kind, range: range, items: Array(items.prefix(limit)))
@@ -106,22 +113,39 @@ public struct QuickAddCompletion: Hashable, Sendable {
             || character.unicodeScalars.allSatisfy { $0.properties.generalCategory == .nonspacingMark }
     }
 
-    /// Open, readable projects; a name that several projects share gets its parent's name.
-    private static func projectItems(_ projects: [Project]) -> [Item] {
-        let visible = ProjectDestinations.projects(in: projects).filter { !EncryptedValue.isEncrypted($0.name) }
-        let byID = Dictionary(visible.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let counts = Dictionary(grouping: visible, by: { ProjectMatcher.normalized($0.name) }).mapValues(\.count)
-        return visible.compactMap { project in
+    /// Open, readable projects. A name that several of `known` share gets its path, so that
+    /// the line reads it as exactly this project.
+    private static func projectItems(_ projects: [Project], among known: [Project]) -> [Item] {
+        func readable(_ projects: [Project]) -> [Project] {
+            ProjectDestinations.projects(in: projects).filter { !EncryptedValue.isEncrypted($0.name) }
+        }
+        let known = readable(known)
+        let byID = Dictionary(known.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let counts = Dictionary(grouping: known, by: { ProjectMatcher.folded($0.name) }).mapValues(\.count)
+        return readable(projects).compactMap { project in
             guard !project.name.isEmpty else { return nil }
             let parent = project.parentID.flatMap { byID[$0] }
-            let shared = (counts[ProjectMatcher.normalized(project.name)] ?? 0) > 1
-            // A path is one word up to the `/`: the parent's name without its spaces, which
-            // the matcher ignores ("#PaperWork/Prototypes").
-            let text =
-                shared && parent != nil
-                ? "\(parent!.name.filter { !$0.isWhitespace })/\(project.name)" : project.name
+            let isShared = (counts[ProjectMatcher.folded(project.name)] ?? 0) > 1
+            let text = isShared ? path(of: project, in: parent) ?? project.name : project.name
             return Item(text: text, name: project.name, detail: parent?.name)
         }
+    }
+
+    /// `Parent/Name`, or `/Name` at the top level, each name as one word: letters and numbers
+    /// only, all the matcher compares ("#PaperWork/Prototypes"). `nil` when a name has none, or
+    /// the parent is not known.
+    private static func path(of project: Project, in parent: Project?) -> String? {
+        func word(_ name: String) -> String { name.filter { $0.isLetter || $0.isNumber } }
+        let name = word(project.name)
+        guard !name.isEmpty else { return nil }
+        if project.parentID == nil { return "/\(name)" }
+        guard let parent = parent.map({ word($0.name) }), !parent.isEmpty else { return nil }
+        return "\(parent)/\(name)"
+    }
+
+    /// `text` as the matchers compare it, with the `/` of a path.
+    private static func path(_ text: String) -> String {
+        ProjectMatcher.folded(text).filter { $0.isLetter || $0.isNumber || $0 == "/" }
     }
 
     /// The candidates that fit `typed`, by the matchers' rules in their order; an empty
