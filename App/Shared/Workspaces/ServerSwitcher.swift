@@ -156,8 +156,27 @@ struct ServerSettings: View {
                     } label: {
                         Text("Rename Locally…", tableName: "Servers")
                     }
+                    .alert(
+                        Text("Rename Locally…", tableName: "Servers"),
+                        isPresented: Binding(get: { rename != nil }, set: { if !$0 { rename = nil } }),
+                        presenting: rename
+                    ) { server in
+                        TextField(text: $name) { Text("Server Name", tableName: "Servers") }
+                        Button(role: .cancel) {
+                        } label: {
+                            Text("Cancel", tableName: "SignIn")
+                        }
+                        Button {
+                            if session.account?.id == server.id { ServerFavorites.shared.rename(server, to: name) }
+                        } label: {
+                            Text("Save", tableName: "Servers")
+                        }
+                    }
                 }
-                if session.canAddServer {
+                // A Section can install a presenter on every row in the Form, which
+                // closes Settings when several rows try to show the same sign-in.
+                // Keep its single presenter alive while the account is changing.
+                if session.canAddServer || login != nil || failed {
                     Button {
                         let model = session.makeServerSignInModel { result in
                             login = nil
@@ -172,6 +191,23 @@ struct ServerSettings: View {
                         }
                     }
                     .accessibilityIdentifier("settings-add-server")
+                    .sheet(item: $login) { flow in
+                        SignInFlowView(
+                            model: flow.model,
+                            onCancel: {
+                                accounts.accessLogin?.finish(.cancelled)
+                                accounts.browserLogin?.cancel()
+                                login = nil
+                            }
+                        )
+                        .environment(session.gate)
+                        .environment(accounts.browserLogin)
+                        .accessLoginSheet(accounts.accessLogin)
+                    }
+                    .alert(
+                        Text("Couldn’t add this server. Check your drafts and server address.", tableName: "Servers"),
+                        isPresented: $failed
+                    ) {}
                 }
             } header: {
                 Text("Servers", tableName: "Servers")
@@ -181,39 +217,6 @@ struct ServerSettings: View {
                     tableName: "Servers")
             }
             .disabled(session.isInTransition || session.isChangingServer || session.gate.isRenewingSignIn)
-            .sheet(item: $login) { flow in
-                SignInFlowView(
-                    model: flow.model,
-                    onCancel: {
-                        accounts.accessLogin?.finish(.cancelled)
-                        accounts.browserLogin?.cancel()
-                        login = nil
-                    }
-                )
-                .environment(session.gate)
-                .environment(accounts.browserLogin)
-                .accessLoginSheet(accounts.accessLogin)
-            }
-            .alert(
-                Text("Rename Locally…", tableName: "Servers"),
-                isPresented: Binding(get: { rename != nil }, set: { if !$0 { rename = nil } }),
-                presenting: rename
-            ) { server in
-                TextField(text: $name) { Text("Server Name", tableName: "Servers") }
-                Button(role: .cancel) {
-                } label: {
-                    Text("Cancel", tableName: "SignIn")
-                }
-                Button {
-                    if session.account?.id == server.id { ServerFavorites.shared.rename(server, to: name) }
-                } label: {
-                    Text("Save", tableName: "Servers")
-                }
-            }
-            .alert(
-                Text("Couldn’t add this server. Check your drafts and server address.", tableName: "Servers"),
-                isPresented: $failed
-            ) {}
         }
     }
 }

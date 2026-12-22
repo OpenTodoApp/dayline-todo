@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import OpenTodoModel
+import Synchronization
 
 /// What the onboarding keeps on the device (issue #193): whether it was finished on this
 /// install, and whether the user chose the demo data. Per device, not synced, no secrets.
@@ -42,13 +43,21 @@ public final class UserDefaultsOnboardingStorage: OnboardingStorage, @unchecked 
 
 /// ``OnboardingStorage`` in memory: tests, and the test modes that don't ask for the
 /// onboarding, so a UI test never sees what an earlier one stored.
-public final class InMemoryOnboardingStorage: OnboardingStorage, @unchecked Sendable {
-    public var hasCompleted: Bool
-    public var usesDemoData: Bool
+public final class InMemoryOnboardingStorage: OnboardingStorage {
+    private let state: Mutex<(completed: Bool, demo: Bool)>
+
+    public var hasCompleted: Bool {
+        get { state.withLock { $0.completed } }
+        set { state.withLock { $0.completed = newValue } }
+    }
+
+    public var usesDemoData: Bool {
+        get { state.withLock { $0.demo } }
+        set { state.withLock { $0.demo = newValue } }
+    }
 
     public init(hasCompleted: Bool = false, usesDemoData: Bool = false) {
-        self.hasCompleted = hasCompleted
-        self.usesDemoData = usesDemoData
+        state = Mutex((hasCompleted, usesDemoData))
     }
 }
 

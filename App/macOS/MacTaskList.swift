@@ -703,10 +703,12 @@ struct MacTaskListColumn: View {
     private func taskList<Rows: View>(@ViewBuilder rows: () -> Rows) -> some View {
         // A disclosure button can still own the keyboard after a row click.
         // Transfer focus on list input only, leaving inspector-driven changes alone.
+        // The split view can retain this binding after close. Capturing the whole column
+        // would keep its lists, Quick Add and the account's repository alive with it.
         let rowSelection = Binding(
-            get: { selection },
-            set: { ids in
-                selection = ids
+            get: { [selection = $selection] in selection.wrappedValue },
+            set: { [selection = $selection, focus] ids in
+                selection.wrappedValue = ids
                 if !ids.isEmpty { focus.wrappedValue = .list }
             })
         return List(selection: rowSelection) {

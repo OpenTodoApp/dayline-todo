@@ -519,7 +519,7 @@ final class AppAccounts {
         switch mode {
         case .fakeSignIn, .fixtures:
             #if DEBUG
-            #if os(iOS) && targetEnvironment(simulator)
+            #if os(macOS) || (os(iOS) && targetEnvironment(simulator))
             if mode == .fixtures, SwitchingFixture.requested, let session = try? SwitchingFixture.session() {
                 return AppAccounts(
                     mode: mode, gate: session.gate, accessLogin: nil, session: session,

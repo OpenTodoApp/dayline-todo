@@ -45,7 +45,10 @@ struct MacWindowTeardownTests {
             let content = NSHostingController(rootView: WindowContent(repository: fixtures))
             content.sceneBridgingOptions = []
             window.contentViewController = content
-            window.orderFrontRegardless()
+            // Exercise the key window's focus and resignation path. An inactive window
+            // shown with orderFrontRegardless can leave its hosting views in the test
+            // host's autorelease pool even after the controller has gone away.
+            window.makeKeyAndOrderFront(nil)
             // Long enough for the lists to load and the inspector to appear.
             try await Task.sleep(for: .milliseconds(800))
             window.close()

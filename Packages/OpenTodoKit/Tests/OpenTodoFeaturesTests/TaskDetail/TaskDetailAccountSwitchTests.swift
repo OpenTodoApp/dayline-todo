@@ -101,11 +101,8 @@ struct TaskDetailAccountSwitchTests {
             await staysTrue { old.detail.titleDraft == "Home" && old.detail.notesDraft == "Home notes" })
     }
 
-    /// `AccountSession` saves the open details and records a subtask still being typed, then
-    /// closes the drafts. The old window goes after that, and its detail adds the subtask: an
-    /// ordinary account's database stays open while something holds it. The closed drafts no
-    /// longer hear of it, so the recorded text comes back on the next visit.
-    @Test("A subtask being typed at the switch is added once and not offered again")
+    /// The switch closes the drafts before the departing field loses focus.
+    @Test("Switching accounts keeps an unfinished subtask until the user adds it once")
     func subtaskTypedAtTheSwitch() async throws {
         let folder = FileManager.default.temporaryDirectory
             .appendingPathComponent("account-switch-\(UUID().uuidString)", isDirectory: true)
@@ -119,15 +116,18 @@ struct TaskDetailAccountSwitchTests {
         try #require(await drafts.saveAll(addsSubtasks: false))
         drafts.close()
         old.close()
-        try #require(await eventuallyStored { await home.allTasks().contains { $0.title == "Buy a hose" } })
+        await old.run.value
+        try #require(await eventually { !old.detail.isSavingEdits })
+        #expect(await home.allTasks().allSatisfy { $0.title != "Buy a hose" })
 
-        // The user switches back.
         let back = try await open(home, drafts: TaskEditDraftStore(file: file))
         defer { back.run.cancel() }
-        let isOfferedAgain = await eventually(timeout: .seconds(1)) { !back.detail.subtaskDraft.isEmpty }
-        withKnownIssue("#49: The subtask that was added at the switch is in the field again") {
-            #expect(!isOfferedAgain)
-        }
+        try #require(await eventually { back.detail.subtaskDraft == "Buy a hose" })
+        try #require(await back.detail.commitSubtask())
         #expect(await home.allTasks().count { $0.title == "Buy a hose" } == 1)
+
+        let reopened = try await open(home, drafts: TaskEditDraftStore(file: file))
+        defer { reopened.run.cancel() }
+        #expect(await staysTrue { reopened.detail.subtaskDraft.isEmpty })
     }
 }

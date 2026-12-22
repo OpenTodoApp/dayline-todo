@@ -130,11 +130,8 @@ final class MacKeyboardUITests: XCTestCase {
         waitForValue("Buy milk", of: element("task-title-field", in: app), "The keyboard is in the results")
     }
 
-    /// With the sidebar hidden (⌃⌘S), ⌘1, ⇧↓ and ⌘K select two tasks and move both to Work as
-    /// one undo step. The sidebar stays hidden until ⌃⌘S.
     @MainActor
-    func testPaletteMovesSeveralTasksWithTheSidebarHidden() {
-        let app = XCUIApplication.launchMac()
+    private func hideSidebar(in app: XCUIApplication) {
         let sidebarRow = element("sidebar-inbox", in: app)
         XCTAssertTrue(sidebarRow.waitForPresence(timeout: 10))
         // Under a system alert the row would count as hidden.
@@ -142,6 +139,34 @@ final class MacKeyboardUITests: XCTestCase {
         waitUntil("The sidebar is shown", in: app) { sidebarRow.exists && sidebarRow.isHittable }
         app.pressKey("s", modifierFlags: [.command, .control])
         waitUntil("⌃⌘S hides the sidebar", in: app) { !(sidebarRow.exists && sidebarRow.isHittable) }
+    }
+
+    /// Both projects and both tasks have identical IDs. Only the title tells them apart.
+    @MainActor
+    func testViewMenuOpensTheOtherServersFavoriteWithTheSidebarHidden() {
+        let app = XCUIApplication.launchMac(flags: ["--switching-fixture"])
+        hideSidebar(in: app)
+        for server in ["Beta", "Alpha"] {
+            app.menuBars.menuBarItems["View"].click()
+            let favorites = app.menuItems["Favorites"].firstMatch
+            XCTAssertTrue(favorites.waitForExistence(timeout: 5))
+            favorites.hover()
+            let item = app.menuItems["Launch · " + server].firstMatch
+            XCTAssertTrue(item.waitForExistence(timeout: 5))
+            item.click()
+            let task = element("task-row-one", in: app)
+            waitUntil("The favorite opened on " + server, in: app) {
+                task.exists && task.label.contains(server + " only")
+            }
+        }
+    }
+
+    /// With the sidebar hidden (⌃⌘S), ⌘1, ⇧↓ and ⌘K select two tasks and move both to Work as
+    /// one undo step. The sidebar stays hidden until ⌃⌘S.
+    @MainActor
+    func testPaletteMovesSeveralTasksWithTheSidebarHidden() {
+        let app = XCUIApplication.launchMac()
+        hideSidebar(in: app)
 
         let milk = selectMilkInInbox(in: app)
         let ideas = element("task-row-fixture-en-weekend-ideas", in: app)
@@ -158,6 +183,7 @@ final class MacKeyboardUITests: XCTestCase {
         app.pressKey("z", modifierFlags: [.command, .shift])
         waitUntil("One ⇧⌘Z moves both again", in: app) { !milk.exists && !ideas.exists }
 
+        let sidebarRow = element("sidebar-inbox", in: app)
         XCTAssertFalse(sidebarRow.exists && sidebarRow.isHittable, "The sidebar is still hidden")
         app.pressKey("s", modifierFlags: [.command, .control])
         waitUntil("⌃⌘S shows the sidebar again", in: app) { sidebarRow.exists && sidebarRow.isHittable }

@@ -111,8 +111,13 @@ REQUIRED_FLOWS = {
     ),
     "FocusRestorationTests": ("testClosingTheDetailReturnsToItsRow",),
     "OnboardingTests": ("testGermanDemoIsReachableAboveTheServerButtonAtLargestTextSize",),
+    "QuickAddRecoveryUITests": (
+        "testInterruptedSaveIsNotOfferedAgain",
+        "testTitleShortenedDuringInterruptedSaveIsSavedOnceOnItsOwn",
+    ),
     "QuickAddTests": ("testDebugRambleFlagOpensPlaceholderFromQuickAdd", "testOfflineQuickAddAndCompleteInInbox"),
     "SignInFlowTests": ("testLocalHTTPRequiresConsentBeforeSendingTheToken",),
+    "SettingsTests": ("testCancellingAddServerKeepsTheRenamedAccount",),
     "TaskDetailTests": ("testAddSubtaskWithReturnInInbox",),
     "PhoneShellUITests": (
         "testStatusWrapsAboveTheAccessoryAtLargestTextSize",
@@ -162,6 +167,7 @@ REQUIRED_FLOWS = {
         "testCombinedResultOpensOnlyItsOwnTask", "testCombinedCaptureRequiresDestinationAndSavesOnBeta",
         "testCombinedRegularListsKeepSearchInSavedWorkspace", "testCombinedListsIdentifyServersAtLargestTextSize",
         "testCombinedViewDraftSurvivesASwipe", "testCombinedDatesFollowTheOriginatingList",
+        "testCombinedRefreshKeepsPositionAndSearch", "testCombinedListAccessibility",
         "testRegularSidebarCanHideAndRestoreFiltersAcrossServers",
         "testFavoritesAndFoldingSurviveRelaunch",
         "testWorkspaceFilterLeavesTodayAndInboxAlone",
@@ -171,6 +177,13 @@ REQUIRED_FLOWS = {
         "testProjectDraftKeepsDestinationThroughRelaunch",
     ),
     "MacLabSidebarUITests": ("testFavoritesAndFoldingSurviveRelaunch", "testWorkspaceFilterLeavesTodayAlone"),
+    "MacKeyboardUITests": (
+        "testPaletteReturnRunsNothingUntilARowIsPicked", "testPaletteSchedulesWithUndoAndRedo",
+        "testPaletteArrowPicksAnotherPriorityAndReturnsToTheList", "testPaletteSearchesWithoutASelection",
+        "testEscapeClosesThePaletteThenClearsTheSelection", "testPaletteMovesSeveralTasksWithTheSidebarHidden",
+        "testViewMenuOpensTheOtherServersFavoriteWithTheSidebarHidden",
+        "testMoveSheetReturnAndEscapeLeaveTheTaskInItsProject",
+    ),
 }
 
 
