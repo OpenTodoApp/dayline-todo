@@ -75,6 +75,39 @@ struct QuickAddDestinationRetryTests {
 
     // MARK: - Stored once
 
+    @Test("Services waits for a new draft check that replaces the one already in progress", .timeLimit(.minutes(1)))
+    func replacedCheck() async throws {
+        let repository = account()
+        let saved = try #require(await leftover("Already stored", in: repository))
+        let empty = QuickAddDraft.new(
+            for: .inbox, today: CalendarDay(Fixtures.referenceDate, in: Fixtures.referenceCalendar))
+        let drafts = InMemoryQuickAddDraftStore(draft: empty)
+        let first = WriteGate()
+        let second = WriteGate()
+        let held = FailingWritesRepository(
+            base: repository,
+            afterRead: { id in
+                if id == empty.taskID { await first.pass() }
+                if id == saved.taskID { await second.pass() }
+            }, fails: { _ in false })
+        let model = makeModel(held, store: drafts)
+        await first.reached()
+        let incoming = Task.immediate {
+            await model.waitUntilReady()
+            return model.title
+        }
+        drafts.save(saved)
+        model.retryDraft()
+        await second.reached()
+        await first.open()
+        // The replaced read can finish before the current one. Give a premature return
+        // a chance to capture the old task's title.
+        try await Task.sleep(for: .milliseconds(50))
+        await second.open()
+        #expect(await incoming.value == "")
+        #expect(drafts.draft == nil)
+    }
+
     @Test("The app ends after the task was stored: its draft does not come back", arguments: Line.all)
     func leftoverIsDropped(line: Line) async throws {
         let repository = account(line)

@@ -51,7 +51,7 @@ No data race was found.
 | `ShareModel`: item provider continuations | The provider calls back once, on its own queue, with a value. The handlers are `@Sendable`. Cancel closes the sheet without waiting for them. |
 | `ExtensionCommandIntake`: waiting continuations | They belong to the actor, and every way out of a pass resumes them. |
 
-Open for the owner of capture: `QuickAddModel.waitUntilReady()` waits for the check of the stored draft that runs when it is called. If another check replaces it, the wait ends early, and text from Services could join a draft that was already saved. The save compares the stored task again, so no text is lost, but its title could contain the earlier task's.
+`QuickAddModel.waitUntilReady()` follows a replacement draft check and rechecks after each write. `QuickAddDestinationRetryTests.replacedCheck` reproduced the earlier return with two held reads. The test now sees an empty field for the next text from Services.
 
 A failed membership read keeps the last value for display. Only a successful read permits pruning. `LiveAvatarTests.unavailableDirectory` checks a database closed before the first read against an open database with no members.
 

@@ -963,10 +963,17 @@ public final class QuickAddModel {
     /// already, so that text added from outside (the Mac's Services) goes into the next task
     /// and not into one that is stored.
     public func waitUntilReady() async {
-        await settling?.value
-        guard isSaving else { return }
-        let saves = Observations { @MainActor [weak self] in self?.isSaving ?? false }
-        for await isRunning in saves where !isRunning { return }
+        // A retry or a window closing can hand us another draft during either wait.
+        while !Task.isCancelled {
+            if let check = settling {
+                await check.value
+                if settling == check { settling = nil }
+                continue
+            }
+            guard isSaving else { return }
+            let saves = Observations { @MainActor [weak self] in self?.isSaving ?? false }
+            for await isRunning in saves where !isRunning { break }
+        }
     }
 
     /// For ``save()``: whether `saving` was stored before, exactly as it is now. When only
