@@ -1,3 +1,4 @@
+import EventKit
 import Foundation
 import OpenTodoFeatures
 import Testing
@@ -22,6 +23,26 @@ struct CalendarAndAvatarIsolationTests {
             for await empty in group { #expect(empty) }
         }
         #expect(await !source.hasCreatedStore)
+    }
+
+    @Test(
+        "A change on the device right after the source is asked for changes is reported, without an event store",
+        .timeLimit(.minutes(1)))
+    func earlyChange() async {
+        for _ in 0..<20 {
+            // Its own center: the running app's calendar events hear nothing of it.
+            let notifications = NotificationCenter()
+            let source = EventKitCalendarSource(notifications: notifications)
+            let changes = source.changes()
+            notifications.post(name: .EKEventStoreChanged, object: nil)
+            var isReported = false
+            for await _ in changes {
+                isReported = true
+                break
+            }
+            #expect(isReported)
+            #expect(await !source.hasCreatedStore)
+        }
     }
 
     @Test("Concurrent avatar decodes share no image state and respect cancellation")

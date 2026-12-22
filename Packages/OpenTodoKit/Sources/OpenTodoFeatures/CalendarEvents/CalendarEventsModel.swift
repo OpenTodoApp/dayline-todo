@@ -147,6 +147,9 @@ public enum CalendarEventsStatus: Hashable, Sendable {
 ///   the events are read from the start of the account's today through the latest day any
 ///   list asked for, once, and again when the device's calendars change (``run()``), when
 ///   a calendar is turned on or off, and when the app becomes active (``refresh()``).
+/// - A read belongs to the model, not to the view that asked: a list or Settings going away
+///   never leaves a cut-off read's empty answer behind. Only a newer read, or turning the
+///   setting off, cancels it.
 /// - ``occurrences(on:)`` lists a day's events by ``CalendarEventGrouping``.
 @Observable
 @MainActor
@@ -178,8 +181,9 @@ public final class CalendarEventsModel {
     }
     /// The days the lists asked for: today through this day.
     @ObservationIgnored private var requested: ClosedRange<CalendarDay>?
-    /// Counts reads, so an older read never replaces a newer one's events.
-    @ObservationIgnored private var generation = 0
+    /// The read that is running. Whoever replaces it cancels it, on the main actor, so a
+    /// cancelled read never replaces a newer one's events.
+    @ObservationIgnored private var reading: Task<Void, Never>?
 
     public init(
         store: any CalendarEventsPreferencesStore, source: any CalendarEventSource,
@@ -244,7 +248,9 @@ public final class CalendarEventsModel {
 
     /// A list shows the account's days up to `lastDay`: reads the events from the account's
     /// today through the latest day asked for. A new today, day start or zone starts over.
+    /// A list that went away before this began asks for nothing.
     public func show(through lastDay: CalendarDay, dayStartMinutes: Int, calendar: Calendar) async {
+        guard !Task.isCancelled else { return }
         let dayStart = DayStart(minutes: dayStartMinutes)
         let today = dayStart.day(of: now(), in: calendar)
         let lastDay = max(today, lastDay)
@@ -286,12 +292,15 @@ public final class CalendarEventsModel {
         next.isEnabled = isEnabled
         save(next)
         guard isEnabled else {
-            generation += 1
+            stopReading()
             events = []
             loadedDays = nil
             return
         }
-        access = await source.access()
+        let access = await source.access()
+        // Turned off again meanwhile: the system's question must not appear any more.
+        guard preferences.isEnabled else { return }
+        self.access = access
         if access == .notDetermined {
             await askForAccess()
         } else {
@@ -326,18 +335,37 @@ public final class CalendarEventsModel {
         store.save(preferences)
     }
 
-    /// Reads the calendars, then the events of the requested days from the shown ones.
+    /// Replaces the running read with a new one and returns once the latest read ended: a
+    /// caller whose read was replaced must not go on with the events from before it (Plan
+    /// Today checks for a free time right after).
     private func reload() async {
-        generation += 1
-        let current = generation
+        stopReading()
         guard preferences.isEnabled, access == .fullAccess else {
             calendars = []
             events = []
             loadedDays = nil
             return
         }
+        // A task of its own: the caller is often a view's task, and the source answers a
+        // cancelled one with nothing, which would then stand as the days' events.
+        reading = Task { await read() }
+        while let current = reading {
+            await current.value
+            if reading == current { reading = nil }
+        }
+    }
+
+    private func stopReading() {
+        reading?.cancel()
+        reading = nil
+    }
+
+    /// Reads the calendars, then the events of the requested days from the shown ones. Runs
+    /// as ``reading``; once cancelled it changes nothing.
+    private func read() async {
+        guard !Task.isCancelled else { return }
         let calendars = await source.calendars()
-        guard current == generation else { return }
+        guard !Task.isCancelled else { return }
         self.calendars = calendars
         let shown = shownCalendarIDs
         guard let requested, !shown.isEmpty,
@@ -349,7 +377,7 @@ public final class CalendarEventsModel {
             return
         }
         let events = await source.events(in: interval, calendarIDs: shown)
-        guard current == generation else { return }
+        guard !Task.isCancelled else { return }
         self.events = events
         loadedDays = requested
     }
