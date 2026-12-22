@@ -10,7 +10,7 @@ import Testing
 /// The observed queries that run on a reader connection (``QueryTracking/fixed(_:)``). GRDB
 /// takes their tables from the first run only, so every test starts where that run reads the
 /// least: from an empty database, an empty outbox or a damaged value.
-@Suite("Observed queries on reader connections")
+@Suite("Observed queries on reader connections", .serialized)
 struct QueryTrackingTests {
     private static let now = Fixtures.referenceDate
     private static let calendar = Fixtures.referenceCalendar
@@ -29,10 +29,11 @@ struct QueryTrackingTests {
 
     @Test("Every observed query follows each table it reads, from an empty database on", arguments: WriterKind.allCases)
     func followsEveryTable(kind: WriterKind) async throws {
-        let writer: any DatabaseWriter = switch kind {
-        case .queue: try DatabaseQueue()
-        case .pool: try DatabasePool(path: TemporaryDatabase.makeURL().path)
-        }
+        let writer: any DatabaseWriter =
+            switch kind {
+            case .queue: try DatabaseQueue()
+            case .pool: try DatabasePool(path: TemporaryDatabase.makeURL().path)
+            }
         let store = try SQLiteLocalStore(writer: writer, faultInjector: nil)
         let queries = Self.queries(of: store, in: writer)
         for query in queries { #expect(try await query.isCurrent(), "\(query.name) at the start") }
@@ -162,20 +163,26 @@ struct QueryTrackingTests {
         #expect(await inbox.latest { $0.map(\.syncState) == [.notSynced] })
     }
 
-    @Test("A list that is no longer shown reads nothing more")
+    @Test("A list that is no longer shown reads nothing more", .timeLimit(.minutes(1)))
     func dropped() async throws {
         let reads = Mutex(0)
         let (store, pool) = try Self.pooledStore(beforeRead: { reads.withLock { $0 += 1 } })
-        let shown = Mutex(false)
-        let reader = Task { for await _ in store.observeInbox() { shown.withLock { $0 = true } } }
-        #expect(await Self.eventually { shown.withLock { $0 } })
+        // Wait for the initial delivery itself. A busy runner can take several seconds
+        // to schedule the first read when other tests open database pools at once.
+        let (shown, signal) = AsyncStream<Void>.makeStream()
+        let reader = Task {
+            defer { signal.finish() }
+            for await _ in store.observeInbox() { signal.yield(()) }
+        }
+        defer { reader.cancel() }
+        var first = shown.makeAsyncIterator()
+        try #require(await first.next() != nil)
         reader.cancel()
         await reader.value
         try await Self.settle(pool)
 
         let before = reads.withLock { $0 }
         try await store.write { try $0.upsertTask(Self.task("inbox")) }
-        try await Task.sleep(for: .milliseconds(50))
         try await Self.settle(pool)
         #expect(reads.withLock { $0 } == before)
     }
@@ -384,56 +391,102 @@ struct QueryTrackingTests {
     /// does not follow that table is left behind.
     private static let changes: [(String, @Sendable (SQLiteLocalStore) async throws -> Void)] = [
         ("the tasks", { store in try await store.write { tx in for task in tasks { try tx.upsertTask(task) } } }),
-        ("an op of each task", { store in
-            _ = try await store.applyLocalChange(LocalChange(ops: tasks.map { op(.task($0.id)) }, now: now))
-        }),
-        ("the ops failed", { store in
-            try await store.markOpsFailed(store.pendingOps(.all, limit: nil).map(\.id), error: .offline)
-        }),
+        (
+            "an op of each task",
+            { store in
+                _ = try await store.applyLocalChange(LocalChange(ops: tasks.map { op(.task($0.id)) }, now: now))
+            }
+        ),
+        (
+            "the ops failed",
+            { store in
+                try await store.markOpsFailed(store.pendingOps(.all, limit: nil).map(\.id), error: .offline)
+            }
+        ),
         ("the ops sent again", { try await $0.retryFailedOps() }),
-        ("the ops acknowledged", { store in
-            try await store.acknowledgeOps(store.pendingOps(.all, limit: nil).map(\.id))
-        }),
-        ("the reminders, with an empty outbox", { store in
-            try await store.write { tx in for reminder in reminders { try tx.upsertReminder(reminder) } }
-        }),
-        ("an op of each reminder", { store in
-            _ = try await store.applyLocalChange(LocalChange(ops: reminders.map { op(.reminder($0.id)) }, now: now))
-        }),
-        ("the reminders removed", { store in
-            try await store.write { tx in for reminder in reminders { try tx.removeReminder(reminder.id) } }
-        }),
-        ("the reminders back", { store in
-            try await store.write { tx in for reminder in reminders { try tx.upsertReminder(reminder) } }
-        }),
-        ("the reminders' ops refused", { store in
-            let refusals = try await store.pendingOps(.all, limit: nil).map { OpRejection(opID: $0.id, reason: "test") }
-            try await store.write { try $0.markOpsRejected(refusals) }
-        }),
+        (
+            "the ops acknowledged",
+            { store in
+                try await store.acknowledgeOps(store.pendingOps(.all, limit: nil).map(\.id))
+            }
+        ),
+        (
+            "the reminders, with an empty outbox",
+            { store in
+                try await store.write { tx in for reminder in reminders { try tx.upsertReminder(reminder) } }
+            }
+        ),
+        (
+            "an op of each reminder",
+            { store in
+                _ = try await store.applyLocalChange(LocalChange(ops: reminders.map { op(.reminder($0.id)) }, now: now))
+            }
+        ),
+        (
+            "the reminders removed",
+            { store in
+                try await store.write { tx in for reminder in reminders { try tx.removeReminder(reminder.id) } }
+            }
+        ),
+        (
+            "the reminders back",
+            { store in
+                try await store.write { tx in for reminder in reminders { try tx.upsertReminder(reminder) } }
+            }
+        ),
+        (
+            "the reminders' ops refused",
+            { store in
+                let refusals = try await store.pendingOps(.all, limit: nil).map {
+                    OpRejection(opID: $0.id, reason: "test")
+                }
+                try await store.write { try $0.markOpsRejected(refusals) }
+            }
+        ),
         ("the project", { try await $0.write { try $0.upsertProject(Project(id: "P", name: "Synthetic")) } }),
-        ("the section", { store in
-            try await store.write { try $0.upsertSection(ProjectSection(id: "S", name: "Synthetic", projectID: "P")) }
-        }),
-        ("the section renamed", { store in
-            try await store.write { try $0.upsertSection(ProjectSection(id: "S", name: "Renamed", projectID: "P")) }
-        }),
+        (
+            "the section",
+            { store in
+                try await store.write {
+                    try $0.upsertSection(ProjectSection(id: "S", name: "Synthetic", projectID: "P"))
+                }
+            }
+        ),
+        (
+            "the section renamed",
+            { store in
+                try await store.write { try $0.upsertSection(ProjectSection(id: "S", name: "Renamed", projectID: "P")) }
+            }
+        ),
         ("the label", { try await $0.write { try $0.upsertLabel(TaskLabel(id: "L", name: "Synthetic")) } }),
-        ("the label deleted", { store in
-            try await store.write { try $0.upsertLabel(TaskLabel(id: "L", name: "Synthetic", deletedAt: now)) }
-        }),
+        (
+            "the label deleted",
+            { store in
+                try await store.write { try $0.upsertLabel(TaskLabel(id: "L", name: "Synthetic", deletedAt: now)) }
+            }
+        ),
         ("the label restored", { try await $0.write { try $0.upsertLabel(TaskLabel(id: "L", name: "Synthetic")) } }),
-        ("the project archived", { store in
-            try await store.write { try $0.upsertProject(Project(id: "P", name: "Synthetic", isArchived: true)) }
-        }),
-        ("the project back from the archive", { store in
-            try await store.write { try $0.upsertProject(Project(id: "P", name: "Synthetic")) }
-        }),
+        (
+            "the project archived",
+            { store in
+                try await store.write { try $0.upsertProject(Project(id: "P", name: "Synthetic", isArchived: true)) }
+            }
+        ),
+        (
+            "the project back from the archive",
+            { store in
+                try await store.write { try $0.upsertProject(Project(id: "P", name: "Synthetic")) }
+            }
+        ),
         ("the project deleted", { try await $0.write { try $0.setProjectDeletedAt("P", now) } }),
         ("the project restored", { try await $0.write { try $0.setProjectDeletedAt("P", nil) } }),
         ("a sync that brings nothing", { try await $0.write(syncedNow) }),
-        ("the tasks removed", { store in
-            try await store.write { tx in for task in tasks { try tx.removeTask(task.id) } }
-        }),
+        (
+            "the tasks removed",
+            { store in
+                try await store.write { tx in for task in tasks { try tx.removeTask(task.id) } }
+            }
+        ),
     ]
 
     /// An observed query beside the same read made directly.
