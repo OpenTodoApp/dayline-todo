@@ -117,6 +117,25 @@ final class LabSidebarUITests: XCTestCase {
     }
 
     @MainActor
+    func testEmptyServerKeepsTheOtherServersFavoriteReachable() {
+        let app = XCUIApplication.launchWithFixtures(flags: ["--switching-fixture", "--empty-alpha"])
+        let projects = app.tabBars.buttons["Projects"].firstMatch
+        XCTAssertTrue(projects.waitForPresence(timeout: 12))
+        projects.tap()
+        let picker = app.buttons["server-switcher"].firstMatch
+        guard waitUntil("Alpha is selected", in: app, { picker.exists && picker.label.contains("Alpha") }) else {
+            return
+        }
+        let beta = app.buttons["server-favorite-account:switch-qa-Beta-launch"].firstMatch
+        guard waitUntil("Beta's favorite is reachable", in: app, { beta.exists && beta.isHittable }) else { return }
+        XCTAssertFalse(app.buttons["server-favorite-account:switch-qa-Alpha-launch"].firstMatch.exists)
+        beta.tap()
+        let row = app.descendants(matching: .any)["task-row-one"].firstMatch
+        XCTAssertTrue(row.waitForPresence(timeout: 10))
+        XCTAssertTrue(row.label.contains("Beta only"))
+    }
+
+    @MainActor
     func testCombinedListsIdentifyServersAtLargestTextSize() {
         let app = XCUIApplication.launchWithFixtures(
             defaults: [
@@ -319,6 +338,47 @@ final class LabSidebarUITests: XCTestCase {
         search.typeText(" missing")
         XCTAssertTrue(app.staticTexts["No matching tasks"].firstMatch.waitForPresence(timeout: 6))
         XCTAssertFalse(beta.exists)
+    }
+
+    /// The first drag proves that the gesture closes the editor while nothing was typed.
+    @MainActor
+    func testCombinedViewDraftSurvivesASwipe() {
+        let app = XCUIApplication.launchWithFixtures(flags: ["--switching-fixture", "--two-workspaces"])
+        let projects = app.tabBars.buttons["Projects"].firstMatch
+        XCTAssertTrue(projects.waitForPresence(timeout: 12))
+        projects.tap()
+        let button = app.buttons["combined-lists"].firstMatch
+        XCTAssertTrue(button.waitForPresence(timeout: 8))
+        button.tap()
+        let create = app.buttons["combined-new"].firstMatch
+        let bar = app.navigationBars["Choose workspaces"].firstMatch
+        let name = app.textFields["combined-name"].firstMatch
+        func openEditor() -> Bool {
+            guard waitUntil("New View is reachable", in: app, { create.exists && create.isHittable }) else {
+                return false
+            }
+            create.tap()
+            return waitUntil("The editor is open", in: app) { bar.exists && name.exists && name.isHittable }
+        }
+        func dragDown() {
+            let start = bar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            let end = start.withOffset(CGVector(dx: 0, dy: app.frame.height * 0.7))
+            start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0)
+        }
+        guard openEditor() else { return }
+        dragDown()
+        guard waitUntil("An untouched editor closes", in: app, { !bar.exists }) else { return }
+
+        guard openEditor() else { return }
+        name.tap()
+        name.typeText("Weekend")
+        dragDown()
+        guard waitUntil("The sheet is back in place", in: app, { bar.exists && name.isHittable }) else { return }
+        XCTAssertEqual(name.value as? String, "Weekend")
+        captureSidebar(app, name: "Edited view after a swipe")
+        bar.buttons["Cancel"].firstMatch.tap()
+        guard waitUntil("Cancel still closes the editor", in: app, { !bar.exists }) else { return }
+        XCTAssertTrue(create.exists)
     }
 
     @MainActor

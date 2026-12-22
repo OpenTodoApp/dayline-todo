@@ -91,6 +91,17 @@ struct NotesPreviewCacheTests {
         #expect(cache.count == 1)
     }
 
+    @Test("Notes shown in rows are kept in memory until the account changes, then forgotten (issue #81)")
+    func forgotten() {
+        // The app's one cache, so the text is this test's own.
+        let notes = "# Sentinel **\(UUID().uuidString)**"
+        let preview = NotesPreview.cachedText(for: notes)
+        #expect(NotesPreviewCache.shared.remembers(notes))
+        NotesPreview.forgetCached()
+        #expect(!NotesPreviewCache.shared.remembers(notes))
+        #expect(NotesPreview.cachedText(for: notes) == preview, "Worked out again when a row asks")
+    }
+
     @Test("Asked from several threads at once: every answer is right")
     func concurrent() async {
         let cache = NotesPreviewCache(limit: 8)

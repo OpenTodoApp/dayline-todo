@@ -209,7 +209,7 @@ struct WatchListView: View {
                 .foregroundStyle(Color.primary)
         }
         .accessibilityAction(named: row.isCompleted ? Text("Mark as not done") : Text("Complete")) {
-            model.setCompletion(of: route, to: !row.isCompleted)
+            model.setCompletion(of: route, shown: row, to: !row.isCompleted)
         }
     }
 }

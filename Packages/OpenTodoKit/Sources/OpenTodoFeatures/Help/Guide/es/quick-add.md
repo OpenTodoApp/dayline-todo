@@ -12,6 +12,8 @@ Escribe una tarea como la dirías. Dayline encuentra la fecha, la hora, la prior
 
 Importa dónde empiezas. En un proyecto, la tarea va a ese proyecto. **Hoy** y **Próximo** fijan el día. Todo lo demás va a la **Entrada**.
 
+Si has añadido varios servidores y tu cuenta actual no está cifrada, un menú en la parte superior del Añadido rápido muestra el servidor y el espacio de trabajo de la tarea. Compruébalo antes de escribir. Solo puedes cambiarlo mientras el Añadido rápido está vacío. Si eliges otro servidor, Dayline cambia a él.
+
 ## Palabras que Dayline entiende
 
 | Lo que quieres | Lo que escribes |
@@ -32,6 +34,6 @@ Las palabras reconocidas aparecen como fichas. Quita una ficha para conservar su
 Si un nombre coincide con varios proyectos, Dayline te lo dice y no adivina. Escribe más letras del nombre.
 
 > [!NOTE]
-> Una tarea sin terminar se guarda como borrador, aunque salgas de Dayline. Se vuelve a abrir la próxima vez que añadas una tarea.
+> Una tarea sin terminar se guarda como borrador y se vuelve a abrir la próxima vez que añadas una tarea, incluso después de salir de Dayline. Las cuentas cifradas en la versión 1.1, que está en desarrollo, son una excepción. Sus borradores nuevos se guardan solo en la memoria y se pierden cuando termina la sesión, por ejemplo, al salir de Dayline.
 
 Puedes desactivar el reconocimiento en **Ajustes** › **Añadido rápido** con **Reconocer fechas, prioridades y #proyectos**. En [Qué sale de tu dispositivo](privacy.md) se explica quién lee el texto. El reconocimiento del servidor envía el texto a tu servidor mientras escribes. De lo contrario, se queda en este dispositivo hasta que guardes.

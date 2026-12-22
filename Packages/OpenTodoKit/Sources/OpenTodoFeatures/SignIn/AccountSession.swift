@@ -759,6 +759,9 @@ public final class AccountSession {
             // retry the ordinary outbox through the previous transport in that case.
             let ordinary = repository as? LiveRepository
             account = stored
+            // Closing publishes the account list to favorites and saved views. Retire
+            // the old plaintext metadata now, even if the sealed store never opens.
+            refreshEnrolledAccounts()
             let stopping = close()
             enqueue { [weak self] in
                 await stopping.finish()
@@ -822,6 +825,9 @@ public final class AccountSession {
         refreshEnrolledAccounts()
         guard signedIn, self.account?.id == account.id else { return false }
         self.account?.status = .active
+        // The rejected Access login suspended the profile guard too. The next sync
+        // must check the profile again with the replacement login.
+        opened?.ordinaryCheck?.reset()
         refreshCredentialsProblem()
         channels.resume()
         retryFailedChanges()
@@ -1240,7 +1246,7 @@ public final class AccountSession {
         else { return }
         manager.markNeedsSignIn(id, because: error)
         // Nothing learned with the credential that stopped working counts later.
-        opened?.ordinaryCheck?.reset()
+        opened?.ordinaryCheck?.reset(signedIn: false)
         account?.status = status
         refreshEnrolledAccounts()
         channels.pause(because: status.error ?? error)

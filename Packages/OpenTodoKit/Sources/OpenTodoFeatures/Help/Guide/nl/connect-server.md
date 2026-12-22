@@ -4,7 +4,7 @@
 
 Je hebt twee dingen nodig: het adres waarmee je OpenTodo in een browser opent, en een API-token uit de OpenTodo-webapp.
 
-Gebruik je end-to-end-versleuteling, lees dan [Wat je apparaat verlaat](privacy.md) voordat je inlogt. Gebruik de OpenTodo-webapp om met versleutelde tekst te werken.
+Gebruik je end-to-end-versleuteling, lees dan [Wat je apparaat verlaat](privacy.md) voordat je inlogt. Het artikel beschrijft versie 1.0 en wat gepland is voor versie 1.1, die in ontwikkeling is. Gebruik in versie 1.0 de OpenTodo-webapp om met versleutelde tekst te werken.
 
 ## Maak een token aan
 
@@ -34,6 +34,14 @@ Kies onder **Instellingen** › **Account en server** “Voeg server toe” en l
 Alleen de geselecteerde server kan je meldingen sturen. Herinneringen van je andere servers worden gepauzeerd. Selecteer je een server weer, dan worden de herinneringen die nog moeten komen hervat, ook uitgestelde. Verlopen herinneringen blijven stil.
 
 Je kunt elke server een eigen naam geven. Deze namen blijven op dit apparaat en veranderen niets op de server.
+
+In “Gecombineerde lijsten” zie je taken van meerdere servers bij elkaar. Open ze via de navigatiekolom, of via “Projecten” als Dayline tabbladen toont. Je hebt minstens twee servers nodig en het geselecteerde account mag geen versleuteling gebruiken. Versleutelde accounts staan er nooit bij. Moet je bij een server opnieuw inloggen, dan blijven de taken ervan verborgen totdat je die server selecteert en weer inlogt.
+
+Kies een lijst zoals “Inbox” of “Binnenkort”, of zoek een taak. “Nieuwe weergave” legt een selectie van werkruimtes vast onder een eigen naam. Zolang die weergave is geselecteerd, omvatten de lijsten en het zoeken alleen die werkruimtes. Weergaven blijven op dit apparaat.
+
+Servers die niet zijn geselecteerd, zijn gemarkeerd als “Lokale kopie” met het tijdstip van hun laatste synchronisatie. “Vernieuw” leest die kopieën opnieuw, maar maakt geen verbinding met de servers. Open je een taak van een andere server, dan gaan alle vensters naar die server, die daarna synchroniseert.
+
+Om een taak toe te voegen, kies je “Nieuwe taak” en daarna een server en werkruimte. Heb je een standaard ingesteld of wordt er maar één werkruimte getoond, dan gaat Snel toevoegen daar meteen open. Ook bij toevoegen op een andere server wisselen alle vensters. Controleer de server en werkruimte bovenaan voordat je typt. Je kunt ze alleen wijzigen zolang Snel toevoegen leeg is.
 
 ## Log uit
 

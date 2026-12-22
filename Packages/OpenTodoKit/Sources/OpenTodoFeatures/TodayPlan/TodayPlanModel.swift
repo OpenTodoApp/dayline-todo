@@ -169,11 +169,9 @@ public final class TodayPlanModel {
         return .known(TodayPlanBusyTime(calendarEvents.occurrences(on: day)))
     }
 
-    /// The stored task is still the one the user confirmed. A list row leaves out details such
-    /// as the note, so only what the plan uses and the question shows is compared.
+    /// Apply the same location and scheduling checks as the write, starting from the row
+    /// the user saw. The note can be shortened in that row and does not affect the plan.
     private static func isSame(_ stored: TaskItem, _ shown: TaskItem) -> Bool {
-        stored.title == shown.title && stored.due == shown.due && stored.deadline == shown.deadline
-            && stored.start == shown.start && stored.evening == shown.evening && stored.priority == shown.priority
-            && stored.projectID == shown.projectID && stored.assigneeID == shown.assigneeID
+        stored.due == shown.due && ScheduleReview(stored) == ScheduleReview(shown)
     }
 }

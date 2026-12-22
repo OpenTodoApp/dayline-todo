@@ -12,6 +12,8 @@ Scrivi un’attività come la diresti. Dayline trova data, ora, priorità, ripet
 
 Conta da dove inizi. In un progetto, l’attività va in quel progetto. **Oggi** e **In programma** impostano il giorno. Tutto il resto va in **In arrivo**.
 
+Se hai aggiunto più server e il tuo account attuale non è crittografato, un menu in alto nell’aggiunta rapida mostra il server e lo spazio di lavoro dell’attività. Controllalo prima di scrivere. Puoi cambiarlo solo finché l’aggiunta rapida è vuota. Se scegli un altro server, Dayline passa a quello.
+
 ## Le parole che Dayline capisce
 
 | Cosa vuoi | Cosa scrivi |
@@ -32,6 +34,6 @@ Le parole riconosciute compaiono come chip. Rimuovi un chip per tenere le sue pa
 Se un nome corrisponde a più progetti, Dayline te lo dice e non tira a indovinare. Scrivi una parte più lunga del nome.
 
 > [!NOTE]
-> Un’attività non finita viene conservata come bozza, anche se esci da Dayline. Si riapre la prossima volta che aggiungi un’attività.
+> Un’attività non finita viene conservata come bozza e si riapre la prossima volta che aggiungi un’attività, anche se nel frattempo esci da Dayline. Fanno eccezione gli account crittografati nella versione 1.1, che è in sviluppo. Le loro nuove bozze restano solo in memoria e vanno perse al termine della sessione, per esempio quando esci da Dayline.
 
 Il riconoscimento si disattiva in **Impostazioni** › **Aggiunta rapida** con **Riconosci date, priorità e #progetti**. [Cosa lascia il tuo dispositivo](privacy.md) spiega chi legge il testo. Il riconoscimento sul server invia il testo al tuo server mentre scrivi. Altrimenti il testo resta sul dispositivo fino al salvataggio.

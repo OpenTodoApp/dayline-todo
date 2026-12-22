@@ -16,6 +16,10 @@ import Synchronization
 ///   under a new command ID, when the Watch could not tell whether this account has it (audit
 ///   2): the ledger finds it by its task ID, does not perform it again, and the new ID reports
 ///   the progress of the command the Repository performed (``PhoneCommandLedger/Entry/progressID``).
+/// - **Occurrences** (issue #10). A repeating task keeps its ID when it moves on, so a change to
+///   one names the date the Watch showed (``WatchCommand/shown``). It is for that occurrence only:
+///   once the series stands on another date, the Repository refuses the completion
+///   (`CommandError.occurrenceMoved`), and the Watch gets `rejected`.
 /// - **Acks.** `received` once the Repository stored the command (never before); then
 ///   `synced` only when ``Port/progress`` reports the server's confirmation, or `failed`
 ///   / `rejected`. Acks go through the queued channel and, when reachable, also as an
@@ -47,6 +51,11 @@ public actor PhoneWatchBridge {
         /// The Watch then stays at "Sent to iPhone": the bridge never reports "Synced"
         /// without the server's confirmation.
         public var progress: @Sendable (_ command: CommandID, _ task: TaskID) async -> CommandProgress?
+        /// Whether the task as stored now repeats, for a change whose row did not say
+        /// (``WatchCommand/Shown/isRepeating``): made on a snapshot from an older iPhone app, or
+        /// before the task got its rule. A command is not performed while this throws; the Watch
+        /// sends it again.
+        public var isRepeating: @Sendable (TaskID) async throws -> Bool
         /// The account's day start in minutes after midnight, as the Repository applies it
         /// to its Today list (`LiveRepository.dayStartMinutes`), read for every snapshot
         /// (``TodaySnapshot/dayStartMinutes``); `nil` when the repository has none, and the
@@ -57,10 +66,12 @@ public actor PhoneWatchBridge {
         public init(
             perform: @escaping @Sendable (Command) async throws -> CommandID,
             progress: @escaping @Sendable (_ command: CommandID, _ task: TaskID) async -> CommandProgress?,
+            isRepeating: @escaping @Sendable (TaskID) async throws -> Bool = { _ in false },
             dayStartMinutes: @escaping @Sendable () -> Int? = { nil }
         ) {
             self.perform = perform
             self.progress = progress
+            self.isRepeating = isRepeating
             self.dayStartMinutes = dayStartMinutes
         }
 
@@ -70,6 +81,7 @@ public actor PhoneWatchBridge {
         public init(
             perform: @escaping @Sendable (Command) async throws -> CommandID,
             commandSyncState: @escaping @Sendable (CommandID) async throws -> CommandSyncState,
+            isRepeating: @escaping @Sendable (TaskID) async throws -> Bool = { _ in false },
             dayStartMinutes: @escaping @Sendable () -> Int? = { nil }
         ) {
             self.init(
@@ -78,6 +90,7 @@ public actor PhoneWatchBridge {
                     guard let state = try? await commandSyncState(command) else { return nil }
                     return CommandProgress(state)
                 },
+                isRepeating: isRepeating,
                 dayStartMinutes: dayStartMinutes)
         }
     }
@@ -383,14 +396,23 @@ public actor PhoneWatchBridge {
         let command: Command
         switch watchCommand.payload {
         case let .task(taskID) where watchCommand.kind == .complete:
-            command = .complete(id: watchCommand.id, taskID: taskID, completedAt: watchCommand.issuedAt)
+            let occurrence: CalendarDay?
+            do {
+                occurrence = try await self.occurrence(of: watchCommand)
+            } catch {
+                return .notStored
+            }
+            // Closed while the task was read: nothing more is performed for this account.
+            guard !isClosed else { return .notStored }
+            command = .complete(
+                id: watchCommand.id, taskID: taskID, completedAt: watchCommand.issuedAt, occurrence: occurrence)
         case let .task(taskID) where completedRecord(of: taskID) != nil:
             // A repeating task the Watch completed moved on to its next occurrence; the
             // server wrote a completed record of today's (issue #221). Reopening it on
             // the Watch reopens that record, as unchecking it in a list does.
-            guard let record = completedRecord(of: taskID), let completedAt = record.completedAt else {
-                return .refused(reason: "invalid")
-            }
+            guard let record = reopenedOccurrence(of: taskID, on: watchCommand.shown?.due),
+                let completedAt = record.completedAt
+            else { return .refused(reason: "invalid") }
             command = .uncomplete(id: watchCommand.id, taskID: record.id, previouslyCompletedAt: completedAt)
         case let .task(taskID):
             // The completion time is only the inverse's data (for undo on the iPhone);
@@ -428,8 +450,19 @@ public actor PhoneWatchBridge {
         }
     }
 
+    /// The occurrence a completion is for (`Command.occurrence`): the date its row showed, when
+    /// that was a repeating task's or the task repeats now. `nil` for a task that does not
+    /// repeat, whose due date may change without making the completion wrong, and for a Watch app
+    /// that does not send the date.
+    private func occurrence(of command: WatchCommand) async throws -> CalendarDay? {
+        guard let shown = command.shown else { return nil }
+        if shown.isRepeating == true { return shown.due }
+        return try await port.isRepeating(command.taskID) ? shown.due : nil
+    }
+
     /// Keeps a Today row that the Watch completed in the snapshot, completed, for the
-    /// rest of the day.
+    /// rest of the day. The series may have moved on by now: its next occurrence is never the
+    /// row that was completed (``WatchCommand/concerns(_:)``).
     private func noteApplied(_ command: WatchCommand) {
         noteAppliedToLists(command)
         switch command.kind {
@@ -440,7 +473,7 @@ public actor PhoneWatchBridge {
                         TodaySnapshot.Item(
                             $0, isOverdue: buckets.overdue.contains($0), isEvening: buckets.evening.contains($0))
                     }
-                } ?? lastPublished?.items.first { $0.id == command.taskID }
+                }.flatMap { command.concerns($0) ? $0 : nil } ?? lastPublished?.items.first(where: command.concerns)
             guard var item = current else { return }
             item.isCompleted = true
             item.completedAt = command.issuedAt
@@ -460,8 +493,8 @@ public actor PhoneWatchBridge {
         case .complete:
             guard let listSource, let task = listSource.rows(of: id).first else { return }
             let places = listSource.places(of: id, after: today(at: now()))
-            guard !places.isEmpty else { return }
             var item = TodaySnapshot.Item(task, isOverdue: false)
+            guard !places.isEmpty, command.concerns(item) else { return }
             item.isCompleted = true
             item.completedAt = command.issuedAt
             completedInLists[id] = WatchListRow(item: item, places: places)
@@ -723,8 +756,24 @@ public actor PhoneWatchBridge {
     /// The most recently completed record of the repeating task `seriesID` among the
     /// Repository's tasks completed today, or `nil` (also for a task that does not repeat).
     private func completedRecord(of seriesID: TaskID) -> TaskItem? {
-        completedToday
-            .filter { $0.serverFacts.seriesID == seriesID && $0.isCompleted && !$0.isDeleted }
+        Self.latest(completedToday.filter { $0.serverFacts.seriesID == seriesID })
+    }
+
+    /// What "Mark as not done" on the repeating task `seriesID` reopens: its record of the date
+    /// `day` the Watch showed, or the series itself when it ended on that date. Several
+    /// occurrences can be completed on one day, and only the one shown was meant. Without a date
+    /// (an older Watch app) the most recently completed record. `nil`: nothing to reopen.
+    private func reopenedOccurrence(of seriesID: TaskID, on day: CalendarDay?) -> TaskItem? {
+        guard let day else { return completedRecord(of: seriesID) }
+        return Self.latest(
+            completedToday.filter {
+                ($0.id == seriesID || $0.serverFacts.seriesID == seriesID)
+                    && ($0.serverFacts.occurrenceDate ?? $0.due?.date) == day
+            })
+    }
+
+    private static func latest(_ tasks: [TaskItem]) -> TaskItem? {
+        tasks.filter { $0.isCompleted && !$0.isDeleted }
             .max { ($0.completedAt ?? .distantPast) < ($1.completedAt ?? .distantPast) }
     }
 

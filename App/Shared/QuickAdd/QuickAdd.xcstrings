@@ -2001,6 +2001,206 @@
         }
       }
     },
+    "Added “%@” to %@ in the “%@” account." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمت إضافة «%1$@» إلى %2$@ في حساب «%3$@»."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“ wurde zu %2$@ im Konto „%3$@“ hinzugefügt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added “%1$@” to %2$@ in the “%3$@” account."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” añadida a %2$@ en la cuenta “%3$@”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %1$@ » ajoutée à %2$@ dans le compte « %3$@ »."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” को “%3$@” अकाउंट के %2$@ में जोड़ा गया।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” aggiunta a %2$@ nell’account “%3$@”."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%1$@」をアカウント「%3$@」の%2$@に追加しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%1$@’을(를) ‘%3$@’ 계정의 %2$@에 추가했습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” toegevoegd aan %2$@ in het account “%3$@”."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodano „%1$@” do: %2$@ na koncie „%3$@”."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” adicionada a %2$@ na conta “%3$@”."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задача «%1$@» добавлена в «%2$@» в учетной записи «%3$@»."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@”, “%3$@” hesabındaki %2$@ projesine eklendi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已将“%1$@”添加到“%3$@”账户的%2$@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已將「%1$@」新增到「%3$@」帳號的 %2$@。"
+          }
+        }
+      }
+    },
+    "Added “%@” to %@ in the “%@” account for %@." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمت إضافة «%1$@» إلى %2$@ في حساب «%3$@»، تاريخ الاستحقاق: %4$@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“ wurde zu %2$@ im Konto „%3$@“ für %4$@ hinzugefügt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added “%1$@” to %2$@ in the “%3$@” account for %4$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” añadida a %2$@ en la cuenta “%3$@” para %4$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %1$@ » ajoutée à %2$@ dans le compte « %3$@ » pour %4$@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” को %4$@ के लिए “%3$@” अकाउंट के %2$@ में जोड़ा गया।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” aggiunta a %2$@ nell’account “%3$@” per %4$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%1$@」をアカウント「%3$@」の%2$@（%4$@）に追加しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%1$@’을(를) ‘%3$@’ 계정의 %2$@에 추가했습니다(%4$@)."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” toegevoegd aan %2$@ in het account “%3$@” voor %4$@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodano „%1$@” do: %2$@ na koncie „%3$@”, na %4$@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” adicionada a %2$@ na conta “%3$@” para %4$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задача «%1$@» добавлена в «%2$@» в учетной записи «%3$@» на %4$@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@”, “%3$@” hesabındaki %2$@ projesine %4$@ için eklendi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已将“%1$@”添加到“%3$@”账户的%2$@，日期为%4$@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已將「%1$@」新增到「%3$@」帳號的 %2$@，日期為 %4$@。"
+          }
+        }
+      }
+    },
     "Added “%@” to the Inbox." : {
       "localizations" : {
         "ar" : {
@@ -2097,6 +2297,206 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已將「%@」新增到收件匣。"
+          }
+        }
+      }
+    },
+    "Added “%@” to the Inbox in the “%@” account." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمت إضافة «%1$@» إلى صندوق الوارد في حساب «%2$@»."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“ wurde zum Eingang im Konto „%2$@“ hinzugefügt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added “%1$@” to the Inbox in the “%2$@” account."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” añadida a la Entrada en la cuenta “%2$@”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %1$@ » ajoutée à la boîte de réception dans le compte « %2$@ »."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” को “%2$@” अकाउंट के इनबॉक्स में जोड़ा गया।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” aggiunta a In arrivo nell’account “%2$@”."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%1$@」をアカウント「%2$@」の受信箱に追加しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%1$@’을(를) ‘%2$@’ 계정의 수신함에 추가했습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” toegevoegd aan de Inbox in het account “%2$@”."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodano „%1$@” do Skrzynki odbiorczej na koncie „%2$@”."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” adicionada à Entrada na conta “%2$@”."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задача «%1$@» добавлена во «Входящие» в учетной записи «%2$@»."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@”, “%2$@” hesabındaki Gelen Kutusu’na eklendi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已将“%1$@”添加到“%2$@”账户的收件箱。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已將「%1$@」新增到「%2$@」帳號的收件匣。"
+          }
+        }
+      }
+    },
+    "Added “%@” to the Inbox in the “%@” account for %@." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمت إضافة «%1$@» إلى صندوق الوارد في حساب «%2$@»، تاريخ الاستحقاق: %3$@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“ wurde zum Eingang im Konto „%2$@“ für %3$@ hinzugefügt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added “%1$@” to the Inbox in the “%2$@” account for %3$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” añadida a la Entrada en la cuenta “%2$@” para %3$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %1$@ » ajoutée à la boîte de réception dans le compte « %2$@ » pour %3$@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” को %3$@ के लिए “%2$@” अकाउंट के इनबॉक्स में जोड़ा गया।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” aggiunta a In arrivo nell’account “%2$@” per %3$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%1$@」をアカウント「%2$@」の受信箱（%3$@）に追加しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%1$@’을(를) ‘%2$@’ 계정의 수신함에 추가했습니다(%3$@)."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” toegevoegd aan de Inbox in het account “%2$@” voor %3$@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodano „%1$@” do Skrzynki odbiorczej na koncie „%2$@”, na %3$@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” adicionada à Entrada na conta “%2$@” para %3$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задача «%1$@» добавлена во «Входящие» в учетной записи «%2$@» на %3$@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@”, “%2$@” hesabındaki Gelen Kutusu’na %3$@ için eklendi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已将“%1$@”添加到“%2$@”账户的收件箱，日期为%3$@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已將「%1$@」新增到「%2$@」帳號的收件匣，日期為 %3$@。"
           }
         }
       }

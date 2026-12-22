@@ -1,4 +1,4 @@
-<!-- keywords: toegankelijkheid, voiceover, dynamische tekst, grote tekst, lettergrootte, contrast, verminder beweging, kleur, volledige toetsenbordtoegang, a11y -->
+<!-- keywords: toegankelijkheid, voiceover, dynamische tekst, grote tekst, lettergrootte, contrast, verminder beweging, kleur, weergave, volledige toetsenbordtoegang, a11y -->
 
 # Toegankelijkheid
 

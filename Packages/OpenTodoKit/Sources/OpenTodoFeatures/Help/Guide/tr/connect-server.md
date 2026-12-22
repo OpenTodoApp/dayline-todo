@@ -4,7 +4,7 @@
 
 İki şeye ihtiyacınız var: OpenTodo’yu tarayıcıda açtığınız adres ve OpenTodo web uygulamasından bir API belirteci.
 
-Uçtan uca şifreleme kullanıyorsanız giriş yapmadan önce [Aygıtınızdan neler çıkar](privacy.md) makalesini okuyun. Şifreli metinle çalışmak için OpenTodo web uygulamasını kullanın.
+Uçtan uca şifreleme kullanıyorsanız giriş yapmadan önce [Aygıtınızdan neler çıkar](privacy.md) makalesini okuyun. Makale, sürüm 1.0’ı ve geliştirme aşamasındaki sürüm 1.1 için planlananları anlatır. Sürüm 1.0’da şifreli metinle çalışmak için OpenTodo web uygulamasını kullanın.
 
 ## Belirteç oluşturun
 
@@ -34,6 +34,14 @@ Dayline korumayı fark eder ve nasıl geçileceğini sorar. **Tarayıcıda Devam
 Yalnızca seçili sunucu size bildirim gönderebilir. Diğer sunucularınızın hatırlatıcıları duraklatılır. Bir sunucuyu yeniden seçtiğinizde, ertelenenler dahil, zamanı henüz gelmemiş hatırlatıcıları devam eder. Zamanı geçmiş olanlar sessiz kalır.
 
 Her sunucuya kendi istediğiniz adı verebilirsiniz. Bu adlar bu aygıtta kalır ve sunucuda hiçbir şeyi değiştirmez.
+
+“Birleşik Listeler” birden fazla sunucudaki görevleri bir arada gösterir. Kenar çubuğundan ya da Dayline sekmeleri gösterdiğinde “Projeler”den açın. En az iki sunucu gerekir ve seçili hesap şifreleme kullanmamalıdır. Şifreli hesaplar burada hiçbir zaman görünmez. Bir sunucu yeniden giriş istiyorsa, onu seçip yeniden giriş yapana kadar görevleri gizli kalır.
+
+“Gelen Kutusu” veya “Yaklaşan” gibi bir liste seçin ya da bir görev arayın. “Yeni Görünüm”, seçtiğiniz çalışma alanlarını kendi verdiğiniz bir adla kaydeder. Bu görünümü kullanırken listeler ve arama yalnızca o çalışma alanlarını kapsar. Görünümler bu aygıtta kalır.
+
+Seçili olmayan sunucular, son eşzamanlama zamanıyla birlikte “Yerel kopya” olarak gösterilir. “Yenile” bu kopyaları yeniden okur ama sunuculara bağlanmaz. Başka bir sunucudaki görevi açtığınızda tüm pencereler o sunucuya geçer ve o sunucu eşzamanlanır.
+
+Görev eklemek için “Yeni Görev”i, ardından sunucuyu ve çalışma alanını seçin. Bir varsayılan belirlediyseniz veya yalnızca bir çalışma alanı gösteriliyorsa Hızlı Ekle doğrudan orada açılır. Başka bir sunucuya eklemek de tüm pencereleri değiştirir. Yazmaya başlamadan önce üstteki sunucuyu ve çalışma alanını kontrol edin. Bunları yalnızca Hızlı Ekle boşken değiştirebilirsiniz.
 
 ## Çıkış yapın
 

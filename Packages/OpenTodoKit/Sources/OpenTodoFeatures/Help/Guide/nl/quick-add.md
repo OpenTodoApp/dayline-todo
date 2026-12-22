@@ -12,6 +12,8 @@ Typ een taak zoals je haar zou zeggen. Dayline vindt de datum, tijd, prioriteit,
 
 Waar je begint, maakt uit. In een project komt de taak in dat project. **Vandaag** en **Binnenkort** stellen de dag in. Al het andere gaat naar de **Inbox**.
 
+Heb je meerdere servers toegevoegd en is je huidige account niet versleuteld, dan toont een menu bovenaan Snel toevoegen de server en werkruimte voor de taak. Controleer dit voordat je typt. Je kunt het alleen wijzigen zolang Snel toevoegen leeg is. Kies je een andere server, dan schakelt Dayline daarnaar over.
+
 ## Woorden die Dayline begrijpt
 
 | Wat je wilt | Wat je typt |
@@ -32,6 +34,6 @@ Herkende woorden verschijnen als chips. Verwijder een chip om de woorden als gew
 Past een naam bij meerdere projecten, dan meldt Dayline dat en gokt het niet. Typ meer van de naam.
 
 > [!NOTE]
-> Een onvoltooide taak wordt als concept bewaard, ook als je Dayline stopt. Ze wordt weer geopend wanneer je de volgende keer een taak toevoegt.
+> Een onvoltooide taak wordt als concept bewaard en wordt weer geopend wanneer je de volgende keer een taak toevoegt, ook nadat je Dayline hebt gestopt. Versleutelde accounts in versie 1.1, die in ontwikkeling is, vormen een uitzondering. Hun nieuwe concepten blijven alleen in het geheugen en gaan verloren wanneer de sessie eindigt, bijvoorbeeld wanneer je Dayline stopt.
 
 Herkenning kun je uitschakelen onder **Instellingen** › **Snel toevoegen** met **Herken datums, prioriteiten en #projecten**. [Wat je apparaat verlaat](privacy.md) legt uit wie de tekst leest. Bij serverherkenning wordt de tekst tijdens het typen naar je server gestuurd. Anders blijft de tekst op dit apparaat totdat je opslaat.

@@ -65,7 +65,11 @@ struct PhoneShell: View {
     @State private var presentations: PresentationTracker
     /// What the lists beside the open task and the menu bar do.
     @State private var commands: ShellCommands
-    @SceneStorage("phone.navigation") private var storedNavigation = Data()
+    /// What the window shows again after a relaunch. Read and written through
+    /// ``storedNavigation`` and ``store(_:)``.
+    @SceneStorage("phone.navigation") private var sceneNavigation = Data()
+    /// Takes the place of the scene's storage in the tests, whose windows have no SwiftUI scene.
+    private let navigationStore: Binding<Data>?
     /// The user's choice to show the sidebar, per window.
     @SceneStorage("phone.sidebar") private var prefersSidebar = true
 
@@ -76,11 +80,14 @@ struct PhoneShell: View {
     @Environment(\.supportsMultipleWindows) private var supportsMultipleWindows
     @Environment(SignInGateModel.self) private var gate: SignInGateModel?
     @Environment(OnboardingModel.self) private var onboarding: OnboardingModel?
+    @Environment(\.serverAccounts) private var serverAccounts
+    @Environment(\.takesRequests) private var takesRequests
 
     init(
         repository: any Repository, owner: RouteOwner = .fixtures, undoScope: RepositoryUndoScope? = nil,
-        editDrafts: TaskEditDraftStore? = nil
+        editDrafts: TaskEditDraftStore? = nil, navigationStore: Binding<Data>? = nil
     ) {
+        self.navigationStore = navigationStore
         let lists = TaskLists(
             repository: repository, owner: owner, editDrafts: editDrafts,
             toastDuration: TransientUIDuration.undoForLaunch)
@@ -108,8 +115,13 @@ struct PhoneShell: View {
                 layout.opensReminderTasks(openTask)
                     .reviewsReminderMoves(in: lists, isBlocked: isShowingSettings || quickAdd.isPresented)
             } else {
-                // One frame, so every tab starts from the restored state.
-                Color.clear.onAppear(perform: restore)
+                // Let the window register the new content before deciding who takes
+                // a waiting link. A second window can finish opening first.
+                Color.clear.task(id: takesRequests) {
+                    await Task.yield()
+                    guard !Task.isCancelled, !hasRestored else { return }
+                    restore()
+                }
             }
         }
         .quickAddSheet(quickAdd)
@@ -160,11 +172,11 @@ struct PhoneShell: View {
         // Signing out forgets the window's last search and where it was: the sign-in
         // flow replaces the shell, which clears what it stored as it goes.
         .onDisappear {
-            if let gate, gate.account == nil { storedNavigation = Data() }
+            if let gate, gate.account == nil { store(Data()) }
         }
         .onChange(of: navigation) { old, state in
             if state.selection != .today || !state.paths.isEmpty { pendingStartProject = nil }
-            storedNavigation = state.encoded(for: lists.owner) ?? Data()
+            storeNavigation(state)
             if state.openTask != old.openTask {
                 commands.openTaskChanged(to: state.openTask)
                 continuity.follow(state.openTask)
@@ -218,6 +230,7 @@ struct PhoneShell: View {
         .taskFeedback(lists)
         // Outermost, so every sheet of the shell reports to it, and what those sheets present.
         .environment(\.presentationTracker, presentations)
+        .leavesRequestsWhileStandingIn()
     }
 
     private func registerQuickAddUndo() {
@@ -270,12 +283,14 @@ struct PhoneShell: View {
         }
         // Open Today, Open Inbox and a task picked in Spotlight (WP-50). Only once
         // restored, so the stored navigation never overwrites the request.
-        .takesOpenRequests { request in
-            isShowingSettings = false
-            pendingStartProject = nil
-            if case let .task(id) = request { noteRequest(id) }
-            navigation = navigation.opening(request)
-        }
+        .takesOpenRequests(openRequest)
+    }
+
+    private func openRequest(_ request: OpenRequest) {
+        isShowingSettings = false
+        pendingStartProject = nil
+        if case let .task(id) = request { noteRequest(id) }
+        navigation = navigation.opening(request)
     }
 
     private var accessory: PhoneAccessory {
@@ -378,6 +393,31 @@ struct PhoneShell: View {
 
     // MARK: - Navigation state
 
+    private var storedNavigation: Data { navigationStore?.wrappedValue ?? sceneNavigation }
+
+    private func store(_ data: Data) {
+        if let navigationStore { navigationStore.wrappedValue = data } else { sceneNavigation = data }
+    }
+
+    private var sceneExposure: AccountContentExposure {
+        serverAccounts?.sceneExposure(for: lists) ?? .allowed
+    }
+
+    /// The window's storage outlives this content: after a change of account it is the next
+    /// account's (issue #54). So only content of the open account writes to it.
+    private func storeNavigation(_ state: NavigationState) {
+        if showsOpenAccount { store(state.encoded(for: lists.owner, exposure: sceneExposure) ?? Data()) }
+    }
+
+    /// Whether this content's account is the open one: not one that is on its way out of the
+    /// window, and not what stands in until the account's data is open
+    /// (``RouteOwner/standsInForAccount(of:)``). Always without accounts (previews, tests).
+    private var showsOpenAccount: Bool {
+        guard !lists.owner.standsInForAccount(of: gate) else { return false }
+        guard let serverAccounts else { return true }
+        return serverAccounts.repository as AnyObject === lists.repository as AnyObject
+    }
+
     /// A tapped reminder notification (issue #156): the task's detail on top of the open
     /// tab, unless it is already there.
     private func openTask(_ id: TaskID) {
@@ -429,11 +469,16 @@ struct PhoneShell: View {
         } else if !resetsNavigation {
             // Projects, tasks and labels come back only for the owner that stored them
             // (issue #54): another account's object with the same ID is never opened.
-            navigation = NavigationState.decoded(from: storedNavigation, for: lists.owner)
+            navigation = NavigationState.decoded(from: storedNavigation, for: lists.owner, exposure: sceneExposure)
+        }
+        enterWorkspace()
+        // Start the split view with its final columns. Delivering this in the first
+        // layout's onAppear can let its initial sidebar state close the new inspector.
+        if takesRequests, showsOpenAccount, let request = AppIntentBridge.shared.takeOpenRequest(for: lists.owner) {
+            openRequest(request)
         }
         // Another owner's search text is gone from the window now, not at the next change.
-        storedNavigation = navigation.encoded(for: lists.owner) ?? Data()
-        enterWorkspace()
+        storeNavigation(navigation)
         lists.search.query = navigation.searchQuery
         commands.attach(navigation: $navigation, openWindow: openWindow)
         hasRestored = true

@@ -96,15 +96,18 @@ struct SubtaskSuggestionsModelTests {
     @Test("Stopping keeps the text and drops an answer that arrives later")
     func cancel() async throws {
         let (gate, open) = AsyncStream.makeStream(of: Void.self)
+        let (started, start) = AsyncStream.makeStream(of: Void.self)
         let (model, _) = try await suggestions(
             Self.english,
             generator: SubtaskStepGenerator(unavailable: { _ in nil }) { _ in
+                start.yield()
                 // Ignores the cancellation, as a model may.
                 await Task.detached { for await _ in gate { break } }.value
                 return [SuggestedStep(title: "Order gravel", source: "Order gravel")]
             })
         let run = try #require(model.suggest())
         #expect(model.stage == .suggesting)
+        for await _ in started { break }
         model.cancelSuggesting()
         #expect(model.stage == .text)
         open.yield()
@@ -115,6 +118,87 @@ struct SubtaskSuggestionsModelTests {
         await model.suggest(usingModel: false)?.value
         #expect(model.proposals.count == 3)
         #expect(model.notice == nil, "Lines were asked for")
+    }
+
+    @Test("Stopping before the run begins never asks the model, and both drafts stay")
+    func stopAtOnce() async throws {
+        let calls = Mutex(0)
+        let (model, _) = try await suggestions(
+            "Original notes", title: "Garden",
+            generator: SubtaskStepGenerator(unavailable: { _ in nil }) { _ in
+                calls.withLock { $0 += 1 }
+                return []
+            })
+        model.text = "Buy roses"
+        model.choose(.title)
+        model.text = "Garden shed"
+        let run = try #require(model.suggest())
+        model.choose(.notes)
+        #expect(model.choice == .title, "The text can't be switched under a run")
+        model.cancelSuggesting()
+        await run.value
+        #expect(calls.withLock { $0 } == 0)
+        #expect(model.stage == .text)
+        #expect(model.text == "Garden shed")
+        model.choose(.notes)
+        #expect(model.text == "Buy roses")
+    }
+
+    @Test("Stopping Try Again goes back to the listed steps, with their edits and IDs")
+    func stopTryAgain() async throws {
+        let (gate, open) = AsyncStream.makeStream(of: Void.self)
+        let (started, start) = AsyncStream.makeStream(of: Void.self)
+        let calls = Mutex(0)
+        let (model, _) = try await suggestions(
+            Self.english,
+            generator: SubtaskStepGenerator(unavailable: { _ in nil }) { _ in
+                let call = calls.withLock { calls in
+                    calls += 1
+                    return calls
+                }
+                if call == 1 { throw AppError.timeout() }
+                start.yield()
+                await Task.detached { for await _ in gate { break } }.value
+                return [SuggestedStep(title: "Order the gravel", source: "Order gravel")]
+            })
+        await model.suggest()?.value
+        model.setTitle("Clear the old bed", of: model.proposals[0].id)
+        model.setSelected(false, of: model.proposals[1].id)
+        let reviewed = model.proposals
+
+        let run = try #require(model.suggest())
+        #expect(model.stage == .suggesting)
+        #expect(model.hasWork, "A swipe can't drop the steps meanwhile")
+        #expect(!model.canAdd)
+        for await _ in started { break }
+        model.cancelSuggesting()
+        #expect(model.stage == .review)
+        #expect(model.proposals == reviewed)
+        #expect(model.reviewStart == .failure)
+        open.yield()
+        await run.value
+        #expect(model.stage == .review)
+        #expect(model.proposals == reviewed, "The late answer is dropped")
+        #expect(model.reviewedText == Self.english)
+        #expect(await model.add())
+        let added = Array(try await subtasks().map(\.id).suffix(2))
+        #expect(added == [reviewed[0].id, reviewed[2].id])
+    }
+
+    @Test("When Try Again fails too, the edited steps stay with their IDs")
+    func tryAgainFails() async throws {
+        let (model, _) = try await suggestions(
+            Self.german,
+            generator: SubtaskStepGenerator(unavailable: { _ in nil }) { _ in throw AppError.timeout() })
+        await model.suggest()?.value
+        model.setTitle("Hochbeet räumen", of: model.proposals[0].id)
+        let own = try #require(model.addStep())
+        model.setTitle("Schubkarre leihen", of: own)
+        let reviewed = model.proposals
+        await model.suggest()?.value
+        #expect(model.stage == .review)
+        #expect(model.notice == .failed)
+        #expect(model.proposals == reviewed)
     }
 
     @Test("Notes come first, the title is the other choice, and encrypted text is never offered")
@@ -155,6 +239,22 @@ struct SubtaskSuggestionsModelTests {
         #expect(!model.canSuggest)
         model.text = "Garden"
         #expect(!model.hasWork)
+    }
+
+    @Test("Drafts belong to one sheet: another one starts from the task's own texts")
+    func draftsEndWithTheSheet() async throws {
+        let before = await repository.allTasks()
+        let (first, _) = try await suggestions("Original notes", title: "Garden")
+        first.text = "Buy roses"
+        first.choose(.title)
+        first.text = "Garden shed"
+        let (second, _) = try await suggestions("Original notes", title: "Garden")
+        #expect(second.text == "Original notes")
+        second.choose(.title)
+        #expect(second.text == "Garden")
+        #expect(!second.hasWork)
+        #expect(await repository.allTasks() == before)
+        #expect(await repository.pendingCommands().isEmpty)
     }
 
     @Test("Edited text keeps the sheet from being swiped away; the untouched copy doesn't")
@@ -274,6 +374,25 @@ struct SubtaskSuggestionsModelTests {
         #expect(try await subtasks().count == before.count + 2)
     }
 
+    @Test("After a failed Add no Try Again can replace the steps that are left")
+    func failedAddKeepsSteps() async throws {
+        let before = try await subtasks()
+        let (model, _) = try await suggestions(
+            Self.english,
+            generator: SubtaskStepGenerator(unavailable: { _ in nil }) { _ in throw AppError.timeout() })
+        await model.suggest()?.value
+        #expect(model.notice == .failed)
+        let ids = model.proposals.map(\.id)
+        await repository.setFailure(.throwingOnce(.timeout()))
+        #expect(await model.add() == false)
+        #expect(model.problem == .notStored(added: 2, failed: 1))
+        #expect(model.notice == nil)
+        #expect(model.proposals.map(\.id) == [ids[0]])
+        #expect(await model.add())
+        let added = try await subtasks().dropFirst(before.count).map(\.id)
+        #expect(Set(added) == Set(ids))
+    }
+
     // MARK: Checks before a write
 
     @Test("Nothing is added to a task that was deleted, completed or made read-only meanwhile")
@@ -313,6 +432,25 @@ struct SubtaskSuggestionsModelTests {
         #expect(try await subtasks().isEmpty)
         #expect(await model.add())
         #expect(try await subtasks().map(\.projectID) == [P.work.en, P.work.en, P.work.en])
+    }
+
+    @Test("A copy in a shared project takes the steps with the same IDs, after asking again")
+    func movedIntoSharedProject() async throws {
+        await repository.setTeam(
+            Team(me: "me", memberships: [ProjectMembership(projectID: P.work.en, role: .editor, ownerID: "alex")]))
+        let (model, _) = try await suggestions(Self.english)
+        await model.suggest()?.value
+        let ids = model.proposals.map(\.id)
+        let task = try #require(await repository.task(parentID))
+        try await repository.perform(try #require(Command.move(task, toProject: P.work.en)))
+        let copy = try #require(await repository.replacement(of: parentID))
+        #expect(await model.add() == false)
+        #expect(model.problem == .taskMoved)
+        #expect(model.proposals.map(\.id) == ids)
+        #expect(await model.add())
+        let added = try await repository.currentSubtasks(of: copy).filter { ids.contains($0.id) }
+        #expect(added.map(\.id) == ids)
+        #expect(added.allSatisfy { $0.projectID == P.work.en })
     }
 
     @Test("A subtask added elsewhere meanwhile is not added twice")

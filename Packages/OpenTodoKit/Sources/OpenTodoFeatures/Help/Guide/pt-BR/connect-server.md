@@ -4,7 +4,7 @@
 
 Você precisa de duas coisas: o endereço que você usa para abrir o OpenTodo no navegador e um token de API do app web do OpenTodo.
 
-Se você usa criptografia de ponta a ponta, leia [O que sai do seu dispositivo](privacy.md) antes de iniciar sessão. Use o app web do OpenTodo para trabalhar com texto criptografado.
+Se você usa criptografia de ponta a ponta, leia [O que sai do seu dispositivo](privacy.md) antes de iniciar sessão. O artigo descreve a versão 1.0 e o que está previsto para a versão 1.1, que está em desenvolvimento. Na versão 1.0, use o app web do OpenTodo para trabalhar com texto criptografado.
 
 ## Crie um token
 
@@ -34,6 +34,14 @@ Em **Ajustes** › **Conta e Servidor**, escolha “Adicionar Servidor” e inic
 Só o servidor selecionado pode enviar notificações. Os lembretes dos outros servidores ficam em pausa. Quando você seleciona um servidor de novo, os lembretes dele que ainda estão por vir são retomados, inclusive os adiados. Os que já passaram ficam em silêncio.
 
 Você pode dar a cada servidor um nome próprio. Esses nomes ficam neste dispositivo e não mudam nada no servidor.
+
+“Listas Combinadas” mostra juntas as tarefas de vários servidores. Abra pela barra lateral ou, quando o Dayline mostra abas, por “Projetos”. Você precisa de pelo menos dois servidores, e a conta selecionada não pode usar criptografia. Contas criptografadas nunca aparecem. Se um servidor exigir um novo início de sessão, as tarefas dele ficam ocultas até você selecioná-lo e iniciar sessão novamente.
+
+Escolha uma lista, como “Entrada” ou “Próximas”, ou busque uma tarefa. “Nova Visualização” salva uma seleção de espaços de trabalho com o nome que você quiser. Enquanto essa visualização estiver selecionada, as listas e a busca abrangem só esses espaços de trabalho. As visualizações ficam neste dispositivo.
+
+Os servidores não selecionados aparecem como “Cópia local” com o horário da última sincronização. “Atualizar” lê essas cópias de novo, mas não se conecta aos servidores. Quando você abre uma tarefa de outro servidor, todas as janelas mudam para esse servidor, que então é sincronizado.
+
+Para adicionar uma tarefa, escolha “Nova Tarefa” e depois um servidor e um espaço de trabalho. Se você definiu um destino padrão ou se só um espaço de trabalho é mostrado, a Adição Rápida abre direto nele. Adicionar em outro servidor também muda todas as janelas. Antes de digitar, confira o servidor e o espaço de trabalho na parte superior. Você só pode mudá-los enquanto a Adição Rápida estiver vazia.
 
 ## Saia
 

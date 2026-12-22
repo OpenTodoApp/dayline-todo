@@ -35,6 +35,15 @@ Notes, labels, assignees and server addresses are not sent.
 
 **Compatibility.** The schema version stays 2. An older Watch ignores the field. An older iPhone does not send it. A list kind this build does not know is skipped, and lists that can't be read don't cost the Watch its Today.
 
+**Repeating tasks (#10).** A repeating task keeps its ID when it moves on, so the ID alone doesn't say which occurrence was completed. Two more optional fields say it, for Today and for the lists:
+
+| Message | Field | Content |
+|---|---|---|
+| Row of a snapshot | `isRepeating` | `true` for a repeating task, otherwise missing |
+| Complete, Mark as not done | `shown` | `due`, the date the row showed, and its `isRepeating` |
+
+A Watch or iPhone app without these fields ignores them. What happens to a change then is under [Changes and reconnecting](#changes-and-reconnecting).
+
 ## Limits
 
 - 3 projects, 25 rows per list, 5 of them completed on the Watch that day.
@@ -51,6 +60,10 @@ Notes, labels, assignees and server addresses are not sent.
 ## Changes and reconnecting
 
 - Completing a listed task uses the same durable queue as Today, with the same command IDs and account keys. Out of range the row reads "Saved on Watch". The iPhone applies each ID once.
+- Completing a repeating task is for the date its row showed, however late the change arrives and also after a relaunch of either app. If the task stands on another date by then, because it was completed, skipped or moved elsewhere, the iPhone refuses the change and completes nothing. The same holds if the task no longer repeats, or if the iPhone has to move it off a date that is already done. The next occurrence never reads as completed or as "Saved on Watch" because of an earlier one.
+- Mark as not done reopens the occurrence the row showed, not the one completed last.
+- If the row didn't say that the task repeats (an older iPhone app, or the rule came later), the iPhone looks whether it repeats now. A task that doesn't repeat is completed although its date changed.
+- A change without `shown` comes from an older Watch app, waited in its queue before the update, or belongs to a task without a due date. For it only the earlier check applies: more than a minute after the tap, a completion is refused if the due date changed since.
 - The snapshot after a change waits up to two seconds until all lists show it, so a completed row does not turn back for a moment. A relaunched iPhone app waits just as long for its lists before it sends the first snapshot.
 - A row completed on the Watch stays, completed, for the rest of the day, or until the task is open again. The iPhone keeps these rows in memory: if its app is restarted, they leave the lists.
 - A dictated task without a date is in the Watch's Inbox at once. When the iPhone's Inbox has it, that copy takes its place (same task ID).
@@ -75,4 +88,5 @@ Eight additional AX3 snapshots cover a long project name. In English the symbol 
 | Next 7 Days | [English](../Tests/__Snapshots__/WatchScreenSnapshotTests/nextSevenDays.40mm-default-en.png) | [German](../Tests/__Snapshots__/WatchScreenSnapshotTests/nextSevenDays.40mm-ax3-de.png) | [English](../Tests/__Snapshots__/WatchScreenSnapshotTests/nextSevenDays.40mm-alwaysOn-en.png) |
 
 - `WatchListsTests` in `OpenTodoWatchBridgeTests`: wire format, limits, privacy, queue, bridge. `WatchListsLimitTests` next to it: the byte limit leaves out exactly what encoding again after every row did, on lists from fixed seeds. `WatchSnapshotLimitTests` compares the complete snapshot with the original row-by-row cut at the 60 KiB boundary and checks the encoding count. `WatchListsFeedTests` in `OpenTodoFeaturesTests`: workspace, favorites, live changes. `WatchListsTests` in `OpenTodoWatchTests`: navigation, model, complications, and the layout of a row in the choice of lists.
+- `WatchOccurrenceTests` in `OpenTodoWatchBridgeTests` (three suites) and `LiveWatchReceiptTests` in `OpenTodoRepositoryTests`: a change to a repeating task stays with the date shown, through late and repeated delivery, relaunches, a lost reply and older apps.
 - Previews in `Watch/Lists/WatchListsView.swift` use the fictional fixtures: 40 mm, German at AX3 (also with long project names), Always On, an old snapshot, empty. The Debug prototype (`--prototype`) has the lists too.

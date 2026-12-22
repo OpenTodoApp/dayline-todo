@@ -319,7 +319,7 @@ extension Command {
 
 /// `base`, whose first read runs `change` before it answers: the account changes while an
 /// intent waits for the local copy.
-private final class InterruptedRepository: Repository {
+final class InterruptedRepository: Repository {
     private let base: FixtureRepository
     private let change: @MainActor () -> Void
 

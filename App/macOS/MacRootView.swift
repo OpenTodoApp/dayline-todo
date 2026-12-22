@@ -213,8 +213,8 @@ struct MacShell: View {
             .accessibilityLabel(title)
             // "Completed: Buy milk" with Undo at the bottom of the window (issue #410).
             .macUndoStatus(lists.undo) { [undoRegistrar] step in undoRegistrar.undo(step) }
-            .navigationTitle(title)
-            .navigationSubtitle(subtitle)
+            .navigationTitle(windowTitle)
+            .navigationSubtitle(restrictWindowTitle ? Text(verbatim: "") : subtitle)
             .inspector(isPresented: $inspectorColumn) {
                 MacInspector(
                     lists: lists,
@@ -462,6 +462,15 @@ struct MacShell: View {
     // MARK: - State
 
     private var isSearching: Bool { !lists.search.trimmedQuery.isEmpty }
+
+    private var restrictWindowTitle: Bool { serverAccounts?.sceneExposure(for: lists) == .restricted }
+
+    private var windowTitle: Text {
+        if restrictWindowTitle, !isSearching, case .project = sidebarSelection {
+            return Text("Project", tableName: "Mac")
+        }
+        return title
+    }
 
     private var title: Text {
         if isSearching { return Text("Search", tableName: "Mac") }

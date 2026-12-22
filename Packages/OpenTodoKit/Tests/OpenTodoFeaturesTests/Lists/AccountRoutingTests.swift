@@ -154,6 +154,23 @@ struct AccountRoutingTests {
         #expect(NavigationState.decoded(from: state.encoded(for: .demo), for: .demo) == state)
     }
 
+    @Test("A restricted scene neither stores a search nor restores one from before encryption")
+    func restrictedSearch() throws {
+        var live = navigation
+        live.searchQuery = "private-search-sentinel"
+        var routes = live
+        routes.searchQuery = ""
+        let old = try #require(live.encoded(for: ownerA, exposure: .allowed))
+        let current = try #require(live.encoded(for: ownerA, exposure: .restricted))
+        let marker = Data(live.searchQuery.utf8)
+        #expect(old.range(of: marker) != nil)
+        #expect(current.range(of: marker) == nil)
+        #expect(NavigationState.decoded(from: old, for: ownerA, exposure: .restricted) == routes)
+        #expect(NavigationState.decoded(from: current, for: ownerA) == routes)
+        #expect(NavigationState.decoded(from: current, for: ownerB) == routes.withoutObjectRoutes)
+        #expect(live.searchQuery == "private-search-sentinel")
+    }
+
     @Test("Another owner's navigation keeps the tab but clears search text, projects, tasks and labels")
     func navigationOfAnotherOwner() {
         let restored = NavigationState.decoded(from: navigation.encoded(for: ownerA), for: ownerB)

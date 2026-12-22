@@ -120,6 +120,9 @@ public final class TaskDetailModel {
     /// Follows the sections of ``sectionsProjectID`` while ``run()`` runs.
     @ObservationIgnored private var sectionsObserver: Task<Void, Never>?
     @ObservationIgnored private var sectionsProjectID: ProjectID?
+    /// The projects of the tasks above the task, as of its last snapshot
+    /// (``offersSubtaskEntry(under:)``).
+    private var inheritedProjectIDs: Set<ProjectID> = []
     /// How many ``run()`` calls are in flight: the detail's and those of the screens
     /// pushed over it (issue #396).
     @ObservationIgnored private var runCount = 0
@@ -130,6 +133,9 @@ public final class TaskDetailModel {
     @ObservationIgnored private var hasAdoptedDrafts = false
     /// Out of ``subtaskDraft`` and not stored yet: still unsaved when the app ends now.
     @ObservationIgnored private var subtaskBeingAdded: TaskEditDraft.StartedSubtask?
+    /// A refusal can arrive after the next title has already been typed. Keep the two
+    /// drafts separate so that neither one replaces the other.
+    @ObservationIgnored private var deferredSubtasks: [String] = []
     /// Edits that were asked for and have not finished.
     @ObservationIgnored private var editsInProgress = 0
 
@@ -176,6 +182,16 @@ public final class TaskDetailModel {
     /// The checklist offers "Add subtask": the task is found and open. (A subtask added
     /// under a completed task would be kept out of every list at once.)
     public var canAddSubtask: Bool { phase == .loaded && task?.isCompleted == false }
+
+    /// Whether the detail shows both ways to add a subtask, "Add subtask" and "Suggest
+    /// Subtasks…". Not in a shared project of an encrypted account, also when the task only
+    /// inherits the project from a task above it: the repository refuses such a subtask
+    /// before it is queued (docs/subtask-suggestions.md, "Encrypted accounts").
+    public func offersSubtaskEntry(under privacy: IntegrationPrivacy) -> Bool {
+        guard canAddSubtask, !isReadOnly else { return false }
+        return privacy.encryption == .off
+            || !(isInSharedProject || inheritedProjectIDs.contains { team?.isShared($0) == true })
+    }
 
     /// The name of the task's project, `nil` without one.
     public var projectName: String? { projects.name(for: task?.projectID) }
@@ -659,14 +675,15 @@ public final class TaskDetailModel {
 
     /// Adds ``subtaskDraft`` as a new subtask at the end of the checklist, in the task's
     /// project and section, and empties the field for the next one. One undo step; undo
-    /// deletes the subtask again. A blank draft adds nothing. When the write fails, the
-    /// write failure offers Retry with the same subtask, so the field is emptied anyway.
+    /// deletes the subtask again. A blank draft adds nothing. Retry holds the same subtask
+    /// after a storage error. A refusal without Retry returns the title to the draft.
     /// - Returns: `true` when the subtask was stored.
     @discardableResult
     public func commitSubtask() async -> Bool {
         var stored = false
         await serially { [self] in
-            let title = Self.normalizedTitle(subtaskDraft)
+            let original = subtaskDraft
+            let title = Self.normalizedTitle(original)
             guard !title.isEmpty else {
                 subtaskDraft = ""
                 return
@@ -684,6 +701,17 @@ public final class TaskDetailModel {
             subtaskBeingAdded = TaskEditDraft.StartedSubtask(id: subtask.id, title: title)
             stored = await undo.perform(.create(id: .generate(), task: subtask), action: .subtaskAdded(title: title))
             subtaskBeingAdded = nil
+            if !stored, let failure = undo.failure, !failure.canRetry,
+                case let .perform(.create(_, refused), _) = failure.operation, refused.id == subtask.id
+            {
+                if subtaskDraft.isEmpty {
+                    subtaskDraft = original
+                } else {
+                    deferredSubtasks.append(title)
+                }
+            } else if stored, subtaskDraft.isEmpty, !deferredSubtasks.isEmpty {
+                subtaskDraft = deferredSubtasks.removeFirst()
+            }
         }
         return stored
     }
@@ -1055,7 +1083,8 @@ public final class TaskDetailModel {
 
     /// A subtask of this task whose write failed and can be retried.
     private var unstoredSubtask: TaskEditDraft.StartedSubtask? {
-        guard case let .perform(.create(_, subtask), _) = undo.failure?.operation, subtask.parentID == taskID
+        guard let failure = undo.failure, failure.canRetry,
+            case let .perform(.create(_, subtask), _) = failure.operation, subtask.parentID == taskID
         else { return nil }
         return TaskEditDraft.StartedSubtask(id: subtask.id, title: subtask.title)
     }
@@ -1201,8 +1230,24 @@ public final class TaskDetailModel {
                 return true
             }
             receive(found)
+            await readInheritedProjects(above: found)
         }
         return false
+    }
+
+    private func readInheritedProjects(above task: TaskItem?) async {
+        var projects: Set<ProjectID> = []
+        var seen: Set<TaskID> = []
+        var next = task?.parentID
+        while !Task.isCancelled, seen.count < 64, let id = next, seen.insert(id).inserted,
+            let parent = try? await repository.currentTask(id)
+        {
+            if let project = parent.projectID { projects.insert(project) }
+            next = parent.parentID
+        }
+        // A closed detail's reads end early and would forget them.
+        guard !Task.isCancelled, projects != inheritedProjectIDs else { return }
+        inheritedProjectIDs = projects
     }
 
     /// The task that took `id`'s place, while it is live.
@@ -1271,6 +1316,7 @@ extension TaskDetailModel: TaskEditor {
         var started = [unstoredSubtask].compactMap { $0 }
         if let subtaskBeingAdded, subtaskBeingAdded.id != unstoredSubtask?.id { started.append(subtaskBeingAdded) }
         draft.subtasks = (started.map(\.title) + [Self.normalizedTitle(subtaskDraft)]).filter { !$0.isEmpty }
+        draft.subtasks += deferredSubtasks
         draft.startedSubtasks = started.isEmpty ? nil : started
         return draft.isEmpty ? nil : draft
     }

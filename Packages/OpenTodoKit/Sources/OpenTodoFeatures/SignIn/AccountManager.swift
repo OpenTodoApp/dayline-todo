@@ -403,7 +403,9 @@ public final class AccountManager: Sendable {
     /// Settings › Copy Diagnostics; `nil` when every call worked.
     public var lastCredentialError: CredentialStoreError? { state.withLock { $0.lastCredentialError } }
 
-    /// The API client of `account` over `transport` (the app passes its pausable one).
+    /// The API client of `account` over `transport` (the app passes its pausable one). A
+    /// rejection of a credential that a sign-in replaced while the request was on its way is
+    /// not taken for one of the new credential (``RenewedCredentialTransport``).
     package func client(for account: StoredAccount, transport: any HTTPTransport) -> OpenTodoClient? {
         profileChange.lock()
         defer { profileChange.unlock() }
@@ -411,8 +413,10 @@ public final class AccountManager: Sendable {
             stored.account.server == account.account.server,
             let server = ServerConfiguration(baseURL: stored.account.server.url)
         else { return nil }
+        let auth = authProvider(for: account.id)
         return OpenTodoClient(
-            server: server, transport: transport, auth: authProvider(for: account.id), environment: environment)
+            server: server, transport: RenewedCredentialTransport(transport, auth: auth), auth: auth,
+            environment: environment)
     }
 
     /// Whether storing `result` would replace the current account (issue #154): it signed
@@ -973,10 +977,15 @@ public final class AccountManager: Sendable {
             let appError = LiveSignInService.appError(error)
             return AccountStatus(signInError: appError) == .tokenRejected ? .rejected : .undecided
         }
-        // Only when nothing else changed the account meanwhile.
-        guard state.withLock({ $0.list[account]?.status }) == .tokenRejected else { return .undecided }
-        setStatus(.active, of: account, because: .recheck)
-        return .accepted
+        // Only when nothing else changed the account meanwhile: another token that was stored
+        // and rejected while this one was checked stays rejected.
+        return profileChange.withLock {
+            guard state.withLock({ $0.list[account]?.status }) == .tokenRejected,
+                isInUse(token.value, by: auth, of: account)
+            else { return .undecided }
+            setStatus(.active, of: account, because: .recheck)
+            return .accepted
+        }
     }
 
     /// The Cloudflare Access login again for an account whose Access session ended, keeping
@@ -1009,7 +1018,11 @@ public final class AccountManager: Sendable {
     /// browser, `freshSession` uses a private browser session for this one login. When the
     /// user leaves the web view for the browser (``AccessLoginWebResult/continueInBrowser``),
     /// the login goes on there, and once it worked the account signs in there from then on.
-    /// - Returns: `false` when the user closed the login.
+    ///
+    /// **Only the account and the token the login was for.** When the account was removed or
+    /// its token renewed while the login was open or the server was asked, the answer says
+    /// nothing about what is stored now: nothing is marked, stored or thrown.
+    /// - Returns: `false` when the user closed the login, or when it no longer applies.
     public func reauthenticateAccess(_ account: AccountID, freshSession: Bool = false) async throws(AppError) -> Bool {
         guard let stored = state.withLock({ $0.list[account] }),
             !stored.account.server.usesHTTP,
@@ -1033,6 +1046,9 @@ public final class AccountManager: Sendable {
                 continue
             case let .failed(error): throw error
             }
+            // Removed while the login was open: a credential that is still to be deleted is
+            // not sent any more.
+            guard isStored(account, using: auth) else { return false }
             let token: (value: String, wasAccepted: Bool)
             switch tokenInUse(of: account, auth: auth) {
             case let .token(found):
@@ -1055,12 +1071,18 @@ public final class AccountManager: Sendable {
                 _ = try await check.me()
             } catch {
                 let appError = LiveSignInService.appError(error)
+                // Checked and marked in one step, so a renewal can't come in between.
+                let applies = profileChange.withLock {
+                    guard isInUse(token.value, by: auth, of: account) else { return false }
+                    if AccountStatus(signInError: appError) == .tokenRejected {
+                        setStatus(.tokenRejected, of: account, because: .accessLogin, error: appError)
+                    }
+                    return true
+                }
+                guard applies else { return false }
                 if !freshSession, value.revealedValue == ended, AccountStatus(signInError: appError) == .accessExpired {
                     freshSession = true
                     continue
-                }
-                if AccountStatus(signInError: appError) == .tokenRejected {
-                    setStatus(.tokenRejected, of: account, because: .accessLogin, error: appError)
                 }
                 throw appError
             }
@@ -1068,9 +1090,7 @@ public final class AccountManager: Sendable {
             guard let access = Self.storedAccess(.loginToken(value), acceptedAt: now) else { throw .contract() }
             // The account may have been removed while the browser or server was open.
             let applied = profileChange.withLock {
-                guard state.withLock({ $0.list[account] != nil && $0.auths[account] === auth }),
-                    auth.currentToken?.value == nil || auth.currentToken?.value == token.value
-                else { return false }
+                guard isInUse(token.value, by: auth, of: account) else { return false }
                 // A failed Keychain write still leaves the new credential usable in memory.
                 try? credentials.setCredential(access, .accessToken, for: account)
                 auth.updateAccess(access, adopting: token)
@@ -1080,6 +1100,19 @@ public final class AccountManager: Sendable {
             }
             return applied
         }
+    }
+
+    /// Whether `account` is still stored and `auth` still the provider its clients use:
+    /// `false` once it was removed.
+    private func isStored(_ account: AccountID, using auth: AccountAuth) -> Bool {
+        state.withLock { $0.list[account] != nil && $0.auths[account] === auth }
+    }
+
+    /// Whether what the server said about `token` is about `account` as it is now: it is
+    /// still stored, and its clients were not given another token meanwhile.
+    private func isInUse(_ token: String, by auth: AccountAuth, of account: AccountID) -> Bool {
+        guard isStored(account, using: auth) else { return false }
+        return auth.currentToken.map { $0.value == token } ?? true
     }
 
     /// The OpenTodo token of `account` for the Access re-login's check: the one its clients

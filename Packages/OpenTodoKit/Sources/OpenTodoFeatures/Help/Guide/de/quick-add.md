@@ -12,6 +12,8 @@ Schreibe eine Aufgabe so, wie du sie sagen würdest. Dayline erkennt Datum, Uhrz
 
 Es kommt darauf an, wo du beginnst. In einem Projekt landet die Aufgabe in diesem Projekt. **Heute** und **Demnächst** setzen den Tag. Alles andere kommt in den **Eingang**.
 
+Hast du mehrere Server hinzugefügt und ist dein aktuelles Konto nicht verschlüsselt, zeigt ein Menü oben in der Schnelleingabe den Server und den Arbeitsbereich für die Aufgabe. Prüfe es, bevor du schreibst. Ändern kannst du es nur, solange die Schnelleingabe leer ist. Wählst du dort ein anderes Ziel, wechselt Dayline bei Bedarf den Server.
+
 ## Was Dayline versteht
 
 | Was du willst | Was du schreibst |
@@ -32,6 +34,6 @@ Erkannte Wörter erscheinen als Chips. Entferne einen Chip, um seine Wörter als
 Passt ein Name zu mehreren Projekten, sagt Dayline das und rät nicht. Schreibe dann mehr vom Namen.
 
 > [!NOTE]
-> Eine angefangene Aufgabe bleibt als Entwurf erhalten, auch wenn du Dayline beendest. Sie öffnet sich wieder, wenn du das nächste Mal eine Aufgabe hinzufügst.
+> Beim nächsten Hinzufügen einer Aufgabe öffnet Dayline deinen letzten Entwurf wieder, auch nach einem Neustart. Für verschlüsselte Konten gilt in der kommenden Version 1.1 eine Ausnahme. Neue Entwürfe bleiben nur im Arbeitsspeicher und gehen am Ende der Sitzung verloren, etwa wenn du Dayline beendest.
 
 Die Erkennung schaltest du unter **Einstellungen** › **Schnelleingabe** mit **Daten, Prioritäten und #Projekte erkennen** aus. Wer den Text liest, steht unter [Was dein Gerät verlässt](privacy.md). Bei der Servererkennung wird dein Text während der Eingabe an deinen Server gesendet. Sonst bleibt er bis zum Sichern auf diesem Gerät.

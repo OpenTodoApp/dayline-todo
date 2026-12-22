@@ -345,3 +345,121 @@ extension AccountSessionServerWorkTests {
         #expect(accounts.fixture.transport.requests.isEmpty)
     }
 }
+
+extension AccountSessionServerWorkTests {
+    /// Seed the rows a sync would leave behind, without a creation command in either outbox.
+    private func seedRow(_ title: String, on account: StoredAccount, list: CombinedTaskList) async throws {
+        let today = CalendarDay(Date(), in: .current)
+        var row = TaskItem(id: Self.task, title: title, createdAt: testNow)
+        switch list {
+        case .today: row.due = .allDay(today.adding(days: -1))
+        case .upcoming: row.due = .allDay(today.adding(days: 3))
+        case .assigned:
+            row.projectID = Self.project
+            row.assigneeID = "user-1"
+        case .inbox, .search: break
+        }
+        let item = row
+        let project = Project(id: Self.project, name: "Shared")
+        let store = try LiveRepository.openStore(at: #require(accounts.manager().databaseURL(for: account.id)))
+        try await store.write { tx in
+            try tx.upsertProject(project)
+            try tx.upsertTask(item)
+        }
+        try store.closeForUpgrade()
+    }
+
+    @Test(
+        "Opening a cached row, editing, completing and undoing affects only the originating server",
+        arguments: [CombinedTaskList.inbox, .today, .upcoming, .assigned, .search("Workshop")])
+    func combinedTaskActions(list: CombinedTaskList) async throws {
+        defer { accounts.cleanUp() }
+        var first = AccountSessionServersTests.resultA()
+        var second = AccountSessionServersTests.resultB()
+        first.account.encryptionEnabled = false
+        second.account.encryptionEnabled = false
+        let a = accounts.manager().store(first).account
+        let session = accounts.launchOnDisk()
+        try await seedRow("Workshop Alpha", on: a, list: list)
+        try await session.addServer(second)
+        await session.waitUntilOpened()
+        let b = try #require(session.account)
+        try await seedRow("Workshop Beta", on: b, list: list)
+        let untouched = try await stored(live(session))
+
+        var results: [RouteOwner: CombinedServer] = [:]
+        let observation = Task {
+            await session.followCombinedLists(list, servers: [a, b]) { results[$0] = $1 }
+        }
+        defer { observation.cancel() }
+        try #require(await eventually { results.count == 2 })
+        observation.cancel()
+        await observation.value
+        let alpha = try #require(results[.account(a.id)])
+        let beta = try #require(results[.account(b.id)])
+        #expect(!alpha.isLive && beta.isLive)
+        #expect(beta.sources.first?.tasks.map(\.title) == ["Workshop Beta"])
+        let source = try #require(alpha.sources.first)
+        #expect(source.tasks.map(\.title) == ["Workshop Alpha"])
+        let row = try #require(source.tasks.first)
+        try #require(row.id == untouched.id)
+        try #require(session.account?.id == b.id)
+        guard case let .account(destination) = source.id.owner else {
+            Issue.record("A combined row must identify an account")
+            return
+        }
+
+        // Resolve the row through the newly opened repository, as the detail screen does.
+        try await open(destination, in: session)
+        let repository = try live(session)
+        let lists = TaskLists(repository: repository, owner: source.id.owner)
+        let detail = lists.detailModel(row.id)
+        let detailRun = Task { await detail.run() }
+        defer { detailRun.cancel() }
+        try #require(await eventually { detail.phase == .loaded })
+        try #require(detail.titleDraft == row.title)
+        detail.titleDraft = "Workshop revised"
+        if list == .assigned {
+            // The account loses its editor role while the title field is active. The
+            // screen still has the old permissions, so the write itself must check.
+            let store = try LiveRepository.openStore(at: #require(accounts.manager().databaseURL(for: a.id)))
+            func changeRole(to role: ProjectRole) async throws {
+                let membership = ProjectMembership(projectID: Self.project, role: role, ownerID: "other")
+                let data = try JSONEncoder().encode([membership])
+                try await store.write { try $0.setSyncMetadata(data, for: "memberships") }
+            }
+            try await changeRole(to: .viewer)
+            await detail.commitTitle()
+            await detail.toggleCompletion()
+            #expect(detail.titleDraft == "Workshop revised")
+            #expect(try await stored(repository).title == "Workshop Alpha")
+            #expect(try await !stored(repository).isCompleted)
+            #expect(try await repository.unsentChangeCount() == 0)
+            try await changeRole(to: .editor)
+            try store.closeForUpgrade()
+        }
+        await detail.commitTitle()
+        await detail.commitTitle()
+        #expect(try await stored(repository).title == "Workshop revised")
+        #expect(try await repository.unsentChangeCount() == 1)
+        await detail.toggleCompletion()
+        #expect(try await stored(repository).isCompleted)
+        await lists.undo.undo()
+        #expect(try await !stored(repository).isCompleted)
+        #expect(try await repository.unsentChangeCount() == 1)
+        detailRun.cancel()
+        await detailRun.value
+
+        try await open(b.id, in: session)
+        let next = accounts.launchOnDisk()
+        try #require(next.account?.id == b.id)
+        #expect(try await stored(live(next)) == untouched)
+        #expect(try await live(next).unsentChangeCount() == 0)
+        try await open(a.id, in: next)
+        let saved = try await stored(live(next))
+        #expect(saved.title == "Workshop revised")
+        #expect(!saved.isCompleted)
+        #expect(try await live(next).unsentChangeCount() == 1)
+        #expect(accounts.fixture.transport.requests.isEmpty)
+    }
+}

@@ -1,4 +1,4 @@
-<!-- keywords: erişilebilirlik, voiceover, dinamik yazı, büyük metin, yazı boyutu, karşıtlık, hareketi azalt, renk, tam klavye erişimi, a11y -->
+<!-- keywords: erişilebilirlik, voiceover, dinamik yazı, büyük metin, yazı boyutu, karşıtlık, hareketi azalt, renk, görünüm, tam klavye erişimi, a11y -->
 
 # Erişilebilirlik
 

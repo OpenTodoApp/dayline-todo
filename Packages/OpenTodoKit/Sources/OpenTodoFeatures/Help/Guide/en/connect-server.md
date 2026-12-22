@@ -4,7 +4,7 @@
 
 You need two things: the address you use to open OpenTodo in a browser, and an API token from the OpenTodo web app.
 
-If you use end-to-end encryption, read [What leaves your device](privacy.md) before signing in. Use the OpenTodo web app to work with encrypted text.
+If you use end-to-end encryption, read [What leaves your device](privacy.md) before signing in. It covers version 1.0 and what's planned for version 1.1, which is in development. In version 1.0, use the OpenTodo web app to work with encrypted text.
 
 ## Create a token
 
@@ -34,6 +34,14 @@ Under **Settings** › **Account & Server**, choose Add Server and sign in the s
 Only the selected server can notify you. Reminders from your other servers pause. When you select a server again, its reminders and snoozes that are still ahead resume. Expired ones stay silent.
 
 You can give each server a name of your own. These names stay on this device and change nothing on the server.
+
+Combined Lists shows tasks from several servers together. Open it from the sidebar, or from Projects when Dayline shows tabs. You need at least two servers, and the selected account can't use encryption. Encrypted accounts are never included. If a server needs a new sign-in, its tasks stay hidden until you select it and sign in again.
+
+Choose a list such as Inbox or Upcoming, or search for a task. New View saves a selection of workspaces under a name of your own. While that view is selected, lists and search cover only those workspaces. Views stay on this device.
+
+Servers that aren't selected appear as Local copy with the time of their last sync. Refresh reads these copies again but doesn't contact the servers. Opening a task from another server switches all windows to that server, which then syncs.
+
+To add a task, choose New Task and pick a server and workspace. If you've set a default or only one workspace is shown, Quick Add opens there directly. Adding to another server also switches all windows. Before you type, check the server and workspace at the top. You can change them only while Quick Add is empty.
 
 ## Sign out
 

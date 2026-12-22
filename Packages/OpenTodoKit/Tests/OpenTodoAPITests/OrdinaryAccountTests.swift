@@ -101,12 +101,15 @@ struct OrdinaryAccountTests {
         }
     }
 
-    @Test("After encryption or another user was reported, a later false confirms nothing")
+    @Test("A later ordinary answer cannot authorize a private request on the refused sign-in")
     func contradicted() async throws {
-        for answer in [encrypted, #"{"user":{"id":"b"},"encryption":{"enabled":false}}"#] {
+        for answer in [
+            encrypted, #"{"user":{"id":"b"},"encryption":{"enabled":false}}"#,
+            #"{"encryption":{"enabled":true}}"#, #"{"user":{"id":"b"}}"#,
+        ] {
             let wire = StubTransport([
                 Reply.json(200, ordinary), Reply.json(200, "{}"), Reply.json(200, answer),
-                Reply.json(200, ordinary), Reply.json(200, "{}"),
+                Reply.json(200, ordinary), Reply.json(200, ordinary), Reply.json(200, "{}"),
             ])
             let check = OrdinaryAccountCheck()
             let client = makeClient(wire).requiringOrdinaryAccount(userID: "a", reportingTo: check)
@@ -114,9 +117,28 @@ struct OrdinaryAccountTests {
             #expect(check.confirmed != nil)
             #expect(await caught { _ = try await client.send(search) } as? AppError == .expired)
             #expect(check.confirmed == nil)
-            _ = try await client.send(search)
+            #expect(await caught { _ = try await client.send(search) } as? AppError == .expired)
             #expect(check.confirmed == nil)
+            #expect(wire.requests.map { $0.url.lastPathComponent } == ["me", "search", "me", "me"])
+
+            check.reset()
+            _ = try await client.send(search)
+            #expect(check.confirmed?.userID == "a")
         }
+    }
+
+    @Test("Even without a profile observer a refused client cannot send a queued title on retry")
+    func protectedRetry() async {
+        let wire = StubTransport([Reply.json(200, encrypted), Reply.json(200, ordinary), Reply.json(200, "{}")])
+        let client = makeClient(wire).requiringOrdinaryAccount(userID: "a")
+        let op = SyncOp(
+            id: "pending-title", entity: "task", entityId: "t", field: "title", value: .string("Synthetic title"),
+            ts: 1, device: "test")
+        let request = SyncRequest(device: "test", cursor: 9, ops: [op])
+        for _ in 0..<2 {
+            #expect(await caught { _ = try await client.sync(request) } as? AppError == .expired)
+        }
+        #expect(wire.requests.allSatisfy { $0.url.lastPathComponent == "me" && $0.body == nil })
     }
 
     @Test("A check that was under way when the sign-in changed does not count; the next one does")
@@ -127,11 +149,12 @@ struct OrdinaryAccountTests {
             { request in
                 check.reset()
                 return try answer(request)
-            }, Reply.json(200, "{}"), answer, Reply.json(200, "{}"),
+            }, answer, Reply.json(200, "{}"),
         ])
         let client = makeClient(wire).requiringOrdinaryAccount(userID: "a", reportingTo: check)
-        _ = try await client.send(search)
+        #expect(await caught { _ = try await client.send(search) } is CancellationError)
         #expect(check.confirmed == nil)
+        #expect(wire.requests.map { $0.url.lastPathComponent } == ["me"])
         _ = try await client.send(search)
         #expect(check.confirmed != nil)
         check.reset()
@@ -153,9 +176,17 @@ struct OrdinaryAccountTests {
         #expect(check.confirmed == profile)
 
         let (fifth, sixth) = (check.begin(), check.begin())
-        check.refuse()
+        let signIn = check.signIn
+        #expect(throws: AppError.expired) { try check.authorize(signIn, matches: false) }
+        #expect(throws: AppError.expired) { try check.authorize(signIn, matches: true) }
         check.end(fifth, confirming: nil)
         check.end(sixth, confirming: profile)
         #expect(check.confirmed == nil)
+
+        check.reset(signedIn: false)
+        #expect(throws: AppError.expired) { try check.authorize(check.signIn, matches: true) }
+        check.reset()
+        #expect(throws: CancellationError.self) { try check.authorize(signIn, matches: false) }
+        #expect(throws: Never.self) { try check.authorize(check.signIn, matches: true) }
     }
 }

@@ -140,7 +140,7 @@ public final class OpenTodoClient: Sendable {
 
     private struct OrdinaryAccount: Sendable {
         let userID: String?
-        let check: OrdinaryAccountCheck?
+        let check: OrdinaryAccountCheck
     }
 
     /// The ordinary repository must stop sending when encryption is enabled on another
@@ -149,7 +149,7 @@ public final class OpenTodoClient: Sendable {
     package func requiringOrdinaryAccount(
         userID: String?, reportingTo check: OrdinaryAccountCheck? = nil
     ) -> OpenTodoClient {
-        OpenTodoClient(ordinary: self, account: OrdinaryAccount(userID: userID, check: check))
+        OpenTodoClient(ordinary: self, account: OrdinaryAccount(userID: userID, check: check ?? OrdinaryAccountCheck()))
     }
 
     private init(ordinary client: OpenTodoClient, account: OrdinaryAccount) {
@@ -391,11 +391,12 @@ public final class OpenTodoClient: Sendable {
         func record(_ event: AuthEvent) async { await source.record(event) }
     }
 
-    private func verifyOrdinary(_ account: OrdinaryAccount, using provided: Authorization) async throws {
-        let number = account.check?.begin()
+    private func verifyOrdinary(_ account: OrdinaryAccount, signIn: Int, using provided: Authorization) async throws {
+        let number = account.check.begin()
+        guard signIn == account.check.signIn else { throw CancellationError() }
         // Set only once every check below has passed: whatever throws confirms nothing.
         var confirmed: OrdinaryProfile?
-        defer { if let number { account.check?.end(number, confirming: confirmed) } }
+        defer { account.check.end(number, confirming: confirmed) }
         let probe = OpenTodoClient(
             server: server, transport: transport, auth: BoundAuth(value: provided, source: auth),
             retryPolicy: .never, environment: environment)
@@ -408,20 +409,19 @@ public final class OpenTodoClient: Sendable {
             if refusal.statusCode == 401 { throw AppError.unauthorized }
             throw AppError.contract()
         }
-        guard let id = profile.user?.id, !id.isEmpty, let enabled = profile.encryptionEnabled else {
-            throw AppError.contract()
-        }
-        // Request a new sign-in so the gate selects the sealed account store.
-        guard !enabled, account.userID == nil || account.userID == id else {
-            account.check?.refuse()
-            throw AppError.expired
-        }
+        // Even a partial profile can contradict this sign-in. Missing information alone
+        // blocks this attempt, but allows the next complete answer to settle the check.
+        let id = profile.user?.id ?? ""
+        let changedUser = !id.isEmpty && account.userID != nil && account.userID != id
+        try account.check.authorize(signIn, matches: profile.encryptionEnabled != true && !changedUser)
+        guard !id.isEmpty, profile.encryptionEnabled == false else { throw AppError.contract() }
         try Task.checkCancellation()
         confirmed = OrdinaryProfile(server: server, userID: id)
     }
 
     private func attemptOnce<Response>(_ endpoint: Endpoint<Response>) async throws -> AttemptOutcome {
         guard var url = server.url(path: endpoint.path, query: endpoint.query) else { return .failure(.contract()) }
+        let signIn = ordinaryAccount?.check.signIn
         let provided = try await auth.authorization()
         var redirectsFollowed = 0
 
@@ -439,10 +439,10 @@ public final class OpenTodoClient: Sendable {
                 for field in sent.headers { headers[field.name] = field.value }
             }
 
-            if let ordinaryAccount, endpoint.authenticated,
+            if let ordinaryAccount, let signIn, endpoint.authenticated,
                 endpoint.method != .get || endpoint.body != nil || !endpoint.query.isEmpty
             {
-                try await verifyOrdinary(ordinaryAccount, using: provided)
+                try await verifyOrdinary(ordinaryAccount, signIn: signIn, using: provided)
             }
             let request = HTTPRequest(method: endpoint.method, url: url, headers: headers, body: endpoint.body)
             let response: HTTPResponse

@@ -43,6 +43,13 @@ public enum NotesPreview {
         return NotesPreviewCache.shared.text(for: notes)
     }
 
+    /// Drops every remembered preview with the notes it was made from. The app calls it when
+    /// the open account changes, so an account's notes, decrypted ones included, do not stay
+    /// in memory after a switch or a sign-out (issue #81).
+    public static func forgetCached() {
+        NotesPreviewCache.shared.removeAll()
+    }
+
     /// `true` when `preview` says nothing the title doesn't: the same text, whatever the
     /// case, the spacing and a cut's "…". VoiceOver then reads the title only.
     public static func duplicates(_ preview: String, title: String) -> Bool {
@@ -308,6 +315,14 @@ final class NotesPreviewCache: Sendable {
         }
         return preview
     }
+
+    /// Forgets every preview and its notes.
+    func removeAll() {
+        state.withLock { $0.previews = [:] }
+    }
+
+    /// Whether `notes` are kept, with or without a preview.
+    func remembers(_ notes: String) -> Bool { state.withLock { $0.previews[notes] != nil } }
 
     /// How many previews are kept.
     var count: Int { state.withLock { $0.previews.count } }

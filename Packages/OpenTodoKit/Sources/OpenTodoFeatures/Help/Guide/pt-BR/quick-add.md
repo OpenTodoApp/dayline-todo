@@ -12,6 +12,8 @@ Digite uma tarefa do jeito que você a diria. O Dayline encontra a data, a hora,
 
 O lugar onde você começa importa. Em um projeto, a tarefa vai para esse projeto. **Hoje** e **Próximas** definem o dia. Todo o resto vai para a **Entrada**.
 
+Se você adicionou vários servidores e a sua conta atual não é criptografada, um menu na parte superior da Adição Rápida mostra o servidor e o espaço de trabalho da tarefa. Confira antes de digitar. Você só pode mudá-lo enquanto a Adição Rápida estiver vazia. Se você escolher outro servidor, o Dayline muda para ele.
+
 ## Palavras que o Dayline entende
 
 | O que você quer | O que digitar |
@@ -32,6 +34,6 @@ As palavras reconhecidas aparecem como blocos. Remova um bloco para manter as pa
 Se um nome servir para vários projetos, o Dayline avisa e não tenta adivinhar. Digite mais do nome.
 
 > [!NOTE]
-> Uma tarefa inacabada é guardada como rascunho, mesmo que você encerre o Dayline. Ela abre de novo na próxima vez que você adicionar uma tarefa.
+> Uma tarefa inacabada é guardada como rascunho e abre de novo na próxima vez que você adicionar uma tarefa, mesmo depois de encerrar o Dayline. As contas criptografadas na versão 1.1, que está em desenvolvimento, são uma exceção. Os novos rascunhos delas ficam só na memória e são perdidos quando a sessão termina, por exemplo, ao encerrar o Dayline.
 
 O reconhecimento pode ser desativado em **Ajustes** › **Adição Rápida** com **Reconhecer datas, prioridades e #projetos**. [O que sai do seu dispositivo](privacy.md) explica quem lê o texto. O reconhecimento no servidor envia o texto ao seu servidor enquanto você digita. Caso contrário, o texto fica neste dispositivo até você salvar.

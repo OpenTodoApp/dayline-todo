@@ -25,6 +25,7 @@ struct SearchScreen: View {
     /// ⌘F asks for the field; `nil` outside the shell.
     @Environment(\.searchFieldRequest) private var fieldRequest
     @FocusState private var isSearchFocused: Bool
+    @State private var pendingCapture: Task<Void, Never>?
 
     private var model: SearchModel { lists.search }
 
@@ -193,7 +194,11 @@ struct SearchScreen: View {
     /// "Add '…' as Task": Quick Add in the Inbox with the query as the title.
     private func addTaskRow(_ title: String) -> some View {
         Button {
-            quickAdd?.present(in: .inbox, title: title, from: Self.addTaskSourceID)
+            guard let quickAdd else { return }
+            pendingCapture?.cancel()
+            pendingCapture = Task {
+                await quickAdd.presentFromSearch(title: title, from: Self.addTaskSourceID)
+            }
         } label: {
             Label {
                 Text("Add “\(title)” as Task", tableName: "Search")
@@ -205,6 +210,8 @@ struct SearchScreen: View {
             }
         }
         .disabled(quickAdd == nil)
+        .onChange(of: query) { pendingCapture?.cancel() }
+        .onDisappear { pendingCapture?.cancel() }
         .modifier(QuickAddTransitionSource(id: Self.addTaskSourceID, namespace: quickAddNamespace))
         .accessibilityIdentifier("search-add-task")
     }

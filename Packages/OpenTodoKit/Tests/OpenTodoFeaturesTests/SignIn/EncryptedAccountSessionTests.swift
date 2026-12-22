@@ -925,6 +925,34 @@ struct EncryptedAccountSessionLifecycleTests {
         #expect(!session.contentExposure.showsAccountContent(at: nil))
     }
 
+    @Test("Reauthentication removes pinned project names before the encrypted database opens, even if it fails")
+    func upgradeClearsPins() async throws {
+        defer { cleanUp() }
+        let manager = fixture.manager()
+        var login = signInResult(access: nil, userID: "u")
+        login.account.encryptionEnabled = false
+        let stored = manager.store(login).account
+        let session = session(manager) { account, _, _ in
+            if account.account.encryptionEnabled == true { throw DatabaseUnavailable(.openFailed) }
+            return OpenedRepository(repository: FixtureRepository(projects: [], tasks: []))
+        }
+        let file = ServerFavoritesFile(fileURL: fixture.directory.appendingPathComponent("pins.json"))
+        let favorites = ServerFavorites(store: file)
+        favorites.reconcile(accounts: session.enrolledAccounts)
+        let project = Project(id: "p", name: "private-name-sentinel")
+        favorites.toggle(account: stored, project: project, workspace: nil)
+        let name = Data(project.name.utf8)
+        try #require(file.load()?.range(of: name) != nil)
+        session.onRepositoryChange = { [weak session] _ in
+            guard let session, session.integrationAccounts != nil else { return }
+            favorites.reconcile(accounts: session.enrolledAccounts)
+        }
+        login.account.encryptionEnabled = true
+        session.gate.onSignedIn?(login)
+        #expect(await eventually { session.databaseUnavailable != nil && !session.isInTransition })
+        #expect(try file.load()?.range(of: name) == nil)
+    }
+
     @Test("An opt-in session is restricted for every account and state, also signed out")
     func restrictedExposure() async {
         defer { cleanUp() }

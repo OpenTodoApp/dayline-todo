@@ -200,6 +200,61 @@ public final class AccountAuth: AuthProvider {
     }
 }
 
+/// The transport of a stored account's client (``AccountManager/client(for:transport:)``):
+/// it tells a rejection of the account's credential from one of a credential that a sign-in
+/// has replaced.
+///
+/// A request can still be on its way with the old token, or the old Access credential, when
+/// the account gets a new one. Its rejection says nothing about the new one, but would mark
+/// the account and pause its sync again right after the user signed in. Such an answer counts
+/// as none (`AppError.timeout`, which needs no sign-in): a request that is safe to repeat is
+/// repeated by the client from the start, with the new credential. Nothing is sent from here,
+/// so no request goes out with a credential that its profile check did not use.
+///
+/// Every other answer passes unchanged, a rejection of the credential that was not replaced
+/// included. So does the head of a live-updates stream: a stream marks no account, it waits
+/// and connects again.
+struct RenewedCredentialTransport: HTTPStreamingTransport {
+    private let wrapped: any HTTPTransport
+    private let auth: AccountAuth
+
+    init(_ wrapped: any HTTPTransport, auth: AccountAuth) {
+        self.wrapped = wrapped
+        self.auth = auth
+    }
+
+    func send(_ request: HTTPRequest) async throws -> HTTPResponse {
+        let response = try await wrapped.send(request)
+        if isRejectionOfReplacedCredential(response, to: request) { throw AppError.timeout() }
+        return response
+    }
+
+    func open(_ request: HTTPRequest) async throws -> HTTPStreamResponse {
+        guard let streaming = wrapped as? any HTTPStreamingTransport else { throw AppError.contract() }
+        return try await streaming.open(request)
+    }
+
+    private func isRejectionOfReplacedCredential(_ response: HTTPResponse, to request: HTTPRequest) -> Bool {
+        // A request without the token (the health route) was not turned down for it.
+        let token = request.headers["Authorization"]
+        let tokenWasReplaced = token != nil && token != auth.currentToken.map { "Bearer \($0.value)" }
+        // One without an Access credential was, when the account has one by now.
+        let accessWasReplaced = request.headers["cf-access-token"] != auth.currentAccess
+        guard tokenWasReplaced || accessWasReplaced, let origin = Origin(request.url) else { return false }
+        let context = ClassificationContext(serverOrigin: origin, requestURL: request.url, method: request.method)
+        switch ResponseClassifier.classify(response, context: context) {
+        case .failure(.accessGate), .failure(.accessExpired):
+            return accessWasReplaced
+        case .failure(.unauthorized), .failure(.expired):
+            return tokenWasReplaced
+        case let .refusal(refusal):
+            return tokenWasReplaced && refusal.isScopeProblem
+        case .success, .followRedirect, .failure:
+            return false
+        }
+    }
+}
+
 /// An ``HTTPTransport`` that can be paused: while an account needs a new sign-in, every
 /// request fails at once with that error instead of going to the network (docs/design.md,
 /// "Background sync pauses instead of failing repeatedly"). Nothing is dropped: the sync

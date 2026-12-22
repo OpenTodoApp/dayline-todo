@@ -72,7 +72,36 @@ final class RequestWindows {
         order.activated(window)
     }
 
-    func left(_ window: UUID) { order.left(window) }
+    #if os(iOS)
+    private var keyboardWindow: UUID?
+
+    /// Two visible scenes can resume in either order. Include both in the fallback
+    /// order, but a later scene callback must not displace the one with the keyboard.
+    func becameActive(_ window: UUID, focused: Bool) {
+        focusChanged(in: window, focused: focused)
+        if focused { return }
+        var next = order
+        next.activated(window)
+        if let keyboardWindow { next.activated(keyboardWindow) }
+        if next != order { order = next }
+    }
+
+    func focusChanged(in window: UUID, focused: Bool) {
+        if focused {
+            keyboardWindow = window
+            activated(window)
+        } else if keyboardWindow == window {
+            keyboardWindow = nil
+        }
+    }
+    #endif
+
+    func left(_ window: UUID) {
+        #if os(iOS)
+        if keyboardWindow == window { keyboardWindow = nil }
+        #endif
+        order.left(window)
+    }
 
     func appeared(_ content: UUID, in window: UUID) { contents[window] = content }
 
@@ -144,13 +173,13 @@ struct RequestWindowHost: ViewModifier {
             #if os(iOS)
             .onChange(of: scenePhase, initial: true) { _, phase in
                 switch phase {
-                case .active: windows.activated(window)
+                case .active: windows.becameActive(window, focused: appearsActive)
                 case .background: windows.left(window)
                 default: break
                 }
             }
             .onChange(of: appearsActive) { _, isActive in
-                if isActive, scenePhase == .active { windows.activated(window) }
+                if scenePhase == .active { windows.focusChanged(in: window, focused: isActive) }
             }
             #else
             // A window that goes behind another app stays the one in front of the app's.

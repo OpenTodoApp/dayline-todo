@@ -120,9 +120,13 @@ struct TaskDetailTitleSelectionTests {
         defer { window.isHidden = true }
         let field = try await displayedField(in: window, showing: title.text)
         #expect(field.accessibilityIdentifier == "task-title-field")
-        try #require(field.becomeFirstResponder(), "The field takes the keyboard")
-
+        // Set the starting caret before attaching the keyboard. Changing selection
+        // synchronously during attachment can block UIKit's keyboard task queue.
         field.selectedRange = NSRange(location: 5, length: 0)
+        try #require(field.becomeFirstResponder(), "The field takes the keyboard")
+        await Task.yield()
+        try #require(field.isFirstResponder)
+        try #require(field.selectedRange == NSRange(location: 5, length: 0))
         for (index, character) in "8 Uhr ".enumerated() {
             field.insertText(String(character))
             // Exercise the SwiftUI round trip even for synchronous insertText.

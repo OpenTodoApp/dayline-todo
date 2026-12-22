@@ -58,7 +58,8 @@ the account's repository, as with the When picker. It works offline, and one Und
 
 Nothing is written, and the sheet says why, when:
 
-- the task was changed, completed or deleted, or can't be changed any more
+- the task moved to another parent, workspace or project, changed its scheduling details or title,
+  was completed or deleted, or can no longer be changed
 - the time has passed or was taken, calendar access is gone, or the day or time zone changed
 - the stored task can't be read
 
