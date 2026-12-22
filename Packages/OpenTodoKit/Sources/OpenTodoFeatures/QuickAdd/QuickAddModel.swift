@@ -38,6 +38,12 @@ import OpenTodoRepository
 ///   read on the device first (issue #4).
 ///   What the server read stays while its words stay: the device's reading at the next
 ///   pause does not take it away, so an option does not come and go while the user types.
+/// - **One workspace per draft (issue #59):** on a ``WorkspaceScopedRepository`` a draft
+///   belongs to the workspace it was begun in (``draftWorkspace``) and is saved there or not
+///   at all. While this device shows another one the draft waits as it is: its words are not
+///   read with the other workspace's projects and labels, no context changes it, and a save
+///   is refused (``workspaceFailure``). It can be saved once its workspace is shown again, or
+///   once the user chose a project or the Inbox where they are now (``projectID``).
 /// - **Why a `#project` was not applied:** ``projectHint``.
 /// - **Notes:** Quick Add has no notes field; text for the notes can be attached
 ///   (``attachedNotes``, the Mac's Services › New Task in Dayline). They are never part of
@@ -68,9 +74,22 @@ public final class QuickAddModel {
         case sectionUnavailable
         /// The draft's project is gone, archived or view-only. Another target is needed.
         case projectUnavailable
+        /// This device shows another workspace than the draft's (``draftWorkspace``). Showing
+        /// that one again, or choosing a target here, lets the draft be saved (issue #59).
+        case otherWorkspace
+        /// The account is not in the draft's workspace any more. Another target is needed.
+        case workspaceUnavailable
 
         /// `true` when choosing another target is the way on, not trying again.
-        public var needsAnotherTarget: Bool { self == .sectionUnavailable || self == .projectUnavailable }
+        public var needsAnotherTarget: Bool {
+            switch self {
+            case .sectionUnavailable, .projectUnavailable, .otherWorkspace, .workspaceUnavailable: true
+            case .error, .conflict, .storage: false
+            }
+        }
+
+        /// `true` when the draft's workspace is what is wrong.
+        public var isAboutWorkspace: Bool { self == .otherWorkspace || self == .workspaceUnavailable }
     }
 
     /// The task being captured.
@@ -181,7 +200,8 @@ public final class QuickAddModel {
         }
         // Words such as "#Home" may have given the draft another target, which still stands.
         if draft.projectID == project, draft.section?.id == section {
-            phase = .failed(Self.unavailableTarget(of: draft))
+            // The window shows another workspace: the heading itself still takes tasks.
+            phase = .failed(workspaceFailure ?? Self.unavailableTarget(of: draft))
         }
         sourceID = nil
         inlineHeading = nil
@@ -220,6 +240,17 @@ public final class QuickAddModel {
     @ObservationIgnored public let parsing: (any QuickAddParsing)?
 
     @ObservationIgnored private let repository: any Repository
+    /// ``repository`` when it shows one workspace of the account; `nil` for any other, where
+    /// no draft has a workspace.
+    @ObservationIgnored private let scoped: WorkspaceScopedRepository?
+    /// The workspaces, projects and choice as last delivered; `nil` until known.
+    private var workspaceScope: WorkspaceScope?
+    @ObservationIgnored private var scopeFollower: Task<Void, Never>?
+    /// What this device showed when the edited draft was begun, until the account's
+    /// workspaces are known and the draft has its own (``bindDraft(in:)``).
+    @ObservationIgnored private var beginning: Beginning?
+    /// The line was not read because this device shows another workspace than the draft's.
+    @ObservationIgnored private var readingWaits = false
     @ObservationIgnored private let store: any QuickAddDraftStore
     /// The Quick Add of every window on ``store`` (audit E-8).
     @ObservationIgnored private let windows: QuickAddWindowDrafts
@@ -279,6 +310,7 @@ public final class QuickAddModel {
         now: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.repository = repository
+        scoped = repository as? WorkspaceScopedRepository
         self.projects = projects
         self.store = store
         self.parsing = parsing
@@ -294,9 +326,12 @@ public final class QuickAddModel {
         let stored = store.load().flatMap { windows.isHeld($0) ? nil : $0 }
         draft = stored ?? .new(for: .inbox, today: CalendarDay(now(), in: calendar))
         windows.join(self, storing: stored != nil)
+        bindDraft(in: nil)
+        followWorkspaces()
     }
 
     deinit {
+        scopeFollower?.cancel()
         for follower in inlineFollowers { follower.cancel() }
         labelLoad?.cancel()
     }
@@ -375,17 +410,26 @@ public final class QuickAddModel {
 
     /// The chosen project; `nil` for none (the Inbox, unless there is a due date).
     /// Choosing one keeps recognised project words as text. Choosing a project leaves the
-    /// section, also the same project again once its section is gone.
+    /// section, also the same project again once its section is gone. Choosing a project of
+    /// another workspace, or the Inbox (`nil`) while another workspace is shown, takes the
+    /// draft there, also when it had no project before.
     public var projectID: ProjectID? {
         get { draft.projectID }
         set {
             choseByHand(.project)
             let lostSection = failure == .sectionUnavailable
+            let workspace = workspaceChosen(with: newValue)
+            let moves = workspace?.id != draft.workspace?.id
             edit {
                 $0.keepWordsAsText(for: .project)
                 if newValue != $0.projectID || lostSection { $0.initialSection = nil }
                 $0.projectID = newValue
+                if moves { $0.move(to: workspace) }
             }
+            guard moves else { return }
+            serverTokens = []
+            readLine = nil
+            scheduleParse()
         }
     }
 
@@ -579,8 +623,167 @@ public final class QuickAddModel {
         return team.taskTargets(projects.rows)
     }
 
-    /// The chosen project's name; `nil` without a project (or an unknown one).
-    public var projectName: String? { projects.name(for: draft.projectID) }
+    /// The chosen project's name; `nil` without a project (or an unknown one). Also of a
+    /// project in the draft's own workspace while the window shows another one.
+    public var projectName: String? {
+        if let name = projects.name(for: draft.projectID) { return name }
+        guard draft.workspace != nil, let id = draft.projectID else { return nil }
+        return workspaceScope?.allProjects.first { $0.id == id }?.name
+    }
+
+    // MARK: - The draft's workspace
+
+    /// The workspace the task goes to (issue #59): the one the draft was begun in, with its
+    /// current name, or the name it had when the account is no longer in it. With nothing
+    /// typed, the one a task typed now would go to. `nil` until known, and on a repository or
+    /// server without workspaces.
+    public var draftWorkspace: Workspace? {
+        guard scoped != nil else { return nil }
+        let scope = liveScope
+        guard let own = draft.workspace else { return scope.flatMap { Self.workspace(for: draft, in: $0) } }
+        return scope?.workspaces.first { $0.id == own.id } ?? own
+    }
+
+    /// Whether ``draftWorkspace`` is worth showing: the account has several workspaces, or
+    /// the draft can't be saved where this device is.
+    public var showsDraftWorkspace: Bool {
+        draftWorkspace != nil && (workspaceScope?.isPartitioned == true || workspaceFailure != nil)
+    }
+
+    /// Why the draft can't be saved in the workspace this device shows, known before any
+    /// save: ``Failure/otherWorkspace`` or ``Failure/workspaceUnavailable``; `nil` when it
+    /// can, or when it is not known yet. ``save()`` checks again with the account's own data.
+    public var workspaceFailure: Failure? {
+        guard draft.workspace != nil, let scope = liveScope else { return nil }
+        return scope.problem(placing: draft.workspace).map { Self.failure(for: $0) }
+    }
+
+    private struct Beginning {
+        /// ``WorkspaceSelection/chosen`` at the time.
+        var choice: WorkspaceID?
+    }
+
+    /// ``workspaceScope`` with the choice as it is now, which the lists follow a moment later.
+    private var liveScope: WorkspaceScope? {
+        guard let scoped, let known = workspaceScope else { return nil }
+        return Self.scope(known, choosing: scoped.selection.chosen)
+    }
+
+    private static func scope(_ known: WorkspaceScope, choosing chosen: WorkspaceID?) -> WorkspaceScope {
+        guard known.isPartitioned, WorkspaceScope.resolve(chosen, in: known.workspaces) != known.current else {
+            return known
+        }
+        return WorkspaceScope(workspaces: known.workspaces, projects: known.allProjects, chosen: chosen)
+    }
+
+    /// Where a draft begun in `scope` belongs: its project's workspace, else the one shown.
+    private static func workspace(for draft: QuickAddDraft, in scope: WorkspaceScope) -> Workspace? {
+        if let project = draft.projectID, scope.partition.knows(project) {
+            let id = scope.partition.workspace(ofProject: project)
+            if let workspace = scope.workspaces.first(where: { $0.id == id }) { return workspace }
+        }
+        return scope.home
+    }
+
+    /// The draft's workspace once the user chose `project`, or the Inbox: the project's, else
+    /// the one shown. Unchanged for a draft that has none yet.
+    private func workspaceChosen(with project: ProjectID?) -> Workspace? {
+        guard draft.workspace != nil, let scope = liveScope else { return draft.workspace }
+        var chosen = draft
+        chosen.projectID = project
+        return Self.workspace(for: chosen, in: scope)
+    }
+
+    /// Gives an edited draft the workspace it was begun in, once: what this device showed at
+    /// the first edit, also when the account's workspaces are only known later. A draft with
+    /// nothing in it belongs nowhere.
+    /// - Returns: `true` when the draft got its workspace now.
+    @discardableResult
+    private func bindDraft(in scope: WorkspaceScope?) -> Bool {
+        guard let scoped else { return false }
+        guard draft.isEdited else {
+            beginning = nil
+            if draft.workspace != nil { draft.workspace = nil }
+            return false
+        }
+        guard draft.workspace == nil else { return false }
+        let begun = beginning ?? Beginning(choice: scoped.selection.chosen)
+        beginning = begun
+        guard let scope, let workspace = Self.workspace(for: draft, in: Self.scope(scope, choosing: begun.choice))
+        else { return false }
+        draft.workspace = workspace
+        beginning = nil
+        return true
+    }
+
+    /// ``bindDraft(in:)`` outside an edit: the stored draft gets its workspace too, unless the
+    /// store holds another window's.
+    private func bindStoredDraft(in scope: WorkspaceScope?) {
+        guard bindDraft(in: scope), windows.writer === self else { return }
+        store.save(draft)
+    }
+
+    /// Opens with `stored`, a draft of the store that no window holds.
+    private func take(_ stored: QuickAddDraft) {
+        draft = stored
+        windows.stored(self)
+        beginning = nil
+        bindStoredDraft(in: workspaceScope)
+    }
+
+    private func followWorkspaces() {
+        guard let scopes = scoped?.scopes() else { return }
+        scopeFollower = Task { [weak self] in
+            for await scope in scopes {
+                guard !Task.isCancelled else { return }
+                self?.follow(scope)
+            }
+        }
+    }
+
+    private func follow(_ scope: WorkspaceScope) {
+        guard !invalidated else { return }
+        workspaceScope = scope
+        bindStoredDraft(in: scope)
+        guard !isSaving, workspaceFailure == nil else { return }
+        // The draft's workspace is shown again.
+        if failure?.isAboutWorkspace == true { phase = .editing }
+        if readingWaits { scheduleParse() }
+    }
+
+    /// Whether the line may be read with the projects and labels this device shows: they are
+    /// the draft's workspace's. Not before the workspaces are known.
+    private var readsDraftWorkspace: Bool {
+        guard scoped != nil, draft.workspace != nil else { return true }
+        return workspaceScope != nil && workspaceFailure == nil
+    }
+
+    /// Whether an edited draft may take over `context`: only within its own workspace.
+    private func isInDraftWorkspace(_ context: QuickAddContext) -> Bool {
+        guard let scoped, draft.isEdited else { return true }
+        guard let scope = liveScope else {
+            return draft.workspace == nil && beginning?.choice == scoped.selection.chosen
+        }
+        guard let own = draft.workspace else { return true }
+        return Self.workspace(for: .new(for: context, today: today), in: scope)?.id == own.id
+    }
+
+    /// Checks the draft's workspace against the account and this device's choice as they are
+    /// now, for ``save()``.
+    /// - Returns: What it was checked against; `nil` without workspaces to check.
+    /// - Throws: ``WorkspaceScopeError`` when the draft can't be saved here.
+    private func confirmWorkspace() async throws -> WorkspaceScope? {
+        guard let scoped else { return nil }
+        // Saved before the first delivery. Only a project needs the account's projects.
+        if workspaceScope == nil, draft.projectID != nil {
+            let scope = try await scoped.currentScope()
+            if workspaceScope == nil { workspaceScope = scope }
+        }
+        let placement = try await scoped.placementScope()
+        if draft.workspace == nil { bindStoredDraft(in: draft.projectID == nil ? placement : workspaceScope) }
+        if let problem = placement.problem(placing: draft.workspace) { throw problem }
+        return placement
+    }
 
     // MARK: - Presenting
 
@@ -620,9 +823,11 @@ public final class QuickAddModel {
 
     /// Makes `context` the draft's context. The draft takes the context's project and
     /// due date unless the user already chose a project or date; a typed title is
-    /// always kept. So an unsaved draft is never changed behind the user's back.
+    /// always kept. So an unsaved draft is never changed behind the user's back. A context of
+    /// another workspace than the draft's changes nothing (issue #59).
     public func adopt(_ context: QuickAddContext) {
         guard !draft.hasChangedOptions, draft.initialSection == nil || !draft.isEdited else { return }
+        guard isInDraftWorkspace(context) else { return }
         draft.initialSection = nil
         let fresh = QuickAddDraft.new(for: context, today: today)
         let unchanged =
@@ -664,8 +869,7 @@ public final class QuickAddModel {
         }
         store.retry()
         guard !draft.isEdited, let earlier = store.load(), !windows.isHeld(earlier, byOtherThan: self) else { return }
-        draft = earlier
-        windows.stored(self)
+        take(earlier)
         readLine = nil
         scheduleParse()
     }
@@ -676,8 +880,7 @@ public final class QuickAddModel {
         guard !draft.isEdited, !isSaving, let stored = store.load(), stored.isEdited,
             !windows.isHeld(stored, byOtherThan: self)
         else { return }
-        draft = stored
-        windows.stored(self)
+        take(stored)
         readLine = nil
         scheduleParse()
     }
@@ -703,7 +906,7 @@ public final class QuickAddModel {
     private func clearRecognisedOptions() {
         serverTokens = []
         guard !draft.optionsFromWords.isEmpty || !draft.tokens.isEmpty || !hints.isEmpty else { return }
-        apply(nil, to: title)
+        apply(nil, to: title, keepingLostProject: false)
         readLine = nil
     }
 
@@ -736,7 +939,12 @@ public final class QuickAddModel {
         guard let parsing, recognitionEnabled() else { return }
         let line = draft.title
         func isCurrent() -> Bool {
-            !Task.isCancelled && recognitionEnabled() && draft.title == line && !isSaving
+            !Task.isCancelled && recognitionEnabled() && draft.title == line && !isSaving && canRead()
+        }
+        /// Not with another workspace's projects and labels; read once the draft's is back.
+        func canRead() -> Bool {
+            readingWaits = !readsDraftWorkspace
+            return !readingWaits
         }
         /// Waits until ``serverInterval`` (a second) has passed since the last request that
         /// may reach the server.
@@ -750,6 +958,7 @@ public final class QuickAddModel {
             apply(nil, to: line)
             return
         }
+        guard canRead() else { return }
         // Before the device's reading and the wait for the server's turn: an option chosen
         // by hand during either is "in the meantime" for a late answer.
         let editsAtStart = handEdits
@@ -793,7 +1002,10 @@ public final class QuickAddModel {
     /// that a task saved at once is the same as one saved after a pause (issue #4). The
     /// server is not asked. A line that was read is left alone: what its chips show, the
     /// server's reading included, is what is saved.
-    private func readBeforeSaving() async {
+    /// - Parameter placement: What ``confirmWorkspace()`` checked.
+    /// - Throws: ``WorkspaceScopeError`` when this device shows another workspace by the time
+    ///   the line was read; that reading is not applied.
+    private func readBeforeSaving(in placement: WorkspaceScope?) async throws {
         let device = parsing as? any QuickAddDeviceReading
         while let device, recognitionEnabled(), readLine != draft.title, !Task.isCancelled {
             let line = draft.title
@@ -801,6 +1013,11 @@ public final class QuickAddModel {
             let reading = await device.preview(line)
             // Typed on, switched off or cancelled meanwhile: look again.
             guard recognitionEnabled(), draft.title == line, !Task.isCancelled else { continue }
+            if let scoped, let placement,
+                let problem = Self.scope(placement, choosing: scoped.selection.chosen).problem(placing: draft.workspace)
+            {
+                throw problem
+            }
             apply(keepingChoicesByHand(keepingServerWords(reading), since: edits, in: line), to: line)
         }
         if !recognitionEnabled() { clearRecognisedOptions() }
@@ -863,10 +1080,31 @@ public final class QuickAddModel {
         return result
     }
 
-    private func apply(_ result: QuickAddParseResult?, to line: String) {
+    /// The words that set the project of a draft with a workspace, when they are still in
+    /// `line` but were not read as a project again (`found`), although the project was not
+    /// given up by the user: it is gone or takes no tasks any more, or the draft is being
+    /// saved with what its chip shows. They keep the project, so that ``save()`` says it is
+    /// unavailable instead of putting the task into the Inbox (issue #59).
+    private func lostProject(in line: String, found: [QuickAddToken]) -> QuickAddToken? {
+        guard draft.workspace != nil, let projectID = draft.projectID, isRecognised(.project),
+            let token = QuickAddLine.relocate(draft.tokens, in: line).last(where: { $0.value == .project(projectID) }),
+            !found.contains(where: { $0.option == .project || $0.range.overlaps(token.range) })
+        else { return nil }
+        // "#Work" typed on to "#Workshop" names something else.
+        let characters = Array(line)
+        let end = token.range.upperBound
+        guard end == characters.count || characters[end].isWhitespace || ",.;:!?)".contains(characters[end]) else {
+            return nil
+        }
+        let project = workspaceScope?.allProjects.first { $0.id == projectID }
+        let takesTasks = project?.isArchived == false && team?.canWriteTasks(in: projectID) != false
+        return isSaving || !takesTasks ? token : nil
+    }
+
+    private func apply(_ result: QuickAddParseResult?, to line: String, keepingLostProject: Bool = true) {
         readLine = line
         let team = team
-        let found = result?.tokens ?? []
+        var found = result?.tokens ?? []
         var hints = result?.hints ?? []
         // A `#project` the user may only view is not applied (below); say so.
         for token in found {
@@ -875,6 +1113,12 @@ public final class QuickAddModel {
                 QuickAddHint(text: token.text, range: token.range, reason: .viewOnly(projects.name(for: id) ?? "")))
         }
         self.hints = hints.sorted { $0.range.lowerBound < $1.range.lowerBound }
+        let writable = found.filter { token in
+            guard case let .project(id) = token.value, let team else { return true }
+            return team.canWriteTasks(in: id)
+        }
+        let lost = keepingLostProject ? lostProject(in: line, found: writable) : nil
+        if let lost { found = writable + [lost] }
         edit { draft in
             let tokens = found.compactMap { QuickAddToken(value: $0.value, range: $0.range, in: line) }
                 .filter { token in
@@ -884,7 +1128,7 @@ public final class QuickAddModel {
                 // refuse the task there (issue #334). Its words stay in the title, as
                 // for a name that matches no project.
                 .filter { token in
-                    guard case let .project(id) = token.value, let team else { return true }
+                    guard case let .project(id) = token.value, let team, token.value != lost?.value else { return true }
                     return team.canWriteTasks(in: id)
                 }
             let placed = QuickAddLine.relocate(tokens, in: line)
@@ -937,7 +1181,13 @@ public final class QuickAddModel {
         parseTask?.cancel()
         // From here on no parse that is still running changes the draft.
         phase = .saving
-        await readBeforeSaving()
+        do {
+            // The line is read with the shown workspace's projects and labels, so not before
+            // that is known to be the draft's.
+            try await readBeforeSaving(in: confirmWorkspace())
+        } catch {
+            return endSave(error is CancellationError || invalidated ? nil : Self.failure(for: error))
+        }
         guard !invalidated, !Task.isCancelled, draft.taskDraft.canSave else { return endSave(nil) }
         let saving = draft
         // Read with the draft: from here on this task is saved as it was when Add was pressed.
@@ -951,10 +1201,11 @@ public final class QuickAddModel {
         }
         // Quick Entry may have ended its account session during the lookup.
         guard !invalidated, !Task.isCancelled, draft.taskDraft.canSave else { return endSave(nil) }
-        guard isAvailable else { return endSave(Self.unavailableTarget(of: saving)) }
+        // The projects are the shown workspace's: after a switch meanwhile none is the draft's.
+        guard isAvailable else { return endSave(workspaceFailure ?? Self.unavailableTarget(of: saving)) }
         let task = saving.task(createdAt: now(), notes: notes)
         do {
-            let id = try await repository.perform(.create(id: saving.commandID, task: task))
+            let id = try await create(task, from: saving)
             guard !invalidated else { return false }
             let saved = QuickAddSavedTask(id: id, task: task)
             lastSaved = saved
@@ -973,6 +1224,13 @@ public final class QuickAddModel {
         } catch {
             return endSave(Self.failure(for: error))
         }
+    }
+
+    /// Stores the task, in the draft's workspace or not at all: the last check and the write
+    /// go together (``WorkspaceScopedRepository/create(_:id:in:)``).
+    private func create(_ task: TaskItem, from draft: QuickAddDraft) async throws -> CommandID {
+        guard let scoped else { return try await repository.perform(.create(id: draft.commandID, task: task)) }
+        return try await scoped.create(task, id: draft.commandID, in: draft.workspace)
     }
 
     /// Ends a save that created nothing. The draft stays, and stays in sight: when the inline
@@ -1011,6 +1269,13 @@ public final class QuickAddModel {
             // Gone from the device. Only words of the line may name a project that is not here
             // yet: the server reads `#name` against its own list, which can be ahead of sync.
             guard draft.optionsFromWords.contains(.project), projectID != draft.initialProjectID else { return false }
+            // In a workspace, only what the server read for this very line may be ahead: a
+            // project of another workspace, or one that was here, is not the draft's target.
+            if draft.workspace != nil, let scoped {
+                guard serverTokens.contains(where: { $0.value == .project(projectID) }),
+                    try await !scoped.base.currentProjects().contains(where: { $0.id == projectID })
+                else { return false }
+            }
         }
         return team?.canWriteTasks(in: projectID) != false
     }
@@ -1025,6 +1290,7 @@ public final class QuickAddModel {
     public func invalidate() {
         invalidated = true
         parseTask?.cancel()
+        scopeFollower?.cancel()
         onSave = nil
         lastSaved = nil
         attachedNotes = nil
@@ -1117,10 +1383,13 @@ public final class QuickAddModel {
     /// Changes the draft and stores it: an edited draft is kept, an unedited one
     /// removed.
     private func edit(_ change: (inout QuickAddDraft) -> Void) {
-        let (project, section) = (draft.projectID, draft.section?.id)
+        let (project, section, workspace) = (draft.projectID, draft.section?.id, draft.workspace?.id)
         change(&draft)
+        bindDraft(in: workspaceScope)
         // Another target was chosen: what was wrong with the last one no longer applies.
-        if failure?.needsAnotherTarget == true, (project, section) != (draft.projectID, draft.section?.id) {
+        if failure?.needsAnotherTarget == true,
+            (project, section, workspace) != (draft.projectID, draft.section?.id, draft.workspace?.id)
+        {
             phase = .editing
         }
         keepDraft()
@@ -1151,7 +1420,12 @@ public final class QuickAddModel {
         handEditOfOption = [:]
         lineAtHandEdit = [:]
         readLine = nil
+        readingWaits = false
+        beginning = nil
+        // What was typed on belongs where the saved task was typed.
+        let workspace = typed.isEmpty ? nil : draft.workspace
         draft = .new(for: draft.context, today: today)
+        draft.workspace = workspace
         phase = .editing
         // Only this window's draft is removed; another window's unsaved one takes its place
         // in the store, so it survives the app ending (audit E-8).
@@ -1167,10 +1441,7 @@ public final class QuickAddModel {
             title = typed
             return
         }
-        if let earlier = store.load(), !windows.isHeld(earlier, byOtherThan: self) {
-            draft = earlier
-            windows.stored(self)
-        }
+        if let earlier = store.load(), !windows.isHeld(earlier, byOtherThan: self) { take(earlier) }
     }
 
     /// What was typed into `line` while `saved` was being written: what follows the saved
@@ -1184,6 +1455,11 @@ public final class QuickAddModel {
 
     private static func failure(for error: any Error) -> Failure {
         if let error = error as? AppError { return .error(error) }
+        switch error as? WorkspaceScopeError {
+        case .notShown?: return .otherWorkspace
+        case .gone?: return .workspaceUnavailable
+        case .unavailable?, nil: break
+        }
         if StorageFailure.isCause(of: error) { return .storage }
         return .conflict
     }
