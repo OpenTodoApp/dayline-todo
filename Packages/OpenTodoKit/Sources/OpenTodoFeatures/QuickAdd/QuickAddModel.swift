@@ -927,9 +927,10 @@ public final class QuickAddModel {
             guard let self, !Task.isCancelled, !invalidated, !isSaving, unsettled == opened.commandID else { return }
             // Not stored: the save asks once more, as a write of the last session can still end.
             guard case let .stored(task) = earlier else { return }
-            // Edited meanwhile, or more than the task got: not saved yet.
+            // Use the same comparison as an immediate retry. A shorter title or a changed
+            // project still needs its own draft even when the previous task exists.
             guard draft.title == opened.title, handEdits == edits, attachedNotes == nil, let task,
-                task.title.hasPrefix(opened.taskDraft.trimmedTitle)
+                opened.isStored(as: task)
             else {
                 renewIDs()
                 return

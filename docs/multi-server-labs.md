@@ -33,6 +33,15 @@ Use two accounts confirmed as unencrypted. Open each once on this build. Give A 
 
 The simulator tests `testCombinedResultOpensOnlyItsOwnTask` and `testCombinedCaptureRequiresDestinationAndSavesOnBeta` cover entry into the detail and capture flows. The test `testCombinedRegularListsKeepSearchInSavedWorkspace` uses identical task IDs, chooses only Beta’s Team and searches inside the saved view. `testCombinedListsIdentifyServersAtLargestTextSize` scrolls to the two tasks and checks the German interface exposes each task’s server and workspace at the largest accessibility text size. `AccountSessionServerWorkTests` exercises separate SQLite files without a network.
 
+### Capture retries and shortcuts
+
+1. In Quick Add on A, pick a project, type a title and check that the server menu locks. Remove the project before saving. Save must leave the text in the form, with no new Inbox task. Repeat on a server with no workspaces.
+2. Interrupt a save after the task reaches the local database but before its draft is removed. Reopen A. An unchanged draft should disappear. Repeat with a changed title, including one shortened to the first word. The edited draft should survive with a new ID. Check both accounts after saving it.
+3. Start a switch in Mac Quick Entry. Try typing during the switch and send text through Services during a save. Check that the text sent during the save reaches the next draft. A refused switch should explain the failure and return focus to the title.
+4. Save an Add Task shortcut with a project on A. Select B, which has a project with the same ID. Run the shortcut. It must ask for a new selection and leave both Inboxes unchanged. Repeat after archiving the project on A. Switch accounts while Complete Task is looking up a task, and again before using Undo. Check that B receives neither write.
+
+`QuickAddDestinationRetryTests` and `LiveQuickAddRelaunchTests` simulate the interrupted save. Recovery depends on the stored task or its command record still being available. `QuickEntryAccountChangeTests` covers the Mac panel. `SiriTwoAccountTests` and `CompletionWriteGateTests` exercise the app and repository checks. Run the saved shortcut separately in Shortcuts to verify system parameter resolution.
+
 ### Offline capture and completion
 
 Run `python3 scripts/qa/multi_server_loopback.py /path/to/verified/opentodo` from the repository root for the offline test. The launcher creates two disposable local servers with identical user and task IDs. It checks token isolation, local edits, reopening both databases, reconnecting in stages, revocation on A while B continues working, and renewal of A. It uses synthetic data and in-memory credentials. By default both servers run the same version. A physical Watch and a system Keychain upgrade remain separate checks.
@@ -51,6 +60,8 @@ The test passed on macOS with two 1.6.0 servers, two 1.14.0 servers and a 1.6.0 
 ### Returning to single-account mode
 
 Run `swift test --package-path Packages/OpenTodoKit --filter singleServerRollback`. The test uses a temporary account list and two SQLite databases. It creates a project, a task and an offline edit on each server with the same IDs but different titles. It runs once with A selected and once with B selected.
+
+On the immediate switch back to A, the test also checks the reopened queue before the simulated restart. The previous connection can still be finishing a write or closing the write-ahead log. The ordinary SQLite pool writer waits up to 500 ms for a busy database. `SQLiteLocalStoreTests.briefWriterOverlap` holds a competing write transaction and checks that the original user can reopen the database and a different user is refused.
 
 With multiple accounts disabled, the session reports that storage is unavailable. Retry must leave the registry byte-for-byte unchanged and retain both credentials. Re-enabling multiple accounts must restore the selected account, both titles and every pending operation on its original server. No network request is expected.
 

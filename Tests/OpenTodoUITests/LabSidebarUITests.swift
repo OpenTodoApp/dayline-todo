@@ -218,7 +218,11 @@ final class LabSidebarUITests: XCTestCase {
         XCTAssertTrue(picker.label.contains("Beta"))
         XCTAssertTrue(picker.label.contains("Team"))
         captureSidebar(app, name: "Beta Team Quick Add")
+        waitUntil("The new account is ready for input", in: app) { editor.isEnabled && picker.isEnabled }
         app.typeText("Book the studio")
+        waitUntil("A typed draft cannot change servers", in: app) { picker.exists && !picker.isEnabled }
+        XCTAssertTrue(picker.label.contains("Beta"))
+        XCTAssertTrue(picker.label.contains("Team"))
         app.typeText("\n")
         let rows = app.descendants(matching: .any).matching(
             NSPredicate(format: "identifier BEGINSWITH 'task-row-' AND label BEGINSWITH %@", "Book the studio"))

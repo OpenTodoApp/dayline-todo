@@ -129,16 +129,32 @@ struct QuickAddDestinationRetryTests {
         #expect(model.lastSaved?.task.title == "Buy milk and bread" && model.lastSaved?.id != draft.commandID)
     }
 
-    @Test("What was typed on while the app ended stays as the next draft")
-    func typedOn() async throws {
+    @Test(
+        "A longer or shorter title left during a save stays as the next draft",
+        arguments: ["Buy milk Call the plumber", "Buy"])
+    func typedOn(title: String) async throws {
         let repository = account()
         var draft = try #require(await leftover("Buy milk", in: repository))
-        draft.title = "Buy milk Call the plumber"
+        draft.title = title
         let store = InMemoryQuickAddDraftStore(draft: draft)
         let model = makeModel(repository, store: store)
         #expect(await eventually { model.draft.commandID != draft.commandID })
-        #expect(model.title == "Buy milk Call the plumber")
+        #expect(model.title == title)
         #expect(store.draft?.commandID == model.draft.commandID, "Stored under its new ID")
+    }
+
+    @Test("A changed project with an unchanged title survives the relaunch")
+    func changedProject() async throws {
+        let repository = account()
+        var draft = try #require(await leftover("Buy milk", in: repository))
+        draft.projectID = "plans"
+        let store = InMemoryQuickAddDraftStore(draft: draft)
+        let model = makeModel(repository, store: store)
+        await model.waitUntilReady()
+        #expect(model.title == draft.title)
+        #expect(store.draft?.projectID == draft.projectID)
+        #expect(model.draft.commandID != draft.commandID)
+        #expect(await repository.allTasks().map(\.projectID) == [nil])
     }
 
     @Test("A save that failed although the task was stored is not repeated")
