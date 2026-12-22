@@ -384,11 +384,32 @@ extension AccountSession: PausedSyncSession {
 extension View {
     /// "Encrypted sync paused" below the account's content while `status` says so.
     func encryptedSyncPausedBanner(_ status: EncryptedSessionStatus?, session: any PausedSyncSession) -> some View {
-        safeAreaInset(edge: .bottom) {
-            if case let .transferPaused(reason) = status {
-                EncryptedSyncPausedBanner(reason: reason, session: session)
+        modifier(PausedSyncInset(status: status, session: session))
+    }
+}
+
+/// A safe area inset offers its child the already measured height on a later pass.
+/// Taking a fraction of that proposal again would leave just 16% of the screen.
+/// Only the surrounding account window determines the limit.
+private struct PausedSyncInset: ViewModifier {
+    let status: EncryptedSessionStatus?
+    let session: any PausedSyncSession
+    @State private var availableHeight: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            .safeAreaInset(edge: .bottom) {
+                if case let .transferPaused(reason) = status {
+                    EncryptedSyncPausedBanner(
+                        reason: reason, session: session,
+                        maximumHeight: availableHeight * EncryptedSyncPausedBanner.maximumHeightShare)
+                }
             }
-        }
+            .onGeometryChange(for: CGFloat.self) {
+                $0.size.height
+            } action: {
+                availableHeight = $0
+            }
     }
 }
 
@@ -405,8 +426,10 @@ struct EncryptedSyncPausedBanner: View {
     let reason: EncryptedSessionStatus.Pause
     let session: any PausedSyncSession
 
+    let maximumHeight: CGFloat
+
     var body: some View {
-        HeightShareLayout(share: Self.maximumHeightShare) {
+        BannerLayout(maximumHeight: maximumHeight) {
             ScrollView {
                 content
                     .multilineTextAlignment(.center)
@@ -455,17 +478,14 @@ struct EncryptedSyncPausedBanner: View {
     }
 }
 
-/// Gives its one view the height it wants, up to `share` of the height on offer. A scroll
-/// view wants the height of its content. Nothing is measured into state, so the height is
-/// right in the first layout pass.
-private struct HeightShareLayout: Layout {
-    let share: CGFloat
+/// Keep the scroll view at its natural content height until it reaches the window's limit.
+private struct BannerLayout: Layout {
+    let maximumHeight: CGFloat
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         guard let view = subviews.first else { return .zero }
         let wanted = view.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil))
-        guard let offered = proposal.height, offered.isFinite else { return wanted }
-        return CGSize(width: wanted.width, height: min(wanted.height, offered * share))
+        return CGSize(width: wanted.width, height: min(wanted.height, maximumHeight))
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
