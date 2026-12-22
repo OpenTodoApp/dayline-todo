@@ -78,6 +78,12 @@ Combined Lists uses one section per server and identifies each task by server an
 | --- | --- | --- |
 | ![All workspaces across two servers](images/multi-server/combined-light.png) | ![The combined Inbox in dark mode](images/multi-server/combined-dark.png) | ![The task and its source at the largest text size](images/multi-server/combined-large-de.png) |
 
+The Arabic iPhone and the iPad Pro tests open the Beta task from Alpha and check its title in the detail view. On iPad the test also checks the list beside it. Both servers use the same task ID.
+
+| Arabic, iPhone 18 Pro | iPad Pro, 13 inch |
+| --- | --- |
+| ![Right-to-left list with English task and server names](images/multi-server/combined-ar.png) | ![Combined Lists over the sidebar and Today on iPad](images/multi-server/combined-ipad.png) |
+
 When several workspaces are in view, the New Task menu pairs each workspace with its server. The two Team entries below lead to separate Inboxes.
 
 | Light | Dark |

@@ -39,6 +39,9 @@ Source of truth for the menus: `App/macOS/MacCommands.swift`; strings: `App/macO
 | Completed | Erledigt | ⌘4 | Shows every completed task, newest first, by the day it was completed. Show More (Mehr anzeigen) at the end lists 50 older ones at a time. |
 | Show Completed | Erledigte anzeigen | ⇧⌘H | Also lists the selected project's completed tasks below its open ones, with how many there are. Checked while on; kept for each project on this Mac. Dimmed when no project is selected. |
 | Show Inspector / Hide Inspector | Inspektor einblenden / Inspektor ausblenden | ⌥⌘I | Shows or hides the task's details on the right. |
+| Switch Server | Server wechseln | | With several accounts, opens a server or one of its workspaces in all windows. |
+| Combined Lists | Kombinierte Listen | | Opens the combined lists in this window when available. |
+| Favorites | Favoriten | | Opens a pinned project on its own server, even with the sidebar hidden. |
 | Show Sidebar / Hide Sidebar | Seitenleiste einblenden / Seitenleiste ausblenden | ⌃⌘S | The system's sidebar toggle. |
 | Refresh | Aktualisieren | ⌘R | Syncs with your server now: sends your changes and fetches everyone else's. Dimmed while signed out. |
 
@@ -84,6 +87,7 @@ is dimmed.
 
 | Command (EN) | Befehl (DE) | What it does |
 |---|---|---|
+| Add to Favorites / Remove from Favorites | Zu Favoriten hinzufügen / Aus Favoriten entfernen | Pins or unpins the selected project on an eligible account with several servers connected. |
 | Edit… | Bearbeiten … | The project's name and colour. |
 | New Sub-project… | Neues Unterprojekt … | A new project in this one. |
 | Sections… | Abschnitte … | Adds, renames, deletes and orders its sections. |

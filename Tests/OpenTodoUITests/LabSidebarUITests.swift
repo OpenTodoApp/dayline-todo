@@ -151,6 +151,30 @@ final class LabSidebarUITests: XCTestCase {
     }
 
     @MainActor
+    func testCombinedArabicKeepsMixedDirectionTaskAndServerTogether() {
+        let app = XCUIApplication.launchWithFixtures(
+            defaults: ["AppleLanguages": "(ar)", "AppleLocale": "ar_SA"],
+            flags: ["--switching-fixture", "--two-workspaces"])
+        let projects = app.tabBars.buttons["المشاريع"].firstMatch
+        XCTAssertTrue(projects.waitForPresence(timeout: 12))
+        projects.tap()
+        let button = app.buttons["combined-lists"].firstMatch
+        XCTAssertTrue(button.waitForPresence(timeout: 8))
+        button.tap()
+        XCTAssertTrue(app.navigationBars["القوائم المجمّعة"].firstMatch.waitForPresence(timeout: 8))
+        let beta = app.buttons["combined-task-account:switch-qa-Beta-team-inbox"].firstMatch
+        for _ in 0..<4 where !beta.exists || !beta.isHittable { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(beta.waitForPresence(timeout: 8))
+        XCTAssertTrue(beta.label.contains("Beta team only"))
+        XCTAssertTrue(beta.label.contains("Team"))
+        captureSidebar(app, name: "Combined Arabic")
+        beta.tap()
+        let title = app.descendants(matching: .any)["task-title-field"].firstMatch
+        XCTAssertTrue(title.waitForPresence(timeout: 10))
+        XCTAssertEqual(title.value as? String, "Beta team only")
+    }
+
+    @MainActor
     func testCombinedResultOpensOnlyItsOwnTask() {
         let app = XCUIApplication.launchWithFixtures(flags: ["--switching-fixture", "--two-workspaces"])
         let projects = app.tabBars.buttons["Projects"].firstMatch

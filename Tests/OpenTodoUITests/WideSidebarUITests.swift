@@ -25,6 +25,35 @@ final class WideSidebarUITests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
     }
 
+    /// Two servers have the same Inbox task ID. Opening the inactive server's row
+    /// must replace both the list and the detail in the split view.
+    @MainActor
+    func testCombinedListOpensTheOtherServersTask() throws {
+        let app = XCUIApplication.launchWithFixtures(flags: ["--switching-fixture", "--two-workspaces"])
+        try requireWideSidebar(element("wide-sidebar-today", in: app))
+        let button = element("combined-lists", in: app)
+        XCTAssertTrue(button.waitForPresence(timeout: 10))
+        button.tap()
+        let beta = element("combined-task-account:switch-qa-Beta-team-inbox", in: app)
+        XCTAssertTrue(element("combined-new", in: app).waitForPresence(timeout: 8))
+        for _ in 0..<4 where !beta.exists || !beta.isHittable {
+            app.swipeUp(velocity: .slow)
+        }
+        XCTAssertTrue(beta.waitForPresence(timeout: 8))
+        XCTAssertTrue(beta.label.contains("Beta team only"))
+        let lists = XCTAttachment(screenshot: app.screenshot())
+        lists.name = "Wide combined lists"
+        lists.lifetime = .keepAlways
+        add(lists)
+        beta.tap()
+        let title = element("task-title-field", in: app)
+        XCTAssertTrue(title.waitForPresence(timeout: 10))
+        XCTAssertEqual(title.value as? String, "Beta team only")
+        let row = element("task-row-team-inbox", in: app)
+        XCTAssertTrue(row.waitForPresence(timeout: 8))
+        XCTAssertTrue(row.label.contains("Beta team only"))
+    }
+
     /// The footer is pinned independently of the groups and their open state.
     @MainActor
     func testSidebarKeepsItsRowsWhileItScrolls() throws {
