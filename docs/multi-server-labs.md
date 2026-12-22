@@ -60,6 +60,10 @@ Both 1.0.0 tags (`macos/1.0.0` and `app-store/1.0.0`) use the same registry code
 
 On Mac, iPad and iPhone, turn on Show Completed for a project on A. The project with the same ID on B should still hide completed tasks. Switch back to A and relaunch. A should remember its choice. The old device preference had no account ID, so after upgrading, each account starts with Show Completed off.
 
+On Mac, put two windows side by side and switch accounts in Settings. Open a reminder or widget link for the selected account. Only the last window used should take it. Repeat with a link for the previous account. Neither window should open a matching task ID. A drag begun on A must not move anything on B. On iPad repeat with two visible windows, including one showing a single task. Put one in the background and check the other takes the next request.
+
+The app tests use synthetic windows and account data. `MacWindowRestorationTests` checks the owner and destination written to scene storage. `MacAccountChangeRoutingTests` checks window order and delayed task reads. `PadAccountRoutingTests` changes the content in two hosted views in reverse focus order. `AccountDragPayloadTests` checks the encoded drag and `AccountRoutingTests` exercises the drop against matching IDs. These checks do not drive system link delivery or an OS-managed relaunch.
+
 1. Keep A selected with an unsent change and B enrolled. Revoke A’s token. In Sign In Again, enter B’s server with another user. Dayline should explain that the server is already connected before it offers to remove anything. Verify A’s pending task and both accounts after relaunch.
 2. Repeat with B’s own user. Switch to B through the picker to renew B. No action on B should retire A’s widget or Share queue.
 3. Leave an old sign-out confirmation open while changing servers in another window. Confirming it must never sign out the new server, including when neither account exposes extension saves.

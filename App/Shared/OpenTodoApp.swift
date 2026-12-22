@@ -132,6 +132,9 @@ extension View {
 /// What every window of the app shares: the open account's data, the sign-in gate and the
 /// onboarding.
 private struct AccountWindow: ViewModifier {
+    #if os(iOS)
+    @State private var requestWindow = UUID()
+    #endif
     @State private var servers = ServerNavigation()
     let accounts: AppAccounts
     /// The app's phase (active while any scene is), not the window's.
@@ -159,6 +162,10 @@ private struct AccountWindow: ViewModifier {
             .alert(servers.failureMessage, isPresented: Bindable(servers).failed) {}
             // The first-run onboarding, and Show Welcome from Settings (issue #193).
             .onboardingGate(accounts.onboarding)
+            #if os(iOS)
+            // Applies to the main and standalone task windows, outside the repository ID.
+            .modifier(RequestWindowHost(window: requestWindow))
+            #endif
             // `.foreground` and the poll.
             .onChange(of: scenePhase, initial: true) { _, phase in
                 accounts.scenePhaseChanged(phase)
