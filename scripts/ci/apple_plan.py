@@ -160,6 +160,7 @@ REQUIRED_FLOWS = {
         "testCombinedArabicKeepsMixedDirectionTaskAndServerTogether",
         "testCombinedResultOpensOnlyItsOwnTask", "testCombinedCaptureRequiresDestinationAndSavesOnBeta",
         "testCombinedRegularListsKeepSearchInSavedWorkspace", "testCombinedListsIdentifyServersAtLargestTextSize",
+        "testCombinedViewDraftSurvivesASwipe", "testCombinedDatesFollowTheOriginatingList",
         "testRegularSidebarCanHideAndRestoreFiltersAcrossServers",
         "testFavoritesAndFoldingSurviveRelaunch",
         "testWorkspaceFilterLeavesTodayAndInboxAlone",

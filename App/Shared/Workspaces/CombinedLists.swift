@@ -316,7 +316,7 @@ private struct CombinedLists: View {
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout())
             actions {
                 Button {
-                    editor = ViewDraft(nil)
+                    editor = CombinedViewDraft(nil)
                 } label: {
                     Text("New View", tableName: "Servers")
                 }
@@ -324,7 +324,7 @@ private struct CombinedLists: View {
                 if let view = store.views.selectedView {
                     if !typeSize.isAccessibilitySize { Spacer() }
                     Button {
-                        editor = ViewDraft(view)
+                        editor = CombinedViewDraft(view)
                     } label: {
                         Text("Edit View", tableName: "Servers")
                     }

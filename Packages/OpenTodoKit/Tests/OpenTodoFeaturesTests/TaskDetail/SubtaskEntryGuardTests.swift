@@ -112,7 +112,7 @@ struct SubtaskEntryGuardTests {
         #expect(session.undo.failure == nil, "Said in the sheet")
         #expect(session.undo.latestUndo == nil)
         #expect(try await session.repository.currentSubtasks(of: "parent").isEmpty)
-        #expect(try await session.store.pendingOps(.all, limit: nil).isEmpty)
+        #expect(await session.store.pendingOps(.all, limit: nil).isEmpty)
     }
 
     @Test("A refused Add keeps the typed title once, even after the error is dismissed")
@@ -136,7 +136,7 @@ struct SubtaskEntryGuardTests {
         lists.undo.dismissFailure()
         #expect(detail.subtaskDraft == title)
         #expect(detail.unfinishedEdit?.subtasks == [title])
-        #expect(try await session.store.pendingOps(.all, limit: nil).isEmpty)
+        #expect(await session.store.pendingOps(.all, limit: nil).isEmpty)
 
         try await session.store.write { try $0.upsertTask(Self.task("top", project: Self.garden)) }
         #expect(await detail.commitSubtask())
@@ -182,6 +182,6 @@ struct SubtaskEntryGuardTests {
         let ids = session.model.proposals.map(\.id)
         #expect(await session.model.add())
         #expect(try await session.repository.currentSubtasks(of: "parent").map(\.id) == ids)
-        #expect(try await !session.store.pendingOps(.all, limit: nil).isEmpty)
+        #expect(await !session.store.pendingOps(.all, limit: nil).isEmpty)
     }
 }
