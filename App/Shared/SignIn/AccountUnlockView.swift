@@ -270,16 +270,7 @@ struct EncryptedSessionUnlockHost: ViewModifier {
                 content
                     .modifier(DisclosureHost(prompt: prompt))
                     .id(ObjectIdentifier(prompt))
-                    .safeAreaInset(edge: .bottom) {
-                        if case let .transferPaused(reason) = session.encryptedSessionStatus {
-                            ViewThatFits(in: .vertical) {
-                                pausedTransfer(reason, session: session)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                ScrollView { pausedTransfer(reason, session: session) }
-                            }
-                            .frame(maxHeight: 220)
-                        }
-                    }
+                    .encryptedSyncPausedBanner(session.encryptedSessionStatus, session: session)
             } else {
                 content
             }
@@ -300,39 +291,6 @@ struct EncryptedSessionUnlockHost: ViewModifier {
             update(session?.encryptedSessionStatus)
         }
         .onDisappear { close(declining: false) }
-    }
-
-    private func pausedTransfer(_ reason: EncryptedSessionStatus.Pause, session: AccountSession) -> some View {
-        VStack {
-            Text("Encrypted sync paused", tableName: "AccountUnlock").bold()
-            switch reason {
-            case .unconfirmedScope:
-                if session.blockedEditID != nil {
-                    Text("Sharing permission changed. This edit is still on this device.", tableName: "AccountUnlock")
-                } else {
-                    Text("Check project access before sharing these changes.", tableName: "AccountUnlock")
-                }
-                BlockedEditButton(session: session)
-            case .unsupportedWrite:
-                Text("Encrypted sync does not support this change yet.", tableName: "AccountUnlock")
-            case .invalidContent, .invalidResponse:
-                Text("Dayline could not verify the encrypted content.", tableName: "AccountUnlock")
-            case .valueTooLarge:
-                Text("A change is too large to sync after encryption.", tableName: "AccountUnlock")
-                Text("If you edited a task, shorten its title or notes and try again.", tableName: "AccountUnlock")
-                BlockedEditButton(session: session)
-            }
-            Button {
-                Task { await session.sync.refresh() }
-            } label: {
-                Text("Try Again", tableName: "AccountUnlock")
-            }
-        }
-        .multilineTextAlignment(.center)
-        .padding()
-        .frame(maxWidth: .infinity)
-        .background(.regularMaterial)
-        .accessibilityIdentifier("accountUnlock.paused")
     }
 
     private func lockedContent(_ session: AccountSession) -> some View {
@@ -409,6 +367,125 @@ struct EncryptedSessionUnlockHost: ViewModifier {
     }
 }
 
+/// What the paused banner needs of the account's session. The blocked edit is read again
+/// after every wait, so an answer for an edit that is no longer blocked is dropped.
+@MainActor
+protocol PausedSyncSession: AnyObject {
+    var blockedEditID: UUID? { get }
+    func reviewBlockedEdit(_ id: UUID) async -> BlockedEditReview?
+    func discardBlockedEdit(_ review: BlockedEditReview) async -> Bool
+    func retryPausedSync() async
+}
+
+extension AccountSession: PausedSyncSession {
+    func retryPausedSync() async { await sync.refresh() }
+}
+
+extension View {
+    /// "Encrypted sync paused" below the account's content while `status` says so.
+    func encryptedSyncPausedBanner(_ status: EncryptedSessionStatus?, session: any PausedSyncSession) -> some View {
+        safeAreaInset(edge: .bottom) {
+            if case let .transferPaused(reason) = status {
+                EncryptedSyncPausedBanner(reason: reason, session: session)
+            }
+        }
+    }
+}
+
+/// Why encrypted sync paused, with Review for a blocked edit and Try Again.
+///
+/// As tall as its content, up to a share of the screen; beyond that it scrolls, so large
+/// text leaves room for the tasks. There is one copy of the content: with one that fits and
+/// one that scrolls (`ViewThatFits`), a failed review that made the banner taller switched
+/// to the other copy, which knew nothing of the failure.
+struct EncryptedSyncPausedBanner: View {
+    /// The most the banner takes of the height it is offered.
+    static let maximumHeightShare: CGFloat = 0.4
+
+    let reason: EncryptedSessionStatus.Pause
+    let session: any PausedSyncSession
+
+    var body: some View {
+        HeightShareLayout(share: Self.maximumHeightShare) {
+            ScrollView {
+                content
+                    .multilineTextAlignment(.center)
+                    .padding()
+                    .frame(maxWidth: .infinity)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            // More of the banner is below: the indicator says so when it appears.
+            .scrollIndicatorsFlash(onAppear: true)
+        }
+        // Behind the scroll view, not in it: it also fills the space below the last line.
+        .background(.regularMaterial)
+        // A container: without it, the identifier replaces those of the buttons.
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("accountUnlock.paused")
+    }
+
+    private var content: some View {
+        VStack {
+            Text("Encrypted sync paused", tableName: "AccountUnlock").bold()
+            switch reason {
+            case .unconfirmedScope:
+                if session.blockedEditID != nil {
+                    Text("Sharing permission changed. This edit is still on this device.", tableName: "AccountUnlock")
+                } else {
+                    Text("Check project access before sharing these changes.", tableName: "AccountUnlock")
+                }
+                BlockedEditButton(session: session)
+            case .unsupportedWrite:
+                Text("Encrypted sync does not support this change yet.", tableName: "AccountUnlock")
+            case .invalidContent, .invalidResponse:
+                Text("Dayline could not verify the encrypted content.", tableName: "AccountUnlock")
+            case .valueTooLarge:
+                Text("A change is too large to sync after encryption.", tableName: "AccountUnlock")
+                Text("If you edited a task, shorten its title or notes and try again.", tableName: "AccountUnlock")
+                BlockedEditButton(session: session)
+            }
+            Button {
+                Task { await session.retryPausedSync() }
+            } label: {
+                Text("Try Again", tableName: "AccountUnlock")
+                    .pausedBannerHitArea()
+            }
+            .accessibilityIdentifier("accountUnlock.retrySync")
+        }
+    }
+}
+
+/// Gives its one view the height it wants, up to `share` of the height on offer. A scroll
+/// view wants the height of its content. Nothing is measured into state, so the height is
+/// right in the first layout pass.
+private struct HeightShareLayout: Layout {
+    let share: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let view = subviews.first else { return .zero }
+        let wanted = view.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil))
+        guard let offered = proposal.height, offered.isFinite else { return wanted }
+        return CGSize(width: wanted.width, height: min(wanted.height, offered * share))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
+    }
+}
+
+extension View {
+    /// Two text buttons sit one above the other in the banner: each is 44 points tall on
+    /// iPhone and iPad. The Mac keeps its push buttons.
+    @ViewBuilder fileprivate func pausedBannerHitArea() -> some View {
+        #if os(iOS)
+        frame(minWidth: 44, minHeight: 44)
+            .contentShape(.rect)
+        #else
+        self
+        #endif
+    }
+}
+
 enum BlockedEditFailure {
     case load, discard
 
@@ -429,7 +506,7 @@ enum BlockedEditFailure {
 /// Only a deliberate review reveals the affected task. A different retry, account
 /// or lock dismisses the dialog. Cancelling leaves the local text intact.
 private struct BlockedEditButton: View {
-    let session: AccountSession
+    let session: any PausedSyncSession
     @Environment(\.scenePhase) private var phase
     @State private var review: BlockedEditReview?
     @State private var busy = false
@@ -443,6 +520,12 @@ private struct BlockedEditButton: View {
 
     var body: some View {
         VStack {
+            // Above the button: the message then starts where the button was tapped, also
+            // where large text makes the banner scroll.
+            if let failure {
+                Text(verbatim: failure.message(locale: locale))
+                    .accessibilityIdentifier("accountUnlock.editFailure")
+            }
             if let id = session.blockedEditID {
                 Button {
                     busy = true
@@ -456,13 +539,10 @@ private struct BlockedEditButton: View {
                     }
                 } label: {
                     Text("Review Unsynced Edit", tableName: "AccountUnlock")
+                        .pausedBannerHitArea()
                 }
                 .disabled(busy)
                 .accessibilityIdentifier("accountUnlock.reviewEdit")
-            }
-            if let failure {
-                Text(verbatim: failure.message(locale: locale))
-                    .accessibilityIdentifier("accountUnlock.editFailure")
             }
         }
         .onChange(of: session.blockedEditID) { _, id in
