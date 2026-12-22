@@ -1,6 +1,6 @@
 # Isolation audit for 1.1
 
-Refs [#49](https://github.com/OpenTodoApp/dayline-todo/issues/49). This covers every place where the app, the Watch app and `OpenTodoKit` tell the compiler that something is safe to share: `@unchecked Sendable`, `nonisolated(unsafe)` and `MainActor.assumeIsolated`. Vendored code is not part of it. The extensions have no such place. Calendar events and profile pictures were changed during the audit; everything else was only read. What the reading found is under [Open](#open).
+Refs [#49](https://github.com/OpenTodoApp/dayline-todo/issues/49). This covers every place where the app, the Watch app and `OpenTodoKit` tell the compiler that something is safe to share: `@unchecked Sendable`, `nonisolated(unsafe)` and `MainActor.assumeIsolated`. Vendored code is not part of it. The extensions have no such place. The fixes below cover calendar access, avatars, interrupted subtask entry, the Watch notification delegate and the in-memory onboarding store.
 
 The app and `OpenTodoKit` build in the Swift 6 language mode, so the compiler checks everything else. It can't check the boundaries below, or what a cancelled task leaves behind. Line links are as of `d89cad6b`.
 
@@ -73,7 +73,6 @@ No data race was found. The types below hold constants only. They are unchecked 
 | --- | --- |
 | [`PhoneWatchConnectivity`](../App/iOS/WatchLink/PhoneWatchLink.swift#L252), `@unchecked Sendable` | `WCSession` is a constant, and both mutable values are behind a `Mutex`. Dictionaries are decoded on the delegate's queue, and only `Sendable` envelopes go on to the main actor. That `WCSession` can be called from any thread is an assumption, as for notifications. |
 | `PhoneWatchConnectivity.sessionStatus()` | Reads several properties, so it can mix two states. It only feeds Settings and is read again after each change. |
-| [`WatchReminderDelegate`](../Watch/Model/WatchReminderRouting.swift#L75), `@unchecked Sendable` | Its only state is on the main actor. Plain `Sendable` should be enough. See [Open](#open), 2. |
 
 Each Watch message gets its own main actor task. Swift doesn't promise that these run in the order the messages arrived, so nothing may depend on that order.
 
@@ -93,7 +92,6 @@ Each of these holds a `UserDefaults` and constants. The SDK documents `UserDefau
 | [`UserDefaultsReminderPreferencesStore`](../Packages/OpenTodoKit/Sources/OpenTodoFeatures/Reminders/ReminderSettings.swift#L40) | The first load also writes. Only the main actor's settings model loads. |
 | [`UserDefaultsLocationReminderPreferencesStore`](../Packages/OpenTodoKit/Sources/OpenTodoFeatures/Reminders/LocationReminderSettings.swift#L75), [`UserDefaultsAppBadgePreferencesStore`](../Packages/OpenTodoKit/Sources/OpenTodoFeatures/Reminders/AppBadge.swift#L79), [`UserDefaultsWorkspaceChoiceStore`](../Packages/OpenTodoKit/Sources/OpenTodoFeatures/Workspaces/WorkspaceSelection.swift#L16), [`UserDefaultsOnboardingStorage`](../Packages/OpenTodoKit/Sources/OpenTodoFeatures/Onboarding/OnboardingModel.swift#L13) | Nothing else to keep in order. |
 | [Team notification store](../Packages/OpenTodoKit/Sources/OpenTodoFeatures/TeamNotifications/TeamNotificationSettings.swift#L23) | Keeps one account's log. Saves happen on the main actor after the account was checked again. |
-| [`InMemoryOnboardingStorage`](../Packages/OpenTodoKit/Sources/OpenTodoFeatures/Onboarding/OnboardingModel.swift#L45) | **Not safe by itself.** See [Open](#open), 3. |
 
 ## Sign-in keys
 
@@ -126,17 +124,18 @@ The identity holds only for a store that is a class. `CredentialStore` doesn't r
 | Another account gets new editors, also for a task with the same ID | [`AccountWindow`](../App/Shared/OpenTodoApp.swift#L160) gives its content the repository's identity. The [Mac inspector](../App/macOS/MacInspector.swift#L43) and [`TaskDetailContinuity`](../App/iOS/Pad/TaskDetailContinuity.swift) know only the task's ID and rely on that. |
 | Typed text is saved in the account it was typed in | A detail keeps its own repository. `AccountSession` saves the open details before it closes the account. Closed drafts take nothing more. |
 | A detail that is gone follows no later change | The view's task runs `TaskDetailModel.run()`, and cancelling it ends the streams. |
-| Caret and selection stay with their text when another device changes it | `TitleSelection` for titles on every platform and for notes on the Mac. The iPhone's notes are [open](#open), 4. |
+| Caret and selection stay with their text when another device changes it | `TitleSelection` for titles on every platform and for notes on the Mac. The iPhone notes field still needs a [caret check](#open). |
+
+## Account switches and callback isolation
+
+The first run of `TaskDetailAccountSwitchTests.subtaskTypedAtTheSwitch` reproduced a duplicate. Leaving an editor after the account closed added the unfinished subtask, while its draft was still on disk. [TaskDetailModel](../Packages/OpenTodoKit/Sources/OpenTodoFeatures/Lists/TaskDetailModel.swift) now checks the draft store inside the serial edit queue. The test requires no addition on departure, the original text on return, one user-confirmed addition and an empty field after reopening.
+
+[WatchReminderDelegate](../Watch/Model/WatchReminderRouting.swift) now handles notification taps on the main actor, as the iPhone does after TF-2. The foreground presentation callback uses only the identifier and answers synchronously. A Watch crash was never reproduced. [InMemoryOnboardingStorage](../Packages/OpenTodoKit/Sources/OpenTodoFeatures/Onboarding/OnboardingModel.swift) protects both flags with a mutex. Neither class needs unchecked sendability.
 
 ## Open
 
-These need a change in the app and were not fixed here. All were found by reading the code.
-
-1. **A subtask being typed during an account switch can be added twice.** [`prepareToClose()`](../Packages/OpenTodoKit/Sources/OpenTodoFeatures/SignIn/AccountSession.swift#L1020) records the text in the account's drafts, which then close. After that the window's content goes, and [`leave()`](../Packages/OpenTodoKit/Sources/OpenTodoFeatures/Lists/TaskDetailModel.swift#L1008) (on iPhone, [`commit`](../App/iOS/TaskDetailScreen.swift#L152)) adds the subtask. The closed drafts don't hear of it. Back in the account, the field shows the text again, and leaving it adds a second one. `TaskDetailAccountSwitchTests.subtaskTypedAtTheSwitch` expects the right behaviour and is marked as a known issue. Remove the mark with the fix.
-2. **The Watch's notification delegate is built like the iPhone's before its crash.** It answers `didReceive` with a `nonisolated` `async` method, so the system's handler is called off the main thread. On iPhone that ended the app when a reminder was tapped, and [`ReminderNotificationDelegate`](../App/Shared/Notifications/AppReminders.swift#L334) moved to the main actor. Whether watchOS needs the main thread too is not known.
-3. **`InMemoryOnboardingStorage` has two unprotected variables** and is public. Only the main actor's `OnboardingModel` uses it, so nothing races today. A `Mutex` would remove the annotation.
-4. **The iPhone's notes may lose the caret.** [The field](../App/iOS/TaskDetailScreen.swift#L447) is a plain `TextField`. When it has the keyboard, nothing is typed yet and another device changes the note, nothing in Dayline moves the caret along.
-5. **Rules that only comments hold:** the queue of `SystemTaskSoundOutput` (`dispatchPrecondition` would enforce it) and classes for `CredentialStore`.
+1. **The iPhone's notes may lose the caret.** [The field](../App/iOS/TaskDetailScreen.swift#L447) is a plain `TextField`. When it has the keyboard, nothing is typed yet and another device changes the note, nothing in Dayline moves the caret along.
+2. **Rules that only comments hold:** the queue of `SystemTaskSoundOutput` (`dispatchPrecondition` would enforce it) and classes for `CredentialStore`.
 
 ## Tests
 
@@ -153,7 +152,7 @@ swift test --package-path Packages/OpenTodoKit --filter 'ContentKeyLedgerTests|T
 ```
 
 - `ContentKeyLedgerTests`: many sessions of one account at the same time, and older ones that end late.
-- `TaskDetailAccountSwitchTests`: typed text across a switch to an account with the same task ID, a cancelled detail, and the known issue above.
+- `TaskDetailAccountSwitchTests`: typed text across a switch to an account with the same task ID, a cancelled detail, and exactly one addition from the restored subtask draft.
 - `OpenTodoTests/MacInspectorIdentityTests` (macOS): the real inspector during changes elsewhere, and when another task, another account or nothing takes its place. The test gives its window the repository's identity as `AccountWindow` does; it doesn't open an `AccountWindow`.
 - `OpenTodoTests/TaskDetailContinuityIdentityTests` (iOS): which model and field a new layout goes on with.
 

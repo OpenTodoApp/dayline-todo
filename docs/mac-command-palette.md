@@ -83,8 +83,13 @@ Esc, search, scheduling, a priority and a move with Undo and Redo, two selected 
 hidden, and Return and Esc in Move to Project…. XCUITest sends the key presses, so the hardware
 keyboard check below stays open.
 
-None of them uses an input method, VoiceOver or two windows, or opens a favorite with the sidebar hidden:
-favorites need two servers, and the sample data with two servers is only in iOS Simulator builds.
+The View menu test hides the sidebar with ⌃⌘S and uses the pointer to open a favorite on
+each of two servers. The projects and tasks share IDs. The test checks the task title
+after each switch. Debug builds on Mac and the iOS Simulator can use these two sample
+accounts with `--fixtures --switching-fixture`.
+
+Input methods, spoken VoiceOver, keyboard-only access to the Favorites submenu and
+interactions between two windows still need manual checks.
 
 ## Manual checks pending
 
