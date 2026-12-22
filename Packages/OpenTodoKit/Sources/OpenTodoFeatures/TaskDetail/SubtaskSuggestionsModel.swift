@@ -41,7 +41,8 @@ public struct SubtaskStepGenerator: Sendable {
 /// - **Suggesting** (``suggest(usingModel:)``) reads the text and the task's local subtasks
 ///   and writes nothing. Without a model, or when it fails, the text's own lines and
 ///   sentences become the steps (``SubtaskSteps/lineProposals(in:)``) and ``notice`` says so.
-///   ``cancelSuggesting()`` stops it; an answer that arrives later is dropped.
+///   ``cancelSuggesting()`` stops it; an answer that arrives later is dropped. Trying again
+///   from the list keeps its steps, edits and IDs until there are others to show.
 /// - **Adding** (``add()``) checks the task as stored now first: that it is the same one, in
 ///   the same project, open and not read-only, and that no step repeats a subtask. Then it
 ///   only creates subtasks, after the existing ones, in one undo step.
@@ -125,6 +126,8 @@ public final class SubtaskSuggestionsModel {
     @ObservationIgnored private var parentProjectID: ProjectID?
     private var existing: [TaskItem] = []
     @ObservationIgnored private var suggesting: Task<Void, Never>?
+    /// Where ``cancelSuggesting()`` goes back to: the text, or the list for Try Again.
+    @ObservationIgnored private var stageBeforeSuggesting: Stage = .text
     /// Counts the runs, so the answer of a cancelled one is dropped.
     @ObservationIgnored private var run = 0
 
@@ -186,24 +189,28 @@ public final class SubtaskSuggestionsModel {
     @discardableResult
     public func suggest(usingModel: Bool = true) -> Task<Void, Never>? {
         guard canSuggest else { return nil }
-        clearReview()
+        // Listed steps stay until the answer is there: Stop goes back to them.
+        stageBeforeSuggesting = stage
         stage = .suggesting
         run += 1
-        let run = run
+        let (text, run) = (text, run)
         let task = Task { await suggest(for: text, usingModel: usingModel, run: run) }
         suggesting = task
         return task
     }
 
-    /// Stops suggesting and goes back to the text, which is kept.
+    /// Stops suggesting and goes back to the text, or to the listed steps when it was tried
+    /// again from there. Both are as the user left them.
     public func cancelSuggesting() {
         suggesting?.cancel()
         suggesting = nil
         run += 1
-        if stage == .suggesting { stage = .text }
+        if stage == .suggesting { stage = stageBeforeSuggesting }
     }
 
     private func suggest(for text: String, usingModel: Bool, run: Int) async {
+        // Stopped before it began: the model isn't asked.
+        guard run == self.run else { return }
         var proposals: [SubtaskProposal] = []
         var notice: Notice?
         if usingModel {
@@ -219,22 +226,27 @@ public final class SubtaskSuggestionsModel {
                 if proposals.isEmpty { notice = .failed }
             }
         }
+        // The listed steps are the text's lines already, perhaps edited: a model that fails
+        // again has nothing better.
+        let keepsSteps = usingModel && proposals.isEmpty && !self.proposals.isEmpty
         var isShortened = false
         if proposals.isEmpty { (proposals, isShortened) = SubtaskSteps.lineProposals(in: text) }
         // Only marks what the task has already; ``add()`` reads them again.
         let existing = (try? await repository.currentSubtasks(of: parentID)) ?? []
         guard run == self.run, !Task.isCancelled else { return }
+        suggesting = nil
+        stage = .review
+        self.notice = notice
+        guard !keepsSteps else { return }
         let taken = SubtaskSteps.issues(in: proposals, existing: existing)
         for index in proposals.indices where taken[proposals[index].id] == .alreadySubtask {
             proposals[index].isSelected = false
         }
         self.existing = existing
         self.proposals = proposals
-        self.notice = notice
         self.isShortened = isShortened
+        problem = nil
         reviewedText = text
-        suggesting = nil
-        stage = .review
     }
 
     private func clearReview() {
@@ -305,7 +317,11 @@ public final class SubtaskSuggestionsModel {
         guard canAdd else { return false }
         stage = .adding
         problem = nil
-        defer { stage = .review }
+        defer {
+            stage = .review
+            // The steps that are left are to be added: Try Again would replace them.
+            if problem != nil, notice?.canRetry == true { notice = nil }
+        }
         let parent: TaskItem
         switch await checkedParent() {
         case let .success(task): parent = task
@@ -399,7 +415,10 @@ public final class SubtaskSuggestionsModel {
         if let failure, undo.failure?.id == failure.id { undo.dismissFailure() }
         proposals.removeAll { ids.contains($0.id) && !unstored.contains($0.id) }
         guard !unstored.isEmpty else { return true }
-        problem = .notStored(added: ids.count - unstored.count, failed: unstored.count)
+        // Refused for the project, as for a shared one in an encrypted session: nothing was
+        // queued, and adding again can't help.
+        let isRefused = failure?.reason == .unsupported(.readOnlyProject) && unstored.count == ids.count
+        problem = isRefused ? .readOnly : .notStored(added: ids.count - unstored.count, failed: unstored.count)
         return false
     }
 

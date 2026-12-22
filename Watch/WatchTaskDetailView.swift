@@ -53,7 +53,7 @@ struct WatchTaskDetailContent: View {
                     .watchButtonBorder()
                 } else if row.isCompleted {
                     Button {
-                        model.setCompletion(of: route, to: false)
+                        model.setCompletion(of: route, shown: row, to: false)
                     } label: {
                         WatchButtonLabel("Mark as not done", systemImage: "arrow.uturn.backward")
                     }
@@ -61,7 +61,7 @@ struct WatchTaskDetailContent: View {
                     .watchButtonBorder()
                 } else {
                     Button {
-                        model.setCompletion(of: route, to: true)
+                        model.setCompletion(of: route, shown: row, to: true)
                     } label: {
                         WatchButtonLabel("Complete", systemImage: "checkmark")
                             // On the accent fill (audit H-10): black where white is too faint.

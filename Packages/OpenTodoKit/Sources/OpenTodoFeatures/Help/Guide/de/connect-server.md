@@ -4,7 +4,7 @@
 
 Du brauchst zwei Dinge: die Adresse, unter der du OpenTodo im Browser öffnest, und ein API-Token aus der OpenTodo-Web-App.
 
-Wenn du Ende-zu-Ende-Verschlüsselung nutzt, lies vor der Anmeldung [Was dein Gerät verlässt](privacy.md). Verwende für verschlüsselte Texte die OpenTodo-Web-App.
+Wenn du Ende-zu-Ende-Verschlüsselung nutzt, lies vor der Anmeldung [Was dein Gerät verlässt](privacy.md). Dort erfährst du, was Version 1.0 unterstützt und was für die kommende Version 1.1 geplant ist. Bearbeite verschlüsselte Texte in Version 1.0 mit der OpenTodo-Web-App.
 
 ## Token erstellen
 
@@ -34,6 +34,14 @@ Wähle unter **Einstellungen** › **Konto & Server** „Server hinzufügen“ u
 Nur der ausgewählte Server kann dich benachrichtigen. Erinnerungen der anderen Server pausieren. Wählst du einen Server wieder aus, laufen seine noch ausstehenden Erinnerungen weiter, auch auf später verschobene. Abgelaufene bleiben stumm.
 
 Du kannst jedem Server einen eigenen Namen geben. Diese Namen bleiben auf diesem Gerät und ändern nichts auf dem Server.
+
+Unter „Kombinierte Listen“ siehst du Aufgaben mehrerer Server zusammen. Du öffnest sie in der Seitenleiste oder, wenn Dayline Tabs zeigt, unter „Projekte“. Dafür brauchst du mindestens zwei Server, und das ausgewählte Konto darf keine Verschlüsselung verwenden. Verschlüsselte Konten erscheinen dort nie. Verlangt ein Server eine neue Anmeldung, bleiben seine Aufgaben verborgen, bis du ihn auswählst und dich erneut anmeldest.
+
+Wähle eine Liste wie „Eingang“ oder „Demnächst“ oder suche nach einer Aufgabe. „Neue Ansicht“ sichert eine Auswahl von Arbeitsbereichen unter einem eigenen Namen. Solange diese Ansicht ausgewählt ist, umfassen Listen und Suche nur diese Arbeitsbereiche. Ansichten bleiben auf diesem Gerät.
+
+Nicht ausgewählte Server sind als „Lokale Kopie“ gekennzeichnet, mit dem Zeitpunkt ihrer letzten Synchronisierung. „Aktualisieren“ liest diese Kopien neu ein, fragt aber die Server nicht ab. Öffnest du eine Aufgabe eines anderen Servers, wechseln alle Fenster zu diesem Server. Er wird dann synchronisiert.
+
+Um eine Aufgabe hinzuzufügen, wähle „Neue Aufgabe“ und dann Server und Arbeitsbereich. Hast du einen Standard festgelegt oder wird nur ein Arbeitsbereich angezeigt, öffnet sich die Schnelleingabe direkt dafür. Auch beim Hinzufügen auf einem anderen Server wechseln alle Fenster. Prüfe oben den Server und den Arbeitsbereich, bevor du schreibst. Ändern kannst du sie nur, solange die Schnelleingabe leer ist.
 
 ## Abmelden
 

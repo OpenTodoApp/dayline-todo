@@ -37,7 +37,7 @@ struct WatchReminderRouterTests {
     func followUpOpensTheTask() throws {
         let router = WatchReminderRouter()
         var completed: [TaskID] = []
-        router.start(opens: { _, _ in true }, complete: { id, _ in completed.append(id) })
+        router.start(opens: { _, _ in true }, complete: { id, _, _ in completed.append(id) })
 
         router.handle(try #require(response("opentodo.followup.series", userInfo: followUpInfo)))
         #expect(router.pendingTaskID == "series")
@@ -64,7 +64,7 @@ struct WatchReminderRouterTests {
     func locationOpensTheTask() throws {
         let router = WatchReminderRouter()
         var completed: [TaskID] = []
-        router.start(opens: { _, _ in true }, complete: { id, _ in completed.append(id) })
+        router.start(opens: { _, _ in true }, complete: { id, _, _ in completed.append(id) })
         let id = "opentodo.location.arrive-water.1796724000000"
         let info: [AnyHashable: Any] = [
             "opentodo.taskID": "water", "opentodo.reminderID": "arrive-water", "opentodo.direction": "arrive",
@@ -89,7 +89,7 @@ struct WatchReminderRouterTests {
     func reminderStillWorks() throws {
         let router = WatchReminderRouter()
         var completed: [TaskID] = []
-        router.start(opens: { _, _ in true }, complete: { id, _ in completed.append(id) })
+        router.start(opens: { _, _ in true }, complete: { id, _, _ in completed.append(id) })
         let info: [AnyHashable: Any] = ["opentodo.taskID": "t1"]
 
         router.handle(try #require(response("opentodo.reminder.r.1796724000000", userInfo: info)))
@@ -103,6 +103,17 @@ struct WatchReminderRouterTests {
         #expect(router.pendingTaskID == nil)
     }
 
+    @Test("Complete hands on the due date the notification names (#10)")
+    func completeNamesTheDueDate() {
+        let router = WatchReminderRouter()
+        var dates: [CalendarDay?] = []
+        router.start(opens: { _, _ in true }, complete: { _, _, due in dates.append(due) })
+        let day = CalendarDay(year: 2026, month: 3, day: 11)
+        router.handle(.complete("t1"), accountKey: "a", due: day)
+        router.handle(.complete("t1"), accountKey: "a")
+        #expect(dates == [day, nil])
+    }
+
     @Test("A notification of another account than the one on the Watch opens and completes nothing")
     func otherAccountIsDropped() throws {
         let store = WatchTodayStore.inMemory(
@@ -111,7 +122,9 @@ struct WatchReminderRouterTests {
         var completed: [TaskID] = []
         router.start(
             opens: { store.opensReminderTask($0, accountKey: $1) },
-            complete: { id, account in if store.completeFromReminder(id, accountKey: account) { completed.append(id) } })
+            complete: { id, account, due in
+                if store.completeFromReminder(id, accountKey: account, due: due) { completed.append(id) }
+            })
         let id = "opentodo.reminder.r.1796724000000"
         let info: [AnyHashable: Any] = ["opentodo.taskID": "t1", "opentodo.accountID": "a"]
         #expect(WatchReminderResponse.accountKey(fromUserInfo: info) == "a")
@@ -134,7 +147,7 @@ struct WatchReminderRouterTests {
     func switchBeforeTake() {
         let router = WatchReminderRouter()
         var account = "a"
-        router.start(opens: { _, key in key == account }, complete: { _, _ in })
+        router.start(opens: { _, key in key == account }, complete: { _, _, _ in })
         router.handle(.open("same"), accountKey: nil)
         #expect(router.pending == nil)
         router.handle(.open("same"), accountKey: "a")

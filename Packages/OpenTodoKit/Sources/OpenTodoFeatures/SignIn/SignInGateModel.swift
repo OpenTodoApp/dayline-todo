@@ -568,8 +568,20 @@ public final class SignInGateModel {
     /// looked at again first (audit 1): when more would be lost now than the question said,
     /// it shows again with the new count instead, and nothing is switched. Otherwise the
     /// account is retired there, so nothing of it ever reaches the new account.
+    ///
+    /// The signed-in account may have learned its user ID while the question was open, and
+    /// the sign-in turn out to be its own. It then goes on as a new token of the account,
+    /// which keeps everything and is not retired: an ID that is retired once can never be
+    /// used by the extensions again.
     public func confirmAccountSwitch() {
-        guard let request = accountSwitchRequest, let result = pendingSwitch, acceptsReplacement(result) else { return }
+        guard let request = accountSwitchRequest, let result = pendingSwitch else { return }
+        if request.question.owner == signOutOwner?(), isAnotherAccount?(result) == false {
+            accountSwitchRequest = nil
+            pendingSwitch = nil
+            finish(result)
+            return
+        }
+        guard acceptsReplacement(result) else { return }
         let saves = extensionSaves?()
         guard request.question.owner == signOutOwner?(), saves?.accountID == request.extensionSaves?.accountID else {
             cancelAccountSwitch()

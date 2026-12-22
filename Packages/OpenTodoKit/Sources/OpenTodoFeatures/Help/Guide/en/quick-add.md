@@ -12,6 +12,8 @@ Type a task the way you'd say it. Dayline finds the date, time, priority, repeti
 
 Where you start matters. In a project the task goes to that project. **Today** and **Upcoming** set the day. Everything else goes to the **Inbox**.
 
+If you've added several servers and your current account isn't encrypted, a menu at the top of Quick Add shows the server and workspace for the task. Check it before you type. You can change it only while Quick Add is empty. If you choose another server, Dayline switches to it.
+
 ## Words Dayline understands
 
 | What you want | What to type |
@@ -32,6 +34,6 @@ Recognised words appear as chips. Remove a chip to keep its words as plain text.
 If a name fits several projects, Dayline says so and doesn't guess. Type more of the name.
 
 > [!NOTE]
-> An unfinished task is kept as a draft, even if you quit Dayline. It opens again the next time you add a task.
+> When you add a task, Dayline reopens your unfinished draft, even after you quit and restart the app. In version 1.1, currently in development, encrypted accounts keep new drafts in memory only. Those drafts are lost when the session ends, including when you quit Dayline.
 
 Recognition can be turned off under **Settings** › **Quick Add** with **Recognise dates, priorities and #projects**. [What leaves your device](privacy.md) explains who reads the text. Server recognition sends text as you type to your server. Otherwise, text stays on this device until you save.

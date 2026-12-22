@@ -83,5 +83,30 @@ struct PadAccountRoutingTests {
         back.phase = .inactive
         #expect(try await eventually { back.takes["B"] == false })
     }
+
+    @Test("The keyboard window takes the next link whichever scene resumes last", arguments: [true, false])
+    func resumeTogether(focusedFirst: Bool) {
+        let windows = RequestWindows()
+        let front = UUID()
+        let back = UUID()
+        let content = UUID()
+        let other = UUID()
+        windows.appeared(content, in: front)
+        windows.appeared(other, in: back)
+        for id in focusedFirst ? [front, back] : [back, front] {
+            windows.becameActive(id, focused: id == front)
+        }
+        #expect(windows.takesRequests(content, in: front))
+        #expect(!windows.takesRequests(other, in: back))
+        windows.focusChanged(in: back, focused: true)
+        windows.focusChanged(in: front, focused: false)
+        windows.becameActive(front, focused: false)
+        #expect(windows.takesRequests(other, in: back))
+        windows.left(back)
+        #expect(windows.takesRequests(content, in: front))
+        windows.becameActive(back, focused: false)
+        windows.left(back)
+        #expect(windows.order.front == front)
+    }
 }
 #endif

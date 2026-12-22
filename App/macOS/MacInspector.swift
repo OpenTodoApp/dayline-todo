@@ -343,8 +343,7 @@ struct MacTaskDetail: View {
             // The direct subtasks, open and completed, above the comments (issue #408):
             // the open subtasks of a completed task are reviewed here. An open task also
             // gets the "Add subtask" field, as in the iPhone's detail.
-            let canAddChild = model.canAddSubtask && !model.isReadOnly
-                && (!model.isInSharedProject || AppIntegrationPrivacy.current == .legacy)
+            let canAddChild = model.offersSubtaskEntry(under: AppIntegrationPrivacy.current)
             if !model.subtasks.isEmpty || canAddChild {
                 MacTaskSubtasks(
                     subtasks: model.subtasks,

@@ -182,21 +182,33 @@ extension NavigationState {
     }
 
     /// The state as data for scene storage, with the owner whose window stored it.
-    public func encoded(for owner: RouteOwner) -> Data? {
-        try? JSONEncoder().encode(OwnedNavigation(version: OwnedNavigation.currentVersion, owner: owner, state: self))
+    public func encoded(for owner: RouteOwner, exposure: AccountContentExposure = .allowed) -> Data? {
+        let owned = OwnedNavigation(version: OwnedNavigation.currentVersion, owner: owner, state: restorable(exposure))
+        return try? JSONEncoder().encode(owned)
+    }
+
+    /// Scene storage is outside the account database. Never persist search text for a
+    /// restricted session, or restore text saved by an earlier build or before encryption.
+    private func restorable(_ exposure: AccountContentExposure) -> NavigationState {
+        guard exposure == .restricted else { return self }
+        var state = self
+        state.searchQuery = ""
+        return state
     }
 
     /// The state a window of `owner` restores from `data`.
     ///
-    /// State of this owner comes back whole. State of another owner, and state an earlier
+    /// This owner's routes survive. State of another owner, and state an earlier
     /// build stored without an owner (``encoded()``), comes back as ``withoutObjectRoutes``:
     /// the tab, but no search text, project, task or label, so none is looked up in
     /// another owner's data. Missing or damaged data gives the default state.
-    public static func decoded(from data: Data?, for owner: RouteOwner) -> NavigationState {
+    public static func decoded(
+        from data: Data?, for owner: RouteOwner, exposure: AccountContentExposure = .allowed
+    ) -> NavigationState {
         guard let data else { return NavigationState() }
         if let owned = try? JSONDecoder().decode(OwnedNavigation.self, from: data) {
             guard owned.version == OwnedNavigation.currentVersion else { return NavigationState() }
-            return owned.owner == owner ? owned.state : owned.state.withoutObjectRoutes
+            return owned.owner == owner ? owned.state.restorable(exposure) : owned.state.withoutObjectRoutes
         }
         return decoded(from: data).withoutObjectRoutes
     }

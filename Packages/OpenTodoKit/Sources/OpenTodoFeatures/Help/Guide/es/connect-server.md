@@ -4,7 +4,7 @@
 
 Necesitas dos cosas: la dirección con la que abres OpenTodo en un navegador y un token de API de la app web de OpenTodo.
 
-Si usas cifrado de extremo a extremo, lee [Qué sale de tu dispositivo](privacy.md) antes de iniciar sesión. Usa la app web de OpenTodo para trabajar con texto cifrado.
+Si usas cifrado de extremo a extremo, lee [Qué sale de tu dispositivo](privacy.md) antes de iniciar sesión. El artículo describe la versión 1.0 y lo previsto para la versión 1.1, que está en desarrollo. En la versión 1.0, usa la app web de OpenTodo para trabajar con texto cifrado.
 
 ## Crea un token
 
@@ -34,6 +34,14 @@ En **Ajustes** › **Cuenta y servidor**, elige “Añadir servidor” e inicia 
 Solo el servidor seleccionado puede enviarte notificaciones. Los recordatorios de los demás servidores se pausan. Cuando vuelves a seleccionar un servidor, se reanudan sus recordatorios futuros, también los pospuestos. Los que ya han pasado no avisan.
 
 Puedes dar a cada servidor un nombre propio. Estos nombres se quedan en este dispositivo y no cambian nada en el servidor.
+
+En “Listas combinadas” ves juntas las tareas de varios servidores. Se abre desde la barra lateral, o desde “Proyectos” cuando Dayline muestra pestañas. Necesitas al menos dos servidores, y la cuenta seleccionada no puede usar cifrado. Las cuentas cifradas nunca aparecen. Si un servidor requiere un nuevo inicio de sesión, sus tareas permanecen ocultas hasta que lo selecciones y vuelvas a iniciar sesión.
+
+Elige una lista, como “Entrada” o “Próximo”, o busca una tarea. “Nueva vista” guarda una selección de espacios de trabajo con el nombre que quieras. Mientras esa vista está seleccionada, las listas y la búsqueda abarcan solo esos espacios de trabajo. Las vistas se quedan en este dispositivo.
+
+Los servidores no seleccionados aparecen como “Copia local” con la hora de su última sincronización. “Actualizar” vuelve a leer esas copias, pero no contacta con los servidores. Al abrir una tarea de otro servidor, todas las ventanas cambian a ese servidor, que entonces se sincroniza.
+
+Para añadir una tarea, elige “Nueva tarea” y luego un servidor y un espacio de trabajo. Si has definido un destino por omisión o solo se muestra un espacio de trabajo, el Añadido rápido se abre directamente ahí. Al añadir en otro servidor también cambian todas las ventanas. Antes de escribir, comprueba el servidor y el espacio de trabajo en la parte superior. Solo puedes cambiarlos mientras el Añadido rápido está vacío.
 
 ## Cierra sesión
 

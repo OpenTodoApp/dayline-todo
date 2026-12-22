@@ -34,15 +34,19 @@ struct TaskEntity: AppEntity {
     let title: String
     let projectName: String?
 
-    init(_ summary: TaskSummary, owner: RouteOwner) {
+    let accountName: String?
+
+    init(_ summary: TaskSummary, owner: RouteOwner, accountName: String? = nil) {
+        self.accountName = accountName
         id = TaskRef(summary.id, owner: owner).intentIdentifier
         title = summary.title
         projectName = summary.projectName
     }
 
     var displayRepresentation: DisplayRepresentation {
-        if let projectName {
-            return DisplayRepresentation(title: "\(title)", subtitle: "\(projectName)")
+        let subtitle = [accountName, projectName].compactMap { $0 }.joined(separator: " · ")
+        if !subtitle.isEmpty {
+            return DisplayRepresentation(title: "\(title)", subtitle: "\(subtitle)")
         }
         return DisplayRepresentation(title: "\(title)")
     }
@@ -54,24 +58,34 @@ struct TaskEntityQuery: EntityStringQuery {
     /// Only tasks picked in the account that is open now: a task of another account, or a
     /// bare ID stored by an earlier build, is not found (and never looked up).
     func entities(for identifiers: [TaskEntity.ID]) async throws -> [TaskEntity] {
-        await QuickAddIntentBridge.shared.visibleEntities { target in
+        await Self.choices(from: .shared) { target in
             let ids = IntentRouting.tasks(identifiers, for: target.owner)
             return await TaskShortcutQuery.tasks(for: ids, in: target.repository)
-                .map { TaskEntity($0, owner: target.owner) }
         }
     }
 
     func entities(matching string: String) async throws -> [TaskEntity] {
-        await QuickAddIntentBridge.shared.visibleEntities { target in
+        await Self.choices(from: .shared) { target in
             await TaskShortcutQuery.openTasks(matching: string, in: target.repository)
-                .map { TaskEntity($0, owner: target.owner) }
         }
     }
 
     func suggestedEntities() async throws -> [TaskEntity] {
-        await QuickAddIntentBridge.shared.visibleEntities { target in
+        await Self.choices(from: .shared) { target in
             await TaskShortcutQuery.suggestedTasks(in: target.repository)
-                .map { TaskEntity($0, owner: target.owner) }
+        }
+    }
+
+    /// Shortcuts can save or share a picker result. Use the same address-free name as
+    /// Add Task, and recheck the account and lock state after every lookup.
+    @MainActor
+    static func choices(
+        from bridge: QuickAddIntentBridge, load: @MainActor (IntentTarget) async -> [TaskSummary]
+    ) async -> [TaskEntity] {
+        await bridge.visibleEntities { target in
+            let tasks = await load(target)
+            let name = bridge.accountName(of: target)?.saved
+            return tasks.map { TaskEntity($0, owner: target.owner, accountName: name) }
         }
     }
 }
@@ -100,7 +114,8 @@ struct CompleteTaskIntent: UndoableIntent {
         let bridge = QuickAddIntentBridge.shared
         let (target, outcome) = try await Self.complete(task.id, through: bridge)
         // The reply names the task only where the policy shows the account's content.
-        let namesTask = bridge.showsContent(of: target)
+        let namesTask = !bridge.isDeviceLocked() && bridge.showsContent(of: target)
+        let accountName = bridge.accountName(of: target)?.saved
         switch outcome {
         case .completed, .partiallyCompleted:
             guard var receipt = CompletionReceipt(outcome, owner: target.owner) else {
@@ -123,10 +138,12 @@ struct CompleteTaskIntent: UndoableIntent {
                 }
             return .result(
                 dialog: IntentDialog(text),
-                view: CompleteTaskSnippet(text: text, reopen: ReopenTaskIntent(receipt)))
+                view: CompleteTaskSnippet(text: text, accountName: accountName, reopen: ReopenTaskIntent(receipt)))
         case let .alreadyCompleted(title):
             let text = TaskIntentText.alreadyCompleted(namesTask ? CompletionReceipt.visibleTitle(title) : nil)
-            return .result(dialog: IntentDialog(text), view: CompleteTaskSnippet(text: text, reopen: nil))
+            return .result(
+                dialog: IntentDialog(text), view: CompleteTaskSnippet(text: text, accountName: accountName, reopen: nil)
+            )
         case .repeats:
             throw TaskIntentError.repeats
         case .needsConnection:
@@ -196,6 +213,7 @@ enum TaskIntentText {
 /// Complete Task's result: what happened, and Reopen under it after a completion.
 struct CompleteTaskSnippet: View {
     let text: LocalizedStringResource
+    let accountName: String?
     /// `nil` when nothing was completed (the task was done already).
     let reopen: ReopenTaskIntent?
 
@@ -207,6 +225,11 @@ struct CompleteTaskSnippet: View {
             } icon: {
                 Image(systemName: "checkmark.circle.fill")
                     .accessibilityHidden(true)
+            }
+            if let accountName {
+                Text(verbatim: accountName)
+                    .font(.subheadline)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if let reopen {
                 Button(intent: reopen) {

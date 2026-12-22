@@ -44,6 +44,8 @@ struct OpenTodoApp: App {
         // Before any window exists: the system can launch the app in the background for an
         // App Intent or a Watch command (WP-32), which then reach the account's repository.
         LaunchSignpost.interval("LaunchConnect") { accounts.connect() }
+        // Add Task says which account it uses while several are signed in (issue #60).
+        if let session = accounts.session { QuickAddIntentBridge.shared.nameAccounts(of: session) }
         // Unsaved text in the task details goes to disk at the same moments; the Mac's Quit
         // and the way to the background also save it (`AppTaskEdits`).
         // Quick Add and the Mac's Quick Entry write their drafts at most twice a second

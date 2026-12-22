@@ -12,6 +12,8 @@ Bir görevi söyleyeceğiniz gibi yazın. Dayline tarihi, saati, önceliği, yin
 
 Nerede başladığınız önemlidir. Bir projede görev o projeye gider. **Bugün** ve **Yaklaşan** günü belirler. Geri kalan her şey **Gelen Kutusu**’na gider.
 
+Birden fazla sunucu eklediyseniz ve geçerli hesabınız şifreli değilse Hızlı Ekle’nin üstündeki bir menü, görevin sunucusunu ve çalışma alanını gösterir. Yazmaya başlamadan önce bunu kontrol edin. Yalnızca Hızlı Ekle boşken değiştirebilirsiniz. Başka bir sunucu seçerseniz Dayline o sunucuya geçer.
+
 ## Dayline’ın anladığı sözcükler
 
 | Ne istiyorsunuz | Ne yazmalısınız |
@@ -32,6 +34,6 @@ Tanınan sözcükler etiketçik olarak görünür. Sözcüklerini düz metin ola
 Bir ad birden fazla projeye uyuyorsa Dayline bunu söyler ve tahmin etmez. Adın daha fazlasını yazın.
 
 > [!NOTE]
-> Bitmemiş bir görev, Dayline’dan çıksanız bile taslak olarak saklanır. Bir dahaki görev eklediğinizde yeniden açılır.
+> Bitmemiş bir görev taslak olarak saklanır ve Dayline’dan çıkmış olsanız bile bir dahaki sefere görev eklediğinizde yeniden açılır. Geliştirme aşamasındaki sürüm 1.1’de şifreli hesaplar bunun istisnasıdır. Bu hesapların yeni taslakları yalnızca bellekte tutulur ve oturum sona erdiğinde, örneğin Dayline’dan çıktığınızda kaybolur.
 
 Tanıma, **Ayarlar** › **Hızlı Ekle** altında **Tarihleri, öncelikleri ve #projeleri tanı** ile kapatılabilir. Metni kimin okuduğunu [Aygıtınızdan neler çıkar](privacy.md) açıklar. Sunucuda tanıma açıkken metin siz yazarken sunucunuza gönderilir. Aksi halde siz kaydedene kadar bu aygıtta kalır.

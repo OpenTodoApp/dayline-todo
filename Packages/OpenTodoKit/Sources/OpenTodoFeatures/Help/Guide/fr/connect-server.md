@@ -4,7 +4,7 @@
 
 Il vous faut deux choses : l’adresse avec laquelle vous ouvrez OpenTodo dans un navigateur, et un jeton d’API de l’app web OpenTodo.
 
-Si vous utilisez le chiffrement de bout en bout, lisez [Ce qui quitte votre appareil](privacy.md) avant de vous connecter. Utilisez l’app web OpenTodo pour travailler avec du texte chiffré.
+Si vous utilisez le chiffrement de bout en bout, lisez [Ce qui quitte votre appareil](privacy.md) avant de vous connecter. L’article décrit la version 1.0 et ce qui est prévu pour la version 1.1, qui est en développement. Dans la version 1.0, utilisez l’app web OpenTodo pour travailler avec du texte chiffré.
 
 ## Créer un jeton
 
@@ -34,6 +34,14 @@ Dans **Réglages** › **Compte et serveur**, choisissez « Ajouter un serveur�
 Seul le serveur sélectionné peut vous envoyer des notifications. Les rappels des autres serveurs sont suspendus. Lorsque vous sélectionnez à nouveau un serveur, ses rappels encore à venir reprennent, y compris ceux que vous avez reportés. Ceux dont l’heure est passée restent silencieux.
 
 Vous pouvez donner à chaque serveur un nom de votre choix. Ces noms restent sur cet appareil et ne changent rien sur le serveur.
+
+Les « Listes combinées » réunissent les tâches de plusieurs serveurs. Ouvrez-les depuis la barre latérale, ou depuis « Projets » quand Dayline affiche des onglets. Il faut au moins deux serveurs, et le compte sélectionné ne doit pas utiliser le chiffrement. Les comptes chiffrés n’y figurent jamais. Si un serveur demande une nouvelle connexion, ses tâches restent masquées jusqu’à ce que vous le sélectionniez et vous reconnectiez.
+
+Choisissez une liste, comme « Boîte de réception » ou « À venir », ou recherchez une tâche. « Nouvelle vue » enregistre une sélection d’espaces de travail sous le nom de votre choix. Tant que cette vue est sélectionnée, les listes et la recherche se limitent à ces espaces de travail. Les vues restent sur cet appareil.
+
+Les serveurs non sélectionnés portent la mention « Copie locale » et l’heure de leur dernière synchronisation. « Actualiser » relit ces copies sans contacter les serveurs. Lorsque vous ouvrez une tâche d’un autre serveur, toutes les fenêtres passent à ce serveur, qui se synchronise alors.
+
+Pour ajouter une tâche, choisissez « Nouvelle tâche », puis un serveur et un espace de travail. Si vous avez défini une destination par défaut ou si un seul espace de travail est affiché, l’ajout rapide s’y ouvre directement. L’ajout sur un autre serveur change aussi toutes les fenêtres. Avant la saisie, vérifiez le serveur et l’espace de travail indiqués en haut. Vous ne pouvez les modifier que tant que l’ajout rapide est vide.
 
 ## Se déconnecter
 

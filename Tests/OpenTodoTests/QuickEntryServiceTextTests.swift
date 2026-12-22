@@ -68,6 +68,25 @@ struct QuickEntryServiceTextTests {
         #expect(model.attachedNotes?.text == "about the offer\n\nfor four\non Friday")
     }
 
+    /// Its task is stored, as when the app ended or the account changed before the draft was
+    /// removed (issue #59). The panel finds it only when it opens again.
+    @Test("Text sent over a draft that was saved already is a task of its own")
+    func overStoredDraft() async throws {
+        defer { controller.close() }
+        _ = try await presentForm()
+        controller.close()
+        let stored = QuickAddDraft(context: .inbox, title: "Buy milk")
+        try await repository.perform(.create(id: stored.commandID, task: stored.task(createdAt: Date())))
+        draft.save(stored)
+
+        let model = try await openFromServices(title: "Call Anna", notes: Self.sent)
+        #expect(model.title == "Call Anna")
+        #expect(model.attachedNotes == QuickAddNotes(Self.sent))
+        #expect(await model.save())
+        #expect(await repository.allTasks().map(\.title).sorted() == ["Buy milk", "Call Anna"])
+        #expect(draft.draft == nil)
+    }
+
     @Test("Another account drops the notes with the session; signed out nothing takes them")
     func accountChange() async throws {
         defer { controller.close() }

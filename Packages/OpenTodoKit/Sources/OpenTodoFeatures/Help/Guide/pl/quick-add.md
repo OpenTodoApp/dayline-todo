@@ -12,6 +12,8 @@ Wpisz zadanie tak, jak mówisz o nim na głos. Dayline znajduje datę, godzinę,
 
 Liczy się to, gdzie zaczynasz. W projekcie zadanie trafia do tego projektu. **Dzisiaj** i **Nadchodzące** ustawiają dzień. Wszystko inne trafia na listę **Skrzynka odbiorcza**.
 
+Jeśli masz kilka serwerów, a Twoje bieżące konto nie jest zaszyfrowane, menu u góry szybkiego dodawania pokazuje serwer i obszar roboczy zadania. Sprawdź je, zanim zaczniesz pisać. Możesz je zmienić tylko wtedy, gdy szybkie dodawanie jest puste. Po wybraniu innego serwera Dayline przełączy się na niego.
+
 ## Słowa, które Dayline rozumie
 
 | Czego chcesz | Co wpisać |
@@ -32,6 +34,6 @@ Rozpoznane słowa pojawiają się jako znaczniki. Usuń znacznik, aby zachować 
 Jeśli nazwa pasuje do kilku projektów, Dayline o tym informuje i nie zgaduje. Wpisz dłuższą część nazwy.
 
 > [!NOTE]
-> Niedokończone zadanie jest przechowywane jako szkic, nawet jeśli zakończysz Dayline. Otworzy się ponownie, gdy następnym razem dodasz zadanie.
+> Niedokończone zadanie jest przechowywane jako szkic i otworzy się ponownie, gdy następnym razem dodasz zadanie, nawet po zakończeniu Dayline. Wyjątkiem są zaszyfrowane konta w wersji 1.1, która jest w trakcie tworzenia. Ich nowe szkice pozostają tylko w pamięci i zostają utracone po zakończeniu sesji, na przykład gdy zakończysz Dayline.
 
 Rozpoznawanie można wyłączyć w sekcji **Ustawienia** › **Szybkie dodawanie** przełącznikiem **Rozpoznawaj daty, priorytety i #projekty**. Kto czyta tekst, wyjaśnia artykuł [Co opuszcza Twoje urządzenie](privacy.md). Rozpoznawanie na serwerze wysyła tekst na Twój serwer podczas pisania. W przeciwnym razie tekst pozostaje na urządzeniu do chwili zachowania.

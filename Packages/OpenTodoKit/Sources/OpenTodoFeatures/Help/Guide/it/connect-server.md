@@ -4,7 +4,7 @@
 
 Ti servono due cose: l’indirizzo con cui apri OpenTodo nel browser e un token API dall’app web di OpenTodo.
 
-Se usi la crittografia end-to-end, leggi [Cosa lascia il tuo dispositivo](privacy.md) prima di accedere. Usa l’app web di OpenTodo per lavorare con testo crittografato.
+Se usi la crittografia end-to-end, leggi [Cosa lascia il tuo dispositivo](privacy.md) prima di accedere. L’articolo descrive la versione 1.0 e quanto previsto per la versione 1.1, che è in sviluppo. Nella versione 1.0, usa l’app web di OpenTodo per lavorare con testo crittografato.
 
 ## Crea un token
 
@@ -34,6 +34,14 @@ In **Impostazioni** › **Account e server**, scegli “Aggiungi server” e acc
 Solo il server selezionato può inviarti notifiche. I promemoria degli altri server vengono sospesi. Quando selezioni di nuovo un server, riprendono i suoi promemoria non ancora scaduti, anche quelli posticipati. Quelli scaduti restano silenziosi.
 
 Puoi dare a ogni server un nome a tua scelta. Questi nomi restano su questo dispositivo e non cambiano nulla sul server.
+
+In “Elenchi combinati” vedi insieme le attività di più server. Si apre dalla barra laterale, oppure da “Progetti” quando Dayline mostra i pannelli. Servono almeno due server e l’account selezionato non deve usare la crittografia. Gli account crittografati non compaiono mai. Se un server richiede un nuovo accesso, le sue attività restano nascoste finché non lo selezioni e accedi di nuovo.
+
+Scegli un elenco, come “In arrivo” o “In programma”, oppure cerca un’attività. “Nuova vista” salva una selezione di spazi di lavoro con un nome a tua scelta. Finché quella vista è selezionata, gli elenchi e la ricerca comprendono solo quegli spazi di lavoro. Le viste restano su questo dispositivo.
+
+I server non selezionati sono indicati come “Copia locale” con l’ora dell’ultima sincronizzazione. “Aggiorna” rilegge queste copie, ma non contatta i server. Se apri un’attività di un altro server, tutte le finestre passano a quel server, che a quel punto si sincronizza.
+
+Per aggiungere un’attività, scegli “Nuova attività” e poi un server e uno spazio di lavoro. Se hai impostato una destinazione predefinita o è visibile un solo spazio di lavoro, l’aggiunta rapida si apre direttamente lì. Anche l’aggiunta su un altro server cambia tutte le finestre. Prima di scrivere, controlla il server e lo spazio di lavoro in alto. Puoi cambiarli solo finché l’aggiunta rapida è vuota.
 
 ## Esci
 

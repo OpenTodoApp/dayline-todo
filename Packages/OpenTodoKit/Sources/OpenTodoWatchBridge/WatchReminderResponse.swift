@@ -48,6 +48,9 @@ public enum WatchReminderResponse: Hashable, Sendable {
     /// The user-info key of the account the notification belongs to: the app's local
     /// account ID, which is also the account's key on the wire (``TodaySnapshot/accountKey``).
     public static let accountIDKey = "opentodo.accountID"
+    /// The user-info key of the task's due date when the notification was scheduled,
+    /// `YYYY-MM-DD`.
+    public static let dueDateKey = "opentodo.dueDate"
     /// The Complete button.
     public static let completeAction = "opentodo.action.complete"
     /// The Open button.
@@ -114,6 +117,12 @@ public enum WatchReminderResponse: Hashable, Sendable {
     public static func accountKey(fromUserInfo userInfo: [AnyHashable: Any]) -> String? {
         guard let key = userInfo[accountIDKey] as? String, !key.isEmpty else { return nil }
         return key
+    }
+
+    /// The due date a notification names (``dueDateKey``): of a repeating task, the occurrence it
+    /// reminded of. `nil` for a task without one and for an older notification.
+    public static func due(fromUserInfo userInfo: [AnyHashable: Any]) -> CalendarDay? {
+        (userInfo[dueDateKey] as? String).flatMap { CalendarDay($0) }
     }
 
     /// Whether the Watch may act on this response, of a notification that names

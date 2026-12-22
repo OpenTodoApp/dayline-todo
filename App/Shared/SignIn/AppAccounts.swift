@@ -1,4 +1,5 @@
 import Foundation
+import OpenTodoDesignSystem
 import OpenTodoFeatures
 import OpenTodoFixtures
 import OpenTodoRepository
@@ -54,9 +55,17 @@ final class AppAccounts {
     /// The windows' view of ``contentRepository``, filtered by the chosen workspace (issue
     /// #196); kept while the repository and the account stay, so ``repositoryID`` does too.
     @ObservationIgnored private var scopedStore: WorkspaceScopedRepository?
-    /// Whether the files kept outside any account before issue #123 found their account
-    /// (``adoptUnscopedFiles()``).
-    @ObservationIgnored private var hasAdoptedUnscopedFiles = false
+    /// The files kept outside any account before issue #123 (``adoptUnscopedFiles()``).
+    @ObservationIgnored private lazy var unscopedFiles: UnscopedAccountFiles = {
+        #if os(iOS)
+        let ledger = Self.unscopedWatchCommandLedger
+        #else
+        let ledger: URL? = nil
+        #endif
+        return UnscopedAccountFiles(
+            quickAddDraft: AppQuickAddDraft.unscopedFile, quickEntryDraft: AppQuickAddDraft.unscopedQuickEntryFile,
+            watchCommandLedger: ledger)
+    }()
     /// Where fixture and demo data keep the chosen workspace: in memory, for this launch.
     private let transientWorkspaceChoices = InMemoryWorkspaceChoiceStore()
     /// Where fixture and demo data keep unsaved task edits: in memory, for this launch.
@@ -80,6 +89,13 @@ final class AppAccounts {
     /// workspace (issue #196). With fewer than two workspaces it shows everything.
     var repository: any Repository {
         scoped(contentRepository)
+    }
+
+    /// Scene restoration and system window titles live outside the account database.
+    /// An outgoing view cannot use the next account's disclosure policy.
+    func sceneExposure(for lists: TaskLists) -> AccountContentExposure {
+        guard repository as AnyObject === lists.repository as AnyObject else { return .restricted }
+        return session?.contentExposure ?? .allowed
     }
 
     /// The live account's repository, the demo data while signed out (issue #193), or the
@@ -203,6 +219,8 @@ final class AppAccounts {
         session?.onAccountConfirmedUnencrypted = { [weak self] in self?.followFavorites() }
         session?.onRepositoryChange = { [weak self] repository in
             self?.updateWatchAccounts()
+            // The rows' note previews are the previous account's, decrypted ones included.
+            NotesPreview.forgetCached()
             // The profile can change on sign-in or reauthentication. Publish the policy
             // before any integration follows a newly opened repository.
             if let session = self?.session {
@@ -341,18 +359,13 @@ final class AppAccounts {
     /// account: they go to the open account, or away while signed out. Once per launch, and
     /// not before it is known which of the two it is (``AccountSession/isAccountDataPending``).
     private func adoptUnscopedFiles() {
-        guard mode == .live, let session, session.contentExposure == .allowed, !hasAdoptedUnscopedFiles else { return }
-        hasAdoptedUnscopedFiles = true
-        AccountDataFolder.adoptUnscopedFile(
-            at: AppQuickAddDraft.unscopedFile, as: session.dataFolder?.quickAddDraft)
-        // The Mac's Quick Entry draft followed the account only later (issue #123).
-        AccountDataFolder.adoptUnscopedFile(
-            at: AppQuickAddDraft.unscopedQuickEntryFile, as: session.dataFolder?.quickEntryDraft)
-        #if os(iOS)
-        if let ledger = Self.unscopedWatchCommandLedger {
-            AccountDataFolder.adoptUnscopedFile(at: ledger, as: session.dataFolder?.watchCommandLedger)
-        }
+        guard mode == .live, let session else { return }
+        #if DEBUG
+        let isSeparateStore = EncryptedSessionOptIn.isRequested(arguments: ProcessInfo.processInfo.arguments)
+        #else
+        let isSeparateStore = false
         #endif
+        unscopedFiles.handOver(to: session, isSeparateStore: isSeparateStore)
     }
 
     let workspaceDirectory = ServerWorkspaceDirectory()

@@ -22,11 +22,16 @@ struct TaskWindow: View {
     @Environment(\.routeOwner) private var owner
     @Environment(\.repositoryUndoScope) private var undoScope
     @Environment(\.taskEditDrafts) private var editDrafts
+    @Environment(SignInGateModel.self) private var gate: SignInGateModel?
 
     var body: some View {
         if let ref, ref.owner == owner {
             TaskWindowContent(
                 taskID: ref.value, repository: repository, owner: owner, undoScope: undoScope, editDrafts: editDrafts)
+        } else if owner.standsInForAccount(of: gate) {
+            // No account's data is open yet, so nothing says whether the task is available.
+            // What something outside the app asks for waits for the account too.
+            Color.clear
         } else {
             ContentUnavailableView {
                 Label {
@@ -36,6 +41,10 @@ struct TaskWindow: View {
                 }
             }
             .modifier(PassesRequestsOn(owner: owner))
+            .background {
+                SceneTitle(title: SceneTitle.title(ofTask: nil))
+                    .accessibilityHidden(true)
+            }
         }
     }
 }
@@ -51,6 +60,7 @@ private struct TaskWindowContent: View {
     @State private var commands: TaskWindowCommands
 
     @Environment(\.undoManager) private var undoManager
+    @Environment(\.serverAccounts) private var accounts
     @Environment(\.dismissWindow) private var dismissWindow
 
     init(
@@ -95,7 +105,8 @@ private struct TaskWindowContent: View {
             }
         }
         .background {
-            SceneTitle(title: SceneTitle.title(ofTask: continuity.model?.task?.title))
+            let exposure = accounts?.sceneExposure(for: lists) ?? .allowed
+            SceneTitle(title: SceneTitle.title(ofTask: continuity.model?.task?.title, exposure: exposure))
                 .accessibilityHidden(true)
         }
         .onChange(of: undoManager, initial: true) { _, manager in
@@ -219,8 +230,10 @@ struct SceneTitle: UIViewRepresentable {
 
     /// A task's window is named after its task, or "Task" until it has loaded. An encrypted
     /// title is never shown (``TaskTitlePresentation``).
-    static func title(ofTask title: String?, locale: Locale = .current) -> String {
-        guard let title, !title.isEmpty else { return String(localized: "Task") }
+    static func title(
+        ofTask title: String?, exposure: AccountContentExposure = .allowed, locale: Locale = .current
+    ) -> String {
+        guard exposure == .allowed, let title, !title.isEmpty else { return String(localized: "Task") }
         return TaskTitlePresentation(title: title, locale: locale).text
     }
 
@@ -234,19 +247,38 @@ struct SceneTitle: UIViewRepresentable {
         view.title = title
     }
 
+    /// The scene keeps its title when the window's content goes. So the view takes it back:
+    /// the window list must not name a task of an account that is no longer open (issue #54).
     final class SceneTitleView: UIView {
+        /// The view that names each scene, the one that came last. While the account changes,
+        /// the previous content's view can still be in the window, and it leaves later.
+        private static let naming = NSMapTable<UIWindowScene, SceneTitleView>.weakToWeakObjects()
+
         var title = "" {
             didSet { apply() }
         }
+        private weak var scene: UIWindowScene?
 
         override func didMoveToWindow() {
             super.didMoveToWindow()
+            let current = window?.windowScene
+            if current !== scene { takeBack() }
+            scene = current
+            if let current { Self.naming.setObject(self, forKey: current) }
             apply()
         }
 
         private func apply() {
-            guard let scene = window?.windowScene, scene.title != title else { return }
+            guard let scene, Self.naming.object(forKey: scene) === self, scene.title != title else { return }
             scene.title = title
+        }
+
+        /// The next content names the scene, or it has no title. A scene that was
+        /// disconnected keeps its title: the system can still list the window.
+        private func takeBack() {
+            guard let scene, Self.naming.object(forKey: scene) === self else { return }
+            Self.naming.removeObject(forKey: scene)
+            if scene.activationState != .unattached { scene.title = nil }
         }
     }
 }

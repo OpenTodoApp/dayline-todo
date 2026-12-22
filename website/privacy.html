@@ -121,8 +121,9 @@
             your server sends.
           </li>
           <li>
-            Drafts: text you haven’t saved yet in Quick Add or in a task’s title, notes, subtasks or a comment, so
-            nothing is lost if the app quits. A draft is deleted once you save or discard it.
+            Drafts include unsaved text in Quick Add and in a task’s title, notes, subtasks or comments.
+            Dayline keeps them between launches for accounts without encryption and deletes them when you save
+            or discard them.
           </li>
           <li>The account list: your server’s address, your account name and your user ID on the server.</li>
           <li>
@@ -257,7 +258,8 @@
           app. The passphrase and recovery key are used on the device to unlock your account key; Dayline does not
           send them to the developer. Personal titles, notes and names are encrypted on the device before they are
           sent to your server. The local copy of an encrypted account is stored in a separately encrypted database
-          whose key stays in the device’s Keychain.
+          whose key stays in the device’s Keychain. For these accounts, Dayline keeps new drafts in memory.
+          Unsaved text is lost when the app quits.
         </p>
         <p>
           Shared projects stay in plain text on your server, as in the web app. Dayline asks before personal
@@ -398,9 +400,9 @@
             Profilbilder, die dein Server sendet.
           </li>
           <li>
-            Entwürfe: Text, den du in der Schnelleingabe oder im Titel, in den Notizen, Teilaufgaben oder einem
-            Kommentar einer Aufgabe noch nicht gesichert hast, damit nichts verloren geht, wenn die App beendet wird.
-            Ein Entwurf wird gelöscht, sobald du ihn sicherst oder verwirfst.
+            Entwürfe enthalten ungesicherten Text aus der Schnelleingabe oder aus Titel, Notizen, Teilaufgaben
+            und Kommentaren einer Aufgabe. Bei Konten ohne Verschlüsselung bleiben sie nach einem Neustart
+            erhalten. Dayline löscht sie, sobald du sie sicherst oder verwirfst.
           </li>
           <li>Die Kontoliste: die Adresse deines Servers, dein Kontoname und deine Benutzerkennung auf dem Server.</li>
           <li>
@@ -546,7 +548,8 @@
           Wiederherstellungsschlüssel dienen auf dem Gerät dazu, deinen Kontoschlüssel zu entsperren; Dayline sendet
           sie nicht an den Entwickler. Persönliche Titel, Notizen und Namen werden auf dem Gerät verschlüsselt, bevor
           sie an deinen Server gehen. Die lokale Kopie eines verschlüsselten Kontos liegt in einer eigens
-          verschlüsselten Datenbank, deren Schlüssel im Schlüsselbund des Geräts bleibt.
+          verschlüsselten Datenbank, deren Schlüssel im Schlüsselbund des Geräts bleibt. Bei diesen Konten hält
+          Dayline neue Entwürfe nur im Arbeitsspeicher. Wenn die App beendet wird, geht ungesicherter Text verloren.
         </p>
         <p>
           Geteilte Projekte bleiben wie in der Web-App im Klartext auf deinem Server. Dayline fragt nach, bevor

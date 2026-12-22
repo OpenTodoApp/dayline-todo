@@ -67,6 +67,12 @@ final class QuickAddIntentBridge {
     /// Protected data becoming unavailable is a reason to suppress names. It is not
     /// proof of an unlocked screen when available, especially just after locking.
     @ObservationIgnored var isDeviceLocked: @MainActor () -> Bool = QuickAddIntentBridge.isProtectedDataUnavailable
+    /// Whether Dayline is in front, which only an unlocked iPhone or iPad shows
+    /// (``mayNameProject(in:)``).
+    @ObservationIgnored var isInFront: @MainActor () -> Bool = QuickAddIntentBridge.isAppActive
+    /// What an account is called while several are signed in (issue #60); set by the app on
+    /// live data. Read through ``accountName(of:)``, which asks first whether it may be shown.
+    @ObservationIgnored var accountNames: (@MainActor (RouteOwner) -> IntentAccountName?)?
 
     /// What intents may show and change (issue #81); the 1.0 behavior until the account
     /// session connects a policy (`AppIntegrationPrivacy`). Read at every query and reply,
@@ -82,6 +88,25 @@ final class QuickAddIntentBridge {
     /// entity pickers, a title or project name in a reply (issue #81).
     func showsContent(of target: IntentTarget) -> Bool {
         target.isSame(as: intentTarget) && privacy.showsLists(for: target.owner)
+    }
+
+    /// Names the open account of `session` in Add Task while it is not the only one signed in
+    /// (issue #60). The accounts and their names are read at each use, so a renamed, added or
+    /// removed account counts at once.
+    func nameAccounts(of session: AccountSession) {
+        accountNames = { [weak session] owner in
+            guard let session else { return nil }
+            return IntentAccountName(of: owner, among: session.enrolledAccounts, in: .shared)
+        }
+    }
+
+    /// What the account of `target` is called, or `nil`: with a single account, and wherever
+    /// its projects may not be named either (a locked device, an encrypted, locked or unknown
+    /// account, one that is not open any more). Ask after the last read, not before it: the
+    /// account can change or lock meanwhile.
+    func accountName(of target: IntentTarget) -> IntentAccountName? {
+        guard !isDeviceLocked(), showsContent(of: target) else { return nil }
+        return accountNames?(target.owner)
     }
 
     /// Throws unless a shortcut may change `target`'s data now (issue #81): never while the
@@ -146,7 +171,11 @@ final class QuickAddIntentBridge {
     /// Background Siri can run during the interval between locking and data protection.
     /// Keep spoken replies neutral on iOS unless Dayline itself is in the foreground.
     func mayNameProject(in target: IntentTarget) -> Bool {
-        guard target.isSame(as: intentTarget), !isDeviceLocked(), showsContent(of: target) else { return false }
+        !isDeviceLocked() && showsContent(of: target) && isInFront()
+    }
+
+    /// Always on the Mac, where an answer does not depend on the app in front.
+    static func isAppActive() -> Bool {
         #if os(iOS)
         return UIApplication.shared.applicationState == .active
         #else

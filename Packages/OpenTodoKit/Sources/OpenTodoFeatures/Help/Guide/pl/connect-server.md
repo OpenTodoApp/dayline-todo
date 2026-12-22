@@ -4,7 +4,7 @@
 
 Potrzebujesz dwóch rzeczy: adresu, pod którym otwierasz OpenTodo w przeglądarce, i tokenu API z aplikacji internetowej OpenTodo.
 
-Jeśli używasz szyfrowania end-to-end, przed zalogowaniem przeczytaj artykuł [Co opuszcza Twoje urządzenie](privacy.md). Do pracy z zaszyfrowanym tekstem używaj aplikacji internetowej OpenTodo.
+Jeśli używasz szyfrowania end-to-end, przed zalogowaniem przeczytaj artykuł [Co opuszcza Twoje urządzenie](privacy.md). Opisuje on wersję 1.0 oraz plany dla wersji 1.1, która jest w trakcie tworzenia. W wersji 1.0 do pracy z zaszyfrowanym tekstem używaj aplikacji internetowej OpenTodo.
 
 ## Utwórz token
 
@@ -34,6 +34,14 @@ W sekcji **Ustawienia** › **Konto i serwer** wybierz „Dodaj serwer” i zalo
 Tylko wybrany serwer może wysyłać powiadomienia. Przypomnienia z pozostałych serwerów są wstrzymywane. Gdy ponownie wybierzesz serwer, jego nadchodzące przypomnienia zostaną wznowione, także te odłożone drzemką. Te, których czas już minął, nie wywołają powiadomienia.
 
 Każdemu serwerowi możesz nadać własną nazwę. Te nazwy pozostają na tym urządzeniu i niczego nie zmieniają na serwerze.
+
+„Połączone listy” pokazują razem zadania z kilku serwerów. Otworzysz je na pasku bocznym albo w sekcji „Projekty”, gdy Dayline pokazuje karty. Potrzebujesz co najmniej dwóch serwerów, a wybrane konto nie może używać szyfrowania. Zaszyfrowane konta nigdy się tam nie pojawiają. Jeśli serwer wymaga ponownego logowania, jego zadania pozostają ukryte, dopóki go nie wybierzesz i nie zalogujesz się ponownie.
+
+Wybierz listę, na przykład „Skrzynka odbiorcza” lub „Nadchodzące”, albo znajdź zadanie. „Nowy widok” zachowuje wybrane obszary robocze pod Twoją własną nazwą. Gdy ten widok jest wybrany, listy i wyszukiwanie obejmują tylko te obszary robocze. Widoki pozostają na tym urządzeniu.
+
+Serwery, które nie są wybrane, mają oznaczenie „Kopia lokalna” i czas ostatniej synchronizacji. „Odśwież” ponownie odczytuje te kopie, ale nie łączy się z serwerami. Gdy otworzysz zadanie z innego serwera, wszystkie okna przełączą się na ten serwer, a on zacznie się synchronizować.
+
+Aby dodać zadanie, wybierz „Nowe zadanie”, a potem serwer i obszar roboczy. Jeśli masz ustawione domyślne miejsce lub widać tylko jeden obszar roboczy, szybkie dodawanie otworzy się od razu w tym miejscu. Dodawanie na innym serwerze także przełącza wszystkie okna. Zanim zaczniesz pisać, sprawdź u góry serwer i obszar roboczy. Możesz je zmienić tylko wtedy, gdy szybkie dodawanie jest puste.
 
 ## Wyloguj się
 

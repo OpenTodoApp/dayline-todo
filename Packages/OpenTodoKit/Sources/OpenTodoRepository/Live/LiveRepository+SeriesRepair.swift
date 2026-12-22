@@ -167,10 +167,11 @@ extension LiveRepository {
             guard let series = string(register.value), !series.isEmpty, series != register.entity.id else { continue }
             recordLinks[TaskID(register.entity.id)] = TaskID(series)
         }
-        guard !recordLinks.isEmpty else { return [] }
+        let splits = try tx.fieldRegisters(kind: .task, field: "split_from")
+        // An earlier piece that ended takes its last date without a record.
+        guard !recordLinks.isEmpty || !splits.isEmpty else { return [] }
         var ids = Set(recordLinks.values)
         struct Split: Decodable { var series: String }
-        let splits = try tx.fieldRegisters(kind: .task, field: "split_from")
         for register in splits {
             guard let split = try? JSONDecoder().decode(Split.self, from: register.value) else { continue }
             ids.insert(TaskID(register.entity.id))

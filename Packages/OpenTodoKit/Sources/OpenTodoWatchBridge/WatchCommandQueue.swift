@@ -604,9 +604,16 @@ public struct WatchCommandQueue: Hashable, Sendable, Codable {
     /// The Watch's changes by task, read once for a whole list (audit R7): what
     /// ``latestChange(for:)`` and ``isCompleted(_:base:applied:)`` say of every task, made in
     /// one pass over the queue instead of one per row.
+    ///
+    /// Rows ask with their item (``change(of:)``, ``completion(of:)``): a repeating task's row
+    /// then gets only the changes made for the occurrence it shows. Once the series moved on, a
+    /// completion that is still on its way says nothing about the next one (issue #10).
     public struct TaskIndex: Hashable, Sendable {
         /// The latest change of each task.
         private var latest: [TaskID: Change] = [:]
+        /// Every change of a task with one that names the date it was made for, oldest first.
+        private var dated: [TaskID: [Change]] = [:]
+        private let applied: Set<CommandID>
         /// What the Watch's completions and reopens leave of a task, where they say anything:
         /// the last one that counts decides.
         public private(set) var completions: [TaskID: Bool] = [:]
@@ -622,18 +629,38 @@ public struct WatchCommandQueue: Hashable, Sendable, Codable {
             completions[taskID] ?? base
         }
 
+        /// The latest change made for what `item` shows.
+        func change(of item: TodaySnapshot.Item) -> Change? {
+            guard item.occurrence != nil, let changes = dated[item.id] else { return latest[item.id] }
+            return changes.last { $0.command.concerns(item) }
+        }
+
+        /// What the Watch's completions and reopens leave of what `item` shows, where they say
+        /// anything.
+        func completion(of item: TodaySnapshot.Item) -> Bool? {
+            guard item.occurrence != nil, let changes = dated[item.id] else { return completions[item.id] }
+            return changes.last { $0.command.concerns(item) && effect(of: $0) != nil }.flatMap(effect(of:))
+        }
+
+        /// As ``WatchCommandQueue/isCompleted(_:base:applied:)``: the snapshot is the truth for
+        /// what it applied, and a rejected change never took effect.
+        private func effect(of change: Change) -> Bool? {
+            guard !applied.contains(change.id) else { return nil }
+            if case .rejected = change.state { return nil }
+            return switch change.command.kind {
+            case .complete: true
+            case .uncomplete: false
+            case .createFromDictation: nil
+            }
+        }
+
         init(changes: [Change], applied: Set<CommandID>) {
+            self.applied = applied
+            let datedTasks = Set(changes.lazy.filter { $0.command.shown != nil }.map(\.taskID))
             for change in changes {
                 latest[change.taskID] = change
-                // As ``WatchCommandQueue/isCompleted(_:base:applied:)``: the snapshot is the truth
-                // for what it applied, and a rejected change never took effect.
-                guard !applied.contains(change.id) else { continue }
-                if case .rejected = change.state { continue }
-                switch change.command.kind {
-                case .complete: completions[change.taskID] = true
-                case .uncomplete: completions[change.taskID] = false
-                case .createFromDictation: break
-                }
+                if datedTasks.contains(change.taskID) { dated[change.taskID, default: []].append(change) }
+                if let completed = effect(of: change) { completions[change.taskID] = completed }
             }
         }
     }

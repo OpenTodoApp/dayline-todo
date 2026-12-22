@@ -62,6 +62,30 @@ struct WatchTodayModelTests {
         #expect(model.content.row(for: plumberID)?.isCompleted == true)
     }
 
+    @Test("A tap on a row drawn before a repeating task moved on completes nothing (#10)")
+    func tapOnAnEarlierOccurrence() throws {
+        let (model, link) = makeModel(reachable: false)
+        func show(_ due: CalendarDay, at seconds: TimeInterval) throws -> WatchTodayContent.Row {
+            let date = referenceNow.addingTimeInterval(seconds)
+            let item = TodaySnapshot.Item(
+                id: "series", title: "Water the plants", due: .allDay(due), isOverdue: true, isRepeating: true)
+            link.receive(.snapshot(TodaySnapshot(generatedAt: date, items: [item], accountKey: "fixtures")))
+            return try #require(model.content.row(for: "series"))
+        }
+        let today = CalendarDay(referenceNow, in: referenceCalendar)
+        let route = WatchTaskRoute(id: "series", account: .account("fixtures"))
+        let earlier = try show(today.adding(days: -1), at: 60)
+        // Another device completed it; the view has not redrawn yet.
+        let next = try show(today, at: 120)
+        model.setCompletion(of: route, shown: earlier, to: true)
+        #expect(model.queue.changes.isEmpty)
+        #expect(model.savedFeedback == 0)
+
+        model.setCompletion(of: route, shown: next, to: true)
+        #expect(model.queue.changes.map(\.command.shown) == [.init(due: today, isRepeating: true)])
+        #expect(model.content.row(for: "series")?.isCompleted == true)
+    }
+
     @Test("Every change is sent at once, together with every change not yet confirmed")
     func changesAreSentAtOnce() {
         let (model, link) = makeModel()

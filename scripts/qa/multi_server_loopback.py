@@ -11,6 +11,7 @@ API tokens are created after the copy: each server knows only its own. The Swift
 to both, queues offline edits, reopens the accounts and reconnects one after the other.
 It also checks an offline Quick Add and completion on a second client, then revokes one token.
 With --recurrence, server A runs a day ahead of the client calendar for completion and skip.
+The clients also recover a lost completion reply for a split weekly series and an annual one.
 No token, cookie or password is printed. The servers and their data are removed.
 """
 
@@ -171,7 +172,7 @@ def run(binary, folder, skip_build, second_binary=None, recurrence=False):
     with serving(binary, homes[0], ports[0], setup, zone), serving(second_binary or binary, homes[1], ports[1], setup):
         versions = [browser.request(port, "GET", "health").get("version") for port in ports]
         print(f"Two disposable OpenTodo servers are running (versions {versions[0]} and {versions[1]}).")
-        series = relative_series = None
+        series = relative_series = root = piece = None
         if recurrence:
             series = browser.request(ports[0], "POST", "tasks", {
                 "title": "Annual check", "due": {"date": "2031-03-20"}, "recurrence": "every year",
@@ -180,14 +181,21 @@ def run(binary, folder, skip_build, second_binary=None, recurrence=False):
                 "title": "After completion", "due": {"date": "2031-03-20"},
                 "recurrence": "every 2 days after completion",
             }, status=201)["id"]
-            if not series or not relative_series:
+            root = browser.request(ports[0], "POST", "tasks", {
+                "title": "Original series", "due": {"date": "2031-03-23"},
+                "recurrence": "every week until 2031-03-23",
+            }, status=201)["id"]
+            piece = browser.request(ports[0], "POST", "tasks", {
+                "title": "Later piece", "due": {"date": "2031-03-23"}, "recurrence": "every week",
+            }, status=201)["id"]
+            if not all((series, relative_series, root, piece)):
                 raise RuntimeError("The test series was not created")
         fixture = folder / "fixture.json"
         with fixture.open("x", encoding="utf-8") as handle:
             os.fchmod(handle.fileno(), 0o600)
             json.dump({
                 "user": user, "task": task, "title": SEEDED_TITLE, "series": series,
-                "relativeSeries": relative_series,
+                "relativeSeries": relative_series, "root": root, "piece": piece,
                 "a": provision(browser, ports[0]), "b": provision(browser, ports[1]),
             }, handle)
         command = [
@@ -202,12 +210,12 @@ def run(binary, folder, skip_build, second_binary=None, recurrence=False):
         )
         # Distinguishes success from a skipped suite or a filter that matches no test.
         result = folder / "fixture.json.result"
-        expected = b"passed-with-server-dates" if recurrence else b"passed"
+        expected = b"passed-with-split-series" if recurrence else b"passed"
         if not result.is_file() or result.read_bytes() != expected:
             raise RuntimeError("The Swift test did not complete the two-server run")
         print("Two-server isolation, offline Quick Add and completion, reconnect and token revocation passed.")
         if recurrence:
-            print("Leap-year projection, lost reply, retry, Undo, and cross-zone skip and completion passed.")
+            print("Split repair, leap-year projection, lost reply, retry, Undo, and cross-zone skip and completion passed.")
 
 
 def main():

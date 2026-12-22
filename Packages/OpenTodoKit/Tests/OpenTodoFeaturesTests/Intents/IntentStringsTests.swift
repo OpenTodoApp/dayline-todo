@@ -85,6 +85,53 @@ struct IntentStringsTests {
         }
     }
 
+    /// Add Task's texts are in Quick Add's table. The placeholders of each language are checked
+    /// in lint (`scripts/ci/localization_coverage.py`).
+    @Test("Every string Add Task puts in the QuickAdd table is in the catalog, in every language")
+    func addTaskKeysExist() throws {
+        let catalog = try #require(Self.catalog("App/Shared/QuickAdd/QuickAdd.xcstrings"))
+        let source = Self.source("App/Shared/QuickAdd/Intents/QuickAddIntents.swift")
+        let keys = Self.keys(in: source, marker: #"table: "QuickAdd""#)
+        // Issue #60: the answers that name the account.
+        for key in [
+            "Added “%@” to %@ in the “%@” account.", "Added “%@” to %@ in the “%@” account for %@.",
+            "Added “%@” to the Inbox in the “%@” account.", "Added “%@” to the Inbox in the “%@” account for %@.",
+        ] {
+            #expect(keys.contains(key), "\(key) is used by the intent")
+        }
+        for key in keys {
+            let values = try #require(catalog[key], "\(key) is in QuickAdd.xcstrings")
+            #expect(values.count == 16, "\(key) is translated")
+        }
+    }
+
+    /// The names come from the open session's accounts. The app connects them once, at launch,
+    /// also when the system starts it only for an intent (issue #60).
+    @Test("The app gives Add Task the names of the signed-in accounts")
+    func accountNamesAreConnected() throws {
+        let app = Self.code(Self.source("App/Shared/OpenTodoApp.swift"))
+        let connected = try #require(app.range(of: "accounts.connect()"))
+        let named = try #require(app.range(of: "QuickAddIntentBridge.shared.nameAccounts(of: session)"))
+        let body = try #require(app.range(of: "var body: some Scene"))
+        #expect(connected.upperBound < named.lowerBound && named.upperBound < body.lowerBound)
+    }
+
+    /// Issue #60: account and project names never reach the log from the intents.
+    @Test("The intents of Add Task log nothing")
+    func addTaskLogsNothing() {
+        for path in [
+            "App/Shared/QuickAdd/Intents/QuickAddIntents.swift",
+            "App/Shared/QuickAdd/Intents/QuickAddIntentBridge.swift",
+            "Packages/OpenTodoKit/Sources/OpenTodoFeatures/Intents/IntentAccountName.swift",
+        ] {
+            let code = Self.code(Self.source(path))
+            #expect(!code.isEmpty, "\(path) is readable")
+            for word in ["Logger", "os_log", "NSLog", "print(", "OSSignposter"] {
+                #expect(!code.contains(word), "\(path) uses \(word)")
+            }
+        }
+    }
+
     @Test("Every Siri phrase is translated and names the app, and the catalog holds exactly the provider's phrases")
     func phrases() throws {
         let catalog = try #require(Self.catalog("App/Shared/QuickAdd/Intents/AppShortcuts.xcstrings"))

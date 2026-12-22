@@ -6,6 +6,10 @@ import OpenTodoSync
 extension LiveRepository {
     /// Handles a Watch mutation with an account-local durable receipt. Returns `true`
     /// if this call performed it and `false` if the account had accepted it before.
+    ///
+    /// A completion that names an occurrence (``Command/occurrence``) completes that one or
+    /// nothing (issue #10). The Watch may have shown it long ago, so it never follows the series
+    /// to another date, not even to the one a repair moves it to; it is refused for good.
     @discardableResult
     public func performFromWatch(_ command: Command) async throws -> Bool {
         let id = command.id
@@ -36,7 +40,7 @@ extension LiveRepository {
             if let attempt = try await watchOccurrenceAttempt(id) {
                 try await performWatchOccurrence(attempt.action, retrying: attempt)
             } else if let action = try await occurrenceAction(for: command) {
-                try await performWatchOccurrence(action)
+                try await performWatchOccurrence(action, namesOccurrence: command.occurrence != nil)
             } else {
                 return try await applyWatchLocalChange(command)
             }
