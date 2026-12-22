@@ -86,7 +86,7 @@ extension LiveRepository {
         confirmDisclosure: (any SharedDisclosureConfirming)? = nil,
         transport makeTransport: (AccountBoundDatabase) throws -> any SyncTransport
     ) throws -> LiveRepository {
-        try accountBound(
+        let repository = try accountBound(
             store: try SQLiteLocalStore.sealed(
                 at: fileURL, accountID: accountID, server: client.server.baseURL,
                 legacySHA256: legacySHA256, expectedUser: userID?.rawValue, upgradeAccount: upgradeAccount,
@@ -94,6 +94,11 @@ extension LiveRepository {
             accountID: accountID, client: client, userID: userID,
             avatarFolder: nil, confirmDisclosure: confirmDisclosure,
             transport: makeTransport)
+        // Pictures an ordinary session cached before the account was encrypted. This session
+        // keeps its own in memory and never reads them. Only a cache: one that cannot be
+        // deleted goes at sign-out.
+        try? FileManager.default.removeItem(at: avatarFolder(forDatabaseAt: fileURL))
+        return repository
     }
 
     #endif

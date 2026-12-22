@@ -81,3 +81,38 @@ public struct AccountDataFolder: Hashable, Sendable {
         try? files.removeItem(at: file)
     }
 }
+
+/// The files the app kept outside any account before issue #123. They go to the account that
+/// opens first in a launch, encrypted or not, so that no later account can take them over.
+/// An encrypted account does not offer the drafts (``AccountDrafts``): they stay unread in
+/// its folder, and its sign-out deletes them (issue #81).
+@MainActor
+public final class UnscopedAccountFiles {
+    let quickAddDraft: URL
+    let quickEntryDraft: URL
+    let watchCommandLedger: URL?
+    private var isHandedOver = false
+
+    public init(quickAddDraft: URL, quickEntryDraft: URL, watchCommandLedger: URL? = nil) {
+        self.quickAddDraft = quickAddDraft
+        self.quickEntryDraft = quickEntryDraft
+        self.watchCommandLedger = watchCommandLedger
+    }
+
+    /// Moves the files to the account open in `session`, or deletes them while signed out.
+    /// Once per launch. Call it when it is known which of the two it is
+    /// (``AccountSession/isAccountDataPending``), and before anything reads the account's own.
+    /// - Parameter isSeparateStore: the session's accounts are not the app's ordinary ones
+    ///   (the Debug opt-in for encrypted sessions). The files are not theirs and stay.
+    public func handOver(to session: AccountSession, isSeparateStore: Bool = false) {
+        guard !isSeparateStore, !isHandedOver else { return }
+        isHandedOver = true
+        let folder = session.dataFolder
+        AccountDataFolder.adoptUnscopedFile(at: quickAddDraft, as: folder?.quickAddDraft)
+        // The Mac's Quick Entry draft followed the account only later (issue #123).
+        AccountDataFolder.adoptUnscopedFile(at: quickEntryDraft, as: folder?.quickEntryDraft)
+        if let watchCommandLedger {
+            AccountDataFolder.adoptUnscopedFile(at: watchCommandLedger, as: folder?.watchCommandLedger)
+        }
+    }
+}
