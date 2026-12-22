@@ -71,7 +71,7 @@ struct MacShell: View {
     /// The open project's completed tasks, while its Show Completed is on (#168).
     @State private var projectCompleted: CompletedModel?
     /// Every project's Show Completed switch on this Mac (View › Show Completed, #168).
-    @State private var completedVisibility = CompletedVisibility()
+    @State private var completedVisibility: CompletedVisibility
 
     @State private var sidebarSelection: SidebarItem? = .today
     /// The list's selection: one task, or several with Shift- and Command-click (issue #194).
@@ -157,6 +157,7 @@ struct MacShell: View {
             repository: repository, owner: owner, editDrafts: editDrafts,
             toastDuration: TransientUIDuration.undoForLaunch)
         _lists = State(initialValue: lists)
+        _completedVisibility = State(initialValue: CompletedVisibility(owner: owner))
         _counts = State(initialValue: ProjectCountsModel(repository: repository))
         let registrar = MacUndoRegistrar(coordinator: lists.undo, scope: undoScope ?? RepositoryUndoScope())
         _undoRegistrar = State(initialValue: registrar)

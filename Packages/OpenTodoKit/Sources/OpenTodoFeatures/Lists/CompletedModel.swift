@@ -207,34 +207,40 @@ public enum CompletedSchedule {
 public enum CompletedPreferences {
     /// The `UserDefaults` key of a project's "Show completed" switch on this device (not
     /// synced: the server has no such setting). Off when missing.
-    public static func showsCompletedKey(for projectID: ProjectID) -> String {
-        "project.showsCompleted.\(projectID.rawValue)"
+    public static func showsCompletedKey(for projectID: ProjectID, owner: RouteOwner = .fixtures) -> String {
+        // A legacy key has no owner. Never guess which account set it. Keep the fixture
+        // reset keys stable and use a separate namespace for the demo and live accounts.
+        if owner == .fixtures { return "project.showsCompleted.\(projectID.rawValue)" }
+        let scope = Data(owner.storageValue.utf8).base64EncodedString()
+        return "scopedProject.showsCompleted.\(scope).\(projectID.rawValue)"
     }
 }
 
 /// Every project's "Show Completed" switch on this device, read and written in one
 /// place (issue #168), so the Mac's View › Show Completed and the project's list always
-/// agree. Kept in `defaults` under ``CompletedPreferences/showsCompletedKey(for:)``, the
+/// agree. Kept in `defaults` under ``CompletedPreferences/showsCompletedKey(for:owner:)``, the
 /// key the iPhone's `@AppStorage` uses; off when missing. Not synced.
 @Observable
 @MainActor
 public final class CompletedVisibility {
     @ObservationIgnored private let defaults: UserDefaults
+    private let owner: RouteOwner
     /// Bumped on every write, so views that read a switch see the change.
     private var revision = 0
 
-    public init(defaults: UserDefaults = .standard) {
+    public init(owner: RouteOwner = .fixtures, defaults: UserDefaults = .standard) {
+        self.owner = owner
         self.defaults = defaults
     }
 
     /// Whether the project shows its completed tasks below the open ones.
     public func showsCompleted(in projectID: ProjectID) -> Bool {
         _ = revision
-        return defaults.bool(forKey: CompletedPreferences.showsCompletedKey(for: projectID))
+        return defaults.bool(forKey: CompletedPreferences.showsCompletedKey(for: projectID, owner: owner))
     }
 
     public func setShowsCompleted(_ shows: Bool, in projectID: ProjectID) {
-        defaults.set(shows, forKey: CompletedPreferences.showsCompletedKey(for: projectID))
+        defaults.set(shows, forKey: CompletedPreferences.showsCompletedKey(for: projectID, owner: owner))
         revision += 1
     }
 

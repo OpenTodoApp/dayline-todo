@@ -58,6 +58,8 @@ Both 1.0.0 tags (`macos/1.0.0` and `app-store/1.0.0`) use the same registry code
 
 ### Reauthentication and stale windows
 
+On Mac, iPad and iPhone, turn on Show Completed for a project on A. The project with the same ID on B should still hide completed tasks. Switch back to A and relaunch. A should remember its choice. The old device preference had no account ID, so after upgrading, each account starts with Show Completed off.
+
 1. Keep A selected with an unsent change and B enrolled. Revoke A’s token. In Sign In Again, enter B’s server with another user. Dayline should explain that the server is already connected before it offers to remove anything. Verify A’s pending task and both accounts after relaunch.
 2. Repeat with B’s own user. Switch to B through the picker to renew B. No action on B should retire A’s widget or Share queue.
 3. Leave an old sign-out confirmation open while changing servers in another window. Confirming it must never sign out the new server, including when neither account exposes extension saves.
