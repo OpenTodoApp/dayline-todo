@@ -186,8 +186,16 @@ final class MacFocusTests: XCTestCase {
         showArchivedProjects(true, in: app)
         restore(window, toY: originalY, in: app)
         checkProjectOverview(app)
+        // The completed rows follow ten open tasks. Fold the first seven so
+        // XCTest doesn't have to scroll while clicking the archived task.
+        let heading = element("section-heading-no-section", in: app)
+        if heading.value as? String != "Collapsed" {
+            waitUntil("The first section can be folded", in: app) { heading.isHittable }
+            heading.click()
+            XCTAssertTrue(wait(for: heading, value: "Collapsed"))
+        }
         app.pressKey("h", modifierFlags: [.command, .shift])
-        waitUntil("Work lists its archived history", in: app) { flights.exists }
+        waitUntil("The archived task can be clicked", in: app) { flights.exists && flights.isHittable }
         flights.click()
         XCTAssertTrue(
             wait(for: element("task-title-field", in: app), value: "Book conference flights"), "Its detail opens")
