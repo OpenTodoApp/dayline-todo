@@ -83,17 +83,22 @@ public final class ServerFavorites {
 
     // MARK: Accounts
 
-    /// The name this device gives the account, else its user's name, else its server.
-    /// Two accounts with the same user name also show their server.
+    /// Only the user's local override belongs in the rename field. The generated
+    /// server suffix must never become part of a saved name when the field is accepted.
+    public func localName(for account: StoredAccount) -> String? {
+        layout.accountNames[account.id.rawValue]
+    }
+
+    /// Include the server when two local or default names sound the same apart from case.
     public func displayName(for account: StoredAccount) -> String {
-        if let name = layout.accountNames[account.id.rawValue] { return name }
-        let name = Self.defaultName(account)
+        let name = localName(for: account) ?? Self.defaultName(account)
         let server = account.account.server.displayName
         let isShared = known.contains { other in
-            other.id != account.id
-                && (layout.accountNames[other.id.rawValue] ?? Self.defaultName(other)) == name
+            guard other.id != account.id else { return false }
+            let otherName = localName(for: other) ?? Self.defaultName(other)
+            return name.caseInsensitiveCompare(otherName) == .orderedSame
         }
-        return isShared && name != server ? "\(name) · \(server)" : name
+        return isShared && name.caseInsensitiveCompare(server) != .orderedSame ? "\(name) · \(server)" : name
     }
 
     /// Names the account on this device. A blank name restores the default.

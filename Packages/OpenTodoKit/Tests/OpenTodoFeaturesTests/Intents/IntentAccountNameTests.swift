@@ -47,6 +47,23 @@ struct IntentAccountNameTests {
         #expect(accountName(of: home, among: []) == nil)
     }
 
+    @Test("Matching local names use each server in speech and keep its address out of saved shortcuts")
+    func sameLocalNames() throws {
+        let home = try account("home", user: "Home")
+        let work = try account("work", user: "Work")
+        let accounts = [home, work]
+        favorites.rename(home, to: " Work ")
+        let first = try #require(accountName(of: home, among: accounts))
+        #expect(first.spoken == "Work · home.example.com")
+        #expect(first.saved == nil)
+        favorites.rename(work, to: "work")
+        let second = try #require(accountName(of: work, among: accounts))
+        #expect(second.spoken == "work · work.example.com")
+        #expect(second.saved == nil)
+        favorites.rename(home, to: "")
+        #expect(accountName(of: work, among: accounts)?.saved == "work")
+    }
+
     @Test("The same user on two servers: the address tells them apart in an answer, and is never kept")
     func sameUser() throws {
         let home = try account("home", server: "http://localhost:8080/tasks")
@@ -70,6 +87,8 @@ struct IntentAccountNameTests {
         let renamed = try #require(accountName(of: home, among: [home, work]))
         #expect(renamed.spoken == "My HOME.example.com")
         #expect(renamed.saved == nil)
+        favorites.rename(home, to: "Mirror of WORK.example.com")
+        #expect(accountName(of: home, among: [home, work])?.saved == nil)
     }
 
     @Test("Neither a scheme, a token's name nor an ID is ever part of it")

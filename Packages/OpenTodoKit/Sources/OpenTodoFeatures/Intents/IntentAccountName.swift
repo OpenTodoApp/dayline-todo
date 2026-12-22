@@ -28,6 +28,9 @@ public struct IntentAccountName: Hashable, Sendable {
         else { return nil }
         let name = favorites.displayName(for: account)
         spoken = name
-        saved = name.range(of: account.account.server.displayName, options: .caseInsensitive) == nil ? name : nil
+        let includesAddress = accounts.contains {
+            name.range(of: $0.account.server.displayName, options: .caseInsensitive) != nil
+        }
+        saved = includesAddress ? nil : name
     }
 }

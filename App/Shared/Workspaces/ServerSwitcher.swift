@@ -151,7 +151,7 @@ struct ServerSettings: View {
                 ServerSwitcher()
                 if session.enrolledAccounts.count > 1 {
                     Button {
-                        name = ServerFavorites.shared.displayName(for: current)
+                        name = ServerFavorites.shared.localName(for: current) ?? ""
                         rename = current
                     } label: {
                         Text("Rename Locally…", tableName: "Servers")
