@@ -343,6 +343,7 @@ private struct SubtaskProposalRow: View {
     let onMark: () -> Void
 
     @Environment(\.locale) private var locale
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
@@ -383,7 +384,8 @@ private struct SubtaskProposalRow: View {
                         Text("From “\(source.text)”", tableName: "SubtaskSuggestions")
                             .font(.footnote)
                             .foregroundStyle(.secondaryText)
-                            .lineLimit(2)
+                            .lineLimit(textSize.isAccessibilitySize ? 3 : 2)
+                            .fixedSize(horizontal: false, vertical: true)
                             .multilineTextAlignment(.leading)
                     }
                     .buttonStyle(.borderless)
