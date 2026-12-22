@@ -51,7 +51,7 @@ Dayline doesn't split a series. It acts on one piece at a time: the last occurre
 
 ## Known limitations
 
-- **A late Watch completion can hit the next occurrence.** The Watch sends the task and the time of the tap, but not the date it showed. If the Watch still shows an occurrence that was completed elsewhere before the tap, or up to a minute after it, the iPhone completes the next one. Fixing this needs the date in the Watch message.
+- **Watch compatibility.** The [current Watch and iPhone apps](watch-lists.md) check the occurrence date shown before completing a repeating task. A queued change from an older Watch, an older iPhone receiver or a row without a due date can still rely on the tap time alone. That check can miss a series that advanced shortly before delivery.
 - Completing and skipping need a connection.
 - An unanswered action on iPhone, iPad and Mac is remembered until the app quits. After that, a repeat on the old date is still refused by the server, but Dayline can't tell that its own request was the reason, and offers no Undo.
 - Retry also sends nothing if only the due time was changed since. Tap again to complete it.

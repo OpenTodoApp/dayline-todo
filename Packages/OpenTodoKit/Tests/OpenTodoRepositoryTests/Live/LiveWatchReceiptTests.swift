@@ -322,6 +322,9 @@ struct LiveWatchReceiptTests {
         await bridge(h.repository, transport, storage: InMemoryWatchBridgeStorage()).receive(command)
         #expect(transport.stages(of: "single") == [.received])
         #expect(try await h.task(task.id)?.isCompleted == true)
-        #expect(Set(try await h.outbox().map(\.field)) == ["completed_at"])
+        let pending = try await h.outbox()
+        #expect(pending.map(\.field).sorted() == ["completed_at", "completed_by"])
+        #expect(pending.allSatisfy { $0.commandID == "single" && $0.entity == .task(single.id) })
+        #expect(completions(h).isEmpty)
     }
 }
