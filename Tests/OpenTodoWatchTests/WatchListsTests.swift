@@ -1,6 +1,7 @@
 import Foundation
 import OpenTodoModel
 import OpenTodoWatchBridge
+import SwiftUI
 import Testing
 @testable import OpenTodoWatch
 
@@ -102,5 +103,60 @@ struct WatchListsTests {
 
         model.complete(plumberID)
         #expect(reloads == atLaunch + 1)
+    }
+}
+
+/// How a row of the choice of lists is laid out, measured from what it draws. The pictures are in
+/// the Watch snapshot tests (`lists`, `favoriteProjects`).
+@Suite("Watch lists: a row of the choice of lists")
+@MainActor
+struct WatchListLabelTests {
+    /// The size in points of `view` in `width`, or as wide as it wants to be.
+    func size(_ view: some View, width: CGFloat? = nil, type: DynamicTypeSize) throws -> CGSize {
+        let renderer = ImageRenderer(
+            content: view.environment(\.dynamicTypeSize, type).environment(\.locale, Locale(identifier: "de")))
+        renderer.proposedSize = ProposedViewSize(width: width, height: nil)
+        renderer.scale = 2
+        let image = try #require(renderer.cgImage)
+        return CGSize(width: CGFloat(image.width) / 2, height: CGFloat(image.height) / 2)
+    }
+
+    @Test("Every symbol takes the same room, so the names line up")
+    func symbolColumn() throws {
+        for type in [DynamicTypeSize.large, .accessibility3] {
+            let inbox = try size(WatchListSymbol(id: .inbox), type: type)
+            for id in [WatchListID.upcoming, .project("garden")] {
+                #expect(try size(WatchListSymbol(id: id), type: type) == inbox)
+            }
+        }
+    }
+
+    @Test("At AX3 a word too wide beside the symbol goes below it, whole; one that fits stays beside it")
+    func longWords() throws {
+        let store = WatchTodayStore.inMemory(
+            snapshot: WatchFixtureFeed.snapshotWithLists(
+                language: fixtureLanguage, now: referenceNow, calendar: referenceCalendar),
+            calendar: referenceCalendar, now: { referenceNow })
+        var project = try #require(store.lists()?.lists.last)
+        let word = "Renovierungsarbeiten"
+        project.name = "\(word) \(word)"
+        // The name alone: no tasks, and an old list is not said to be empty.
+        project.sections = []
+        project.hiddenCount = 0
+        let label = WatchListLabel(list: project, isCurrent: false)
+
+        let type = DynamicTypeSize.accessibility3
+        let symbol = try size(WatchListSymbol(id: project.id), type: type)
+        let twoLines = try size(Text(verbatim: "\(word)\n\(word)"), type: type)
+
+        // Room for the word, but not for the symbol next to it. Hyphenated, the name would take
+        // four lines, which is more than the symbol and two lines.
+        let narrow = try size(label, width: twoLines.width + 2, type: type)
+        #expect(narrow.height > twoLines.height + symbol.height / 2)
+        #expect(narrow.height < twoLines.height + symbol.height + 6)
+
+        // Room for both: the symbol adds no line.
+        let wide = try size(label, width: twoLines.width + symbol.width + 8 + 2, type: type)
+        #expect(abs(wide.height - twoLines.height) < 4)
     }
 }

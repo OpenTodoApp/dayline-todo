@@ -10,7 +10,7 @@ Today ── Lists (top left) ──┬─ Inbox ─────────┬�
                             └─ up to 3 projects
 ```
 
-- **Lists** is a toolbar button on Today. It is there only while the iPhone sends lists, so with an older iPhone app nothing changes. It opens a menu that names the workspace (only for accounts with several) and gives each list's open tasks in words.
+- **Lists** is a toolbar button on Today. It is there only while the iPhone sends lists, so with an older iPhone app nothing changes. It opens a menu that names the workspace (only for accounts with several) and gives each list's open tasks in words. The symbols share one column, as wide as the widest of them, so the names line up. At the accessibility text sizes the symbol moves above the text when a word does not fit beside it; a long word in a project's name then has the whole width before it is hyphenated.
 - **Next 7 Days** runs from tomorrow to today + 7, on the account's day, with one section per day. What is due today is in Today.
 - A **task** opens the same screen as from Today, with Complete and Mark as not done. VoiceOver has both as actions on the row.
 - New tasks are added from Today. The list screens have no "+", because a task dictated on the Watch always goes to the Inbox of the default workspace.
@@ -38,7 +38,7 @@ Notes, labels, assignees and server addresses are not sent.
 ## Limits
 
 - 3 projects, 25 rows per list, 5 of them completed on the Watch that day.
-- 24 KiB for all lists, within the 60 KiB of a snapshot. Long titles are shortened, then rows leave from the end of the longest list. If the snapshot is still too big, the lists go before any row of Today.
+- 24 KiB for all lists, within the 60 KiB of a snapshot. Long titles are shortened, then rows leave from the end of the longest list, no more than needed. The number of rows is found by halving, so even full lists are encoded at most eight times (`withinWireLimit`). If the snapshot is still too big, the lists go before any row of Today.
 - `openCount` always counts every open task; what did not fit reads "3 more on iPhone".
 
 ## Privacy
@@ -72,5 +72,5 @@ The [Watch screen tests](../Tests/OpenTodoWatchSnapshotTests/WatchScreenSnapshot
 | Projects | [English](../Tests/__Snapshots__/WatchScreenSnapshotTests/favoriteProjects.40mm-default-en.png) | [German](../Tests/__Snapshots__/WatchScreenSnapshotTests/favoriteProjects.40mm-ax3-de.png) | [English](../Tests/__Snapshots__/WatchScreenSnapshotTests/favoriteProjects.40mm-alwaysOn-en.png) |
 | Next 7 Days | [English](../Tests/__Snapshots__/WatchScreenSnapshotTests/nextSevenDays.40mm-default-en.png) | [German](../Tests/__Snapshots__/WatchScreenSnapshotTests/nextSevenDays.40mm-ax3-de.png) | [English](../Tests/__Snapshots__/WatchScreenSnapshotTests/nextSevenDays.40mm-alwaysOn-en.png) |
 
-- `WatchListsTests` in `OpenTodoWatchBridgeTests`: wire format, limits, privacy, queue, bridge. `WatchListsFeedTests` in `OpenTodoFeaturesTests`: workspace, favorites, live changes. `WatchListsTests` in `OpenTodoWatchTests`: navigation, model, complications.
-- Previews in `Watch/Lists/WatchListsView.swift` use the fictional fixtures: 40 mm, German at AX3, Always On, an old snapshot, empty. The Debug prototype (`--prototype`) has the lists too.
+- `WatchListsTests` in `OpenTodoWatchBridgeTests`: wire format, limits, privacy, queue, bridge. `WatchListsLimitTests` next to it: the byte limit leaves out exactly what encoding again after every row did, on lists from fixed seeds. `WatchListsFeedTests` in `OpenTodoFeaturesTests`: workspace, favorites, live changes. `WatchListsTests` in `OpenTodoWatchTests`: navigation, model, complications, and the layout of a row in the choice of lists.
+- Previews in `Watch/Lists/WatchListsView.swift` use the fictional fixtures: 40 mm, German at AX3 (also with long project names), Always On, an old snapshot, empty. The Debug prototype (`--prototype`) has the lists too.

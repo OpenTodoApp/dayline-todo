@@ -57,24 +57,79 @@ struct WatchListsView: View {
         Button {
             path.append(.list(list.id, scope))
         } label: {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Image(systemName: list.id.symbolName)
-                    .foregroundStyle(.tint)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    WatchListName(list: list)
-                    // An old list is not said to be empty.
-                    if isCurrent || list.openCount > 0 {
-                        WatchOpenCount(count: list.openCount)
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
+            WatchListLabel(list: list, isCurrent: isCurrent)
+                .foregroundStyle(Color.primary)
+                .accessibilityElement(children: .combine)
+        }
+    }
+}
+
+/// A list in the choice of lists: its symbol, its name and its open tasks in words.
+///
+/// At the accessibility text sizes a word that does not fit beside the symbol gets the row's whole
+/// width: the symbol moves above the text, as in ``WatchButtonLabel``. Beside it, a long word
+/// of a project's name would be hyphenated although the row has room for it. A name whose words
+/// all fit wraps beside the symbol.
+struct WatchListLabel: View {
+    let list: WatchListsContent.List
+    /// An old list is not said to be empty.
+    let isCurrent: Bool
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                ViewThatFits(in: .horizontal) {
+                    // Fits only when the widest word fits beside the symbol: that is how wide a
+                    // text that keeps its words whole wants to be.
+                    symbolBesideText
+                    VStack(alignment: .leading, spacing: 2) {
+                        WatchListSymbol(id: list.id)
+                        text
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                symbolBesideText
             }
-            .foregroundStyle(Color.primary)
-            .accessibilityElement(children: .combine)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var symbolBesideText: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            WatchListSymbol(id: list.id)
+            text
+        }
+    }
+
+    private var text: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            WatchListName(list: list)
+            if isCurrent || list.openCount > 0 {
+                WatchOpenCount(count: list.openCount)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+/// The symbol of a list, centred in a column as wide as the widest of them at the text size, so
+/// that the names line up from row to row.
+struct WatchListSymbol: View {
+    let id: WatchListID
+
+    var body: some View {
+        ZStack(alignment: .centerFirstTextBaseline) {
+            ForEach(WatchListID.symbolNames, id: \.self) { name in
+                Image(systemName: name)
+                    .hidden()
+            }
+            Image(systemName: id.symbolName)
+                .foregroundStyle(.tint)
+        }
+        .accessibilityHidden(true)
     }
 }
 
@@ -226,6 +281,9 @@ extension WatchListsContent.List {
 }
 
 extension WatchListID {
+    /// The symbols of all kinds of lists (``symbolName``).
+    fileprivate static let symbolNames = ["tray", "calendar", "folder"]
+
     fileprivate var symbolName: String {
         switch self {
         case .inbox: "tray"
@@ -236,15 +294,23 @@ extension WatchListID {
 }
 
 #if DEBUG
-/// The lists on fictional data; `list` opens one of them.
+/// The lists on fictional data; `list` opens one of them, `projectName` names every project.
 @MainActor
 private func listsPreview(
-    _ language: FixtureLanguage = .english, list: Int? = nil, daysOld: Int = 0, empty: Bool = false
+    _ language: FixtureLanguage = .english, list: Int? = nil, daysOld: Int = 0, empty: Bool = false,
+    projectName: String? = nil
 ) -> some View {
     let built = Date().addingTimeInterval(TimeInterval(-daysOld) * 86_400)
     let link = SimulatedPhoneLink()
-    let snapshot = WatchFixtureFeed.snapshotWithLists(
+    var snapshot = WatchFixtureFeed.snapshotWithLists(
         language: language, now: built, calendar: .autoupdatingCurrent, empty: empty)
+    if let projectName, let lists = snapshot.lists {
+        let renamed = lists.lists.map { list in
+            WatchLists.List(
+                id: list.id, name: list.name == nil ? nil : projectName, groups: list.groups, openCount: list.openCount)
+        }
+        snapshot.setLists(WatchLists(workspace: lists.workspace, tasks: lists.tasks, lists: renamed))
+    }
     return WatchListsPreview(model: WatchTodayModel(snapshot: snapshot, link: link), list: list)
         .environment(\.locale, Locale(identifier: language == .german ? "de" : "en"))
         .watchAppearance()
@@ -273,6 +339,9 @@ private struct WatchListsPreview: View {
 #Preview("Lists, 40 mm", traits: .fixedLayout(width: 162, height: 197)) { listsPreview() }
 #Preview("Listen, 40 mm, AX3", traits: .fixedLayout(width: 162, height: 197)) {
     listsPreview(.german).dynamicTypeSize(.accessibility3)
+}
+#Preview("Lange Projektnamen, 40 mm, AX3", traits: .fixedLayout(width: 162, height: 197)) {
+    listsPreview(.german, projectName: "Renovierung Kleingarten").dynamicTypeSize(.accessibility3)
 }
 #Preview("Inbox, 40 mm", traits: .fixedLayout(width: 162, height: 197)) { listsPreview(list: 0) }
 #Preview("Next 7 Days, 40 mm", traits: .fixedLayout(width: 162, height: 197)) { listsPreview(list: 1) }
