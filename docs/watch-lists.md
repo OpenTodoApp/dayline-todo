@@ -66,6 +66,8 @@ Notes, labels, assignees and server addresses are not sent.
 
 The [Watch screen tests](../Tests/OpenTodoWatchSnapshotTests/WatchScreenSnapshotTests.swift) render the list chooser, pinned projects and next seven days in English and German at 40 and 46 mm. The three variants check normal text, accessibility size AX3 and Always On. The images use the production sections and sample data. They cover the visible portion of a scrollable list. They do not simulate device lock or physical pairing.
 
+Eight additional AX3 snapshots cover a long project name. In English the symbol sits above the [name on 40 mm](../Tests/__Snapshots__/WatchScreenSnapshotTests/longProjectName.40mm-ax3-en.png) and beside it on [46 mm](../Tests/__Snapshots__/WatchScreenSnapshotTests/longProjectName.46mm-ax3-en.png). The [German name](../Tests/__Snapshots__/WatchScreenSnapshotTests/longProjectName.40mm-ax3-de.png) wraps beside the symbol even at 40 mm. [Always On at AX3](../Tests/__Snapshots__/WatchScreenSnapshotTests/longProjectName.40mm-alwaysOn-ax3-de.png) masks every line of the name and keeps the count visible.
+
 | 40 mm | Normal | Large text | Always On |
 |---|---|---|---|
 | Lists | [English](../Tests/__Snapshots__/WatchScreenSnapshotTests/lists.40mm-default-en.png) | [German](../Tests/__Snapshots__/WatchScreenSnapshotTests/lists.40mm-ax3-de.png) | [English](../Tests/__Snapshots__/WatchScreenSnapshotTests/lists.40mm-alwaysOn-en.png) |
