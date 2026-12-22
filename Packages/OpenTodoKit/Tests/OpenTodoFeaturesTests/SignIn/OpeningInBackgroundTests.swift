@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 import OpenTodoAPI
 import OpenTodoCredentials
 import OpenTodoFixtures
@@ -218,12 +219,21 @@ struct OpeningInBackgroundTests {
         #expect(!session.isAccountDataPending)
         #expect(reported == [nil], "What followed the account is told that it is gone")
         #expect(await staysTrue { Self.exists(data) }, "SQLite still works in this folder")
-        #expect(session.isInTransition)
+        // The signed-out view already shows the server menu. It must learn
+        // when this account's deletion finishes even if nothing else changes.
+        let menuInvalidated = Mutex(false)
+        let busy = withObservationTracking {
+            session.isInTransition
+        } onChange: {
+            menuInvalidated.withLock { $0 = true }
+        }
+        #expect(busy)
 
         let log = TargetLog()
         try databases.finish(
             0, with: .success(OpenedRepository(repository: FixtureRepository(projects: [], tasks: []), sync: log.target)))
         #expect(await eventually { !session.isInTransition })
+        #expect(menuInvalidated.withLock { $0 })
         #expect(!Self.exists(data))
         #expect(session.repository == nil)
         #expect(session.databaseUnavailable == nil)

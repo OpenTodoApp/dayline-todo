@@ -38,6 +38,13 @@ class PartitionTests(unittest.TestCase):
             self.assertIn("OpenTodoUITests/" + suite, selectors("iPhone", [area]))
             self.assertIn("OpenTodoUITests/Mac" + suite, selectors("Mac", [area]))
 
+    def test_interrupted_capture_is_required_on_both_platforms(self):
+        for platform, suite in (("iPhone", "QuickAddRecoveryUITests"), ("Mac", "MacQuickEntryRecoveryUITests")):
+            selector = "OpenTodoUITests/" + suite
+            self.assertIn(selector, selectors(platform, ["QuickAddTests"]))
+            text = Path("Tests/OpenTodoUITests", suite + ".swift").read_text()
+            self.assertEqual(set(REQUIRED_FLOWS[suite]), set(re.findall(r"func (test\w+)\(", text)))
+
     def test_project_capture_is_required_in_full_and_focused_runs(self):
         phone = "OpenTodoUITests/ProjectSectionCaptureUITests"
         self.assertIn(phone, partition("editing")[1])

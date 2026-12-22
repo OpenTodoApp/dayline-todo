@@ -6,7 +6,8 @@ import XCTest
 /// lose what the user typed nor add the task twice.
 ///
 /// The app runs on `QuickAddRecoveryFixture`: the account's own repository on a database that
-/// outlives the launch, without a server. Sample data is in memory and can't show this.
+/// outlives the launch, without a server. One queued change creates the Errands project.
+/// Sample data is in memory and can't show this.
 /// QuickAddProcessExitTests and LiveQuickAddRelaunchTests cover the model below the app.
 final class QuickAddRecoveryUITests: XCTestCase {
     /// `QuickAddRecoveryFixture.storedNotification`, which this target can't import.
@@ -46,7 +47,7 @@ final class QuickAddRecoveryUITests: XCTestCase {
         relaunched.buttons["quick-add-save"].tap()
         waitUntilQuickAddStaysClosed(in: relaunched)
         waitForInbox([interrupted, next], in: relaunched)
-        waitForUnsentChanges(2, in: relaunched)
+        waitForUnsentChanges(3, in: relaunched)
         draftCleanup.draftWasDiscarded()
     }
 
@@ -79,7 +80,7 @@ final class QuickAddRecoveryUITests: XCTestCase {
         let last = launch(.reopen)
         waitUntilQuickAddStaysClosed(in: last)
         waitForInbox([stored, shortened], in: last)
-        waitForUnsentChanges(2, in: last)
+        waitForUnsentChanges(3, in: last)
         draftCleanup.draftWasDiscarded()
     }
 
@@ -89,27 +90,15 @@ final class QuickAddRecoveryUITests: XCTestCase {
     func testChangingProjectDuringInterruptedSaveKeepsBothDestinations() {
         let draftCleanup = addQuickAddDraftCleanup()
         let app = launch(.interrupt)
-        let project = "Workshop"
+        let project = "Errands"
         let task = "Buy batteries"
-        selectTab("Projects", in: app)
-        let create = app.buttons["projects-empty-new-project"].firstMatch
-        guard waitForStableControl(create, "Can create the first project", in: app) else { return }
-        create.tap()
-        let name = app.textFields["structure-name-field"].firstMatch
-        XCTAssertTrue(name.waitForPresence(timeout: 8))
-        name.tap()
-        name.typeText(project)
-        waitForValue(project, of: name)
-        app.buttons["structure-save"].firstMatch.tap()
-        XCTAssertTrue(name.waitForNonExistence(timeout: 8))
-
         holdSave(of: task, in: app)
         let target = element("quick-add-target", in: app)
         target.tap()
         let choice = app.buttons.matching(NSPredicate(format: "label == %@", project)).firstMatch
         XCTAssertTrue(choice.waitForPresence(timeout: 8))
         choice.tap()
-        guard waitUntil("The new destination is selected", in: app, { target.label == "Add to: Workshop" })
+        guard waitUntil("The new destination is selected", in: app, { target.label == "Add to: \(project)" })
         else { return }
         end(app)
 
@@ -122,7 +111,7 @@ final class QuickAddRecoveryUITests: XCTestCase {
             waitUntil(
                 "The project survives the restart", in: restored,
                 {
-                    destination.exists && destination.label == "Add to: Workshop"
+                    destination.exists && destination.label == "Add to: \(project)"
                 })
         else { return }
         let add = restored.buttons["quick-add-save"].firstMatch
@@ -135,9 +124,7 @@ final class QuickAddRecoveryUITests: XCTestCase {
         waitUntilQuickAddStaysClosed(in: last)
         waitForInbox([task], in: last)
         selectTab("Projects", in: last)
-        let row = last.descendants(matching: .any).matching(
-            NSPredicate(format: "identifier BEGINSWITH 'project-row-' AND label CONTAINS %@", project)
-        ).firstMatch
+        let row = element("project-row-errands", in: last)
         guard waitForStableControl(row, "The project can be opened", in: last) else { return }
         row.tap()
         let tasks = last.descendants(matching: .any).matching(

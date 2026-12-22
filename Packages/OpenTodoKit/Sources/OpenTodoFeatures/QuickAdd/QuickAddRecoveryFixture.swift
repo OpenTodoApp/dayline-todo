@@ -15,18 +15,16 @@ import OpenTodoRepository
 /// Only with `--fixtures`, and one of:
 /// - `--quick-add-recovery=interrupt`: starts without tasks. A new task is stored, but whoever
 ///   saves it never hears so. The Darwin notification ``storedNotification`` says when it is
-///   on disk. On the Mac there is one project, Errands, to choose as another target.
+///   on disk. There is one project, Errands, to choose as another target.
 /// - `--quick-add-recovery=reopen`: the same database, as the last launch left it.
 @MainActor
 public enum QuickAddRecoveryFixture {
     /// Posted once the task of a held save is stored. The UI tests repeat the name.
     nonisolated static let storedNotification = "dayline.fixture.quick-add-stored"
 
-    #if os(macOS)
-    /// The project of a Mac launch with `interrupt`. The UI tests repeat its ID and name.
+    /// The project of a launch with `interrupt`. The UI tests repeat its ID and name.
     private static let project = StructureCommand(
         .createProject("errands", name: "Errands", color: "#22c55e", parentID: nil, workspaceID: nil))
-    #endif
 
     private enum Mode: String {
         case interrupt
@@ -64,9 +62,7 @@ public enum QuickAddRecoveryFixture {
             let live = try LiveRepository.open(
                 databaseAt: folder.appending(path: "db.sqlite"), client: client,
                 options: LiveRepository.Options(autoSync: false))
-            #if os(macOS)
             if mode == .interrupt { addProject(to: live) }
-            #endif
             return WorkspaceScopedRepository(
                 base: mode == .interrupt ? UnansweredCreates(base: live) : live,
                 selection: WorkspaceSelection(account: "quick-add-recovery", store: InMemoryWorkspaceChoiceStore()))
@@ -75,7 +71,6 @@ public enum QuickAddRecoveryFixture {
         }
     }
 
-    #if os(macOS)
     /// On the account's repository itself: ``UnansweredCreates`` takes no structure changes.
     private static func addProject(to repository: LiveRepository) {
         Task {
@@ -86,7 +81,6 @@ public enum QuickAddRecoveryFixture {
             }
         }
     }
-    #endif
 
     private struct Offline: HTTPTransport {
         func send(_ request: HTTPRequest) async throws -> HTTPResponse { throw URLError(.notConnectedToInternet) }

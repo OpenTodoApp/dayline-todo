@@ -79,6 +79,8 @@ def selectors(platform, suites):
         chosen.add("MacProjectSectionCaptureUITests" if platform == "Mac" else "ProjectSectionCaptureUITests")
     if platform == "Mac" and {"CompletedTests", "TaskTreesTests", "ProjectsTests"}.intersection(suites):
         chosen.add("MacFocusTests")
+    if "QuickAddTests" in suites:
+        chosen.add("MacQuickEntryRecoveryUITests" if platform == "Mac" else "QuickAddRecoveryUITests")
     if "ProjectsTests" in suites:
         chosen.add("MacProjectOverviewUITests" if platform == "Mac" else "ProjectOverviewUITests")
     if "SettingsTests" in suites:
@@ -184,6 +186,13 @@ REQUIRED_FLOWS = {
         "testProjectDraftKeepsDestinationThroughRelaunch",
     ),
     "MacLabSidebarUITests": ("testFavoritesAndFoldingSurviveRelaunch", "testWorkspaceFilterLeavesTodayAlone"),
+    "MacQuickEntryRecoveryUITests": (
+        "testInterruptedSaveIsNotOfferedAgain",
+        "testTitleShortenedDuringInterruptedSaveIsSavedOnceOnItsOwn",
+        "testShortenedTitleGoesToAnotherProjectAfterRestart",
+        "testProjectChosenDuringInterruptedSaveIsRestored",
+        "testTaskDeletedAfterRestartStaysDeleted",
+    ),
     "MacKeyboardUITests": (
         "testPaletteReturnRunsNothingUntilARowIsPicked", "testPaletteSchedulesWithUndoAndRedo",
         "testPaletteArrowPicksAnotherPriorityAndReturnsToTheList", "testPaletteSearchesWithoutASelection",
