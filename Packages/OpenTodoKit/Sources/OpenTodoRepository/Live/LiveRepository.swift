@@ -193,6 +193,9 @@ public actor LiveRepository: Repository {
     private nonisolated let countsFeed = SharedObservation<AccountList, OpenTaskCounts>()
     private nonisolated let completedCountsFeed = SharedObservation<AccountList, [ProjectID: Int]>()
     private nonisolated let inboxRowsFeed = SharedObservation<AccountList, [TaskItem]>()
+    private nonisolated let plannedRowsFeed = SharedObservation<AccountList, [TaskItem]>()
+    private nonisolated let assignedRowsFeed = SharedObservation<UserID, [TaskItem]>()
+    private nonisolated let labelRowsFeed = SharedObservation<LabelID, [TaskItem]>()
     /// Every window's outline reads all subtask rows (``TaskLists``): one observation for all
     /// of them, not one per window (audit A-4). After a commit it reads only the children of
     /// the parents the commit touched, and nothing for a commit that touched none (audit R6).
@@ -459,6 +462,21 @@ public actor LiveRepository: Repository {
         return inboxRowsFeed.stream(.current) { store.observeInboxRows() }
     }
 
+    public nonisolated func plannedRows() -> AsyncStream<[TaskItem]> {
+        let store = store
+        return plannedRowsFeed.stream(.current) { store.observePlannedRows() }
+    }
+
+    public nonisolated func labelRows(_ id: LabelID) -> AsyncStream<[TaskItem]> {
+        let store = store
+        return labelRowsFeed.stream(id) { store.observeLabelRows(id) }
+    }
+
+    public nonisolated func assignedRows() -> AsyncStream<[TaskItem]> {
+        let (store, feed) = (store, assignedRowsFeed)
+        return assigned { user in feed.stream(user) { store.observeAssignedRows(to: user) } }
+    }
+
     public nonisolated func projectRows(_ id: ProjectID) -> AsyncStream<[TaskItem]> {
         let store = store
         return projectRowsFeed.stream(id) { store.observeProjectRows(id) }
@@ -717,6 +735,13 @@ public actor LiveRepository: Repository {
     /// list while the account's ID is unknown, and the account's tasks once it is learned
     /// (``AccountIdentity``).
     public nonisolated func assignedToMe() -> AsyncStream<[TaskItem]> {
+        let store = store
+        return assigned { user in store.observeAssigned(to: user) }
+    }
+
+    private nonisolated func assigned(
+        observe: @escaping @Sendable (UserID) -> AsyncStream<[TaskItem]>
+    ) -> AsyncStream<[TaskItem]> {
         let (store, identity, server) = (store, identity, identityTransport)
         let identityActivity = syncEngine.activity()
         let identities = identity.changes()
@@ -735,7 +760,7 @@ public actor LiveRepository: Repository {
                             continuation.yield([])
                             continue
                         }
-                        let assigned = store.observeAssigned(to: id)
+                        let assigned = observe(id)
                         observation = Task { for await tasks in assigned { continuation.yield(tasks) } }
                     }
                     observation?.cancel()

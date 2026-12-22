@@ -400,6 +400,24 @@ public final class SQLiteLocalStore: LocalStore {
         observe(.inbox) { db, unreadable in try SQLiteQueries.inbox(db, includeDetails: false, unreadable: unreadable) }
     }
 
+    public func observePlannedRows() -> AsyncStream<[TaskItem]> {
+        observe(.taskList) { db, unreadable in
+            try SQLiteQueries.planned(db, includeDetails: false, unreadable: unreadable)
+        }
+    }
+
+    public func observeAssignedRows(to user: UserID) -> AsyncStream<[TaskItem]> {
+        observe(.taskList) { db, unreadable in
+            try SQLiteQueries.assigned(db, to: user, includeDetails: false, unreadable: unreadable)
+        }
+    }
+
+    public func observeLabelRows(_ id: LabelID) -> AsyncStream<[TaskItem]> {
+        observe(.labelTasks) { db, unreadable in
+            try SQLiteQueries.labelTasks(db, labelID: id, includeDetails: false, unreadable: unreadable)
+        }
+    }
+
     public func observeProjectRows(_ id: ProjectID) -> AsyncStream<[TaskItem]> {
         observe(.taskList) { db, unreadable in try SQLiteQueries.projectTasks(db, id: id, includeDetails: false, unreadable: unreadable) }
     }

@@ -323,7 +323,7 @@ public final class UpcomingModel {
     }
 
     private func observePlanned() async {
-        for await tasks in repository.planned() {
+        for await tasks in repository.plannedRows() {
             refreshToday()
             latestPlanned = tasks
             show()

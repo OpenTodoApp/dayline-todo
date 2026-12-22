@@ -211,3 +211,23 @@ Use the following checks on a native build to complement the package measurement
 - **Launch split:** in the same trace, record `LaunchToFirstList` and `LaunchAccounts` with the new `AccountsRegistry`, `AccountsBackupExclusion`, `AccountsCleanup` and `OpenDatabase` intervals. Also run `LaunchTests` (unchanged).
 - **Long Mac session:** use the Allocations instrument on a Mac with two windows and repeated commits of a large note. This confirms the one copy per edit with the editor's real strings, which may be bridged `NSString`s.
 - **Undo depth:** the owner decides whether the native undo stacks get a bound. That decision comes before any bound on the history.
+
+## Memory while opening a list with long notes
+
+On 22 December 2026 the Assigned to Me test opened a fresh SQLite account with 1,000 synthetic tasks, each with a 64 KiB ASCII note. Each run measured the change in the Mac test process's physical footprint from just before subscription until it held the first list. The measurements exclude seeding and opening the database.
+
+| Read | UTF-8 bytes of notes in the result | Footprint change in MiB, three separate processes | Median |
+| --- | ---: | --- | ---: |
+| Full tasks | 65,536,000 | 78.5, 78.5, 77.5 | 78.5 |
+| List rows | 1,001,000 | 4.0, 4.0, 3.9 | 4.0 |
+
+The ordinary Assigned to Me, label and planned lists load at most 1,001 SQLite characters per plaintext note and omit the location. Detail and undo still use the full task. The live combined Assigned to Me list keeps its full read so the account check can detect encrypted notes. Inactive servers already check the entire account separately.
+
+From the repository root, run each mode in its own process. The test asserts the byte counts. The footprint depends on the allocator, build and host and has no pass threshold. It measures the first result of one list, not peak memory or long-term use.
+
+```sh
+swift test --package-path Packages/OpenTodoKit --filter LiveRowPayloadTests
+for mode in full rows rows full full rows; do
+    DAYLINE_LIST_MEMORY="$mode" swift test --package-path Packages/OpenTodoKit --skip-build --filter LiveRowPayloadTests.assignedPayload
+done
+```

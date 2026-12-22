@@ -98,7 +98,7 @@ public final class ProjectsOverviewModel {
     }
 
     private func observeLabel(_ id: LabelID) async {
-        for await tasks in repository.labelTasks(id) {
+        for await tasks in repository.labelRows(id) {
             guard !Task.isCancelled else { return }
             labelCounts[id] = tasks.count
         }
@@ -251,7 +251,7 @@ public final class LabelTasksModel {
     }
 
     private func observeTasks() async {
-        for await tasks in repository.labelTasks(labelID) {
+        for await tasks in repository.labelRows(labelID) {
             self.tasks = tasks
             hasLoaded = true
         }
