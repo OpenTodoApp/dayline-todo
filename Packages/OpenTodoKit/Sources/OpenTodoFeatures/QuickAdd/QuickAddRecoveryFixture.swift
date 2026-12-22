@@ -1,24 +1,32 @@
-#if DEBUG && os(iOS) && targetEnvironment(simulator)
+#if DEBUG && (os(macOS) || (os(iOS) && targetEnvironment(simulator)))
 import Foundation
 import OpenTodoAPI
 import OpenTodoModel
 import OpenTodoRepository
 
-/// Tasks on disk for the UI tests that end the app in the middle of a Quick Add save (issue #59).
+/// Tasks on disk for the UI tests that end the app in the middle of a Quick Add save (issue #59):
+/// Quick Add in the iPhone simulator, and Quick Entry on the Mac.
 ///
 /// The fixture repository keeps its tasks in memory, so a relaunch forgets what an interrupted
 /// save wrote. This one is the account's own ``LiveRepository`` on a database of its own, with
-/// no server behind it. The draft stays in the fixtures' draft file.
+/// no server behind it. The draft stays in the fixtures' draft file. Database and draft are in
+/// `OpenTodo/Fixtures` in Application Support, apart from every account's data.
 ///
 /// Only with `--fixtures`, and one of:
 /// - `--quick-add-recovery=interrupt`: starts without tasks. A new task is stored, but whoever
 ///   saves it never hears so. The Darwin notification ``storedNotification`` says when it is
-///   on disk.
+///   on disk. On the Mac there is one project, Errands, to choose as another target.
 /// - `--quick-add-recovery=reopen`: the same database, as the last launch left it.
 @MainActor
 public enum QuickAddRecoveryFixture {
     /// Posted once the task of a held save is stored. The UI tests repeat the name.
     nonisolated static let storedNotification = "dayline.fixture.quick-add-stored"
+
+    #if os(macOS)
+    /// The project of a Mac launch with `interrupt`. The UI tests repeat its ID and name.
+    private static let project = StructureCommand(
+        .createProject("errands", name: "Errands", color: "#22c55e", parentID: nil, workspaceID: nil))
+    #endif
 
     private enum Mode: String {
         case interrupt
@@ -56,6 +64,9 @@ public enum QuickAddRecoveryFixture {
             let live = try LiveRepository.open(
                 databaseAt: folder.appending(path: "db.sqlite"), client: client,
                 options: LiveRepository.Options(autoSync: false))
+            #if os(macOS)
+            if mode == .interrupt { addProject(to: live) }
+            #endif
             return WorkspaceScopedRepository(
                 base: mode == .interrupt ? UnansweredCreates(base: live) : live,
                 selection: WorkspaceSelection(account: "quick-add-recovery", store: InMemoryWorkspaceChoiceStore()))
@@ -63,6 +74,19 @@ public enum QuickAddRecoveryFixture {
             fatalError("The Quick Add recovery fixture can't open its database: \(error)")
         }
     }
+
+    #if os(macOS)
+    /// On the account's repository itself: ``UnansweredCreates`` takes no structure changes.
+    private static func addProject(to repository: LiveRepository) {
+        Task {
+            do {
+                try await repository.perform(project)
+            } catch {
+                fatalError("The Quick Add recovery fixture can't add its project: \(error)")
+            }
+        }
+    }
+    #endif
 
     private struct Offline: HTTPTransport {
         func send(_ request: HTTPRequest) async throws -> HTTPResponse { throw URLError(.notConnectedToInternet) }

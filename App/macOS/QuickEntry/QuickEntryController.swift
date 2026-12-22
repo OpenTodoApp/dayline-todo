@@ -32,6 +32,9 @@ import SwiftUI
 ///   OpenTodo itself stays inactive, so no change of the app's scene phase or
 ///   activation covers it; quitting does, however OpenTodo is quit (⌘Q, the Dock, logging
 ///   out), since the app writes the drafts before it terminates.
+/// - **An interrupted save** (issue #59): the app can end after a task was stored and before
+///   its draft was removed. The panel asks about a draft left on disk as soon as the account
+///   is open, not only when it is shown (``checkStoredDraft()``), as a window's Quick Add does.
 /// - **Services** › New Task in Dayline (audit F-20, ``MacServiceProvider``) opens the panel
 ///   with the selected text's first line added to the title and the rest attached as the
 ///   task's notes (``QuickAddModel/attachedNotes``). Those notes are never written to
@@ -170,8 +173,9 @@ final class QuickEntryController {
     /// from launch, since the commands hold this controller.
     let shortcut: QuickEntryShortcutModel
 
-    /// The open repository's Quick Entry, from the first time the panel shows its form until
-    /// the app sets another repository.
+    /// The open repository's Quick Entry, from the first time the panel shows its form, or from
+    /// the start when a draft was left on disk (``checkStoredDraft()``), until the app sets
+    /// another repository.
     private(set) var session: QuickEntrySession?
     /// What takes the undo steps of ``undoHandoff``'s saves off the windows' stacks again.
     var undoScope: RepositoryUndoScope? { session?.undoScope }
@@ -345,6 +349,22 @@ final class QuickEntryController {
         ended?.invalidate()
         if let panel { removeContent(from: panel) }
         openedFrom = nil
+        // Not before this returns: the app names the account's draft store after its repository.
+        Task { [weak self] in self?.checkStoredDraft() }
+    }
+
+    /// Starts the session of an account that has a Quick Entry draft on disk, which compares it
+    /// with the stored task (``QuickAddModel``, "Saved once"). Left until the panel is shown,
+    /// the user could rename, move or delete that task first; its old text would then differ
+    /// from it, be offered as an unsaved task and be added a second time.
+    ///
+    /// Nothing is read while the account's form is withheld (issue #81); the panel then asks
+    /// when it is shown.
+    private func checkStoredDraft() {
+        guard session == nil, !isFormWithheld, let repository = bridge.repository,
+            draftStore().load()?.isEdited == true
+        else { return }
+        _ = makeSession(on: repository)
     }
 
     private func removeContent(from panel: NSPanel) {

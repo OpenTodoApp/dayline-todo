@@ -44,6 +44,10 @@ struct OpenTodoApp: App {
         // Before any window exists: the system can launch the app in the background for an
         // App Intent or a Watch command (WP-32), which then reach the account's repository.
         LaunchSignpost.interval("LaunchConnect") { accounts.connect() }
+        #if DEBUG && os(macOS)
+        // Quick Entry is outside the windows and takes its tasks from the bridge.
+        if let recovery = QuickAddRecoveryFixture.repository { QuickAddIntentBridge.shared.follow(recovery) }
+        #endif
         // Add Task says which account it uses while several are signed in (issue #60).
         if let session = accounts.session { QuickAddIntentBridge.shared.nameAccounts(of: session) }
         // Unsaved text in the task details goes to disk at the same moments; the Mac's Quit
@@ -145,7 +149,7 @@ private struct AccountWindow: ViewModifier {
     /// The tasks on disk that Quick Add's recovery tests ask for, shown without accounts as in
     /// a preview.
     private var recoveryFixture: (any Repository)? {
-        #if DEBUG && os(iOS) && targetEnvironment(simulator)
+        #if DEBUG && (os(macOS) || (os(iOS) && targetEnvironment(simulator)))
         return QuickAddRecoveryFixture.repository
         #else
         return nil
