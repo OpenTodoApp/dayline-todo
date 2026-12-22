@@ -120,6 +120,9 @@ public final class TaskDetailModel {
     /// Follows the sections of ``sectionsProjectID`` while ``run()`` runs.
     @ObservationIgnored private var sectionsObserver: Task<Void, Never>?
     @ObservationIgnored private var sectionsProjectID: ProjectID?
+    /// The projects of the tasks above the task, as of its last snapshot
+    /// (``offersSubtaskEntry(under:)``).
+    private var inheritedProjectIDs: Set<ProjectID> = []
     /// How many ``run()`` calls are in flight: the detail's and those of the screens
     /// pushed over it (issue #396).
     @ObservationIgnored private var runCount = 0
@@ -176,6 +179,16 @@ public final class TaskDetailModel {
     /// The checklist offers "Add subtask": the task is found and open. (A subtask added
     /// under a completed task would be kept out of every list at once.)
     public var canAddSubtask: Bool { phase == .loaded && task?.isCompleted == false }
+
+    /// Whether the detail shows both ways to add a subtask, "Add subtask" and "Suggest
+    /// Subtasks…". Not in a shared project of an encrypted account, also when the task only
+    /// inherits the project from a task above it: the repository refuses such a subtask
+    /// before it is queued (docs/subtask-suggestions.md, "Encrypted accounts").
+    public func offersSubtaskEntry(under privacy: IntegrationPrivacy) -> Bool {
+        guard canAddSubtask, !isReadOnly else { return false }
+        return privacy.encryption == .off
+            || !(isInSharedProject || inheritedProjectIDs.contains { team?.isShared($0) == true })
+    }
 
     /// The name of the task's project, `nil` without one.
     public var projectName: String? { projects.name(for: task?.projectID) }
@@ -1201,8 +1214,22 @@ public final class TaskDetailModel {
                 return true
             }
             receive(found)
+            await readInheritedProjects(above: found)
         }
         return false
+    }
+
+    private func readInheritedProjects(above task: TaskItem?) async {
+        var projects: Set<ProjectID> = []
+        var seen: Set<TaskID> = []
+        var next = task?.parentID
+        while let id = next, seen.insert(id).inserted, let parent = try? await repository.currentTask(id) {
+            if let project = parent.projectID { projects.insert(project) }
+            next = parent.parentID
+        }
+        // A closed detail's reads end early and would forget them.
+        guard !Task.isCancelled, projects != inheritedProjectIDs else { return }
+        inheritedProjectIDs = projects
     }
 
     /// The task that took `id`'s place, while it is live.

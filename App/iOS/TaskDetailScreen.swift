@@ -312,8 +312,7 @@ struct TaskDetailScreen: View {
             }
             .listRowSeparator(.hidden)
 
-            let canAddChild = model.canAddSubtask && !model.isReadOnly
-                && (!model.isInSharedProject || AppIntegrationPrivacy.current == .legacy)
+            let canAddChild = model.offersSubtaskEntry(under: AppIntegrationPrivacy.current)
             if !model.subtasks.isEmpty || canAddChild {
                 TaskDetailSubtasks(
                     subtasks: model.subtasks,
