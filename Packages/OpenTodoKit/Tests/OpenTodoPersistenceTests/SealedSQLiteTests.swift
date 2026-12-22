@@ -1,5 +1,6 @@
 #if DEBUG && canImport(CryptoKit) && canImport(Darwin)
 import CryptoKit
+import Darwin
 import Foundation
 import GRDB
 import OpenTodoModel
@@ -42,21 +43,35 @@ struct SealedSQLiteTests {
     }
 
     #if os(macOS)
+    /// Process-wide bytes charged by macOS, including WAL and journal traffic. A checkpoint
+    /// or delayed write can fall outside the interval, so this is a diagnostic only.
+    private static func bytesWritten() throws -> UInt64 {
+        var info = rusage_info_v4()
+        let result = withUnsafeMutablePointer(to: &info) { pointer in
+            pointer.withMemoryRebound(to: rusage_info_t?.self, capacity: 1) {
+                proc_pid_rusage(getpid(), RUSAGE_INFO_V4, $0)
+            }
+        }
+        guard result == 0 else { throw CocoaError(.fileReadUnknown) }
+        return info.ri_diskio_byteswritten
+    }
+
     /// Run separately to keep the process high-water mark comparable across runs.
     @Test(
-        "Measure small writes to a large sealed store",
-        .enabled(if: ProcessInfo.processInfo.environment["DAYLINE_SEALED_PROFILE"] == "1"))
+        "Measure small writes to a large ordinary or sealed store",
+        .enabled(if: ["1", "ordinary"].contains(ProcessInfo.processInfo.environment["DAYLINE_SEALED_PROFILE"] ?? "")))
     func profileWrites() async throws {
         var fixture = try Fixture()
         defer { fixture.cleanUp() }
-        let store = try fixture.open()
+        let plain = ProcessInfo.processInfo.environment["DAYLINE_SEALED_PROFILE"] == "ordinary"
+        let store = try plain ? SQLiteLocalStore(fileURL: fixture.url) : fixture.open()
         try await store.write { tx in
             try tx.setSyncMetadata(Data(repeating: 5, count: 24 * 1024 * 1024), for: "padding")
             try tx.setSyncMetadata(Data([0]), for: "small")
         }
-        let size = try fixture.url.resourceValues(forKeys: [.fileSizeKey]).fileSize
         let clock = ContinuousClock()
         for changed in [false, true] {
+            let before = try Self.bytesWritten()
             let start = clock.now
             for index in 1...8 {
                 try await store.write { tx in
@@ -64,13 +79,17 @@ struct SealedSQLiteTests {
                     try tx.setSyncCheckpoint(tx.syncCheckpoint())
                 }
             }
+            let elapsed = start.duration(to: clock.now)
+            let after = try Self.bytesWritten()
+            try #require(after >= before)
             var usage = rusage()
             guard getrusage(RUSAGE_SELF, &usage) == 0 else { throw CocoaError(.fileReadUnknown) }
             print(
-                "sealed bytes=\(size ?? 0) changed=\(changed) elapsed=\(start.duration(to: clock.now))",
-                "maxRSS=\(usage.ru_maxrss)")
+                "ordinary=\(plain) changed=\(changed) elapsed=\(elapsed)",
+                "diskBytesWritten=\(after - before) maxRSS=\(usage.ru_maxrss)")
         }
-        let reopened = try fixture.open()
+        try store.closeForUpgrade()
+        let reopened = try plain ? SQLiteLocalStore(fileURL: fixture.url) : fixture.open()
         #expect(try await reopened.read { try $0.syncMetadata("small") } == Data([8]))
     }
     #endif

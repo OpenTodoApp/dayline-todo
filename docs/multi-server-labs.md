@@ -91,9 +91,11 @@ Run `swift test --package-path Packages/OpenTodoKit --filter 'MultiServerRequest
 | Manual refresh with an empty queue or three edits | 1 | 1 | 0 |
 | Two quick edits | 1 | 1 | 0 |
 | One poll | 1 | 1 | 0 |
+| Pull three pages | 3 | 3 | 0 |
+| Upload, lose the reply and refresh once | 2 | 2 | 1 |
 | Read all five combined lists twice | 0 | 0 | 0 |
 
-Only the server being opened or used receives requests. A manual upload that finishes before its edit timer fires cancels that timer. A failed upload leaves the timer in place, and the refresh cannot cancel a timer set while the request was in flight. These counts apply to successful single-page runs on ordinary accounts. They exclude live event streams and retries. They do not measure energy use.
+Only the server being opened or used receives requests. A manual upload that finishes before its edit timer fires cancels that timer. A failed upload leaves the timer in place, and the refresh cannot cancel a timer set while the request was in flight. Each page uses the cursor from the last reply. Losing contact makes a version check due on reconnect. The retry sends the identical operations, including their IDs, and a duplicate acknowledgement drains the queue. These ordinary-account counts exclude live event streams and automatic backoff. They do not measure energy use.
 
 ### Simulator screenshots
 

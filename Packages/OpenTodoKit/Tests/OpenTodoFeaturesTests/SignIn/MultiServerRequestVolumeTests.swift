@@ -16,7 +16,7 @@ import Testing
 ///   starts it itself (an account opened, a local change's delay ended, the poll). The two look
 ///   the same on the wire, so each step here has one cause and is counted on its own.
 /// - **profile**, `GET /api/v1/me`: the ordinary client's check right before every exchange.
-/// - **version**, `GET /api/v1/health`: once for every time an account is opened.
+/// - **version**, `GET /api/v1/health`: when opening an account or reconnecting.
 ///
 /// Nothing sleeps. The delay after a local change ends when a test says so, and the poll's timer
 /// never fires.
@@ -46,6 +46,7 @@ struct MultiServerRequestVolumeTests {
 
     private struct Exchange: Decodable {
         let device: String
+        let cursor: Int64
         let ops: [SyncOp]
     }
 
@@ -371,6 +372,76 @@ struct MultiServerRequestVolumeTests {
         #expect(try servers.take() == [Self.a: .opening()])
         await session.sync.refresh()
         #expect(try servers.take() == [Self.a: .exchange()])
+    }
+
+    @Test("Each page checks the profile of the open account once and resumes at its own cursor")
+    func threePages() async throws {
+        defer { accounts.cleanUp() }
+        let (session, _, _) = try await two()
+        let transport = accounts.fixture.transport
+        let sent = transport.requests.count
+        func page(_ number: Int, more: Bool) -> ScriptedTransport.Handler {
+            Answer.json(
+                200,
+                """
+                {"applied":0,"duplicates":0,"cursor":\(number),"hasMore":\(more),
+                "serverTime":1765000000000,"generation":"generation-1","rejected":[],"purged":[],
+                "ops":[{"id":"op-\(number)","entity":"task","entityId":"paged","field":"title",
+                "value":"Beta page \(number)","ts":176499900000\(number),"device":"remote","seq":\(number)}]}
+                """)
+        }
+        transport.on("/api/v1/sync", page(1, more: true), page(2, more: true), page(3, more: false))
+        await session.sync.refresh()
+        #expect(try servers.take() == [Self.b: Volume(exchanges: 3, profile: 3)])
+        let requests = transport.requests.dropFirst(sent)
+        #expect(requests.map { $0.url.lastPathComponent } == ["me", "sync", "me", "sync", "me", "sync"])
+        let pulls = try requests.filter { $0.method == .post }.map {
+            try JSONDecoder().decode(Exchange.self, from: $0.body ?? Data())
+        }
+        #expect(pulls.map(\.cursor) == [0, 1, 2])
+        #expect(pulls.allSatisfy { $0.ops.isEmpty })
+        #expect(try await live(session).currentTask("paged")?.title == "Beta page 3")
+    }
+
+    @Test("A lost reply costs one additional exchange and resends exactly the original operations to B")
+    func lostReply() async throws {
+        defer { accounts.cleanUp() }
+        let (session, _, _) = try await two()
+        let repository = try live(session)
+        let transport = accounts.fixture.transport
+        let received = Mutex<[SyncOp]>([])
+        transport.on(
+            "/api/v1/sync",
+            { request in
+                let ops = try JSONDecoder().decode(Exchange.self, from: request.body ?? Data()).ops
+                received.withLock { $0 = ops }
+                throw URLError(.notConnectedToInternet)
+            },
+            { request in
+                let ops = try JSONDecoder().decode(Exchange.self, from: request.body ?? Data()).ops
+                #expect(ops == received.withLock { $0 })
+                return try Answer.json(
+                    200,
+                    """
+                    {"applied":0,"duplicates":\(ops.count),"cursor":\(ops.count),"ops":[],"hasMore":false,
+                    "serverTime":1765000000000,"generation":"generation-1","rejected":[],"purged":[]}
+                    """)(request)
+            })
+        try await create("Beta retry", in: repository)
+        await session.sync.refresh()
+        #expect(try servers.take() == [Self.b: .exchange("Beta retry")])
+        #expect(try await repository.unsentChangeCount() == 1)
+        let count = received.withLock { $0.count }
+        try #require(count > 0)
+
+        await session.sync.refresh()
+        let retry = try servers.take()
+        // Losing contact makes the version check due again before uploading.
+        let expected = Volume(exchanges: 1, profile: 1, version: 1, titles: ["Beta retry"], resent: count)
+        #expect(retry == [Self.b: expected], "Reconnect volume: \(retry)")
+        #expect(try await repository.unsentChangeCount() == 0)
+        await endDelays(of: repository)
+        #expect(try servers.take().isEmpty)
     }
 
     @Test("Reading the closed server's part of the combined lists sends nothing, also when it has unsent changes")
