@@ -1,0 +1,226 @@
+import Foundation
+import OpenTodoCredentials
+import OpenTodoModel
+import OpenTodoPersistence
+import OpenTodoRepository
+import Testing
+@testable import OpenTodoFeatures
+
+/// Issues #54 and #61: unfinished work on two servers through ``AccountSession`` itself, on the
+/// accounts' own SQLite stores. Both servers use the same user, project, task and command IDs.
+/// The accounts are invented, nothing syncs and no request leaves the test.
+/// `AccountSessionServersTests` covers colliding creations; `MultiServerOfflineTests` covers
+/// edits and undo without a session, with both stores open at once.
+@MainActor
+@Suite("Account session: unfinished work on several servers")
+struct AccountSessionServerWorkTests {
+    private static let project: ProjectID = "same-project"
+    private static let task: TaskID = "same-task"
+    private static let edit: CommandID = "same-edit"
+
+    /// The same launches and sign-ins as the session's other server tests.
+    private let accounts = AccountSessionServersTests()
+
+    private func live(_ session: AccountSession) throws -> LiveRepository {
+        try #require(session.repository as? LiveRepository)
+    }
+
+    private func stored(_ repository: any Repository) async throws -> TaskItem {
+        try #require(try await repository.currentTask(Self.task))
+    }
+
+    private func projectName(_ repository: any Repository) async throws -> String? {
+        try await repository.currentProjects().first { $0.id == Self.project }?.name
+    }
+
+    /// Creates the shared project ID and, in it, the shared task ID: two unsent changes.
+    private func createWork(_ name: String, in repository: any Repository) async throws {
+        try await repository.perform(
+            StructureCommand(
+                .createProject(Self.project, name: name, color: "#22c55e", parentID: nil, workspaceID: nil),
+                id: "same-project-creation"))
+        try await repository.create(
+            TaskDraft(title: name, projectID: Self.project), taskID: Self.task, commandID: "same-creation", at: testNow)
+    }
+
+    private func retitle(_ title: String, in repository: any Repository) async throws {
+        let current = try await stored(repository)
+        var edited = current
+        edited.title = title
+        let command = try #require(Command.update(current, to: edited, id: Self.edit))
+        try await repository.perform(command)
+    }
+
+    private func open(_ id: AccountID, in session: AccountSession) async throws {
+        try await session.switchServer(to: id)
+        await session.waitUntilOpened()
+        try #require(session.account?.id == id)
+    }
+
+    /// The first server's account, from its stored sign-in.
+    private func launchOnFirstServer() throws -> (session: AccountSession, a: AccountID) {
+        let a = accounts.manager().store(AccountSessionServersTests.resultA()).account.id
+        return (accounts.launchOnDisk(), a)
+    }
+
+    private func addSecondServer(to session: AccountSession) async throws -> AccountID {
+        try await session.addServer(AccountSessionServersTests.resultB())
+        await session.waitUntilOpened()
+        return try #require(session.account?.id)
+    }
+
+    @Test("Late undo and edits from a closed server's window change only that server, also after a relaunch")
+    func lateActions() async throws {
+        defer { accounts.cleanUp() }
+        let (session, a) = try launchOnFirstServer()
+        let stale = try live(session)
+        try await createWork("Alpha", in: stale)
+        try await retitle("Alpha edited", in: stale)
+
+        let b = try await addSecondServer(to: session)
+        let current = try live(session)
+        try await createWork("Beta", in: current)
+        try await retitle("Beta edited", in: current)
+        let beta = try await stored(current)
+
+        // The window of A acts after B opened. Both servers know this command ID.
+        try await stale.undo(Self.edit)
+        try await stale.perform(StructureCommand(.editProject(Self.project, name: "Alpha renamed", color: nil)))
+        #expect(try await stored(current) == beta)
+        #expect(try await projectName(current) == "Beta")
+        #expect(try await current.unsentChangeCount() == 3)
+        #expect(try await current.commandSyncStateSnapshot(Self.edit) == .pending)
+
+        /// What `session`, with A open, shows of both servers. Leaves B open.
+        func check(_ session: AccountSession) async throws {
+            let first = try live(session)
+            #expect(try await stored(first).title == "Alpha")
+            #expect(try await stored(first).projectID == Self.project)
+            #expect(try await projectName(first) == "Alpha renamed")
+            #expect(try await first.unsentChangeCount() == 3)
+            #expect(try await first.commandSyncStateSnapshot(Self.edit) != .pending)
+            try await open(b, in: session)
+            let second = try live(session)
+            #expect(try await stored(second) == beta)
+            #expect(try await projectName(second) == "Beta")
+            #expect(try await second.unsentChangeCount() == 3)
+            #expect(try await second.commandSyncStateSnapshot(Self.edit) == .pending)
+        }
+        try await open(a, in: session)
+        try await check(session)
+        try await open(a, in: session)
+
+        let next = accounts.launchOnDisk()
+        try #require(next.account?.id == a)
+        try await check(next)
+        #expect(accounts.fixture.transport.requests.isEmpty)
+    }
+
+    @Test("Text typed in an open task is kept by the server it was typed on, and never fills the other's same task")
+    func typedText() async throws {
+        defer { accounts.cleanUp() }
+        var runs: [Task<Void, Never>] = []
+        defer { for run in runs { run.cancel() } }
+        /// The shared task's detail on screen, as a window of the open account shows it.
+        func openDetail(_ session: AccountSession) async throws -> TaskDetailModel {
+            let lists = TaskLists(
+                repository: try #require(session.repository), editDrafts: try #require(session.taskEditDrafts))
+            let detail = lists.detailModel(Self.task)
+            runs.append(Task { await detail.run() })
+            try #require(await eventually { detail.phase == .loaded })
+            return detail
+        }
+        func create(_ title: String, in session: AccountSession) async throws {
+            try await live(session).create(
+                TaskDraft(title: title), taskID: Self.task, commandID: "same-creation", at: testNow)
+        }
+
+        let (session, a) = try launchOnFirstServer()
+        try await create("Alpha", in: session)
+        let onA = try await openDetail(session)
+        onA.titleDraft = "Alpha typed"
+        onA.subtaskDraft = "Alpha step"
+
+        let b = try await addSecondServer(to: session)
+        try await create("Beta", in: session)
+        let onB = try await openDetail(session)
+        #expect(onB.titleDraft == "Beta")
+        #expect(onB.subtaskDraft.isEmpty)
+        onB.titleDraft = "Beta typed"
+        onB.subtaskDraft = "Beta step"
+
+        // A's window is still there and saves once more while B is open.
+        onA.titleDraft = "Alpha late"
+        await onA.commitTitle()
+        #expect(try await stored(live(session)).title == "Beta")
+        #expect(onB.titleDraft == "Beta typed")
+
+        try await open(a, in: session)
+        #expect(try await stored(live(session)).title == "Alpha late")
+        #expect(try await live(session).unsentChangeCount() == 3)
+
+        let next = accounts.launchOnDisk()
+        try #require(next.account?.id == a)
+        let againOnA = try await openDetail(next)
+        #expect(await eventually { againOnA.subtaskDraft == "Alpha step" })
+        try await open(b, in: next)
+        #expect(try await stored(live(next)).title == "Beta typed")
+        #expect(try await live(next).unsentChangeCount() == 2)
+        let againOnB = try await openDetail(next)
+        #expect(await eventually { againOnB.subtaskDraft == "Beta step" })
+        #expect(accounts.fixture.transport.requests.isEmpty)
+    }
+
+    @Test("Each server comes back in its own workspace, although workspace, project and task IDs are the same")
+    func workspaces() async throws {
+        defer { accounts.cleanUp() }
+        let choices = InMemoryWorkspaceChoiceStore()
+        /// The open account's lists, scoped as the app does it: the choice is under the account's ID.
+        func scoped(_ session: AccountSession) throws -> WorkspaceScopedRepository {
+            WorkspaceScopedRepository(
+                base: try #require(session.repository),
+                selection: WorkspaceSelection(account: try #require(session.account).id.rawValue, store: choices))
+        }
+        /// The directory that a sync would have left in the account's database.
+        func storeWorkspaces(for id: AccountID) async throws {
+            let directory = try JSONEncoder().encode([
+                Workspace(id: "personal", name: "Personal", isDefault: true), Workspace(id: "side", name: "Side"),
+            ])
+            let url = try #require(accounts.manager().databaseURL(for: id))
+            try await LiveRepository.openStore(at: url).write { tx in
+                try tx.setSyncMetadata(directory, for: "workspaces")
+            }
+        }
+        func check(_ session: AccountSession, workspace: WorkspaceID, project: String) async throws {
+            let lists = try scoped(session)
+            #expect(try await lists.currentScope().current == workspace)
+            #expect(try await lists.currentProjects().map(\.name) == [project])
+        }
+
+        let (session, a) = try launchOnFirstServer()
+        try await storeWorkspaces(for: a)
+        let onA = try scoped(session)
+        onA.selection.choose("side")
+        try await createWork("Alpha", in: onA)
+        try await check(session, workspace: "side", project: "Alpha")
+
+        let b = try await addSecondServer(to: session)
+        try await storeWorkspaces(for: b)
+        try await createWork("Beta", in: scoped(session))
+        try await check(session, workspace: "personal", project: "Beta")
+
+        // A choice made late in A's window is A's.
+        onA.selection.choose("personal")
+        onA.selection.choose("side")
+        try await check(session, workspace: "personal", project: "Beta")
+        try await open(a, in: session)
+        try await check(session, workspace: "side", project: "Alpha")
+
+        let next = accounts.launchOnDisk()
+        try #require(next.account?.id == a)
+        try await check(next, workspace: "side", project: "Alpha")
+        try await open(b, in: next)
+        try await check(next, workspace: "personal", project: "Beta")
+        #expect(accounts.fixture.transport.requests.isEmpty)
+    }
+}
