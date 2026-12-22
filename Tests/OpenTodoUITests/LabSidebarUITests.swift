@@ -131,6 +131,7 @@ final class LabSidebarUITests: XCTestCase {
         scrollClearOfBottomBars(button, in: app)
         button.tap()
         XCTAssertTrue(app.buttons["combined-new"].firstMatch.waitForPresence(timeout: 8))
+        XCTAssertTrue(app.navigationBars["Listen"].firstMatch.waitForPresence(timeout: 6))
         for server in ["Alpha", "Beta"] {
             let id = "combined-task-account:switch-qa-\(server)-team-inbox"
             let row = app.descendants(matching: .any)[id].firstMatch

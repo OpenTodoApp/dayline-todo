@@ -108,7 +108,10 @@ private struct CombinedLists: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            .navigationTitle(Text("Combined Lists", tableName: "Servers"))
+            .navigationTitle(
+                typeSize.isAccessibilitySize
+                    ? Text("Lists", tableName: "Servers") : Text("Combined Lists", tableName: "Servers")
+            )
             .searchable(text: $search, prompt: Text("Search", tableName: "Servers"))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
