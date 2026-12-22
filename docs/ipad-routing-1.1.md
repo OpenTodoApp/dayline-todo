@@ -17,6 +17,7 @@ While one account closes and the next one opens, the app has only an empty repos
 | That content took a waiting link, reminder or Quick Add request and dropped it. | It takes nothing. The request waits for the account's own content. |
 | It saved its own state as the window's place. An account that reopened had lost its open project or task in every window. | It saves nothing. The window comes back to its place. |
 | Content of a closed account could still write to the window's stored place. | Only the open account's content writes. |
+| The correct window accepted a waiting task link, but the first layout could close the detail immediately. | The window registers its content and applies a waiting link to the restored navigation before it builds the columns. |
 | After a switch or sign-out, a task window kept the previous task's title in the window list and app switcher. | The title goes with the task. An unavailable task's window is called "Task". |
 
 `AccountStandIn.swift` has the rule. It applies only to the demo owner while an account is signed in, so the real demo still works.
@@ -33,11 +34,12 @@ Run on an iPad simulator:
 -only-testing:OpenTodoTests/RequestWindowRoutingTests
 ```
 
-`PadWindowAccountTests` hosts the real shell and task window for two accounts with the same project and task IDs. It uses invented data and its own store in place of scene storage.
+`PadWindowAccountTests` hosts the real shell and task window for two accounts with the same project and task IDs. It uses invented data and its own store in place of scene storage. The link test opens the background window first, then the front one. It checks that the task stays open after the initial layout and that the background window never takes the request.
+
+When two visible scenes become active together, the scene with keyboard focus takes the next request. The other scene remains available if that window closes. `PadAccountRoutingTests.resumeTogether` covers both activation orders and a late loss of focus from the previous window.
 
 ## Limitations
 
-- When two visible windows return from the background together, the one that becomes active last takes the next request, even if the other has the keyboard. `RequestWindowHost` in `App/Shared` ignores `appearsActive` at that moment. The request still opens only in its own account.
 - While an account reopens encrypted, the main window still shows empty lists for a moment. The gate does not report that the database is opening.
 - The tests set the scene phase themselves. They do not cover a relaunch by iPadOS, a link delivered by the system or real scene storage.
 
@@ -49,4 +51,4 @@ Use two test servers with the same project and task IDs.
 2. Switch to B. The first window should show only lists and the second "Task not available". The app switcher should not show A's task title.
 3. Tap a widget task from A, then one from B. A's should open nothing. B's should open once, in the window used last.
 4. Send one window to the background, switch accounts, then bring it back. It should show the current account and take the next link.
-5. Go to the Home Screen with both windows visible, return and tap a link. Note which window takes it (first limitation above).
+5. Go to the Home Screen with both windows visible, return and tap a link. Verify the window with the keyboard takes it. Move keyboard focus to the other window and repeat.

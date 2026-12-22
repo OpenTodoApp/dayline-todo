@@ -270,8 +270,14 @@ struct PadWindowAccountTests {
             try await settle()
 
             // The window behind is the first one ready.
-            for pane in [back, front] { pane.account = work }
-            #expect(try await eventually { front.place?.state.openTask == "t" })
+            back.account = work
+            try #require(await eventually { back.place?.owner == work.owner })
+            #expect(back.place?.state.openTask == nil)
+            front.account = work
+            try #require(await eventually { front.place?.state.openTask == "t" })
+            // The first split-view layout must not undo the link after accepting it.
+            try await settle()
+            #expect(front.place?.state.openTask == "t")
             #expect(front.place?.owner == work.owner)
             #expect(back.place?.owner == work.owner)
             #expect(back.place?.state.openTask == nil)
