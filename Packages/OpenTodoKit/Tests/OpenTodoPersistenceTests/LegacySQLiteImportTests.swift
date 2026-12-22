@@ -185,10 +185,10 @@ struct LegacySQLiteImportTests {
     }
 
     @Test(
-        "Unknown, index-only, missing or gapped migrations are refused",
+        "Unknown migrations (including index-only), missing or gapped migrations are refused",
         arguments: [
             "INSERT INTO grdb_migrations VALUES ('v99')",
-            "INSERT INTO grdb_migrations VALUES ('v20-index')",
+            "INSERT INTO grdb_migrations VALUES ('v99-index')",
             "DELETE FROM grdb_migrations WHERE identifier = 'v5'",
             "DELETE FROM grdb_migrations",
             "DROP TABLE grdb_migrations",

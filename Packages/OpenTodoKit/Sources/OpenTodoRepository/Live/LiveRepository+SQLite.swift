@@ -9,6 +9,20 @@ extension LiveRepository {
         try (store as? SQLiteLocalStore)?.closeForUpgrade()
     }
 
+    /// One read per level without subscribing to future commits.
+    package nonisolated var ancestorSnapshot: (@Sendable (Set<TaskID>) -> AsyncStream<[TaskID: TaskItem?]>)? {
+        guard let store = store as? SQLiteLocalStore else { return nil }
+        return { ids in store.visibleAncestorsSnapshot(from: ids) }
+    }
+
+    /// Observes any number of tasks with all their ancestors at once
+    /// (``SQLiteLocalStore/observeVisibleAncestors(from:)``). `nil` when the store can only
+    /// observe each task on its own (``task(_:)``).
+    package nonisolated var ancestorObservation: (@Sendable (Set<TaskID>) -> AsyncStream<[TaskID: TaskItem?]>)? {
+        guard let store = store as? SQLiteLocalStore else { return nil }
+        return { ids in store.observeVisibleAncestors(from: ids) }
+    }
+
     /// Opens the app's database at `fileURL` (creating the file and its parent folder if
     /// needed) and returns a repository on it. The app wiring itself is WP-24.
     ///
@@ -76,11 +90,13 @@ extension LiveRepository {
 
     package static func cachedList(
         at file: URL, user: String, query: CachedQuery, now: Date, calendar: Calendar
-    ) async throws -> (scope: WorkspaceScope, tasks: [TaskItem], parents: [TaskID: TaskItem], synced: Date?, next: Date) {
+    ) async throws -> (
+        scope: WorkspaceScope, rows: ServerListRows, parents: [TaskID: TaskItem], synced: Date?, next: Date
+    ) {
         try Task.checkCancellation()
-        let snapshot = try ServerListSnapshot.read(
+        let snapshot = try await ServerListSnapshot.read(
             fileURL: file, userID: user, query: query, now: now, calendar: calendar)
         let scope = WorkspaceScope(workspaces: snapshot.workspaces, projects: snapshot.projects, chosen: nil)
-        return (scope, snapshot.tasks, snapshot.parents, snapshot.lastSyncedAt, snapshot.nextDay)
+        return (scope, snapshot.rows, snapshot.parents, snapshot.lastSyncedAt, snapshot.nextDay)
     }
 }

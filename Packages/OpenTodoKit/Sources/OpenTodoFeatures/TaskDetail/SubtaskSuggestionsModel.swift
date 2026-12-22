@@ -67,6 +67,18 @@ public final class SubtaskSuggestionsModel {
     public enum Notice: Hashable, Sendable {
         case unavailable(SubtaskStepGenerator.Unavailable)
         case failed
+
+        /// Trying again can give other steps, so the user has something to do before editing
+        /// these. Otherwise the notice only explains the steps, and comes after them.
+        public var canRetry: Bool { self == .failed }
+    }
+
+    /// What VoiceOver starts a new list with.
+    public enum ReviewStart: Hashable, Sendable {
+        /// The ``notice`` with its Try Again.
+        case failure
+        case step(TaskID)
+        case noSteps
     }
 
     /// Why ``add()`` did not add everything.
@@ -87,7 +99,11 @@ public final class SubtaskSuggestionsModel {
 
     public private(set) var stage: Stage = .text
     /// The text steps are suggested from. Editing it doesn't change the task.
-    public var text: String
+    public var text: String {
+        get { edits[choice] ?? texts[choice] ?? "" }
+        set { edits[choice] = newValue == (texts[choice] ?? "") ? nil : newValue }
+    }
+    private var edits: [TextChoice: String] = [:]
     public private(set) var choice: TextChoice
     /// What the user can start from: the notes and the title, where there are any.
     public let choices: [TextChoice]
@@ -129,7 +145,6 @@ public final class SubtaskSuggestionsModel {
         self.texts = texts
         self.choices = choices
         self.choice = choice
-        text = texts[choice] ?? ""
         parentID = task.id
         parentProjectID = task.projectID
         self.generator = generator
@@ -150,11 +165,10 @@ public final class SubtaskSuggestionsModel {
         (stage == .text || stage == .review) && !isTextTooLong && !SubtaskSteps.normalizedTitle(text).isEmpty
     }
 
-    /// Starts again from the task's notes or title.
+    /// Keep each copy, including an intentionally emptied one, until the sheet closes.
     public func choose(_ choice: TextChoice) {
-        guard stage == .text, let text = texts[choice] else { return }
+        guard stage == .text, texts[choice] != nil else { return }
         self.choice = choice
-        self.text = text
     }
 
     /// Back from the list to the text. The steps go: they belong to the text as it was.
@@ -249,8 +263,14 @@ public final class SubtaskSuggestionsModel {
         return !selected.isEmpty && selected.allSatisfy { issues[$0.id] == nil }
     }
 
-    /// Closing now loses steps, or would leave a write unreported.
-    public var hasWork: Bool { stage == .adding || !proposals.isEmpty }
+    /// Closing now loses edited text or steps, or would leave a write unreported.
+    public var hasWork: Bool { stage == .adding || !proposals.isEmpty || !edits.isEmpty }
+
+    /// The first thing in the list that the user can act on.
+    public var reviewStart: ReviewStart {
+        if notice?.canRetry == true { return .failure }
+        return proposals.first.map { .step($0.id) } ?? .noSteps
+    }
 
     public func setTitle(_ title: String, of id: TaskID) {
         guard stage == .review, let index = proposals.firstIndex(where: { $0.id == id }) else { return }

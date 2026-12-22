@@ -72,6 +72,42 @@ private func ids(_ tasks: [TaskItem]?) -> Set<TaskID>? {
 
 @Suite("Combined task lists per source workspace (issue #58)")
 struct CombinedTaskListTests {
+    @Test("An initial nil sync date is delivered, then only changes of date", .timeLimit(.minutes(1)))
+    func statusProjection() async throws {
+        let (statuses, sink) = AsyncStream.makeStream(of: RepositoryStatus.self)
+        let dates = statuses.mapDistinct { $0.lastSyncedAt }
+        var reader = dates.makeAsyncIterator()
+        sink.yield(RepositoryStatus())
+        let first = await reader.next()
+        #expect(first == .some(nil))
+        let date = Fixtures.referenceDate
+        sink.yield(RepositoryStatus(pendingChangeCount: 2))
+        sink.yield(RepositoryStatus(lastSyncedAt: date))
+        let synced = await reader.next()
+        #expect(synced == .some(date))
+        sink.yield(RepositoryStatus(isOffline: true, lastSyncedAt: date))
+        sink.finish()
+        let end = await reader.next()
+        #expect(end == nil)
+    }
+
+    @Test("Sync timestamps reuse validated sources and never revive blocked text")
+    func timestampOnly() {
+        let owner = RouteOwner.account(AccountID(rawValue: "a"))
+        let now = Fixtures.referenceDate
+        for title in ["Task", "enc:v1:blocked"] {
+            let item = TaskItem(id: "row", title: title, createdAt: now)
+            let group = WorkspaceGroup(workspace: personal, tasks: [item])
+            let initial = CombinedServer(owner: owner, groups: [group], live: true)
+            let refreshed = initial.synced(at: now)
+            #expect(initial.lastSyncedAt == nil)
+            #expect(refreshed.lastSyncedAt == now)
+            #expect(refreshed.isLive)
+            #expect(refreshed.isUnavailable == (title != "Task"))
+            #expect(refreshed.sources.first?.tasks == initial.sources.first?.tasks)
+        }
+    }
+
     @Test("Each workspace lists its own tasks, whatever this device chose")
     func scopesByWorkspace() async {
         let server = makeServer("A")
@@ -200,8 +236,26 @@ struct CombinedTaskListTests {
         let day = CalendarDay(now, in: Fixtures.referenceCalendar)
         let task = TaskItem(id: "weekly", title: "Weekly", createdAt: now)
         let other = TaskItem(id: "once", title: "Once", createdAt: now)
-        let days = [UpcomingDay(day: day, tasks: [task]), UpcomingDay(day: day, tasks: [other, task])]
-        #expect(CombinedTaskList.firstOccurrences(days).map(\.id) == ["weekly", "once"])
+        let next = day.adding(days: 1)
+        let days = [UpcomingDay(day: day, tasks: [task]), UpcomingDay(day: next, tasks: [other, task])]
+        let rows = ServerListRows(upcoming: days)
+        #expect(rows.tasks.map(\.id) == ["weekly", "once"])
+        #expect(rows.sections == ["weekly": .upcoming(day), "once": .upcoming(next)])
+    }
+
+    @Test("Each workspace starts its own day after filtering and retains the original section")
+    func headings() {
+        let now = Fixtures.referenceDate
+        let day = CalendarDay(now, in: Fixtures.referenceCalendar)
+        let office = TaskItem(id: "office", title: "Work", workspaceID: work.id, createdAt: now)
+        let home = TaskItem(id: "home", title: "Home", createdAt: now)
+        let next = TaskItem(id: "next", title: "Next", createdAt: now)
+        let scope = WorkspaceScope(workspaces: [personal, work], projects: [], chosen: nil)
+        let rows = ServerListRows(upcoming: [UpcomingDay(day: day, tasks: [office, home, next])])
+        let groups = WorkspaceGroup.split(rows.tasks, scope: scope, parents: [:], sections: rows.sections)
+        let server = CombinedServer(owner: .account(AccountID(rawValue: "a")), groups: groups)
+        #expect(server.sources.first { $0.workspace == work }?.headings == ["office": .upcoming(day)])
+        #expect(server.sources.first { $0.workspace == personal }?.headings == ["home": .upcoming(day)])
     }
 
     @Test("A subscription follows live writes and stops when cancelled", .timeLimit(.minutes(1)))

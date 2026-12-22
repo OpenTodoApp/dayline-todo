@@ -2,6 +2,8 @@
 
 Usage on macOS: python3 scripts/qa/multi_server_loopback.py /path/to/verified/opentodo
 Pass a trusted executable, never a server URL. No existing server or user data is needed.
+To test two releases together, pass the older executable first and --second-binary PATH for
+the newer release. Only the second disposable copy will be upgraded.
 
 One server is seeded and stopped, and its data directory is copied. Both copies then run at the
 same time on 127.0.0.1, on different ports, so user and task IDs really are identical on the two.
@@ -150,7 +152,7 @@ def provision(browser, port):
     return created
 
 
-def run(binary, folder, skip_build):
+def run(binary, folder, skip_build, second_binary=None):
     setup = secrets.token_urlsafe(32)
     browser = Browser()
     ports = free_ports(2)
@@ -162,7 +164,7 @@ def run(binary, folder, skip_build):
     # Copied only while stopped, so the copy is a consistent database.
     shutil.copytree(homes[0], homes[1])
 
-    with serving(binary, homes[0], ports[0], setup), serving(binary, homes[1], ports[1], setup):
+    with serving(binary, homes[0], ports[0], setup), serving(second_binary or binary, homes[1], ports[1], setup):
         versions = [browser.request(port, "GET", "health").get("version") for port in ports]
         print(f"Two disposable OpenTodo servers are running (versions {versions[0]} and {versions[1]}).")
         fixture = folder / "fixture.json"
@@ -192,10 +194,12 @@ def run(binary, folder, skip_build):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("binary", type=Path)
+    parser.add_argument("--second-binary", type=Path, help="Trusted newer executable for the second copy")
     parser.add_argument("--skip-build", action="store_true", help="Use an already built test bundle")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="dayline-multi-server-") as directory:
-        run(args.binary.resolve(strict=True), Path(directory), args.skip_build)
+        second = args.second_binary.resolve(strict=True) if args.second_binary else None
+        run(args.binary.resolve(strict=True), Path(directory), args.skip_build, second)
 
 
 if __name__ == "__main__":

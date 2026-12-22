@@ -213,9 +213,14 @@ struct PlanTodaySheet: View {
                     Button {
                         proposal = model.proposal(for: choice, in: plan)
                     } label: {
-                        choiceLabel(choice)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .contentShape(.rect)
+                        HStack {
+                            choiceLabel(choice)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            Image(systemName: "calendar.badge.plus")
+                                .foregroundStyle(.tint)
+                                .accessibilityHidden(true)
+                        }
+                        .contentShape(.rect)
                     }
                     .buttonStyle(.plain)
                     .disabled(model.isChecking)

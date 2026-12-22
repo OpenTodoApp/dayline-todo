@@ -6,40 +6,83 @@ import OpenTodoModel
 /// notification on this device, and opening another account removes the notifications of the
 /// one before, so without this a switch away and back would lose it.
 ///
-/// **Lifetime:** in memory only, until the account is open again and its reminders can be
-/// scheduled, at most until the app ends. Nothing is written to disk. Entries are dropped
-/// when the account signs out or becomes restricted, and when reminders are turned off.
+/// **Lifetime:** until the account is open again and its reminders can be scheduled, also
+/// across a restart of the app (``HeldSnoozeFiles``; in memory only without them). Entries are
+/// dropped when their time has passed, when the account signs out or becomes restricted, and
+/// when reminders are turned off.
 ///
 /// **Content:** IDs and times. The title, project, due date and buttons are read again from
 /// the account's own data when the snooze comes back.
 struct HeldSnoozes {
-    private struct Entry {
-        var taskID: TaskID
-        /// The `fire_at` the reminder had when it was snoozed, in Unix milliseconds.
-        var remindedAt: Int64
-        var until: Date
+    private var entries: [AccountID: [ReminderID: HeldSnooze]] = [:]
+    private var files: HeldSnoozeFiles?
+    /// The accounts whose file was read. From then on ``entries`` is what counts.
+    private var loaded: Set<AccountID> = []
+    /// Everything was dropped before ``files`` was known (reminders turned off while the
+    /// account was still opening).
+    private var clearsFiles = false
+
+    /// Keeps the snoozes in `files` from now on.
+    mutating func use(_ files: HeldSnoozeFiles) {
+        self.files = files
+        guard clearsFiles else { return }
+        clearsFiles = false
+        files.removeAll()
     }
 
-    private var entries: [AccountID: [ReminderID: Entry]] = [:]
-
-    /// Adds the snoozes that name `account`. A newer snooze of a reminder replaces its older one.
-    mutating func hold(_ snoozes: [SnoozedReminderRequest], of account: AccountID) {
-        for snooze in snoozes where snooze.reminder.accountID == account {
-            entries[account, default: [:]][snooze.reminder.reminderID] = Entry(
-                taskID: snooze.taskID, remindedAt: snooze.reminder.fireAtMilliseconds, until: snooze.fireAt)
+    /// Reads what earlier launches held of `accounts`, once per account.
+    mutating func load(_ accounts: Set<AccountID>) {
+        guard let files else { return }
+        for account in accounts where loaded.insert(account).inserted {
+            for snooze in files.load(account) where entries[account]?[snooze.reminderID] == nil {
+                entries[account, default: [:]][snooze.reminderID] = snooze
+            }
         }
     }
 
+    /// Adds the snoozes that name `account`. A newer snooze of a reminder replaces its older one.
+    mutating func hold(_ snoozes: [SnoozedReminderRequest], of account: AccountID) {
+        let own = snoozes.filter { $0.reminder.accountID == account }
+        guard !own.isEmpty else { return }
+        for snooze in own {
+            entries[account, default: [:]][snooze.reminder.reminderID] = HeldSnooze(
+                reminderID: snooze.reminder.reminderID, taskID: snooze.taskID,
+                remindedAt: snooze.reminder.fireAtMilliseconds,
+                until: Int64((snooze.fireAt.timeIntervalSince1970 * 1_000).rounded()))
+        }
+        save(account)
+    }
+
+    /// Drops the snoozes of every other account, their files included.
     mutating func keepOnly(_ accounts: Set<AccountID>) {
         entries = entries.filter { accounts.contains($0.key) }
+        files?.removeAll(except: accounts)
     }
 
     mutating func drop(_ account: AccountID?) {
-        if let account { entries[account] = nil }
+        guard let account else { return }
+        entries[account] = nil
+        save(account)
+    }
+
+    mutating func dropExpired(at now: Date) {
+        for (account, held) in entries {
+            let ahead = held.filter { $0.value.untilDate > now }
+            guard ahead.count != held.count else { continue }
+            entries[account] = ahead
+            save(account)
+        }
     }
 
     mutating func dropAll() {
         entries = [:]
+        clearsFiles = files == nil
+        files?.removeAll()
+    }
+
+    private func save(_ account: AccountID) {
+        let held = entries[account, default: [:]].values.sorted { $0.reminderID < $1.reminderID }
+        files?.save(held, of: account)
     }
 
     /// The snoozes of `account` to schedule again: still ahead of `now`, and about a reminder
@@ -54,13 +97,13 @@ struct HeldSnoozes {
         let tasks = Dictionary(snapshot.tasks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let projects = Dictionary(snapshot.projects.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         return snapshot.reminders.compactMap { reminder in
-            guard let entry = held[reminder.id], entry.taskID == reminder.taskID, entry.until > now,
+            guard let entry = held[reminder.id], entry.taskID == reminder.taskID, entry.untilDate > now,
                 let due = ReminderSelection.dueReminder(
                     reminder, task: tasks[reminder.taskID], projects: projects, moves: moves)
             else { return nil }
             let request = ReminderNotificationRequest(due, showsTitles: showsTitles, account: account)
             guard request.fireAtMilliseconds == entry.remindedAt else { return nil }
-            return SnoozedReminderRequest(reminder: request, fireAt: entry.until)
+            return SnoozedReminderRequest(reminder: request, fireAt: entry.untilDate)
         }
     }
 }

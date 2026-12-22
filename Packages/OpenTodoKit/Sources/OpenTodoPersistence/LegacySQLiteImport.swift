@@ -83,7 +83,7 @@ extension SQLiteLocalStore {
     ///   size SQLite allows, the file a whole number of pages matching the header's
     ///   page count, and that count valid for the header's change counter;
     /// - the applied GRDB migrations are exactly `v1`…`vN` for some known `vN` (no
-    ///   unknown or `-index` migration, no gaps), and `sqlite_master` (type, name,
+    ///   unknown migrations, even index-only ones, and no gaps), and `sqlite_master` (type, name,
     ///   table and SQL of every object) equals what those migrations create on an empty
     ///   database, with the same `user_version`, `application_id` and `auto_vacuum`.
     ///   Anything extra (a view, trigger, `sqlite_stat1`, an attached schema) is refused.

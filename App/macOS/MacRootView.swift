@@ -92,6 +92,8 @@ struct MacShell: View {
     @State private var sectionsProject: Project?
     @State private var structureFailure: StructureFailure?
     @State private var showsLabels = false
+    /// Combined Lists is open (issue #57): one sheet for the sidebar's button and the View menu.
+    @State private var showsCombinedLists = false
     /// Plan Today is open (issue #45).
     @State private var isPlanningToday = false
     /// Schedule › Pick Date… asks the inspector to open its When popover (issue #318):
@@ -132,6 +134,8 @@ struct MacShell: View {
     @FocusState private var searchFocused: Bool
     /// The search field's text, kept in step with the lists' search query.
     @State private var searchText = ""
+    @Environment(\.serverAccounts) private var serverAccounts
+    @Environment(\.serverNavigation) private var serverNavigation
     @Environment(\.undoManager) private var undoManager
     @Environment(\.calendar) private var calendar
     @Environment(\.fixedNow) private var fixedNow
@@ -169,7 +173,8 @@ struct MacShell: View {
             MacSidebar(
                 lists: lists, counts: counts, selection: sidebarBinding,
                 editor: $structureEditor, deletion: $structureDeletion,
-                sectionsProject: $sectionsProject, failure: $structureFailure)
+                sectionsProject: $sectionsProject, failure: $structureFailure,
+                showsCombinedLists: $showsCombinedLists)
                 .toolbar {
                     ToolbarItem(placement: .navigation) {
                         NotificationBell(lists: lists, onOpen: { handle(.task($0)) })
@@ -248,6 +253,7 @@ struct MacShell: View {
         .sheet(isPresented: $showsLabels) {
             LabelsManagerSheet(lists: lists)
         }
+        .combinedListsSheet(isPresented: $showsCombinedLists)
         .planToday(isPresented: $isPlanningToday, lists: lists, onClose: focusList)
         .structureDeletion($structureDeletion, structure: lists.structure)
         .structureFailureAlert($structureFailure)
@@ -312,7 +318,10 @@ struct MacShell: View {
         .onAppear(perform: restore)
         .followsServerNavigation(lists) { request in
             switch request.action {
-            case .browse: select(request.destination)
+            case .browse:
+                select(request.destination)
+                // Without the sidebar the keyboard would be nowhere after View › Favorites.
+                if columnVisibility == .detailOnly, !isCovered { focusList() }
             case let .task(id): handle(.task(id))
             case .capture, .resumeCapture:
                 select(.inbox)
@@ -802,8 +811,12 @@ struct MacShell: View {
                 && MacListPrintout.isPrintable(sidebarSelection, isSearching: isSearching),
             selection: taskMenuCommands.map(MacSelectionMenu.init),
             project: isCovered ? nil : projectCommands.map(MacProjectMenu.init),
-            canRetrySync: (lists.status.status?.failedChangeCount ?? 0) > 0)
+            canRetrySync: (lists.status.status?.failedChangeCount ?? 0) > 0,
+            servers: serverMenu)
     }
+
+    /// The signed-in servers for the View menu; `nil` with fewer than two.
+    private var serverMenu: MacServerMenu? { MacServerMenu(serverAccounts, lists: lists) }
 
     /// Runs a command of the menu bar, worked out from the window's state at this moment.
     /// A sheet or popover this view doesn't know, such as the When popover, is asked about
@@ -841,6 +854,31 @@ struct MacShell: View {
             taskMenuCommands?.run(command)
         case let .project(command):
             if !isCovered { projectCommands?.run(command) }
+        case let .server(command):
+            MacSelectionKeys.perform { performServer(command) }
+        }
+    }
+
+    /// View › Switch Server, Combined Lists and Favorites, as the sidebar does them. Asks the
+    /// accounts as they are now: the menu can be older than a sign-out or a removed favorite.
+    /// What opens another server is checked there again (``ServerNavigation``).
+    private func performServer(_ command: MacServerCommand) {
+        guard !isCovered, let serverAccounts, let menu = serverMenu, menu.allows(command) else { return }
+        switch command {
+        case let .openWorkspace(id, owner):
+            guard owner == lists.owner else {
+                serverNavigation?.open(.init(workspace: id, owner: owner), accounts: serverAccounts)
+                return
+            }
+            // The previous workspace's project is not in this one.
+            if lists.workspaces.choose(id), selectedProjectID != nil { select(.inbox) }
+            focusList()
+        case let .switchServer(id):
+            serverNavigation?.switchServer(to: id, accounts: serverAccounts)
+        case .showCombinedLists:
+            showsCombinedLists = true
+        case let .openFavorite(ref, workspace):
+            serverNavigation?.open(.init(project: ref, workspace: workspace), accounts: serverAccounts)
         }
     }
 
@@ -912,6 +950,14 @@ struct MacShell: View {
             commands.move = { step in Task { structureFailure = await structure.moveProject(project, step) } }
         }
         if rights.canEditSections { commands.sections = { sectionsProject = project } }
+        // Not an archived project: its favorite would not show (``ServerFavorites``).
+        if !project.isArchived,
+            let pin = ProjectPin(
+                project, workspace: lists.workspaces.scopeID, owner: lists.owner, accounts: serverAccounts)
+        {
+            commands.isFavorite = pin.isPinned
+            commands.toggleFavorite = { pin.toggle() }
+        }
         if rights.canArchiveProject { commands.archive = { structureDeletion = .archive(project) } }
         if structure.canRestore(id) {
             commands.restore = { Task { structureFailure = await structure.restoreProject(project) } }
@@ -929,8 +975,8 @@ struct MacShell: View {
     /// Quick Add or one of the window's sheets is in front of the list.
     private var isCovered: Bool {
         quickAdd.isPresented || movingTasks != nil || palette != nil || structureEditor != nil
-            || sectionsProject != nil || showsLabels || isPlanningToday || structureDeletion != nil
-            || structureFailure != nil
+            || sectionsProject != nil || showsLabels || showsCombinedLists || isPlanningToday
+            || structureDeletion != nil || structureFailure != nil
     }
 
     /// The tasks the Task menu acts on: the selected one, or the selected ones the list

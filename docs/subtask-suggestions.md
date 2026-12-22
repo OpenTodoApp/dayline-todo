@@ -9,6 +9,19 @@ Issue [#46](https://github.com/OpenTodoApp/dayline-todo/issues/46). **Suggest Su
 3. **Review.** Each step shows the words it comes from; tapping them marks them in the text. Steps can be edited, deselected and added by hand.
 4. **Add** checks the task again and creates the selected subtasks after the existing ones.
 
+Once the text is edited or steps are listed, a swipe or a tap outside no longer closes the sheet. **Cancel** always does, without asking, except while steps are being added.
+
+## The order of the list
+
+At the largest text size one sentence fills most of an iPhone's screen, so only what needs the user comes before the steps:
+
+1. **Add** left something out: the reason. The list scrolls to it, and VoiceOver announces it.
+2. The model failed: the message and **Try Again**, which replaces the steps.
+3. The steps.
+4. Under the steps, why Apple Intelligence was not used. There is nothing to do about it in the sheet.
+
+When the list appears, VoiceOver starts at the first step, or at the failure when there is **Try Again**.
+
 ## Where the steps come from
 
 | Situation | Steps |
@@ -37,14 +50,14 @@ Suggesting reads the text and the task's local subtasks. It writes nothing and m
 - `OpenTodoFeatures/TaskDetail/SubtaskSteps.swift`: splitting, source words and validation
 - `OpenTodoFeatures/TaskDetail/SubtaskSuggestionsModel.swift`: the flow, checks and writes
 - `App/Shared/SubtaskSuggestions/`: the model adapter, the sheet and `SubtaskSuggestions.xcstrings`
-- Tests: `SubtaskStepsTests`, `SubtaskSuggestionsModelTests`, `SubtaskSuggestionsStringsTests` (package) and `SubtaskSuggestionsTests` (app)
+- Tests: `SubtaskStepsTests`, `SubtaskSuggestionsModelTests`, `SubtaskSuggestionsStringsTests` (package), and `SubtaskSuggestionsTests` and `SubtaskSuggestionsLayoutTests` (app)
 
 ## Limits
 
 - The model's wording can change with a system update. Tests use fixed answers and never ask it.
 - Steps get a title only, no dates, priorities or labels.
-- Text in the sheet is not kept when the sheet is closed or the app ends.
-- In an end-to-end encrypted session, subtasks added in a shared project stay on the device, as with "Add subtask": `SharedTextApproval` doesn't cover tasks with a parent.
+- The sheet keeps separate copies of **Notes** and **Title** as you switch between them. Only the selected copy is used to suggest steps. Both drafts are discarded when the sheet closes or the app quits.
+- In an end-to-end encrypted session, Dayline refuses to create subtasks in shared projects. This applies to both **Add subtask** and **Suggest Subtasks**. The repository checks the parent chain before saving or queuing the new task because sharing approval does not yet cover parent relationships.
 - The translations other than English and German have not been reviewed by native speakers.
 
 ## Encrypted accounts

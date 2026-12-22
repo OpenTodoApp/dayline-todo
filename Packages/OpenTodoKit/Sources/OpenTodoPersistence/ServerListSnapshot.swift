@@ -21,15 +21,13 @@ package struct ServerListSnapshot: Sendable {
     /// Every project that is not deleted, archived ones included.
     package let projects: [Project]
     /// The whole account's rows, not filtered by workspace, in the list's order.
-    package let tasks: [TaskItem]
+    package let rows: ServerListRows
+    package var tasks: [TaskItem] { rows.tasks }
     /// Every visible ancestor of `tasks`, whether or not `tasks` lists it too.
     package let parents: [TaskID: TaskItem]
 
     package let lastSyncedAt: Date?
     package let nextDay: Date
-
-    /// The longest parent chain followed, as in ``WorkspacePartition``.
-    private static let maxDepth = 64
 
     /// Reads `query` in one transaction on a read-only connection that is closed before
     /// this returns. The file is never created, migrated or written.
@@ -37,19 +35,22 @@ package struct ServerListSnapshot: Sendable {
     /// - Parameters:
     ///   - userID: The account's verified ID on its server. The file must record exactly it.
     ///   - now: The current instant, before applying this account’s day start.
-    /// - Throws: ``DatabaseUnavailable`` for every failure, never a partial or empty list: a
+    /// - Throws: `CancellationError` when superseded. ``DatabaseUnavailable`` for a
     ///   missing or unreadable file, another or no recorded user, an encrypted account or
     ///   value, another schema version, or a value that cannot be decoded.
     package static func read(
         fileURL: URL, userID: String, query: ServerListQuery, now: Date, calendar: Calendar
-    ) throws -> ServerListSnapshot {
+    ) async throws -> ServerListSnapshot {
+        try Task.checkCancellation()
         do {
             var configuration = SQLiteLocalStore.configuration(restricted: true)
             configuration.readonly = true
             configuration.label = "ServerListSnapshot"
             let queue = try DatabaseQueue(path: fileURL.path, configuration: configuration)
             defer { try? queue.close() }
-            return try queue.read { db in
+            // GRDB cancels the running statement when a newer search supersedes this one.
+            // This queue is private to the snapshot, so no other reader is interrupted.
+            let snapshot = try await queue.read { db in
                 try checkSchema(db)
                 try checkAccount(db, userID: userID)
                 try checkPlaintext(db)
@@ -57,13 +58,17 @@ package struct ServerListSnapshot: Sendable {
                 let rows = try tasks(
                     db, query: query, userID: userID, now: start.accountTime(now, in: calendar), calendar: calendar)
                 return ServerListSnapshot(
-                    workspaces: try workspaces(db), projects: try SQLiteQueries.visibleProjects(db), tasks: rows,
-                    parents: try parents(db, of: rows), lastSyncedAt: try SQLiteQueries.syncCheckpoint(db).lastSyncedAt,
+                    workspaces: try workspaces(db), projects: try SQLiteQueries.visibleProjects(db), rows: rows,
+                    parents: try parents(db, of: rows.tasks),
+                    lastSyncedAt: try SQLiteQueries.syncCheckpoint(db).lastSyncedAt,
                     nextDay: start.interval(containing: now, in: calendar).upperBound)
             }
+            try Task.checkCancellation()
+            return snapshot
         } catch let error as DatabaseUnavailable {
             throw error
         } catch {
+            try Task.checkCancellation()
             // The underlying failure can name a path or a value and is not passed on.
             throw DatabaseUnavailable(.openFailed)
         }
@@ -76,7 +81,10 @@ package struct ServerListSnapshot: Sendable {
     private static func checkSchema(_ db: Database) throws {
         let migrator = SQLiteSchema.migrator(deviceID: { "" })
         guard try !SQLiteSchema.isSuperseded(db, by: migrator) else { throw DatabaseUnavailable(.newerSchema) }
-        guard try migrator.appliedIdentifiers(db).isSuperset(of: SQLiteSchema.migrationIdentifiers) else {
+        // A v19 account still has every column. SQLite scans for candidates until
+        // the next ordinary open installs the optional indexes.
+        let required = SQLiteSchema.migrationIdentifiers.filter { !SQLiteSchema.isIndexOnly($0) }
+        guard try migrator.appliedIdentifiers(db).isSuperset(of: required) else {
             throw DatabaseUnavailable(.openFailed)
         }
     }
@@ -94,21 +102,21 @@ package struct ServerListSnapshot: Sendable {
     /// No live task or project holds a value of an encrypted account. SQL finds the
     /// candidates; ``EncryptedValue`` decides. A location is stored as JSON, so its
     /// ciphertext begins after a quotation mark.
+    static let envelopeCandidates = """
+        SELECT title, notes, CASE WHEN location GLOB '"enc:v[0-9]*:*' THEN substr(location, 2) END
+        FROM tasks WHERE \(SQLiteSchema.v20TaskCandidate)
+        UNION ALL
+        SELECT name, NULL, NULL FROM projects WHERE \(SQLiteSchema.v20ProjectCandidate)
+        """
+
     private static func checkPlaintext(_ db: Database) throws {
-        let candidates = try String.fetchCursor(
-            db,
-            sql: """
-                SELECT title FROM tasks WHERE deleted_at IS NULL AND title GLOB 'enc:v[0-9]*:*'
-                UNION ALL
-                SELECT notes FROM tasks WHERE deleted_at IS NULL AND notes GLOB 'enc:v[0-9]*:*'
-                UNION ALL
-                SELECT substr(location, 2) FROM tasks
-                WHERE deleted_at IS NULL AND location GLOB '"enc:v[0-9]*:*'
-                UNION ALL
-                SELECT name FROM projects WHERE deleted_at IS NULL AND name GLOB 'enc:v[0-9]*:*'
-                """)
-        while let value = try candidates.next() {
-            guard !EncryptedValue.isEncrypted(value) else { throw DatabaseUnavailable(.openFailed) }
+        // A false positive in one field must not mask another.
+        let candidates = try Row.fetchCursor(db, sql: envelopeCandidates)
+        while let row = try candidates.next() {
+            for index in 0..<3 {
+                let value = try row.decode(String?.self, atIndex: index)
+                guard !EncryptedValue.isEncrypted(value) else { throw DatabaseUnavailable(.openFailed) }
+            }
         }
     }
 
@@ -152,37 +160,24 @@ package struct ServerListSnapshot: Sendable {
     /// filter. Strict: a task that cannot be decoded throws instead of being left out.
     private static func tasks(
         _ db: Database, query: ServerListQuery, userID: String, now: Date, calendar: Calendar
-    ) throws -> [TaskItem] {
+    ) throws -> ServerListRows {
         switch query {
         case .today:
-            return try SQLiteQueries.today(db, now: now, calendar: calendar, includeDetails: false).all
+            return try ServerListRows(
+                today: SQLiteQueries.today(db, now: now, calendar: calendar, includeDetails: false))
         case .inbox:
-            return try SQLiteQueries.inbox(db, includeDetails: false)
+            return try ServerListRows(SQLiteQueries.inbox(db, includeDetails: false))
         case .upcoming:
-            // Each task once, at its first day.
-            var seen: Set<TaskID> = []
-            return try SQLiteQueries.upcoming(db, now: now, calendar: calendar, includeDetails: false)
-                .flatMap(\.tasks).filter { seen.insert($0.id).inserted }
+            return try ServerListRows(
+                upcoming: SQLiteQueries.upcoming(db, now: now, calendar: calendar, includeDetails: false))
         case .assigned:
-            return try SQLiteQueries.assigned(db, to: UserID(userID))
+            return try ServerListRows(SQLiteQueries.assigned(db, to: UserID(userID), includeDetails: false))
         case .search(let text):
-            return try SQLiteQueries.search(db, text: text, includeDetails: false)
+            return try ServerListRows(SQLiteQueries.search(db, text: text, includeDetails: false))
         }
     }
 
     private static func parents(_ db: Database, of tasks: [TaskItem]) throws -> [TaskID: TaskItem] {
-        var parents: [TaskID: TaskItem] = [:]
-        var seen: Set<TaskID> = []
-        var wanted = Set(tasks.compactMap(\.parentID))
-        for _ in 0..<maxDepth where !wanted.isEmpty {
-            var next: Set<TaskID> = []
-            for id in wanted where seen.insert(id).inserted {
-                guard let parent = try SQLiteQueries.visibleTask(db, id: id) else { continue }
-                parents[id] = parent
-                if let parentID = parent.parentID { next.insert(parentID) }
-            }
-            wanted = next
-        }
-        return parents
+        try SQLiteQueries.visibleAncestors(db, from: Set(tasks.compactMap(\.parentID))).compactMapValues { $0 }
     }
 }

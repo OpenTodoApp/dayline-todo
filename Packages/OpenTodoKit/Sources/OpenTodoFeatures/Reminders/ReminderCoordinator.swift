@@ -26,9 +26,11 @@ public final class ReminderCoordinator {
     /// notifications that fire first and drops the rest, so each snooze takes the slot of a
     /// reminder (finding D-7): the reminders that fire last wait until a slot frees.
     private var snoozeCount = 0
-    /// The snoozes of accounts that are not open. Changed only by queued operations, so a
-    /// switch and a schedule never work on them at the same time.
+    /// The snoozes of accounts that are not open. Added and scheduled only by queued
+    /// operations, so a switch and a schedule never work on them at the same time.
     private var heldSnoozes = HeldSnoozes()
+    /// The accounts whose snoozes may be held, as of the last ``follow(_:account:holdingSnoozesOf:heldIn:)``.
+    private var snoozeHolders: Set<AccountID> = []
     /// How many reminders may be pending next to the snoozes.
     private var reminderBudget: Int { max(0, scheduler.limit - snoozeCount) }
     /// Titles and project names stay out of every notification, whatever Show Task Titles
@@ -50,24 +52,27 @@ public final class ReminderCoordinator {
 
     /// Removes the previous account's pending and delivered reminders before scheduling
     /// the new account's. Every notification names `account`.
-    /// - Parameter holders: The accounts whose pending snoozes are kept in memory while
-    ///   another account is open, and scheduled again when they return (``HeldSnoozes``). What
-    ///   is held of any other account is dropped.
+    /// - Parameters:
+    ///   - holders: The accounts whose pending snoozes are kept while another account is open,
+    ///     and scheduled again when they return (``HeldSnoozes``). What is held of any other
+    ///     account is dropped.
+    ///   - files: Where they are kept across launches; `nil` changes nothing about that. Until
+    ///     the first files they are held in memory only.
     public func follow(
-        _ source: (any ReminderSource)?, account: AccountID? = nil, holdingSnoozesOf holders: Set<AccountID> = []
+        _ source: (any ReminderSource)?, account: AccountID? = nil, holdingSnoozesOf holders: Set<AccountID> = [],
+        heldIn files: HeldSnoozeFiles? = nil
     ) {
-        let previous = self.account
         resetSchedule()
         changes?.cancel()
         changes = nil
         self.source = source
         self.account = source == nil ? nil : account
+        snoozeHolders = holders
+        if let files { heldSnoozes.use(files) }
+        // Now, not in the queue: a sign-out deletes the account's folder right after this.
+        heldSnoozes.keepOnly(holders)
         enqueue { coordinator in
-            coordinator.heldSnoozes.keepOnly(holders)
-            if let previous, holders.contains(previous) {
-                let snoozes = await coordinator.scheduler.center.pendingSnoozes()
-                coordinator.heldSnoozes.hold(snoozes, of: previous)
-            }
+            await coordinator.holdPendingSnoozes(of: holders)
             await coordinator.scheduler.removeAll()
         }
         guard let source else { return }
@@ -81,6 +86,22 @@ public final class ReminderCoordinator {
             }
         }
         reschedule()
+    }
+
+    /// Holds the pending snoozes of `holders` before their notifications are removed. Each
+    /// snooze names its account, so this also finds those of a launch that ended before it
+    /// could hold them, or while their account was open.
+    private func holdPendingSnoozes(of holders: Set<AccountID>) async {
+        let pending = holders.isEmpty ? [] : await scheduler.center.pendingSnoozes()
+        guard settings.preferences.isEnabled else {
+            heldSnoozes.dropAll()
+            return
+        }
+        // An account that signed out or became restricted meanwhile holds nothing any more.
+        let holders = holders.intersection(snoozeHolders)
+        heldSnoozes.load(holders)
+        for account in holders { heldSnoozes.hold(pending, of: account) }
+        heldSnoozes.dropExpired(at: scheduler.now())
     }
 
     /// Keeps titles and project names out of the notifications (issue #81), or lets Show
@@ -197,6 +218,7 @@ public final class ReminderCoordinator {
         boundary?.cancel()
         boundary = nil
         guard settings.preferences.isEnabled, let source else { return }
+        heldSnoozes.dropExpired(at: scheduler.now())
         let started = ContinuousClock.now
         await settings.refreshAuthorization()
         guard current == generation else { return }

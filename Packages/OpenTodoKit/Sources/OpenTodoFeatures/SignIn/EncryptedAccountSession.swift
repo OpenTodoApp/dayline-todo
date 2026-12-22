@@ -38,7 +38,8 @@ public enum EncryptedSessionOptIn {
 /// account, bound to that account, its server and its own database for the session's
 /// whole lifetime, and never to the foreground selection.
 ///
-/// Every exchange first reads the account's profile (`GET /api/v1/me`) and fails closed:
+/// Every exchange first reads the account's profile (`GET /api/v1/me`), once and for itself
+/// alone, and fails closed:
 /// - **Unknown profile** (no answer, no user): nothing is sent and the pending changes and
 ///   the cursor stay as they are.
 /// - **Another user** than the stored account's: blocked until the account opens again.
@@ -46,7 +47,8 @@ public enum EncryptedSessionOptIn {
 ///   before this device holds a key for the account. Then the database is bound to the
 ///   verified user, unless it records another one (blocked, never overwritten), and the
 ///   exchange goes through the session's single ``EncryptedAccountTransport``, which
-///   checks key version, account, server, cursor and every planned change again.
+///   checks key version, account, server, cursor and every planned change again, on the
+///   profile this exchange just read.
 /// - **Not encrypted** (``EncryptedSessionStatus/ordinary``): the exchange goes to the
 ///   server as before, unless this session or a stored key knew the account as encrypted:
 ///   then it is blocked, and nothing ever falls back to plaintext.
@@ -131,8 +133,7 @@ actor EncryptedSessionTransport: MembershipAwareTransport {
             knownEncrypted = true
             try ensureOpen()
         }
-        return try await encryptedExchange(
-            request, keyVersion: profile.encryptionKeyVersion, observation: observation, session: session)
+        return try await encryptedExchange(request, profile: profile, observation: observation, session: session)
     }
 
     /// A key was saved through ``unlocking``: the next exchange decides again.
@@ -198,11 +199,11 @@ actor EncryptedSessionTransport: MembershipAwareTransport {
     }
 
     private func encryptedExchange(
-        _ request: SyncRequest, keyVersion: Int?, observation: MembershipObservation?, session: UUID
+        _ request: SyncRequest, profile: MeResponse, observation: MembershipObservation?, session: UUID
     ) async throws -> SyncResponse {
         guard let user, let unlocking else { try stop(.unknownUser) }
         // An enabled flag without a key version leaves nothing to check a key against.
-        guard keyVersion != nil else { throw Failure.unverified }
+        guard profile.encryptionKeyVersion != nil else { throw Failure.unverified }
         // Nothing is written, sent or pulled before this device holds a key for the account.
         let hasKey = try await unlocking.hasSessionKey()
         try ensureOpen()
@@ -217,7 +218,8 @@ actor EncryptedSessionTransport: MembershipAwareTransport {
         }
         try ensureOpen()
         do {
-            let response = try await unlocking.exchange(request, observation: observation, session: session)
+            let response = try await unlocking.exchange(
+                request, observation: observation, session: session, profile: profile)
             try ensureOpen()
             channel.publish(.unlocked)
             return response

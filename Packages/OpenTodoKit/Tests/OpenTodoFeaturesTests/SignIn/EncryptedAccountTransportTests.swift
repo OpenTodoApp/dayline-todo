@@ -208,6 +208,89 @@ struct EncryptedAccountTransportTests {
         try await transport.unlock(recovery)
         wire.on("/api/v1/me", Answer.json(200, changed))
         await #expect(throws: Session.Failure.self) { _ = try await transport.exchange(request) }
+        #expect(wire.requests(to: "/api/v1/me").count == 2, "One read by the unlock, one by the exchange")
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+    }
+
+    // MARK: - A profile the session already read
+
+    private func answer(_ json: String) throws -> MeResponse {
+        try JSONDecoder().decode(MeResponse.self, from: Data(json.utf8))
+    }
+
+    @Test("A handed-over profile serves only its own exchange; the next one without it reads the profile again")
+    func handedOverProfile() async throws {
+        let database = try await planned(request)
+        let transport = try session(owner, database: database)
+        try await transport.unlock(recovery)
+        #expect(wire.requests(to: "/api/v1/me").count == 1)
+        wire.on("/api/v1/sync", Answer.json(200, #"{"applied":8,"cursor":10,"serverTime":100,"ops":[]}"#))
+        let ticket = await transport.sessionID
+        _ = try await transport.exchange(request, observation: nil, session: ticket, profile: try answer(profile))
+        #expect(wire.requests(to: "/api/v1/me").count == 1)
+        #expect(wire.requests(to: "/api/v1/sync").count == 1)
+        _ = try await transport.exchange(request)
+        #expect(wire.requests(to: "/api/v1/me").count == 2)
+        #expect(wire.requests(to: "/api/v1/sync").count == 2)
+        // Nothing remembers the accepted answers: a changed account stops the next exchange.
+        wire.on("/api/v1/me", Answer.json(200, #"{"user":{"id":"u"},"encryption":{"enabled":true,"keyVersion":3}}"#))
+        await #expect(throws: Session.Failure.profileChanged) { _ = try await transport.exchange(request) }
+        #expect(wire.requests(to: "/api/v1/me").count == 3)
+        #expect(wire.requests(to: "/api/v1/sync").count == 2)
+    }
+
+    @Test(
+        "A handed-over profile passes the same checks as an own read, and no second read can rescue it",
+        arguments: [
+            (#"{"user":{"id":"other"},"encryption":{"enabled":true,"keyVersion":2}}"#, .wrongAccount),
+            (#"{"encryption":{"enabled":true,"keyVersion":2}}"#, .wrongAccount),
+            (#"{"user":{"id":"u"},"encryption":{"enabled":true,"keyVersion":3}}"#, .profileChanged),
+            (#"{"user":{"id":"u"},"encryption":{"enabled":true}}"#, .profileChanged),
+            (#"{"user":{"id":"u"},"encryption":{"enabled":false}}"#, .profileChanged),
+            (#"{"user":{"id":"u"}}"#, .profileChanged),
+        ] as [(String, EncryptedAccountTransport.Failure)])
+    func refusedHandover(_ json: String, _ failure: EncryptedAccountTransport.Failure) async throws {
+        let transport = try session(owner, database: try await planned(request))
+        try await transport.unlock(recovery)
+        let ticket = await transport.sessionID
+        let changed = try answer(json)
+        // The server would still answer with the valid profile.
+        await #expect(throws: failure) {
+            _ = try await transport.exchange(request, observation: nil, session: ticket, profile: changed)
+        }
+        #expect(wire.requests(to: "/api/v1/me").count == 1, "Only the unlock read the profile")
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+    }
+
+    @Test("A valid handed-over profile cannot replace a current ticket or a usable key")
+    func handoverNeedsSession() async throws {
+        let transport = try session(owner, database: try await planned(request))
+        let valid = try answer(profile)
+        let beforeUnlock = await transport.sessionID
+        await #expect(throws: Session.Failure.locked) {
+            _ = try await transport.exchange(request, observation: nil, session: beforeUnlock, profile: valid)
+        }
+        try await transport.unlock(recovery)
+        await #expect(throws: Session.Failure.locked) {
+            _ = try await transport.exchange(request, observation: nil, session: beforeUnlock, profile: valid)
+        }
+        try await transport.lock()
+        let afterLock = await transport.sessionID
+        await #expect(throws: Session.Failure.locked) {
+            _ = try await transport.exchange(request, observation: nil, session: afterLock, profile: valid)
+        }
+        try await transport.unlock(recovery)
+        let unlocked = await transport.sessionID
+        store.setFailure(.keychain(status: -25308))
+        await #expect(throws: CredentialStoreError.self) {
+            _ = try await transport.exchange(request, observation: nil, session: unlocked, profile: valid)
+        }
+        store.setFailure(nil)
+        ContentKeyLedger.shared.retire(owner, in: store)
+        await #expect(throws: Session.Failure.locked) {
+            _ = try await transport.exchange(request, observation: nil, session: unlocked, profile: valid)
+        }
+        #expect(wire.requests(to: "/api/v1/me").count == 2, "Only the two unlocks read the profile")
         #expect(wire.requests(to: "/api/v1/sync").isEmpty)
     }
 

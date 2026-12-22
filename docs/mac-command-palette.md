@@ -12,8 +12,12 @@ catalogs.
 - It is a sheet of the window it was opened in. The heading names the task it acts on, or
   says how many are selected.
 - Type to filter: every word must be in a row's heading or name ("priority 1", "move garden").
-  ↑/↓ pick a row, Return or Run runs it, a click runs a row at once, and
-  Esc or Cancel closes without a change.
+  The first match is picked. ↑/↓ pick another row, Return or Run runs it, a click runs a row
+  at once, and Esc or Cancel closes without a change.
+- Nothing is picked while the filter is empty, and Run is dimmed. ↓ then picks the first row and
+  ↑ the last.
+- VoiceOver says the picked row at once after ↑/↓, and half a second after the last change to
+  the filter.
 - **Schedule**: Today, Tomorrow, Next Week and No Date for one task; the When choices for several.
 - **Priority**: Priority 1 to 3 and No Priority. The current one is checked.
 - **Move to Project**: No Project and every project the Task menu offers. The current one is
@@ -36,6 +40,10 @@ The palette omits unavailable actions and explains why below the heading.
 
 ## Safeguards
 
+- ⌘K and Return alone change nothing: a command runs only after typing, an arrow key or a click.
+- While an input method composes text (Japanese, Chinese, Korean), Return only accepts the text and
+  ↑/↓ stay with the input method. The next Return runs the picked row, also in Korean, where many
+  apps need only one. A click still runs a row at once.
 - The window works each command out again when it runs. If the selected tasks are no longer the
   ones the palette was opened for, or the project is no longer offered, nothing is changed.
 - Each window has its own palette. An account change rebuilds the window, and a closed window
@@ -55,6 +63,8 @@ The palette omits unavailable actions and explains why below the heading.
 - It acts on the selection only; it does not pick a task by name. Search first, select the task,
   then press ⌘K again.
 - Only in the main window, not in Quick Entry or Settings.
+- Esc has no guard of its own while text is composed. If it closes the palette instead of ending
+  the composition, nothing is changed.
 
 ## Quick Entry's draft
 
@@ -64,14 +74,18 @@ again. `QuickEntryPanelTests.secondInvocationKeepsTheDraft` covers both.
 
 ## Tests
 
-`MacCommandPaletteTests` covers the rows, unavailable commands, a changed selection, filtering and the
-arrow keys. `MacWindowCommandsTests` covers ⌘K under a sheet. They use invented data only.
+`MacCommandPaletteTests` covers the rows, unavailable commands, a changed selection, filtering, the
+arrow keys, the empty filter, which Return runs a command, and the delayed announcement.
+`MacWindowCommandsTests` covers ⌘K under a sheet. They use invented data only. No test
+drives the sheet with a real keyboard, input method or VoiceOver.
 
 ## Manual checks pending
 
 None of these has been done yet:
 
 - [ ] ⌘K, type, ↑/↓, Return and Esc with a hardware keyboard, and a click on a row.
+- [ ] ⌘K and Return at once, and again after typing and deleting the text: nothing changes and the
+      palette stays open. ↓ and Return then run the first row.
 - [ ] ⌘K while editing a title, the notes and the search field: the text and the insertion point
       are still there after Esc.
 - [ ] Undo and Redo after scheduling, a priority and a move, with one task and with several.
@@ -79,6 +93,8 @@ None of these has been done yet:
 - [ ] A sync that removes the selected task while the palette is open.
 - [ ] An account change while the palette is open.
 - [ ] VoiceOver: the heading, the picked row, "Current" and unavailable actions, Full Keyboard Access.
-- [ ] Japanese, Chinese or Korean input: Return and Esc finish the composition first.
+      Fast typing is followed by one announcement of the picked row.
+- [ ] Japanese, Chinese and Korean input: Return and Esc finish the composition first, ↑/↓ choose
+      candidates, and the next Return runs the picked row.
 - [ ] Arabic layout, German and Russian text lengths, dark mode and increased contrast.
 - [ ] A native speaker's review of the new texts.

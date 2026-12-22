@@ -108,6 +108,43 @@ enum SQLiteQueries {
         try task(db, id: id, condition: "t.id = ? AND t.deleted_at IS NULL AND \(projectVisible)")
     }
 
+    /// One level of ancestors, including completed tasks.
+    /// Use the same visibility predicate and whole-row decoding as visibleTask.
+    private static func visibleTasks(
+        _ db: Database, ids: Set<TaskID>, unreadable: UnreadableTasks? = nil
+    ) throws -> [TaskItem] {
+        guard !ids.isEmpty else { return [] }
+        let json = String(decoding: try JSONEncoder().encode(ids.map(\.rawValue)), as: UTF8.self)
+        return try tasks(
+            db, where: "t.id IN (SELECT value FROM json_each(?)) AND t.deleted_at IS NULL AND " + projectVisible,
+            arguments: [json], unreadable: unreadable)
+    }
+
+    /// The tasks with `ids` and their ancestors, one query per level: `nil` for a task that
+    /// does not exist or is hidden. A task that cannot be decoded has no entry and goes to
+    /// `unreadable`, so it is never taken for a missing one. Without that collector a
+    /// decoding error fails the entire snapshot. Follow at most 64 levels, as in
+    /// ``WorkspacePartition``, and a cycle once.
+    static func visibleAncestors(
+        _ db: Database, from ids: Set<TaskID>, unreadable: UnreadableTasks? = nil
+    ) throws -> [TaskID: TaskItem?] {
+        var ancestors: [TaskID: TaskItem?] = [:]
+        var seen: Set<TaskID> = []
+        var wanted = ids
+        for _ in 0..<64 {
+            guard !wanted.isEmpty else { break }
+            try Task.checkCancellation()
+            seen.formUnion(wanted)
+            let level = try visibleTasks(db, ids: wanted, unreadable: unreadable)
+            for id in wanted where unreadable?.ids.contains(id.rawValue) != true {
+                ancestors.updateValue(nil, forKey: id)
+            }
+            for task in level { ancestors.updateValue(task, forKey: task.id) }
+            wanted = Set(level.compactMap(\.parentID)).subtracting(seen)
+        }
+        return ancestors
+    }
+
     /// A candidate for Today: a stored due date that can be today or earlier for the
     /// viewer, a deadline today or earlier, or a start date today or earlier (a started
     /// task). Deadlines and start dates are floating dates, so `latest` is a safe superset.
@@ -315,10 +352,12 @@ enum SQLiteQueries {
 
     /// Open tasks assigned to `user` (issue #159): every open task a project's screen or the
     /// Inbox would list, deferred and Someday ones included, with or without a project.
-    static func assigned(_ db: Database, to user: UserID, unreadable: UnreadableTasks? = nil) throws -> [TaskItem] {
+    static func assigned(
+        _ db: Database, to user: UserID, includeDetails: Bool = true, unreadable: UnreadableTasks? = nil
+    ) throws -> [TaskItem] {
         try tasks(db, where: """
             t.assignee_id = ? AND \(openProjectTask) AND \(projectNotArchived)
-            """, arguments: [user.rawValue], unreadable: unreadable).sortedForList()
+            """, arguments: [user.rawValue], includeDetails: includeDetails, unreadable: unreadable).sortedForList()
     }
 
     static func projectTasks(
@@ -485,7 +524,9 @@ enum SQLiteQueries {
         while let row = try rows.next() {
             if let task = try readable(row[0], unreadable, { try decodeTask(row) }) { result.append(task) }
         }
-        guard !result.isEmpty, try Bool.fetchOne(db, sql: "SELECT EXISTS(SELECT 1 FROM pending_ops)") == true
+        // A column-free EXISTS registers the entire table with GRDB. Read one status
+        // instead so a retry that only increments attempts leaves this list alone.
+        guard !result.isEmpty, try Row.fetchOne(db, sql: "SELECT status FROM pending_ops LIMIT 1") != nil
         else { return result }
         let statuses = try taskStatuses(db, taskIDs: result.map(\.id))
         for index in result.indices {

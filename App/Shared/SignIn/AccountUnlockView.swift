@@ -272,7 +272,12 @@ struct EncryptedSessionUnlockHost: ViewModifier {
                     .id(ObjectIdentifier(prompt))
                     .safeAreaInset(edge: .bottom) {
                         if case let .transferPaused(reason) = session.encryptedSessionStatus {
-                            pausedTransfer(reason, session: session)
+                            ViewThatFits(in: .vertical) {
+                                pausedTransfer(reason, session: session)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                ScrollView { pausedTransfer(reason, session: session) }
+                            }
+                            .frame(maxHeight: 220)
                         }
                     }
             } else {
@@ -404,6 +409,23 @@ struct EncryptedSessionUnlockHost: ViewModifier {
     }
 }
 
+enum BlockedEditFailure {
+    case load, discard
+
+    func message(locale: Locale) -> String {
+        // The formatting locale alone doesn't select the language of the announcement.
+        func message(_ key: String, table: String) -> String {
+            Bundle.main.localizedString(forKey: key, value: nil, table: table, localizations: [locale.language])
+        }
+        return switch self {
+        case .load:
+            message("The edit could not be loaded. Try syncing again.", table: "AccountUnlock")
+        case .discard:
+            message("The edit could not be discarded. Try syncing again.", table: "AccountUnlock")
+        }
+    }
+}
+
 /// Only a deliberate review reveals the affected task. A different retry, account
 /// or lock dismisses the dialog. Cancelling leaves the local text intact.
 private struct BlockedEditButton: View {
@@ -411,19 +433,26 @@ private struct BlockedEditButton: View {
     @Environment(\.scenePhase) private var phase
     @State private var review: BlockedEditReview?
     @State private var busy = false
-    @State private var failed = false
+    @Environment(\.locale) private var locale
+    @State private var failure: BlockedEditFailure?
+
+    private func report(_ problem: BlockedEditFailure) {
+        failure = problem
+        AccessibilityNotification.Announcement(problem.message(locale: locale)).post()
+    }
 
     var body: some View {
         VStack {
             if let id = session.blockedEditID {
                 Button {
                     busy = true
+                    failure = nil
                     Task {
                         defer { busy = false }
                         let result = await session.reviewBlockedEdit(id)
                         guard phase == .active, session.blockedEditID == id else { return }
                         review = result
-                        failed = result == nil
+                        if result == nil { report(.load) }
                     }
                 } label: {
                     Text("Review Unsynced Edit", tableName: "AccountUnlock")
@@ -431,13 +460,14 @@ private struct BlockedEditButton: View {
                 .disabled(busy)
                 .accessibilityIdentifier("accountUnlock.reviewEdit")
             }
-            if failed {
-                Text("The edit could not be discarded. Try syncing again.", tableName: "AccountUnlock")
+            if let failure {
+                Text(verbatim: failure.message(locale: locale))
+                    .accessibilityIdentifier("accountUnlock.editFailure")
             }
         }
         .onChange(of: session.blockedEditID) { _, id in
             review = nil
-            if id != nil { failed = false }
+            if id != nil { failure = nil }
         }
         .onChange(of: phase) { _, phase in
             if phase == .background { review = nil }
@@ -500,8 +530,12 @@ private struct BlockedEditButton: View {
             review = nil
             busy = true
             Task {
-                failed = !(await session.discardBlockedEdit(edit))
-                busy = false
+                defer { busy = false }
+                let discarded = await session.discardBlockedEdit(edit)
+                guard !discarded, phase == .active,
+                    session.blockedEditID == nil || session.blockedEditID == edit.id
+                else { return }
+                report(.discard)
             }
         } label: {
             Text("Discard Edit", tableName: "AccountUnlock")

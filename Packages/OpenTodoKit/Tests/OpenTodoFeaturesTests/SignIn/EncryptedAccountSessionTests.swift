@@ -195,6 +195,7 @@ struct EncryptedAccountSessionTests {
         let locked = await repository.syncEngine.sync()
         #expect(locked.outcome == .credentialsUnavailable)
         #expect(gate.currentStatus == .locked)
+        #expect(wire.requests(to: "/api/v1/me").count == 1)
         #expect(wire.requests(to: "/api/v1/sync").isEmpty)
         #expect(try await recordedUser(store) == nil, "Nothing is written before the account is unlocked")
         #expect(try await store.syncCheckpoint().cursor == 0)
@@ -207,6 +208,7 @@ struct EncryptedAccountSessionTests {
         let first = await repository.syncEngine.sync()
         #expect(first.outcome == .completed)
         #expect(gate.currentStatus == .unlocked)
+        #expect(wire.requests(to: "/api/v1/me").count == 3, "The locked run, the unlock and this run")
         #expect(wire.requests(to: "/api/v1/sync").count == 1)
         #expect(try await recordedUser(store) == "u")
         #expect(try await store.syncCheckpoint().cursor == 5)
@@ -390,6 +392,133 @@ struct EncryptedAccountSessionTests {
         #expect(!AccountContentExposure.restricted.showsAccountContent(at: gate.currentStatus))
         #expect(try await store.pendingOps(.all, limit: nil).count == 1)
         #expect(try await store.read { try $0.syncCheckpoint().cursor } == 9)
+    }
+
+    // MARK: - One profile read per exchange
+
+    private static let me = "/api/v1/me"
+    private static let sync = "/api/v1/sync"
+
+    /// The profile reads and the exchanges on the wire, in order.
+    private var exchanged: [String] {
+        wire.requests.map(\.url.path).filter { $0 == Self.me || $0 == Self.sync }
+    }
+
+    @Test("Each exchange reads the profile exactly once, before its own upload")
+    func oneReadPerExchange() async throws {
+        let (store, request) = try await plannedStore()
+        let (_, gate) = try openSession(store)
+        await #expect(throws: EncryptedAccountTransport.Failure.locked) { _ = try await gate.exchange(request) }
+        #expect(exchanged == [Self.me], "A locked account reads its profile and nothing else")
+        try await #require(gate.unlocking).unlock(recovery)
+        #expect(exchanged == [Self.me, Self.me], "The unlock reads the profile for itself")
+        for _ in 0..<3 { _ = try await gate.exchange(request) }
+        #expect(
+            exchanged == [Self.me, Self.me, Self.me, Self.sync, Self.me, Self.sync, Self.me, Self.sync])
+    }
+
+    @Test(
+        "An accepted profile never covers the next exchange, which stops on a changed answer",
+        arguments: [
+            (#"{"user":{"id":"other"},"encryption":{"enabled":true,"keyVersion":2}}"#, .blocked(.wrongAccount)),
+            (#"{"user":{"id":"u"},"encryption":{"enabled":true,"keyVersion":3}}"#, .locked),
+            (#"{"user":{"id":"u"},"encryption":{"enabled":false}}"#, .blocked(.encryptionChanged)),
+            (#"{"user":{"id":"u"}}"#, .blocked(.encryptionChanged)),
+        ] as [(String, EncryptedSessionStatus)])
+    func changedBetweenExchanges(_ changed: String, _ status: EncryptedSessionStatus) async throws {
+        let (store, request) = try await plannedStore()
+        let (_, gate) = try openSession(store)
+        try await #require(gate.unlocking).unlock(recovery)
+        let before = try await store.pendingOps(.all, limit: nil)
+        // A second read by the first exchange would already meet the changed answer.
+        wire.on(Self.me, Answer.json(200, Self.encrypted), Answer.json(200, changed))
+        _ = try await gate.exchange(request)
+        #expect(gate.currentStatus == .unlocked)
+        await #expect(throws: (any Error).self) { _ = try await gate.exchange(request) }
+        #expect(gate.currentStatus == status)
+        #expect(exchanged == [Self.me, Self.me, Self.sync, Self.me])
+        #expect(try await store.pendingOps(.all, limit: nil) == before)
+    }
+
+    @Test("A failed profile read is not repeated, sends nothing and leaves the next exchange to read again")
+    func failedRead() async throws {
+        let (store, request) = try await plannedStore()
+        let (_, gate) = try openSession(store)
+        try await #require(gate.unlocking).unlock(recovery)
+        let before = try await store.pendingOps(.all, limit: nil)
+        var reads = 1
+        let failures: [(ScriptedTransport.Handler, AppError)] = [
+            ({ _ in throw URLError(.notConnectedToInternet) }, .offline),
+            (Answer.openTodoError(401, "unauthorized"), .expired),
+            (Answer.openTodoError(403, "token_restricted"), .insufficientScope),
+        ]
+        for (answer, error) in failures {
+            wire.on(Self.me, answer)
+            await #expect(throws: error) { _ = try await gate.exchange(request) }
+            reads += 1
+            #expect(wire.requests(to: Self.me).count == reads)
+        }
+        let unverified = [
+            Answer.openTodoError(403, "forbidden"),
+            Answer.json(200, #"{"encryption":{"enabled":true,"keyVersion":2}}"#),
+            Answer.json(200, #"{"user":{"id":"u"},"encryption":{"enabled":true}}"#),
+        ]
+        for answer in unverified {
+            wire.on(Self.me, answer)
+            await #expect(throws: EncryptedSessionTransport.Failure.unverified) { _ = try await gate.exchange(request) }
+            reads += 1
+            #expect(wire.requests(to: Self.me).count == reads)
+        }
+        #expect(wire.requests(to: Self.sync).isEmpty)
+        #expect(try await store.pendingOps(.all, limit: nil) == before)
+        #expect(try await store.syncCheckpoint().cursor == 9)
+
+        wire.on(Self.me, Answer.json(200, Self.encrypted))
+        _ = try await gate.exchange(request)
+        #expect(wire.requests(to: Self.me).count == reads + 1)
+        #expect(wire.requests(to: Self.sync).count == 1)
+    }
+
+    @Test("A valid profile authorizes nothing once the session it was read for was unlocked again or retired")
+    func sessionChangedAroundRead() async throws {
+        let (store, request) = try await plannedStore()
+        let (_, gate) = try openSession(store)
+        let unlocking = try #require(gate.unlocking)
+        try await unlocking.unlock(recovery)
+        // A sync run keeps the session it started with.
+        let started = await gate.sessionID
+        try await unlocking.unlock(recovery)
+        await #expect(throws: EncryptedAccountTransport.Failure.locked) {
+            _ = try await gate.exchange(request, observation: nil, session: started)
+        }
+        #expect(exchanged == [Self.me, Self.me, Self.me])
+        // Signed out while the server answers.
+        wire.on(
+            Self.me,
+            { [owner, credentials] request in
+                ContentKeyLedger.shared.retire(owner, in: credentials)
+                return try Answer.json(200, Self.encrypted)(request)
+            })
+        await #expect(throws: EncryptedAccountTransport.Failure.locked) { _ = try await gate.exchange(request) }
+        #expect(exchanged == [Self.me, Self.me, Self.me, Self.me])
+        #expect(try await store.pendingOps(.all, limit: nil).count == 1)
+    }
+
+    @Test("An exchange cancelled while its profile is read sends nothing")
+    func cancelledDuringRead() async throws {
+        let (store, request) = try await plannedStore()
+        let (_, gate) = try openSession(store)
+        try await #require(gate.unlocking).unlock(recovery)
+        wire.on(
+            Self.me,
+            { request in
+                withUnsafeCurrentTask { $0?.cancel() }
+                return try Answer.json(200, Self.encrypted)(request)
+            })
+        let attempt = Task { try await gate.exchange(request) }
+        await #expect(throws: CancellationError.self) { _ = try await attempt.value }
+        #expect(exchanged == [Self.me, Self.me])
+        #expect(try await store.pendingOps(.all, limit: nil).count == 1)
     }
 
     // MARK: - Ordinary accounts

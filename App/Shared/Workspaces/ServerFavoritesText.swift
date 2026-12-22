@@ -5,6 +5,7 @@ enum ServerFavoritesText {
     static var favorites: String { String(localized: "Favorites", table: "Servers") }
     /// The accessibility label of the menu beside the section's title.
     static var options: String { String(localized: "Favorites options", table: "Servers") }
+    static var add: String { String(localized: "Add to Favorites", table: "Servers") }
     static var remove: String { String(localized: "Remove from Favorites", table: "Servers") }
 
     static var moveUp: String { String(localized: "Move Up", table: "Servers") }

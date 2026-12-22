@@ -75,6 +75,11 @@ actor EncryptedAccountTransport: MembershipAwareTransport {
             throw Failure.profileChanged
         }
         try check(ticket)
+        return try keyVersion(of: profile)
+    }
+
+    /// The key version `profile` names, only for this account's user and while it is encrypted.
+    private func keyVersion(of profile: MeResponse) throws -> Int {
         guard profile.user?.id == user else { throw Failure.wrongAccount }
         guard profile.encryptionEnabled == true, let version = profile.encryptionKeyVersion else {
             throw Failure.profileChanged
@@ -165,10 +170,20 @@ actor EncryptedAccountTransport: MembershipAwareTransport {
     func exchange(_ request: SyncRequest, observation: MembershipObservation?, session ticket: UUID) async throws
         -> SyncResponse
     {
+        try await exchange(request, observation: observation, session: ticket, profile: nil)
+    }
+
+    /// - Parameter profile: The server's answer the caller read for this request alone, after it
+    ///   took `ticket`: any lock or unlock since then expires the ticket. It is checked here like
+    ///   an own read and never kept. Without one the transport reads the profile itself.
+    func exchange(
+        _ request: SyncRequest, observation: MembershipObservation?, session ticket: UUID, profile: MeResponse?
+    ) async throws -> SyncResponse {
         try check(ticket)
         let attempt = recovery.invalidate()
         let saved = try storedKey()
-        guard try await version(ticket) == saved.version else { throw Failure.profileChanged }
+        let reported = if let profile { try keyVersion(of: profile) } else { try await version(ticket) }
+        guard reported == saved.version else { throw Failure.profileChanged }
         let exchange = EncryptedExchange(cipher: try EncryptedContent(key: SymmetricKey(data: saved.key)))
         if !checkedPlaceholders {
             try await outbox.openPlaceholders(user: user, exchange: exchange)

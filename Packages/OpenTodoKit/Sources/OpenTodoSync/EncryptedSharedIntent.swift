@@ -347,7 +347,8 @@ package enum SharedIntentLedger {
             stored.account = account
         }
         guard Set(opIDs).count == opIDs.count else { throw Failure.duplicateOp }
-        var queued: [OpID: PendingOp] = [:]
+        // Every op of the outbox, not only `opIDs`: any ID queued twice refuses the recording.
+        var queued = [OpID: PendingOp](minimumCapacity: pending.count)
         for op in pending {
             guard queued.updateValue(op, forKey: op.id) == nil else { throw Failure.duplicateOp }
         }
@@ -457,15 +458,8 @@ package enum SharedIntentLedger {
             return SharedScopeAuthorization(ops: ops, resolution: resolution, refusals: refusals)
         }
         let contents = try contents(tx)
-        // Only the request's IDs are ever looked up: index (and detect duplicates of) those,
-        // not every op of a large outbox.
         let requested = Set(ops.lazy.map(\.id))
-        var queued: [String: PendingOp] = [:]
-        var duplicated: Set<String> = []
-        for op in pending
-        where requested.contains(op.id.rawValue) && queued.updateValue(op, forKey: op.id.rawValue) != nil {
-            duplicated.insert(op.id.rawValue)
-        }
+        let queued = uniquelyQueued(pending) { requested.contains($0) }
         let membership = try MembershipCheck(
             observation: observation, account: account, now: now, maximumAge: maximumAge, tx: tx)
 
@@ -498,9 +492,8 @@ package enum SharedIntentLedger {
                     continue
                 }
                 if let refusal = check(
-                    intent, op: op, queued: duplicated.contains(op.id) ? nil : queued[op.id],
-                    reached: resolution.sharedProjects(for: ScopeEntity(op)), account: account,
-                    membership: membership)
+                    intent, op: op, queued: queued[op.id], reached: resolution.sharedProjects(for: ScopeEntity(op)),
+                    account: account, membership: membership)
                 {
                     refusals[op.id] = refusal
                 }
@@ -509,6 +502,19 @@ package enum SharedIntentLedger {
             }
         }
         return SharedScopeAuthorization(ops: ops, resolution: resolution, refusals: refusals)
+    }
+
+    /// The ops of `pending` whose IDs are needed, by ID, without any ID queued twice: such an
+    /// ID names no op. Only the needed IDs are indexed, not every op of a large outbox, but
+    /// all of `pending` is read, so a second row is found wherever it is.
+    static func uniquelyQueued(_ pending: [PendingOp], _ isNeeded: (String) -> Bool) -> [String: PendingOp] {
+        var queued: [String: PendingOp] = [:]
+        var duplicated: Set<String> = []
+        for op in pending where isNeeded(op.id.rawValue) {
+            if queued.updateValue(op, forKey: op.id.rawValue) != nil { duplicated.insert(op.id.rawValue) }
+        }
+        for id in duplicated { queued[id] = nil }
+        return queued
     }
 
     private static func check(
@@ -647,14 +653,10 @@ package enum SharedIntentLedger {
             try write(nil, tx)
             return result
         }
-        var queued: [String: PendingOp] = [:]
-        var duplicated: Set<String> = []
-        for op in try tx.pendingOps(.all, limit: nil) where queued.updateValue(op, forKey: op.id.rawValue) != nil {
-            duplicated.insert(op.id.rawValue)
-        }
-        let before = stored
-        for (id, intent) in stored.intents {
-            guard !duplicated.contains(id), let op = queued[id], intent.matches(op) else {
+        let recorded = stored.intents
+        let queued = uniquelyQueued(try tx.pendingOps(.all, limit: nil)) { recorded.keys.contains($0) }
+        for (id, intent) in recorded {
+            guard let op = queued[id], intent.matches(op) else {
                 stored.intents[id] = nil
                 result.dropped += 1
                 continue
@@ -673,7 +675,8 @@ package enum SharedIntentLedger {
                 result.revoked += 1
             }
         }
-        if stored != before { try write(stored.intents.isEmpty ? nil : stored, tx) }
+        // Each count is a changed intent, and nothing else changes one.
+        if result.dropped > 0 || result.revoked > 0 { try write(stored.intents.isEmpty ? nil : stored, tx) }
         return result
     }
 }

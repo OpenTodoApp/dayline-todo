@@ -131,6 +131,7 @@ final class LabSidebarUITests: XCTestCase {
         scrollClearOfBottomBars(button, in: app)
         button.tap()
         XCTAssertTrue(app.buttons["combined-new"].firstMatch.waitForPresence(timeout: 8))
+        XCTAssertTrue(app.navigationBars["Listen"].firstMatch.waitForPresence(timeout: 6))
         for server in ["Alpha", "Beta"] {
             let id = "combined-task-account:switch-qa-\(server)-team-inbox"
             let row = app.descendants(matching: .any)[id].firstMatch
@@ -147,6 +148,30 @@ final class LabSidebarUITests: XCTestCase {
             XCTAssertTrue(row.label.contains("Team"))
             captureSidebar(app, name: "Combined German \(server) AX5")
         }
+    }
+
+    @MainActor
+    func testCombinedArabicKeepsMixedDirectionTaskAndServerTogether() {
+        let app = XCUIApplication.launchWithFixtures(
+            defaults: ["AppleLanguages": "(ar)", "AppleLocale": "ar_SA"],
+            flags: ["--switching-fixture", "--two-workspaces"])
+        let projects = app.tabBars.buttons["المشاريع"].firstMatch
+        XCTAssertTrue(projects.waitForPresence(timeout: 12))
+        projects.tap()
+        let button = app.buttons["combined-lists"].firstMatch
+        XCTAssertTrue(button.waitForPresence(timeout: 8))
+        button.tap()
+        XCTAssertTrue(app.navigationBars["القوائم المجمّعة"].firstMatch.waitForPresence(timeout: 8))
+        let beta = app.buttons["combined-task-account:switch-qa-Beta-team-inbox"].firstMatch
+        for _ in 0..<4 where !beta.exists || !beta.isHittable { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(beta.waitForPresence(timeout: 8))
+        XCTAssertTrue(beta.label.contains("Beta team only"))
+        XCTAssertTrue(beta.label.contains("Team"))
+        captureSidebar(app, name: "Combined Arabic")
+        beta.tap()
+        let title = app.descendants(matching: .any)["task-title-field"].firstMatch
+        XCTAssertTrue(title.waitForPresence(timeout: 10))
+        XCTAssertEqual(title.value as? String, "Beta team only")
     }
 
     @MainActor
@@ -209,6 +234,43 @@ final class LabSidebarUITests: XCTestCase {
         undo.tap()
         XCTAssertTrue(row.waitForPresence(timeout: 8))
         XCTAssertEqual(rows.count, 1)
+    }
+
+    @MainActor
+    func testCombinedDatesFollowTheOriginatingList() {
+        let app = XCUIApplication.launchWithFixtures(flags: ["--switching-fixture", "--combined-dates"])
+        let projects = app.tabBars.buttons["Projects"].firstMatch
+        XCTAssertTrue(projects.waitForPresence(timeout: 12))
+        projects.tap()
+        let open = app.buttons["combined-lists"].firstMatch
+        scrollClearOfBottomBars(open, in: app)
+        open.tap()
+        let elements = app.descendants(matching: .any)
+        let picker = elements["combined-list"].firstMatch
+        for (list, first) in [("Today", "late"), ("Upcoming", "deadline")] {
+            for _ in 0..<4 where !picker.exists || !picker.isHittable { app.swipeDown(velocity: .slow) }
+            XCTAssertTrue(picker.waitForPresence(timeout: 8))
+            picker.tap()
+            let choice = app.buttons[list].firstMatch
+            XCTAssertTrue(choice.waitForPresence(timeout: 5))
+            choice.tap()
+            let heading = elements["combined-heading-account:switch-qa-Alpha-\(first)"].firstMatch
+            let row = elements["combined-task-account:switch-qa-Alpha-\(first)"].firstMatch
+            for _ in 0..<5 {
+                if row.waitForExistence(timeout: 1), row.isHittable,
+                    row.frame.maxY <= app.searchFields.firstMatch.frame.minY
+                {
+                    break
+                }
+                app.swipeUp(velocity: .slow)
+            }
+            XCTAssertTrue(heading.waitForPresence(timeout: 8))
+            if list == "Today" { XCTAssertTrue(heading.label.contains("Overdue")) }
+            XCTAssertTrue(row.waitForPresence(timeout: 6))
+            XCTAssertFalse(heading.label.isEmpty)
+            XCTAssertLessThan(heading.frame.midY, row.frame.midY)
+            captureSidebar(app, name: "Combined \(list)")
+        }
     }
 
     @MainActor

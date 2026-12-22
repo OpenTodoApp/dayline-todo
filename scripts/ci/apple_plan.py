@@ -120,6 +120,7 @@ REQUIRED_FLOWS = {
     ),
     "WideSidebarUITests": (
         "testWorkspaceSwitchClosesDetailsAndKeepsToday", "testWorkspaceSwitchLeavesTheOpenProjectForTheInbox",
+        "testCombinedListOpensTheOtherServersTask",
         "testSidebarKeepsItsRowsWhileItScrolls", "testHidingTheSidebarKeepsTheListAndBringsTheRowsBack",
         "testRowsStandBesideTheSidebarAndCompleteFromTheCircle", "testCompletionCirclesStayAlignedAcrossLists",
         "testTaskDetailOpensBesideTheSidebar", "testRelaunchKeepsTheLabelChosenInTheSidebar",
@@ -156,6 +157,7 @@ REQUIRED_FLOWS = {
     "LabSidebarUITests": (
         "testGermanServerFavoritesAtLargestTextSize", "testServerFavoriteOpensOnlyItsOwnProject",
         "testGermanWorkspaceCountsAtLargestTextSize", "testChooseInactiveWorkspaceOpensOnlyItsInbox",
+        "testCombinedArabicKeepsMixedDirectionTaskAndServerTogether",
         "testCombinedResultOpensOnlyItsOwnTask", "testCombinedCaptureRequiresDestinationAndSavesOnBeta",
         "testCombinedRegularListsKeepSearchInSavedWorkspace", "testCombinedListsIdentifyServersAtLargestTextSize",
         "testRegularSidebarCanHideAndRestoreFiltersAcrossServers",

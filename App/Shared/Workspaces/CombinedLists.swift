@@ -5,31 +5,62 @@ import SwiftUI
 
 struct CombinedListsButton: View {
     @Environment(\.serverAccounts) private var accounts
-    @Environment(\.serverNavigation) private var navigation
     @State private var showing = false
+    /// Set where the window presents the sheet itself (`View.combinedListsSheet(isPresented:)`),
+    /// because something else opens it too: a window never has two of them.
+    var presentation: Binding<Bool>?
 
     var body: some View {
-        if let accounts, let session = accounts.session, session.canShowCombinedLists {
-            Button {
-                showing = true
-            } label: {
-                Label {
-                    Text("Combined Lists", tableName: "Servers")
-                } icon: {
-                    Image(systemName: "square.stack.3d.up")
-                }
-            }
-            .accessibilityIdentifier("combined-lists")
-            .sheet(isPresented: $showing) {
-                CombinedLists(session: session, store: accounts.serverViews) { request in
-                    showing = false
-                    navigation?.open(request, accounts: accounts)
-                }
-                #if os(macOS)
-                .frame(minWidth: 480, idealWidth: 560, minHeight: 450, idealHeight: 600)
-                #endif
+        if accounts?.session?.canShowCombinedLists == true {
+            if let presentation {
+                button { presentation.wrappedValue = true }
+            } else {
+                button { showing = true }.combinedListsSheet(isPresented: $showing)
             }
         }
+    }
+
+    private func button(_ show: @escaping () -> Void) -> some View {
+        Button(action: show) {
+            Label {
+                Text("Combined Lists", tableName: "Servers")
+            } icon: {
+                Image(systemName: "square.stack.3d.up")
+            }
+        }
+        .accessibilityIdentifier("combined-lists")
+    }
+}
+
+extension View {
+    /// The Combined Lists sheet. It closes when the session can't show them any more.
+    func combinedListsSheet(isPresented: Binding<Bool>) -> some View {
+        modifier(CombinedListsSheet(isPresented: isPresented))
+    }
+}
+
+/// Implements `View.combinedListsSheet(isPresented:)`.
+private struct CombinedListsSheet: ViewModifier {
+    @Environment(\.serverAccounts) private var accounts
+    @Environment(\.serverNavigation) private var navigation
+    @Binding var isPresented: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(isPresented: $isPresented) {
+                if let accounts, let session = accounts.session {
+                    CombinedLists(session: session, store: accounts.serverViews) { request in
+                        isPresented = false
+                        navigation?.open(request, accounts: accounts)
+                    }
+                    #if os(macOS)
+                    .frame(minWidth: 480, idealWidth: 560, minHeight: 450, idealHeight: 600)
+                    #endif
+                }
+            }
+            .onChange(of: accounts?.session?.canShowCombinedLists) { _, canShow in
+                if canShow != true { isPresented = false }
+            }
     }
 }
 
@@ -98,12 +129,20 @@ private struct CombinedLists: View {
                         serverSection(server, result: canShowRows ? results[.account(server.id)] : nil)
                     }
                 }
+                if session.canShowCombinedLists && visible.contains(where: { $0.id != session.account?.id }) {
+                    Text("Only the selected server syncs. Refresh reads the local copies.", tableName: "Servers")
+                        .font(.footnote)
+                        .foregroundStyle(.secondaryText)
+                }
                 if session.enrolledAccounts.count > query.servers.count {
                     Text("Only accounts without encryption are shown.", tableName: "Servers")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.secondaryText)
                 }
             }
-            .navigationTitle(Text("Combined Lists", tableName: "Servers"))
+            .navigationTitle(
+                typeSize.isAccessibilitySize
+                    ? Text("Lists", tableName: "Servers") : Text("Combined Lists", tableName: "Servers")
+            )
             .searchable(text: $search, prompt: Text("Search", tableName: "Servers"))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -267,9 +306,10 @@ private struct CombinedLists: View {
                     Text("Upcoming", tableName: "Servers").tag(CombinedTaskList.upcoming)
                     Text("Assigned to Me", tableName: "Servers").tag(CombinedTaskList.assigned)
                 } label: {
-                    Text("Combined Lists", tableName: "Servers")
+                    Text("Lists", tableName: "Servers")
                 }
                 .pickerStyle(.menu)
+                .accessibilityIdentifier("combined-list")
             }
             let actions =
                 typeSize.isAccessibilitySize
@@ -307,7 +347,13 @@ private struct CombinedLists: View {
         return Section {
             if let result {
                 if result.isUnavailable {
-                    Text("This server is unavailable.", tableName: "Servers")
+                    if server.status != .active {
+                        ServerSwitchProblem.signIn.message
+                    } else if server.id != session.account?.id {
+                        Text("Open this server to update its local data.", tableName: "Servers")
+                    } else {
+                        ServerSwitchProblem.unavailable.message
+                    }
                 } else {
                     ForEach(result.selected(in: store.views)) { source in
                         sourceRows(source, serverName: name)
@@ -317,7 +363,7 @@ private struct CombinedLists: View {
                     }
                 }
             } else {
-                ProgressView()
+                ProgressView { Text(verbatim: name) }
             }
         } header: {
             VStack(alignment: .leading) {
@@ -328,8 +374,7 @@ private struct CombinedLists: View {
                         ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
                     layout {
                         if !result.isLive {
-                            Image(systemName: "internaldrive")
-                                .accessibilityLabel(Text("On this device", tableName: "Settings"))
+                            Text("Local copy", tableName: "Servers")
                         }
                         if let date = result.lastSyncedAt {
                             Text("Last synced data", tableName: "Servers")
@@ -351,7 +396,7 @@ private struct CombinedLists: View {
         HStack {
             title.font(.subheadline.bold())
             Spacer()
-            Text(source.tasks.count, format: .number).monospacedDigit().foregroundStyle(.secondary)
+            Text(source.tasks.count, format: .number).monospacedDigit().foregroundStyle(.secondaryText)
                 .font(.subheadline).fixedSize()
             if let workspace = source.workspace {
                 Button {
@@ -370,27 +415,34 @@ private struct CombinedLists: View {
             Text("No matching tasks", tableName: "Servers").foregroundStyle(.secondaryText)
         }
         ForEach(source.tasks) { task in
-            Button {
-                open(.init(source: source.id, action: .task(task.id)))
-            } label: {
-                VStack(alignment: .leading, spacing: 3) {
-                    HStack(alignment: .firstTextBaseline) {
-                        if task.priority != TaskItem.defaultPriority { PriorityCue(priority: task.priority) }
-                        Text(verbatim: task.title)
-                    }
-                    if let due = task.due { DueLabel(due: due, isCompleted: task.isCompleted) }
-                    HStack {
-                        Text(verbatim: serverName)
-                        if source.workspace != nil { title }
-                    }
-                    .font(.caption).foregroundStyle(.secondaryText)
+            VStack(alignment: .leading, spacing: 6) {
+                if let heading = source.headings[task.id] {
+                    CombinedHeading(heading: heading)
+                        .accessibilityIdentifier(
+                            "combined-heading-\(source.id.owner.storageValue)-\(task.id.rawValue)")
                 }
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .contentShape(Rectangle())
+                Button {
+                    open(.init(source: source.id, action: .task(task.id)))
+                } label: {
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(alignment: .firstTextBaseline) {
+                            if task.priority != TaskItem.defaultPriority { PriorityCue(priority: task.priority) }
+                            Text(verbatim: task.title)
+                        }
+                        if let due = task.due { DueLabel(due: due, isCompleted: task.isCompleted) }
+                        HStack {
+                            Text(verbatim: serverName)
+                            if source.workspace != nil { title }
+                        }
+                        .font(.caption).foregroundStyle(.secondaryText)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("combined-task-\(source.id.owner.storageValue)-\(task.id.rawValue)")
             }
-            .buttonStyle(.plain)
-            .accessibilityElement(children: .combine)
-            .accessibilityIdentifier("combined-task-\(source.id.owner.storageValue)-\(task.id.rawValue)")
         }
     }
 
@@ -407,6 +459,28 @@ private struct CombinedLists: View {
             if loaded?.list != request.list { results = [:] }
             loaded = request
             results[owner] = result
+        }
+    }
+}
+
+private struct CombinedHeading: View {
+    let heading: ServerListHeading
+    @Environment(\.calendar) private var calendar
+
+    var body: some View {
+        switch heading {
+        case .today(.overdue):
+            ListHeading(Text("Overdue"))
+        case .today(.today):
+            ListHeading(Text("Today", tableName: "Servers"))
+        case .today(.evening):
+            ListHeading(Text("This Evening"), symbol: "moon.stars")
+        case .upcoming(let day):
+            if let date = DayStart.midnight.start(of: day, in: calendar) {
+                ListHeading(
+                    Text(date, format: .dateTime.weekday(.wide)),
+                    detail: Text(date, format: .dateTime.day().month().year()))
+            }
         }
     }
 }
@@ -471,6 +545,8 @@ private struct ViewEditor: View {
         #if os(macOS)
         .frame(minWidth: 420, minHeight: 360)
         #endif
+        .interactiveDismissDisabled(
+            draft.name != (draft.original?.name ?? "") || draft.sources != (draft.original?.sources ?? []))
     }
 
     private func section(_ server: StoredAccount) -> some View {
@@ -494,9 +570,13 @@ private struct ViewEditor: View {
                 .accessibilityIdentifier("combined-\(server.id.rawValue)-\(source.id.value?.rawValue ?? "")")
             }
             if result == nil {
-                ProgressView()
+                ProgressView { Text(verbatim: name) }
             } else if available.isEmpty && missing.isEmpty {
-                Text("This server is unavailable.", tableName: "Servers")
+                if server.status == .active {
+                    ServerSwitchProblem.unavailable.message
+                } else {
+                    ServerSwitchProblem.signIn.message
+                }
             }
             ForEach(missing, id: \.self) { ref in
                 Toggle(isOn: includes(ref)) {

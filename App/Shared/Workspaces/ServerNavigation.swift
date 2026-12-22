@@ -7,6 +7,36 @@ extension EnvironmentValues {
     @Entry var serverNavigation: ServerNavigation?
 }
 
+/// Keep temporary blockers distinct from a project or workspace that disappeared.
+enum ServerSwitchProblem: Equatable {
+    case busy, drafts, extensionSaves, signIn, unavailable
+
+    init(_ error: ServerChangeError) {
+        switch error {
+        case .busy: self = .busy
+        case .unsavedEdits: self = .drafts
+        case .extensionSavesWaiting: self = .extensionSaves
+        case .unknownServer, .unavailable, .unconfirmedIdentity, .notStored, .serverInUse:
+            self = .unavailable
+        }
+    }
+
+    var message: Text {
+        switch self {
+        case .busy:
+            Text("Another account change is in progress. Try again shortly.", tableName: "Servers")
+        case .drafts:
+            Text("Couldn’t switch servers. Check your drafts and try again.", tableName: "Servers")
+        case .extensionSaves:
+            Text("Wait for widget and share sheet changes to be saved, then switch servers.", tableName: "Servers")
+        case .signIn:
+            Text("Sign in again on this server to open its tasks.", tableName: "Servers")
+        case .unavailable:
+            Text("This server is unavailable.", tableName: "Servers")
+        }
+    }
+}
+
 /// Only the initiating window follows a shortcut. All windows change account.
 @Observable
 @MainActor
@@ -53,23 +83,21 @@ final class ServerNavigation {
 
     private(set) var pending: Request?
     private var opening: UUID?
-    private(set) var switchFailed = false
-    private(set) var taskFailed = false
-    private(set) var workspaceFailed = false
+    private(set) var failureMessage = ServerSwitchProblem.unavailable.message
     var failed = false
 
     func open(_ request: Request, accounts: AppAccounts) {
-        switchFailed = false
+        failed = false
         pending = nil
         opening = nil
-        guard let session = accounts.session, !session.isInTransition, !session.isChangingServer,
-            !session.gate.isRenewingSignIn,
-            let target = session.enrolledAccounts.first(where: { RouteOwner.account($0.id) == request.owner }),
-            target.account.encryptionEnabled == false, target.status == .active
-        else {
-            reject(request)
-            return
+        guard let session = accounts.session else { return reject(request, problem: .unavailable) }
+        guard !session.isInTransition, !session.isChangingServer, !session.gate.isRenewingSignIn else {
+            return reject(request, problem: .busy)
         }
+        guard let target = session.enrolledAccounts.first(where: { RouteOwner.account($0.id) == request.owner }),
+            target.account.encryptionEnabled == false
+        else { return reject(request) }
+        guard target.status == .active else { return reject(request, problem: .signIn) }
         guard target.id != session.account?.id else {
             pending = request
             return
@@ -77,13 +105,12 @@ final class ServerNavigation {
         opening = request.id
         Task {
             guard opening == request.id else { return }
-            do {
+            do throws(ServerChangeError) {
                 try await session.switchServer(to: target.id)
                 await session.waitUntilOpened()
             } catch {
                 if opening == request.id {
-                    switchFailed = true
-                    reject(request)
+                    reject(request, problem: ServerSwitchProblem(error))
                 }
                 return
             }
@@ -94,19 +121,56 @@ final class ServerNavigation {
                 current.status == .active, current.account.encryptionEnabled == false,
                 session.contentExposure == .allowed, session.repository != nil
             else {
-                reject(request)
+                reject(request, problem: .unavailable)
                 return
             }
             pending = request
         }
     }
 
-    private func reject(_ request: Request) {
+    /// Opens a server itself, without a destination to check: this device knows none of its
+    /// workspaces, or it needs a new sign-in. This window says why it did not open.
+    func switchServer(to id: StoredAccount.ID, accounts: AppAccounts) {
+        failed = false
+        pending = nil
+        opening = nil
+        guard let session = accounts.session, session.enrolledAccounts.contains(where: { $0.id == id }) else {
+            return fail(ServerSwitchProblem.unavailable.message)
+        }
+        guard !session.isInTransition, !session.isChangingServer, !session.gate.isRenewingSignIn else {
+            return fail(ServerSwitchProblem.busy.message)
+        }
+        guard id != session.account?.id else { return }
+        let attempt = UUID()
+        opening = attempt
+        Task {
+            guard opening == attempt else { return }
+            do throws(ServerChangeError) {
+                try await session.switchServer(to: id)
+                if opening == attempt { opening = nil }
+            } catch {
+                if opening == attempt { fail(ServerSwitchProblem(error).message) }
+            }
+        }
+    }
+
+    private func fail(_ message: Text) {
         opening = nil
         pending = nil
-        if case .task = request.action { taskFailed = true } else { taskFailed = false }
-        workspaceFailed = request.project == nil
+        failureMessage = message
         failed = true
+    }
+
+    private func reject(_ request: Request, problem: ServerSwitchProblem? = nil) {
+        if let problem {
+            fail(problem.message)
+        } else if case .task = request.action {
+            fail(Text("Task no longer available", tableName: "Servers"))
+        } else if request.project == nil {
+            fail(Text("This server or workspace is no longer available.", tableName: "Servers"))
+        } else {
+            fail(Text("This project is no longer available on that server.", tableName: "Servers"))
+        }
     }
 
     /// Check the full directory, including inherited workspaces, even if the

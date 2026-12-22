@@ -9,7 +9,7 @@ struct ServerSwitcher: View {
     @Environment(\.serverNavigation) private var navigation
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
-    @State private var failed = false
+    @State private var problem: ServerSwitchProblem?
     var includesCurrent = true
     var workspaces: WorkspaceSwitcherModel?
     var onWorkspaceChange: () -> Void = {}
@@ -46,7 +46,7 @@ struct ServerSwitcher: View {
                 ForEach(session.enrolledAccounts) { server in
                     let selected = session.account?.id == server.id
                     let rows = accounts.workspaceDirectory.rows(for: server)
-                    if !selected, workspaces != nil, let navigation, !rows.isEmpty {
+                    if !selected, server.status == .active, workspaces != nil, let navigation, !rows.isEmpty {
                         Section {
                             ForEach(rows) { row in
                                 Button {
@@ -87,10 +87,13 @@ struct ServerSwitcher: View {
                 .contentShape(Rectangle())
             }
             .disabled(session.isInTransition || session.isChangingServer || session.gate.isRenewingSignIn)
+            .accessibilityHint(
+                Text("Switching changes all windows. Only the selected server syncs.", tableName: "Servers")
+            )
             .accessibilityIdentifier("server-switcher")
             .alert(
-                Text("Couldn’t switch servers. Check your drafts and try again.", tableName: "Servers"),
-                isPresented: $failed
+                (problem ?? .unavailable).message,
+                isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })
             ) {}
         }
     }
@@ -98,10 +101,7 @@ struct ServerSwitcher: View {
     /// A menu section header can scroll out of sight or be skipped when moving by button.
     private func workspaceName(_ workspace: Workspace, on server: StoredAccount) -> Text {
         guard typeSize.isAccessibilitySize || voiceOver else { return WorkspaceText.name(of: workspace) }
-        let name =
-            workspace.usesTranslatedDefaultName
-            ? String(localized: "Personal", table: "Workspaces") : workspace.name
-        let row = ServerFavorites.shared.displayName(for: server) + " · " + name
+        let row = WorkspaceText.title(of: workspace, on: ServerFavorites.shared.displayName(for: server))
         if accounts?.session?.account?.id == server.id { return Text(verbatim: row) }
         return Text(verbatim: row + " · " + String(localized: "Last known counts", table: "Servers"))
     }
@@ -109,9 +109,9 @@ struct ServerSwitcher: View {
     private func serverButton(_ server: StoredAccount, selected: Bool, session: AccountSession) -> some View {
         Button {
             Task {
-                do {
+                do throws(ServerChangeError) {
                     try await session.switchServer(to: server.id)
-                } catch { failed = true }
+                } catch { problem = ServerSwitchProblem(error) }
             }
         } label: {
             Label {
@@ -216,6 +216,8 @@ struct ServerSettings: View {
 
 struct ServerSidebar: View {
     let workspaces: WorkspaceSwitcherModel
+    /// Where the window presents Combined Lists itself (``CombinedListsButton``).
+    var combinedLists: Binding<Bool>?
     var onWorkspaceChange: () -> Void = {}
 
     @Environment(\.serverAccounts) private var accounts
@@ -224,7 +226,7 @@ struct ServerSidebar: View {
     var body: some View {
         if let accounts, let session = accounts.session, session.enrolledAccounts.count > 1 {
             ServerSwitcher(workspaces: workspaces, onWorkspaceChange: onWorkspaceChange).selectionDisabled()
-            CombinedListsButton().selectionDisabled()
+            CombinedListsButton(presentation: combinedLists).selectionDisabled()
             ServerFavoritesSection(accounts: session.enrolledAccounts) { ref, workspace in
                 navigation?.open(.init(project: ref, workspace: workspace), accounts: accounts)
             }
@@ -235,6 +237,36 @@ struct ServerSidebar: View {
     }
 }
 
+/// Adding a project to the favorites or removing it: the sidebar's context menu and the Mac's
+/// Project menu. `nil` with one server, for an account without favorites, and in a window
+/// that does not show the open account.
+@MainActor
+struct ProjectPin {
+    private let session: AccountSession
+    private let account: StoredAccount
+    private let project: Project
+    private let workspace: WorkspaceID?
+
+    init?(_ project: Project, workspace: WorkspaceID?, owner: RouteOwner, accounts: AppAccounts?) {
+        guard let session = accounts?.session, let current = session.account, session.enrolledAccounts.count > 1,
+            owner == .account(current.id), ServerFavorites.shared.allowsFavorites(current),
+            session.contentExposure == .allowed
+        else { return nil }
+        self.session = session
+        account = current
+        self.project = project
+        self.workspace = workspace
+    }
+
+    var isPinned: Bool { ServerFavorites.shared.isFavorite(account: account, project: project.id) }
+
+    /// Does nothing once another account is open.
+    func toggle() {
+        guard session.account?.id == account.id else { return }
+        ServerFavorites.shared.toggle(account: account, project: project, workspace: workspace)
+    }
+}
+
 struct ProjectPinButton: View {
     @Environment(\.serverAccounts) private var accounts
     @Environment(\.routeOwner) private var owner
@@ -242,21 +274,13 @@ struct ProjectPinButton: View {
     let workspace: WorkspaceID?
 
     var body: some View {
-        if let session = accounts?.session, let current = session.account, session.enrolledAccounts.count > 1,
-            owner == .account(current.id), ServerFavorites.shared.allowsFavorites(current),
-            session.contentExposure == .allowed
-        {
-            let isPinned = ServerFavorites.shared.isFavorite(account: current, project: project.id)
+        if let pin = ProjectPin(project, workspace: workspace, owner: owner, accounts: accounts) {
+            let isPinned = pin.isPinned
             Button {
-                guard session.account?.id == current.id else { return }
-                ServerFavorites.shared.toggle(account: current, project: project, workspace: workspace)
+                pin.toggle()
             } label: {
                 Label {
-                    if isPinned {
-                        Text("Remove from Favorites", tableName: "Servers")
-                    } else {
-                        Text("Add to Favorites", tableName: "Servers")
-                    }
+                    Text(isPinned ? ServerFavoritesText.remove : ServerFavoritesText.add)
                 } icon: {
                     Image(systemName: isPinned ? "star.slash" : "star")
                 }

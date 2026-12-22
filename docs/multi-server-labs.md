@@ -19,6 +19,8 @@ After opening two ordinary accounts, open Projects and choose a workspace under 
 
 ### Combined lists
 
+Try a favorite, workspace or task shortcut while the current account has a draft that cannot be saved or a pending extension save. Resolve the specific problem in the alert and try again. A target that needs new credentials should ask for sign-in. A removed project or workspace should still report that it is unavailable.
+
 Use two accounts confirmed as unencrypted. Open each once on this build. Give A a personal workspace and a team workspace, and B a team workspace with the same ID as A’s. Make the titles distinguishable. Use Projects on iPhone or the sidebar on iPad and Mac.
 
 1. Choose Combined Lists. Check that All Workspaces shows three sources. Create a view containing just the two team workspaces. Compare Inbox, Today, Upcoming, Assigned to Me and a search with the individual lists. Each source shows its own count. Recurring tasks appear once in Upcoming. Device calendar events appear once per day outside the server groups, using the active account’s day start for Today and the next seven days.
@@ -36,6 +38,15 @@ The simulator tests `testCombinedResultOpensOnlyItsOwnTask` and `testCombinedCap
 Run `python3 scripts/qa/multi_server_loopback.py /path/to/verified/opentodo` from the repository root for the offline test. The launcher creates two disposable local servers with identical user and task IDs. It checks token isolation, local edits, reopening both databases, reconnecting in stages, revocation on A while B continues working, and renewal of A. It uses synthetic data and in-memory credentials. It does not cover a physical Watch, a system Keychain upgrade or mixed server versions.
 
 The test disconnects a client of A, saves through Quick Add and completes the task. An independent client of A must see nothing before reconnection and exactly one completed task after the first pull and the next one. The server log must contain one creation and one non-null completion. B's log must be unchanged. The separate iPhone simulator test `QuickAddTests.testOfflineQuickAddAndCompleteInInbox` covers the offline UI with fixtures. The simulator does not connect to the local servers.
+
+To exercise different server versions with the same task and user IDs, start with the older release. Only the second temporary database is upgraded.
+
+```sh
+python3 scripts/qa/multi_server_loopback.py /path/to/verified/opentodo-1.6.0 \
+    --second-binary /path/to/verified/opentodo-1.25.1
+```
+
+The test passed on macOS with two 1.6.0 servers, two 1.14.0 servers and a 1.6.0 / 1.25.1 pair. Both sign-ins must report the expected user and explicitly report encryption off. The test uses ordinary accounts. It does not check encrypted sync on the older releases. `OrdinaryAccountTests.blocked` covers an absent or malformed encryption flag separately and checks that the client sends no sync or search payload.
 
 ### Reauthentication and stale windows
 
@@ -61,11 +72,23 @@ The iPhone 18 Pro simulator shows the same two Team workspaces in the regular pi
 | --- | --- | --- |
 | ![Beta and Alpha with workspace counts](images/multi-server/workspaces-light.png) | ![Both groups in dark mode](images/multi-server/workspaces-dark.png) | ![The inactive Team button includes its server name](images/multi-server/workspaces-large-de.png) |
 
-Combined Lists uses one section per server and identifies each task by server and workspace. The disk icon marks an inactive account. The time is the last successful sync, so a local edit can be newer than that time.
+Combined Lists uses one section per server and identifies each task by server and workspace. Within each workspace, Today separates Overdue, Today and This Evening. Upcoming labels each day, including tasks listed by a deadline or start alone. These headings follow the day start of the account that supplies the rows. An inactive account has a Local copy label. Refresh reads the local databases again. Only the selected account syncs. The time is the last successful sync, so a local edit can be newer than that time.
 
 | Light | Dark | German, largest text |
 | --- | --- | --- |
 | ![All workspaces across two servers](images/multi-server/combined-light.png) | ![The combined Inbox in dark mode](images/multi-server/combined-dark.png) | ![The task and its source at the largest text size](images/multi-server/combined-large-de.png) |
+
+On iPhone 17e, the library card has only a deadline. Its day is still shown above the task on both servers.
+
+| Today | Upcoming, dark | Upcoming, largest text |
+| --- | --- | --- |
+| ![Overdue and today's tasks](images/multi-server/combined-today.png) | ![Deadline on two servers](images/multi-server/combined-upcoming.png) | ![Weekday and date wrap above the task](images/multi-server/combined-upcoming-large.png) |
+
+The Arabic iPhone and the iPad Pro tests open the Beta task from Alpha and check its title in the detail view. On iPad the test also checks the list beside it. Both servers use the same task ID.
+
+| Arabic, iPhone 18 Pro | iPad Pro, 13 inch |
+| --- | --- |
+| ![Right-to-left list with English task and server names](images/multi-server/combined-ar.png) | ![Combined Lists over the sidebar and Today on iPad](images/multi-server/combined-ipad.png) |
 
 When several workspaces are in view, the New Task menu pairs each workspace with its server. The two Team entries below lead to separate Inboxes.
 

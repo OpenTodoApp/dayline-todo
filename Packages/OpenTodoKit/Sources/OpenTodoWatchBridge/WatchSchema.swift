@@ -84,15 +84,7 @@ public struct WatchEnvelope: Hashable, Sendable {
     /// iPhone": ``TodaySnapshot/totalCount`` stays), then the oldest completed ones. The
     /// total count, the applied command IDs, the account and the day start are never cut.
     public static func snapshot(_ snapshot: TodaySnapshot) throws -> WatchEnvelope {
-        var snapshot = snapshot.withTitlesWithinWireLimit()
-        var body = try WatchMessageCoder.encode(snapshot)
-        while body.count > WatchSchema.maximumSnapshotBodyBytes, snapshot.dropOneItemForWire() {
-            body = try WatchMessageCoder.encode(snapshot)
-        }
-        guard body.count <= WatchSchema.maximumSnapshotBodyBytes else {
-            throw EncodingError.invalidValue(body.count, .init(codingPath: [], debugDescription: "Watch body limit"))
-        }
-        return WatchEnvelope(kind: .snapshot, body: body)
+        WatchEnvelope(kind: .snapshot, body: try snapshot.withTitlesWithinWireLimit().bodyWithinWireLimit())
     }
 
     public static func commands(_ commands: [WatchCommand]) throws -> WatchEnvelope {
@@ -214,6 +206,74 @@ extension TodaySnapshot {
             return day
         }
         return result
+    }
+
+    /// The encoded snapshot within `limit` bytes, with the fewest rows left out
+    /// (``dropOneItemForWire()``, in its order) that make it fit.
+    ///
+    /// How many that is, is found by leaving out 1, 2, 4, … more until it fits and then halving the
+    /// last stretch, not by encoding the snapshot again after each row: a full one (226 steps) is
+    /// encoded at most 16 times, and never more than once more than row by row.
+    ///
+    /// This finds the first step that fits because every step makes the JSON shorter. A step only
+    /// removes values, except that ``coveredThrough`` moves back with a row of the days ahead: a
+    /// row takes at least 56 bytes and its comma, one day at most 52 bytes more than another. So
+    /// only the first encoding can fail on a value.
+    ///
+    /// - Throws: what `encode` throws, or `EncodingError.invalidValue` with the size that is left
+    ///   when the snapshot is too large even without rows.
+    func bodyWithinWireLimit(
+        _ limit: Int = WatchSchema.maximumSnapshotBodyBytes,
+        encode: (TodaySnapshot) throws -> Data = { try WatchMessageCoder.encode($0) }
+    ) throws -> Data {
+        var tooLarge = self
+        var body = try encode(self)
+        guard body.count > limit else { return body }
+
+        // Doubling. `tooLarge` never fits; `body` is its encoding until one that fits is found.
+        var step = 1
+        var untested = 0
+        repeat {
+            var candidate = tooLarge
+            let dropped = candidate.dropItemsForWire(step)
+            guard dropped > 0 else {
+                throw EncodingError.invalidValue(
+                    body.count, .init(codingPath: [], debugDescription: "Watch body limit"))
+            }
+            body = try encode(candidate)
+            if body.count <= limit {
+                untested = dropped - 1
+            } else {
+                tooLarge = candidate
+                step *= 2
+            }
+        } while body.count > limit
+
+        // Halving. It is not known yet whether `tooLarge` fits with 1...`untested` rows less. With
+        // one more than that it does: `body`.
+        while untested > 0 {
+            let count = (untested + 1) / 2
+            var candidate = tooLarge
+            candidate.dropItemsForWire(count)
+            let candidateBody = try encode(candidate)
+            if candidateBody.count <= limit {
+                body = candidateBody
+                untested = count - 1
+            } else {
+                tooLarge = candidate
+                untested -= count
+            }
+        }
+        return body
+    }
+
+    /// Leaves out up to `count` rows, one after the other (``dropOneItemForWire()``). Returns how
+    /// many there were.
+    @discardableResult
+    private mutating func dropItemsForWire(_ count: Int) -> Int {
+        var dropped = 0
+        while dropped < count, dropOneItemForWire() { dropped += 1 }
+        return dropped
     }
 
     /// Leaves one row out to make the encoded snapshot smaller: one of the lists next to Today

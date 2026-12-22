@@ -186,18 +186,48 @@ public struct WatchLists: Hashable, Sendable, Codable {
 
     // MARK: Size
 
-    /// The lists within ``maximumBytes``: long titles shortened, then rows left out from the end
-    /// of the longest list. `nil` if even that is not enough.
-    func withinWireLimit() -> WatchLists? {
-        var result = self
-        for index in result.tasks.indices {
-            result.tasks[index].title = result.tasks[index].title.shortened(toBytes: WatchSchema.maximumTitleBytes)
+    /// The lists within `limit` bytes: long titles shortened, then rows left out from the end of
+    /// the longest list (``dropOneRow()``), no more than needed. `nil` if even that is not enough.
+    ///
+    /// Every row left out makes the JSON shorter, so the fewest rows to leave out are found by
+    /// halving, not by encoding the lists again after each row: five full lists (125 rows) are
+    /// encoded at most eight times.
+    ///
+    /// - Parameter size: the encoded size, `nil` when the lists cannot be encoded.
+    func withinWireLimit(
+        _ limit: Int = WatchLists.maximumBytes, size: (WatchLists) -> Int? = WatchLists.encodedSize
+    ) -> WatchLists? {
+        var whole = self
+        for index in whole.tasks.indices {
+            whole.tasks[index].title = whole.tasks[index].title.shortened(toBytes: WatchSchema.maximumTitleBytes)
         }
-        while let size = try? WatchMessageCoder.encode(result).count {
-            if size <= Self.maximumBytes { return result }
-            guard result.dropOneRow() else { return nil }
+        guard let wholeSize = size(whole) else { return nil }
+        if wholeSize <= limit { return whole }
+        var tooLarge = whole
+        var fitting: WatchLists?
+        // It is not known yet whether `tooLarge` fits with 1...`untested` rows less. With one more
+        // than that it does (`fitting`), or there are no more rows.
+        var untested = tooLarge.lists.reduce(0) { $0 + $1.rowCount }
+        while untested > 0 {
+            let count = (untested + 1) / 2
+            var candidate = tooLarge
+            for _ in 0..<count {
+                guard candidate.dropOneRow() else { return nil }
+            }
+            guard let bytes = size(candidate) else { return nil }
+            if bytes <= limit {
+                fitting = candidate
+                untested = count - 1
+            } else {
+                tooLarge = candidate
+                untested -= count
+            }
         }
-        return nil
+        return fitting
+    }
+
+    static func encodedSize(_ lists: WatchLists) -> Int? {
+        try? WatchMessageCoder.encode(lists).count
     }
 
     /// Leaves out the last row of the longest list; an open one then counts as "more on
