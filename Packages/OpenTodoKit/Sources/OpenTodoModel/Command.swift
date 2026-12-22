@@ -654,9 +654,11 @@ public enum CommandError: Error, Hashable, Sendable {
     case unsupported(TaskID, UnsupportedWrite)
     /// A completion made for an occurrence of a repeating task that the task as stored no
     /// longer stands on (``Command/missesOccurrence(of:)``, C-3): that occurrence was
-    /// completed, skipped or moved on since, here or elsewhere, or another completion of
-    /// it is still being sent. Nothing was written. The change the user asked for was
-    /// made or is no longer there to make, so a screen shows no failure for it.
+    /// completed, skipped or moved on since, here or elsewhere, or another completion or skip
+    /// of it is still being sent. Nothing was written. The change the user asked for was
+    /// made or is no longer there to make, so a screen shows no failure for it. A skip, and
+    /// Retry of an occurrence action that got no answer, are dropped the same way; an undo
+    /// that finds the series ended or moved since is refused with it (issue #10).
     case occurrenceMoved(TaskID)
 }
 

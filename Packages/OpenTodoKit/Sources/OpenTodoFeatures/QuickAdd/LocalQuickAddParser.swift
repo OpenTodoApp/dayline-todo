@@ -98,7 +98,8 @@ public struct LocalQuickAddParser: QuickAddDeviceReading {
                         hints.append(QuickAddHint(text: text, range: range, reason: .severalReferences))
                     }
                 case .missing:
-                    hints.append(QuickAddHint(text: text, range: range, reason: .noProject))
+                    // A `#` alone names nothing.
+                    if text.count > 1 { hints.append(QuickAddHint(text: text, range: range, reason: .noProject)) }
                 case let .ambiguous(names):
                     hints.append(QuickAddHint(text: text, range: range, reason: .severalProjects(names)))
                 }
@@ -128,7 +129,7 @@ public struct LocalQuickAddParser: QuickAddDeviceReading {
                 case let .matched(label):
                     add(.label(label.id, name: label.name), at: reference.range)
                 case .missing:
-                    hints.append(QuickAddHint(text: text, range: range, reason: .noLabel))
+                    if text.count > 1 { hints.append(QuickAddHint(text: text, range: range, reason: .noLabel)) }
                 case let .ambiguous(names):
                     hints.append(QuickAddHint(text: text, range: range, reason: .severalLabels(names)))
                 }
@@ -177,9 +178,10 @@ public struct LocalQuickAddParser: QuickAddDeviceReading {
 /// punctuation (so a leading emoji never matters). Per name, the first rule that finds a
 /// project decides: the whole name; the start of the name; the start of one of its words
 /// ("#sap" finds "Work SAP"); any part of the name, from three characters on. Exactly one
-/// project is a match; several are ambiguous and none is applied. `#A/B` names B inside A.
-/// A name of several words can be typed with its spaces ("#Paper Work"): the longest whole
-/// name that follows the `#` wins.
+/// project is a match; several are ambiguous and none is applied. `#A/B` names B inside A,
+/// `#/B` the top-level B. A whole name can be typed as it is written, with its spaces, emoji
+/// and punctuation ("#Paper Work", "#🚀 Launch", "#R&D"): the longest one that follows the `#`
+/// wins (``WholeName``).
 enum ProjectMatcher {
     enum Match: Hashable {
         case missing
@@ -188,56 +190,33 @@ enum ProjectMatcher {
         case matched(ProjectID)
     }
 
-    /// The reference that starts at `range` (a `#word`), extended over a whole project name
-    /// of several words when one follows.
+    /// The reference that starts at `range` (a `#word`), extended over the whole project name
+    /// when the line spells one out.
     static func reference(
         at range: Range<String.Index>, in line: String, projects: [Project]
     ) -> (range: Range<String.Index>, match: Match) {
-        var best: (end: String.Index, ids: [ProjectID], names: [String])?
-        for project in projects {
-            let words = project.name.split(whereSeparator: \.isWhitespace)
-            guard words.count > 1, let end = end(of: words, after: line.index(after: range.lowerBound), in: line),
-                end > range.upperBound
-            else { continue }
-            if let current = best, current.end > end { continue }
-            if let current = best, current.end == end {
-                best = (end, current.ids + [project.id], current.names + [project.name])
-            } else {
-                best = (end, [project.id], [project.name])
-            }
-        }
-        if let best {
-            let match: Match = best.ids.count == 1 ? .matched(best.ids[0]) : .ambiguous(Array(best.names.prefix(4)))
-            return (range.lowerBound..<best.end, match)
+        if let whole = WholeName.longest(of: projects.map(\.name), at: range, in: line) {
+            let found = whole.indices.map { projects[$0] }
+            let match: Match = found.count == 1 ? .matched(found[0].id) : .ambiguous(found.prefix(4).map(\.name))
+            return (range.lowerBound..<whole.end, match)
         }
         return (range, match(String(line[range].dropFirst()), in: projects))
     }
 
-    /// Where `words` end when the line spells them out from `start`, single words apart by
-    /// spaces, and ends or goes on with a space after them.
-    static func end(of words: [Substring], after start: String.Index, in line: String) -> String.Index? {
-        var index = start
-        for (position, word) in words.enumerated() {
-            if position > 0 {
-                let spaces = line[index...].prefix { $0 == " " || $0 == "\t" }
-                guard !spaces.isEmpty else { return nil }
-                index = spaces.endIndex
-            }
-            guard let end = line.index(index, offsetBy: word.count, limitedBy: line.endIndex),
-                folded(line[index..<end]) == folded(word)
-            else { return nil }
-            index = end
-        }
-        guard index == line.endIndex || line[index].isWhitespace else { return nil }
-        return index
-    }
-
     static func match(_ path: String, in projects: [Project]) -> Match {
+        var components = path.split(separator: "/", omittingEmptySubsequences: false)[...]
+        // "#/Home": the Home that is in no other project.
+        let isTopLevel = components.count > 1 && components.first?.isEmpty == true
+        if isTopLevel { components.removeFirst() }
         var parent: ProjectID?
-        for component in path.split(separator: "/", omittingEmptySubsequences: false) {
+        func isCandidate(_ project: Project) -> Bool {
+            if let parent { return project.parentID == parent }
+            return !isTopLevel || project.parentID == nil
+        }
+        for component in components {
             let name = normalized(component)
             guard !name.isEmpty else { return .missing }
-            let candidates = projects.filter { parent == nil || $0.parentID == parent }
+            let candidates = projects.filter(isCandidate)
                 .map { (project: $0, name: normalized($0.name)) }
                 .filter { !$0.name.isEmpty }
             let rules: [((project: Project, name: String)) -> Bool] = [
@@ -254,8 +233,10 @@ enum ProjectMatcher {
         return parent.map(Match.matched) ?? .missing
     }
 
+    /// Without case and accents; the apostrophe of smart punctuation is a plain one.
     static func folded(_ text: some StringProtocol) -> String {
         String(text).folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+            .replacingOccurrences(of: "’", with: "'")
     }
 
     static func normalized(_ name: some StringProtocol) -> String {
@@ -267,12 +248,79 @@ enum ProjectMatcher {
     }
 }
 
+/// A project's or label's whole name, spelled out after a `#` or `@`.
+///
+/// A `#word` ends at the first space, emoji or punctuation mark, but a name can hold all of
+/// them. So the names themselves are looked for in the line: as written, or without the emoji
+/// words around the others ("#Home Office" for "🏡 Home Office"), which must reach further than
+/// the `#word` to count. The longest one wins. Of two that end at the same place the one as
+/// written wins, so a suggestion chosen for "Work" never means "💼 Work".
+enum WholeName {
+    /// The names of `names` that follow the `#` or `@` at the start of `reference` in `line`.
+    /// - Returns: Where they end and their indices, several when they are written alike.
+    static func longest(
+        of names: [String], at reference: Range<String.Index>, in line: String
+    ) -> (end: String.Index, indices: [Int])? {
+        let start = line.index(after: reference.lowerBound)
+        var best: (end: String.Index, isAsWritten: Bool, indices: [Int])?
+        for (index, name) in names.enumerated() {
+            let words = name.split(whereSeparator: \.isWhitespace)
+            let found: (end: String.Index, isAsWritten: Bool)
+            if let end = end(of: words, after: start, in: line), end >= reference.upperBound {
+                found = (end, true)
+            } else if let end = end(of: plain(words), after: start, in: line), end > reference.upperBound {
+                found = (end, false)
+            } else {
+                continue
+            }
+            if let current = best, (current.end, current.isAsWritten) == found {
+                best?.indices.append(index)
+            } else if let current = best, current.end > found.end || (current.end == found.end && current.isAsWritten) {
+                continue
+            } else {
+                best = (found.end, found.isAsWritten, [index])
+            }
+        }
+        return best.map { ($0.end, $0.indices) }
+    }
+
+    /// `words` without the ones that have no letter or number, and without an emoji right
+    /// before the first letter.
+    private static func plain(_ words: [Substring]) -> [Substring] {
+        func isName(_ character: Character) -> Bool { character.isLetter || character.isNumber }
+        var plain = words.filter { $0.contains(where: isName) }
+        if let first = plain.first { plain[0] = first.drop { !isName($0) } }
+        return plain
+    }
+
+    /// Where `words` end when the line spells them out from `start`, single words apart by
+    /// spaces. After them the line ends or goes on with a space, or with a punctuation mark and
+    /// then a space ("#Paper Work, tomorrow").
+    private static func end(of words: [Substring], after start: String.Index, in line: String) -> String.Index? {
+        guard !words.isEmpty else { return nil }
+        var index = start
+        for (position, word) in words.enumerated() {
+            if position > 0 {
+                let spaces = line[index...].prefix { $0 == " " || $0 == "\t" }
+                guard !spaces.isEmpty else { return nil }
+                index = spaces.endIndex
+            }
+            guard let end = line.index(index, offsetBy: word.count, limitedBy: line.endIndex),
+                ProjectMatcher.folded(line[index..<end]) == ProjectMatcher.folded(word)
+            else { return nil }
+            index = end
+        }
+        let rest = line[index...].drop { ",.;:!?)".contains($0) }
+        return rest.first?.isWhitespace == false ? nil : index
+    }
+}
+
 /// How `@name` finds a label on the device, by the rules of ``ProjectMatcher``: the
 /// typed name and the label names are compared without case, accents, spaces and
 /// punctuation; the whole name, then the start of the name, then the start of one of its
 /// words, then any part from three characters on; the first rule that finds a label
 /// decides. Exactly one label is a match; several are ambiguous and none is applied. A
-/// name of several words can be typed with its spaces ("@Waiting for"). An unknown name
+/// whole name can be typed as it is written ("@Waiting for", ``WholeName``). An unknown name
 /// creates no label: its words stay in the title, with a hint.
 enum LabelMatcher {
     enum Match: Hashable {
@@ -282,29 +330,15 @@ enum LabelMatcher {
         case matched(TaskLabel)
     }
 
-    /// The reference that starts at `range` (an `@word`), extended over a whole label name
-    /// of several words when one follows.
+    /// The reference that starts at `range` (an `@word`), extended over the whole label name
+    /// when the line spells one out.
     static func reference(
         at range: Range<String.Index>, in line: String, labels: [TaskLabel]
     ) -> (range: Range<String.Index>, match: Match) {
-        var best: (end: String.Index, labels: [TaskLabel])?
-        for label in labels {
-            let words = label.name.split(whereSeparator: \.isWhitespace)
-            guard words.count > 1,
-                let end = ProjectMatcher.end(of: words, after: line.index(after: range.lowerBound), in: line),
-                end > range.upperBound
-            else { continue }
-            if let current = best, current.end > end { continue }
-            if let current = best, current.end == end {
-                best = (end, current.labels + [label])
-            } else {
-                best = (end, [label])
-            }
-        }
-        if let best {
-            let match: Match =
-                best.labels.count == 1 ? .matched(best.labels[0]) : .ambiguous(best.labels.prefix(4).map(\.name))
-            return (range.lowerBound..<best.end, match)
+        if let whole = WholeName.longest(of: labels.map(\.name), at: range, in: line) {
+            let found = whole.indices.map { labels[$0] }
+            let match: Match = found.count == 1 ? .matched(found[0]) : .ambiguous(found.prefix(4).map(\.name))
+            return (range.lowerBound..<whole.end, match)
         }
         return (range, match(String(line[range].dropFirst()), in: labels))
     }

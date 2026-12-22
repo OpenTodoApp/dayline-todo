@@ -138,7 +138,7 @@ struct CoalescingDraftStoreTests {
 
         #expect(await first.save())
         #expect(base.draft == nil, "A saved task leaves no draft behind")
-        #expect(base.saveCount == 1, "Only the removal was written")
+        #expect(base.saveCount == 2, "The draft as it was saved, in case the app ends then, and its removal")
     }
 }
 

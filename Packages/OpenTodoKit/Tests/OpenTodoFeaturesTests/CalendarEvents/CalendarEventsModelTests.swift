@@ -4,6 +4,65 @@ import OpenTodoModel
 import Testing
 @testable import OpenTodoFeatures
 
+/// Holds its answers until the test lets them go, and answers a cancelled read with nothing,
+/// as the app's EventKit source does.
+private actor HeldCalendarSource: CalendarEventSource {
+    private let currentAccess: CalendarAccess
+    private var isHeld = false
+    private var held: [CheckedContinuation<Void, Never>] = []
+    private(set) var requestCount = 0
+    /// The answers that wait.
+    var waiting: Int { held.count }
+
+    init(access: CalendarAccess = .fullAccess) {
+        currentAccess = access
+    }
+
+    func hold() { isHeld = true }
+
+    /// Lets the oldest answer go.
+    func releaseFirst() {
+        if !held.isEmpty { held.removeFirst().resume() }
+    }
+
+    /// Lets every answer go, also the later ones.
+    func release() {
+        isHeld = false
+        while !held.isEmpty { releaseFirst() }
+    }
+
+    private func pass() async {
+        if isHeld { await withCheckedContinuation { held.append($0) } }
+    }
+
+    func access() async -> CalendarAccess {
+        if currentAccess == .notDetermined { await pass() }
+        return currentAccess
+    }
+
+    func requestAccess() async -> CalendarAccess {
+        requestCount += 1
+        return currentAccess
+    }
+
+    func calendars() async -> [DeviceCalendar] {
+        await pass()
+        return Task.isCancelled ? [] : Fixtures.deviceCalendars()
+    }
+
+    func events(in interval: Range<Date>, calendarIDs: Set<String>) async -> [CalendarEvent] {
+        Task.isCancelled ? [] : Fixtures.calendarEvents(calendar: Fixtures.referenceCalendar)
+    }
+
+    nonisolated func changes() -> AsyncStream<Void> { AsyncStream { $0.finish() } }
+
+    /// Returns once `count` answers wait; `false` when they never do.
+    func waits(for count: Int) async -> Bool {
+        for _ in 0..<2000 where held.count < count { try? await Task.sleep(for: .milliseconds(5)) }
+        return held.count == count
+    }
+}
+
 /// Calendar events in Today and Upcoming (issue #322): opt-in, access asked only after
 /// the opt-in, the choice of calendars, and which days are read.
 @Suite("Calendar events")
@@ -13,7 +72,7 @@ struct CalendarEventsModelTests {
     var today: CalendarDay { CalendarDay(Fixtures.referenceDate, in: calendar) }
 
     func model(
-        _ source: FixtureCalendarEventSource,
+        _ source: any CalendarEventSource,
         store: InMemoryCalendarEventsPreferencesStore = InMemoryCalendarEventsPreferencesStore()
     ) -> CalendarEventsModel {
         CalendarEventsModel(store: store, source: source, now: { Fixtures.referenceDate })
@@ -205,6 +264,77 @@ struct CalendarEventsModelTests {
             try await Task.sleep(for: .milliseconds(10))
         }
         #expect(model.occurrences(on: today).isEmpty)
+    }
+
+    @Test("A view that goes away while its read runs leaves the events as they are")
+    func cancelledCaller() async throws {
+        let source = HeldCalendarSource()
+        let model = model(source, store: InMemoryCalendarEventsPreferencesStore(.init(isEnabled: true)))
+        await model.refresh()
+        await model.show(through: today, dayStartMinutes: 0, calendar: calendar)
+        #expect(model.occurrences(on: today).count == 4)
+
+        await source.hold()
+        let settings = Task { await model.refresh() }
+        try #require(await source.waits(for: 1))
+        settings.cancel()
+        await source.release()
+        await settings.value
+        #expect(model.status == .on(calendars: 4))
+        #expect(model.occurrences(on: today).count == 4)
+    }
+
+    @Test("A replaced read's caller waits for the newer one, also when that one's view goes away")
+    func replacedRead() async throws {
+        let source = HeldCalendarSource()
+        let model = model(source, store: InMemoryCalendarEventsPreferencesStore(.init(isEnabled: true)))
+        await model.refresh()
+        await source.hold()
+        let today = today
+        let list = Task {
+            await model.show(through: today, dayStartMinutes: 0, calendar: calendar)
+            return model.occurrences(on: today).count
+        }
+        try #require(await source.waits(for: 1))
+        let settings = Task { await model.refresh() }
+        try #require(await source.waits(for: 2))
+        settings.cancel()
+        await source.releaseFirst()
+        // The replaced read has ended; the list still has no events to go on with.
+        #expect(await staysTrue { model.loadedDays == nil })
+        await source.release()
+        #expect(await list.value == 4)
+        #expect(model.loadedDays == today...today)
+    }
+
+    @Test("Turned off before the access was read: the system's question never appears")
+    func turnedOffMeanwhile() async throws {
+        let source = HeldCalendarSource(access: .notDetermined)
+        let model = model(source)
+        await source.hold()
+        let turningOn = Task { await model.setEnabled(true) }
+        try #require(await source.waits(for: 1))
+        await model.setEnabled(false)
+        await source.release()
+        await turningOn.value
+        #expect(await source.requestCount == 0)
+        #expect(model.status == .off)
+    }
+
+    @Test("A list that went away before it asked reads nothing")
+    func cancelledBeforeAsking() async {
+        let source = source()
+        let model = model(source, store: InMemoryCalendarEventsPreferencesStore(.init(isEnabled: true)))
+        await model.refresh()
+        let today = today
+        await Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            await model.show(through: today, dayStartMinutes: 0, calendar: calendar)
+        }.value
+        #expect(source.reads.isEmpty)
+        #expect(model.loadedDays == nil)
+        await model.show(through: today, dayStartMinutes: 0, calendar: calendar)
+        #expect(model.loadedDays == today...today)
     }
 
     @Test("An empty list with events shows them instead of its empty state")

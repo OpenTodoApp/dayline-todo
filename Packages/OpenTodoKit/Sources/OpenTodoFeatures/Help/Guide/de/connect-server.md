@@ -31,6 +31,8 @@ Dayline erkennt den Schutz und fragt, wie du Zugang bekommst. **Im Browser fortf
 
 Wähle unter **Einstellungen** › **Konto & Server** „Server hinzufügen“ und melde dich genauso an. Ein Serverwechsel gilt für alle Fenster. Nur der ausgewählte Server wird synchronisiert. Noch nicht synchronisierte Aufgaben bleiben bei ihrem Server und werden gesendet, sobald du ihn wieder auswählst.
 
+Nur der ausgewählte Server kann dich benachrichtigen. Erinnerungen der anderen Server pausieren. Wählst du einen Server wieder aus, laufen seine noch ausstehenden Erinnerungen weiter, auch auf später verschobene. Abgelaufene bleiben stumm.
+
 Du kannst jedem Server einen eigenen Namen geben. Diese Namen bleiben auf diesem Gerät und ändern nichts auf dem Server.
 
 ## Abmelden

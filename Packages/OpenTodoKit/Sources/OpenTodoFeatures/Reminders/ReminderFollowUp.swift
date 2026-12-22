@@ -61,7 +61,7 @@ public struct ReminderFollowUpRequest: Hashable, Sendable {
         case .needsConnection: self.init(.needsConnection, task: task, showsTitles: showsTitles, account: account)
         case .occurrenceMoved: self.init(.occurrenceMoved, task: task, showsTitles: showsTitles, account: account)
         case .notReminder, .signedOut, .accountUnavailable, .otherAccount, .taskGone, .cannotComplete, .notStored,
-            .cannotMove:
+            .cannotMove, .reminderChanged:
             return nil
         }
     }

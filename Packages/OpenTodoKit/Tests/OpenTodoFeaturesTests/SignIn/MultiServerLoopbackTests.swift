@@ -33,6 +33,8 @@ struct MultiServerLoopbackTests {
 
         let user: String
         let task: String
+        let series: String?
+        let relativeSeries: String?
         let title: String
         let a: Server
         let b: Server
@@ -47,6 +49,8 @@ struct MultiServerLoopbackTests {
             var offline: Set<Int> = []
             var refused: [Int: Int] = [:]
             var misrouted = 0
+            var loseNextCompletion = false
+            var sentCompletions = 0
         }
 
         private let network: any HTTPTransport
@@ -64,6 +68,8 @@ struct MultiServerLoopbackTests {
         /// A failed expectation must not print the tokens in `allowed`.
         var customMirror: Mirror { Mirror(self, children: [:]) }
         var misrouted: Int { state.withLock { $0.misrouted } }
+        var sentCompletions: Int { state.withLock { $0.sentCompletions } }
+        func loseNextCompletion() { state.withLock { $0.loseNextCompletion = true } }
         func refused(_ server: Fixture.Server) -> Int { state.withLock { $0.refused[server.port] ?? 0 } }
         func disconnect(_ server: Fixture.Server) { state.withLock { _ = $0.offline.insert(server.port) } }
         func connect(_ server: Fixture.Server) { state.withLock { _ = $0.offline.remove(server.port) } }
@@ -82,7 +88,18 @@ struct MultiServerLoopbackTests {
                 return true
             }
             if isOffline { throw URLError(.notConnectedToInternet) }
-            return try await network.send(request)
+            let reply = try await network.send(request)
+            if request.url.path.contains("/occurrences/"), request.url.path.hasSuffix("/complete") {
+                let drop = state.withLock { state in
+                    state.sentCompletions += 1
+                    guard state.loseNextCompletion else { return false }
+                    state.loseNextCompletion = false
+                    state.offline.insert(port)
+                    return true
+                }
+                if drop { throw URLError(.networkConnectionLost) }
+            }
+            return reply
         }
     }
 
@@ -118,6 +135,7 @@ struct MultiServerLoopbackTests {
         let directory: URL
         let credentials = InMemoryCredentialStore()
         let network: LoopbackTransport
+        var calendar: Calendar?
 
         /// A launch: the account list is read from its file.
         func launch() -> AccountManager {
@@ -137,7 +155,7 @@ struct MultiServerLoopbackTests {
             let store = try LiveRepository.openStore(at: #require(manager.databaseURL(for: id)))
             let repository = LiveRepository(
                 store: store, client: client.requiringOrdinaryAccount(userID: user),
-                options: LiveRepository.Options(autoSync: false), userID: UserID(user))
+                calendar: calendar, options: LiveRepository.Options(autoSync: false), userID: UserID(user))
             return Opened(store: store, repository: repository)
         }
     }
@@ -257,9 +275,75 @@ struct MultiServerLoopbackTests {
         try #require(completions.count == 1)
         try #require(served.filter { $0.field == "title" && $0.value == .string(title) }.count == 1)
         try #require(Set(served.map(\.id)).count == served.count)
+        if let series = fixture.series {
+            try await recoverOccurrence(
+                TaskID(series), phone: phone, mac: mac, network: network, server: server, audit: auditA)
+            try await afterCompletion(TaskID(#require(fixture.relativeSeries)), phone: phone, mac: mac)
+        }
         try #require(try await log(auditB) == beforeB)
         try #require(macNetwork.misrouted == 0)
         try await mac.close()
+    }
+
+    private static func calendar(in zone: String) throws -> Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: zone))
+        return calendar
+    }
+
+    /// The phone is one calendar day behind server A. Dayline must follow the server's
+    /// date even when it is earlier than the original due date.
+    private func afterCompletion(_ id: TaskID, phone: Opened, mac: Opened) async throws {
+        let original = CalendarDay(year: 2031, month: 3, day: 20)
+        let device = try Self.calendar(in: "Pacific/Honolulu")
+        let server = try Self.calendar(in: "Pacific/Kiritimati")
+        for kind in [OccurrenceAction.Kind.skip, .complete] {
+            let at = Date()
+            let today = CalendarDay(at, in: server)
+            try #require(today == CalendarDay(at, in: device).adding(days: 1))
+            let action = OccurrenceAction(kind: kind, seriesID: id, date: original, at: at)
+            try await phone.repository.actOnOccurrence(action)
+            // The server might have crossed midnight during the request.
+            let expected = [today, CalendarDay(Date(), in: server)].map { Due.allDay($0.adding(days: 2)) }
+            let due = try #require(try await phone.repository.currentTask(id)?.due)
+            try #require(expected.contains(due))
+            try #require(await mac.sync().outcome == .completed)
+            try #require(try await mac.repository.currentTask(id)?.due == due)
+            try await phone.repository.undo(action.id)
+            try #require(await phone.sync().outcome == .completed)
+            try #require(await mac.sync().outcome == .completed)
+            try #require(try await mac.repository.currentTask(id)?.due == .allDay(original))
+        }
+    }
+
+    /// The phone loses the reply after the server commits. Only the Mac sees the result
+    /// until the phone retries the very same command.
+    private func recoverOccurrence(
+        _ id: TaskID, phone: Opened, mac: Opened, network: LoopbackTransport,
+        server: Fixture.Server, audit: OpenTodoClient
+    ) async throws {
+        let day = CalendarDay(year: 2031, month: 3, day: 20)
+        let next = CalendarDay(year: 2032, month: 3, day: 20)
+        let dates = try await audit.seriesOccurrences(of: id, from: day.adding(days: 1), to: next)
+        try #require(dates.occurrences.contains { $0.seriesID == id && $0.isProjected && $0.date == next })
+        let action = OccurrenceAction(kind: .complete, seriesID: id, date: day, at: Date())
+        network.loseNextCompletion()
+        await #expect(throws: AppError.self) { try await phone.repository.actOnOccurrence(action) }
+        try #require(network.sentCompletions == 1)
+        try #require(try await phone.repository.currentTask(id)?.due == .allDay(day))
+        try #require(await mac.sync().outcome == .completed)
+        try #require(try await mac.repository.currentTask(id)?.due == .allDay(next))
+        let committed = try await log(audit)
+        network.connect(server)
+        try await phone.repository.actOnOccurrence(action)
+        try #require(network.sentCompletions == 1)
+        try #require(try await log(audit) == committed)
+        try #require(try await phone.repository.currentTask(id)?.due == .allDay(next))
+        try await phone.repository.undo(action.id)
+        try #require(await phone.sync().outcome == .completed)
+        try #require(try await phone.queue().isEmpty)
+        try #require(await mac.sync().outcome == .completed)
+        try #require(try await mac.repository.currentTask(id)?.due == .allDay(day))
     }
 
     @Test("Two accounts with identical IDs keep their queues, writes and credentials on their own server")
@@ -276,7 +360,10 @@ struct MultiServerLoopbackTests {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
         defer { try? FileManager.default.removeItem(at: directory) }
         let network = LoopbackTransport(direct, servers: [serverA, serverB])
-        let profile = Profile(directory: directory, network: network)
+        var profile = Profile(directory: directory, network: network)
+        if fixture.series != nil {
+            profile.calendar = try Self.calendar(in: "Pacific/Honolulu")
+        }
 
         // The servers share the user, but not the credentials.
         await #expect(throws: AppError.unauthorized) {
@@ -442,7 +529,8 @@ struct MultiServerLoopbackTests {
         try await openA.close()
         try await openB.close()
         // The launcher distinguishes success from a skipped suite or a filter matching no tests.
-        try Data("passed".utf8).write(to: file.appendingPathExtension("result"))
+        let result = fixture.series == nil ? "passed" : "passed-with-server-dates"
+        try Data(result.utf8).write(to: file.appendingPathExtension("result"))
     }
 }
 #endif

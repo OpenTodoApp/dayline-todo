@@ -6850,102 +6850,102 @@
         }
       }
     },
-    "Switching changes all windows. Only the selected server syncs." : {
+    "Switching changes all windows. Only the selected server syncs and can notify you." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يسري التبديل على كل النوافذ. تتم مزامنة الخادم المحدد فقط."
+            "value" : "يسري التبديل على كل النوافذ. تتم مزامنة الخادم المحدد فقط، وهو وحده يمكنه إرسال الإشعارات إليك."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Wechsel gilt für alle Fenster. Nur der ausgewählte Server wird synchronisiert."
+            "value" : "Ein Wechsel gilt für alle Fenster. Nur der ausgewählte Server wird synchronisiert und kann dich benachrichtigen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Switching changes all windows. Only the selected server syncs."
+            "value" : "Switching changes all windows. Only the selected server syncs and can notify you."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El cambio se aplica a todas las ventanas. Solo se sincroniza el servidor seleccionado."
+            "value" : "El cambio se aplica a todas las ventanas. Solo el servidor seleccionado se sincroniza y puede enviarte notificaciones."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le changement s’applique à toutes les fenêtres. Seul le serveur sélectionné se synchronise."
+            "value" : "Le changement s’applique à toutes les fenêtres. Seul le serveur sélectionné se synchronise et peut vous envoyer des notifications."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "सर्वर बदलने पर सभी विंडो बदल जाती हैं। केवल चुना गया सर्वर सिंक होता है।"
+            "value" : "सर्वर बदलने पर सभी विंडो बदल जाती हैं। केवल चुना गया सर्वर सिंक होता है और आपको सूचनाएँ भेज सकता है।"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il cambio vale per tutte le finestre. Si sincronizza solo il server selezionato."
+            "value" : "Il cambio vale per tutte le finestre. Solo il server selezionato si sincronizza e può inviarti notifiche."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "切り替えはすべてのウインドウに反映されます。同期されるのは選択中のサーバだけです。"
+            "value" : "切り替えはすべてのウインドウに反映されます。同期と通知の対象になるのは選択中のサーバだけです。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "전환하면 모든 윈도우에 적용됩니다. 선택한 서버만 동기화됩니다."
+            "value" : "전환하면 모든 윈도우에 적용됩니다. 선택한 서버만 동기화되고 알림을 보낼 수 있습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wisselen geldt voor alle vensters. Alleen de geselecteerde server synchroniseert."
+            "value" : "Wisselen geldt voor alle vensters. Alleen de geselecteerde server synchroniseert en kan je meldingen sturen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zmiana obejmuje wszystkie okna. Synchronizuje się tylko wybrany serwer."
+            "value" : "Zmiana obejmuje wszystkie okna. Tylko wybrany serwer się synchronizuje i może wysyłać powiadomienia."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A troca vale para todas as janelas. Só o servidor selecionado é sincronizado."
+            "value" : "A troca vale para todas as janelas. Só o servidor selecionado é sincronizado e pode enviar notificações."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Смена сервера действует для всех окон. Синхронизируется только выбранный сервер."
+            "value" : "Смена сервера действует для всех окон. Только выбранный сервер синхронизируется и может присылать уведомления."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Değişiklik tüm pencerelere uygulanır. Yalnızca seçili sunucu eşzamanlanır."
+            "value" : "Değişiklik tüm pencerelere uygulanır. Yalnızca seçili sunucu eşzamanlanır ve size bildirim gönderebilir."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "切换会影响所有窗口。只有所选服务器会同步。"
+            "value" : "切换会影响所有窗口。只有所选服务器会同步并可向你发送通知。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "切換會套用到所有視窗。只有所選的伺服器會同步。"
+            "value" : "切換會套用到所有視窗。只有所選的伺服器會同步並可向你傳送通知。"
           }
         }
       }

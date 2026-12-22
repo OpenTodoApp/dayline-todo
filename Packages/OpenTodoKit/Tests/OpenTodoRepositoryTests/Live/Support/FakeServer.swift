@@ -66,11 +66,20 @@ final class FakeServer: HTTPTransport {
         /// Occurrence actions (issue #221): the dates each series' rule produces after its
         /// current one, by series ID, in place of the server's planning.
         var occurrenceDates: [String: [CalendarDay]] = [:]
+        /// The server's local date, from which a rule `every N days after completion` counts,
+        /// whatever date the device has (issue #10).
+        var serverToday = CalendarDay(year: 2026, month: 3, day: 11)
+        /// By series ID, the piece that continues a split series and its dates, which a read
+        /// of the series' dates lists after the series' own (issue #10).
+        var continuingPieces: [String: (piece: String, dates: [CalendarDay])] = [:]
         /// The next n occurrence actions are applied, but the answer is lost (timeout).
         var dropOccurrenceResponses = 0
         /// With a lost answer, the network goes offline too, so the client's own retries
         /// fail and the action ends without an answer (issue #223).
         var offlineAfterLostOccurrence = false
+        /// With an occurrence action refused because of its date or its ended series, the
+        /// network goes offline too, so the pull after the refusal fails (issue #10).
+        var offlineAfterRefusedOccurrence = false
         /// Refuses every occurrence action with this status and error code, as OpenTodo
         /// refuses a viewer of a shared project (`403 forbidden`, upstream docs/api.md
         /// v1.15.0, "Acting on one occurrence").
@@ -344,9 +353,10 @@ final class FakeServer: HTTPTransport {
     /// place of the rule: the current occurrence is the series' due date; a completion
     /// writes the record `occ-<series>-<date>` (upstream derives its ID from the series and
     /// the date) and moves the series' due, deadline and start date to the next date, or
-    /// completes the series at its end; a skip only moves the series. The ops are stamped
-    /// with the device `server:boot` and a clock after every stored op, and logged like a
-    /// sync write. Answers the record, or the series.
+    /// completes the series at its end; a skip only moves the series. A rule
+    /// `every N days after completion` moves it to ``State/serverToday`` plus N instead. The
+    /// ops are stamped with the device `server:boot` and a clock after every stored op, and
+    /// logged like a sync write. Answers the record, or the series.
     private func occurrenceAction(_ request: HTTPRequest, series id: String, date: String, kind: String) throws
         -> HTTPResponse
     {
@@ -369,7 +379,8 @@ final class FakeServer: HTTPTransport {
             guard let series = state.registers["task"]?[id], (series["deleted_at"]?.value ?? .null) == .null else {
                 return (404, "not_found")
             }
-            guard case .string? = series["recurrence"]?.value, (series["completed_at"]?.value ?? .null) == .null
+            guard case let .string(rule)? = series["recurrence"]?.value,
+                (series["completed_at"]?.value ?? .null) == .null
             else { return (400, "not_recurring") }
             guard case let .object(due)? = series["due"]?.value, case let .string(dueDate)? = due["date"],
                 let stored = CalendarDay(dueDate)
@@ -379,7 +390,8 @@ final class FakeServer: HTTPTransport {
             let taken = Self.records(of: id, in: state).map(\.date)
             let free = (state.occurrenceDates[id] ?? []).filter { $0 > stored && !taken.contains($0) }
             guard (taken.contains(stored) ? free.first : stored) == day else { return (400, "not_an_occurrence") }
-            let next = free.first { $0 > day }
+            let next =
+                Self.daysAfterCompletion(rule).map { state.serverToday.adding(days: $0) } ?? free.first { $0 > day }
             if kind == "skip", next == nil { return (400, "not_an_occurrence") }
             let ts = max(state.serverTime, (state.log.map(\.ts).max() ?? 0) + 1)
             let completedAt = JSONValue.number(Double(at ?? state.serverTime))
@@ -425,7 +437,13 @@ final class FakeServer: HTTPTransport {
             state.occurrenceAnswer = answer
             return nil
         }
-        if let outcome { return refuse(outcome.status, outcome.code) }
+        if let outcome {
+            state.withLock { state in
+                guard state.offlineAfterRefusedOccurrence, outcome.status == 400 else { return }
+                state.network = .offline
+            }
+            return refuse(outcome.status, outcome.code)
+        }
         let (answer, drop) = state.withLock { state -> (String, Bool) in
             let drop = state.dropOccurrenceResponses > 0
             if drop { state.dropOccurrenceResponses -= 1 }
@@ -436,6 +454,13 @@ final class FakeServer: HTTPTransport {
         var fields = entity("task", answer) ?? [:]
         fields["id"] = .string(answer)
         return json(request, String(decoding: try JSONEncoder().encode(fields), as: UTF8.self))
+    }
+
+    /// N of a rule `every N days after completion`, or `nil` for every other rule.
+    private static func daysAfterCompletion(_ rule: String) -> Int? {
+        let words = rule.split(separator: " ")
+        guard words.count == 5, words[0] == "every", words[2...] == ["days", "after", "completion"] else { return nil }
+        return Int(words[1])
     }
 
     /// The live records of `series` with the date each stands for (`occurrence_date`, or
@@ -460,10 +485,11 @@ final class FakeServer: HTTPTransport {
     }
 
     /// `GET /api/v1/tasks/{id}/occurrences?from=…&to=…` (issue #223), as upstream
-    /// internal/httpapi/occurrences.go v1.15.0 answers it for a series that was never split,
-    /// with the dates of ``State/occurrenceDates`` in place of the rule: the due date as
-    /// `current` unless a record makes it an exception, the scripted dates after it as
-    /// `projected` except those with a record, and the records by the date they stand for.
+    /// internal/httpapi/occurrences.go v1.15.0 answers it, with the dates of
+    /// ``State/occurrenceDates`` in place of the rule: the due date as `current` unless a
+    /// record makes it an exception, the scripted dates after it as `projected` except those
+    /// with a record, the records by the date they stand for, and past a split the dates of
+    /// ``State/continuingPieces`` with that piece's `series_id`.
     private func occurrences(_ request: HTTPRequest, series id: String) throws -> HTTPResponse {
         let items = URLComponents(url: request.url, resolvingAgainstBaseURL: false)?.queryItems ?? []
         let query = Dictionary(items.map { ($0.name, $0.value ?? "") }, uniquingKeysWith: { first, _ in first })
@@ -482,14 +508,15 @@ final class FakeServer: HTTPTransport {
             else { return (400, #"{"error":{"code":"invalid_input","message":"m"}}"#) }
             let records = Self.records(of: id, in: state)
             let taken = Set(records.map(\.date))
-            var list: [(CalendarDay, String)] = []
-            if !taken.contains(stored) { list.append((stored, "current")) }
+            var list: [(CalendarDay, String, String)] = []
+            if !taken.contains(stored) { list.append((stored, "current", id)) }
             for day in state.occurrenceDates[id] ?? [] where day > stored && !taken.contains(day) {
-                list.append((day, "projected"))
+                list.append((day, "projected", id))
             }
-            list += records.map { ($0.date, $0.state) }
-            let entries = list.filter { $0.0 >= from && $0.0 <= to }.sorted { $0.0 < $1.0 }.map { day, state in
-                "{\"date\":\"\(day)\",\"state\":\"\(state)\",\"series_id\":\"\(id)\"}"
+            list += records.map { ($0.date, $0.state, id) }
+            if let next = state.continuingPieces[id] { list += next.dates.map { ($0, "projected", next.piece) } }
+            let entries = list.filter { $0.0 >= from && $0.0 <= to }.sorted { $0.0 < $1.0 }.map { day, state, series in
+                "{\"date\":\"\(day)\",\"state\":\"\(state)\",\"series_id\":\"\(series)\"}"
             }
             let body =
                 "{\"series_id\":\"\(id)\",\"rule\":\"\(rule)\",\"capped\":false,\"occurrences\":["

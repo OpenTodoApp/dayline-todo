@@ -1,4 +1,5 @@
 import Foundation
+import OpenTodoCredentials
 import OpenTodoModel
 import Synchronization
 import Testing
@@ -469,6 +470,126 @@ struct ReminderCoordinatorTests {
         await coordinator.rescheduleNow()
         #expect(center.snoozes.isEmpty)
         #expect(center.pendingRequests.map(\.reminderID) == ["a", "b"])
+    }
+
+    /// The notification of reminder "r" of task "t", which fired five minutes ago, snoozed.
+    private func snoozed(
+        until: Date = reminderNow.adding(minutes: 60), account: AccountID? = nil
+    ) -> SnoozedReminderRequest {
+        SnoozedReminderRequest(
+            reminder: ReminderNotificationRequest(
+                reminderID: "r", taskID: "t", fireAt: reminderNow.adding(minutes: -5), title: nil, accountID: account),
+            fireAt: until)
+    }
+
+    /// The new firing is a notification of its own, so a snooze of the old one came on top of
+    /// it (issue #44). A closed account's snoozes were dropped for these changes already.
+    @Test(
+        "A reminder that moved, was dismissed or is on another task takes its pending snooze along",
+        arguments: [
+            (timeReminder("r", task: "t", fireAt: reminderNow.adding(minutes: 60)), 1),
+            (timeReminder("r", task: "t", fireAt: reminderNow.adding(minutes: -60)), 0),
+            (timeReminder("r", task: "t", fireAt: reminderNow.adding(minutes: -5), dismissedAt: reminderNow), 0),
+            (timeReminder("r", task: "u", fireAt: reminderNow.adding(minutes: -5)), 0),
+        ])
+    func changedReminderEndsItsSnooze(_ change: Reminder, reminds: Int) async {
+        let (coordinator, center) = make()
+        let source = FakeReminderSource(snapshot("t", [("r", -5)]))
+        coordinator.follow(source)
+        await coordinator.waitUntilIdle()
+        await center.addSnooze(snoozed())
+        await coordinator.rescheduleNow(reconcileSince: .now)
+        #expect(center.snoozes == [snoozed()], "Its reminder has fired and is as it was")
+
+        source.set(ReminderSnapshot(tasks: [reminderTask("t"), reminderTask("u")], reminders: [change]))
+        #expect(await eventually { center.snoozes.isEmpty })
+        await coordinator.waitUntilIdle()
+        #expect(center.pendingRequests.count == reminds)
+    }
+
+    @Test("A deleted reminder ends its snooze although the task is open; an unreadable task keeps it")
+    func deletedReminderEndsItsSnooze() async {
+        let (coordinator, center) = make()
+        let source = FakeReminderSource(snapshot("t", [("r", -5)]))
+        coordinator.follow(source)
+        await coordinator.waitUntilIdle()
+        await center.addSnooze(snoozed())
+
+        source.set(ReminderSnapshot())
+        await coordinator.rescheduleNow()
+        #expect(center.snoozes == [snoozed()], "Nothing says that the reminder is gone")
+
+        source.readForSnooze("t", isOpen: true)
+        source.set(ReminderSnapshot())
+        await coordinator.rescheduleNow()
+        #expect(center.snoozes.isEmpty)
+    }
+
+    @Test("A pending snooze shows the task as it is now, and the buttons of the time it shows again")
+    func snoozeFollowsData() async throws {
+        var berlin = Calendar(identifier: .gregorian)
+        berlin.timeZone = try #require(TimeZone(identifier: "Europe/Berlin"))
+        let tomorrow = CalendarDay(year: 2026, month: 12, day: 9)
+        // Due tomorrow at 14:30 and reminded 28 hours ahead, half an hour ago.
+        func data(_ title: String) -> ReminderSnapshot {
+            var task = reminderTask("t", title: title)
+            task.due = .floating(tomorrow, hour: 14, minute: 30)
+            let reminder = timeReminder(
+                "r", task: "t", kind: .relative, fireAt: reminderNow.adding(minutes: -30), offset: -28 * 60)
+            return ReminderSnapshot(tasks: [task], reminders: [reminder])
+        }
+        let (coordinator, center) = make()
+        coordinator.settings.setShowsTitles(true)
+        let source = FakeReminderSource(data("Buy milk"), moves: ReminderMovePolicy(calendar: berlin))
+        coordinator.follow(source)
+        await coordinator.waitUntilIdle()
+        let shown = ReminderNotificationRequest(
+            reminderID: "r", taskID: "t", fireAt: reminderNow.adding(minutes: -30), title: "Buy milk",
+            due: .floating(tomorrow, hour: 14, minute: 30), project: .inbox)
+        let morning = ReminderSnoozeChoice.tomorrowMorning.fireDate(after: reminderNow, calendar: berlin)
+        await center.addSnooze(SnoozedReminderRequest(reminder: shown, fireAt: morning))
+        await coordinator.rescheduleNow(reconcileSince: .now)
+        #expect(center.snoozes.map(\.fireAt) == [morning])
+        #expect(center.snoozes.map(\.reminder.category) == [.reminderWithMove], "Due today by then")
+
+        source.set(data("Buy oat milk"))
+        #expect(await eventually { center.snoozes.map(\.reminder.title) == ["Buy oat milk"] })
+        #expect(center.snoozes.map(\.fireAt) == [morning])
+
+        // As it should be: the next plan leaves it alone.
+        await coordinator.waitUntilIdle()
+        let before = center.calls
+        coordinator.appBecameActive()
+        await coordinator.waitUntilIdle()
+        #expect(center.calls.dropFirst(before.count).allSatisfy { $0 == "pending" })
+    }
+
+    @Test("A pending snooze of another account than the open one is removed")
+    func foreignSnooze() async {
+        let (coordinator, center) = make()
+        let (a, b) = (AccountID(rawValue: "account-a"), AccountID(rawValue: "account-b"))
+        coordinator.follow(FakeReminderSource(snapshot("t", [("r", -5)])), account: b)
+        await coordinator.waitUntilIdle()
+        for account in [a, nil] {
+            await center.addSnooze(snoozed(account: account))
+            await coordinator.rescheduleNow(reconcileSince: .now)
+            #expect(center.snoozes.isEmpty)
+        }
+        await center.addSnooze(snoozed(account: b))
+        await coordinator.rescheduleNow(reconcileSince: .now)
+        #expect(center.snoozes.map(\.reminder.accountID) == [b])
+    }
+
+    @Test("A snooze whose time has come is not written again: it would show twice")
+    func snoozeAboutToShow() async {
+        let (coordinator, center) = make()
+        coordinator.follow(FakeReminderSource(snapshot("t", [("r", -5)])))
+        await coordinator.waitUntilIdle()
+        await center.addSnooze(snoozed(until: reminderNow))
+        let before = center.calls
+        coordinator.textFormatChanged()
+        await coordinator.waitUntilIdle()
+        #expect(!center.calls.dropFirst(before.count).contains { $0.hasPrefix("addSnooze") })
     }
 
     @Test("Switching accounts while reading discards the old schedule")

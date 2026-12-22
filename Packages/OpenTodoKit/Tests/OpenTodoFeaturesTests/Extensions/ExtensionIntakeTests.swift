@@ -91,6 +91,31 @@ struct ExtensionIntakeTests {
             "The task's own completion carries the queued ID")
     }
 
+    @Test("Across midnight a widget tap keeps its time and never completes the next occurrence")
+    func overnightCompletion() async throws {
+        let folders = Folders()
+        defer { folders.cleanUp() }
+        let calendar = Fixtures.referenceCalendar
+        let midnight = calendar.startOfDay(for: now)
+        let tap = midnight.addingTimeInterval(-1)
+        let due = Due.allDay(CalendarDay(midnight, in: calendar))
+        var series = TaskItem(id: "series", title: "Water plants", due: due, createdAt: tap.addingTimeInterval(-60))
+        series.serverFacts.recurrence = "every day"
+        let repository = makeIntakeRepository(extra: [series])
+        let stale = complete(series.id, at: tap)
+        let ordinary = complete(T.callPlumber.en, at: tap)
+        try folders.container.enqueue(stale)
+        try folders.container.enqueue(ordinary)
+
+        let report = await intake(folders, repository).takeIn()
+        #expect(report.dropped == [stale.id])
+        #expect(report.stored == [ordinary.id])
+        #expect(try await repository.currentTask(T.callPlumber.en)?.completedAt == tap)
+        let unchanged = try #require(try await repository.currentTask(series.id))
+        #expect(!unchanged.isCompleted && unchanged.due == due)
+        #expect(folders.container.queuedCommands().isEmpty)
+    }
+
     @Test("A shared text becomes an Inbox task with its notes")
     func creation() async throws {
         let folders = Folders()

@@ -17,8 +17,14 @@ final class LastRead<Value: Sendable>: Sendable {
 
     /// Reads `store` in a read transaction of its own.
     func callAsFunction(_ store: any LocalStore) async -> Value {
-        guard let read = try? await store.read(body) else { return value.withLock { $0 } }
+        await reading(store).value
+    }
+
+    /// The fallback is suitable for display. Only a successful read can justify removing
+    /// cached files on the strength of an entry being absent.
+    func reading(_ store: any LocalStore) async -> (value: Value, succeeded: Bool) {
+        guard let read = try? await store.read(body) else { return (value.withLock { $0 }, false) }
         value.withLock { $0 = read }
-        return read
+        return (read, true)
     }
 }

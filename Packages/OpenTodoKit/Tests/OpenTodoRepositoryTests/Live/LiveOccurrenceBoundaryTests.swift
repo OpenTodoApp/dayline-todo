@@ -2,8 +2,8 @@ import Foundation
 import OpenTodoAPI
 import OpenTodoFixtures
 import OpenTodoModel
-import OpenTodoRepository
 import Testing
+@testable import OpenTodoRepository
 
 @Suite("Occurrence identity at calendar boundaries")
 struct LiveOccurrenceBoundaryTests {
@@ -53,5 +53,137 @@ struct LiveOccurrenceBoundaryTests {
         try await repository.undo(id)
         #expect(try await h.task(series.id)?.due == due)
         #expect(try await h.task(recordID)?.isDeleted == true)
+    }
+
+    /// An occurrence on a day the clocks change in Berlin, and when its reminder of 30
+    /// minutes before fires.
+    struct ClockChange: Sendable, CustomTestStringConvertible {
+        var testDescription: String
+        var day: CalendarDay
+        /// 02:30 in Berlin, the hour that is left out or comes twice; otherwise all day.
+        var isTimed: Bool
+        var fireAt: Double
+    }
+
+    private static let clockChanges = [
+        // 02:30 does not exist: the first instant after the gap, 01:00 UTC.
+        ClockChange(
+            testDescription: "spring forward, 02:30", day: transitions[0], isTimed: true, fireAt: 1_774_744_200_000),
+        // 02:30 comes twice: the first one, in summer time, 00:30 UTC.
+        ClockChange(testDescription: "fall back, 02:30", day: transitions[1], isTimed: true, fireAt: 1_792_886_400_000),
+        // All day counts as 09:00: 07:00 UTC in summer time, 08:00 UTC in winter time.
+        ClockChange(
+            testDescription: "spring forward, all day", day: transitions[0], isTimed: false, fireAt: 1_774_765_800_000),
+        ClockChange(
+            testDescription: "fall back, all day", day: transitions[1], isTimed: false, fireAt: 1_792_913_400_000),
+    ]
+
+    @Test(
+        "A repair onto a day the clocks change, and an undo back to it, keep the time and set the reminder",
+        arguments: StoreKind.allCases, clockChanges)
+    func repairAndUndo(kind: StoreKind, change: ClockChange) async throws {
+        let berlin = try #require(TimeZone(identifier: "Europe/Berlin"))
+        func due(_ day: CalendarDay) -> Due {
+            change.isTimed ? .zoned(day, hour: 2, minute: 30, timeZone: berlin) : .allDay(day)
+        }
+        let previous = change.day.adding(days: -7)
+        let next = change.day.adding(days: 7)
+        // The device is in Berlin (``Fixtures/referenceCalendar``).
+        let h = try await Harness(kind)
+        h.server.seedSeries(
+            TaskItem(id: "weekly", title: "Check meter", due: due(previous), createdAt: Fixtures.referenceDate),
+            next: [change.day, next])
+        h.server.write("reminder", "rem", "task_id", .string("weekly"), ts: 1)
+        h.server.write("reminder", "rem", "kind", .string("relative"), ts: 1)
+        h.server.write("reminder", "rem", "offset_minutes", .number(-30), ts: 1)
+        h.server.write("reminder", "rem", "fire_at", .number(1_773_215_400_000), ts: 1)
+        await h.repository.refresh()
+        // Another device completed the previous occurrence and did not move the series.
+        let record = TaskID.occurrenceRecord(of: "weekly", on: previous)
+        h.server.seed(
+            TaskItem(
+                id: record, title: "Check meter", due: due(previous), completedAt: Fixtures.referenceDate,
+                createdAt: Fixtures.referenceDate),
+            ts: 5)
+        h.server.write(record, "series_id", .string("weekly"), ts: 5)
+        h.server.write(record, "occurrence_date", .string(previous.description), ts: 5)
+
+        await h.repository.refresh()
+
+        let repaired = try #require(try await h.task("weekly"))
+        #expect(repaired.due == due(change.day))
+        await h.repository.flush()
+        #expect(h.server.entity("reminder", "rem")?["fire_at"] == .number(change.fireAt))
+
+        let id = try await h.repository.perform(.complete(repaired, at: h.clock.now))
+        #expect(try await h.task("weekly")?.due == due(next))
+        // The server moves the reminder with the series.
+        h.server.write(
+            "reminder", "rem", "fire_at", .number(change.fireAt + 7 * 86_400_000), ts: 1_773_223_200_000 + 60_000,
+            device: "server:boot")
+        await h.repository.refresh()
+        h.clock.advance(by: 120)
+        try await h.repository.undo(id)
+
+        #expect(try await h.task("weekly")?.due == due(change.day))
+        await h.repository.flush()
+        #expect(h.server.entity("reminder", "rem")?["fire_at"] == .number(change.fireAt))
+    }
+
+    /// A device whose date is not the server's (11 March, UTC) at `now`.
+    struct DeviceDay: Sendable, CustomTestStringConvertible {
+        var zone: String
+        var now: Date
+        var day: CalendarDay
+
+        var testDescription: String { zone }
+    }
+
+    private static let deviceDays = [
+        // 12:00 UTC: 01:00 on the next day.
+        DeviceDay(
+            zone: "Pacific/Auckland", now: Date(timeIntervalSince1970: 1_773_230_400),
+            day: CalendarDay(year: 2026, month: 3, day: 12)),
+        // 05:00 UTC: 22:00 on the day before.
+        DeviceDay(
+            zone: "America/Los_Angeles", now: Date(timeIntervalSince1970: 1_773_205_200),
+            day: CalendarDay(year: 2026, month: 3, day: 10)),
+    ]
+
+    @Test(
+        "A rule that repeats after completion counts from the server's date; the occurrence keeps the device's",
+        arguments: StoreKind.allCases, deviceDays)
+    func repeatsAfterCompletion(kind: StoreKind, device: DeviceDay) async throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: device.zone))
+        #expect(CalendarDay(device.now, in: calendar) == device.day)
+        let h = try await Harness(kind)
+        h.clock.advance(by: device.now.timeIntervalSince(h.clock.now))
+        h.server.seedSeries(
+            TaskItem(id: "filter", title: "Clean filter", due: .allDay(device.day), createdAt: Fixtures.referenceDate),
+            rule: "every 3 days after completion", next: [])
+        let repository = LiveRepository(
+            store: h.store, client: h.client, clock: h.clock.clock, calendar: calendar,
+            options: .init(autoSync: false), dayChanges: .never)
+        await repository.refresh()
+        let shown = try #require(try await h.task("filter"))
+        let next = CalendarDay(year: 2026, month: 3, day: 14)
+
+        let id = try await repository.perform(.complete(shown, at: h.clock.now))
+
+        #expect(try await h.task("filter")?.due == .allDay(next), "three days after the server's 11 March")
+        let record = TaskID("occ-filter-\(device.day)")
+        #expect(try await h.task(record)?.serverFacts.occurrenceDate == device.day)
+        #expect(try await h.task(record)?.completedAt == device.now)
+        let undoID = try await repository.undo(id)
+        #expect(try await h.task("filter")?.due == .allDay(device.day))
+        await repository.flush()
+        #expect(h.server.task("filter")?["due"] == .object(["date": .string(device.day.description)]))
+        // Redo names the same occurrence, and the server plans the same date.
+        try await repository.undo(undoID)
+        #expect(try await h.task("filter")?.due == .allDay(next))
+        let sent = h.server.requests.filter { $0.contains("/occurrences/") }
+        #expect(sent.count == 2)
+        #expect(sent.allSatisfy { $0.hasSuffix("/filter/occurrences/\(device.day)/complete") })
     }
 }

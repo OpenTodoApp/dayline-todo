@@ -31,6 +31,8 @@ Dayline merkt de beveiliging op en vraagt hoe je erlangs wilt. **Ga door in brow
 
 Kies onder **Instellingen** › **Account en server** “Voeg server toe” en log op dezelfde manier in. Wisselen van server geldt voor alle vensters. Alleen de geselecteerde server synchroniseert. Taken die nog niet zijn gesynchroniseerd, blijven bij hun server en worden verstuurd zodra je die weer selecteert.
 
+Alleen de geselecteerde server kan je meldingen sturen. Herinneringen van je andere servers worden gepauzeerd. Selecteer je een server weer, dan worden de herinneringen die nog moeten komen hervat, ook uitgestelde. Verlopen herinneringen blijven stil.
+
 Je kunt elke server een eigen naam geven. Deze namen blijven op dit apparaat en veranderen niets op de server.
 
 ## Log uit

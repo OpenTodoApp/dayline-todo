@@ -31,6 +31,8 @@ Dayline détecte la protection et vous demande comment la franchir. **Continuer 
 
 Dans **Réglages** › **Compte et serveur**, choisissez « Ajouter un serveur » et connectez-vous de la même façon. Le changement de serveur s’applique à toutes les fenêtres. Seul le serveur sélectionné se synchronise. Les tâches non synchronisées restent associées à leur serveur et sont envoyées lorsque vous le sélectionnez à nouveau.
 
+Seul le serveur sélectionné peut vous envoyer des notifications. Les rappels des autres serveurs sont suspendus. Lorsque vous sélectionnez à nouveau un serveur, ses rappels encore à venir reprennent, y compris ceux que vous avez reportés. Ceux dont l’heure est passée restent silencieux.
+
 Vous pouvez donner à chaque serveur un nom de votre choix. Ces noms restent sur cet appareil et ne changent rien sur le serveur.
 
 ## Se déconnecter

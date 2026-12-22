@@ -1,4 +1,5 @@
 import Foundation
+import OpenTodoCredentials
 import OpenTodoModel
 
 /// A snooze button of a reminder notification (issue #336): **Snooze 10 Min**, **Snooze 1
@@ -10,7 +11,8 @@ import OpenTodoModel
 /// schedules the notification again on this device (owner decision 2026-12-11 for v1;
 /// writing the reminder is a follow-up): nothing is written, so the task and its reminders
 /// stay as they are on every device. Opening or completing the task removes the snoozed
-/// notification (``ReminderResponseHandler``, ``ReminderScheduler/removeSnoozes(notIn:)``).
+/// notification (``ReminderResponseHandler``), and so does a change after which its reminder
+/// no longer fires at the time it was snoozed from (``SnoozeCheck``).
 public enum ReminderSnoozeChoice: String, CaseIterable, Hashable, Sendable {
     case tenMinutes
     case oneHour
@@ -98,5 +100,56 @@ public struct SnoozedReminderRequest: Hashable, Sendable {
             let until = (userInfo[Self.snoozedUntilKey] as? String).flatMap(Int64.init)
         else { return nil }
         self.init(reminder: reminder, fireAt: Date(timeIntervalSince1970: Double(until) / 1_000))
+    }
+}
+
+/// What an account's data says about its snoozed notifications: one rule for a snooze that is
+/// pending and for one that waited while its account was closed (issues #44 and #60).
+///
+/// A snooze repeats one firing of one reminder. It is still right while that reminder belongs to
+/// the same task and fires at the same time (``ReminderSelection/fires(_:task:projects:)``). A
+/// completed task, a dismissed or deleted reminder, another due date and an occurrence that is
+/// over end it; otherwise it would remind next to the reminder's new firing, or of nothing.
+struct SnoozeCheck {
+    private let account: AccountID?
+    private let showsTitles: Bool
+    private let moves: ReminderMovePolicy?
+    private let reminders: [ReminderID: Reminder]
+    private let tasks: [TaskID: TaskItem]
+    private let projects: [ProjectID: Project]
+
+    init(_ snapshot: ReminderSnapshot, account: AccountID?, showsTitles: Bool, moves: ReminderMovePolicy?) {
+        self.account = account
+        self.showsTitles = showsTitles
+        self.moves = moves
+        reminders = Dictionary(snapshot.reminders.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        tasks = Dictionary(snapshot.tasks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        projects = Dictionary(snapshot.projects.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+    }
+
+    /// Whether the data has the reminder at all. The snapshot leaves out reminders that do not
+    /// fire, and also those of a task that cannot be read.
+    func knows(_ id: ReminderID) -> Bool { reminders[id] != nil }
+
+    /// The snooze until `until` of the firing at `remindedAt` (Unix milliseconds), with the
+    /// title, project, due date and buttons as they are now; `nil` when it is over. The buttons
+    /// are those of the moment it shows: a task due tomorrow can move once tomorrow has come.
+    func snooze(
+        of reminderID: ReminderID, taskID: TaskID, remindedAt: Int64, until: Date
+    ) -> SnoozedReminderRequest? {
+        guard let reminder = reminders[reminderID], reminder.taskID == taskID,
+            let due = ReminderSelection.dueReminder(
+                reminder, task: tasks[taskID], projects: projects, moves: moves, shownAt: until)
+        else { return nil }
+        let request = ReminderNotificationRequest(due, showsTitles: showsTitles, account: account)
+        guard request.fireAtMilliseconds == remindedAt else { return nil }
+        return SnoozedReminderRequest(reminder: request, fireAt: until)
+    }
+
+    /// `snooze` as the data has it now; `nil` when it is over or the data does not have it.
+    func current(_ snooze: SnoozedReminderRequest) -> SnoozedReminderRequest? {
+        self.snooze(
+            of: snooze.reminder.reminderID, taskID: snooze.taskID, remindedAt: snooze.reminder.fireAtMilliseconds,
+            until: snooze.fireAt)
     }
 }

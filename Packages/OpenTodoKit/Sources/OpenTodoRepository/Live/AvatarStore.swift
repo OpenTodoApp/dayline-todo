@@ -34,6 +34,8 @@ extension OpenTodoClient: AvatarTransport {}
 ///   app shows the initials. A `404` is remembered for this launch; a failure is not asked
 ///   again for ``retryInterval``.
 /// - **Off the main thread:** an actor; requests for the same picture share one download.
+///   It goes on when a view that asked goes away, for the others. What ends late is kept
+///   only while it is still the version last asked for of someone who was not pruned.
 actor AvatarStore {
     /// How long a failed download stands before the server is asked again; also the
     /// shortest time between two requests for the own picture's version from Settings.
@@ -61,6 +63,9 @@ actor AvatarStore {
     private var missing: Set<Key> = []
     private var failures: [Key: Date] = [:]
     private var downloads: [Key: Task<Data?, Never>] = [:]
+    /// The version last asked for of each user; none once the picture was removed or the
+    /// user pruned. A download that ends for another version changes no cached picture.
+    private var wanted: [UserID: Int] = [:]
     private var ownVersion: Int?
     private var ownVersionAskedAt: Date?
 
@@ -89,9 +94,11 @@ actor AvatarStore {
         guard Self.canNamePicture(user) else { return nil }
         guard let version else { return cached(user)?.data }
         guard version > 0 else {
+            wanted[user] = nil
             remove(user)
             return nil
         }
+        wanted[user] = version
         if let cached = cached(user), cached.version == version { return cached.data }
         let key = Key(user: user, version: version)
         if missing.contains(key) { return nil }
@@ -118,7 +125,7 @@ actor AvatarStore {
     /// the first sync of this launch that succeeded (`lastSyncedAt`, the end of the
     /// account's last successful exchange), and from then on at most once per
     /// ``ownVersionInterval``. In between, before that sync and after a failed request the
-    /// last answer stands; a failed request counts as asked.
+    /// last answer stands; a failed request counts as asked, a cancelled one does not.
     func ownPictureVersion(lastSyncedAt: Date?) async -> Int? {
         guard let lastSyncedAt, lastSyncedAt >= startedAt else { return ownVersion }
         if let askedAt = ownVersionAskedAt, now().timeIntervalSince(askedAt) < Self.ownVersionInterval {
@@ -139,16 +146,29 @@ actor AvatarStore {
 
     private func askOwnVersion() async -> Int? {
         guard let transport else { return ownVersion }
-        ownVersionAskedAt = now()
-        if let answer = try? await transport.profile(), let version = answer.avatarVersion {
-            ownVersion = max(0, version)
+        let (previous, askedAt) = (ownVersionAskedAt, now())
+        ownVersionAskedAt = askedAt
+        do {
+            if let version = try await transport.profile().avatarVersion { ownVersion = max(0, version) }
+        } catch is CancellationError {
+            // Settings or the window was closed: the server gave no answer, so the next
+            // caller may ask instead of waiting out the interval.
+            if ownVersionAskedAt == askedAt { ownVersionAskedAt = previous }
+        } catch {
+            // A failure counts as asked.
         }
         return ownVersion
     }
 
     /// Deletes the cached pictures of everyone but `users`: someone who left the account's
-    /// shared projects leaves no picture behind.
+    /// shared projects leaves no picture behind, nor does a download of theirs that still
+    /// runs.
+    ///
+    /// A cancelled caller deletes nothing: its read of the memberships may have been cut
+    /// off, which reads as sharing with nobody.
     func prune(keeping users: Set<UserID>) {
+        guard !Task.isCancelled else { return }
+        for user in wanted.keys where !users.contains(user) { wanted[user] = nil }
         for user in memory.keys where !users.contains(user) { memory[user] = nil }
         for file in files() where !users.contains(file.user) {
             try? FileManager.default.removeItem(at: file.url)
@@ -159,6 +179,7 @@ actor AvatarStore {
 
     private func finish(_ key: Key, _ answer: Result<Data?, any Error>) -> Data? {
         downloads[key] = nil
+        let isWanted = wanted[key.user] == key.version
         switch answer {
         case let .success(data?):
             // The client has checked the bytes; a transport of a test may not have.
@@ -167,11 +188,11 @@ actor AvatarStore {
                 return nil
             }
             failures[key] = nil
-            store(data, for: key)
+            if isWanted { store(data, for: key) }
             return data
         case .success(nil):
             missing.insert(key)
-            remove(key.user)
+            if isWanted { remove(key.user) }
             return nil
         case .failure:
             failures[key] = now()
@@ -240,15 +261,20 @@ actor AvatarStore {
         }
         let fileManager = FileManager.default
         do {
+            // Only the pictures' own folder is made, never the account's: sign-out may have
+            // deleted it while this picture loaded, and it must not come back.
+            let isNew = !fileManager.fileExists(atPath: folder.path)
             #if os(iOS) || os(watchOS)
             // As the database beside it (``LiveRepository/openStore(at:)``): readable after
             // the first unlock, so a picture shows when the app wakes in the background.
-            try fileManager.createDirectory(
-                at: folder, withIntermediateDirectories: true,
-                attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication])
+            if isNew {
+                try fileManager.createDirectory(
+                    at: folder, withIntermediateDirectories: false,
+                    attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication])
+            }
             try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
             #else
-            try fileManager.createDirectory(at: folder, withIntermediateDirectories: true)
+            if isNew { try fileManager.createDirectory(at: folder, withIntermediateDirectories: false) }
             try data.write(to: url, options: .atomic)
             #endif
         } catch {

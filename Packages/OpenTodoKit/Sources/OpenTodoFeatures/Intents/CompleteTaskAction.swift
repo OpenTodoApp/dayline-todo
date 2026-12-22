@@ -24,6 +24,9 @@ public enum CompleteTaskOutcome: Hashable, Sendable {
     case notFound
     /// The change could not be stored on this device (``AppError``); nothing is queued.
     case notStored
+    /// The caller may not write any more (`mayWrite`): the account changed or locked while
+    /// the task was read (issue #60). Nothing was written.
+    case refused
 }
 
 /// Complete Task's write (an explicit Shortcuts action only, issue #400: never an App
@@ -33,8 +36,12 @@ public enum CompleteTaskOutcome: Hashable, Sendable {
 /// task completes its current occurrence through the server, as in a list (issue #221).
 public enum CompleteTaskAction {
     /// Completes the task with ID `id` at `date`.
+    /// - Parameter mayWrite: Asked once, after the task was read and right before the first
+    ///   write; `false` writes nothing (``CompleteTaskOutcome/refused``). Not asked between
+    ///   the task and its subtasks, which are one completion.
     public static func complete(
-        _ id: TaskID, in repository: any Repository, at date: Date = Date()
+        _ id: TaskID, in repository: any Repository, at date: Date = Date(),
+        mayWrite: @MainActor () -> Bool = { true }
     ) async -> CompleteTaskOutcome {
         let found: TaskItem?
         do { found = try await repository.currentTask(id) } catch { return .notStored }
@@ -49,6 +56,7 @@ public enum CompleteTaskAction {
         if task.isRecurring, !task.canActOnOccurrence { return .repeats(title: task.title) }
         guard let commands = try? await SubtreeCompletion.commands(completing: task, at: date, repository: repository)
         else { return .notStored }
+        guard await mayWrite() else { return .refused }
         var stored: [CommandID] = []
         var failedSubtasks = 0
         for command in commands {

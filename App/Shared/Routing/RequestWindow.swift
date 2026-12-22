@@ -12,6 +12,8 @@ extension EnvironmentValues {
     /// Leaves the next request to another window, until the user turns to this one again
     /// (``PassRequestsOn``).
     @Entry var passRequestsOn = PassRequestsOn()
+    /// The window around this content (``RequestWindowHost``).
+    @Entry fileprivate var requestWindow: UUID?
 }
 
 /// Leaves the next request to another window, until the user turns to this one again.
@@ -47,7 +49,8 @@ extension View {
     /// - **Mac:** the window the keyboard and the menu bar act on (`appearsActive`), or the
     ///   one they acted on last while another app, Settings or Quick Entry is in front
     ///   (audit F-5: every window used to take requests, and the first to notice won). With
-    ///   no window on screen, one opens (``MacRequestWindowOpener``).
+    ///   no window on screen, one opens (``MacRequestWindowOpener``). This is a window's
+    ///   content; ``RequestWindowHost`` follows the window around it.
     func tracksRequestWindow() -> some View {
         modifier(TracksRequestWindow())
     }
@@ -60,6 +63,9 @@ final class RequestWindows {
     static let shared = RequestWindows()
 
     private(set) var order = WindowOrder<UUID>()
+    /// The content each window shows. The previous account's can
+    /// still be fading out: only the latest one takes requests.
+    private var contents: [UUID: UUID] = [:]
 
     func activated(_ window: UUID) {
         guard order.front != window else { return }
@@ -67,6 +73,18 @@ final class RequestWindows {
     }
 
     func left(_ window: UUID) { order.left(window) }
+
+    func appeared(_ content: UUID, in window: UUID) { contents[window] = content }
+
+    /// Not when the window shows other content by now.
+    func disappeared(_ content: UUID, in window: UUID) {
+        if contents[window] == content { contents[window] = nil }
+    }
+
+    /// Whether `content` is what the window in front shows.
+    func takesRequests(_ content: UUID, in window: UUID) -> Bool {
+        order.front == window && contents[window] == content
+    }
 
     /// `window` leaves the next request to the window used before it; `false` when there is
     /// none.
@@ -76,51 +94,71 @@ final class RequestWindows {
     }
 }
 
-private struct TracksRequestWindow: ViewModifier {
+/// Implements `View.tracksRequestWindow()`.
+struct TracksRequestWindow: ViewModifier {
+    var windows = RequestWindows.shared
     @State private var id = UUID()
-    @State private var windows = RequestWindows.shared
-    /// The window the keyboard and the menu bar act on, among those side by side.
-    @Environment(\.appearsActive) private var appearsActive
     #if os(iOS)
     @Environment(\.scenePhase) private var scenePhase
-    #else
-    @Environment(\.openWindow) private var openWindow
     #endif
+    @Environment(\.requestWindow) private var window
 
     func body(content: Content) -> some View {
         content
             .environment(\.takesRequests, takesRequests)
-            .environment(\.passRequestsOn, PassRequestsOn(window: id))
-            #if os(iOS)
-            .onChange(of: scenePhase, initial: true) { _, phase in
-                switch phase {
-                case .active: windows.activated(id)
-                case .background: windows.left(id)
-                default: break
-                }
-            }
-            .onChange(of: appearsActive) { _, isActive in
-                if isActive, scenePhase == .active { windows.activated(id) }
-            }
-            #else
-            // A window that goes behind another app stays the one in front of the app's.
-            .onChange(of: appearsActive, initial: true) { _, isActive in
-                if isActive { windows.activated(id) }
-            }
+            .environment(\.passRequestsOn, window.map { PassRequestsOn(window: $0) } ?? PassRequestsOn())
             .onAppear {
-                let openWindow = openWindow
-                MacRequestWindowOpener.shared.start { openWindow(id: MacWindow.id) }
+                if let window { windows.appeared(id, in: window) }
             }
-            #endif
-            .onDisappear { windows.left(id) }
+            .onDisappear {
+                if let window { windows.disappeared(id, in: window) }
+            }
     }
 
     private var takesRequests: Bool {
         #if os(iOS)
-        scenePhase == .active && windows.order.front == id
-        #else
-        windows.order.front == id
+        guard scenePhase == .active else { return false }
         #endif
+        return window.map { windows.takesRequests(id, in: $0) } ?? true
+    }
+}
+
+/// Tracks the window outside the account-specific content. Rebuilding the content in a
+/// background iPad window must not bring it forward just because its scene is active.
+///
+/// A change of account rebuilds the content of every window, often while none of them is
+/// active (the account was switched or removed in Settings). The window the user worked in
+/// last has to be known after that too, or no window takes the next request (issue #54).
+struct RequestWindowHost: ViewModifier {
+    var windows = RequestWindows.shared
+    let window: UUID
+    #if os(iOS)
+    @Environment(\.scenePhase) private var scenePhase
+    #endif
+    /// The window the keyboard and the menu bar act on.
+    @Environment(\.appearsActive) private var appearsActive
+
+    func body(content: Content) -> some View {
+        content
+            .environment(\.requestWindow, window)
+            #if os(iOS)
+            .onChange(of: scenePhase, initial: true) { _, phase in
+                switch phase {
+                case .active: windows.activated(window)
+                case .background: windows.left(window)
+                default: break
+                }
+            }
+            .onChange(of: appearsActive) { _, isActive in
+                if isActive, scenePhase == .active { windows.activated(window) }
+            }
+            #else
+            // A window that goes behind another app stays the one in front of the app's.
+            .onChange(of: appearsActive, initial: true) { _, isActive in
+                if isActive { windows.activated(window) }
+            }
+            #endif
+            .onDisappear { windows.left(window) }
     }
 }
 
@@ -131,8 +169,10 @@ private struct TracksRequestWindow: ViewModifier {
 /// when it appears. With a window on screen nothing opens: the window in front takes it, or,
 /// while the account's database is still opening, its content does once it shows.
 ///
-/// It starts with the first window that shows the account's content, which also gives it
-/// the way to open another (`openWindow`).
+/// It starts with the app's first main window (``SwiftUI/View/registersMacMainWindow()``),
+/// which also gives it the way to open another (`openWindow`). A window that shows only the
+/// sign-in, after an account was removed, counts as opened too: once it is closed, the next
+/// request opens a window again.
 @MainActor
 final class MacRequestWindowOpener {
     static let shared = MacRequestWindowOpener(

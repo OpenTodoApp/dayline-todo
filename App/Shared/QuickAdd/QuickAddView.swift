@@ -84,11 +84,20 @@ struct QuickAddView: View {
     /// The accent the user chose; recognised words are highlighted in it.
     @Environment(\.accentColorChoice) private var accent
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.serverNavigation) private var serverNavigation
+    @Environment(\.serverAccounts) private var serverAccounts
 
     @AppStorage(FeedbackPreference.haptics) private var haptics = true
 
+    // A switch can start here or in a different window. The draft belongs to the old
+    // repository until this form is replaced, even after its last flush.
+    private var changingServer: Bool {
+        serverNavigation?.isOpeningServer == true || serverAccounts?.session?.isChangingServer == true
+    }
+
     var body: some View {
         layout
+            .disabled(changingServer)
             .onAppear {
                 restyle()
                 if focusesTitle { isTitleFocused = true }
@@ -542,11 +551,13 @@ struct QuickAddView: View {
     }
 
     private func submit() {
+        guard !changingServer else { return }
         guard model.canSave else {
             isTitleFocused = true
             return
         }
         Task {
+            guard !changingServer else { return }
             // The model moves the new row in its own window only (`QuickAddModel.arrival`).
             if await model.save(), model.lastSaved != nil {
                 TaskSounds.shared.play(.plus)

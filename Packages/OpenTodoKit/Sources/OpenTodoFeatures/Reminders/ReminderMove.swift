@@ -8,8 +8,12 @@ import OpenTodoRepository
 /// Unlike a snooze, the move changes the task on every device, so it is offered only where
 /// its meaning is clear: an open task that is not part of a series, with a due date of today
 /// or earlier, in a project the user may write in, reminded by a `relative` reminder. Such a
-/// reminder follows the due date, so the task reminds again tomorrow. An `absolute` or
-/// `deadline` reminder would stay where it is, and a due date after today would move closer.
+/// reminder follows the due date, so the task reminds again. An `absolute` or `deadline`
+/// reminder would stay where it is, and a due date after today would move closer.
+///
+/// The reminder's new time has to be ahead. Before the account's day start, tomorrow is the
+/// calendar's today: with 04:00, a task of 01:30 moved at 02:00 would be due half an hour ago
+/// and never remind again. The same goes for a reminder set long before the due time.
 public struct ReminderMovePolicy: Sendable {
     /// The account's shared and archived projects.
     public var team: Team
@@ -31,6 +35,8 @@ public struct ReminderMovePolicy: Sendable {
     /// zone kept; `nil` when the notification of `reminder` cannot move it.
     public func movedDue(of task: TaskItem, from reminder: Reminder, at date: Date) -> Due? {
         guard reminder.kind == .relative, !reminder.isDeleted, reminder.taskID == task.id,
+            // Without it the write is refused: when it would fire then is unknown.
+            let offset = reminder.offsetMinutes,
             !task.isCompleted, !task.isDeleted, !task.isRecurring, !task.isOccurrence,
             team.canWriteTasks(in: task.projectID), let due = task.due,
             // A zone this device does not know: which day it falls on here is unknown.
@@ -38,9 +44,11 @@ public struct ReminderMovePolicy: Sendable {
         else { return nil }
         let planner = self.planner(at: date)
         guard due.local(in: calendar).date <= planner.today, let command = self.command(for: task, at: date),
-            task.unsupportedWrite(for: command) == nil
+            task.unsupportedWrite(for: command) == nil, let moved = planner.due(for: .tomorrow, existing: due),
+            // The time the write gives the reminder (``Due/reminderAnchor(in:)``).
+            let anchor = moved.reminderAnchor(in: calendar), anchor.addingTimeInterval(Double(offset) * 60) > date
         else { return nil }
-        return planner.due(for: .tomorrow, existing: due)
+        return moved
     }
 
     /// The When picker's Tomorrow for `task`: the same fields, inverse and undo.

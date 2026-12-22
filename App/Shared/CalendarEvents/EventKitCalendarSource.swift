@@ -23,6 +23,13 @@ actor EventKitCalendarSource: CalendarEventSource {
     private var created: EKEventStore?
     var hasCreatedStore: Bool { created != nil }
 
+    private let notifications: NotificationCenter
+
+    /// - Parameter notifications: where the system reports changes (tests pass their own).
+    init(notifications: NotificationCenter = .default) {
+        self.notifications = notifications
+    }
+
     private var store: EKEventStore {
         if let created { return created }
         let store = EKEventStore()
@@ -77,16 +84,18 @@ actor EventKitCalendarSource: CalendarEventSource {
         }
     }
 
+    /// Observes before it returns: the model reads the events right after it asked for the
+    /// changes, so one that came while a task was still starting would be lost.
     nonisolated func changes() -> AsyncStream<Void> {
         let (stream, continuation) = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
-        let task = Task {
-            // From any event store: the app has this one only, and it may not exist yet.
-            for await _ in NotificationCenter.default.notifications(named: .EKEventStoreChanged) {
-                continuation.yield()
-            }
-            continuation.finish()
+        // From any event store: the app has this one only, and it may not exist yet.
+        // The token is opaque and only handed back to the thread-safe center that made it.
+        nonisolated(unsafe) let token = notifications.addObserver(
+            forName: .EKEventStoreChanged, object: nil, queue: nil
+        ) { _ in
+            continuation.yield()
         }
-        continuation.onTermination = { _ in task.cancel() }
+        continuation.onTermination = { [notifications] _ in notifications.removeObserver(token) }
         return stream
     }
 

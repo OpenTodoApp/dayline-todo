@@ -52,7 +52,8 @@ struct ProjectScreen: View {
         _scrollAnchor = scrollAnchor
         _model = State(initialValue: lists.projectSectionsModel(projectID))
         _completed = State(initialValue: lists.completedModel(.project(projectID)))
-        _showsCompleted = AppStorage(wrappedValue: false, CompletedPreferences.showsCompletedKey(for: projectID))
+        let key = CompletedPreferences.showsCompletedKey(for: projectID, owner: lists.owner)
+        _showsCompleted = AppStorage(wrappedValue: false, key)
     }
 
     var body: some View {

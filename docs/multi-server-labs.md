@@ -33,9 +33,18 @@ Use two accounts confirmed as unencrypted. Open each once on this build. Give A 
 
 The simulator tests `testCombinedResultOpensOnlyItsOwnTask` and `testCombinedCaptureRequiresDestinationAndSavesOnBeta` cover entry into the detail and capture flows. The test `testCombinedRegularListsKeepSearchInSavedWorkspace` uses identical task IDs, chooses only Beta’s Team and searches inside the saved view. `testCombinedListsIdentifyServersAtLargestTextSize` scrolls to the two tasks and checks the German interface exposes each task’s server and workspace at the largest accessibility text size. `AccountSessionServerWorkTests` exercises separate SQLite files without a network.
 
+### Capture retries and shortcuts
+
+1. In Quick Add on A, pick a project, type a title and check that the server menu locks. Remove the project before saving. Save must leave the text in the form, with no new Inbox task. Repeat on a server with no workspaces.
+2. Interrupt a save after the task reaches the local database but before its draft is removed. Reopen A. An unchanged draft should disappear. Repeat with a changed title, including one shortened to the first word. The edited draft should survive with a new ID. Check both accounts after saving it.
+3. Start a switch in Mac Quick Entry. Try typing during the switch and send text through Services during a save. Check that the text sent during the save reaches the next draft. A refused switch should explain the failure and return focus to the title.
+4. Save an Add Task shortcut with a project on A. Select B, which has a project with the same ID. Run the shortcut. It must ask for a new selection and leave both Inboxes unchanged. Repeat after archiving the project on A. Switch accounts while Complete Task is looking up a task, and again before using Undo. Check that B receives neither write.
+
+`QuickAddDestinationRetryTests` and `LiveQuickAddRelaunchTests` simulate the interrupted save. Recovery depends on the stored task or its command record still being available. `QuickEntryAccountChangeTests` covers the Mac panel. `SiriTwoAccountTests` and `CompletionWriteGateTests` exercise the app and repository checks. Run the saved shortcut separately in Shortcuts to verify system parameter resolution.
+
 ### Offline capture and completion
 
-Run `python3 scripts/qa/multi_server_loopback.py /path/to/verified/opentodo` from the repository root for the offline test. The launcher creates two disposable local servers with identical user and task IDs. It checks token isolation, local edits, reopening both databases, reconnecting in stages, revocation on A while B continues working, and renewal of A. It uses synthetic data and in-memory credentials. It does not cover a physical Watch, a system Keychain upgrade or mixed server versions.
+Run `python3 scripts/qa/multi_server_loopback.py /path/to/verified/opentodo` from the repository root for the offline test. The launcher creates two disposable local servers with identical user and task IDs. It checks token isolation, local edits, reopening both databases, reconnecting in stages, revocation on A while B continues working, and renewal of A. It uses synthetic data and in-memory credentials. By default both servers run the same version. A physical Watch and a system Keychain upgrade remain separate checks.
 
 The test disconnects a client of A, saves through Quick Add and completes the task. An independent client of A must see nothing before reconnection and exactly one completed task after the first pull and the next one. The server log must contain one creation and one non-null completion. B's log must be unchanged. The separate iPhone simulator test `QuickAddTests.testOfflineQuickAddAndCompleteInInbox` covers the offline UI with fixtures. The simulator does not connect to the local servers.
 
@@ -48,7 +57,23 @@ python3 scripts/qa/multi_server_loopback.py /path/to/verified/opentodo-1.6.0 \
 
 The test passed on macOS with two 1.6.0 servers, two 1.14.0 servers and a 1.6.0 / 1.25.1 pair. Both sign-ins must report the expected user and explicitly report encryption off. The test uses ordinary accounts. It does not check encrypted sync on the older releases. `OrdinaryAccountTests.blocked` covers an absent or malformed encryption flag separately and checks that the client sends no sync or search payload.
 
+### Returning to single-account mode
+
+Run `swift test --package-path Packages/OpenTodoKit --filter singleServerRollback`. The test uses a temporary account list and two SQLite databases. It creates a project, a task and an offline edit on each server with the same IDs but different titles. It runs once with A selected and once with B selected.
+
+On the immediate switch back to A, the test also checks the reopened queue before the simulated restart. The previous connection can still be finishing a write or closing the write-ahead log. The ordinary SQLite pool writer waits up to 500 ms for a busy database. `SQLiteLocalStoreTests.briefWriterOverlap` holds a competing write transaction and checks that the original user can reopen the database and a different user is refused.
+
+With multiple accounts disabled, the session reports that storage is unavailable. Retry must leave the registry byte-for-byte unchanged and retain both credentials. Re-enabling multiple accounts must restore the selected account, both titles and every pending operation on its original server. No network request is expected.
+
+Both 1.0.0 tags (`macos/1.0.0` and `app-store/1.0.0`) use the same registry codec and the same check in `AccountManager.loadList` for refusing a multi-account file when support is disabled. The test exercises the current build with that setting and in-memory credentials. A signed downgrade still needs a disposable install with real Keychain access. Keep the two queues offline through the downgrade and verify them again after reinstalling 1.1 without deleting the data.
+
 ### Reauthentication and stale windows
+
+On Mac, iPad and iPhone, turn on Show Completed for a project on A. The project with the same ID on B should still hide completed tasks. Switch back to A and relaunch. A should remember its choice. The old device preference had no account ID, so after upgrading, each account starts with Show Completed off.
+
+On Mac, put two windows side by side and switch accounts in Settings. Open a reminder or widget link for the selected account. Only the last window used should take it. Repeat with a link for the previous account. Neither window should open a matching task ID. A drag begun on A must not move anything on B. On iPad repeat with two visible windows, including one showing a single task. Put one in the background and check the other takes the next request.
+
+The app tests use synthetic windows and account data. `MacWindowRestorationTests` checks the owner and destination written to scene storage. `MacAccountChangeRoutingTests` checks window order and delayed task reads. `PadAccountRoutingTests` changes the content in two hosted views in reverse focus order. `AccountDragPayloadTests` checks the encoded drag and `AccountRoutingTests` exercises the drop against matching IDs. These checks do not drive system link delivery or an OS-managed relaunch.
 
 1. Keep A selected with an unsent change and B enrolled. Revoke A’s token. In Sign In Again, enter B’s server with another user. Dayline should explain that the server is already connected before it offers to remove anything. Verify A’s pending task and both accounts after relaunch.
 2. Repeat with B’s own user. Switch to B through the picker to renew B. No action on B should retire A’s widget or Share queue.
@@ -66,9 +91,11 @@ Run `swift test --package-path Packages/OpenTodoKit --filter 'MultiServerRequest
 | Manual refresh with an empty queue or three edits | 1 | 1 | 0 |
 | Two quick edits | 1 | 1 | 0 |
 | One poll | 1 | 1 | 0 |
+| Pull three pages | 3 | 3 | 0 |
+| Upload, lose the reply and refresh once | 2 | 2 | 1 |
 | Read all five combined lists twice | 0 | 0 | 0 |
 
-Only the server being opened or used receives requests. A manual upload that finishes before its edit timer fires cancels that timer. A failed upload leaves the timer in place, and the refresh cannot cancel a timer set while the request was in flight. These counts apply to successful single-page runs on ordinary accounts. They exclude live event streams and retries. They do not measure energy use.
+Only the server being opened or used receives requests. A manual upload that finishes before its edit timer fires cancels that timer. A failed upload leaves the timer in place, and the refresh cannot cancel a timer set while the request was in flight. Each page uses the cursor from the last reply. Losing contact makes a version check due on reconnect. The retry sends the identical operations, including their IDs, and a duplicate acknowledgement drains the queue. These ordinary-account counts exclude live event streams and automatic backoff. They do not measure energy use.
 
 ### Simulator screenshots
 

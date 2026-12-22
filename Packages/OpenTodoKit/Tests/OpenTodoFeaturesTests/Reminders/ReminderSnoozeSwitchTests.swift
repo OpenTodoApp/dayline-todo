@@ -130,6 +130,18 @@ struct ReminderSnoozeSwitchTests {
         #expect(center.snoozes.map(\.reminder.project) == [nil])
     }
 
+    /// `AppReminders.follow` hides titles before it follows a restricted account.
+    @Test("Opening an account whose titles are hidden keeps the snoozes of the one before")
+    func titlesHiddenByOther() async {
+        await openAWithSnooze()
+        coordinator.setHidesTitles(true)
+        await open(accountB, holders: [accountA])
+        #expect(center.snoozes.isEmpty)
+        coordinator.setHidesTitles(false)
+        await open(accountA, fired())
+        #expect(center.snoozes.map(\.fireAt) == [snoozedTo])
+    }
+
     @Test("What is held names no title or project, and only the account's own snoozes are held")
     func heldContent() {
         var held = HeldSnoozes()

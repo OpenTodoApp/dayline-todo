@@ -153,6 +153,24 @@ public enum QuickAddLine {
         return title.isEmpty ? line : title
     }
 
+    /// The words of `line` as written: runs of letters and numbers, and every other character
+    /// that is no space by itself ("#Work" is "#" and "Work"). So "p1" is no word of "p10".
+    static func words(_ line: String) -> Set<String> {
+        var words: Set<String> = []
+        var word = ""
+        for character in line {
+            if character.isLetter || character.isNumber {
+                word.append(character)
+                continue
+            }
+            if !word.isEmpty { words.insert(word) }
+            word = ""
+            if !character.isWhitespace { words.insert(String(character)) }
+        }
+        if !word.isEmpty { words.insert(word) }
+        return words
+    }
+
     /// `tokens` after the line became `line`: a token whose words are still where they
     /// were stays; one whose words moved follows them (the occurrence closest to where
     /// they were); one whose words are gone is dropped. The result is sorted by position

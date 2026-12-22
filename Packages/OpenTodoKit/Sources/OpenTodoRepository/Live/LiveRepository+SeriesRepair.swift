@@ -58,7 +58,7 @@ final class AfterPullForwarder: Sendable {
 ///    the account is a viewer (the memberships of ``TeamDirectory``, ``Team/isReadOnly(_:)``;
 ///    upstream `seriesUpkeep`), and a series
 ///    with unsent changes.
-/// 3. **Read** `GET /api/v1/tasks/{id}/occurrences?from=<due>&to=<due + 365 days>` and take
+/// 3. **Read** `GET /api/v1/tasks/{id}/occurrences?from=<due + 1 day>&to=<due + 366 days>` and take
 ///    the first `projected` date of this series' own `series_id`. None (the end condition,
 ///    the end of a split piece, or past the range): nothing is written; upstream devices
 ///    complete the series or write its `until`.
@@ -75,9 +75,9 @@ final class AfterPullForwarder: Sendable {
 /// free date is left as it is instead of completed; a split piece's `until` is not
 /// rewritten.
 extension LiveRepository {
-    /// The days the read of a series' dates spans after its due date: the route's longest
-    /// range, both ends counted.
-    static let repairRangeDays = OpenTodoClient.seriesOccurrenceMaximumDays - 1
+    /// The due date is already recorded. Use all 366 inclusive days for future dates
+    /// so the next yearly date is in range even across February 29.
+    static let repairRangeDays = OpenTodoClient.seriesOccurrenceMaximumDays
 
     /// Repairs every series that stands on a recorded date (``SyncEngine``'s `afterPull`
     /// hook). Failures are left for the next pull: nothing is written then.
@@ -109,7 +109,7 @@ extension LiveRepository {
         let dates: SeriesOccurrences
         do {
             dates = try await occurrences.seriesOccurrences(
-                of: seriesID, from: due.date, to: due.date.adding(days: Self.repairRangeDays))
+                of: seriesID, from: due.date.adding(days: 1), to: due.date.adding(days: Self.repairRangeDays))
         } catch let error as AppError where beforeAction {
             throw error
         } catch is CancellationError where beforeAction {
@@ -191,12 +191,17 @@ extension LiveRepository {
         guard let series = try WriteSafety.current(id, in: tx), let rule = series.serverFacts.recurrence,
             !series.isCompleted, !series.isDeleted, series.serverFacts.seriesID == nil, let due = series.due
         else { return nil }
-        // "every <pattern> [after completion] [until …|for N times]": a fixed word, not the grammar.
-        if rule.lowercased().contains("after completion") { return nil }
+        if repeatsAfterCompletion(rule) { return nil }
         if try Team(me: nil, memberships: TeamDirectory.read(tx)).isReadOnly(series) { return nil }
         if try tx.pendingOps(.entity(.task(id)), limit: nil).contains(where: { !$0.status.isRejected }) { return nil }
         return try WriteSafety.isException(of: series, on: due.date, in: tx, lineage: lineage, recordLinks: recordLinks)
             ? series : nil
+    }
+
+    /// `true` for a rule that repeats after completion. "every <pattern> [after completion]
+    /// [until …|for N times]": a fixed word, not the grammar.
+    static func repeatsAfterCompletion(_ rule: String) -> Bool {
+        rule.lowercased().contains("after completion")
     }
 
     private static func string(_ value: Data) -> String? {

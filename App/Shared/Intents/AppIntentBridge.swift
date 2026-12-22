@@ -79,6 +79,15 @@ final class AppIntentBridge {
         openRequests.take(for: owner)
     }
 
+    /// ``syncAfterWrite()`` after an intent wrote to `target`, only while `bridge` still has
+    /// it open (issue #60). When another account opened during the write, that one has
+    /// nothing new to send, and its sync must not be stopped when the grant expires. The
+    /// change stays queued in its own account and is sent when that opens again.
+    func syncAfterWrite(to target: IntentTarget, in bridge: QuickAddIntentBridge = .shared) {
+        guard target.isSame(as: bridge.intentTarget) else { return }
+        syncAfterWrite()
+    }
+
     /// Sends the account's changes now, with background time on iPhone, after an intent
     /// wrote without the app on screen. Returns at once. Not the user's sync request: it
     /// waits for the server's `Retry-After` (``SyncScheduler/refresh(manual:)``).

@@ -31,6 +31,8 @@ Dayline notices the protection and asks how to get past it. **Continue in Browse
 
 Under **Settings** › **Account & Server**, choose Add Server and sign in the same way. Switching to another server changes all windows. Only the selected server syncs. Tasks that haven't synced stay with their server and are sent when you select it again.
 
+Only the selected server can notify you. Reminders from your other servers pause. When you select a server again, its reminders and snoozes that are still ahead resume. Expired ones stay silent.
+
 You can give each server a name of your own. These names stay on this device and change nothing on the server.
 
 ## Sign out

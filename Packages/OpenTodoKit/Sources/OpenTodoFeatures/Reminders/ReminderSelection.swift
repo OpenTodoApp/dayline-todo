@@ -103,16 +103,20 @@ public enum ReminderSelection {
 
     /// `reminder` as its notification shows it, whenever it fires; `nil` when it does not
     /// (``fires(_:task:projects:)``).
+    /// - Parameter shownAt: When a snoozed notification shows, which its buttons are chosen
+    ///   for; `nil` for the reminder's own time.
     static func dueReminder(
-        _ reminder: Reminder, task: TaskItem?, projects: [ProjectID: Project], moves: ReminderMovePolicy?
+        _ reminder: Reminder, task: TaskItem?, projects: [ProjectID: Project], moves: ReminderMovePolicy?,
+        shownAt: Date? = nil
     ) -> DueReminder? {
         guard let fireAt = reminder.fireAt, fires(reminder, task: task, projects: projects), let task
         else { return nil }
+        let shownAt = shownAt ?? fireAt
         return DueReminder(
             reminderID: reminder.id, taskID: task.id, fireAt: fireAt,
             taskTitle: task.isTitleEncrypted ? nil : task.title,
-            canComplete: canComplete(task, from: reminder, at: fireAt),
-            canMoveToTomorrow: moves?.movedDue(of: task, from: reminder, at: fireAt) != nil,
+            canComplete: canComplete(task, from: reminder, at: shownAt),
+            canMoveToTomorrow: moves?.movedDue(of: task, from: reminder, at: shownAt) != nil,
             due: shownDue(of: task, for: reminder),
             project: ReminderNotificationProject(task: task, projects: projects))
     }

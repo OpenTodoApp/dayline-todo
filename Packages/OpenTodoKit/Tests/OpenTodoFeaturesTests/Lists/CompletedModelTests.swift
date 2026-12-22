@@ -190,6 +190,30 @@ struct CompletedModelTests {
         #expect(visibility.showsCompleted(in: P.work.en), "A switch set elsewhere on this device is read")
     }
 
+    @Test("Show Completed follows the account across switches and relaunches with matching project IDs")
+    func visibilityByOwner() throws {
+        let suite = "CompletedModelTests.owners.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let project = P.home.en
+        let a = try #require(RouteOwner(storageValue: "account:demo"))
+        let b = try #require(RouteOwner(storageValue: "account:other"))
+        let first = CompletedVisibility(owner: a, defaults: defaults)
+        let second = CompletedVisibility(owner: b, defaults: defaults)
+        defaults.set(true, forKey: "project.showsCompleted.\(project.rawValue)")
+        #expect(!first.showsCompleted(in: project))
+        #expect(!second.showsCompleted(in: project))
+
+        first.toggle(in: project)
+        #expect(defaults.bool(forKey: CompletedPreferences.showsCompletedKey(for: project, owner: a)))
+        #expect(!second.showsCompleted(in: project))
+        #expect(!CompletedVisibility(owner: .demo, defaults: defaults).showsCompleted(in: project))
+        defaults.set(true, forKey: CompletedPreferences.showsCompletedKey(for: project, owner: b))
+        first.toggle(in: project)
+        #expect(!CompletedVisibility(owner: a, defaults: defaults).showsCompleted(in: project))
+        #expect(CompletedVisibility(owner: b, defaults: defaults).showsCompleted(in: project))
+    }
+
     /// A repository with `count` completed tasks, one a minute apart before the reference
     /// date (`done-000` the newest).
     func longHistory(_ count: Int) -> FixtureRepository {

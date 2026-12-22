@@ -6,6 +6,9 @@ import Testing
 @testable import OpenTodoFeatures
 
 private let owner = AccountID(rawValue: "account-a")
+private let other = AccountID(rawValue: "account-b")
+/// When the reminders of ``notification(_:task:category:)`` fired.
+private let firedAt = reminderNow.adding(minutes: -1)
 
 private func calendar(_ zone: String) -> Calendar {
     var calendar = Calendar(identifier: .gregorian)
@@ -22,7 +25,7 @@ private func notification(
     _ reminder: String = "r", task: String = "t", category: ReminderNotificationCategory = .reminder
 ) -> ReminderNotificationRequest {
     ReminderNotificationRequest(
-        reminderID: ReminderID(reminder), taskID: TaskID(task), fireAt: reminderNow.adding(minutes: -1),
+        reminderID: ReminderID(reminder), taskID: TaskID(task), fireAt: firedAt,
         title: "Buy milk", accountID: owner, category: category)
 }
 
@@ -54,7 +57,9 @@ private final class Counter {
 struct ReminderSnoozeTests {
     private let center = FakeNotificationCenter()
     private let repository = FixtureRepository(
-        tasks: [reminderTask("t"), reminderTask("u"), reminderTask("done", completed: true)], now: { reminderNow })
+        tasks: [reminderTask("t"), reminderTask("u"), reminderTask("done", completed: true)],
+        reminders: [("r", "t"), ("r1", "t"), ("r2", "u")].map { timeReminder($0.0, task: $0.1, fireAt: firedAt) },
+        now: { reminderNow })
 
     /// Titles are on, as for the notifications below, which show "Buy milk".
     private func handler(calendar: Calendar = calendar("Europe/Berlin")) -> ReminderResponseHandler {
@@ -202,19 +207,34 @@ struct ReminderSnoozeTests {
         #expect(center.snoozes.isEmpty)
     }
 
-    @Test("A snooze the system takes only after a switch is removed again", .timeLimit(.minutes(1)))
-    func snoozeAcrossSwitch() async {
-        let handler = handler()
-        let gate = WriteGate()
-        center.beforeSnooze.withLock { $0 = { await gate.pass() } }
-        let snooze = Task { await handler.handle(response(.snoozeTenMinutes, notification())) }
-        await gate.reached()
-        handler.follow(nil, account: nil)
-        await center.removeAllReminders()
-        handler.follow(FixtureRepository(tasks: [reminderTask("t")]), account: AccountID(rawValue: "account-b"))
-        await gate.open()
-        #expect(await snooze.value == .ignored(.otherAccount))
+    @Test(
+        "A reminder that is gone, dismissed or moved since its notification was shown is not snoozed",
+        arguments: [
+            [Reminder](),
+            [timeReminder("r", task: "t", fireAt: firedAt, deleted: true)],
+            [timeReminder("r", task: "t", fireAt: firedAt, dismissedAt: reminderNow)],
+            // Snoozed on the web, or the due date or the occurrence moved: it fires by itself.
+            [timeReminder("r", task: "t", fireAt: reminderNow.adding(minutes: 9))],
+            [timeReminder("r", task: "t", fireAt: nil)],
+            [timeReminder("another", task: "t", fireAt: firedAt)],
+        ])
+    func reminderChanged(_ reminders: [Reminder]) async {
+        let handler = ReminderResponseHandler(center: center, now: { reminderNow })
+        handler.follow(
+            FixtureRepository(tasks: [reminderTask("t")], reminders: reminders, now: { reminderNow }), account: owner)
+        #expect(await handler.handle(response(.snoozeOneHour, notification())) == .ignored(.reminderChanged))
         #expect(center.snoozes.isEmpty)
+        #expect(!center.calls.contains { $0.hasPrefix("remove") })
+    }
+
+    @Test("A dismissal of an earlier firing does not stop a snooze")
+    func dismissedBefore() async {
+        let reminder = timeReminder("r", task: "t", fireAt: firedAt, dismissedAt: firedAt.adding(minutes: -30))
+        let handler = ReminderResponseHandler(center: center, now: { reminderNow })
+        handler.follow(
+            FixtureRepository(tasks: [reminderTask("t")], reminders: [reminder], now: { reminderNow }), account: owner)
+        _ = await handler.handle(response(.snoozeTenMinutes, notification()))
+        #expect(center.snoozes.map(\.identifier) == ["opentodo.snooze.r"])
     }
 
     @Test("Complete used just before a switch, also away and back, writes nothing", .timeLimit(.minutes(1)))
@@ -265,32 +285,15 @@ struct ReminderSnoozeTests {
         #expect(await repository.task("t")?.completedAt != nil)
     }
 
-    @Test("After a reschedule, snoozes of tasks no longer open are removed")
-    func schedulerPrunes() async {
-        let scheduler = ReminderScheduler(center: center, now: { reminderNow })
-        for (reminder, task) in [("r1", "t"), ("r2", "u"), ("r3", "gone")] {
-            await center.addSnooze(
-                SnoozedReminderRequest(
-                    reminder: notification(reminder, task: task), fireAt: reminderNow.adding(minutes: 10)))
-        }
-        let snapshot = ReminderSnapshot(tasks: [reminderTask("t"), reminderTask("u", completed: true)])
-        #expect(await scheduler.removeSnoozes(notIn: snapshot) == ["opentodo.snooze.r2", "opentodo.snooze.r3"])
-        #expect(center.snoozes.map(\.taskID) == ["t"])
-        // Nothing stale: no call.
-        let calls = center.calls.count
-        #expect(await scheduler.removeSnoozes(notIn: snapshot).isEmpty)
-        #expect(center.calls.count == calls)
-        // A reschedule never removes a snooze of an open task.
-        _ = await scheduler.reschedule(snapshot, showsTitles: false, account: owner)
-        #expect(center.snoozes.map(\.taskID) == ["t"])
-    }
-
-    @Test("Committed changes prune closed snooze tasks even when the scheduling snapshot stays empty")
+    @Test("Committed changes prune the snoozes of closed tasks when no reminder is left to schedule")
     func coordinatorPrunesSnoozes() async throws {
         let kept = reminderTask("keep")
         let completed = reminderTask("complete")
         let purged = reminderTask("purge")
-        let repository = FixtureRepository(tasks: [kept, completed, purged], now: { reminderNow })
+        let repository = FixtureRepository(
+            tasks: [kept, completed, purged],
+            reminders: ["keep", "complete", "purge"].map { timeReminder($0, task: $0, fireAt: firedAt) },
+            now: { reminderNow })
         let source = RepositoryReminderSource(repository: repository)
         let settings = ReminderSettingsModel(
             store: InMemoryReminderPreferencesStore(ReminderPreferences(isEnabled: true)), center: center)
@@ -303,16 +306,125 @@ struct ReminderSnoozeTests {
             let request = notification(task.id.rawValue, task: task.id.rawValue)
             await center.addSnooze(SnoozedReminderRequest(reminder: request, fireAt: reminderNow.adding(minutes: 10)))
         }
-        #expect(try await source.reminderSnapshot() == ReminderSnapshot())
         coordinator.appBecameActive()
         await coordinator.waitUntilIdle()
         #expect(Set(center.snoozes.map(\.taskID)) == [kept.id, completed.id, purged.id])
+        #expect(center.pendingRequests.isEmpty)
 
         let queueReads = center.calls.filter { $0 == "pending" }.count
         _ = try await repository.perform(.complete(completed, at: reminderNow))
         await repository.simulatePurge(of: purged.id)
         #expect(await eventually { center.snoozes.map(\.taskID) == [kept.id] })
-        #expect(try await source.reminderSnapshot() == ReminderSnapshot())
         #expect(center.calls.filter { $0 == "pending" }.count == queueReads)
+    }
+}
+
+/// The buttons and the coordinator on one notification centre, as `AppReminders` connects them.
+/// A launch and an account switch take every pending notification away and bring back what
+/// belongs to the account, and a button can be used at any moment of it (issues #44 and #60).
+@Suite("Reminder snooze in turn with the coordinator")
+@MainActor
+struct ReminderSnoozeOrderTests {
+    private let center = FakeNotificationCenter()
+    private let repository = FixtureRepository(
+        tasks: [reminderTask("t")], reminders: [timeReminder("r", task: "t", fireAt: firedAt)], now: { reminderNow })
+    private let coordinator: ReminderCoordinator
+    private let handler: ReminderResponseHandler
+
+    init() {
+        let coordinator = ReminderCoordinator(
+            scheduler: ReminderScheduler(center: center, now: { reminderNow }),
+            settings: ReminderSettingsModel(
+                store: InMemoryReminderPreferencesStore(ReminderPreferences(isEnabled: true, showsTitles: true)),
+                center: center))
+        self.coordinator = coordinator
+        handler = ReminderResponseHandler(
+            center: center, serialized: { await coordinator.serialized($0) },
+            reschedule: { await coordinator.rescheduleNow(reconcileSince: .now) }, showsTitles: { true },
+            now: { reminderNow }, calendar: calendar("Europe/Berlin"))
+    }
+
+    /// Opens `account` with `repository`, or closes the open one, as `AppReminders.follow` does.
+    private func follow(
+        _ repository: FixtureRepository?, _ account: AccountID?, holders: Set<AccountID> = [owner, other]
+    ) {
+        coordinator.follow(
+            repository.map { RepositoryReminderSource(repository: $0) }, account: account, holdingSnoozesOf: holders)
+        handler.follow(repository, account: account)
+    }
+
+    @Test("A snooze whose button started the app survives the launch's removal", .timeLimit(.minutes(1)))
+    func coldStart() async {
+        let gate = WriteGate()
+        center.beforeRemoveAll.withLock { $0 = { await gate.pass() } }
+        let snooze = Task { await handler.handle(response(.snoozeTenMinutes, notification())) }
+        follow(repository, owner)
+        await gate.reached()
+        #expect(await staysTrue { center.snoozes.isEmpty }, "It waits for its turn")
+        await gate.open()
+        #expect(await snooze.value == .snoozed("t", until: reminderNow.adding(minutes: 10)))
+        #expect(center.snoozes.map(\.fireAt) == [reminderNow.adding(minutes: 10)])
+        #expect(center.snoozes.map(\.reminder.accountID) == [owner])
+    }
+
+    @Test("A snooze the system takes while its account closes waits for that account", .timeLimit(.minutes(1)))
+    func switchDuringSnooze() async {
+        follow(repository, owner)
+        await coordinator.waitUntilIdle()
+        let gate = WriteGate()
+        center.beforeSnooze.withLock { $0 = { await gate.pass() } }
+        let snooze = Task { await handler.handle(response(.snoozeOneHour, notification())) }
+        await gate.reached()
+        // B has the same task and reminder IDs: nothing of A may land there.
+        let ofB = FixtureRepository(
+            tasks: [reminderTask("t")], reminders: [timeReminder("r", task: "t", fireAt: firedAt)],
+            now: { reminderNow })
+        follow(nil, nil)
+        follow(ofB, other)
+        await gate.open()
+        _ = await snooze.value
+        await coordinator.waitUntilIdle()
+        #expect(center.snoozes.isEmpty)
+
+        follow(nil, nil)
+        follow(repository, owner)
+        await coordinator.waitUntilIdle()
+        #expect(center.snoozes.map(\.fireAt) == [reminderNow.adding(minutes: 60)])
+        #expect(center.snoozes.map(\.reminder.accountID) == [owner])
+    }
+
+    @Test("A snooze the system takes while its account signs out is gone", .timeLimit(.minutes(1)))
+    func signOutDuringSnooze() async {
+        follow(repository, owner)
+        await coordinator.waitUntilIdle()
+        let gate = WriteGate()
+        center.beforeSnooze.withLock { $0 = { await gate.pass() } }
+        let snooze = Task { await handler.handle(response(.snoozeOneHour, notification())) }
+        await gate.reached()
+        follow(nil, nil, holders: [other])
+        await gate.open()
+        _ = await snooze.value
+        await coordinator.waitUntilIdle()
+        #expect(center.snoozes.isEmpty)
+        follow(repository, owner)
+        await coordinator.waitUntilIdle()
+        #expect(center.snoozes.isEmpty)
+    }
+
+    @Test("A launch that opens the task does not bring its snooze back", .timeLimit(.minutes(1)))
+    func openedAtLaunch() async {
+        let until = reminderNow.adding(minutes: 30)
+        await center.addSnooze(SnoozedReminderRequest(reminder: notification(), fireAt: until))
+        let gate = WriteGate()
+        center.beforeRemoveAll.withLock { $0 = { await gate.pass() } }
+        follow(repository, owner)
+        await gate.reached()
+        // Its detail is on screen while the launch still holds the snooze.
+        let opened = Task { await handler.taskOpened(TaskRef("t", owner: .account(owner))) }
+        #expect(await staysTrue { center.snoozes.count == 1 })
+        await gate.open()
+        await opened.value
+        await coordinator.waitUntilIdle()
+        #expect(center.snoozes.isEmpty)
     }
 }

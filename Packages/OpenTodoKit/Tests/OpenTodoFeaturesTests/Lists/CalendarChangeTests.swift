@@ -79,7 +79,9 @@ struct CalendarChangeTests {
     func snooze() async {
         let owner = AccountID(rawValue: "account-a")
         let center = FakeNotificationCenter()
-        let repository = FixtureRepository(tasks: [reminderTask("t")], now: { reminderNow })
+        let repository = FixtureRepository(
+            tasks: [reminderTask("t")], reminders: [timeReminder("r", task: "t", fireAt: reminderNow)],
+            now: { reminderNow })
         let device = Device(calendar("Europe/Berlin"))
         let handler = ReminderResponseHandler(center: center, now: { reminderNow }, calendars: device.provider)
         handler.follow(repository, account: owner)

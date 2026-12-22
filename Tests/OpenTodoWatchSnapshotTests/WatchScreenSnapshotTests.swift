@@ -11,7 +11,7 @@ import UIKit
 struct WatchScreenSnapshotTests {
     enum Screen: String, CaseIterable {
         case today, detail, capture, confirmation, signedOut, allDone, overdue
-        case lists, favoriteProjects, nextSevenDays
+        case lists, favoriteProjects, longProjectName, nextSevenDays
         /// The review page of a dictation whose words named a date and a time (issue #350).
         case confirmationWithDate
         /// A task dictated on the Watch, in Added to Inbox with the date its words named
@@ -23,11 +23,12 @@ struct WatchScreenSnapshotTests {
         /// The scroll target after a failed dictation save, including its primary action.
         case notSaved
 
-        /// Every screen is drawn in the first three variants; the screens of audit U5 also in
-        /// Always On at the accessibility size, where only the urgent lines are readable.
+        /// Check the long name specifically at AX3, both visible and redacted. The screens
+        /// of audit U5 also cover Always On at AX3, where only the urgent lines are readable.
         var variants: [Variant] {
             switch self {
             case .notSynced, .notSaved: Variant.allCases
+            case .longProjectName: [.ax3, .alwaysOnAX3]
             default: [.regular, .ax3, .alwaysOn]
             }
         }
@@ -79,6 +80,16 @@ struct WatchScreenSnapshotTests {
         switch screen {
         case .lists, .favoriteProjects, .nextSevenDays:
             snapshot = WatchFixtureFeed.snapshotWithLists(language: language, now: now, calendar: calendar)
+        case .longProjectName:
+            var sample = WatchFixtureFeed.snapshotWithLists(language: language, now: now, calendar: calendar)
+            let lists = try #require(sample.lists)
+            let name = language == .german ? "Werkstatt im Garten" : "Workshop in the yard"
+            let renamed = lists.lists.map { list in
+                WatchLists.List(
+                    id: list.id, name: list.name == nil ? nil : name, groups: list.groups, openCount: list.openCount)
+            }
+            sample.setLists(WatchLists(workspace: lists.workspace, tasks: lists.tasks, lists: renamed))
+            snapshot = sample
         case .signedOut:
             snapshot = .signedOut(at: now)
         case .today:
@@ -164,7 +175,7 @@ struct WatchScreenSnapshotTests {
             WatchCaptureNotSavedNotice(retry: {})
         case .today, .signedOut, .allDone, .overdue, .notSynced:
             list(of: model)
-        case .lists, .favoriteProjects, .nextSevenDays:
+        case .lists, .favoriteProjects, .longProjectName, .nextSevenDays:
             if let lists = model.lists {
                 let scope = WatchListScope(account: model.phoneAccount, lists: lists)
                 if screen == .nextSevenDays {
@@ -172,7 +183,7 @@ struct WatchScreenSnapshotTests {
                 } else {
                     rows(
                         WatchListsView(model: model, scope: scope, path: .constant([])).sections,
-                        lastGroupOnly: screen == .favoriteProjects)
+                        lastGroupOnly: screen == .favoriteProjects || screen == .longProjectName)
                 }
             }
         case .addedToInbox:

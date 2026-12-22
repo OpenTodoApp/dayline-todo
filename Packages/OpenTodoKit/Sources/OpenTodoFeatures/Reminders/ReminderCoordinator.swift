@@ -117,7 +117,11 @@ public final class ReminderCoordinator {
             return
         }
         resetSchedule()
-        enqueue { coordinator in await coordinator.scheduler.removeAll() }
+        enqueue { coordinator in
+            // Snoozes too: the account that is opening may not be the one they belong to.
+            await coordinator.holdPendingSnoozes(of: coordinator.snoozeHolders)
+            await coordinator.scheduler.removeAll()
+        }
         guard source != nil else { return }
         reschedule()
     }
@@ -149,6 +153,13 @@ public final class ReminderCoordinator {
     public func rescheduleNow(reconcileSince: ContinuousClock.Instant? = nil) async {
         guard !Task.isCancelled else { return }
         await requestReplan(reconcileSince: reconcileSince).value
+    }
+
+    /// Runs `work` on the notification centre in turn with the coordinator's own operations:
+    /// after everything asked for so far, a launch's or an account switch's removal included,
+    /// and before anything asked for later. `work` must not wait for the coordinator.
+    public func serialized(_ work: @escaping @Sendable @MainActor () async -> Void) async {
+        await enqueue { _ in await work() }.value
     }
 
     /// Waits until every operation asked for so far is done.
@@ -241,6 +252,7 @@ public final class ReminderCoordinator {
                 lastReconcile.map { $0 < requested } ?? true
             } ?? false
         let snoozes: [SnoozedReminderRequest]
+        var rewritesSnoozes = false
         if wanted != lastWanted || needsReconcile {
             let pending = await scheduler.center.pendingReminderSchedule()
             guard current == generation else { return }
@@ -255,20 +267,15 @@ public final class ReminderCoordinator {
             wanted = Array(candidates.prefix(budget))
             let plan = await scheduler.apply(wanted, pending: pending.reminders)
             guard current == generation else { return }
-            let rewritesSnoozes = rewritesText
+            rewritesSnoozes = rewritesText
             if rewritesText {
                 rewritesText = false
-                // Those the plan just added already have the new text.
+                // Those the plan just added already have the new text. One whose time has come
+                // is left to the system: written again, it would show twice.
                 let added = Set(plan.add.map(\.identifier))
-                let kept = wanted.filter { !added.contains($0.identifier) }
+                let now = scheduler.now()
+                let kept = wanted.filter { !added.contains($0.identifier) && $0.fireAt > now }
                 if !kept.isEmpty { await scheduler.center.add(kept) }
-            }
-            // A snoozed notification is no reminder the plan writes: it is written again for
-            // a new text format, and without its title and project once titles are off
-            // (finding D-2), so none shows the task after the user turned titles off.
-            let showsTitles = showsTitles
-            for snooze in pending.snoozes where rewritesSnoozes || (!showsTitles && snooze.showsTask) {
-                await scheduler.center.addSnooze(showsTitles ? snooze : snooze.hidingTask())
             }
             for snooze in returning {
                 guard current == generation else { return }
@@ -287,9 +294,8 @@ public final class ReminderCoordinator {
             snoozes = []
         }
         guard current == generation else { return }
-        // A snooze can outlive its original reminder. Check only the tasks named by
-        // pending snoozes, since the scheduling snapshot omits tasks without candidates.
-        let stale = await scheduler.staleSnoozeIdentifiers(snoozes, isTaskOpen: source.isTaskOpenForSnooze)
+        let stale = await updateSnoozes(
+            snoozes, in: snapshot, of: source, moves: moves, rewriting: rewritesSnoozes, generation: current)
         guard current == generation else { return }
         if revision == source.reminderRevision, !stale.isEmpty {
             await scheduler.center.removePending(stale)
@@ -311,6 +317,44 @@ public final class ReminderCoordinator {
                 self?.reschedule()
             }
         }
+    }
+
+    /// Writes the pending `snoozes` again where the account's data changed what they show, and
+    /// returns the identifiers of those that are over (``SnoozeCheck``). The plan does neither:
+    /// a snoozed notification is none of the reminders it schedules.
+    /// - Parameter rewriting: Writes all of them again, for a new text format.
+    private func updateSnoozes(
+        _ snoozes: [SnoozedReminderRequest], in snapshot: ReminderSnapshot, of source: any ReminderSource,
+        moves: ReminderMovePolicy?, rewriting: Bool, generation current: Int
+    ) async -> [String] {
+        guard !snoozes.isEmpty else { return [] }
+        let check = SnoozeCheck(snapshot, account: account, showsTitles: showsTitles, moves: moves)
+        var over: [String] = []
+        for snooze in snoozes {
+            let wanted = await wantedSnooze(snooze, by: check, of: source)
+            guard current == generation else { return [] }
+            guard let wanted else {
+                over.append(snooze.identifier)
+                continue
+            }
+            // One whose time has come is left to the system, as in the plan.
+            guard rewriting || wanted != snooze, snooze.fireAt > scheduler.now() else { continue }
+            await scheduler.center.addSnooze(wanted)
+        }
+        return over
+    }
+
+    /// `snooze` as it should be pending now; `nil` when it is over or another account's.
+    private func wantedSnooze(
+        _ snooze: SnoozedReminderRequest, by check: SnoozeCheck, of source: any ReminderSource
+    ) async -> SnoozedReminderRequest? {
+        guard snooze.reminder.accountID == account else { return nil }
+        if let stored = check.current(snooze) { return stored }
+        // The snapshot also leaves out a task that cannot be read. Its snooze stays, without
+        // title and project once titles are off (finding D-2).
+        guard !check.knows(snooze.reminder.reminderID), await source.isTaskOpenForSnooze(snooze.taskID) == nil
+        else { return nil }
+        return showsTitles ? snooze : snooze.hidingTask()
     }
 
     @discardableResult

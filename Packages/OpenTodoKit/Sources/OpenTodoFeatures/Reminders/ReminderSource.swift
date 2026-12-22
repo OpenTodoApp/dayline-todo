@@ -6,7 +6,8 @@ public protocol ReminderSource: Sendable {
     var reminderRevision: UInt64 { get }
     func reminderChanges() -> AsyncStream<Void>
     func reminderSnapshot() async throws -> ReminderSnapshot
-    /// `nil` means task status could not be read, so its snooze is kept.
+    /// Asked when the snapshot does not have a snoozed reminder: `nil` means that the task could
+    /// not be read, so its snooze is kept. Any answer means that the reminder is over.
     func isTaskOpenForSnooze(_ id: TaskID) async -> Bool?
     /// Which tasks a notification may offer to move to tomorrow (issue #44); `nil` for none.
     func reminderMovePolicy() async -> ReminderMovePolicy?

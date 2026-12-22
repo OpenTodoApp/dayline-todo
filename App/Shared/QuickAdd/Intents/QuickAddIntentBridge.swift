@@ -29,11 +29,20 @@ final class QuickAddIntentBridge {
     static let shared = QuickAddIntentBridge()
 
     @ObservationIgnored private var target = FollowedRepository()
-    /// How often an open account's repository was closed or replaced by another account's.
+    /// How often an account closed: its repository was closed or replaced by another
+    /// account's, or it closed while its data was still opening (``endsAccount(_:owner:)``).
     @ObservationIgnored private var closings = 0
     /// Increases with every request to open Quick Add; windows observe it.
     private(set) var openRequestCount = 0
-    @ObservationIgnored private var hasPendingOpenRequest = false
+    /// What was open when Quick Add was asked for; `nil` while no request waits for a window.
+    @ObservationIgnored private var pendingOpenRequest: Moment?
+
+    /// What was open when an intent started or asked for Quick Add (``isCurrent(_:)``).
+    private struct Moment {
+        /// The open account's; `nil` while none was open.
+        let owner: RouteOwner?
+        let closings: Int
+    }
 
     /// The repository capture intents write to; `nil` while signed out.
     var repository: (any Repository)? {
@@ -79,9 +88,13 @@ final class QuickAddIntentBridge {
     /// account is locked or its state unknown, and never for a target that is no longer the
     /// open one. "Dayline can't open your tasks right now", as for data that can't be opened.
     func requireWrites(in target: IntentTarget) throws {
-        guard target.isSame(as: intentTarget), privacy.allowsWrites(for: target.owner) else {
-            throw TaskIntentError.accountUnavailable
-        }
+        guard allowsWrites(in: target) else { throw TaskIntentError.accountUnavailable }
+    }
+
+    /// ``requireWrites(in:)`` as an answer. An intent that reads before it writes asks again
+    /// right before the write: the account can change or lock while it reads (issue #60).
+    func allowsWrites(in target: IntentTarget) -> Bool {
+        target.isSame(as: intentTarget) && privacy.allowsWrites(for: target.owner)
     }
 
     /// An additional privacy check for entity pickers, independent of intent authentication.
@@ -98,15 +111,23 @@ final class QuickAddIntentBridge {
     /// "signed out".
     ///
     /// An intent never moves on to another account while it waits (issue #60): `nil` when the
-    /// account open at its start is not the open one any more, or when one opened and closed
-    /// meanwhile. An account whose database was still opening at the start is used.
+    /// account open at its start is not the open one any more, or when one closed meanwhile,
+    /// also one whose data was still opening. An account whose database was still opening at
+    /// the start is used.
     func readyTarget() async -> IntentTarget? {
-        let started = intentTarget?.owner
-        let closings = closings
+        let start = moment
         await waitForAccount?()
-        guard let target = intentTarget else { return nil }
-        if let started { return target.owner == started ? target : nil }
-        return closings == self.closings ? target : nil
+        guard let target = intentTarget, isCurrent(start) else { return nil }
+        return target
+    }
+
+    private var moment: Moment { Moment(owner: intentTarget?.owner, closings: closings) }
+
+    /// Whether what was asked at `moment` is still meant for what is open now (issue #60):
+    /// the same account, or, when none was open yet, the first one to open since.
+    private func isCurrent(_ moment: Moment) -> Bool {
+        guard let owner = moment.owner else { return moment.closings == closings }
+        return intentTarget?.owner == owner
     }
 
     /// Queries may suspend while the database opens or the local copy is read. Do not
@@ -137,9 +158,19 @@ final class QuickAddIntentBridge {
     /// repository, or `nil` while signed out. `owner` is whose data it holds. Called by the
     /// app.
     func follow(_ repository: (any Repository)?, owner: RouteOwner = .fixtures) {
-        if let open = target.target, repository == nil || open.owner != owner { closings += 1 }
+        if endsAccount(repository, owner: owner) { closings += 1 }
         target.follow(repository, owner: owner)
         onRepositoryChange?()
+    }
+
+    /// Whether following `repository` closes the account the intents used or waited for.
+    private func endsAccount(_ repository: (any Repository)?, owner: RouteOwner) -> Bool {
+        if let open = target.target { return repository == nil || open.owner != owner }
+        // None was open. While the signed-in account's data is still opening the app says so
+        // more than once, and nothing closed. Told of none with nothing pending, the account
+        // that was opening closed (another server was chosen, or it signed out): the next one
+        // to open is not the one a waiting intent was started for.
+        return repository == nil && isAccountDataPending?() == false
     }
 
     /// Called every time the app sets the repository (sign-in, sign-out, account switch),
@@ -160,14 +191,16 @@ final class QuickAddIntentBridge {
         #if os(macOS)
         QuickEntryController.shared.show(from: .shortcut)
         #else
-        hasPendingOpenRequest = true
+        pendingOpenRequest = moment
         openRequestCount += 1
         #endif
     }
 
-    /// Takes the pending open request, if any. Only one window gets it.
+    /// Takes the pending open request, if any. Only one window gets it. One made while
+    /// another account was open is dropped: Quick Add never opens by itself on the next
+    /// account (issue #60).
     func consumeOpenRequest() -> Bool {
-        defer { hasPendingOpenRequest = false }
-        return hasPendingOpenRequest
+        defer { pendingOpenRequest = nil }
+        return pendingOpenRequest.map(isCurrent) ?? false
     }
 }

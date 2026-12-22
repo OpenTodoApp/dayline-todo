@@ -83,6 +83,8 @@ final class ServerNavigation {
 
     private(set) var pending: Request?
     private var opening: UUID?
+    /// Also covers the interval between a menu selection and the session starting the switch.
+    var isOpeningServer: Bool { opening != nil }
     private(set) var failureMessage = ServerSwitchProblem.unavailable.message
     var failed = false
 

@@ -2,6 +2,7 @@ import Foundation
 import OpenTodoAPI
 import OpenTodoFixtures
 import OpenTodoModel
+import OpenTodoPersistence
 import Synchronization
 import Testing
 
@@ -73,6 +74,47 @@ private final class PictureServer: AvatarTransport {
     }
 }
 
+/// A server whose answers the test sends one by one, so they can arrive late and in another
+/// order than they were asked for.
+private final class SlowPictureServer: AvatarTransport {
+    private struct State {
+        var requests: [String: CheckedContinuation<Data?, Never>] = [:]
+        var holdsProfile = true
+        var profileRequests = 0
+    }
+
+    private let state = Mutex(State())
+
+    var profileRequests: Int { state.withLock { $0.profileRequests } }
+
+    /// Whether the picture was asked for and waits for ``answer(_:for:version:)``.
+    func isWaiting(for user: UserID, version: Int) -> Bool {
+        state.withLock { $0.requests["\(user.rawValue)@\(version)"] != nil }
+    }
+
+    func answer(_ picture: Data?, for user: UserID, version: Int) {
+        state.withLock { $0.requests.removeValue(forKey: "\(user.rawValue)@\(version)") }?.resume(returning: picture)
+    }
+
+    func releaseProfile() { state.withLock { $0.holdsProfile = false } }
+
+    func avatar(of user: UserID, version: Int) async throws -> Data? {
+        await withCheckedContinuation { request in
+            state.withLock { $0.requests["\(user.rawValue)@\(version)"] = request }
+        }
+    }
+
+    /// Never answers while it is held: only cancelling the caller ends it, as with the client.
+    func profile() async throws -> ProfileResponse {
+        let isHeld = state.withLock { state in
+            state.profileRequests += 1
+            return state.holdsProfile
+        }
+        if isHeld { try await Task.sleep(for: .seconds(600)) }
+        return ProfileResponse(avatarVersion: 3)
+    }
+}
+
 /// A clock the test moves.
 private final class Hands: Sendable {
     private let time = Mutex(Fixtures.referenceDate)
@@ -80,11 +122,13 @@ private final class Hands: Sendable {
     func advance(_ seconds: TimeInterval) { time.withLock { $0 += seconds } }
 }
 
+/// `Avatars` in an account's folder that is there, as beside its open database; `Avatars`
+/// itself is not made yet.
 private func temporaryFolder() throws -> URL {
-    let url = FileManager.default.temporaryDirectory
+    let account = FileManager.default.temporaryDirectory
         .appendingPathComponent("opentodo-avatars-\(UUID().uuidString)", isDirectory: true)
-        .appendingPathComponent("Avatars", isDirectory: true)
-    return url
+    try FileManager.default.createDirectory(at: account, withIntermediateDirectories: true)
+    return account.appendingPathComponent("Avatars", isDirectory: true)
 }
 
 private func names(in folder: URL) -> [String] {
@@ -307,6 +351,95 @@ struct AvatarStoreTests {
         #expect(names(in: folder) == ["\(alex.rawValue).1.avatar"])
     }
 
+    @Test("An older version's late answer never replaces or deletes the newer picture", arguments: [picture, nil])
+    func lateOlderVersion(lateAnswer: Data?) async throws {
+        let folder = try temporaryFolder()
+        defer { try? FileManager.default.removeItem(at: folder.deletingLastPathComponent()) }
+        let server = SlowPictureServer()
+        let store = AvatarStore(transport: server, folder: folder)
+        let old = Task { await store.picture(of: alex, version: 2) }
+        try #require(await waitUntil { server.isWaiting(for: alex, version: 2) })
+        let new = Task { await store.picture(of: alex, version: 3) }
+        try #require(await waitUntil { server.isWaiting(for: alex, version: 3) })
+
+        server.answer(newPicture, for: alex, version: 3)
+        #expect(await new.value == newPicture)
+        server.answer(lateAnswer, for: alex, version: 2)
+        #expect(await old.value == lateAnswer)
+
+        #expect(names(in: folder) == ["\(alex.rawValue).3.avatar"])
+        #expect(await store.picture(of: alex, version: nil) == newPicture)
+    }
+
+    @Test("A download that ends after its picture was removed or its user pruned is not kept")
+    func lateAfterRemoval() async throws {
+        let folder = try temporaryFolder()
+        defer { try? FileManager.default.removeItem(at: folder.deletingLastPathComponent()) }
+        let server = SlowPictureServer()
+        let store = AvatarStore(transport: server, folder: folder)
+        let pruned = Task { await store.picture(of: alex, version: 1) }
+        let removed = Task { await store.picture(of: sam, version: 1) }
+        try #require(
+            await waitUntil { server.isWaiting(for: alex, version: 1) && server.isWaiting(for: sam, version: 1) })
+        await store.prune(keeping: [sam])
+        #expect(await store.picture(of: sam, version: 0) == nil)
+
+        server.answer(picture, for: alex, version: 1)
+        server.answer(picture, for: sam, version: 1)
+        _ = await (pruned.value, removed.value)
+        #expect(names(in: folder).isEmpty)
+        #expect(await store.picture(of: alex, version: nil) == nil)
+        #expect(await store.picture(of: sam, version: nil) == nil)
+    }
+
+    @Test("A download that ends after sign-out does not bring the account's folder back")
+    func lateAfterSignOut() async throws {
+        let folder = try temporaryFolder()
+        let account = folder.deletingLastPathComponent()
+        defer { try? FileManager.default.removeItem(at: account) }
+        let server = SlowPictureServer()
+        let store = AvatarStore(transport: server, folder: folder)
+        let loading = Task { await store.picture(of: alex, version: 1) }
+        try #require(await waitUntil { server.isWaiting(for: alex, version: 1) })
+        try FileManager.default.removeItem(at: account)
+
+        server.answer(picture, for: alex, version: 1)
+        #expect(await loading.value == picture)
+        #expect(!FileManager.default.fileExists(atPath: account.path))
+    }
+
+    @Test("A cancelled pass deletes no picture: its memberships may have been cut off")
+    func cancelledPrune() async throws {
+        let folder = try temporaryFolder()
+        defer { try? FileManager.default.removeItem(at: folder.deletingLastPathComponent()) }
+        let server = PictureServer()
+        server.set(.picture(picture), for: alex, version: 1)
+        let store = AvatarStore(transport: server, folder: folder)
+        #expect(await store.picture(of: alex, version: 1) == picture)
+
+        await Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            await store.prune(keeping: [])
+        }.value
+        #expect(names(in: folder) == ["\(alex.rawValue).1.avatar"])
+        #expect(await store.picture(of: alex, version: nil) == picture)
+    }
+
+    @Test("Closing Settings while it asks for the own version leaves the next caller free to ask")
+    func cancelledOwnVersion() async throws {
+        let server = SlowPictureServer()
+        let hands = Hands()
+        let store = AvatarStore(transport: server, folder: nil) { hands.now }
+        let settings = Task { await store.refreshedOwnPictureVersion() }
+        try #require(await waitUntil { server.profileRequests == 1 })
+        settings.cancel()
+        #expect(await settings.value == nil)
+
+        server.releaseProfile()
+        #expect(await store.ownPictureVersion(lastSyncedAt: hands.now) == 3)
+        #expect(server.profileRequests == 2)
+    }
+
     @Test("Without a server only the cache answers")
     func noServer() async throws {
         let folder = try temporaryFolder()
@@ -413,6 +546,24 @@ struct LiveAvatarTests {
                 ]),
             ])
         ]
+    }
+
+    @Test("Only a successful membership read may remove a cached teammate", arguments: [false, true])
+    func unavailableDirectory(closed: Bool) async throws {
+        let folder = try temporaryFolder()
+        defer { try? FileManager.default.removeItem(at: folder.deletingLastPathComponent()) }
+        let h = try await Harness()
+        let store = try SQLiteLocalStore.inMemory()
+        let repository = LiveRepository(
+            store: store, client: h.client, options: .init(autoSync: false), userID: sam, avatarFolder: folder)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
+        let filename = "\(alex.rawValue).1.avatar"
+        try picture.write(to: folder.appendingPathComponent(filename))
+        if closed { try store.closeForUpgrade() }
+        // Both answers have no known profile version. Only the open database confirmed
+        // that nobody else is listed.
+        try #require(await firstValue(from: repository.ownAvatarVersion()) == .some(nil))
+        #expect(names(in: folder) == (closed ? [filename] : []))
     }
 
     @Test("A member of a shared project reads its own version from the memberships, without asking the profile")

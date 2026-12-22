@@ -11,6 +11,44 @@ import Testing
 struct SQLiteLocalStoreTests {
     let now = Fixtures.referenceDate
 
+    @Test("An async read after the connection closes throws before entering the transaction", arguments: [false, true])
+    func readAfterClose(pooled: Bool) async throws {
+        let store = try pooled ? SQLiteLocalStore(fileURL: TemporaryDatabase.makeURL()) : SQLiteLocalStore.inMemory()
+        try store.closeForUpgrade()
+        do {
+            try await store.read { _ -> Void in Issue.record("Read entered a closed connection") }
+            Issue.record("The closed store accepted a read")
+        } catch let error as DatabaseError {
+            #expect(error.resultCode == .SQLITE_MISUSE)
+        }
+    }
+
+    @Test("An ordinary account can reopen while the previous connection finishes a short transaction")
+    func briefWriterOverlap() throws {
+        let url = try TemporaryDatabase.makeURL()
+        let original = try SQLiteLocalStore(fileURL: url)
+        try original.bindOrdinaryUser("alice")
+        try original.closeForUpgrade()
+
+        let previous = try DatabaseQueue(path: url.path)
+        let locked = DispatchSemaphore(value: 0)
+        previous.asyncWriteWithoutTransaction { db in
+            do {
+                try db.inTransaction(.immediate) {
+                    locked.signal()
+                    Thread.sleep(forTimeInterval: 0.1)
+                    return .commit
+                }
+            } catch {
+                Issue.record(error)
+            }
+        }
+        try #require(locked.wait(timeout: .now() + 5) == .success)
+        let reopened = try SQLiteLocalStore(fileURL: url)
+        try reopened.bindOrdinaryUser("alice")
+        #expect(throws: DatabaseUnavailable.self) { try reopened.bindOrdinaryUser("bob") }
+    }
+
     @Test("An empty database is migrated to the latest schema")
     func migrationFromEmptyDatabase() async throws {
         let url = try TemporaryDatabase.makeURL()

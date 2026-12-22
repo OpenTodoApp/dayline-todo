@@ -1,0 +1,74 @@
+# Repeating tasks in 1.1
+
+Refs [#10](https://github.com/OpenTodoApp/dayline-todo/issues/10). How Dayline completes, skips and undoes an occurrence when clocks change, dates differ or an answer is lost. The server's rules and their sources are in the [server contract](server-contract.md#repeating-tasks-complete-skip-reopen-and-reschedule-d9).
+
+## How an occurrence is identified
+
+Every completion and skip names the date the screen showed. The server plans the next date; Dayline never works one out. The operation ID stays on the device: the occurrence routes take no request key, so the date and the completion time are what identify a repeat on the server.
+
+## Dates and clock changes
+
+| Case | Result |
+| --- | --- |
+| Due time in the hour that is left out in spring | The first moment after the gap |
+| Due time in the hour that comes twice in autumn | The first of the two |
+| All-day occurrence on either day | Reminders count from 09:00 local time |
+| Series moved to a free date, or an undo, onto such a day | The wall time and zone stay, relative reminders are set again |
+| Device already on the next day, or still on the day before | The occurrence keeps the date shown |
+| Rule that repeats after completion | The server counts from its own date, not the device's |
+
+## When the answer is lost
+
+The client repeats a timed-out request itself. The server refuses the repeat, and Dayline pulls and looks for what the first request wrote:
+
+- the record of that date with this completion time
+- the series completed at this time, for its last occurrence
+- the series moved on by the server without a record, for a skip. With a rule that repeats after completion the new date can be earlier.
+
+If the pull fails too, the action stays open for Retry. Retry pulls before it sends:
+
+| What the pull shows | Retry |
+| --- | --- |
+| The first request was applied | Counts as done, with Undo. Nothing is sent |
+| Due date and completion are unchanged | Sends the same date and completion time |
+| Anything else, such as an undo or a completion on another device | Sends nothing. The list shows the current state |
+
+A new tap on the same occurrence, and a redo, find the earlier result the same way. While one window completes or skips an occurrence, another window's tap on it is dropped.
+
+## Undo
+
+Undo restores the series' dates, and its completion if the action ended it. The record that the action created goes to the Trash.
+
+| Changed on another device since | Undo |
+| --- | --- |
+| Next occurrence completed after a skip here | Goes back. The other completion stays, and the server steps over its date |
+| The same completion already undone | Writes nothing |
+| Series ended after a skip here | Refused, with a message |
+
+## Split series
+
+Dayline doesn't split a series. It acts on one piece at a time: the last occurrence of an earlier piece ends that piece only, and a repair never takes a date of the piece that follows.
+
+## Known limitations
+
+- **A late Watch completion can hit the next occurrence.** The Watch sends the task and the time of the tap, but not the date it showed. If the Watch still shows an occurrence that was completed elsewhere before the tap, or up to a minute after it, the iPhone completes the next one. Fixing this needs the date in the Watch message.
+- Completing and skipping need a connection.
+- An unanswered action on iPhone, iPad and Mac is remembered until the app quits. After that, a repeat on the old date is still refused by the server, but Dayline can't tell that its own request was the reason, and offers no Undo.
+- Retry also sends nothing if only the due time was changed since. Tap again to complete it.
+- A skip by another client through the server's API looks the same as one's own lost skip and counts as done.
+- Undo writes the earlier dates back even if someone changed them after the action.
+- A series or piece with no free date left stays on its recorded date.
+
+The repair request starts one day after the already recorded date. All 366 days of the inclusive range can then contain a free date, including the next yearly occurrence across February 29.
+
+## Verification
+
+The regression tests simulate the documented routes. The [loopback test](../scripts/qa/multi_server_loopback.py) also checks an annual series on two disposable OpenTodo 1.25.1 servers. It drops a response after the server commits, checks the next date on a second replica, retries the original action, checks the request count and log, and syncs Undo. See the [results](1.1-verification.md#recognition-repeating-tasks-and-notifications).
+
+```sh
+python3 scripts/qa/multi_server_loopback.py "$OPENTODO_1251" --recurrence
+```
+
+The same run sets server A to Pacific/Kiritimati and the phone repository to Pacific/Honolulu, exactly one calendar day apart. For a second series due in the future, Skip and Complete each move to two days after the server’s date. The test checks the date and Undo on a second replica. The server process and repository use explicit time zones and leave the Mac settings alone.
+
+The widget marks repeating series as unavailable for completion. The intake refuses an old widget command even if the series has advanced to another day. See `ExtensionIntakeTests` and the shared Today publisher tests. A paired Watch remains to be tested.

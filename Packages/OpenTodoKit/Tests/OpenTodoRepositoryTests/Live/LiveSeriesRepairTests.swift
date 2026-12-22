@@ -39,16 +39,32 @@ struct LiveSeriesRepairTests {
         return h
     }
 
-    /// Today's record of the series, done on another device, as that device wrote it.
-    private func seedRecordOfToday(in h: Harness, ts: Int64 = 5) {
-        let id = TaskID.occurrenceRecord(of: "series", on: Self.today)
+    /// A record of the series, done on another device, as that device wrote it.
+    private func seedRecord(in h: Harness, ts: Int64 = 5, on day: CalendarDay = today) {
+        let id = TaskID.occurrenceRecord(of: "series", on: day)
         h.server.seed(
             TaskItem(
-                id: id, title: "Water the plants", due: .zoned(Self.today, hour: 9, timeZone: Self.berlin),
+                id: id, title: "Water the plants", due: .zoned(day, hour: 9, timeZone: Self.berlin),
                 completedAt: Fixtures.referenceDate, createdAt: Fixtures.referenceDate),
             ts: ts)
         h.server.write(id, "series_id", .string("series"), ts: ts)
-        h.server.write(id, "occurrence_date", .string(Self.today.description), ts: ts)
+        h.server.write(id, "occurrence_date", .string(day.description), ts: ts)
+    }
+
+    @Test("The next yearly occurrence across February 29 fits in one request", arguments: StoreKind.allCases)
+    func leapYear(kind: StoreKind) async throws {
+        let h = try await Harness(kind)
+        let day = CalendarDay(year: 2027, month: 3, day: 11)
+        let next = CalendarDay(year: 2028, month: 3, day: 11)
+        h.server.seedSeries(
+            TaskItem(
+                id: "series", title: "Annual check", due: .allDay(day),
+                createdAt: Fixtures.referenceDate),
+            rule: "every year", next: [next])
+        seedRecord(in: h, on: day)
+        await h.repository.refresh()
+        #expect(reads(h) == [["from": "2027-03-12", "to": "2028-03-11"]])
+        #expect(try await h.task("series")?.due == .allDay(next))
     }
 
     private func reads(_ h: Harness) -> [[String: String]] {
@@ -64,11 +80,11 @@ struct LiveSeriesRepairTests {
         arguments: StoreKind.allCases)
     func repairAfterPull(kind: StoreKind) async throws {
         let h = try await seriesOnServer(kind)
-        seedRecordOfToday(in: h)
+        seedRecord(in: h)
 
         await h.repository.refresh()
 
-        #expect(reads(h) == [["from": "2026-03-11", "to": "2027-03-11"]])
+        #expect(reads(h) == [["from": "2026-03-12", "to": "2027-03-12"]])
         let series = try #require(try await h.task("series"))
         #expect(series.due == .zoned(Self.today.adding(days: 7), hour: 9, timeZone: Self.berlin), "time and zone kept")
         #expect(series.deadline == Self.today.adding(days: 9))
@@ -102,7 +118,7 @@ struct LiveSeriesRepairTests {
     @Test("A rule that repeats after completion is not repaired", arguments: StoreKind.allCases)
     func afterCompletion(kind: StoreKind) async throws {
         let h = try await seriesOnServer(kind, rule: "every 3 days after completion")
-        seedRecordOfToday(in: h)
+        seedRecord(in: h)
 
         await h.repository.refresh()
 
@@ -116,7 +132,7 @@ struct LiveSeriesRepairTests {
         let h = try await seriesOnServer(kind, project: "shared", pull: false)
         h.server.update { $0.memberships = [.object(["projectId": .string("shared"), "role": .string(role)])] }
         await h.repository.refresh()
-        seedRecordOfToday(in: h)
+        seedRecord(in: h)
 
         await h.repository.refresh()
 
@@ -139,7 +155,7 @@ struct LiveSeriesRepairTests {
         var noted = series
         noted.notes = "Only the ferns"
         try await h.repository.perform(try #require(Command.update(series, to: noted)))
-        seedRecordOfToday(in: h)
+        seedRecord(in: h)
         h.server.update { $0.refuse = { op in op.entityId == "series" ? "rate_limited" : nil } }
         await h.repository.refresh()
         h.server.update { $0.refuse = { _ in nil } }
@@ -160,7 +176,7 @@ struct LiveSeriesRepairTests {
         "No free date listed: nothing is written, and the next pull does not ask again", arguments: StoreKind.allCases)
     func noFreeDate(kind: StoreKind) async throws {
         let h = try await seriesOnServer(kind, next: [])
-        seedRecordOfToday(in: h)
+        seedRecord(in: h)
 
         await h.repository.refresh()
         h.server.write("series", "title", .string("Water the plants!"), ts: 1_773_223_300_000)
@@ -168,6 +184,19 @@ struct LiveSeriesRepairTests {
 
         #expect(reads(h).count == 1)
         #expect(try await h.task("series")?.due?.date == Self.today)
+        #expect(try await h.outbox().isEmpty)
+    }
+
+    @Test("The dates of the piece that continues a split series are not taken", arguments: StoreKind.allCases)
+    func continuingPiece(kind: StoreKind) async throws {
+        let h = try await seriesOnServer(kind, rule: "every week until 2026-03-11", next: [])
+        h.server.update { $0.continuingPieces["series"] = ("piece", [Self.today.adding(days: 7)]) }
+        seedRecord(in: h)
+
+        await h.repository.refresh()
+
+        #expect(reads(h).count == 1)
+        #expect(try await h.task("series")?.due?.date == Self.today, "the series would repeat next to its later piece")
         #expect(try await h.outbox().isEmpty)
     }
 

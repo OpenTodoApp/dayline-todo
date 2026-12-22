@@ -1581,6 +1581,7 @@ public final class Database: CustomStringConvertible, CustomDebugStringConvertib
     ///
     /// - parameter readOnly: If true, writes are forbidden.
     func isolated<T>(readOnly: Bool = false, _ block: () throws -> T) throws -> T {
+        guard let sqliteConnection else { throw DatabaseError.connectionIsClosed() }
         if sqlite3_get_autocommit(sqliteConnection) == 0 {
             // Spare savepoints
             if readOnly {

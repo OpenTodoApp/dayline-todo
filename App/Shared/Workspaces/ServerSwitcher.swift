@@ -88,7 +88,9 @@ struct ServerSwitcher: View {
             }
             .disabled(session.isInTransition || session.isChangingServer || session.gate.isRenewingSignIn)
             .accessibilityHint(
-                Text("Switching changes all windows. Only the selected server syncs.", tableName: "Servers")
+                Text(
+                    "Switching changes all windows. Only the selected server syncs and can notify you.",
+                    tableName: "Servers")
             )
             .accessibilityIdentifier("server-switcher")
             .alert(
@@ -174,7 +176,9 @@ struct ServerSettings: View {
             } header: {
                 Text("Servers", tableName: "Servers")
             } footer: {
-                Text("Switching changes all windows. Only the selected server syncs.", tableName: "Servers")
+                Text(
+                    "Switching changes all windows. Only the selected server syncs and can notify you.",
+                    tableName: "Servers")
             }
             .disabled(session.isInTransition || session.isChangingServer || session.gate.isRenewingSignIn)
             .sheet(item: $login) { flow in

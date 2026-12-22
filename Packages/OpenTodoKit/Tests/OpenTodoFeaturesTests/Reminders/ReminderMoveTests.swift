@@ -2,6 +2,7 @@ import Foundation
 import OpenTodoCredentials
 import OpenTodoModel
 import OpenTodoRepository
+import Synchronization
 import Testing
 @testable import OpenTodoFeatures
 
@@ -107,6 +108,32 @@ struct ReminderMovePolicyTests {
         #expect(late.movedDue(of: task(), from: relative(), at: night) == .allDay(tomorrow))
         #expect(late.movedDue(of: task(due: .allDay(tomorrow)), from: relative(), at: night) == nil)
         #expect(policy.movedDue(of: task(), from: relative(), at: night) == .allDay(tomorrow.adding(days: 1)))
+    }
+
+    @Test("Before the day start, a time that has passed on the calendar's day is not offered")
+    func dayStartInThePast() {
+        let late = ReminderMovePolicy(dayStartMinutes: 240, calendar: berlin)
+        let early = task(due: .floating(today, hour: 1, minute: 30))
+        // 00:30 in Berlin on the 9th: 01:30 is still ahead.
+        #expect(
+            late.movedDue(of: early, from: relative(), at: reminderNow.adding(minutes: 13.5 * 60))
+                == .floating(tomorrow, hour: 1, minute: 30))
+        // 02:00: due half an hour ago, so the reminder would never fire again.
+        #expect(late.movedDue(of: early, from: relative(), at: reminderNow.adding(minutes: 15 * 60)) == nil)
+    }
+
+    @Test("A reminder whose new time has passed, or that has no offset, does not offer it")
+    func newTimeOfReminder() {
+        func reminder(_ offset: Int?) -> Reminder {
+            timeReminder("r-t", task: "t", kind: .relative, fireAt: firedAt, offset: offset)
+        }
+        // 11:00 in Berlin. Due on the 9th at 09:00, a day ahead is 09:00 today.
+        #expect(policy.movedDue(of: task(), from: reminder(-24 * 60), at: reminderNow) == nil)
+        let afternoon = task(due: .floating(today, hour: 14, minute: 30))
+        #expect(
+            policy.movedDue(of: afternoon, from: reminder(-24 * 60), at: reminderNow)
+                == .floating(tomorrow, hour: 14, minute: 30))
+        #expect(policy.movedDue(of: afternoon, from: reminder(nil), at: reminderNow) == nil)
     }
 
     @Test("The notification offers it only for the tasks that can move")
@@ -270,6 +297,25 @@ struct ReminderMoveHandlerTests {
         let (handler, undo) = (handler(repository, now: { clock.now }), UndoCoordinator(repository: repository))
         let review = try await ask(handler)
         clock.set(reminderNow.adding(days: 1))
+        #expect(await confirm(review, handler, undo) == .changed)
+        #expect(await repository.task("t")?.due == .allDay(today))
+    }
+
+    @Test("Confirming in another time zone, where tomorrow is another day, writes nothing")
+    func zoneChanged() async throws {
+        // 00:30 on the 9th in Berlin, 18:30 on the 8th in New York.
+        let night = reminderNow.adding(minutes: 13.5 * 60)
+        let device = Mutex(berlin)
+        let repository = repository()
+        let handler = ReminderResponseHandler(
+            center: center, now: { night }, calendars: CalendarProvider { device.withLock { $0 } })
+        handler.follow(repository, account: owner)
+        let undo = UndoCoordinator(repository: repository)
+        let review = try await ask(handler)
+        #expect(review.movedDue == .allDay(tomorrow.adding(days: 1)))
+
+        let newYork = try #require(TimeZone(identifier: "America/New_York"))
+        device.withLock { $0.timeZone = newYork }
         #expect(await confirm(review, handler, undo) == .changed)
         #expect(await repository.task("t")?.due == .allDay(today))
     }
