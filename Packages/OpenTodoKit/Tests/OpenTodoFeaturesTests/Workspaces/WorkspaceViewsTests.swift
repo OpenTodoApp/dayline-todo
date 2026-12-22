@@ -28,6 +28,24 @@ struct WorkspaceViewsTests {
         #expect(restored.captureDefault == nil)
     }
 
+    @Test("A sole Inbox can seed a new task without replacing a temporarily unavailable default")
+    func soleInboxAfterWorkspaceLoss() {
+        let personal = WorkspaceRef("personal", owner: a)
+        let team = WorkspaceRef("team", owner: a)
+        var views = WorkspaceViews()
+        views.select(.all)
+        views.captureDefault = team
+        #expect(views.initialInbox(in: [personal], partial: true) == nil)
+        #expect(views.initialInbox(in: [personal], partial: false) == personal)
+        #expect(views.captureDefault == team)
+        #expect(views.initialInbox(in: [personal, team], partial: false) == team)
+
+        views.save(name: "Both", sources: [personal, team])
+        #expect(views.initialInbox(in: [personal], partial: true) == nil)
+        views.save(name: "Personal", sources: [personal])
+        #expect(views.initialInbox(in: [personal], partial: false) == personal)
+    }
+
     @Test("Colliding IDs stay distinct and unavailable sources never expand a saved list")
     func exactMembership() throws {
         let home = WorkspaceRef("one", owner: a)
