@@ -10,6 +10,7 @@ same time on 127.0.0.1, on different ports, so user and task IDs really are iden
 API tokens are created after the copy: each server knows only its own. The Swift test signs in
 to both, queues offline edits, reopens the accounts and reconnects one after the other.
 It also checks an offline Quick Add and completion on a second client, then revokes one token.
+With --recurrence, server A runs a day ahead of the client calendar for completion and skip.
 No token, cookie or password is printed. The servers and their data are removed.
 """
 
@@ -83,7 +84,7 @@ def stop(server):
 
 
 @contextlib.contextmanager
-def serving(binary, home, port, setup):
+def serving(binary, home, port, setup, timezone=None):
     """One disposable server with its own home and data directory, bound to loopback only."""
     address = f"{HOST}:{port}"
     # No inherited OpenTodo settings, host paths, proxy or cloud credentials.
@@ -93,6 +94,8 @@ def serving(binary, home, port, setup):
         "OPENTODO_SETUP_TOKEN": setup, "OPENTODO_ALLOW_SIGNUP": "false",
         "OPENTODO_BACKUP_SCHEDULE": "off",
     }
+    if timezone:
+        environment["TZ"] = timezone
     server = subprocess.Popen(
         [str(binary)], cwd=home, env=environment, stdin=subprocess.DEVNULL,
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
@@ -152,7 +155,7 @@ def provision(browser, port):
     return created
 
 
-def run(binary, folder, skip_build, second_binary=None):
+def run(binary, folder, skip_build, second_binary=None, recurrence=False):
     setup = secrets.token_urlsafe(32)
     browser = Browser()
     ports = free_ports(2)
@@ -164,14 +167,27 @@ def run(binary, folder, skip_build, second_binary=None):
     # Copied only while stopped, so the copy is a consistent database.
     shutil.copytree(homes[0], homes[1])
 
-    with serving(binary, homes[0], ports[0], setup), serving(second_binary or binary, homes[1], ports[1], setup):
+    zone = "Pacific/Kiritimati" if recurrence else None
+    with serving(binary, homes[0], ports[0], setup, zone), serving(second_binary or binary, homes[1], ports[1], setup):
         versions = [browser.request(port, "GET", "health").get("version") for port in ports]
         print(f"Two disposable OpenTodo servers are running (versions {versions[0]} and {versions[1]}).")
+        series = relative_series = None
+        if recurrence:
+            series = browser.request(ports[0], "POST", "tasks", {
+                "title": "Annual check", "due": {"date": "2031-03-20"}, "recurrence": "every year",
+            }, status=201)["id"]
+            relative_series = browser.request(ports[0], "POST", "tasks", {
+                "title": "After completion", "due": {"date": "2031-03-20"},
+                "recurrence": "every 2 days after completion",
+            }, status=201)["id"]
+            if not series or not relative_series:
+                raise RuntimeError("The test series was not created")
         fixture = folder / "fixture.json"
         with fixture.open("x", encoding="utf-8") as handle:
             os.fchmod(handle.fileno(), 0o600)
             json.dump({
-                "user": user, "task": task, "title": SEEDED_TITLE,
+                "user": user, "task": task, "title": SEEDED_TITLE, "series": series,
+                "relativeSeries": relative_series,
                 "a": provision(browser, ports[0]), "b": provision(browser, ports[1]),
             }, handle)
         command = [
@@ -186,20 +202,24 @@ def run(binary, folder, skip_build, second_binary=None):
         )
         # Distinguishes success from a skipped suite or a filter that matches no test.
         result = folder / "fixture.json.result"
-        if not result.is_file() or result.read_bytes() != b"passed":
+        expected = b"passed-with-server-dates" if recurrence else b"passed"
+        if not result.is_file() or result.read_bytes() != expected:
             raise RuntimeError("The Swift test did not complete the two-server run")
         print("Two-server isolation, offline Quick Add and completion, reconnect and token revocation passed.")
+        if recurrence:
+            print("Leap-year projection, lost reply, retry, Undo, and cross-zone skip and completion passed.")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("binary", type=Path)
     parser.add_argument("--second-binary", type=Path, help="Trusted newer executable for the second copy")
+    parser.add_argument("--recurrence", action="store_true", help="Also test occurrence actions on a current server")
     parser.add_argument("--skip-build", action="store_true", help="Use an already built test bundle")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="dayline-multi-server-") as directory:
         second = args.second_binary.resolve(strict=True) if args.second_binary else None
-        run(args.binary.resolve(strict=True), Path(directory), args.skip_build, second)
+        run(args.binary.resolve(strict=True), Path(directory), args.skip_build, second, args.recurrence)
 
 
 if __name__ == "__main__":

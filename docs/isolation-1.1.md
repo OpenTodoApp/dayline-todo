@@ -37,7 +37,9 @@ The app and `OpenTodoKit` build in the Swift 6 language mode, so the compiler ch
 | Closing the window before the memberships were read could delete every cached picture of other people. | A cancelled pass deletes nothing. |
 | Closing Settings while it asked for the own picture's version counted as asked. Later syncs could wait up to six hours. | A cancelled request doesn't count. A failed one still does. |
 
-## Capture (read only)
+A failed membership read keeps the last value for display. Only a successful read permits pruning. `LiveAvatarTests.unavailableDirectory` checks a database closed before the first read against an open database with no members.
+
+## Capture
 
 No data race was found.
 
@@ -53,7 +55,6 @@ No data race was found.
 
 `QuickAddModel.waitUntilReady()` follows a replacement draft check and rechecks after each write. `QuickAddDestinationRetryTests.replacedCheck` reproduced the earlier return with two held reads. The test now sees an empty field for the next text from Services.
 
-A failed membership read keeps the last value for display. Only a successful read permits pruning. `LiveAvatarTests.unavailableDirectory` checks a database closed before the first read against an open database with no members.
 
 ## Tests
 

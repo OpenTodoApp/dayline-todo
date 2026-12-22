@@ -61,6 +61,14 @@ Dayline doesn't split a series. It acts on one piece at a time: the last occurre
 
 The repair request starts one day after the already recorded date. All 366 days of the inclusive range can then contain a free date, including the next yearly occurrence across February 29.
 
-## Checked and not checked
+## Verification
 
-The rules above have regression tests against a fake server that follows the documented routes. Not checked: a real OpenTodo server, a paired Watch, and a server in another time zone.
+The regression tests simulate the documented routes. The [loopback test](../scripts/qa/multi_server_loopback.py) also checks an annual series on two disposable OpenTodo 1.25.1 servers. It drops a response after the server commits, checks the next date on a second replica, retries the original action, checks the request count and log, and syncs Undo. See the [results](1.1-verification.md#recognition-repeating-tasks-and-notifications).
+
+```sh
+python3 scripts/qa/multi_server_loopback.py "$OPENTODO_1251" --recurrence
+```
+
+The same run sets server A to Pacific/Kiritimati and the phone repository to Pacific/Honolulu, exactly one calendar day apart. For a second series due in the future, Skip and Complete each move to two days after the server’s date. The test checks the date and Undo on a second replica. The server process and repository use explicit time zones and leave the Mac settings alone.
+
+The widget marks repeating series as unavailable for completion. The intake refuses an old widget command even if the series has advanced to another day. See `ExtensionIntakeTests` and the shared Today publisher tests. A paired Watch remains to be tested.
