@@ -193,7 +193,13 @@ struct AccountRecoveryTests {
     private let databases = Databases()
     private let network: HoldingTransport
 
-    init() {
+    private let directory: URL
+
+    init() { self.init(directoryKey: UUID()) }
+
+    private init(directoryKey: UUID) {
+        directory = FileManager.default.temporaryDirectory.appendingPathComponent(
+            directoryKey.uuidString, isDirectory: true)
         network = HoldingTransport(fixture.transport)
         for path in ["/api/v1/health", "/api/v1/me", "/api/v1/sync"] {
             fixture.transport.on(path) { [servers] in try servers.answer($0) }
@@ -202,11 +208,11 @@ struct AccountRecoveryTests {
 
     // MARK: - Launches
 
-    private func cleanUp() { try? FileManager.default.removeItem(at: fixture.directory) }
+    private func cleanUp() { try? FileManager.default.removeItem(at: directory) }
 
-    private var accountList: FileAccountRegistry { LiveAccounts.registry(in: fixture.directory) }
+    private var accountList: FileAccountRegistry { LiveAccounts.registry(in: directory) }
 
-    private var dataDirectory: URL { fixture.directory.appendingPathComponent("Accounts", isDirectory: true) }
+    private var dataDirectory: URL { directory.appendingPathComponent("Accounts", isDirectory: true) }
 
     /// Not through a manager: making one is a launch, which finishes an interrupted removal.
     private func folder(of account: AccountID) -> AccountDataFolder {
@@ -313,9 +319,9 @@ struct AccountRecoveryTests {
         return Enrolled(id: try #require(session.account?.id), host: host, kept: kept)
     }
 
-    /// Both accounts with their two edits, both servers out of reach, and no app running. B was
+    /// Both accounts with their two edits, both servers out of reach, and the databases still open. B is
     /// the open one.
-    private func enrolTwo() async throws -> (a: Enrolled, b: Enrolled) {
+    private func queueTwo() async throws -> (a: Enrolled, b: Enrolled) {
         let setup = manager()
         setup.store(Self.signIn(Sample.resultA()))
         let session = launch(using: setup)
@@ -324,9 +330,89 @@ struct AccountRecoveryTests {
         let b = try await editOffline("Beta", at: "b.example.test", in: session)
         try #require(a.id != b.id && a.kept.device != b.kept.device && a.kept.token != b.kept.token)
         try #require(Set(a.kept.queue.map(\.id)).isDisjoint(with: b.kept.queue.map(\.id)))
-        try await databases.close()
         return (a, b)
     }
+
+    private func enrolTwo() async throws -> (a: Enrolled, b: Enrolled) {
+        let accounts = try await queueTwo()
+        try await databases.close()
+        return accounts
+    }
+
+    #if os(macOS) || os(Linux)
+    /// Only the random directory key and synthetic IDs cross the process boundary.
+    /// The new process gets its own test credentials, just as a launch reads the Keychain.
+    private struct Receipt: Codable {
+        let account: AccountID
+        let device: String
+        let operations: [String]
+
+        init(_ value: Enrolled) {
+            account = value.id
+            device = value.kept.device
+            operations = value.kept.queue.map { $0.id.rawValue }
+        }
+    }
+
+    private static func writeAndExit() async throws {
+        let child = AccountRecoveryTests()
+        let (a, b) = try await child.queueTwo()
+        let data = try JSONEncoder().encode([Receipt(a), Receipt(b)])
+        try data.write(to: child.directory.appendingPathComponent("receipt.json"))
+        let marker = "\nrecovery-test-\(child.directory.lastPathComponent)\n"
+        withExtendedLifetime(child) {
+            FileHandle.standardOutput.write(Data(marker.utf8))
+            // Do not run shutdown hooks, close the databases or checkpoint their WALs.
+            _exit(42)
+        }
+    }
+
+    @Test("An abrupt process exit with two open stores preserves both offline queues")
+    func processExit() async throws {
+        let result = try await #require(processExitsWith: .exitCode(42), observing: [\.standardOutputContent]) {
+            try await AccountRecoveryTests.writeAndExit()
+        }
+        let prefix = "recovery-test-"
+        let lines = String(decoding: result.standardOutputContent, as: UTF8.self).split(separator: "\n")
+        let marker = try #require(lines.first { $0.hasPrefix(prefix) })
+        let key = try #require(UUID(uuidString: String(marker.dropFirst(prefix.count))))
+        let restored = AccountRecoveryTests(directoryKey: key)
+        defer { restored.cleanUp() }
+        try await restored.checkAfterExit()
+    }
+
+    private func checkAfterExit() async throws {
+        let data = try Data(contentsOf: directory.appendingPathComponent("receipt.json"))
+        let receipts = try JSONDecoder().decode([Receipt].self, from: data)
+        try #require(receipts.count == 2)
+        try #require(try accountList.load().currentID == receipts[1].account)
+        let names = ["Alpha", "Beta"]
+        let hosts = [liveHost, "b.example.test"]
+        let tokens = ["ot_token-a", "ot_token-b"]
+        for (index, receipt) in receipts.enumerated() {
+            servers.setOnline(false, hosts[index])
+            try fixture.credentials.setCredential(
+                StoredCredential(value: tokens[index]), .openTodoToken, for: receipt.account)
+        }
+        let session = launch(using: manager())
+        try await settle(session)
+        var accounts: [Enrolled] = []
+        for (index, receipt) in receipts.enumerated() {
+            try await open(receipt.account, in: session)
+            let current = try await kept(session)
+            #expect(current.title == "\(names[index]) edited")
+            #expect(current.notes == "\(names[index]) notes")
+            #expect(current.device == receipt.device)
+            #expect(current.queue.map { $0.id.rawValue } == receipt.operations)
+            #expect(current.queue.compactMap(\.commandID) == Self.edits)
+            #expect(current.queue.allSatisfy { $0.status == .pending && $0.device == receipt.device })
+            accounts.append(Enrolled(id: receipt.account, host: hosts[index], kept: current))
+        }
+        for account in accounts { try await deliver(account, in: session) }
+        checkTraffic()
+        try await databases.close()
+    }
+    #endif
 
     /// Quits, launches with one account per device, which must leave everything alone, and
     /// launches with several again. Returns that launch, with the last of `accounts` open.
