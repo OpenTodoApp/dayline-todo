@@ -35,6 +35,8 @@ struct MultiServerLoopbackTests {
         let task: String
         let series: String?
         let relativeSeries: String?
+        let root: String?
+        let piece: String?
         let title: String
         let a: Server
         let b: Server
@@ -276,8 +278,19 @@ struct MultiServerLoopbackTests {
         try #require(served.filter { $0.field == "title" && $0.value == .string(title) }.count == 1)
         try #require(Set(served.map(\.id)).count == served.count)
         if let series = fixture.series {
+            let peer = try #require(manager.client(for: account, transport: macNetwork))
+            let day = CalendarDay(year: 2031, month: 3, day: 30)
+            let piece = TaskID(try #require(fixture.piece))
+            try await repairSplit(
+                root: TaskID(#require(fixture.root)), piece: piece, day: day,
+                peer: peer, phone: phone, mac: mac, audit: auditA)
             try await recoverOccurrence(
-                TaskID(series), phone: phone, mac: mac, network: network, server: server, audit: auditA)
+                piece, day: day, next: day.adding(days: 7),
+                phone: phone, mac: mac, network: network, server: server, audit: auditA)
+            try await recoverOccurrence(
+                TaskID(series), day: CalendarDay(year: 2031, month: 3, day: 20),
+                next: CalendarDay(year: 2032, month: 3, day: 20),
+                phone: phone, mac: mac, network: network, server: server, audit: auditA)
             try await afterCompletion(TaskID(#require(fixture.relativeSeries)), phone: phone, mac: mac)
         }
         try #require(try await log(auditB) == beforeB)
@@ -316,27 +329,55 @@ struct MultiServerLoopbackTests {
         }
     }
 
+    /// Simulate a peer splitting a series on Sunday, then moving the new piece back a week.
+    /// Finishing the earlier piece takes its last date without creating an occurrence record.
+    /// The phone must repair on pull, before anyone tries to complete the later piece.
+    private func repairSplit(
+        root: TaskID, piece: TaskID, day: CalendarDay, peer: OpenTodoClient,
+        phone: Opened, mac: Opened, audit: OpenTodoClient
+    ) async throws {
+        let previous = day.adding(days: -7)
+        let device = UUID().uuidString
+        let link = SyncOp(
+            id: UUID().uuidString, entity: "task", entityId: piece.rawValue, field: "split_from",
+            value: .object(["series": .string(root.rawValue), "date": .string(day.description)]),
+            ts: Int64(Date().timeIntervalSince1970 * 1_000), device: device)
+        let result = try await peer.sync(SyncRequest(device: device, cursor: 0, ops: [link]))
+        try #require(result.applied == 1 && result.rejected.isEmpty)
+        _ = try await peer.actOnOccurrence(.complete, taskID: root, date: previous, completedAt: Date())
+        try #require(try await audit.task(id: root).isCompleted)
+        try #require(try await audit.task(id: piece).due == .allDay(previous))
+        let before = try await log(audit)
+        try #require(!before.contains { $0.field == "series_id" && $0.value != .null })
+        try #require(await phone.sync().outcome == .completed)
+        try #require(try await phone.repository.currentTask(piece)?.due == .allDay(day))
+        try #require(await phone.sync().outcome == .completed)
+        try #require(try await phone.queue().isEmpty)
+        try #require(try await audit.task(id: piece).due == .allDay(day))
+        try #require(await mac.sync().outcome == .completed)
+        try #require(try await mac.repository.currentTask(piece)?.due == .allDay(day))
+    }
+
     /// The phone loses the reply after the server commits. Only the Mac sees the result
     /// until the phone retries the very same command.
     private func recoverOccurrence(
-        _ id: TaskID, phone: Opened, mac: Opened, network: LoopbackTransport,
+        _ id: TaskID, day: CalendarDay, next: CalendarDay, phone: Opened, mac: Opened, network: LoopbackTransport,
         server: Fixture.Server, audit: OpenTodoClient
     ) async throws {
-        let day = CalendarDay(year: 2031, month: 3, day: 20)
-        let next = CalendarDay(year: 2032, month: 3, day: 20)
+        let sent = network.sentCompletions
         let dates = try await audit.seriesOccurrences(of: id, from: day.adding(days: 1), to: next)
         try #require(dates.occurrences.contains { $0.seriesID == id && $0.isProjected && $0.date == next })
         let action = OccurrenceAction(kind: .complete, seriesID: id, date: day, at: Date())
         network.loseNextCompletion()
         await #expect(throws: AppError.self) { try await phone.repository.actOnOccurrence(action) }
-        try #require(network.sentCompletions == 1)
+        try #require(network.sentCompletions == sent + 1)
         try #require(try await phone.repository.currentTask(id)?.due == .allDay(day))
         try #require(await mac.sync().outcome == .completed)
         try #require(try await mac.repository.currentTask(id)?.due == .allDay(next))
         let committed = try await log(audit)
         network.connect(server)
         try await phone.repository.actOnOccurrence(action)
-        try #require(network.sentCompletions == 1)
+        try #require(network.sentCompletions == sent + 1)
         try #require(try await log(audit) == committed)
         try #require(try await phone.repository.currentTask(id)?.due == .allDay(next))
         try await phone.repository.undo(action.id)
@@ -529,7 +570,7 @@ struct MultiServerLoopbackTests {
         try await openA.close()
         try await openB.close()
         // The launcher distinguishes success from a skipped suite or a filter matching no tests.
-        let result = fixture.series == nil ? "passed" : "passed-with-server-dates"
+        let result = fixture.series == nil ? "passed" : "passed-with-split-series"
         try Data(result.utf8).write(to: file.appendingPathExtension("result"))
     }
 }

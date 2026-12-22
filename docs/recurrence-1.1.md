@@ -65,7 +65,7 @@ The repair request starts one day after the already recorded date. All 366 days 
 
 ## Verification
 
-The regression tests simulate the documented routes. `LiveOccurrenceBoundaryTests` also moves a piece of a split series onto both clock changes, loses the answer to its completion, retries and undoes it. The [loopback test](../scripts/qa/multi_server_loopback.py) also checks an annual series on two disposable OpenTodo 1.25.1 servers. It drops a response after the server commits, checks the next date on a second replica, retries the original action, checks the request count and log, and syncs Undo. See the [results](1.1-verification.md#recognition-repeating-tasks-and-notifications).
+The regression tests simulate the documented routes. `LiveOccurrenceBoundaryTests` also moves a piece of a split series onto both clock changes, loses the answer to its completion, retries and undoes it. The [loopback test](../scripts/qa/multi_server_loopback.py) checks a split weekly series and an annual series on two disposable OpenTodo 1.25.1 servers. It finishes the earlier piece through the server and checks that a pull repairs the later piece before anyone uses Complete. It drops a response after the server commits, checks the next date on a second replica, retries the original action, checks the request count and log, and syncs Undo. See the [results](1.1-verification.md#retry-after-a-series-split).
 
 ```sh
 python3 scripts/qa/multi_server_loopback.py "$OPENTODO_1251" --recurrence
