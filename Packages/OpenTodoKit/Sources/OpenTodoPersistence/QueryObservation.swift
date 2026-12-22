@@ -147,7 +147,18 @@ final class QueryObservation<Value: Sendable & Equatable>: Sendable {
         guard case let .fixed(tables) = tracking, writer is DatabasePool else { return .tracking(read) }
         return .trackingConstantRegion { db in
             // First: the query may return, or stop at a damaged value, before it reads them all.
-            for table in tables { try db.registerAccess(to: Table(table)) }
+            for table in tables {
+                if table == "pending_ops" {
+                    // Retrying an upload only changes attempts. Neither list badges nor
+                    // outbox counts depend on that column, even on the fallback decode path.
+                    try db.registerAccess(
+                        to: Table(table).select(
+                            Column("id"), Column("command_id"), Column("entity"), Column("entity_id"),
+                            Column("status"), Column("status_detail")))
+                } else {
+                    try db.registerAccess(to: Table(table))
+                }
+            }
             return try read(db)
         }
     }
@@ -193,6 +204,7 @@ final class ReadHealthMonitor: Sendable {
 
     private struct State {
         var queries: [UUID: Query] = [:]
+        var isClosing = false
         var observers: [UUID: AsyncStream<LocalDataHealth>.Continuation] = [:]
         var latest = LocalDataHealth.healthy
     }
@@ -203,7 +215,14 @@ final class ReadHealthMonitor: Sendable {
     private let state = Mutex(State())
 
     func add(_ id: UUID, restart: @escaping @Sendable () -> Void, end: @escaping @Sendable () -> Void = {}) {
-        state.withLock { $0.queries[id] = Query(restart: restart, end: end) }
+        let closing = state.withLock { state in
+            guard !state.isClosing else { return true }
+            state.queries[id] = Query(restart: restart, end: end)
+            return false
+        }
+        // A retained view may subscribe while the old account's database is being replaced.
+        // End outside the lock because the callback unregisters the query.
+        if closing { end() }
     }
 
     func remove(_ id: UUID) {
@@ -227,7 +246,10 @@ final class ReadHealthMonitor: Sendable {
     /// Ends every query, for a database that closes: none reads or is retried any more.
     /// Their streams stay open and keep the last value.
     func endQueries() {
-        let ends = state.withLock { state in state.queries.values.map(\.end) }
+        let ends = state.withLock { state in
+            state.isClosing = true
+            return state.queries.values.map(\.end)
+        }
         for end in ends { end() }
     }
 

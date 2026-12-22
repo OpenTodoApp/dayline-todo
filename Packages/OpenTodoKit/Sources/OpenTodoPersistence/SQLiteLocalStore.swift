@@ -522,7 +522,9 @@ public final class SQLiteLocalStore: LocalStore {
     /// level once, however many tasks there are. The value has `nil` for a task that does not
     /// exist or is hidden, and no entry for one that cannot be read.
     package func observeVisibleAncestors(from ids: Set<TaskID>) -> AsyncStream<[TaskID: TaskItem?]> {
-        observe { db, unreadable in try SQLiteQueries.visibleAncestors(db, from: ids, unreadable: unreadable) }
+        observe(.taskList) { db, unreadable in
+            try SQLiteQueries.visibleAncestors(db, from: ids, unreadable: unreadable)
+        }
     }
 
     public func observeOutbox() -> AsyncStream<OutboxSummary> {

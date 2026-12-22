@@ -149,7 +149,7 @@ struct CombinedTaskListSQLiteTests {
         var inWork = account.today(work)
         var inPersonal = account.today(personal)
         let before = try #require(await passed(&inWork, until: ["a"]))
-        #expect(before.allSatisfy(\.isEmpty), "Never with the row of the damaged parent")
+        #expect(before.allSatisfy { $0.isEmpty }, "Never with the row of the damaged parent")
         #expect(await passed(&inPersonal, until: []) == [], "Nor in the default workspace")
 
         try await account.write([parent("bad", in: work.id)])

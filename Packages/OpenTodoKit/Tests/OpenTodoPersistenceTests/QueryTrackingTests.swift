@@ -302,6 +302,44 @@ struct QueryTrackingTests {
         #expect(lists.allSatisfy { $0.values.last == [] }, "The streams stay open with their last value")
     }
 
+    @Test("A retry count alone does not reread every subscribed list and the outbox")
+    func attemptOnly() async throws {
+        let reads = Mutex(0)
+        let (store, pool) = try Self.pooledStore(beforeRead: { reads.withLock { $0 += 1 } })
+        try await store.write { try $0.upsertTask(Self.task("task")) }
+        let outbox = Received(store.observeOutbox())
+        let inbox = Received(store.observeInbox())
+        #expect(await outbox.latest { $0.sendableOpCount == 0 })
+        #expect(await inbox.latest { $0.map(\.syncState) == [.synced] })
+        try await store.applyLocalChange(LocalChange(ops: [Self.op(.task("task"))], now: Self.now))
+        #expect(await outbox.latest { $0.sendableOpCount == 1 })
+        #expect(await inbox.latest { $0.map(\.syncState) == [.notSynced] })
+        try await Self.settle(pool)
+        let before = reads.withLock { $0 }
+        try await pool.write { try $0.execute(sql: "UPDATE pending_ops SET attempts = attempts + 1") }
+        try await Self.settle(pool)
+        #expect(reads.withLock { $0 } == before)
+        try await Self.setOpStatus("failed", pool)
+        #expect(await outbox.latest { $0.failedChangeCount == 1 })
+    }
+
+    @Test("An observation registered during database replacement ends before its first read")
+    func lateSubscription() {
+        let monitor = ReadHealthMonitor()
+        let ended = Mutex(false)
+        let id = UUID()
+        monitor.endQueries()
+        monitor.add(
+            id, restart: { Issue.record("A closed query restarted") },
+            end: {
+                monitor.remove(id)
+                ended.withLock { $0 = true }
+            })
+        #expect(ended.withLock { $0 })
+        monitor.update(id, unreadable: nil, isFailing: true)
+        monitor.retry()
+    }
+
     // MARK: - Data
 
     private static func task(
@@ -471,6 +509,9 @@ struct QueryTrackingTests {
             },
             Query("the visible task", store.observeVisibleTask("due"), in: db) {
                 try SQLiteQueries.visibleTask($0, id: "due")
+            },
+            Query("the visible ancestors", store.observeVisibleAncestors(from: ["due", "parent"]), in: db) {
+                try SQLiteQueries.visibleAncestors($0, from: ["due", "parent"])
             },
             Query("the outbox", store.observeOutbox(), in: db) { try SQLiteQueries.outboxSummary($0) },
             Query(

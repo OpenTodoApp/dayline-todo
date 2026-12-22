@@ -524,7 +524,9 @@ enum SQLiteQueries {
         while let row = try rows.next() {
             if let task = try readable(row[0], unreadable, { try decodeTask(row) }) { result.append(task) }
         }
-        guard !result.isEmpty, try Bool.fetchOne(db, sql: "SELECT EXISTS(SELECT 1 FROM pending_ops)") == true
+        // A column-free EXISTS registers the entire table with GRDB. Read one status
+        // instead so a retry that only increments attempts leaves this list alone.
+        guard !result.isEmpty, try Row.fetchOne(db, sql: "SELECT status FROM pending_ops LIMIT 1") != nil
         else { return result }
         let statuses = try taskStatuses(db, taskIDs: result.map(\.id))
         for index in result.indices {
