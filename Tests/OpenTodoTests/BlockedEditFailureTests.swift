@@ -14,6 +14,9 @@ struct BlockedEditFailureTests {
         if language == "en" {
             #expect(load == "The edit could not be loaded. Try syncing again.")
             #expect(discard == "The edit could not be discarded. Try syncing again.")
+        } else {
+            #expect(load == "Die Änderung konnte nicht geladen werden. Versuche, erneut zu synchronisieren.")
+            #expect(discard == "Die Änderung konnte nicht verworfen werden. Versuche, erneut zu synchronisieren.")
         }
     }
 }

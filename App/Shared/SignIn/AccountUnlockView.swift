@@ -413,15 +413,15 @@ enum BlockedEditFailure {
     case load, discard
 
     func message(locale: Locale) -> String {
-        switch self {
+        // The formatting locale alone doesn't select the language of the announcement.
+        func message(_ key: String, table: String) -> String {
+            Bundle.main.localizedString(forKey: key, value: nil, table: table, localizations: [locale.language])
+        }
+        return switch self {
         case .load:
-            String(
-                localized: "The edit could not be loaded. Try syncing again.",
-                table: "AccountUnlock", locale: locale)
+            message("The edit could not be loaded. Try syncing again.", table: "AccountUnlock")
         case .discard:
-            String(
-                localized: "The edit could not be discarded. Try syncing again.",
-                table: "AccountUnlock", locale: locale)
+            message("The edit could not be discarded. Try syncing again.", table: "AccountUnlock")
         }
     }
 }
