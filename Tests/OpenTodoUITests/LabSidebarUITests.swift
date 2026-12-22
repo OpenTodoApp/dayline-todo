@@ -243,20 +243,29 @@ final class LabSidebarUITests: XCTestCase {
         XCTAssertTrue(projects.waitForPresence(timeout: 12))
         projects.tap()
         let open = app.buttons["combined-lists"].firstMatch
-        XCTAssertTrue(open.waitForPresence(timeout: 8))
+        scrollClearOfBottomBars(open, in: app)
         open.tap()
         let elements = app.descendants(matching: .any)
         let picker = elements["combined-list"].firstMatch
         for (list, first) in [("Today", "late"), ("Upcoming", "deadline")] {
+            for _ in 0..<4 where !picker.exists || !picker.isHittable { app.swipeDown(velocity: .slow) }
             XCTAssertTrue(picker.waitForPresence(timeout: 8))
             picker.tap()
             let choice = app.buttons[list].firstMatch
             XCTAssertTrue(choice.waitForPresence(timeout: 5))
             choice.tap()
             let heading = elements["combined-heading-account:switch-qa-Alpha-\(first)"].firstMatch
+            let row = elements["combined-task-account:switch-qa-Alpha-\(first)"].firstMatch
+            for _ in 0..<5 {
+                if row.waitForExistence(timeout: 1), row.isHittable,
+                    row.frame.maxY <= app.searchFields.firstMatch.frame.minY
+                {
+                    break
+                }
+                app.swipeUp(velocity: .slow)
+            }
             XCTAssertTrue(heading.waitForPresence(timeout: 8))
             if list == "Today" { XCTAssertTrue(heading.label.contains("Overdue")) }
-            let row = elements["combined-task-account:switch-qa-Alpha-\(first)"].firstMatch
             XCTAssertTrue(row.waitForPresence(timeout: 6))
             XCTAssertFalse(heading.label.isEmpty)
             XCTAssertLessThan(heading.frame.midY, row.frame.midY)

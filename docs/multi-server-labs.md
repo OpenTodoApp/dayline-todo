@@ -78,6 +78,12 @@ Combined Lists uses one section per server and identifies each task by server an
 | --- | --- | --- |
 | ![All workspaces across two servers](images/multi-server/combined-light.png) | ![The combined Inbox in dark mode](images/multi-server/combined-dark.png) | ![The task and its source at the largest text size](images/multi-server/combined-large-de.png) |
 
+On iPhone 17e, the library card has only a deadline. Its day is still shown above the task on both servers.
+
+| Today | Upcoming, dark | Upcoming, largest text |
+| --- | --- | --- |
+| ![Overdue and today's tasks](images/multi-server/combined-today.png) | ![Deadline on two servers](images/multi-server/combined-upcoming.png) | ![Weekday and date wrap above the task](images/multi-server/combined-upcoming-large.png) |
+
 The Arabic iPhone and the iPad Pro tests open the Beta task from Alpha and check its title in the detail view. On iPad the test also checks the list beside it. Both servers use the same task ID.
 
 | Arabic, iPhone 18 Pro | iPad Pro, 13 inch |
