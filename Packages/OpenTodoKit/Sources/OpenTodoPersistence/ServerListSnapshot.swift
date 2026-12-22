@@ -37,19 +37,22 @@ package struct ServerListSnapshot: Sendable {
     /// - Parameters:
     ///   - userID: The account's verified ID on its server. The file must record exactly it.
     ///   - now: The current instant, before applying this account’s day start.
-    /// - Throws: ``DatabaseUnavailable`` for every failure, never a partial or empty list: a
+    /// - Throws: `CancellationError` when superseded. ``DatabaseUnavailable`` for a
     ///   missing or unreadable file, another or no recorded user, an encrypted account or
     ///   value, another schema version, or a value that cannot be decoded.
     package static func read(
         fileURL: URL, userID: String, query: ServerListQuery, now: Date, calendar: Calendar
-    ) throws -> ServerListSnapshot {
+    ) async throws -> ServerListSnapshot {
+        try Task.checkCancellation()
         do {
             var configuration = SQLiteLocalStore.configuration(restricted: true)
             configuration.readonly = true
             configuration.label = "ServerListSnapshot"
             let queue = try DatabaseQueue(path: fileURL.path, configuration: configuration)
             defer { try? queue.close() }
-            return try queue.read { db in
+            // GRDB cancels the running statement when a newer search supersedes this one.
+            // This queue is private to the snapshot, so no other reader is interrupted.
+            let snapshot = try await queue.read { db in
                 try checkSchema(db)
                 try checkAccount(db, userID: userID)
                 try checkPlaintext(db)
@@ -61,9 +64,12 @@ package struct ServerListSnapshot: Sendable {
                     parents: try parents(db, of: rows), lastSyncedAt: try SQLiteQueries.syncCheckpoint(db).lastSyncedAt,
                     nextDay: start.interval(containing: now, in: calendar).upperBound)
             }
+            try Task.checkCancellation()
+            return snapshot
         } catch let error as DatabaseUnavailable {
             throw error
         } catch {
+            try Task.checkCancellation()
             // The underlying failure can name a path or a value and is not passed on.
             throw DatabaseUnavailable(.openFailed)
         }
@@ -167,7 +173,7 @@ package struct ServerListSnapshot: Sendable {
             return try SQLiteQueries.upcoming(db, now: now, calendar: calendar, includeDetails: false)
                 .flatMap(\.tasks).filter { seen.insert($0.id).inserted }
         case .assigned:
-            return try SQLiteQueries.assigned(db, to: UserID(userID))
+            return try SQLiteQueries.assigned(db, to: UserID(userID), includeDetails: false)
         case .search(let text):
             return try SQLiteQueries.search(db, text: text, includeDetails: false)
         }

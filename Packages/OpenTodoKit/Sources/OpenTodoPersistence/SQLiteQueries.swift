@@ -325,10 +325,12 @@ enum SQLiteQueries {
 
     /// Open tasks assigned to `user` (issue #159): every open task a project's screen or the
     /// Inbox would list, deferred and Someday ones included, with or without a project.
-    static func assigned(_ db: Database, to user: UserID, unreadable: UnreadableTasks? = nil) throws -> [TaskItem] {
+    static func assigned(
+        _ db: Database, to user: UserID, includeDetails: Bool = true, unreadable: UnreadableTasks? = nil
+    ) throws -> [TaskItem] {
         try tasks(db, where: """
             t.assignee_id = ? AND \(openProjectTask) AND \(projectNotArchived)
-            """, arguments: [user.rawValue], unreadable: unreadable).sortedForList()
+            """, arguments: [user.rawValue], includeDetails: includeDetails, unreadable: unreadable).sortedForList()
     }
 
     static func projectTasks(

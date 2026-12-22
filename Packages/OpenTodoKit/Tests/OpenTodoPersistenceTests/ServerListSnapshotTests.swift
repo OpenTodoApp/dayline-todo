@@ -38,8 +38,8 @@ struct ServerListSnapshotTests {
 
     private func read(
         _ url: URL, _ query: ServerListQuery = .inbox, user: String = ServerListSnapshotTests.user
-    ) throws -> ServerListSnapshot {
-        try ServerListSnapshot.read(fileURL: url, userID: user, query: query, now: now, calendar: calendar)
+    ) async throws -> ServerListSnapshot {
+        try await ServerListSnapshot.read(fileURL: url, userID: user, query: query, now: now, calendar: calendar)
     }
 
     private func task(
@@ -67,16 +67,69 @@ struct ServerListSnapshotTests {
                 Project(id: "old", name: "Shed", position: 2, isArchived: true),
             ])
 
-        #expect(try read(url, .today).tasks.map(\.id) == ["overdue", "today", "evening"])
-        #expect(try read(url, .upcoming).tasks.map(\.id) == ["tomorrow", "later"])
-        #expect(try read(url, .inbox).tasks.map(\.id) == ["inbox"])
-        #expect(try read(url, .assigned).tasks.map(\.id) == ["mine"])
-        #expect(try Set(read(url, .search("zeb")).tasks.map(\.id)) == ["inbox", "archived"])
-        #expect(try read(url, .search("CAFE")).tasks.map(\.id) == ["inbox"])
-        #expect(try read(url, .search("  ")).tasks.isEmpty)
+        #expect(try await read(url, .today).tasks.map(\.id) == ["overdue", "today", "evening"])
+        #expect(try await read(url, .upcoming).tasks.map(\.id) == ["tomorrow", "later"])
+        #expect(try await read(url, .inbox).tasks.map(\.id) == ["inbox"])
+        #expect(try await read(url, .assigned).tasks.map(\.id) == ["mine"])
+        #expect(try Set(await read(url, .search("zeb")).tasks.map(\.id)) == ["inbox", "archived"])
+        #expect(try await read(url, .search("CAFE")).tasks.map(\.id) == ["inbox"])
+        #expect(try await read(url, .search("  ")).tasks.isEmpty)
         // WorkspaceScope needs the archived project too.
-        #expect(try read(url).projects.map(\.id) == ["p", "old"])
-        #expect(try read(url).workspaces.isEmpty)
+        #expect(try await read(url).projects.map(\.id) == ["p", "old"])
+        #expect(try await read(url).workspaces.isEmpty)
+    }
+
+    @Test("A cancelled search returns no snapshot and leaves the next read alone")
+    func cancelledSearch() async throws {
+        let url = try await file(tasks: [task("match", "Wisteria")])
+        let superseded = Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            return try await read(url, .search("wist"))
+        }
+        await #expect(throws: CancellationError.self) { try await superseded.value }
+        #expect(try await read(url, .search("wisteria")).tasks.map(\.id) == ["match"])
+    }
+
+    @Test("The inactive Assigned list reads previews and leaves full notes intact")
+    func assignedNotes() async throws {
+        var item = task("assigned", assignee: "user-1")
+        let notes = String(repeating: "Long note ", count: 500)
+        item.notes = notes
+        let url = try await file(tasks: [item])
+        let result = try await read(url, .assigned)
+        #expect(result.tasks.first?.notes == String(notes.prefix(SQLiteQueries.rowNotesLength)))
+        let store = try SQLiteLocalStore(fileURL: url)
+        #expect(try await store.assignedSnapshot(to: "user-1").first?.notes == notes)
+    }
+
+    /// Includes reopening the file, validating all live rows, FTS and parent resolution.
+    /// Keep the number of matches constant. Wall time is diagnostic, never a pass threshold.
+    @Test(
+        "Search a closed server with long notes",
+        .enabled(if: ProcessInfo.processInfo.environment["DAYLINE_SERVER_SEARCH_TIMING"] == "1"))
+    func searchTiming() async throws {
+        let notes = String(repeating: "garden work log ", count: 128)
+        for count in [1_000, 50_000] {
+            let rows = (0..<count).map { index in
+                var row = task(
+                    TaskID("t-\(index)"), index == count - 1 ? "Wisteria" : "Job \(index)",
+                    parent: index == count - 1 ? "t-0" : nil)
+                row.notes = notes
+                return row
+            }
+            let url = try await file(tasks: rows)
+            defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+            var durations: [Duration] = []
+            for _ in 0..<7 {
+                let start = ContinuousClock.now
+                let result = try await read(url, .search("wisteria"))
+                durations.append(start.duration(to: .now))
+                try #require(result.tasks.map(\.id) == [TaskID("t-\(count - 1)")])
+                try #require(result.parents["t-0"]?.title == "Job 0")
+            }
+            let median = durations.sorted()[durations.count / 2]
+            print("Closed server search, \(count) tasks, \(notes.utf8.count) bytes per note, median of 7: \(median)")
+        }
     }
 
     @Test("Workspaces and all ancestors come along, and place a deep subtask")
@@ -90,7 +143,7 @@ struct ServerListSnapshotTests {
             tasks: [root, task("middle", parent: "root"), task("leaf", due: 0, parent: "middle")],
             workspaces: try JSONEncoder().encode(workspaces))
 
-        let snapshot = try read(url, .today)
+        let snapshot = try await read(url, .today)
         #expect(snapshot.workspaces == workspaces)
         #expect(snapshot.tasks.map(\.id) == ["leaf"])
         #expect(Set(snapshot.parents.keys) == ["middle", "root"])
@@ -111,7 +164,7 @@ struct ServerListSnapshotTests {
         let url = try await file(tasks: tasks) { db in
             try db.execute(sql: "UPDATE tasks SET deleted_at = 1 WHERE id = 'parent-0'")
         }
-        let snapshot = try read(url, .today)
+        let snapshot = try await read(url, .today)
         #expect(snapshot.parents.count == 1_000)
         #expect(snapshot.parents["parent-0"] == nil)
         #expect(snapshot.parents["parent-1000"]?.id == "parent-1000")
@@ -126,47 +179,47 @@ struct ServerListSnapshotTests {
         let url = try await file(tasks: [task("shown", "Banana"), task("other", "enc:v1 notes: plain")]) { db in
             try db.execute(sql: "UPDATE tasks SET \(field) WHERE id = 'other'")
         }
-        #expect(throws: DatabaseUnavailable(.openFailed)) { try read(url, .search("Banana")) }
+        await #expect(throws: DatabaseUnavailable(.openFailed)) { try await read(url, .search("Banana")) }
     }
 
     @Test("A parent cycle and a missing parent end the walk")
     func brokenParents() async throws {
         let url = try await file(
             tasks: [task("a", due: 0, parent: "b"), task("b", parent: "a"), task("c", due: 0, parent: "gone")])
-        #expect(try Set(read(url, .today).parents.keys) == ["a", "b"])
+        #expect(try Set(await read(url, .today).parents.keys) == ["a", "b"])
     }
 
     @Test("Reading leaves the file's bytes as they are")
     func unchanged() async throws {
         let url = try await file(tasks: [task("inbox")])
         let before = try Data(contentsOf: url)
-        _ = try read(url)
+        _ = try await read(url)
         #expect(try Data(contentsOf: url) == before)
     }
 
     @Test("A missing file is unavailable and is not created")
-    func missing() throws {
+    func missing() async throws {
         let url = try TemporaryDatabase.makeURL()
-        #expect(throws: DatabaseUnavailable(.openFailed)) { try read(url) }
+        await #expect(throws: DatabaseUnavailable(.openFailed)) { try await read(url) }
         #expect(!FileManager.default.fileExists(atPath: url.path))
     }
 
     @Test("A file that is no database is unavailable")
-    func noDatabase() throws {
+    func noDatabase() async throws {
         let url = try TemporaryDatabase.makeURL()
         try Data(repeating: 0x5A, count: 4096).write(to: url)
-        #expect(throws: DatabaseUnavailable(.openFailed)) { try read(url) }
+        await #expect(throws: DatabaseUnavailable(.openFailed)) { try await read(url) }
     }
 
     @Test("Only the exact recorded user may read")
     func identity() async throws {
         let url = try await file()
         for wrong in ["", "user-2", "USER-1", "user-1 "] {
-            #expect(throws: DatabaseUnavailable(.openFailed)) { try read(url, user: wrong) }
+            await #expect(throws: DatabaseUnavailable(.openFailed)) { try await read(url, user: wrong) }
         }
         let unverified = try await file(user: nil)
-        #expect(throws: DatabaseUnavailable(.openFailed)) { try read(unverified) }
-        #expect(throws: DatabaseUnavailable(.openFailed)) { try read(unverified, user: "") }
+        await #expect(throws: DatabaseUnavailable(.openFailed)) { try await read(unverified) }
+        await #expect(throws: DatabaseUnavailable(.openFailed)) { try await read(unverified, user: "") }
     }
 
     @Test(
@@ -186,13 +239,13 @@ struct ServerListSnapshotTests {
         let url = try await file(
             tasks: [task("inbox")], projects: [Project(id: "p", name: "Garden", position: 1)],
             edit: { db in try db.execute(sql: sql) })
-        #expect(throws: DatabaseUnavailable(.openFailed)) { try read(url) }
+        await #expect(throws: DatabaseUnavailable(.openFailed)) { try await read(url) }
     }
 
     @Test("Text that only resembles an encrypted value is read")
     func plaintext() async throws {
         let url = try await file(tasks: [task("inbox", "enc:v1 notes: read them")])
-        #expect(try read(url).tasks.map(\.id) == ["inbox"])
+        #expect(try await read(url).tasks.map(\.id) == ["inbox"])
     }
 
     @Test(
@@ -203,7 +256,7 @@ struct ServerListSnapshotTests {
         ])
     func malformedWorkspaces(json: String) async throws {
         let url = try await file(workspaces: Data(json.utf8))
-        #expect(throws: DatabaseUnavailable(.openFailed)) { try read(url) }
+        await #expect(throws: DatabaseUnavailable(.openFailed)) { try await read(url) }
     }
 
     @Test("An older schema is unavailable and not migrated; a newer one is named")
@@ -216,17 +269,17 @@ struct ServerListSnapshotTests {
         }
         try queue.close()
         let before = try Data(contentsOf: old)
-        #expect(throws: DatabaseUnavailable(.openFailed)) { try read(old) }
+        await #expect(throws: DatabaseUnavailable(.openFailed)) { try await read(old) }
         #expect(try Data(contentsOf: old) == before)
 
         let newer = try await file(edit: { db in
             try db.execute(sql: "INSERT INTO grdb_migrations (identifier) VALUES ('v999')")
         })
-        #expect(throws: DatabaseUnavailable(.newerSchema)) { try read(newer) }
+        await #expect(throws: DatabaseUnavailable(.newerSchema)) { try await read(newer) }
         let indexed = try await file(edit: { db in
             try db.execute(sql: "INSERT INTO grdb_migrations (identifier) VALUES ('v999-index')")
         })
-        #expect(try read(indexed).tasks.isEmpty)
+        #expect(try await read(indexed).tasks.isEmpty)
     }
 }
 
@@ -243,13 +296,14 @@ extension ServerListSnapshotTests {
         }
         try store.closeForUpgrade()
         let boundary = try #require(DayStart(minutes: 240).start(of: today, in: calendar))
-        func at(_ now: Date) throws -> ServerListSnapshot {
-            try ServerListSnapshot.read(fileURL: url, userID: Self.user, query: .today, now: now, calendar: calendar)
+        func at(_ now: Date) async throws -> ServerListSnapshot {
+            try await ServerListSnapshot.read(
+                fileURL: url, userID: Self.user, query: .today, now: now, calendar: calendar)
         }
-        let early = try at(boundary.addingTimeInterval(-1))
+        let early = try await at(boundary.addingTimeInterval(-1))
         #expect(early.tasks.isEmpty)
         #expect(early.nextDay == boundary)
-        #expect(try at(boundary).tasks.map(\.id) == ["due"])
+        #expect(try await at(boundary).tasks.map(\.id) == ["due"])
     }
 
     @Test("A regular open records the user once and refuses a different user without rebinding")
@@ -260,7 +314,7 @@ extension ServerListSnapshotTests {
         try store.bindOrdinaryUser(Self.user)
         #expect(throws: DatabaseUnavailable.self) { try store.bindOrdinaryUser("someone-else") }
         try store.closeForUpgrade()
-        #expect(try read(url).tasks.map(\.id) == ["existing"])
-        #expect(throws: DatabaseUnavailable.self) { try read(url, user: "someone-else") }
+        #expect(try await read(url).tasks.map(\.id) == ["existing"])
+        await #expect(throws: DatabaseUnavailable.self) { try await read(url, user: "someone-else") }
     }
 }

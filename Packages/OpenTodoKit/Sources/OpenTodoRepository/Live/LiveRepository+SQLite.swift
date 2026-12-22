@@ -78,7 +78,7 @@ extension LiveRepository {
         at file: URL, user: String, query: CachedQuery, now: Date, calendar: Calendar
     ) async throws -> (scope: WorkspaceScope, tasks: [TaskItem], parents: [TaskID: TaskItem], synced: Date?, next: Date) {
         try Task.checkCancellation()
-        let snapshot = try ServerListSnapshot.read(
+        let snapshot = try await ServerListSnapshot.read(
             fileURL: file, userID: user, query: query, now: now, calendar: calendar)
         let scope = WorkspaceScope(workspaces: snapshot.workspaces, projects: snapshot.projects, chosen: nil)
         return (scope, snapshot.tasks, snapshot.parents, snapshot.lastSyncedAt, snapshot.nextDay)
