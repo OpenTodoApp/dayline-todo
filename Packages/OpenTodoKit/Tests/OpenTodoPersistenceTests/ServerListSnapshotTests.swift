@@ -117,19 +117,76 @@ struct ServerListSnapshotTests {
                 row.notes = notes
                 return row
             }
-            let url = try await file(tasks: rows)
+            let url = try await previousFile(rows)
             defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
-            var durations: [Duration] = []
-            for _ in 0..<7 {
-                let start = ContinuousClock.now
-                let result = try await read(url, .search("wisteria"))
-                durations.append(start.duration(to: .now))
-                try #require(result.tasks.map(\.id) == [TaskID("t-\(count - 1)")])
-                try #require(result.parents["t-0"]?.title == "Job 0")
+            for version in ["v19", "v20-index"] {
+                if version == "v20-index" {
+                    try SQLiteLocalStore(fileURL: url).closeForUpgrade()
+                }
+                var durations: [Duration] = []
+                for _ in 0..<7 {
+                    let start = ContinuousClock.now
+                    let result = try await read(url, .search("wisteria"))
+                    durations.append(start.duration(to: .now))
+                    try #require(result.tasks.map(\.id) == [TaskID("t-\(count - 1)")])
+                    try #require(result.parents["t-0"]?.title == "Job 0")
+                }
+                let median = durations.sorted()[durations.count / 2]
+                print("Closed server search, \(version), \(count) tasks, 2 KiB per note, median of 7: \(median)")
             }
-            let median = durations.sorted()[durations.count / 2]
-            print("Closed server search, \(count) tasks, \(notes.utf8.count) bytes per note, median of 7: \(median)")
         }
+    }
+
+    private func previousFile(_ tasks: [TaskItem]) async throws -> URL {
+        let url = try TemporaryDatabase.makeURL()
+        let queue = try DatabaseQueue(path: url.path)
+        try SQLiteSchema.migrator(deviceID: { "test-device" }).migrate(queue, upTo: "v19")
+        try await queue.write { db in
+            let tx = SQLiteTransaction(db: db, faultInjector: nil)
+            try tx.setSyncMetadata(Data(Self.user.utf8), for: "account_user_id")
+            try tx.upsertProject(Project(id: "p", name: "Garden"))
+            for task in tasks { try tx.upsertTask(task) }
+        }
+        try queue.close()
+        return url
+    }
+
+    @Test("An ordinary open indexes existing envelopes without changing the read-only account checks")
+    func candidateMigration() async throws {
+        var other = task("other", "Other")
+        other.completedAt = now
+        other.notes = "enc:v42:invented"
+        let url = try await previousFile([task("one", "Wisteria"), other])
+        let old = try Data(contentsOf: url)
+        await #expect(throws: DatabaseUnavailable(.openFailed)) { try await read(url, .search("Wisteria")) }
+        #expect(try Data(contentsOf: url) == old)
+        try SQLiteLocalStore(fileURL: url).closeForUpgrade()
+        await #expect(throws: DatabaseUnavailable(.openFailed)) { try await read(url, .search("Wisteria")) }
+
+        let queue = try DatabaseQueue(path: url.path)
+        let plan = try await queue.read { db in
+            try Row.fetchAll(db, sql: "EXPLAIN QUERY PLAN " + ServerListSnapshot.envelopeCandidates)
+                .map { $0["detail"] as String }
+        }
+        #expect(plan.contains { $0.contains("tasks_envelope_candidates") }, "\(plan)")
+        #expect(plan.contains { $0.contains("projects_envelope_candidates") }, "\(plan)")
+        try await queue.write { try $0.execute(sql: "UPDATE tasks SET deleted_at = 1 WHERE id = 'other'") }
+        #expect(try await read(url).tasks.map(\.id) == ["one"])
+        try await queue.write { try $0.execute(sql: "UPDATE tasks SET deleted_at = NULL WHERE id = 'other'") }
+        await #expect(throws: DatabaseUnavailable(.openFailed)) { try await read(url) }
+        try await queue.write { try $0.execute(sql: "UPDATE tasks SET notes = NULL WHERE id = 'other'") }
+        #expect(try await read(url).tasks.map(\.id) == ["one"])
+        try await queue.write { try $0.execute(sql: "UPDATE projects SET name = 'enc:v7:invented'") }
+        await #expect(throws: DatabaseUnavailable(.openFailed)) { try await read(url) }
+        try queue.close()
+    }
+
+    @Test("A v19 account without any placeholders remains readable without installing indexes")
+    func previousSchema() async throws {
+        let url = try await previousFile([task("one")])
+        let before = try Data(contentsOf: url)
+        #expect(try await read(url).tasks.map(\.id) == ["one"])
+        #expect(try Data(contentsOf: url) == before)
     }
 
     @Test("Workspaces and all ancestors come along, and place a deep subtask")

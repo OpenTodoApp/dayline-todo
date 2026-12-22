@@ -15,12 +15,12 @@ import OpenTodoModel
 /// unique, indexes columns only (no expression) and uses SQLite's own collations: an older
 /// version cannot write a row that breaks it (`IndexOnlyMigrationTests`). Everything else,
 /// a unique index included, is a plain migration, which locks out the versions before it.
-/// The versions up to `v19` refuse every migration they do not know, `-index` ones too.
+/// Builds before the index-only rule refuse even unknown `-index` migrations.
 enum SQLiteSchema {
     /// Every migration, in order.
     static let migrationIdentifiers = [
         "v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9", "v10", "v11", "v12",
-        "v13", "v14", "v15", "v16", "v17", "v18", "v19",
+        "v13", "v14", "v15", "v16", "v17", "v18", "v19", "v20-index",
     ]
 
     /// The end of the identifier of a migration that only adds indexes (`v20-index`).
@@ -114,8 +114,25 @@ enum SQLiteSchema {
         migrator.registerMigration("v19") { db in
             try db.execute(sql: v19)
         }
+        migrator.registerMigration("v20-index") { db in
+            try db.execute(
+                sql: """
+                    CREATE INDEX tasks_envelope_candidates ON tasks(local_id) WHERE \(v20TaskCandidate);
+                    CREATE INDEX projects_envelope_candidates ON projects(id) WHERE \(v20ProjectCandidate);
+                    """)
+        }
         return migrator
     }
+
+    /// v20: an inactive account must be checked even outside the search hits. Index
+    /// only IDs of possible envelopes. SQLite updates membership on every relevant
+    /// write, including a restore or a write by an older app. Keep these predicates
+    /// immutable and use a new migration if the envelope format changes.
+    static let v20TaskCandidate = """
+        deleted_at IS NULL AND (
+            title GLOB 'enc:v[0-9]*:*' OR notes GLOB 'enc:v[0-9]*:*' OR location GLOB '"enc:v[0-9]*:*')
+        """
+    static let v20ProjectCandidate = "deleted_at IS NULL AND name GLOB 'enc:v[0-9]*:*'"
 
     /// v19: the completed history, which only grows. Both indexes hold exactly the rows of
     /// `SQLiteQueries.completedRow`, so the Completed list reads its page in order and the

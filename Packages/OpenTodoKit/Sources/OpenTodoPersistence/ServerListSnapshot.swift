@@ -79,7 +79,10 @@ package struct ServerListSnapshot: Sendable {
     private static func checkSchema(_ db: Database) throws {
         let migrator = SQLiteSchema.migrator(deviceID: { "" })
         guard try !SQLiteSchema.isSuperseded(db, by: migrator) else { throw DatabaseUnavailable(.newerSchema) }
-        guard try migrator.appliedIdentifiers(db).isSuperset(of: SQLiteSchema.migrationIdentifiers) else {
+        // A v19 account still has every column. SQLite scans for candidates until
+        // the next ordinary open installs the optional indexes.
+        let required = SQLiteSchema.migrationIdentifiers.filter { !SQLiteSchema.isIndexOnly($0) }
+        guard try migrator.appliedIdentifiers(db).isSuperset(of: required) else {
             throw DatabaseUnavailable(.openFailed)
         }
     }
@@ -97,19 +100,16 @@ package struct ServerListSnapshot: Sendable {
     /// No live task or project holds a value of an encrypted account. SQL finds the
     /// candidates; ``EncryptedValue`` decides. A location is stored as JSON, so its
     /// ciphertext begins after a quotation mark.
+    static let envelopeCandidates = """
+        SELECT title, notes, CASE WHEN location GLOB '"enc:v[0-9]*:*' THEN substr(location, 2) END
+        FROM tasks WHERE \(SQLiteSchema.v20TaskCandidate)
+        UNION ALL
+        SELECT name, NULL, NULL FROM projects WHERE \(SQLiteSchema.v20ProjectCandidate)
+        """
+
     private static func checkPlaintext(_ db: Database) throws {
-        // A single scan still checks every live row, including those outside the
-        // search results. A false positive in one field must not mask another.
-        let candidates = try Row.fetchCursor(
-            db,
-            sql: """
-                SELECT title, notes, CASE WHEN location GLOB '"enc:v[0-9]*:*' THEN substr(location, 2) END
-                FROM tasks
-                WHERE deleted_at IS NULL AND (
-                    title GLOB 'enc:v[0-9]*:*' OR notes GLOB 'enc:v[0-9]*:*' OR location GLOB '"enc:v[0-9]*:*')
-                UNION ALL
-                SELECT name, NULL, NULL FROM projects WHERE deleted_at IS NULL AND name GLOB 'enc:v[0-9]*:*'
-                """)
+        // A false positive in one field must not mask another.
+        let candidates = try Row.fetchCursor(db, sql: envelopeCandidates)
         while let row = try candidates.next() {
             for index in 0..<3 {
                 let value = try row.decode(String?.self, atIndex: index)
