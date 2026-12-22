@@ -145,6 +145,31 @@ final class MacQuickEntryRecoveryUITests: XCTestCase {
         draftCleanup.draftWasDiscarded()
     }
 
+    /// The Services provider reads a private test pasteboard as the app launches. Only the
+    /// edit made after the write may receive that text, never the task already on disk.
+    @MainActor
+    func testServicesTextJoinsOnlyTheUnsavedEditOnRestart() {
+        let draftCleanup = addQuickAddDraftCleanup()
+        let stored = "Call the plumber about the leak"
+        let app = launch(.interrupt)
+        let title = holdSave(of: stored, in: app)
+        shorten(title, in: app)
+        end(app)
+
+        let reopened = XCUIApplication.launchMac(
+            flags: ["--quick-add-recovery=reopen", "--quick-add-recovery-service"], resetsNavigation: false)
+        let edited = "Call the plumber about the boiler"
+        let panel = element("quick-entry", in: reopened)
+        waitUntil("Services opened Quick Entry", in: reopened) { panel.exists }
+        moveClearOfSystemAlert(panel, in: reopened)
+        let field = panel.descendants(matching: .any).matching(identifier: "quick-add-title").firstMatch
+        waitForValue(edited, of: field, "Services text follows the unsaved title once")
+        clickAdd(in: reopened)
+        showInbox([stored, edited], in: reopened)
+        checkFormIsEmpty(in: reopened)
+        draftCleanup.draftWasDiscarded()
+    }
+
     // MARK: Interrupting
 
     /// Only the first launch starts clean. The later ones keep the draft, which a reset of the

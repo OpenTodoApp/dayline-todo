@@ -199,6 +199,7 @@ REQUIRED_FLOWS = {
         "testShortenedTitleGoesToAnotherProjectAfterRestart",
         "testProjectChosenDuringInterruptedSaveIsRestored",
         "testTaskDeletedAfterRestartStaysDeleted",
+        "testServicesTextJoinsOnlyTheUnsavedEditOnRestart",
     ),
     "MacKeyboardUITests": (
         "testPaletteReturnRunsNothingUntilARowIsPicked", "testPaletteSchedulesWithUndoAndRedo",

@@ -98,6 +98,20 @@ final class MacServiceProvider: NSObject {
 extension MacAppDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         MacServices.shared.start()
+        #if DEBUG
+        // Model a Services launch after an interrupted save. Never read the user's clipboard.
+        let arguments = ProcessInfo.processInfo.arguments
+        if arguments.contains("--quick-add-recovery-service"),
+            arguments.contains("--quick-add-recovery=reopen"), QuickAddRecoveryFixture.repository != nil
+        {
+            let board = NSPasteboard.withUniqueName()
+            defer { board.releaseGlobally() }
+            board.setString("about the boiler", forType: .string)
+            var error: NSString = ""
+            MacServiceProvider.shared.newTask(board, userData: nil, error: &error)
+            precondition(error.length == 0)
+        }
+        #endif
     }
 
     /// AppKit asks the app's delegate last, after the responder chain: so a text field with
