@@ -75,4 +75,6 @@ Personal projects and ordinary accounts retain subtask entry.
 
 The detail reads the tasks above it whenever the task itself changes. If only a task
 above it moves while the detail is open, both ways to add stay visible until then,
-and the write is refused.
+and the write is refused. A refused **Add subtask** without Retry keeps the typed
+title as a draft. If a second title is already in the field, it stays there and the
+first waits separately. Encrypted accounts keep these drafts only in the open session.

@@ -115,6 +115,35 @@ struct SubtaskEntryGuardTests {
         #expect(try await session.store.pendingOps(.all, limit: nil).isEmpty)
     }
 
+    @Test("A refused Add keeps the typed title once, even after the error is dismissed")
+    func manualEntryAfterMove() async throws {
+        let session = try await review(
+            [Self.task("top", project: Self.garden), Self.task("parent", project: nil, parent: "top")],
+            isEncrypted: true)
+        let lists = TaskLists(
+            repository: session.repository, editDrafts: .sessionOnly(), now: { Self.now },
+            calendar: Fixtures.referenceCalendar)
+        let detail = lists.detailModel("parent")
+        let run = Task { await detail.run() }
+        defer { run.cancel() }
+        try #require(await eventually { detail.phase == .loaded })
+        let title = "Order gravel"
+        detail.subtaskDraft = title
+        try await session.store.write { try $0.upsertTask(Self.task("top", project: Self.renovation)) }
+        #expect(await detail.commitSubtask() == false)
+        #expect(lists.undo.failure?.canRetry == false)
+        #expect(detail.unfinishedEdit?.subtasks == [title])
+        lists.undo.dismissFailure()
+        #expect(detail.subtaskDraft == title)
+        #expect(detail.unfinishedEdit?.subtasks == [title])
+        #expect(try await session.store.pendingOps(.all, limit: nil).isEmpty)
+
+        try await session.store.write { try $0.upsertTask(Self.task("top", project: Self.garden)) }
+        #expect(await detail.commitSubtask())
+        #expect(detail.unfinishedEdit == nil)
+        #expect(try await session.repository.currentSubtasks(of: "parent").map(\.title) == [title])
+    }
+
     @Test("A task that moved into a shared project during the review queues nothing")
     func movedDuringReview() async throws {
         let session = try await review([Self.task("parent", project: Self.garden)], isEncrypted: true)
