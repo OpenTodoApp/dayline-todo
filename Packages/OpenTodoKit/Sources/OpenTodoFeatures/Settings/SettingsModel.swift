@@ -42,6 +42,9 @@ public final class SettingsModel {
     /// hidden, because there is nothing to sync with.
     public var canSyncNow: Bool { live != nil }
 
+    /// The encrypted account transport and fixture data have no parsing route.
+    public var offersServerRecognition: Bool { repository.supportsServerQuickAddParsing }
+
     /// Syncs now through the account's sync engine: a full run (send the outbox and pull
     /// every change), the same as pull to refresh and ⌘R, and waits for it. Failures show
     /// in the sync status, as for every other run; nothing local is lost. Does nothing

@@ -532,3 +532,87 @@ struct LabSidebarStringsTests {
         #expect(catalog.count == matches.count, "The catalog has no unused strings")
     }
 }
+
+extension LabSidebarModelTests {
+    @Test("Local groups keep matching IDs distinct across reordering, folding, removal and relaunch")
+    func favoriteGroups() throws {
+        let suite = "LabGroups-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = LabSidebarStore(defaults: defaults)
+        let home = Self.ref("p1", Self.home)
+        let work = Self.ref("p1", Self.work)
+        var layout = LabSidebarLayout()
+        #expect(layout.addGroup(name: " ") == nil)
+        let firstID = layout.addGroup(name: "First")
+        let secondID = layout.addGroup(name: "Second")
+        let first = try #require(firstID)
+        let second = try #require(secondID)
+        layout.setPinned(home, true)
+        layout.setPinned(work, true)
+        layout.movePin(home, to: first)
+        layout.movePin(work, to: second)
+        layout.moveGroup(second, up: true)
+        layout.moveGroup(second, up: true)
+        layout.renameGroup(second, to: " Work ")
+        layout.toggleGroup(second)
+        layout.renameServer(Self.work, to: " Office ")
+        layout.renameServer(Self.home, to: "Personal")
+        store.save(layout)
+        layout = store.load()
+        #expect(layout.groups.map(\.name) == ["Work", "First"])
+        #expect(layout.groups.first?.collapsed == true)
+        #expect(layout.alias(for: Self.work) == "Office")
+        #expect(layout.groupID(for: home) == first)
+        #expect(layout.groupID(for: work) == second)
+        layout.forget(Self.work)
+        #expect(layout.alias(for: Self.work) == nil)
+        #expect(layout.groupID(for: work) == nil)
+        #expect(layout.groupID(for: home) == first)
+        layout.removeGroup(first)
+        #expect(layout.groupID(for: home) == nil)
+        #expect(layout.pinned == [home])
+        layout.movePin(home, to: second)
+        layout.setPinned(home, false)
+        #expect(layout.groupID(for: home) == nil)
+        layout.resetSidebar()
+        #expect(layout.alias(for: Self.home) == "Personal")
+        layout.renameServer(Self.home, to: " ")
+        #expect(layout == LabSidebarLayout())
+    }
+
+    @Test("Flat projects keep visible origins, offline pins and a way back from hidden sections")
+    func flatAndHiddenSections() throws {
+        var sources = Self.sources
+        sources[0].projects[1].name = "Launch"
+        sources[0].isOffline = true
+        sources[0].projects[0].parentID = "p1"
+        var layout = LabSidebarLayout()
+        let home = Self.ref("p1", Self.home)
+        let work = Self.ref("p1", Self.work)
+        layout.setPinned(home, true)
+        layout.setPinned(work, true)
+        layout.toggleProject(home)
+        layout.isFlat = true
+        layout.showList(.inbox, false)
+        layout.showList(.today, false)
+        layout = try JSONDecoder().decode(LabSidebarLayout.self, from: JSONEncoder().encode(layout))
+        #expect(!layout.showsList(.today))
+        #expect(!layout.showsList(.inbox))
+        let flat = layout.content(for: sources)
+        #expect(flat.sources.first?.rows.map(\.depth) == [0, 0])
+        #expect(flat.pinned.map(\.name) == ["Launch", "Launch"])
+        #expect(flat.pinned.map(\.ownerName) == ["Home", "Work"])
+        #expect(flat.pinned.map(\.isOffline) == [true, false])
+        layout.showServer(Self.home, false)
+        layout.showServer(Self.work, false)
+        layout.setHidden(Self.ref("p2", Self.home), true)
+        let hidden = layout.content(for: sources)
+        #expect(hidden.sources.isEmpty)
+        #expect(hidden.pinned.map(\.ref) == [home, work])
+        #expect(hidden.hidden.map(\.name) == ["Garden"])
+        #expect(layout.content(for: [sources[1]]).pinned.map(\.ref) == [work])
+        layout.resetSidebar()
+        #expect(layout == LabSidebarLayout())
+    }
+}

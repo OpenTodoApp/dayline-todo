@@ -153,7 +153,16 @@ REQUIRED_FLOWS = {
     "MacProjectOverviewUITests": OVERVIEW_FLOWS,
     "ProjectSectionCaptureUITests": SECTION_FLOWS,
     "MacProjectSectionCaptureUITests": SECTION_FLOWS,
-    "LabSidebarUITests": ("testFavoritesAndFoldingSurviveRelaunch", "testWorkspaceFilterLeavesTodayAndInboxAlone"),
+    "LabSidebarUITests": (
+        "testGermanServerFavoritesAtLargestTextSize", "testServerFavoriteOpensOnlyItsOwnProject",
+        "testRegularSidebarCanHideAndRestoreFiltersAcrossServers",
+        "testFavoritesAndFoldingSurviveRelaunch",
+        "testWorkspaceFilterLeavesTodayAndInboxAlone",
+        "testCombinedCompletionAndCaptureStayWithTheirServer",
+        "testCombinedWorkspaceSelectionAlsoFiltersSearch",
+        "testRenameUndoFollowsOriginalServerAfterSwitch",
+        "testProjectDraftKeepsDestinationThroughRelaunch",
+    ),
     "MacLabSidebarUITests": ("testFavoritesAndFoldingSurviveRelaunch", "testWorkspaceFilterLeavesTodayAlone"),
 }
 

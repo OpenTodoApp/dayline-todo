@@ -17,7 +17,7 @@ Open **Settings** › **About** and choose **Report a Problem** or **Suggest a F
 Without an account, or for a private question, use the [support page](https://dayline-todo.app/support).
 
 > [!IMPORTANT]
-> The tracker is public. Never post tokens, passwords, your server's address or screenshots with real tasks. Report security problems privately through the support page.
+> The tracker is public. Never post tokens, passwords, passphrases, recovery keys, your server's address or screenshots with real tasks. Report security problems privately through the support page.
 
 ## Problems with the server itself
 

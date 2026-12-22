@@ -148,6 +148,23 @@ struct IntentAccountRoutingTests {
         #expect(await b.task("t1")?.isCompleted == false)
     }
 
+    @Test("A saved shortcut refuses a missing or newly archived project before completing")
+    func staleProject() async throws {
+        let a = makeRepository("A")
+        let b = makeRepository("B")
+        let orphan = FixtureRepository(tasks: [TaskItem(id: "t1", title: "Removed", projectID: "p1", createdAt: now)])
+        let identifier = TaskRef("t1", owner: ownerA).intentIdentifier
+        try #require(await TaskShortcutQuery.tasks(for: ["t1"], in: a).count == 1)
+        await a.setArchived(true, of: "p1")
+        for repository in [a, orphan] {
+            #expect(await TaskShortcutQuery.tasks(for: ["t1"], in: repository).isEmpty)
+            #expect(await complete(identifier, in: IntentTarget(repository: repository, owner: ownerA)) == nil)
+            #expect(await repository.task("t1")?.isCompleted == false)
+        }
+        #expect(await complete(identifier, in: IntentTarget(repository: b, owner: ownerB)) == nil)
+        #expect(await b.task("t1")?.isCompleted == false)
+    }
+
     @Test("A bare task ID stored by an earlier build completes nothing in either account")
     func legacyIdentifier() async throws {
         let (a, b) = (makeRepository("A"), makeRepository("B"))

@@ -1,0 +1,40 @@
+<!-- keywords: iniciar sesión, acceso, login, token de api, cloudflare, url, dirección, cuenta, http, https, token de servicio, cerrar sesión, oidc, llave de acceso, passkey, proveedor de identidad, pocketid, keycloak, authentik -->
+
+# Conecta tu servidor
+
+Necesitas dos cosas: la dirección con la que abres OpenTodo en un navegador y un token de API de la app web de OpenTodo.
+
+Si usas cifrado de extremo a extremo, lee [Qué sale de tu dispositivo](privacy.md) antes de iniciar sesión. Usa la app web de OpenTodo para trabajar con texto cifrado.
+
+## Crea un token
+
+1. Abre OpenTodo en tu navegador.
+2. Ve a *Settings › Integrations › API tokens*.
+3. Crea un token con *Full access* y cópialo. Un token de solo lectura no puede guardar tus cambios.
+
+## Inicia sesión
+
+1. En Dayline, elige **Conectar un servidor**.
+2. Introduce la **Dirección del servidor**, por ejemplo `opentodo.example.com`, y elige **Continuar**.
+3. Pega tu token en **Token de API** y elige **Iniciar sesión**.
+
+> [!IMPORTANT]
+> Dayline solo admite `http://` en redes locales. HTTP envía tu token y tus tareas sin cifrar. Usa HTTPS siempre que puedas. Con HTTP, comprueba la dirección en la pantalla del token y permite la conexión solo en una red de confianza. Si vuelves a la pantalla de la dirección, Dayline vuelve a preguntar.
+
+A continuación, Dayline carga una copia de tus tareas en este dispositivo. Repite estos pasos en cada iPhone, iPad o Mac. El Apple Watch usa la cuenta seleccionada en tu iPhone.
+
+## Si Cloudflare Access protege tu servidor
+
+Dayline detecta la protección y te pregunta cómo superarla. **Continuar en el navegador** abre el inicio de sesión en tu navegador. Funciona con todos los métodos de inicio de sesión de tu servidor, como Google, GitHub, llaves de acceso o tu propio proveedor de identidad, por ejemplo PocketID, Authentik o Keycloak. **Iniciar sesión con código por correo** abre el inicio de sesión dentro de la app, con un PIN de un solo uso por correo electrónico. Con un token de servicio del propietario del servidor, elige **Usar token de servicio**. Después seguirás necesitando tu token de OpenTodo.
+
+## Usa varios servidores
+
+En **Ajustes** › **Cuenta y servidor**, elige “Añadir servidor” e inicia sesión de la misma forma. Al cambiar de servidor, cambian todas las ventanas. Solo se sincroniza el servidor seleccionado. Las tareas sin sincronizar se quedan con su servidor y se envían cuando vuelves a seleccionarlo.
+
+Puedes dar a cada servidor un nombre propio. Estos nombres se quedan en este dispositivo y no cambian nada en el servidor.
+
+## Cierra sesión
+
+Para eliminar una cuenta, selecciona su servidor y deja que se sincronicen los cambios pendientes. Después, elige **Cerrar sesión…** en **Ajustes** › **Cuenta y servidor**. Solo se eliminan esta cuenta y su copia en este dispositivo. Tus tareas se quedan en el servidor y tus demás servidores siguen conectados. Si hay cambios sin enviar, Dayline te avisa antes.
+
+¿No puedes iniciar sesión? Consulta [Soluciona problemas de inicio de sesión](fix-sign-in.md).

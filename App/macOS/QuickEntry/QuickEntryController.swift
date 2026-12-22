@@ -1,6 +1,7 @@
 #if os(macOS)
 import AppKit
 import OpenTodoFeatures
+import OpenTodoModel
 import OpenTodoRepository
 import SwiftUI
 
@@ -152,6 +153,14 @@ final class QuickEntryController {
         Task { await present(from: source, title: title, notes: notes) }
     }
 
+    /// Whether Quick Entry may show its form on `target` (issue #81): only while the
+    /// session's policy (``QuickAddIntentBridge/applyPrivacy(_:)``) lets the account's
+    /// projects be listed outside the windows and accepts writes, as for Siri's Quick Add.
+    /// ``IntegrationPrivacy/legacy``, every ordinary launch, always does.
+    static func showsForm(for target: IntentTarget, in bridge: QuickAddIntentBridge) -> Bool {
+        bridge.showsContent(of: target) && bridge.privacy.allowsWrites(for: target.owner)
+    }
+
     /// The panel's title once `text` is added to `typed`: the draft is never replaced, the
     /// text follows it after a space.
     static func title(_ typed: String, adding text: String) -> String {
@@ -170,7 +179,13 @@ final class QuickEntryController {
         await bridge.waitForAccount?()
         let content: Content
         // Read after the suspension so an intervening account switch wins.
-        if let repository = bridge.repository {
+        if let target = bridge.intentTarget, !Self.showsForm(for: target, in: bridge) {
+            // Issue #81: the panel floats over other apps and would show the account's
+            // project names and draft while the session keeps its content in the windows
+            // (locked, still verifying, or a restricted session). Nothing is read or kept:
+            // text sent by Services is dropped, as it is signed out.
+            content = .unavailable
+        } else if let repository = bridge.repository {
             let session = session ?? makeSession(on: repository)
             session.model.present(in: .inbox)
             if let title { session.model.title = Self.title(session.model.title, adding: title) }
@@ -270,6 +285,9 @@ final class QuickEntryController {
         case form
         /// "Sign in to OpenTodo first" with Open OpenTodo.
         case signIn
+        /// "Open Dayline to add tasks": the session keeps the account's content in the
+        /// windows (issue #81), so the panel shows no form, project or draft.
+        case unavailable
     }
 
     private(set) var shownContent: Content?
@@ -295,6 +313,10 @@ final class QuickEntryController {
         case .signIn:
             let openApp: @MainActor () -> Void = { [weak self] in self?.openApp() }
             hosting = hostingController(QuickEntrySignInView(room: room, openApp: openApp, onClose: close))
+        case .unavailable:
+            let openApp: @MainActor () -> Void = { [weak self] in self?.openApp() }
+            hosting = hostingController(
+                QuickEntrySignInView(room: room, reason: .unavailable, openApp: openApp, onClose: close))
         }
         panel.contentViewController = hosting
         panel.setContentSize(hosting.view.fittingSize)

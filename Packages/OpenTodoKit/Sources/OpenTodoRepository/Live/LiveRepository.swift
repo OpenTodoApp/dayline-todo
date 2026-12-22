@@ -143,6 +143,22 @@ public actor LiveRepository: Repository {
         /// its batch (a new time or zone carried to them, issue #223). Undo takes back
         /// those still as they were written (``CarryPlan/restore(_:)``).
         var carried: [Command] = []
+        /// Binds undo to the destination of a confirmed shared change.
+        var textDestination: (project: ProjectID, owner: String)?
+        /// A command that is never undone without a confirmation: the deletion that took
+        /// back an attempted confirmed shared creation or one of its restores
+        /// (``SharedCreationUndo``). Its undo goes through ``confirmsRedoOf``.
+        var refusesUndo = false
+        /// For the deletion that took back an attempted confirmed shared creation or one of
+        /// its restores: the command it took back. Its undo (a restore of the creation) is
+        /// performed only after a fresh confirmation (``redoSharedCreation(_:entry:original:)``),
+        /// never silently.
+        var confirmsRedoOf: (creation: CommandID, deletedAt: Data)?
+        /// For the deletions and restores that followed an attempted confirmed shared
+        /// creation: the creation's command and every deletion and restore of it since, this
+        /// one included, in order. Only their ops may wait in the outbox for the task when
+        /// the next deletion or restore is planned. Empty for every other command.
+        var creationChain: [CommandID] = []
     }
 
     /// How ``plan(_:now:calendar:carry:in:)`` writes a series' open occurrence records.
@@ -232,6 +248,11 @@ public actor LiveRepository: Repository {
     /// Asks the server for the account's ID (`GET /api/v1/me`) when it is unknown; `nil`
     /// never asks (tests of other parts).
     let identityTransport: (any AccountIdentityTransport)?
+    /// Asks the user before a move discloses a task to a shared project (issue #81). Set
+    /// only for an encrypted session; `nil` keeps every move as it was.
+    let disclosureGate: SharedDisclosureGate?
+    /// Explicit discards remain final for the lifetime of this account’s undo history.
+    private let wasDiscarded: (@Sendable (CommandID) -> Bool)?
     /// The account's profile pictures (issue #397, LiveRepository+Avatars.swift).
     nonisolated let avatars: AvatarStore
     /// Sends Quick Add's parse requests (issue #313); `nil` recognises nothing.
@@ -301,8 +322,12 @@ public actor LiveRepository: Repository {
         identity: (any AccountIdentityTransport)? = nil,
         userID: UserID? = nil,
         avatars: (any AvatarTransport)? = nil,
-        avatarFolder: URL? = nil
+        avatarFolder: URL? = nil,
+        disclosureGate: SharedDisclosureGate? = nil,
+        wasDiscarded: (@Sendable (CommandID) -> Bool)? = nil
     ) {
+        self.wasDiscarded = wasDiscarded
+        self.disclosureGate = disclosureGate
         self.avatars = AvatarStore(transport: avatars, folder: avatarFolder, now: clock.now)
         self.occurrences = occurrences
         self.placeSearch = placeSearch
@@ -509,6 +534,22 @@ public actor LiveRepository: Repository {
         store.observeVisibleTask(id)
     }
 
+    /// Read directly from the existing registers so previously synced tasks need no
+    /// migration. A pending copy across sharing scopes can already have an origin.
+    public nonisolated func taskOrigin(_ id: TaskID) -> AsyncStream<TaskOrigin> {
+        observeSyncedValue(default: TaskOrigin.absent) { store in
+            try await store.read { tx in
+                let entity = EntityRef.task(id)
+                let register = try tx.fieldRegister(entity, field: "origin")
+                let winners = RowMaterializer.winners(
+                    registers: register.map { [$0] } ?? [],
+                    pending: try tx.pendingOps(.entity(entity), limit: nil).filter { $0.field == "origin" })
+                guard let value = winners["origin"]?.value else { return .absent }
+                return TaskOrigin(register: value)
+            }
+        }
+    }
+
     public nonisolated func currentTask(_ id: TaskID) async throws -> TaskItem? {
         try await store.visibleTaskSnapshot(id)
     }
@@ -552,13 +593,12 @@ public actor LiveRepository: Repository {
     nonisolated func writablePreferenceSwitch(
         _ read: @escaping @Sendable (any LocalStore) async throws -> Bool
     ) -> AsyncStream<Bool> {
-        writablePreference(default: false, read)
+        observeSyncedValue(default: false, read)
     }
 
-    /// A `user_prefs` value this device also writes, read as
-    /// ``writablePreferenceSwitch(_:)`` reads a switch. A failed read keeps the last value;
-    /// `unreadable` when there is none.
-    nonisolated func writablePreference<Value: Equatable & Sendable>(
+    /// Read a value initially and after outbox or sync activity changes. On read
+    /// failure keep the last value, or `unreadable` if there is none.
+    private nonisolated func observeSyncedValue<Value: Equatable & Sendable>(
         default unreadable: Value, _ read: @escaping @Sendable (any LocalStore) async throws -> Value
     ) -> AsyncStream<Value> {
         let store = store
@@ -594,7 +634,7 @@ public actor LiveRepository: Repository {
     /// change of the sync engine's activity (one made elsewhere), without repeats. A
     /// failed read keeps the last order; ``DayOrderSettings/none`` only before the first.
     public nonisolated func dayOrder() -> AsyncStream<DayOrderSettings> {
-        writablePreference(default: .none) { store in try await UserPreferences.dayOrder(in: store) }
+        observeSyncedValue(default: .none) { store in try await UserPreferences.dayOrder(in: store) }
     }
 
     /// The synced `user_prefs.day_parts` (``DayPartsPreference``), re-read after every sync
@@ -1067,6 +1107,7 @@ public actor LiveRepository: Repository {
         // Issue #334: a move into another sharing scope is a copy plus tombstones, planned
         // and undone like a structure change.
         if case let .move(_, taskID, _, to) = command, try await isMoveAcrossSharing(command) {
+            // An encrypted session asks first (``performStructureNow(_:)``, issue #81).
             return try await performStructureNow(
                 StructureCommand(.moveTaskAcrossScopes(taskID, to: to), id: command.id))
         }
@@ -1079,6 +1120,9 @@ public actor LiveRepository: Repository {
             log[command.id] = LogEntry(command: keepingLoggedNotes(command))
             return false
         }
+        #if canImport(CryptoKit)
+        let approval = try await confirmSharedTextEdit(command, now: clock.now())
+        #endif
         let now = clock.now()
         let calendar = calendar
         // A due date brings a task back from Someday, and dating a task clears its time
@@ -1091,10 +1135,37 @@ public actor LiveRepository: Repository {
             if let expected, try Self.completionRevision(of: command.taskID, in: tx) != expected {
                 throw CompletionSuperseded()
             }
+            if case let .update(_, _, changes) = command, let review = changes.scheduleReview {
+                try review.check(task: current, due: changes.due) { try WriteSafety.currentReminder($0, in: tx) }
+                if let project = current?.projectID,
+                    try tx.projectDeletedAt(project) != nil || tx.project(project)?.isArchived == true
+                {
+                    throw ScheduleReview.Changed()
+                }
+            }
             // A sync can change the destination after the editor checked it. Keep
             // this final check in the same transaction as the outbox write.
             switch command {
             case let .create(_, task):
+                // The encrypted shared outbox cannot authorize a parent relationship.
+                // Refuse the entire write before a child can block the rest of the queue.
+                if let parentID = task.parentID, try tx.syncMetadata(AccountIdentity.encryptionMarker) != nil {
+                    let memberships = try TeamDirectory.read(tx)
+                    var next: TaskID? = parentID
+                    var seen: Set<TaskID> = [task.id]
+                    if let id = task.projectID, memberships.contains(where: { $0.projectID == id }) {
+                        throw CommandError.unsupported(task.id, .readOnlyProject)
+                    }
+                    while let id = next {
+                        guard seen.insert(id).inserted, let parent = try tx.task(id), !parent.isDeleted else {
+                            throw CommandError.taskNotFound(id)
+                        }
+                        if let project = parent.projectID, memberships.contains(where: { $0.projectID == project }) {
+                            throw CommandError.unsupported(task.id, .readOnlyProject)
+                        }
+                        next = parent.parentID
+                    }
+                }
                 // Every list hides a deleted project's tasks: one written there would be
                 // out of sight with its changes queued (audit 5). A project without a row
                 // here yet, read by the server from the typed line, still takes it.
@@ -1124,14 +1195,22 @@ public actor LiveRepository: Repository {
                 resolved = command.resolved(current: current)
             }
             let plan = try Self.plan(resolved, now: now, calendar: calendar, carry: .derive, in: tx)
-            try tx.applyLocalChange(
+            let queued = try tx.applyLocalChange(
                 LocalChange(
                     commandID: command.id, tasks: [plan.updated] + plan.records, reminders: plan.reminders,
                     comments: plan.comments, ops: plan.ops, now: now))
+            #if canImport(CryptoKit)
+            try approval?.record(resolved, previous: current, updated: plan.updated, queued: queued, at: now, in: tx)
+            #endif
             try WriteSafety.refreshReminderRows(touchedBy: plan.ops, except: resolved.reminderID, in: tx)
             return (resolved, plan.carried)
         }
         log[command.id] = LogEntry(command: keepingLoggedNotes(resolved), carried: carried)
+        #if canImport(CryptoKit)
+        if let request = approval?.confirmed {
+            log[command.id]?.textDestination = (request.destinationProjectID, request.ownerID)
+        }
+        #endif
         await syncEngine.trigger(.localChange)
         return true
     }
@@ -1280,42 +1359,163 @@ public actor LiveRepository: Repository {
         if structureSteps[commandID] != nil { return try await undoStructure(commandID) }
         guard let entry = log[commandID] else { throw CommandError.unknownCommand(commandID) }
         guard !entry.isUndone else { throw CommandError.alreadyUndone(commandID) }
+        #if canImport(CryptoKit)
+        if let original = entry.confirmsRedoOf {
+            return try await redoSharedCreation(commandID, entry: entry, original: original)
+        }
+        #endif
+        guard !entry.refusesUndo else { throw SharedDisclosureError.inverseUnsupported }
         log[commandID]?.isUndone = true
         let original = entry.command
+        let chain = entry.creationChain.isEmpty ? [original.id] : entry.creationChain
         // A fresh ID, so a later redo is never mistaken for the original by the server.
         let inverse = original.inverse.withID(.generate())
-        let now = clock.now()
         let calendar = calendar
         var carried: [Command] = []
+        var restore: (creation: CommandID, deletedAt: Data)?
         do {
-            carried = try await store.write { tx in
+            #if canImport(CryptoKit)
+            // A discarded encrypted edit is refused before any approval is asked for; the
+            // write below checks again in case it was discarded while the user was asked.
+            if wasDiscarded?(commandID) == true { throw CommandError.alreadyUndone(commandID) }
+            if original.kind == .update, entry.textDestination != nil {
+                let now = clock.now()
+                if try await store.read({
+                    try Self.isRetiredUpdate(original, inverse: inverse, sharedText: true, now: now, in: $0)
+                }) {
+                    throw CommandError.alreadyUndone(commandID)
+                }
+            }
+            // A confirmed restore of a shared creation is only ever taken back by a new recorded
+            // deletion, even unsent, so every later restore asks again (SharedCreationRedo).
+            let restoresCreation = original.kind == .create && !entry.creationChain.isEmpty
+            let approval: SharedTextApproval?
+            // An attempted confirmed creation may only be taken back by a deletion
+            // timestamp, checked and recorded in the write below (SharedCreationUndo).
+            let deletesAttemptedCreation: Bool
+            let attempted: Bool
+            if entry.textDestination == nil {
+                attempted = false
+            } else if restoresCreation {
+                attempted = true
+            } else {
+                attempted = try await !store.read({ try Self.canCancel(original, in: $0) })
+            }
+            if let destination = entry.textDestination, attempted {
+                if disclosureGate != nil, SharedCreationUndo.covers(original, inverse: inverse) {
+                    deletesAttemptedCreation = true
+                    approval = nil
+                } else {
+                    deletesAttemptedCreation = false
+                    // Never leave an unapproved delete or restore at the front of the outbox.
+                    guard original.kind != .create, original.kind != .delete else {
+                        throw SharedDisclosureError.inverseUnsupported
+                    }
+                    guard let confirmed = try await confirmSharedTextEdit(inverse, now: clock.now()),
+                        confirmed.confirmed.destinationProjectID == destination.project,
+                        confirmed.confirmed.ownerID == destination.owner
+                    else { throw SharedDisclosureError.changed }
+                    approval = confirmed
+                }
+            } else {
+                deletesAttemptedCreation = false
+                approval = nil
+            }
+            #endif
+            let now = clock.now()
+            let result = try await store.write { tx -> ([Command], Data?) in
+                #if canImport(CryptoKit)
+                // A size preflight or an explicit discard may have retired this edit after it
+                // entered our in-memory undo history, even while the user was asked above.
+                // Its inverse must not overwrite subsequent edits or be queued.
+                if try self.wasDiscarded?(commandID) == true
+                    || Self.isRetiredUpdate(
+                        original, inverse: inverse, sharedText: entry.textDestination != nil, now: now, in: tx)
+                {
+                    throw CommandError.alreadyUndone(commandID)
+                }
+                if deletesAttemptedCreation, let destination = entry.textDestination {
+                    guard let gate = self.disclosureGate else { throw SharedDisclosureError.changed }
+                    try SharedCreationUndo.check(
+                        original, chain: Set(chain), restores: restoresCreation, destination: destination,
+                        gate: gate, in: tx)
+                }
+                #endif
                 let plan = try Self.plan(
                     inverse, now: now, calendar: calendar, carry: .restore(entry.carried), in: tx)
                 // Record updates that went with the command are taken back by their own ops.
-                if entry.carried.isEmpty, try Self.canCancel(original, in: tx) {
+                #if canImport(CryptoKit)
+                // The deletion of an attempted shared creation is always a new, recorded op.
+                let cancels = entry.carried.isEmpty && !deletesAttemptedCreation
+                #else
+                let cancels = entry.carried.isEmpty
+                #endif
+                if cancels, try Self.canCancel(original, in: tx) {
                     // Not sent yet: drop its ops instead of sending the change and its inverse.
                     let cancelled = try tx.pendingOps(.command(original.id), limit: nil)
                     try tx.applyLocalChange(
                         LocalChange(
                             commandID: inverse.id, tasks: [plan.updated], reminders: plan.reminders,
                             comments: plan.comments, cancelling: original.id, now: now))
+                    #if canImport(CryptoKit)
+                    if entry.textDestination != nil, let gate = self.disclosureGate {
+                        guard try tx.syncMetadata(AccountIdentity.key) == Data(gate.user.utf8) else {
+                            throw SharedDisclosureError.changed
+                        }
+                        let account = SharedIntentAccount(
+                            accountID: gate.accountID, server: gate.server, user: gate.user)
+                        _ = try SharedIntentLedger.reconcile(account: account, observation: nil, in: tx)
+                    }
+                    #endif
                     try WriteSafety.refreshReminderRows(
-                        touchedBy: cancelled.map { LocalOp(id: $0.id, entity: $0.entity, field: $0.field, value: $0.value) },
+                        touchedBy: cancelled.map {
+                            LocalOp(id: $0.id, entity: $0.entity, field: $0.field, value: $0.value)
+                        },
                         except: inverse.reminderID, in: tx)
                 } else {
-                    try tx.applyLocalChange(
+                    // An unsent edit may have become in-flight since the read above.
+                    // Retry the undo with a prompt instead of publishing an unapproved inverse.
+                    #if canImport(CryptoKit)
+                    if entry.textDestination != nil && approval == nil && !deletesAttemptedCreation {
+                        throw SharedDisclosureError.changed
+                    }
+                    let previous = approval == nil ? nil : try WriteSafety.current(inverse.taskID, in: tx)
+                    #endif
+                    let queued = try tx.applyLocalChange(
                         LocalChange(
                             commandID: inverse.id, tasks: [plan.updated] + plan.records, reminders: plan.reminders,
                             comments: plan.comments, ops: plan.ops, now: now))
+                    #if canImport(CryptoKit)
+                    try approval?.record(
+                        inverse, previous: previous, updated: plan.updated, queued: queued, at: now, in: tx)
+                    if deletesAttemptedCreation {
+                        guard let destination = entry.textDestination, let gate = self.disclosureGate else {
+                            throw SharedDisclosureError.changed
+                        }
+                        try SharedCreationUndo.record(
+                            inverse, queued: queued, destination: destination, gate: gate, at: now, in: tx)
+                    }
+                    #endif
                     try WriteSafety.refreshReminderRows(touchedBy: plan.ops, except: inverse.reminderID, in: tx)
                 }
-                return plan.carried
+                #if canImport(CryptoKit)
+                if deletesAttemptedCreation {
+                    return (plan.carried, TaskField.deletedAt.value(of: plan.updated))
+                }
+                #endif
+                return (plan.carried, nil)
             }
+            carried = result.0
+            if let deletedAt = result.1 { restore = (original.id, deletedAt) }
         } catch {
-            log[commandID]?.isUndone = false
+            // A retired edit stays undone: asking again would only reach the same refusal.
+            if (error as? CommandError) != .alreadyUndone(commandID) { log[commandID]?.isUndone = false }
             throw error
         }
-        log[inverse.id] = LogEntry(command: keepingLoggedNotes(inverse), carried: carried)
+        log[inverse.id] = LogEntry(
+            command: keepingLoggedNotes(inverse), carried: carried, textDestination: entry.textDestination,
+            refusesUndo: restore != nil, confirmsRedoOf: restore,
+            creationChain: restore == nil ? [] : chain + [inverse.id])
         await syncEngine.trigger(.localChange)
         return inverse.id
     }
@@ -1479,6 +1679,36 @@ public actor LiveRepository: Repository {
         else { return nil }
         return update.inverse
     }
+
+    #if canImport(CryptoKit)
+    /// Whether `original`, an update in an encrypted session, was retired locally: a size
+    /// preflight or an explicit discard of a revoked shared edit removed its ops and
+    /// recorded it as ``CommandOutcome/cancelled``. Its inverse must neither be asked for
+    /// nor queued. Ordinary sessions (no encryption marker) are never affected.
+    ///
+    /// The outcome lives in the store's bounded outcome log (1,000 entries), so after
+    /// many later outcomes in one session a cancelled edit and an acknowledged one whose
+    /// confirmation aged out look alike: no ops, no outcome. For a shared text edit that
+    /// state counts as retired only when the stored task already holds every value the
+    /// inverse would write, as the discard restored it; such an undo would change nothing
+    /// but would still ask and publish the old text again. An acknowledged edit whose
+    /// values are still in place, or whose outcome is still logged, is undone as before.
+    /// The account's session also retains explicit discard IDs independently of this log.
+    static func isRetiredUpdate(
+        _ original: Command, inverse: Command, sharedText: Bool, now: Date, in tx: any LocalStoreTransaction
+    ) throws -> Bool {
+        guard original.kind == .update, try tx.syncMetadata(AccountBoundDatabase.encryptionMarker) != nil else {
+            return false
+        }
+        let record = try tx.commandRecord(original.id)
+        if record.outcome == .cancelled { return true }
+        guard sharedText, record.ops.isEmpty, record.outcome == nil,
+            let current = try WriteSafety.current(original.taskID, in: tx),
+            let restored = try? inverse.apply(to: current, at: now)
+        else { return false }
+        return TaskField.allCases.allSatisfy { $0.value(of: restored) == $0.value(of: current) }
+    }
+    #endif
 
     /// `true` when undoing `command` may drop its ops: they are all still unsent (never
     /// handed to the network, not refused), and no later op of the same task (for a

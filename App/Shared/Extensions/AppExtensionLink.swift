@@ -30,6 +30,15 @@ import WidgetKit
 ///   (the control launched the app) and is dropped while signed out (``QuickAddOpenRequests``,
 ///   audit R4).
 ///
+/// - **Privacy (issue #81):** ``applyPrivacy(_:)`` takes the account session's
+///   ``IntegrationPrivacy``. While it withholds the open account's lists (locked, unknown,
+///   or encrypted without an export grant) the folder holds ``SharedTodayState/withheld``
+///   instead of the list: no titles, no count, no account, so the widgets and the share
+///   sheet queue nothing. While it refuses writes, the queue is not taken in and stays
+///   for later. A change of either is applied at once: the previous publisher stops before
+///   the withheld state replaces its list. ``IntegrationPrivacy/legacy`` (the default)
+///   keeps the 1.0 behavior.
+///
 /// Only ever started for a live account (`AppLaunchMode.sharesDataWithExtensions`):
 /// fixture data and the fake sign-in never read or write the shared folder, so demo tasks
 /// never reach the widgets of a device that has a live account.
@@ -54,13 +63,39 @@ final class AppExtensionLink {
     /// commands only.
     private var followedAccount: String?
     private var intake: ExtensionCommandIntake?
+    /// The latest intake, also once closed: the next one waits until it is done.
+    private var lastIntake: ExtensionCommandIntake?
+    /// The IDs of the accounts signed in on this device, the open one or not (issue #54).
+    /// While one is enrolled, no change of account retires it or removes its queued saves.
+    /// Read by ``follow(_:account:ledger:)`` when no account is given. Empty (the default):
+    /// no account means signed out, as with a single account.
+    var enrolledAccounts: @MainActor () -> Set<String> = { [] }
     /// The repository the publisher follows, for ``publishNow()``.
     private var repository: (any Repository)?
     private var isObserving = false
     /// The New Task control's requests (audit R4).
     private let quickAddRequests = QuickAddOpenRequests(open: { QuickAddIntentBridge.shared.requestQuickAdd() })
+    /// What the extensions may show and change (issue #81); the 1.0 behavior until the
+    /// account session connects a policy (`AppIntegrationPrivacy`).
+    private(set) var privacy = IntegrationPrivacy.legacy
+    /// The last ``follow(_:account:ledger:)``, followed again when ``privacy`` changes what
+    /// it allows for that account.
+    private var followed: (repository: (any Repository)?, account: String?, ledger: URL?)?
 
     private init() {}
+
+    /// The account session's privacy policy for the extensions (issue #81). Withholding the
+    /// list replaces it in the folder with ``SharedTodayState/withheld`` and reloads the
+    /// widgets; refusing writes leaves the queue untouched until writes are allowed again.
+    func applyPrivacy(_ privacy: IntegrationPrivacy) {
+        let previous = self.privacy
+        self.privacy = privacy
+        guard let followed, let account = followed.account, followed.repository != nil,
+            previous.showsLists(for: account) != privacy.showsLists(for: account)
+                || previous.allowsWrites(for: account) != privacy.allowsWrites(for: account)
+        else { return }
+        follow(followed.repository, account: account, ledger: followed.ledger)
+    }
 
     /// Lets the New Task control's intent hand its request over directly when the system runs
     /// it in the app's process (audit R4). From the app's `init()` on a live account
@@ -80,8 +115,9 @@ final class AppExtensionLink {
     ///     account has no open repository (an account switch, a database that could not be
     ///     opened) the widgets show the signed-out state and the queue is kept. A command of
     ///     another account is removed by the next account's intake only once that account is
-    ///     retired, or once the widgets show the next account (``ExtensionCommandIntake``,
-    ///     audit 4); a late intake of the previous account removes nothing of the next one's.
+    ///     retired (``ExtensionCommandIntake``, audit 4): an enrolled one's wait for its
+    ///     return, also when `account` is `nil` meanwhile (``enrolledAccounts``). The previous
+    ///     account's intake is closed at once and takes in nothing more.
     ///     A signed-out state that could not be written stays to be written (audit 6).
     ///   - ledger: where the IDs of the commands taken in are kept
     ///     (`AccountDataFolder.extensionCommandLedger`).
@@ -103,8 +139,11 @@ final class AppExtensionLink {
             }
             observeQueue()
         }
+        followed = (repository, account, ledger)
         publishing?.cancel()
         publishing = nil
+        // Before anything else: a late pass of the previous account writes nothing more.
+        intake?.close()
         intake = nil
         shareReview.show(nil)
         self.repository = nil
@@ -115,13 +154,33 @@ final class AppExtensionLink {
         let retiring = followedAccount
         followedAccount = account
         guard let account, let repository else {
-            let step: SharedTodayCleanup.Step = account == nil ? .signOut(retiring: retiring) : .hide
+            let step = closingStep(account: account, retiring: retiring)
             transition = Task {
                 await before?.value
                 await previous?.stop()
                 // Reloads the widgets also when the write failed: they read the folder
                 // again, and show nothing of a retired account (audit 6).
                 cleanup.run(step)
+            }
+            return
+        }
+        // Issue #81: queued commands are taken in only while the account accepts writes;
+        // otherwise they stay queued for later.
+        if privacy.allowsWrites(for: account) {
+            let next = ExtensionCommandIntake(
+                container: container, accountID: account, repository: repository, ledgerFile: ledger,
+                after: lastIntake)
+            intake = next
+            lastIntake = next
+            Task { await takeIn() }
+        }
+        guard privacy.showsLists(for: account) else {
+            // The account's list leaves the folder once its publisher stopped; nothing of it
+            // is written again until the policy allows it (issue #81).
+            transition = Task {
+                await before?.value
+                await previous?.stop()
+                cleanup.run(.withhold)
             }
             return
         }
@@ -145,11 +204,19 @@ final class AppExtensionLink {
             await started.value
             await next.run(today: today)
         }
-        intake = ExtensionCommandIntake(
-            container: container, accountID: account, repository: repository, ledgerFile: ledger)
-        Task { await takeIn() }
         // A New Task request that waited for the account's database opens Quick Add now (the
         // deferred `accountChanged`).
+    }
+
+    /// What becomes of the folder while no repository is open: `retiring` signed out, or the
+    /// widgets show nothing and every queued save stays. An enrolled account is never
+    /// retired, for its ID could then never queue anything again; and a sign-out without a
+    /// known account removes every command, so only once none is enrolled.
+    private func closingStep(account: String?, retiring: String?) -> SharedTodayCleanup.Step {
+        guard account == nil else { return .hide }
+        let enrolled = enrolledAccounts()
+        if let retiring { return enrolled.contains(retiring) ? .hide : .signOut(retiring: retiring) }
+        return enrolled.isEmpty ? .signOut(retiring: nil) : .hide
     }
 
     /// The app's scene phase (`AppAccounts`). Becoming active writes the widgets' state again

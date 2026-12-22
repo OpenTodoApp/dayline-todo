@@ -29,6 +29,12 @@ Wähle am Mac **Projekte** in der Seitenleiste. Öffne auf dem iPhone **Projekte
 
 Die Prozentzahl zeigt den Anteil der erledigten Aufgaben im Projekt. Ein Strich bedeutet, dass es keine Aufgaben gibt oder die Zahlen noch geladen werden. Öffne eine Zeile, um die Aufgaben zu sehen. Wenn du das Projekt bearbeiten darfst, findest du seine Optionen unter den drei Punkten.
 
+## Projekte mehrerer Server anheften
+
+Wenn du mehr als einen Server hinzugefügt hast, öffne das Menü eines Projekts und wähle „Zu Favoriten hinzufügen“. Angeheftete Projekte aller Server stehen dann zusammen. Wähle eines aus, um zu seinem Server zu wechseln und es zu öffnen. Favoriten bleiben auf diesem Gerät.
+
+Anheften kannst du nur Projekte aus Konten, bei denen Dayline sicher weiß, dass sie keine Ende-zu-Ende-Verschlüsselung nutzen. Ist ein Konto verschlüsselt oder ist das noch unbekannt, lassen sich seine Projekte nicht anheften.
+
 ## Archivierte Projekte
 
 Öffne das Projektmenü und wähle **Archivieren …**. Bestätige die Auswahl. Aktive Unterprojekte, die du archivieren darfst, wandern mit ins Archiv. Aufgaben und Abschnitte bleiben erhalten.

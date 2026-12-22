@@ -110,6 +110,7 @@ private struct TaskWindowContent: View {
         .taskDetailSheets(continuity, lists: lists)
         .focusedSceneValue(\.padWindow, commands)
         .modifier(PassesRequestsOn(owner: owner))
+        .reviewsReminderMoves(in: lists)
         .environment(\.presentationTracker, presentations)
     }
 }

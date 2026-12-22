@@ -1,0 +1,687 @@
+import Accessibility
+import OpenTodoDesignSystem
+import OpenTodoFeatures
+import OpenTodoModel
+import SwiftUI
+
+/// Unlocks an encrypted account that is already signed in, with its passphrase or its
+/// recovery key, on iPhone, iPad and Mac.
+///
+/// All logic lives in ``AccountUnlockModel``; this view only lays it out. Both secrets are
+/// masked in privacy-sensitive fields. Failures are announced to VoiceOver and refocus
+/// the field. Leaving the screen invalidates the attempt and forgets the typed text.
+///
+/// The host owns the model, one per presentation, and calls
+/// ``AccountUnlockModel/switchAccount(to:)`` when the account to unlock changes.
+struct AccountUnlockView: View {
+    @Bindable var model: AccountUnlockModel
+    /// The account's server or name, as the sign-in shows it. Never a secret.
+    let accountName: String
+    /// The Cancel button; the view has already dismissed the model.
+    var onCancel: () -> Void
+    /// The account is unlocked.
+    var onUnlocked: () -> Void
+
+    @FocusState private var focus: AccountUnlockModel.Method?
+    @Environment(\.locale) private var locale
+    /// `false` only in the screen snapshot tests (``EnvironmentValues/signInFocusesFields``).
+    @Environment(\.signInFocusesFields) private var focusesFields
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    LabeledContent {
+                        Text(verbatim: accountName)
+                    } label: {
+                        Text("Account", tableName: "AccountUnlock")
+                    }
+                    Picker(selection: method) {
+                        Text("Passphrase", tableName: "AccountUnlock").tag(AccountUnlockModel.Method.passphrase)
+                        Text("Recovery Key", tableName: "AccountUnlock").tag(AccountUnlockModel.Method.recoveryKey)
+                    } label: {
+                        Text("Unlock With", tableName: "AccountUnlock")
+                    }
+                    .pickerStyle(.segmented)
+                    .disabled(model.isWorking)
+                    .accessibilityIdentifier("accountUnlock.method")
+                } footer: {
+                    Text(
+                        "Encryption protects personal content. Shared projects stay unencrypted. Enter the passphrase or the recovery key you set up in the web app. Dayline doesn’t save either one.",
+                        tableName: "AccountUnlock")
+                }
+
+                Section {
+                    secretField
+                        .privacySensitive()
+                        .autocorrectionDisabled()
+                        #if os(iOS)
+                    .textInputAutocapitalization(.never)
+                    .submitLabel(.go)
+                        #endif
+                        .disabled(model.isWorking)
+                        .onSubmit(submit)
+                } footer: {
+                    if let failure = model.failure {
+                        AccountUnlockFailureLabel(failure: failure, method: model.method)
+                    }
+                }
+
+                Section {
+                    Button(action: submit) {
+                        HStack(spacing: 8) {
+                            if model.isWorking {
+                                ProgressView()
+                                    .controlSize(.small)
+                                Text("Unlocking…", tableName: "AccountUnlock")
+                            } else {
+                                Text("Unlock", tableName: "AccountUnlock")
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(!model.canSubmit)
+                    .accessibilityIdentifier("accountUnlock.unlock")
+                    if model.isWorking {
+                        Button(role: .cancel) {
+                            model.cancel()
+                        } label: {
+                            Text("Stop Unlocking", tableName: "AccountUnlock")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.large)
+                        .accessibilityIdentifier("accountUnlock.stop")
+                    }
+                }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+            }
+            .formStyle(.grouped)
+            .navigationTitle(Text("Unlock Account", tableName: "AccountUnlock"))
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button {
+                        model.dismiss()
+                        onCancel()
+                    } label: {
+                        barButtonLabel(Text("Cancel", tableName: "AccountUnlock"), systemImage: "xmark")
+                    }
+                    .accessibilityIdentifier("accountUnlock.cancel")
+                }
+            }
+        }
+        #if os(macOS)
+        .frame(minWidth: 420, idealWidth: 480, minHeight: 360)
+        #endif
+        .interactiveDismissDisabled(model.isWorking)
+        .task {
+            if focusesFields { focus = model.fieldToFocus }
+        }
+        .onChange(of: model.focusRequests) { _, _ in
+            if focusesFields { focus = model.fieldToFocus }
+        }
+        .onChange(of: model.failure) { _, failure in
+            guard let failure else { return }
+            let text = AccountUnlockFailureText(failure: failure, method: model.method, locale: locale)
+            AccessibilityNotification.Announcement(text.announcement).post()
+        }
+        .onChange(of: model.phase) { _, phase in
+            if phase == .unlocked { onUnlocked() }
+        }
+        .onDisappear {
+            model.dismiss()
+        }
+    }
+
+    @ViewBuilder private var secretField: some View {
+        switch model.method {
+        case .passphrase:
+            SecureField(text: $model.passphrase) {
+                Text("Passphrase", tableName: "AccountUnlock")
+            }
+            .focused($focus, equals: .passphrase)
+            .accessibilityIdentifier("accountUnlock.passphrase")
+        case .recoveryKey:
+            SecureField(text: $model.recoveryKey) {
+                Text("Recovery Key", tableName: "AccountUnlock")
+            }
+            .font(.body.monospaced())
+            .focused($focus, equals: .recoveryKey)
+            .accessibilityIdentifier("accountUnlock.recoveryKey")
+        }
+    }
+
+    private var method: Binding<AccountUnlockModel.Method> {
+        Binding(get: { model.method }, set: { model.choose($0) })
+    }
+
+    private func submit() {
+        guard model.canSubmit else { return }
+        Task { await model.submit() }
+    }
+}
+
+/// The failure under the secret field, with a symbol that does not rely on colour alone.
+private struct AccountUnlockFailureLabel: View {
+    let failure: AccountUnlockModel.Failure
+    let method: AccountUnlockModel.Method
+
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let text = AccountUnlockFailureText(failure: failure, method: method, locale: locale)
+        Label {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: text.title)
+                    .foregroundStyle(.primary)
+                if let message = text.message {
+                    Text(verbatim: message)
+                }
+            }
+        } icon: {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .foregroundStyle(.red)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("accountUnlock.failure")
+    }
+}
+
+/// The words for a failure: the design system's for connection problems, the flow's own
+/// for the rest.
+private struct AccountUnlockFailureText {
+    var title: String
+    var message: String?
+
+    var announcement: String { [title, message].compactMap(\.self).joined(separator: " ") }
+
+    init(failure: AccountUnlockModel.Failure, method: AccountUnlockModel.Method, locale: Locale) {
+        switch failure {
+        case .missingSecret:
+            title =
+                method == .passphrase
+                ? String(localized: "Enter your passphrase.", table: "AccountUnlock", locale: locale)
+                : String(localized: "Enter your recovery key.", table: "AccountUnlock", locale: locale)
+        case .invalidSecret:
+            title =
+                method == .passphrase
+                ? String(
+                    localized: "That passphrase didn’t unlock this account.", table: "AccountUnlock", locale: locale)
+                : String(
+                    localized: "That recovery key didn’t unlock this account.", table: "AccountUnlock", locale: locale)
+            message = String(localized: "Check it and try again.", table: "AccountUnlock", locale: locale)
+        case .wrongAccount:
+            title = String(
+                localized: "The server answered for another account.", table: "AccountUnlock", locale: locale)
+            message = String(
+                localized: "Sign in to this account again, then unlock it.", table: "AccountUnlock", locale: locale)
+        case .accountUnavailable:
+            title = String(localized: "This account isn’t available.", table: "AccountUnlock", locale: locale)
+            message = String(
+                localized: "It may have been signed out. Close this screen and try again.", table: "AccountUnlock",
+                locale: locale)
+        case .encryptionChanged:
+            title = String(
+                localized: "Encryption changed on the server while unlocking.", table: "AccountUnlock", locale: locale)
+            message = String(localized: "Try again.", table: "AccountUnlock", locale: locale)
+        case .interrupted:
+            title = String(localized: "Unlocking was interrupted.", table: "AccountUnlock", locale: locale)
+            message = String(localized: "Try again.", table: "AccountUnlock", locale: locale)
+        case let .connection(error):
+            let presentation = ErrorPresentation(error, locale: locale)
+            title = presentation.title
+            message = presentation.message
+        case .unexpected:
+            title = String(localized: "Dayline couldn’t unlock this account.", table: "AccountUnlock", locale: locale)
+            message = String(localized: "Try again.", table: "AccountUnlock", locale: locale)
+        }
+    }
+}
+
+/// Presents ``AccountUnlockView`` while the open account's encrypted session is locked
+/// (issue #81). The model unlocks through the
+/// account's own session (``AccountSession/makeEncryptedUnlock()``), the transport its sync
+/// uses. Cancel leaves the account locked. The user can retry or sign out without
+/// revealing any cached rows. A sign-out, another
+/// account or a blocked session closes it and forgets the typed text.
+struct EncryptedSessionUnlockHost: ViewModifier {
+    let session: AccountSession?
+
+    @State private var model: AccountUnlockModel?
+    /// The account whose screen the user cancelled, until its status changes.
+    @State private var declined: StoredAccount.ID?
+    /// This window's claim (``EncryptedUnlockPresentation``).
+    @State private var claim = UUID()
+
+    func body(content: Content) -> some View {
+        Group {
+            if let session, session.gate.account != nil,
+                !session.contentExposure.showsAccountContent(at: session.encryptedSessionStatus)
+            {
+                lockedContent(session)
+            } else if let session, let prompt = session.disclosurePrompt {
+                content
+                    .modifier(DisclosureHost(prompt: prompt))
+                    .id(ObjectIdentifier(prompt))
+                    .safeAreaInset(edge: .bottom) {
+                        if case let .transferPaused(reason) = session.encryptedSessionStatus {
+                            pausedTransfer(reason, session: session)
+                        }
+                    }
+            } else {
+                content
+            }
+        }
+        .sheet(isPresented: Binding(get: { model != nil }, set: { if !$0 { close(declining: true) } })) {
+            if let model {
+                AccountUnlockView(
+                    model: model, accountName: session?.account?.account.server.signInText ?? "",
+                    onCancel: { close(declining: true) }, onUnlocked: { close(declining: false) })
+            }
+        }
+        .onChange(of: session?.encryptedSessionStatus, initial: true) { _, status in
+            update(status)
+        }
+        .onChange(of: session?.account?.id) { _, _ in
+            close(declining: false)
+            declined = nil
+            update(session?.encryptedSessionStatus)
+        }
+        .onDisappear { close(declining: false) }
+    }
+
+    private func pausedTransfer(_ reason: EncryptedSessionStatus.Pause, session: AccountSession) -> some View {
+        VStack {
+            Text("Encrypted sync paused", tableName: "AccountUnlock").bold()
+            switch reason {
+            case .unconfirmedScope:
+                if session.blockedEditID != nil {
+                    Text("Sharing permission changed. This edit is still on this device.", tableName: "AccountUnlock")
+                } else {
+                    Text("Check project access before sharing these changes.", tableName: "AccountUnlock")
+                }
+                BlockedEditButton(session: session)
+            case .unsupportedWrite:
+                Text("Encrypted sync does not support this change yet.", tableName: "AccountUnlock")
+            case .invalidContent, .invalidResponse:
+                Text("Dayline could not verify the encrypted content.", tableName: "AccountUnlock")
+            case .valueTooLarge:
+                Text("A change is too large to sync after encryption.", tableName: "AccountUnlock")
+                Text("If you edited a task, shorten its title or notes and try again.", tableName: "AccountUnlock")
+                BlockedEditButton(session: session)
+            }
+            Button {
+                Task { await session.sync.refresh() }
+            } label: {
+                Text("Try Again", tableName: "AccountUnlock")
+            }
+        }
+        .multilineTextAlignment(.center)
+        .padding()
+        .frame(maxWidth: .infinity)
+        .background(.regularMaterial)
+        .accessibilityIdentifier("accountUnlock.paused")
+    }
+
+    private func lockedContent(_ session: AccountSession) -> some View {
+        VStack {
+            ServerSwitcher(includesCurrent: false)
+            SignInAgainBanners()
+            ContentUnavailableView {
+                Label {
+                    Text("Account Locked", tableName: "AccountUnlock")
+                } icon: {
+                    Image(systemName: "lock")
+                }
+            } description: {
+                switch session.encryptedSessionStatus {
+                case .locked:
+                    Text("Unlock this account to see your tasks.", tableName: "AccountUnlock")
+                case .transferPaused(.invalidResponse):
+                    Text("Dayline could not verify the encrypted content.", tableName: "AccountUnlock")
+                case .blocked:
+                    Text(
+                        "The account or its encryption has changed. Check your account on the server.",
+                        tableName: "AccountUnlock")
+                default:
+                    Text("Connect to your server to verify this account.", tableName: "AccountUnlock")
+                }
+            } actions: {
+                if session.encryptedSessionStatus == .locked {
+                    Button {
+                        declined = nil
+                        update(session.encryptedSessionStatus)
+                    } label: {
+                        Text("Unlock", tableName: "AccountUnlock")
+                    }
+                    .accessibilityIdentifier("accountUnlock.retry")
+                } else if session.encryptedSessionStatus == .verifying
+                    || session.encryptedSessionStatus == .transferPaused(.invalidResponse)
+                {
+                    Button {
+                        Task { await session.sync.refresh() }
+                    } label: {
+                        Text("Try Again", tableName: "AccountUnlock")
+                    }
+                }
+                Button {
+                    let gate = session.gate
+                    Task { await gate.requestSignOut(counting: { await gate.unsentChangeCount?() }) }
+                } label: {
+                    Text("Sign Out", tableName: "AccountUnlock")
+                }
+            }
+        }
+        .accessibilityIdentifier("accountUnlock.cover")
+    }
+
+    private func update(_ status: EncryptedSessionStatus?) {
+        guard status?.offersUnlock == true else {
+            // Unlocked, blocked, closed or ordinary: nothing to type here any more.
+            declined = nil
+            close(declining: false)
+            return
+        }
+        guard model == nil, let session, let account = session.account, declined != account.id,
+            EncryptedUnlockPresentation.isAvailable(to: claim), let made = session.makeEncryptedUnlock()
+        else { return }
+        EncryptedUnlockPresentation.take(claim)
+        model = made
+    }
+
+    private func close(declining: Bool) {
+        if declining, let model { declined = model.account }
+        model?.dismiss()
+        model = nil
+        EncryptedUnlockPresentation.release(claim)
+    }
+}
+
+/// Only a deliberate review reveals the affected task. A different retry, account
+/// or lock dismisses the dialog. Cancelling leaves the local text intact.
+private struct BlockedEditButton: View {
+    let session: AccountSession
+    @Environment(\.scenePhase) private var phase
+    @State private var review: BlockedEditReview?
+    @State private var busy = false
+    @State private var failed = false
+
+    var body: some View {
+        VStack {
+            if let id = session.blockedEditID {
+                Button {
+                    busy = true
+                    Task {
+                        defer { busy = false }
+                        let result = await session.reviewBlockedEdit(id)
+                        guard phase == .active, session.blockedEditID == id else { return }
+                        review = result
+                        failed = result == nil
+                    }
+                } label: {
+                    Text("Review Unsynced Edit", tableName: "AccountUnlock")
+                }
+                .disabled(busy)
+                .accessibilityIdentifier("accountUnlock.reviewEdit")
+            }
+            if failed {
+                Text("The edit could not be discarded. Try syncing again.", tableName: "AccountUnlock")
+            }
+        }
+        .onChange(of: session.blockedEditID) { _, id in
+            review = nil
+            if id != nil { failed = false }
+        }
+        .onChange(of: phase) { _, phase in
+            if phase == .background { review = nil }
+        }
+        .sheet(item: $review) { edit in
+            VStack(alignment: .leading, spacing: 16) {
+                Group {
+                    if edit.isTitle {
+                        Text("Discard this title change?", tableName: "AccountUnlock")
+                    } else {
+                        Text("Discard this change to the notes?", tableName: "AccountUnlock")
+                    }
+                }
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 10) {
+                        if edit.isRevokedShared { sharedWarning }
+                        Text(
+                            "Dayline will restore the last synced value. This cannot be undone.",
+                            tableName: "AccountUnlock")
+                        if !edit.isTitle {
+                            Text(verbatim: edit.title).bold()
+                        }
+                        Text("Unsynced text", tableName: "AccountUnlock")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                        Text(verbatim: edit.preview)
+                    }
+                    .privacySensitive()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                ViewThatFits(in: .horizontal) {
+                    HStack { actions(edit) }
+                    VStack { actions(edit) }
+                }
+            }
+            .padding()
+            .multilineTextAlignment(.leading)
+            #if os(macOS)
+            .frame(width: 420, height: 380)
+            #endif
+        }
+    }
+
+    private var sharedWarning: some View {
+        Text(
+            "Discarding this edit only changes the local copy. It won’t remove any version already shared.",
+            tableName: "AccountUnlock")
+    }
+
+    @ViewBuilder private func actions(_ edit: BlockedEditReview) -> some View {
+        Button(role: .cancel) {
+            review = nil
+        } label: {
+            Text("Cancel", tableName: "AccountUnlock")
+        }
+        .keyboardShortcut(.cancelAction)
+        Button(role: .destructive) {
+            review = nil
+            busy = true
+            Task {
+                failed = !(await session.discardBlockedEdit(edit))
+                busy = false
+            }
+        } label: {
+            Text("Discard Edit", tableName: "AccountUnlock")
+        }
+        .accessibilityIdentifier("accountUnlock.discardEdit")
+    }
+}
+
+/// Register only visible, unlocked windows. A dismissed sheet never grants permission.
+private struct DisclosureHost: ViewModifier {
+    let prompt: SharedDisclosurePrompt
+    @State private var window = UUID()
+    @Environment(\.scenePhase) private var phase
+
+    func body(content: Content) -> some View {
+        let shown = prompt.presentation(in: window)
+        content
+            .onChange(of: phase, initial: true) { _, phase in
+                if phase == .active { prompt.attach(window) }
+                if phase == .background { prompt.detach(window) }
+            }
+            .onDisappear { prompt.detach(window) }
+            .sheet(
+                item: Binding(
+                    get: { shown },
+                    set: { value in
+                        if value == nil, let shown { prompt.answer(shown, confirmed: false) }
+                    })
+            ) { request in
+                NavigationStack {
+                    Form {
+                        Section {
+                            LabeledContent {
+                                Text(verbatim: request.title).privacySensitive()
+                            } label: {
+                                Text("Task", tableName: "AccountUnlock")
+                            }
+                            LabeledContent {
+                                Text(verbatim: request.project).privacySensitive()
+                            } label: {
+                                Text("Shared project", tableName: "AccountUnlock")
+                            }
+                            if request.isTextEdit || request.isCreation {
+                                if let notes = request.editedNotes, !notes.isEmpty {
+                                    Text(verbatim: notes).privacySensitive()
+                                } else if request.clearsNotes {
+                                    LabeledContent {
+                                        Text("None", tableName: "TaskDetail")
+                                    } label: {
+                                        Text("Notes")
+                                    }
+                                }
+                                if let completed = request.completion {
+                                    if completed {
+                                        Text("Complete Task", tableName: "Intents")
+                                    } else {
+                                        Text("Reopen", tableName: "Intents")
+                                    }
+                                }
+                                if let priority = request.priority {
+                                    TaskDetailPriorityText.name(priority).privacySensitive()
+                                }
+                                if request.changesDate {
+                                    LabeledContent {
+                                        if let due = request.due {
+                                            let parts = [
+                                                due.date.description, due.time?.description, due.timeZoneIdentifier,
+                                            ]
+                                            Text(verbatim: parts.compactMap { $0 }.joined(separator: " "))
+                                                .privacySensitive()
+                                        } else {
+                                            Text("No Date", tableName: "TaskDetail")
+                                        }
+                                    } label: {
+                                        Text("Date", tableName: "TaskDetail")
+                                    }
+                                }
+                            }
+                            if request.count > 1 || (!request.isTextEdit && !request.isCreation) {
+                                LabeledContent {
+                                    Text(request.count, format: .number)
+                                } label: {
+                                    Text("Tasks including subtasks", tableName: "AccountUnlock")
+                                }
+                            }
+                        }
+                        Section {
+                            Text(
+                                "Project members and the server can read these tasks and their notes without end-to-end encryption.",
+                                tableName: "AccountUnlock")
+                            if request.trashesPrivateCopy && request.count > 1 {
+                                Text(
+                                    "Restoring the shared task and its subtasks moves all their private copies to Trash.",
+                                    tableName: "AccountUnlock")
+                            } else if request.trashesPrivateCopy {
+                                Text(
+                                    "Restoring the shared task moves your private copy to Trash.",
+                                    tableName: "AccountUnlock")
+                            }
+                            Button(role: .destructive) {
+                                prompt.answer(request, confirmed: true)
+                            } label: {
+                                if request.isRestoration {
+                                    Text("Restore", tableName: "Trash")
+                                } else if request.isCreation {
+                                    Text("Create and Share", tableName: "AccountUnlock")
+                                } else if request.isTextEdit {
+                                    Text("Share Changes", tableName: "AccountUnlock")
+                                } else {
+                                    Text("Move and Share", tableName: "AccountUnlock")
+                                }
+                            }
+                            .accessibilityIdentifier("accountDisclosure.confirm")
+                        }
+                    }
+                    .formStyle(.grouped)
+                    .navigationTitle(
+                        request.isTextEdit
+                            ? Text("Share changes?", tableName: "AccountUnlock")
+                            : Text("Share tasks?", tableName: "AccountUnlock")
+                    )
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(role: .cancel) {
+                                prompt.answer(request, confirmed: false)
+                            } label: {
+                                Text("Cancel", tableName: "AccountUnlock")
+                            }
+                        }
+                    }
+                }
+                #if os(macOS)
+                .frame(minWidth: 420, minHeight: 360)
+                #endif
+                .onDisappear { prompt.answer(request, confirmed: false) }
+            }
+    }
+}
+
+/// One unlock screen at a time, whichever window shows it first (each Mac window has its
+/// own gate).
+@MainActor
+private enum EncryptedUnlockPresentation {
+    private static var holder: UUID?
+
+    static func isAvailable(to id: UUID) -> Bool { holder == nil || holder == id }
+
+    static func take(_ id: UUID) { holder = id }
+
+    static func release(_ id: UUID) {
+        if holder == id { holder = nil }
+    }
+}
+
+#Preview("Passphrase") {
+    AccountUnlockView(
+        model: AccountUnlockModel(
+            account: .init(rawValue: "preview-account"),
+            prepare: { _, _ in
+                try await Task.sleep(for: .seconds(1))
+                return {}
+            }),
+        accountName: "opentodo.example.com", onCancel: {}, onUnlocked: {})
+}
+
+#Preview("Wrong passphrase") {
+    let model = AccountUnlockModel(
+        account: .init(rawValue: "preview-account"),
+        prepare: { _, _ in throw AccountUnlockModel.Failure.invalidSecret })
+    model.passphrase = "not-a-real-passphrase"
+    return AccountUnlockView(model: model, accountName: "opentodo.example.com", onCancel: {}, onUnlocked: {})
+        .task { await model.submit() }
+}
+
+#Preview("Recovery key, offline") {
+    let model = AccountUnlockModel(
+        account: .init(rawValue: "preview-account"),
+        prepare: { _, _ in throw AppError.offline })
+    model.choose(.recoveryKey)
+    model.recoveryKey = "AAAA-BBBB-CCCC"
+    return AccountUnlockView(model: model, accountName: "opentodo.example.com", onCancel: {}, onUnlocked: {})
+        .task { await model.submit() }
+}

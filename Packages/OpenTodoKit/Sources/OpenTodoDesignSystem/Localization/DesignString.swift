@@ -6,7 +6,7 @@
 /// because Xcode cannot derive a string symbol from it; its English text is
 /// ``defaultValue``. Keeping
 /// all keys in one enum lets the tests check, on every platform, that the String
-/// Catalog has an English and a German entry for each of them and nothing else.
+/// Catalog has one entry for each key in every supported language.
 ///
 /// Wording follows docs/design.md wherever the brief gives it.
 enum DesignString: String, CaseIterable, Sendable {

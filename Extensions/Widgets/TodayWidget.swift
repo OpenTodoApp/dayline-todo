@@ -201,7 +201,8 @@ private struct TodayAccessoryView: View {
             case .signedOut:
                 Text("Sign in to OpenTodo to see Today.", tableName: "Widgets")
                     .lineLimit(2)
-            case .notReady:
+            // Withheld (issue #81): an account is signed in, but its tasks stay in the app.
+            case .notReady, .withheld:
                 Text("Open OpenTodo to show Today here.", tableName: "Widgets")
                     .lineLimit(2)
             }

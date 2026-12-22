@@ -1,0 +1,506 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "No projects" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد مشاريع"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Projekte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No projects"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay proyectos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun projet"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई प्रोजेक्ट नहीं"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun progetto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロジェクトはありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로젝트 없음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen projecten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak projektów"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum projeto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет проектов"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proje yok"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有项目"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有專案"
+          }
+        }
+      }
+    },
+    "Projects on Apple Watch" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المشاريع على Apple Watch"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekte auf der Apple Watch"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projects on Apple Watch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proyectos en el Apple Watch"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projets sur l’Apple Watch"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch पर प्रोजेक्ट"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progetti su Apple Watch"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch のプロジェクト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch의 프로젝트"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projecten op Apple Watch"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekty na Apple Watch"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projetos no Apple Watch"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проекты на Apple Watch"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch’taki Projeler"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch 上的项目"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch 上的專案"
+          }
+        }
+      }
+    },
+    "The projects you turn on are your favorites. Your Watch shows the first three of the current workspace." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المشاريع التي تشغّلها هي مفضلتك. تعرض ساعتك أول ثلاثة منها من مساحة العمل الحالية."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die eingeschalteten Projekte sind deine Favoriten. Deine Watch zeigt die ersten drei des aktuellen Arbeitsbereichs."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The projects you turn on are your favorites. Your Watch shows the first three of the current workspace."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los proyectos que activas son tus favoritos. Tu Watch muestra los tres primeros del espacio de trabajo actual."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les projets que vous activez sont vos favoris. Votre Watch affiche les trois premiers de l’espace de travail actuel."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आप जो प्रोजेक्ट चालू करते हैं वे आपके पसंदीदा हैं। आपकी वॉच मौजूदा वर्कस्पेस के पहले तीन दिखाती है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I progetti che attivi sono i tuoi preferiti. Il tuo Watch mostra i primi tre dello spazio di lavoro attuale."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オンにしたプロジェクトがよく使う項目になります。Watch には現在のワークスペースの最初の3つが表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "켠 프로젝트가 즐겨찾기가 됩니다. Watch에는 현재 작업 공간의 처음 3개가 표시됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De projecten die je inschakelt zijn je favorieten. Je Watch toont de eerste drie van de huidige werkruimte."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włączone projekty to Twoje ulubione. Zegarek pokazuje trzy pierwsze z bieżącego obszaru roboczego."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os projetos que você ativa são seus favoritos. O seu Watch mostra os três primeiros do espaço de trabalho atual."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включённые проекты — это ваше избранное. Часы показывают первые три из текущего рабочего пространства."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açtığınız projeler favorilerinizdir. Watch’unuz geçerli çalışma alanının ilk üçünü gösterir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你打开的项目就是你的个人收藏。你的手表会显示当前工作区的前三个。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你開啟的專案就是你的喜好項目。你的手錶會顯示目前工作空間的前三個。"
+          }
+        }
+      }
+    },
+    "Your Watch also shows Inbox and the next 7 days. Favorite projects aren't available for this account." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعرض ساعتك أيضًا صندوق الوارد والأيام الـ 7 القادمة. المشاريع المفضلة غير متاحة لهذا الحساب."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Watch zeigt auch den Eingang und die nächsten 7 Tage. Für diesen Account sind keine Projekte als Favoriten verfügbar."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Watch also shows Inbox and the next 7 days. Favorite projects aren't available for this account."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu Watch también muestra la Entrada y los próximos 7 días. Los proyectos favoritos no están disponibles para esta cuenta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre Watch affiche aussi la boîte de réception et les 7 prochains jours. Les projets favoris ne sont pas disponibles pour ce compte."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी वॉच इनबॉक्स और अगले 7 दिन भी दिखाती है। इस खाते के लिए पसंदीदा प्रोजेक्ट उपलब्ध नहीं हैं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo Watch mostra anche In arrivo e i prossimi 7 giorni. I progetti preferiti non sono disponibili per questo account."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch には受信箱と今後7日間も表示されます。このアカウントでは、よく使う項目のプロジェクトは利用できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch에는 수신함과 다음 7일도 표시됩니다. 이 계정에서는 즐겨찾기 프로젝트를 사용할 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je Watch toont ook Inbox en de komende 7 dagen. Favoriete projecten zijn niet beschikbaar voor deze account."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zegarek pokazuje też skrzynkę odbiorczą i następne 7 dni. Ulubione projekty nie są dostępne na tym koncie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu Watch também mostra a Entrada e os próximos 7 dias. Projetos favoritos não estão disponíveis para esta conta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Часы также показывают «Входящие» и следующие 7 дней. Избранные проекты недоступны для этой учётной записи."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch’unuz Gelen Kutusu’nu ve sonraki 7 günü de gösterir. Favori projeler bu hesapta kullanılamaz."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手表还会显示收件箱和未来 7 天。此账户无法使用个人收藏的项目。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手錶也會顯示收件匣和未來 7 天。此帳號無法使用喜好專案。"
+          }
+        }
+      }
+    },
+    "Your Watch also shows Inbox, the next 7 days and up to three favorite projects." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعرض ساعتك أيضًا صندوق الوارد والأيام الـ 7 القادمة وما يصل إلى ثلاثة مشاريع مفضلة."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Watch zeigt auch den Eingang, die nächsten 7 Tage und bis zu drei Projekte aus deinen Favoriten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Watch also shows Inbox, the next 7 days and up to three favorite projects."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu Watch también muestra la Entrada, los próximos 7 días y hasta tres proyectos favoritos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre Watch affiche aussi la boîte de réception, les 7 prochains jours et jusqu’à trois projets favoris."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी वॉच इनबॉक्स, अगले 7 दिन और तीन तक पसंदीदा प्रोजेक्ट भी दिखाती है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo Watch mostra anche In arrivo, i prossimi 7 giorni e fino a tre progetti preferiti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch には受信箱、今後7日間、よく使う項目のプロジェクト（3つまで）も表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch에는 수신함, 다음 7일, 최대 3개의 즐겨찾기 프로젝트도 표시됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je Watch toont ook Inbox, de komende 7 dagen en maximaal drie favoriete projecten."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zegarek pokazuje też skrzynkę odbiorczą, następne 7 dni i maksymalnie trzy ulubione projekty."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu Watch também mostra a Entrada, os próximos 7 dias e até três projetos favoritos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Часы также показывают «Входящие», следующие 7 дней и до трёх избранных проектов."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch’unuz Gelen Kutusu’nu, sonraki 7 günü ve en fazla üç favori projeyi de gösterir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手表还会显示收件箱、未来 7 天和最多三个个人收藏的项目。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手錶也會顯示收件匣、未來 7 天和最多三個喜好專案。"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

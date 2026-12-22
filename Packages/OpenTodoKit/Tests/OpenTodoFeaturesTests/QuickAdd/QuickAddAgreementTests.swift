@@ -148,7 +148,8 @@ struct QuickAddAgreementTests {
         }
         let model = QuickAddModel(
             repository: repository, projects: lists.projects, store: InMemoryQuickAddDraftStore(),
-            parsing: LocalFirstQuickAddParser(local: local, server: remote), parseDelay: .seconds(60),
+            parsing: LocalFirstQuickAddParser(local: local, server: remote, mode: { .automatic }),
+            parseDelay: .seconds(60),
             serverBudget: serverBudget, calendar: Fixtures.referenceCalendar, now: now)
         return (model, run)
     }

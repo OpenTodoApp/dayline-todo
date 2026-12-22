@@ -33,7 +33,7 @@ let package = Package(
     products: modules.map { .library(name: $0, targets: [$0]) },
     dependencies: [
         // SQLite for OpenTodoPersistence (WP-22). Builds on Apple platforms and Linux.
-        .package(url: "https://github.com/groue/GRDB.swift", "7.12.1"..<"8.0.0"),
+        .package(path: "Vendor/GRDB.swift"),
         // Snapshot tests of OpenTodoDesignSystem (iOS only). Test-only.
         .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", exact: "1.19.7"),
     ],

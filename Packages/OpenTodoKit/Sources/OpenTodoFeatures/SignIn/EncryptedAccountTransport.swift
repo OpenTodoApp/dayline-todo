@@ -1,0 +1,234 @@
+#if canImport(CryptoKit) && canImport(CommonCrypto)
+import CryptoKit
+import Foundation
+import OpenTodoAPI
+import OpenTodoCredentials
+import OpenTodoSync
+
+/// Uses the identity and outbox of one encrypted account for both unlock and sync.
+/// A change of foreground selection cannot redirect an exchange.
+actor EncryptedAccountTransport: MembershipAwareTransport {
+    enum Failure: Error, Equatable {
+        case wrongAccount
+        case locked
+        case profileChanged
+    }
+
+    private struct StoredKey: Codable {
+        let version: Int
+        let user: String
+        let server: URL
+        let key: Data
+    }
+
+    private let owner: AccountID
+    private let user: String
+    private let client: OpenTodoClient
+    private let outbox: EncryptedOutbox
+    private let ledger: ContentKeyLedger
+    /// This session's claim on the account's key: a newer session of the account, or a
+    /// sign-out, expires it (``ContentKeyLedger``).
+    private let lease: ContentKeyLedger.Lease
+    nonisolated let recovery = BlockedEditRecovery()
+    private var generation = UUID() {
+        didSet {
+            recovery.invalidate()
+        }
+    }
+    var sessionID: UUID { generation }
+    nonisolated let intentAccount: SharedIntentAccount
+    private var checkedPlaceholders = false
+    private var closed = false
+    // A failed Keychain deletion must still prevent this session from resuming.
+    private var explicitlyLocked = false
+
+    init(
+        account: StoredAccount, client: OpenTodoClient, credentials: any CredentialStore,
+        outbox: EncryptedOutbox, ledger: ContentKeyLedger = .shared
+    ) throws {
+        guard account.account.server.url == client.server.baseURL,
+            outbox.accountID == account.id.rawValue, outbox.server == client.server.baseURL,
+            let user = account.account.userID, !user.isEmpty, !account.id.rawValue.isEmpty
+        else { throw Failure.wrongAccount }
+        owner = account.id
+        intentAccount = SharedIntentAccount(accountID: account.id.rawValue, server: client.server.baseURL, user: user)
+        self.user = user
+        self.client = client
+        self.outbox = outbox
+        self.ledger = ledger
+        lease = ledger.open(account.id, in: credentials)
+    }
+
+    private func check(_ ticket: UUID) throws {
+        try Task.checkCancellation()
+        guard !closed, generation == ticket, ledger.isCurrent(lease) else { throw Failure.locked }
+    }
+
+    /// Authorization failures on preflight say nothing about the ops. In particular
+    /// they must not be interpreted by SyncEngine as rejections of pending edits.
+    private func version(_ ticket: UUID) async throws -> Int {
+        try check(ticket)
+        let profile: MeResponse
+        do {
+            profile = try await client.me()
+        } catch is OpenTodoRefusal {
+            throw Failure.profileChanged
+        }
+        try check(ticket)
+        guard profile.user?.id == user else { throw Failure.wrongAccount }
+        guard profile.encryptionEnabled == true, let version = profile.encryptionKeyVersion else {
+            throw Failure.profileChanged
+        }
+        return version
+    }
+
+    func unlock(_ secret: UnlockSecret) async throws {
+        let commit = try await prepareUnlock(secret, for: owner)
+        try await commit()
+    }
+
+    /// The caller can drop this single-use action if its screen or account changed.
+    /// No Keychain operation takes place until the current attempt accepts the result.
+    func prepareUnlock(_ secret: UnlockSecret, for account: AccountID) async throws -> AccountUnlockModel.Commit {
+        guard account == owner else { throw Failure.wrongAccount }
+        let ticket = UUID()
+        generation = ticket
+        let expected = try await version(ticket)
+        let record = try await client.encryptionRecord(expectedVersion: expected)
+        try check(ticket)
+        let key = try await record.unlock(with: secret)
+        try check(ticket)
+        let item = StoredKey(
+            version: expected, user: user, server: client.server.baseURL, key: key.withUnsafeBytes { Data($0) })
+        let value = try JSONEncoder().encode(item).base64EncodedString()
+        return { try await self.commitUnlock(value, ticket: ticket) }
+    }
+
+    private func commitUnlock(_ value: String, ticket: UUID) throws {
+        // No suspension between validating this attempt and the actual write.
+        try check(ticket)
+        generation = UUID()
+        // An expired session (a newer one of the account, or a sign-out) writes nothing.
+        guard try ledger.commit(StoredCredential(value: value), for: lease) else { throw Failure.locked }
+        explicitlyLocked = false
+    }
+
+    /// Locks this session and removes the key, unless a newer session of the account
+    /// stored it. A removal that fails keeps the key unusable for every session of the
+    /// account until a later removal or a new unlock succeeds (``ContentKeyLedger``).
+    func lock() throws {
+        generation = UUID()
+        explicitlyLocked = true
+        try ledger.revoke(lease)
+    }
+
+    /// Invalidate outstanding unlocks and replies before the account is removed.
+    func close() throws {
+        closed = true
+        try lock()
+    }
+
+    /// Check the lease before allowing even the local database to bind to this user.
+    func hasSessionKey() throws -> Bool {
+        guard !closed, !explicitlyLocked else { return false }
+        return try ledger.read(lease) != nil
+    }
+
+    private func storedKey() throws -> StoredKey {
+        guard !explicitlyLocked, let item = try ledger.read(lease),
+            let data = Data(base64Encoded: item.value),
+            let stored = try? JSONDecoder().decode(StoredKey.self, from: data),
+            stored.key.count == 32, stored.version > 0
+        else { throw Failure.locked }
+        guard stored.user == user, stored.server == client.server.baseURL else { throw Failure.wrongAccount }
+        return stored
+    }
+
+    /// Never reuse a previous dialog, even if a retry paused for the same reason.
+    func discardBlockedEdit(_ id: UUID) async throws -> Bool {
+        let ticket = generation
+        try check(ticket)
+        guard let offer = recovery.current, offer.id == id else { return false }
+        let saved = try storedKey()
+        guard saved.version == offer.version else { return false }
+        let exchange = EncryptedExchange(cipher: try EncryptedContent(key: SymmetricKey(data: saved.key)))
+        defer { recovery.finish(id) }
+        return try await outbox.discard(offer.proposal, user: user, exchange: exchange) { [recovery, ledger, lease] in
+            recovery.current?.id == id && ledger.isCurrent(lease)
+        }
+    }
+
+    func exchange(_ request: SyncRequest) async throws -> SyncResponse {
+        try await exchange(request, observation: nil, session: generation)
+    }
+
+    func exchange(_ request: SyncRequest, observation: MembershipObservation?, session ticket: UUID) async throws
+        -> SyncResponse
+    {
+        try check(ticket)
+        let attempt = recovery.invalidate()
+        let saved = try storedKey()
+        guard try await version(ticket) == saved.version else { throw Failure.profileChanged }
+        let exchange = EncryptedExchange(cipher: try EncryptedContent(key: SymmetricKey(data: saved.key)))
+        if !checkedPlaceholders {
+            try await outbox.openPlaceholders(user: user, exchange: exchange)
+            try check(ticket)
+            checkedPlaceholders = true
+        }
+        let authorization = try await outbox.authorizeShared(request, user: user, observation: observation)
+        try check(ticket)
+        guard authorization.isAuthorized else {
+            // An already revoked edit may never leave the device, but a subsequent
+            // membership removal must still reach the store and purge the lost project.
+            let needsRevocationPull = observation == nil && authorization.refused.contains(.projectRevoked)
+            if needsRevocationPull || authorization.refused == [.membershipsStale]
+                || authorization.resolution.blocked == [.membershipsUnknown]
+            {
+                throw SyncPreflightError.refreshMemberships
+            }
+            // A local recovery option must never make this request eligible for upload.
+            if let observation, authorization.refused == [.projectRevoked],
+                authorization.refusals.count == 1, authorization.resolution.isResolved
+            {
+                if let proposal = try? await outbox.prepareRevokedDiscard(
+                    request, user: user, observation: observation)
+                {
+                    try check(ticket)
+                    recovery.offer(proposal, attempt: attempt, version: saved.version)
+                }
+            }
+            throw EncryptedExchange.Failure.unresolvedScope
+        }
+        let current = try storedKey()
+        guard current.version == saved.version, current.key == saved.key else { throw Failure.profileChanged }
+        let encrypted: SyncRequest
+        do {
+            encrypted = try exchange.sending(request, scope: authorization.exchangeScope(for:))
+        } catch EncryptedExchange.Failure.valueTooLarge {
+            try check(ticket)
+            let replaced = try await outbox.retireOversizedText(
+                request, user: user, exchange: exchange, observation: observation)
+            try check(ticket)
+            if replaced { throw SyncPreflightError.supersededOversizedText }
+            // A failed review preflight must not mask the original sync error.
+            if let proposal = try? await outbox.prepareDiscard(request, user: user, exchange: exchange) {
+                try check(ticket)
+                recovery.offer(proposal, attempt: attempt, version: current.version)
+            }
+            throw EncryptedExchange.Failure.valueTooLarge
+        }
+        try check(ticket)
+        // The planner estimates growth. Check the complete envelope too, without
+        // splitting the batch behind the engine's back or acknowledging a prefix.
+        let response = try await client.sync(encrypted) { bytes in
+            guard bytes <= SyncEngineConfiguration.defaultBytesPerRequest else {
+                throw SyncPreflightError.bodyTooLarge
+            }
+        }
+        try check(ticket)
+        let active = try storedKey()
+        guard active.version == saved.version, active.key == current.key else { throw Failure.locked }
+        return try exchange.receiving(response)
+    }
+}
+#endif

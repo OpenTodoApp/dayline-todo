@@ -6,7 +6,8 @@ import Synchronization
 /// The ``CredentialStore`` of the app: one generic-password Keychain item per account and
 /// credential kind.
 ///
-/// **Data protection: `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`.** Apple: "The
+/// Content keys require an unlocked device and the data protection Keychain.
+/// **Token data protection: `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`.** Apple: "The
 /// data in the keychain item cannot be accessed after a restart until the device has been
 /// unlocked once by the user. After the first unlock, the data remains accessible until
 /// the next restart. This is recommended for items that need to be accessed by background
@@ -69,7 +70,8 @@ public final class KeychainCredentialStore: CredentialStore {
 
     /// The store configured by the app's Info.plist (`OpenTodoKeychainAccessGroup`).
     public static func app(bundle: Bundle = .main) -> KeychainCredentialStore {
-        KeychainCredentialStore(accessGroup: bundle.object(forInfoDictionaryKey: "OpenTodoKeychainAccessGroup") as? String)
+        KeychainCredentialStore(
+            accessGroup: bundle.object(forInfoDictionaryKey: "OpenTodoKeychainAccessGroup") as? String)
     }
 
     /// `false` once a Mac Debug build without a provisioning profile fell back to the login
@@ -82,6 +84,9 @@ public final class KeychainCredentialStore: CredentialStore {
         let name = CredentialItemName.account(account, kind)
         var data: Data?
         let status = perform { query in
+            if kind.requiresUnlockedDevice && query[kSecUseDataProtectionKeychain as String] == nil {
+                return errSecMissingEntitlement
+            }
             var query = query
             query[kSecAttrAccount as String] = name
             query[kSecReturnData as String] = true
@@ -108,11 +113,16 @@ public final class KeychainCredentialStore: CredentialStore {
         let name = CredentialItemName.account(account, kind)
         let data = try CredentialItemName.encode(credential)
         let status = perform { query in
+            if kind.requiresUnlockedDevice && query[kSecUseDataProtectionKeychain as String] == nil {
+                return errSecMissingEntitlement
+            }
             var query = query
             query[kSecAttrAccount as String] = name
             var attributes: [String: Any] = [kSecValueData as String: data]
             if query[kSecUseDataProtectionKeychain as String] != nil {
-                attributes[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+                attributes[kSecAttrAccessible as String] =
+                    kind.requiresUnlockedDevice
+                    ? kSecAttrAccessibleWhenUnlockedThisDeviceOnly : kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
             }
             let updated = SecItemUpdate(query as CFDictionary, attributes as CFDictionary)
             guard updated == errSecItemNotFound else { return updated }

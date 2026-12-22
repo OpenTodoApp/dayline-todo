@@ -27,7 +27,7 @@ public enum TaskShortcutQuery {
         var seen: Set<TaskID> = []
         for id in ids where seen.insert(id).inserted {
             guard let task = try? await repository.currentTask(id),
-                ProjectDestinations.isActive(task.projectID, in: projects),
+                ProjectDestinations.accepts(task.projectID, in: projects),
                 let summary = TaskSummary(task, projectNames: names)
             else { continue }
             result.append(summary)

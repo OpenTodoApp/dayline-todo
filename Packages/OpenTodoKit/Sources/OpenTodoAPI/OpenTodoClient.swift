@@ -136,6 +136,28 @@ public final class OpenTodoClient: Sendable {
     let transport: any HTTPTransport
     let auth: any AuthProvider
     private let retryPolicy: RetryPolicy
+    private let ordinaryAccount: OrdinaryAccount?
+
+    private struct OrdinaryAccount: Sendable {
+        let userID: String?
+    }
+
+    /// The ordinary repository must stop sending when encryption is enabled on another
+    /// device. Live profile checks include side channels (Quick Add and map searches).
+    package func requiringOrdinaryAccount(userID: String?) -> OpenTodoClient {
+        OpenTodoClient(ordinary: self, userID: userID)
+    }
+
+    private init(ordinary client: OpenTodoClient, userID: String?) {
+        ordinaryAccount = OrdinaryAccount(userID: userID)
+        preferredLanguage = client.preferredLanguage
+        server = client.server
+        transport = client.transport
+        auth = client.auth
+        retryPolicy = client.retryPolicy
+        environment = client.environment
+    }
+
     let environment: ClientEnvironment
     /// Fallback for Quick Add when the account uses the system language.
     let preferredLanguage: String
@@ -145,6 +167,7 @@ public final class OpenTodoClient: Sendable {
         auth: any AuthProvider, retryPolicy: RetryPolicy = .default, environment: ClientEnvironment = .live,
         preferredLanguage: String = Locale.preferredLanguages.first ?? "en"
     ) {
+        ordinaryAccount = nil
         self.preferredLanguage = preferredLanguage
         self.server = server
         self.transport = transport
@@ -301,9 +324,18 @@ public final class OpenTodoClient: Sendable {
     /// `POST /api/v1/sync`: one exchange. Safe to retry because the server deduplicates
     /// ops by their client-generated IDs (server-contract.md, "Client ids and idempotency").
     public func sync(_ request: SyncRequest) async throws -> SyncResponse {
-        try await send(
+        try await sync(request, validateBodySize: { _ in })
+    }
+
+    /// Validate the exact bytes that will be sent, before authentication or retries.
+    package func sync(
+        _ request: SyncRequest, validateBodySize: @Sendable (Int) throws -> Void
+    ) async throws -> SyncResponse {
+        let body = try Self.encode(request)
+        try validateBodySize(body.count)
+        return try await send(
             Endpoint(
-                method: .post, path: "/api/v1/sync", body: try Self.encode(request), safeToRetry: true,
+                method: .post, path: "/api/v1/sync", body: body, safeToRetry: true,
                 decode: { try Self.json(SyncResponse.self, from: $0) }))
     }
 
@@ -346,6 +378,36 @@ public final class OpenTodoClient: Sendable {
         case failure(AppError)
     }
 
+    /// Reuse exactly the credentials of this attempt. A token refresh between the
+    /// profile request and the upload must not redirect an edit to another account.
+    private struct BoundAuth: AuthProvider {
+        let value: Authorization
+        let source: any AuthProvider
+        func authorization() async throws -> Authorization { value }
+        func record(_ event: AuthEvent) async { await source.record(event) }
+    }
+
+    private func verifyOrdinary(_ account: OrdinaryAccount, using provided: Authorization) async throws {
+        let probe = OpenTodoClient(
+            server: server, transport: transport, auth: BoundAuth(value: provided, source: auth),
+            retryPolicy: .never, environment: environment)
+        let profile: MeResponse
+        do {
+            profile = try await probe.me()
+        } catch let refusal as OpenTodoRefusal {
+            // A refused profile check is never a server rejection of the queued ops.
+            if refusal.isScopeProblem { throw AppError.insufficientScope }
+            if refusal.statusCode == 401 { throw AppError.unauthorized }
+            throw AppError.contract()
+        }
+        guard let id = profile.user?.id, !id.isEmpty, let enabled = profile.encryptionEnabled else {
+            throw AppError.contract()
+        }
+        // Request a new sign-in so the gate selects the sealed account store.
+        guard !enabled, account.userID == nil || account.userID == id else { throw AppError.expired }
+        try Task.checkCancellation()
+    }
+
     private func attemptOnce<Response>(_ endpoint: Endpoint<Response>) async throws -> AttemptOutcome {
         guard var url = server.url(path: endpoint.path, query: endpoint.query) else { return .failure(.contract()) }
         let provided = try await auth.authorization()
@@ -365,6 +427,11 @@ public final class OpenTodoClient: Sendable {
                 for field in sent.headers { headers[field.name] = field.value }
             }
 
+            if let ordinaryAccount, endpoint.authenticated,
+                endpoint.method != .get || endpoint.body != nil || !endpoint.query.isEmpty
+            {
+                try await verifyOrdinary(ordinaryAccount, using: provided)
+            }
             let request = HTTPRequest(method: endpoint.method, url: url, headers: headers, body: endpoint.body)
             let response: HTTPResponse
             do {

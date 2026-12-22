@@ -269,7 +269,9 @@ public enum ShareDestination: Hashable, Sendable {
     /// installed): nothing is queued for nobody. The extension says to open OpenTodo and sign in.
     case signedOut
     /// The app's state file is of another version or damaged (the app and the extension come
-    /// from different builds during an update): the extension says to open OpenTodo first.
+    /// from different builds during an update), or the signed-in account's content stays in
+    /// the app (``SharedTodayState/withheld``, issue #81): the extension says to open OpenTodo
+    /// first.
     case openAppFirst
 }
 
@@ -296,6 +298,9 @@ extension SharedContainer {
     /// in the folder.
     public func shareDestination() -> ShareDestination {
         if let state = readState() {
+            // An account is signed in whose content stays in the app (issue #81): nothing is
+            // queued for it from here; the app decides once it is open.
+            if state.isWithheld { return .openAppFirst }
             guard let account = state.account, !isRetired(account.id) else { return .signedOut }
             return .inbox(account)
         }

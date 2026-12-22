@@ -44,6 +44,8 @@ final class AppAccounts {
     let onboarding: OnboardingModel
     private let fixtureRepository: any Repository
     @ObservationIgnored private var networkPath: NetworkPathObserver?
+    /// A missing network path affects every server. A single rejected login does not.
+    private(set) var isOffline = false
     /// Whether anybody can see the app: the scene phase, and on the Mac whether a window
     /// has a visible part (issue #414). The foreground sync poll follows it.
     @ObservationIgnored private var visibility = AppVisibility()
@@ -100,7 +102,8 @@ final class AppAccounts {
         // A live account's choice is kept on this device (UserDefaults, under the account's
         // random local ID); the fixtures' and the demo's only for this launch.
         let store: any WorkspaceChoiceStore =
-            session?.account != nil ? UserDefaultsWorkspaceChoiceStore() : transientWorkspaceChoices
+            mode == .live && session?.account != nil
+            ? UserDefaultsWorkspaceChoiceStore() : transientWorkspaceChoices
         let scoped = WorkspaceScopedRepository(
             base: base, selection: WorkspaceSelection(account: account, store: store))
         scopedStore = scoped
@@ -174,10 +177,33 @@ final class AppAccounts {
     /// Watch command): App Intents, Quick Add's draft and the Watch link follow the account
     /// (issue #123), and the network path reaches the sync triggers.
     func connect() {
+        updateWatchAccounts()
+        session?.prepareForServerChange = { [weak self] in
+            guard let self else { return false }
+            if self.mode.sharesDataWithExtensions { await AppExtensionLink.shared.takeIn(sendsChanges: false) }
+            AppQuickAddDraft.flush()
+            return !Task.isCancelled
+        }
+        // Read at handoff time. A temporary gap between repositories is not a
+        // sign-out, and must not retire another server's extension queue.
+        if let session, mode.sharesDataWithExtensions {
+            AppExtensionLink.shared.enrolledAccounts = { [weak session] in
+                Set(session?.enrolledAccounts.map { $0.id.rawValue } ?? [])
+            }
+        }
+        // The encrypted account database may contain decrypted registers, even before its first
+        // exchange. Withhold all integration reads and writes for the whole session.
+        AppIntegrationPrivacy.apply(session?.contentExposure == .restricted ? .unknown : .legacy)
         // Reminder notifications and the background refresh (issue #156). The signposts in
         // here say where the launch's time goes (issue #414, `LaunchSignpost`).
         LaunchSignpost.interval("LaunchReminders") { AppReminders.shared.connect(session: session) }
         session?.onRepositoryChange = { [weak self] repository in
+            self?.updateWatchAccounts()
+            // The profile can change on sign-in or reauthentication. Publish the policy
+            // before any integration follows a newly opened repository.
+            if let session = self?.session {
+                AppIntegrationPrivacy.apply(session.contentExposure == .restricted ? .unknown : .legacy)
+            }
             self?.undoScope.invalidate()
             self?.undoScope = RepositoryUndoScope()
             self?.onboarding.accountChanged(isSignedIn: repository != nil)
@@ -213,7 +239,8 @@ final class AppAccounts {
         if let sync {
             let live = liveUpdates
             let observer = NetworkPathObserver()
-            observer.start { [weak sync, weak live] isSatisfied in
+            observer.start { [weak self, weak sync, weak live] isSatisfied in
+                self?.isOffline = !isSatisfied
                 sync?.networkPathChanged(isSatisfied: isSatisfied)
                 live?.networkPathChanged(isSatisfied: isSatisfied)
             }
@@ -310,7 +337,7 @@ final class AppAccounts {
     /// account: they go to the open account, or away while signed out. Once per launch, and
     /// not before it is known which of the two it is (``AccountSession/isAccountDataPending``).
     private func adoptUnscopedFiles() {
-        guard let session, !hasAdoptedUnscopedFiles else { return }
+        guard mode == .live, let session, session.contentExposure == .allowed, !hasAdoptedUnscopedFiles else { return }
         hasAdoptedUnscopedFiles = true
         AccountDataFolder.adoptUnscopedFile(
             at: AppQuickAddDraft.unscopedFile, as: session.dataFolder?.quickAddDraft)
@@ -324,7 +351,47 @@ final class AppAccounts {
         #endif
     }
 
+    @ObservationIgnored private var favoriteObservation: Task<Void, Never>?
+
+    private func followFavorites() {
+        favoriteObservation?.cancel()
+        favoriteObservation = nil
+        guard let session, !session.isWaitingForAccountStore else { return }
+        #if DEBUG
+        guard !EncryptedSessionOptIn.isRequested(arguments: ProcessInfo.processInfo.arguments) else { return }
+        #endif
+        let favorites = ServerFavorites.shared
+        guard session.integrationAccounts != nil else { return }
+        SidebarPreferences.shared.reconcile(accounts: session.enrolledAccounts)
+        favorites.reconcile(accounts: session.enrolledAccounts)
+        guard let account = session.account, session.contentExposure == .allowed,
+            favorites.allowsFavorites(account), session.enrolledAccounts.count > 1,
+            let base = session.repository
+        else { return }
+        let scopes = scoped(base).scopes()
+        favoriteObservation = Task { [weak session] in
+            for await scope in scopes {
+                guard !Task.isCancelled, session?.account?.id == account.id else { return }
+                favorites.update(account: account, projects: scope.allProjects, workspaces: scope.workspaces)
+            }
+        }
+    }
+
+    private func updateWatchAccounts() {
+        #if os(iOS)
+        if let session {
+            guard let accounts = session.integrationAccounts else { return }
+            PhoneWatchLink.shared.accountsChanged(enrolled: accounts.enrolled, selected: accounts.selected)
+        } else {
+            let open = accountRepository != nil
+            PhoneWatchLink.shared.accountsChanged(enrolled: open ? ["fixtures"] : [], selected: open ? "fixtures" : nil)
+        }
+        #endif
+    }
+
     private func repositoryDidChange() {
+        updateWatchAccounts()
+        followFavorites()
         let repository = accountRepository
         // The account list could not be read at this launch (before the first unlock after a
         // restart; issues #387 and #412): nobody signed out, so nothing of the stored account
@@ -378,7 +445,7 @@ final class AppAccounts {
             let accountKey = session?.account.map { String(describing: $0.id) } ?? "fixtures"
             PhoneWatchLink.shared.start(repository: repository, ledger: ledger, accountKey: accountKey)
         } else {
-            // Signed out: the Watch drops this account's Today and changes (issue #149).
+            // A switch keeps pending Watch commands under their original account.
             PhoneWatchLink.shared.stop()
         }
         #endif
@@ -418,6 +485,14 @@ final class AppAccounts {
         switch mode {
         case .fakeSignIn, .fixtures:
             #if DEBUG
+            #if os(iOS) && targetEnvironment(simulator)
+            if mode == .fixtures, SwitchingFixture.requested, let session = try? SwitchingFixture.session() {
+                return AppAccounts(
+                    mode: mode, gate: session.gate, accessLogin: nil, session: session,
+                    onboarding: OnboardingLaunchOptions.current.makeModel(mode: mode, hasStoredAccount: true),
+                    fixtureRepository: FixtureRepository(projects: [], tasks: []))
+            }
+            #endif
             return AppAccounts(
                 mode: mode, gate: .forApp(), accessLogin: nil, session: nil,
                 onboarding: OnboardingLaunchOptions.current.makeModel(mode: mode, hasStoredAccount: false),
@@ -435,9 +510,17 @@ final class AppAccounts {
             // the sign-in shows "timed out" with Retry (``TimeLimitedAccessLogin``).
             let webLogin = TimeLimitedAccessLogin(
                 accessLogin.presenter, cancel: { await accessLogin.finish(.cancelled) })
+            #if DEBUG
+            // Encrypted account sessions (issue #81) only when the launch asks for them.
+            let session = LiveAccounts.makeSession(
+                presenter: webLogin, browserLogin: browserLogin,
+                defaultServer: SignInLaunchOptions.defaultServer,
+                encryptedSessions: EncryptedSessionOptIn.isRequested(arguments: ProcessInfo.processInfo.arguments))
+            #else
             let session = LiveAccounts.makeSession(
                 presenter: webLogin, browserLogin: browserLogin,
                 defaultServer: SignInLaunchOptions.defaultServer)
+            #endif
             // The sign-out and account-switch questions count what the Share extension and
             // the widgets saved for the account and the app has not taken in (audit 1).
             session.extensionContainer = AppGroup.container

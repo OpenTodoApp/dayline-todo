@@ -132,16 +132,63 @@ public struct HelpLibrary: Sendable {
 
 /// Keys as VoiceOver should say them: "⇧⌘N" is "Shift Command N".
 public enum HelpKeys {
-    private static let names: [(symbol: Character, english: String, german: String)] = [
-        ("⌃", "Control", "Control"), ("⌥", "Option", "Option"), ("⇧", "Shift", "Umschalt"),
-        ("⌘", "Command", "Befehl"), ("↩", "Return", "Zeilenschalter"), ("⌫", "Delete", "Rückschritt"),
-        ("↑", "Up Arrow", "Pfeil nach oben"), ("↓", "Down Arrow", "Pfeil nach unten"),
-        (",", "Comma", "Komma"), ("?", "Question Mark", "Fragezeichen"),
-    ]
+    /// The keys, in the order of ``names``.
+    static let symbols: [Character] = ["⌃", "⌥", "⇧", "⌘", "↩", "⌫", "↑", "↓", ",", "?"]
+
+    /// The names of ``symbols`` as Apple's keyboards and VoiceOver call them in each language.
+    static func names(in language: HelpLanguage) -> [String] {
+        switch language {
+        case .english:
+            ["Control", "Option", "Shift", "Command", "Return", "Delete", "Up Arrow", "Down Arrow", "Comma",
+             "Question Mark"]
+        case .german:
+            ["Control", "Option", "Umschalt", "Befehl", "Zeilenschalter", "Rückschritt", "Pfeil nach oben",
+             "Pfeil nach unten", "Komma", "Fragezeichen"]
+        case .simplifiedChinese:
+            ["Control", "Option", "Shift", "Command", "Return", "Delete", "上箭头", "下箭头", "逗号", "问号"]
+        case .spanish:
+            ["Control", "Opción", "Mayúsculas", "Comando", "Retorno", "Eliminar", "Flecha arriba", "Flecha abajo",
+             "Coma", "Signo de interrogación"]
+        case .french:
+            ["Contrôle", "Option", "Maj", "Commande", "Retour", "Supprimer", "Flèche vers le haut",
+             "Flèche vers le bas", "Virgule", "Point d’interrogation"]
+        case .italian:
+            ["Control", "Opzione", "Maiuscole", "Comando", "A capo", "Elimina", "Freccia su", "Freccia giù",
+             "Virgola", "Punto interrogativo"]
+        case .brazilianPortuguese:
+            ["Control", "Option", "Shift", "Command", "Return", "Apagar", "Seta para Cima", "Seta para Baixo",
+             "Vírgula", "Ponto de Interrogação"]
+        case .japanese:
+            ["Control", "Option", "Shift", "Command", "Return", "Delete", "上矢印", "下矢印", "カンマ", "疑問符"]
+        case .korean:
+            ["Control", "Option", "Shift", "Command", "Return", "Delete", "위쪽 화살표", "아래쪽 화살표", "쉼표", "물음표"]
+        case .traditionalChinese:
+            ["Control", "Option", "Shift", "Command", "Return", "Delete", "向上鍵", "向下鍵", "逗號", "問號"]
+        case .arabic:
+            ["Control", "Option", "Shift", "Command", "Return", "Delete",
+             "سهم لأعلى", "سهم لأسفل", "فاصلة", "علامة استفهام"]
+        case .hindi:
+            ["Control", "Option", "Shift", "Command", "Return", "Delete",
+             "ऊपर तीर", "नीचे तीर", "अल्पविराम", "प्रश्नचिह्न"]
+        case .russian:
+            ["Control", "Option", "Shift", "Command", "Return", "Delete", "Стрелка вверх", "Стрелка вниз",
+             "Запятая", "Вопросительный знак"]
+        case .turkish:
+            ["Control", "Option", "Shift", "Command", "Return", "Delete", "Yukarı Ok", "Aşağı Ok", "Virgül",
+             "Soru İşareti"]
+        case .dutch:
+            ["Control", "Option", "Shift", "Command", "Return", "Delete", "Pijl omhoog", "Pijl omlaag", "Komma",
+             "Vraagteken"]
+        case .polish:
+            ["Control", "Option", "Shift", "Command", "Return", "Delete", "Strzałka w górę", "Strzałka w dół",
+             "Przecinek", "Znak zapytania"]
+        }
+    }
 
     /// `text` with the keys in its code spans spelled out and its Markdown removed; `nil` when
     /// it names no key that needs it.
     public static func spoken(_ text: String, in language: HelpLanguage) -> String? {
+        let names = names(in: language)
         // Odd pieces are inside backticks.
         let pieces = text.split(separator: "`", omittingEmptySubsequences: false)
         var changed = false
@@ -149,8 +196,8 @@ public enum HelpKeys {
             guard index % 2 == 1, piece.contains(where: { "⌃⌥⇧⌘↩⌫↑↓".contains($0) }) else { return String(piece) }
             changed = true
             return piece.map { character in
-                guard let name = names.first(where: { $0.symbol == character }) else { return String(character) }
-                return " " + (language == .german ? name.german : name.english) + " "
+                guard let index = symbols.firstIndex(of: character) else { return String(character) }
+                return " " + names[index] + " "
             }
             .joined().split(separator: " ").joined(separator: " ")
         }

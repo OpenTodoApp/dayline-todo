@@ -124,6 +124,38 @@ final class PhoneShellUITests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testPlanTodayWithoutCalendarAccess() {
+        let app = launch()
+        // At AX5 only the first overdue rows are loaded. The planner needs any task.
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'task-row-fixture-'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        let more = app.buttons["list-more-menu"].firstMatch
+        XCTAssertTrue(more.waitForPresence(timeout: 5))
+        more.tap()
+        let label = NSPredicate(format: "identifier == %@ OR label == %@", "plan-today", "Plan Today…")
+        let plan = app.buttons.matching(label).firstMatch
+        XCTAssertTrue(plan.waitForPresence(timeout: 5))
+        plan.tap()
+        let close = element("plan-today-close", in: app)
+        XCTAssertTrue(close.waitForExistence(timeout: 5))
+        XCTAssertFalse(element("plan-today-slot", in: app).exists)
+        let explanation = element("plan-today-workload-only", in: app)
+        for _ in 0..<5 {
+            if explanation.waitForExistence(timeout: 1), explanation.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(explanation.waitForExistence(timeout: 5))
+        XCTAssertTrue(explanation.isHittable)
+        let workload = XCTAttachment(screenshot: app.screenshot())
+        workload.name = "Plan Today without calendar access"
+        workload.lifetime = .keepAlways
+        add(workload)
+        close.tap()
+        XCTAssertTrue(close.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+    }
+
     /// Select in the list's "…" menu starts with nothing selected: no action until a tap.
     @MainActor
     func testSelectFromTheListMenuStartsEmpty() {

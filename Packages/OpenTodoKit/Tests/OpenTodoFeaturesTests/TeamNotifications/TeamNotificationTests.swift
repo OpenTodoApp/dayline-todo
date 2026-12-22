@@ -331,6 +331,32 @@ struct TeamNotificationCoordinatorTests {
         #expect(otherPoster.all.isEmpty)
     }
 
+    @Test("A switch while a comment is read posts nothing and brings no log back", .timeLimit(.minutes(1)))
+    func switchDuringRead() async {
+        let (coordinator, poster, store) = makeCoordinator(TeamNotificationPreferences(assignedToMe: true))
+        let gate = WriteGate()
+        var first = account(AsyncStream { $0.finish() })
+        first.team = {
+            AsyncStream { continuation in
+                Task {
+                    await gate.pass()
+                    continuation.yield(Team.none)
+                    continuation.finish()
+                }
+            }
+        }
+        coordinator.follow(first)
+        coordinator.receive(
+            [TeamSignal(change: .assigned(to: Self.me), taskID: "t1", actor: "account-other", at: Self.now)],
+            for: Self.local)
+        await gate.reached()
+        coordinator.follow(account(AsyncStream { $0.finish() }, id: AccountID(rawValue: "local-2")))
+        await gate.open()
+        await coordinator.settle()
+        #expect(poster.all.isEmpty)
+        #expect(store.load(Self.local).lastNotified.isEmpty)
+    }
+
     @Test("Another account, or none, removes the previous account's notifications and log")
     func accountChange() async {
         let (coordinator, poster, store) = makeCoordinator(TeamNotificationPreferences(assignedToMe: true))

@@ -213,6 +213,10 @@ public final class SharedTodayCleanup {
         /// The signed-in account has no open repository: the widgets show the signed-out
         /// state, and what it queued stays.
         case hide
+        /// The signed-in account's content may not leave the app (issue #81,
+        /// ``IntegrationPrivacy``): the widgets show ``SharedTodayState/withheld``, which
+        /// replaces the account's list and names no account, and what it queued stays.
+        case withhold
     }
 
     private let container: SharedContainer
@@ -245,6 +249,7 @@ public final class SharedTodayCleanup {
             switch step {
             case let .signOut(retiring): changed = try container.reset(retiring: retiring, preservingQueue: retrying)
             case .hide: changed = try container.writeState(.signedOut)
+            case .withhold: changed = try container.writeState(.withheld)
             }
             pending = nil
             reload()

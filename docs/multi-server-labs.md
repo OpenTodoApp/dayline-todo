@@ -1,6 +1,41 @@
-# Multi-server test for Dayline 1.0
+# Multi-server test for Dayline 1.1
 
-The Labs screen is a read-only task browser for internal testing, in [Debug builds only](labs-access.md). Use dedicated test accounts. Connecting runs the real sign-in and sync clients. Normal Dayline windows, widgets, Watch, reminders and shortcuts keep using the normal account.
+## Regular account switcher
+
+Use two disposable servers with a project and a task that have identical IDs but different titles on each. Keep personal accounts out of this check.
+
+1. Sign in to A. Add B in Settings and give each server a local name. Switch back to A. Check that each remembers its workspace and that a switch changes every window.
+2. On each ordinary account, pin a project. Group the pins, reorder them and relaunch. Open B’s favorite from A, then A’s from B. Verify the task title and Quick Add destination each time. Encrypted accounts must never cache project names as favorites.
+3. Edit offline in A, switch to B, edit there and relaunch. Bring the servers back one at a time. Verify each pending change reaches only its intended server. Repeat with an expired token in A and verify B stays usable.
+4. Choose Edit Sidebar and hide Filters. Hide A’s favorites and change to a flat list. Check the same choices in another window and after relaunch. Reset the sidebar. Names, groups, pins and their order must survive.
+5. On a paired Watch, queue a completion and a dictated task for A without connectivity. Switch to B on the phone and reconnect. B must receive neither action. Return to A and verify that both arrive once. Repeat with a queued widget or Share extension action.
+6. Sign out of A after it syncs. B’s data, pins and queued captures must survive. Check keyboard navigation, VoiceOver and large text across both sidebar layouts.
+
+The simulator-only UI test `LabSidebarUITests.testServerFavoriteOpensOnlyItsOwnProject` exercises both directions with in-memory accounts. The regular picker and the Labs browser use different storage. The companion test `testRegularSidebarCanHideAndRestoreFiltersAcrossServers` switches servers from the picker with a hidden standard list.
+
+Run `python3 scripts/qa/multi_server_loopback.py /path/to/verified/opentodo` from the repository root for the offline test. The launcher creates two disposable local servers with identical user and task IDs. It checks token isolation, local edits, reopening both databases, reconnecting in stages, revocation on A while B continues working, and renewal of A. It uses synthetic data and in-memory credentials. It does not cover a physical Watch, a system Keychain upgrade or mixed server versions.
+
+### Reauthentication and stale windows
+
+1. Keep A selected with an unsent change and B enrolled. Revoke A’s token. In Sign In Again, enter B’s server with another user. Dayline should explain that the server is already connected before it offers to remove anything. Verify A’s pending task and both accounts after relaunch.
+2. Repeat with B’s own user. Switch to B through the picker to renew B. No action on B should retire A’s widget or Share queue.
+3. Leave an old sign-out confirmation open while changing servers in another window. Confirming it must never sign out the new server, including when neither account exposes extension saves.
+
+The automated cases are in `AccountSessionServersTests`. The two-server network test exercises credentials and replay separately from the picker.
+
+### Simulator screenshots
+
+The regular Projects tab shows two projects named Launch. The account name below each title identifies its server. The iPhone 17e simulator uses the in-memory Alpha and Beta accounts on iOS 27.2.
+
+| Light | Dark | German, largest text |
+| --- | --- | --- |
+| ![Alpha and Beta favorites on the Projects tab](images/multi-server/light.png) | ![The same two favorites in dark mode](images/multi-server/dark.png) | ![Both account names at the largest accessibility text size](images/multi-server/large-de.png) |
+
+`testGermanServerFavoritesAtLargestTextSize` checks the spoken labels and scrolls the edit button above Quick Add before opening and closing the editor. It does not exercise VoiceOver itself.
+
+## Debug Labs
+
+The [Debug-only Labs screen](labs-access.md) lets you edit in-memory sample tasks and browse connected servers read-only. Use dedicated test accounts. Connecting runs the real sign-in and sync clients. Normal Dayline windows, widgets, Watch, reminders and shortcuts keep using the normal account.
 
 ## Offline walkthrough
 
@@ -11,6 +46,11 @@ The Labs screen is a read-only task browser for internal testing, in [Debug buil
 5. Tap the star on both Launch projects. They appear under **Favorites** above the servers and stay in their trees, also while a server is folded or a workspace is filtered out. Move one above the other, hide one, then show hidden projects and restore it. Use the context menu if dragging is unavailable. Moving a project keeps it under its parent.
 6. Create a view with an empty filter and add a project from each server via the context menu. A saved filter also includes matching projects. Check the source label when opening either row.
 
+7. In **Today**, select **All Workspaces**. Look for both Launch and Plan on both servers. Save a workspace view containing only Alpha Personal and Beta Team. Check the same sources in **Inbox** and under **More Lists** in **Upcoming**, **Assigned to Me** and **Search**. Search for `Plan` and check that only Beta matches. Hiding a project in the sidebar leaves these lists alone. Losing a saved source should leave a gap, even if it was the last source.
+8. Complete Alpha’s Launch task and undo it. Verify the identically numbered task on Beta remains open. Rename Beta’s task, open Alpha’s project and choose **Undo Rename**. Check both titles.
+9. In a combined list, add a task. With several sources, choose the server and workspace. Set **Default Inbox** in the workspace menu and check that it only preselects a destination within the current selection. A project has a fixed target.
+10. Start a task in Beta’s Launch project and choose **Keep Draft**. Relaunch the app, open Alpha’s Launch project and choose **Resume Draft**. Check that the destination still names Beta and save. Only Beta should have the new task. **Discard Draft** clears a draft after confirmation. The single sample draft and default Inbox are stored locally in preferences. Use fictional text only. Closing Labs resets sample tasks and Undo history.
+
 ## Connected walkthrough on macOS and iOS
 
 1. Choose **Change test mode**, then **Connect test servers**. Add two distinct OpenTodo origins with confirmed user IDs. Verify duplicate enrolment and a different user during renewal are rejected.
@@ -19,3 +59,11 @@ The Labs screen is a read-only task browser for internal testing, in [Debug buil
 4. Remove one server and reopen Labs. Verify the other account and the everyday account are intact. Remove remaining test accounts before ending the test if their local data should be deleted.
 
 Closing the screen stops its sessions. Hiding Labs does not erase stored accounts. Labs uses a dedicated Keychain service and keeps its registry and databases in Application Support/OpenTodo/MultiServerLabs. Local sidebar preferences include saved names, filters and account-scoped references. Device backups may include preferences. Never paste tokens or private server data into a bug report.
+
+## Routing checks still required for 1.1 (#54, #61)
+
+The 1.1 development build exposes the server picker in the regular app. Complete the following checks before broad distribution. The sample servers exercise colliding IDs for reads, capture, renaming, completion and undo in memory. `MultiServerOfflineTests` also exercises two temporary SQLite stores with identical task and command IDs, independent pending edits, restart, local undo and removal. Automatic sync is disabled for these tests. Use a test build with two writable disposable accounts for the remaining checks, and record automated, simulator and device results separately.
+
+- On Mac, restore two windows with matching project and task IDs. Alternate focus during edit, retry and undo. Revoke a project, remove an account and retry old links and cross-window drops. Verify both servers' change histories.
+- On compact and wide iPhone, test search, pinned projects, capture, keyboard and VoiceOver. On a paired Watch and widgets, switch accounts with a detail open and a reminder pending. Check stale taps and completion actions.
+- With different supported server versions, queue offline edits on both accounts. Restart, expire one token, interrupt removal and test a gate-off launch and rollback. Verify both queues and credential boundaries before reconnecting. Compare launch, scrolling, memory, battery and request counts with one account.

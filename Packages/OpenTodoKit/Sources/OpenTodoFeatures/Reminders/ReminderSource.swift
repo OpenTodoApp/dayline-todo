@@ -8,12 +8,15 @@ public protocol ReminderSource: Sendable {
     func reminderSnapshot() async throws -> ReminderSnapshot
     /// `nil` means task status could not be read, so its snooze is kept.
     func isTaskOpenForSnooze(_ id: TaskID) async -> Bool?
+    /// Which tasks a notification may offer to move to tomorrow (issue #44); `nil` for none.
+    func reminderMovePolicy() async -> ReminderMovePolicy?
 }
 
 extension ReminderSource {
     public var reminderRevision: UInt64 { 0 }
     public func reminderChanges() -> AsyncStream<Void> { AsyncStream { $0.finish() } }
     public func isTaskOpenForSnooze(_ id: TaskID) async -> Bool? { nil }
+    public func reminderMovePolicy() async -> ReminderMovePolicy? { nil }
 }
 
 /// Reads the reminders from a ``Repository``'s store query.
@@ -23,9 +26,11 @@ extension ReminderSource {
 /// client's rule; upstream's reminder rules do not name the assignee.
 public struct RepositoryReminderSource: ReminderSource {
     public let repository: any Repository
+    private let calendars: CalendarProvider
 
-    public init(repository: any Repository) {
+    public init(repository: any Repository, calendars: CalendarProvider = .system) {
         self.repository = repository
+        self.calendars = calendars
     }
 
     public var reminderRevision: UInt64 { repository.reminderRevision }
@@ -35,6 +40,12 @@ public struct RepositoryReminderSource: ReminderSource {
     public func reminderSnapshot() async throws -> ReminderSnapshot {
         let snapshot = try await repository.reminderSnapshot()
         return await OthersTasksFilter.current(of: repository).visible(snapshot)
+    }
+
+    public func reminderMovePolicy() async -> ReminderMovePolicy? {
+        ReminderMovePolicy(
+            team: await repository.currentTeam(), dayStartMinutes: repository.dayStartMinutes,
+            calendar: calendars.current)
     }
 
     public func isTaskOpenForSnooze(_ id: TaskID) async -> Bool? {

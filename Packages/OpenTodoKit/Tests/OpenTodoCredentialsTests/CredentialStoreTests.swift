@@ -39,6 +39,9 @@ struct InMemoryCredentialStoreTests {
         let other = AccountID(rawValue: "account-2")
         try store.setCredential(token, .openTodoToken, for: account)
         try store.setCredential(token, .accessToken, for: account)
+        #if DEBUG
+        try store.setCredential(token, .databaseKey, for: account)
+        #endif
         try store.setCredential(token, .openTodoToken, for: other)
         #expect(try store.accountsWithCredentials() == [account, other])
         try store.removeAll(for: account)
@@ -151,6 +154,32 @@ struct KeychainCredentialStoreTests {
     }
 
     #if os(macOS)
+    @Test("Content keys never use the Debug login keychain fallback")
+    func protectedContentKey() throws {
+        for kind in CredentialKind.allCases where kind.requiresUnlockedDevice {
+            try checkProtectedKey(kind)
+        }
+    }
+
+    private func checkProtectedKey(_ kind: CredentialKind) throws {
+        let store = KeychainCredentialStore(
+            service: "Dayline content key tests \(UUID().uuidString)", loginKeychainFallback: .development)
+        defer { try? store.removeAll(for: account) }
+        let key = StoredCredential(value: "synthetic content key")
+        try store.setCredential(token, .openTodoToken, for: account)
+        if store.usesDataProtectionKeychain {
+            try store.setCredential(key, kind, for: account)
+            #expect(try store.credential(kind, for: account) == key)
+            try store.removeCredential(kind, for: account)
+            #expect(try store.credential(kind, for: account) == nil)
+        } else {
+            let missing = CredentialStoreError.keychain(status: LoginKeychainFallback.missingEntitlementStatus)
+            #expect(throws: missing) { try store.setCredential(key, kind, for: account) }
+            #expect(throws: missing) { _ = try store.credential(kind, for: account) }
+        }
+        #expect(try store.credential(.openTodoToken, for: account) == token)
+    }
+
     @Test("Without the fallback (a Release build) the login keychain is never used")
     func releaseNeverFallsBack() throws {
         let store = KeychainCredentialStore(

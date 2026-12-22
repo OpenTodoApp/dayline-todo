@@ -8,8 +8,9 @@ import Synchronization
 /// `String(localized:bundle: .module)` does, with the same catalog:
 ///
 /// 1. When Xcode (or SwiftPM on macOS) has compiled the catalog, the bundle contains
-///    `en.lproj` and `de.lproj`. The `.lproj` of the locale's language is used, so a
-///    SwiftUI `\.locale` override (previews, snapshots) also switches the language.
+///    an `.lproj` per language (`en`, `de`, `zh-Hans` …). The `.lproj` of the locale's
+///    language (``catalogLanguage(for:)``) is used, so a SwiftUI `\.locale` override
+///    (previews, snapshots) also switches the language.
 /// 2. When the catalog was copied uncompiled (SwiftPM on Linux), the JSON is read
 ///    directly, with the same keys and values.
 /// 3. Otherwise the bundle's own language choice applies (the app's language), and
@@ -26,9 +27,22 @@ struct Localizer: Sendable {
     var locale: Locale
 
     func callAsFunction(_ key: DesignString, _ arguments: any CVarArg...) -> String {
-        let format = Self.format(for: key, language: locale.language.languageCode?.identifier)
+        let format = Self.format(for: key, language: Self.catalogLanguage(for: locale))
         guard !arguments.isEmpty else { return format }
         return String(format: format, locale: locale, arguments: arguments)
+    }
+
+    /// Catalogs distinguish Chinese scripts and Brazilian Portuguese. The region still
+    /// controls number formatting even when the catalog uses only the language code.
+    static func catalogLanguage(for locale: Locale) -> String? {
+        guard let code = locale.language.languageCode?.identifier else { return nil }
+        if code == "pt", locale.region?.identifier == "BR" { return "pt-BR" }
+        guard code == "zh" else { return code }
+        if let script = locale.language.script?.identifier { return "zh-\(script)" }
+        switch locale.region?.identifier {
+        case "TW", "HK", "MO": return "zh-Hant"
+        default: return "zh-Hans"
+        }
     }
 
     /// The unformatted text of `key` in `language` (a language code such as `de`).

@@ -12,6 +12,8 @@ public enum QuickAddDraftProblem: Hashable, Sendable {
     /// The current text could not be written. It is only in memory; the file still holds the
     /// last draft that could be written.
     case notStored
+    /// A restricted account deliberately keeps this draft only until the session ends.
+    case sessionOnly
     /// The draft of a saved or discarded task could not be removed from the device.
     case notRemoved
 }

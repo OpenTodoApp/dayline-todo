@@ -15,6 +15,9 @@ import SwiftUI
 /// It shares ``NavigationState`` with the tab bar's layout (``PhoneTabs``), which keeps the
 /// list, the open task and the search text across resizing and folding.
 struct WideSidebarLayout: View {
+    @Environment(\.serverAccounts) private var serverAccounts
+    private var enrolled: [StoredAccount] { serverAccounts?.session?.enrolledAccounts ?? [] }
+    private var preferences: SidebarPreferences { .shared }
     @AppStorage(SidebarStyle.key) private var sidebarStyle = SidebarStyle.clear
     let lists: TaskLists
     @Binding var navigation: NavigationState
@@ -180,16 +183,17 @@ struct WideSidebarLayout: View {
 
     private func sidebar(isShort: Bool) -> some View {
         List(selection: selection) {
-            if lists.workspaces.isVisible {
-                // The shell closes what belongs to the previous workspace (PhoneShell).
-                WorkspaceSwitcher(model: lists.workspaces)
-                    .selectionDisabled()
-            }
+            ServerSidebar(workspaces: lists.workspaces)
             destinations(isShort: isShort)
             groups
         }
         .onKeyPress(keys: [.leftArrow, .rightArrow, .space, .return], phases: .down, action: openOrClose)
         .onChange(of: shownItem) { keyboardHeading = nil }
+        .onChange(of: preferences.hiddenRows(for: enrolled)) {
+            if !preferences.shows(shownItem.standardRow, for: enrolled) {
+                navigation = navigation.selectingWideSidebarItem(.inbox)
+            }
+        }
         .listStyle(.sidebar)
         .environment(\.defaultMinListRowHeight, 44)
         .safeAreaBar(edge: .bottom) {
@@ -222,40 +226,42 @@ struct WideSidebarLayout: View {
     }
 
     @ViewBuilder private var groups: some View {
-        Section {
-            HStack(spacing: 0) {
-                line(Text("Projects"), 0) { SidebarGlyph(icon: .projects, style: sidebarStyle) }
-                    .marked("projects", isSelected: shownItem == .projects)
-                if !model.items.isEmpty {
-                    Button {
-                        projectsOpen.toggle()
-                    } label: {
-                        Image(systemName: projectsOpen ? "chevron.down" : "chevron.forward")
-                            .font(.subheadline.weight(.semibold))
-                            .frame(minWidth: 44, minHeight: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(.secondaryText)
-                    .pointerHighlight()
-                    .accessibilityLabel(Text("Projects", tableName: "Projects"))
-                    .accessibilityValue(Text(projectsOpen ? "Expanded" : "Collapsed", tableName: "QuickAdd"))
-                    .accessibilityIdentifier("wide-group-projects")
-                }
-            }
-            .tag(SidebarRow.item(.projects))
-            if projectsOpen {
-                ForEach(projectRows) { row in
-                    projectLink(row.item)
-                        .padding(.leading, row.parentName == nil ? 0 : 14)
-                        .accessibilityHint(
-                            row.parentName.map { Text("Sub-project of \($0)", tableName: "Projects") }
-                                ?? Text(verbatim: "")
-                        )
-                        .tag(SidebarRow.item(.project(row.id)))
-                        .taskDropDestination(lists: lists, isEnabled: lists.acceptsDrop(in: row.id)) { task in
-                            _ = await lists.drop(task, onProject: row.id)
+        if preferences.shows(.projects, for: enrolled) {
+            Section {
+                HStack(spacing: 0) {
+                    line(Text("Projects"), 0) { SidebarGlyph(icon: .projects, style: sidebarStyle) }
+                        .marked("projects", isSelected: shownItem == .projects)
+                    if !model.items.isEmpty {
+                        Button {
+                            projectsOpen.toggle()
+                        } label: {
+                            Image(systemName: projectsOpen ? "chevron.down" : "chevron.forward")
+                                .font(.subheadline.weight(.semibold))
+                                .frame(minWidth: 44, minHeight: 44)
+                                .contentShape(Rectangle())
                         }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(.secondaryText)
+                        .pointerHighlight()
+                        .accessibilityLabel(Text("Projects", tableName: "Projects"))
+                        .accessibilityValue(Text(projectsOpen ? "Expanded" : "Collapsed", tableName: "QuickAdd"))
+                        .accessibilityIdentifier("wide-group-projects")
+                    }
+                }
+                .tag(SidebarRow.item(.projects))
+                if projectsOpen {
+                    ForEach(projectRows) { row in
+                        projectLink(row.item)
+                            .padding(.leading, row.parentName == nil ? 0 : 14)
+                            .accessibilityHint(
+                                row.parentName.map { Text("Sub-project of \($0)", tableName: "Projects") }
+                                    ?? Text(verbatim: "")
+                            )
+                            .tag(SidebarRow.item(.project(row.id)))
+                            .taskDropDestination(lists: lists, isEnabled: lists.acceptsDrop(in: row.id)) { task in
+                                _ = await lists.drop(task, onProject: row.id)
+                            }
+                    }
                 }
             }
         }
@@ -283,6 +289,7 @@ struct WideSidebarLayout: View {
             ProjectProgressRing(color: item.project.color, progress: item.progress)
         }
         .accessibilityValue(ProjectProgressRing.accessibilityValue(item.progress))
+        .contextMenu { ProjectPinButton(project: item.project, workspace: lists.workspaces.scopeID) }
     }
 
     /// Arrow keys stop only on headings that can expand, keeping the shown list.
@@ -326,8 +333,12 @@ struct WideSidebarLayout: View {
     /// selection, so they are buttons that look like its rows.
     private var footer: some View {
         VStack(spacing: 2) {
-            footerRow(.completed, "wide-sidebar-completed", CompletedText.title, .completed)
-            footerRow(.trash, "wide-sidebar-trash", Text("Trash", tableName: "Trash"), .trash)
+            if preferences.shows(.completed, for: enrolled) {
+                footerRow(.completed, "wide-sidebar-completed", CompletedText.title, .completed)
+            }
+            if preferences.shows(.trash, for: enrolled) {
+                footerRow(.trash, "wide-sidebar-trash", Text("Trash", tableName: "Trash"), .trash)
+            }
             footerRow(nil, "sidebar-help", Text("Help", tableName: "Help"), .help)
         }
     }
@@ -343,11 +354,15 @@ struct WideSidebarLayout: View {
     private var footerIcons: some View {
         HStack {
             footerIcon(.search, "wide-sidebar-search", Text("Search")) { Image(systemName: "magnifyingglass") }
-            footerIcon(.completed, "wide-sidebar-completed", CompletedText.title) {
-                SidebarGlyph(icon: .completed, style: sidebarStyle)
+            if preferences.shows(.completed, for: enrolled) {
+                footerIcon(.completed, "wide-sidebar-completed", CompletedText.title) {
+                    SidebarGlyph(icon: .completed, style: sidebarStyle)
+                }
             }
-            footerIcon(.trash, "wide-sidebar-trash", Text("Trash", tableName: "Trash")) {
-                SidebarGlyph(icon: .trash, style: sidebarStyle)
+            if preferences.shows(.trash, for: enrolled) {
+                footerIcon(.trash, "wide-sidebar-trash", Text("Trash", tableName: "Trash")) {
+                    SidebarGlyph(icon: .trash, style: sidebarStyle)
+                }
             }
             footerIcon(nil, "sidebar-help", Text("Help", tableName: "Help")) {
                 SidebarGlyph(icon: .help, style: sidebarStyle)
@@ -389,12 +404,14 @@ struct WideSidebarLayout: View {
 
     /// A row of the list: the system selects it, marks it and moves through the rows with the
     /// arrow keys.
-    private func link<Icon: View>(
+    @ViewBuilder private func link<Icon: View>(
         _ item: WideSidebarItem, _ id: String, _ title: Text, _ count: Int = 0, @ViewBuilder icon: () -> Icon
     ) -> some View {
-        line(title, count, icon: icon)
-            .marked(id, isSelected: item == shownItem)
-            .tag(SidebarRow.item(item))
+        if preferences.shows(item.standardRow, for: enrolled) {
+            line(title, count, icon: icon)
+                .marked(id, isSelected: item == shownItem)
+                .tag(SidebarRow.item(item))
+        }
     }
 
     private func line<Icon: View>(_ title: Text, _ count: Int, @ViewBuilder icon: () -> Icon) -> some View {

@@ -495,3 +495,70 @@ private func first<Element: Sendable>(
         return result
     }
 }
+
+#if DEBUG
+@Suite("Labs server and workspace picker")
+@MainActor
+struct LabWorkspacePickerTests {
+    @Test("Two single-workspace servers show a picker with independent counts and choices")
+    func singleWorkspaceServers() async throws {
+        let coordinator = try AccountCoordinator.samples()
+        let servers = coordinator.servers
+        try #require(servers.count == 2)
+        for server in servers {
+            let base = try #require(server.repository.base as? FixtureRepository)
+            await base.setWorkspaces([personal])
+        }
+        try #require(await eventually { servers.allSatisfy { $0.workspaces == [personal] } })
+        #expect(WorkspaceSwitcherModel.showsPicker(for: servers))
+        #expect(!WorkspaceSwitcherModel.showsPicker(for: [servers[0]]))
+        let model = WorkspaceSwitcherModel(repository: servers[1].repository)
+        let run = Task { await model.run() }
+        defer { run.cancel() }
+        #expect(
+            await eventually {
+                model.pickerCounts(for: personal.id) == WorkspaceCounts(inbox: 1, today: 2)
+            })
+        #expect(!model.isVisible)
+        try coordinator.selectFromPicker(Routed(personal.id, owner: servers[1].id))
+        #expect(coordinator.pickerServer === servers[1])
+        #expect(servers[1].repository.selection.chosen == personal.id)
+        #expect(servers[0].repository.selection.chosen == nil)
+        await coordinator.close()
+    }
+
+    @Test("Choosing a pin resolves both its owner and inherited workspace and rejects stale choices")
+    func pinSelection() async throws {
+        let coordinator = try AccountCoordinator.samples()
+        let servers = coordinator.servers
+        try #require(servers.count == 2)
+        try #require(await eventually { servers.allSatisfy { $0.projects.count == 3 && $0.workspaces.count == 2 } })
+        let alpha = servers[0]
+        let beta = servers[1]
+        try coordinator.selectFromPicker(Routed("team", owner: alpha.id))
+        try coordinator.selectSidebarProject(ProjectRef("planning", owner: beta.id))
+        #expect(coordinator.pickerServer === beta)
+        #expect(beta.workspace == "team")
+        let pin = ProjectRef("checklist", owner: alpha.id)
+        try coordinator.selectSidebarProject(pin)
+        #expect(coordinator.pickerServer === alpha)
+        #expect(alpha.workspace == "default")
+        #expect(beta.workspace == "team")
+        #expect(throws: AccountCoordinator.Failure.missing) {
+            try coordinator.selectFromPicker(Routed("gone", owner: beta.id))
+        }
+        #expect(throws: AccountCoordinator.Failure.missing) {
+            try coordinator.selectFromPicker(Routed(nil, owner: beta.id))
+        }
+        #expect(coordinator.pickerServer === alpha)
+        try await coordinator.remove(alpha.id)
+        #expect(coordinator.pickerServer === beta)
+        #expect(throws: AccountCoordinator.Failure.missing) { try coordinator.selectSidebarProject(pin) }
+        #expect(beta.workspace == "team")
+        try await coordinator.remove(beta.id)
+        #expect(coordinator.pickerServer == nil)
+        #expect(!WorkspaceSwitcherModel.showsPicker(for: coordinator.browsableServers))
+        await coordinator.close()
+    }
+}
+#endif

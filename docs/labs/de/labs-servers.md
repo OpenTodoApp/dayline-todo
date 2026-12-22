@@ -3,7 +3,7 @@
 > [!IMPORTANT]
 > Labs gibt es nur in Debug-Builds. Siehe [Labs in Dayline](../../labs-access.md).
 
-Das Multi-Server-Lab zeigt die Projekte von zwei Servern in einer Liste. Alles hier gehört zu [Labs](labs.md) und ist nur zum Lesen.
+Das Multi-Server-Lab zeigt die Projekte von zwei Servern in einer Liste. In [Labs](labs.md) kannst du Beispielaufgaben vorübergehend bearbeiten. Verbundene Testserver sind schreibgeschützt.
 
 ## Favoriten
 
@@ -22,7 +22,13 @@ Wähle den Namen eines Servers, um seine Projekte ein- oder auszuklappen. Unterp
 
 Öffne das Filtermenü neben dem Namen eines Servers und schalte Arbeitsbereiche ein oder aus. Du kannst mehrere gleichzeitig zeigen, und jeder Server hat seine eigene Auswahl. Das ändert nur die Liste der Projekte.
 
-**Heute** und **Eingang** in Labs verwenden je Server einen Arbeitsbereich. Du wählst ihn weiter unten im Menü **Server und Arbeitsbereich**, unter **Testserver** oder **Beispielserver**.
+**Heute** und **Eingang** verwenden anfangs je Server einen Arbeitsbereich. In einer Liste kannst du auch alle Arbeitsbereiche einblenden oder eine Auswahl unter einem Namen speichern. **Weitere Listen** öffnet die anstehenden Aufgaben, deine Zuweisungen und die Suche. Für alle gilt dieselbe Auswahl.
+
+Auf den Beispielservern kannst du Aufgaben umbenennen und erledigen. **Rückgängig** wirkt auch nach einem Listenwechsel auf dem ursprünglichen Server. Neben der Aktion steht dessen Name.
+
+Im Arbeitsbereichsmenü kannst du unter **Standardeingang** das Ziel für gemeinsame Listen festlegen. Ein geöffnetes Projekt oder ein einzelner Arbeitsbereich hat Vorrang. Fehlt der Standardeingang in einer gemeinsamen Liste mit mehreren Zielen, wählst du den Eingang selbst.
+
+Mit **Entwurf behalten** sicherst du eine angefangene Aufgabe samt Ziel. **Entwurf fortsetzen** öffnet sie auch nach einem Neustart in jeder Beispielliste. Wenn das Projekt fehlt, bleibt der Text erhalten. Mit **Entwurf verwerfen** löschst du ihn. Verwende nur erfundene Daten. Der Entwurf bleibt lokal gespeichert, bis du ihn verwirfst oder die Aufgabe anlegst. Wenn du Labs schließt, werden die Beispielaufgaben zurückgesetzt.
 
 ## Projekte ausblenden und Ansichten sichern
 

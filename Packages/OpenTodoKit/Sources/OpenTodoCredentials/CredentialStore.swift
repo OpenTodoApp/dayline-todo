@@ -22,6 +22,16 @@ public enum CredentialKind: String, Hashable, Sendable, Codable, CaseIterable {
     /// Mode B: the `CF_Authorization` value from the app's own Access login web view, sent
     /// as `cf-access-token`.
     case accessToken = "cf-access-token"
+    /// The local account content key and its binding. Never used as an HTTP credential.
+    case contentKey = "content-key"
+    /// Per-installation key for an opt-in account's sealed local database. Never sent to a server.
+    case databaseKey = "database-key"
+
+    var requiresUnlockedDevice: Bool {
+        if self == .databaseKey { return true }
+        return self == .contentKey
+    }
+
     // Mode C (a user-entered service token) is designed but not built (decision D4); it
     // would add `accessClientID` and `accessClientSecret` here.
 }

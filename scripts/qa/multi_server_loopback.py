@@ -1,0 +1,201 @@
+"""Run Dayline's opt-in two-server isolation test with two disposable local OpenTodo servers.
+
+Usage on macOS: python3 scripts/qa/multi_server_loopback.py /path/to/verified/opentodo
+Pass a trusted executable, never a server URL. No existing server or user data is needed.
+
+One server is seeded and stopped, and its data directory is copied. Both copies then run at the
+same time on 127.0.0.1, on different ports, so user and task IDs really are identical on the two.
+API tokens are created after the copy: each server knows only its own. The Swift test signs in
+to both, queues offline edits, reopens the accounts, reconnects one after the other and revokes
+one token. No token, cookie or password is printed. The servers and their data are removed.
+"""
+
+import argparse
+import contextlib
+import http.cookiejar
+import json
+import os
+from pathlib import Path
+import secrets
+import shutil
+import socket
+import subprocess
+import tempfile
+import time
+import urllib.request
+
+
+ROOT = Path(__file__).resolve().parents[2]
+HOST = "127.0.0.1"
+FIXTURE_VARIABLE = "DAYLINE_MULTI_SERVER_FIXTURE"
+SEEDED_TITLE = "Seeded on both servers"
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
+
+
+class Browser:
+    """The synthetic owner's cookie session. It works on both copies of the seeded server."""
+
+    def __init__(self):
+        self.cookies = http.cookiejar.CookieJar()
+        self.client = urllib.request.build_opener(
+            urllib.request.ProxyHandler({}), NoRedirect, urllib.request.HTTPCookieProcessor(self.cookies),
+        )
+
+    def request(self, port, method, path, body=None, status=200):
+        base = f"http://{HOST}:{port}"
+        request = urllib.request.Request(
+            f"{base}/api/v1/{path}", method=method, data=None if body is None else json.dumps(body).encode(),
+            headers={"Origin": base, "Content-Type": "application/json"},
+        )
+        with self.client.open(request, timeout=10) as response:
+            if response.status != status:
+                raise RuntimeError(f"Unexpected status {response.status} for {method} {path}")
+            return json.load(response)
+
+    def cookie_header(self):
+        return "; ".join(f"{cookie.name}={cookie.value}" for cookie in self.cookies)
+
+
+def free_ports(count):
+    """Distinct free loopback ports: all are held until every one is known."""
+    with contextlib.ExitStack() as held:
+        sockets = [held.enter_context(socket.socket()) for _ in range(count)]
+        for sock in sockets:
+            sock.bind((HOST, 0))
+        return [sock.getsockname()[1] for sock in sockets]
+
+
+def stop(server):
+    if server.poll() is None:
+        server.terminate()
+        try:
+            server.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            server.kill()
+            server.wait()
+
+
+@contextlib.contextmanager
+def serving(binary, home, port, setup):
+    """One disposable server with its own home and data directory, bound to loopback only."""
+    address = f"{HOST}:{port}"
+    # No inherited OpenTodo settings, host paths, proxy or cloud credentials.
+    environment = {
+        "HOME": str(home), "OPENTODO_DATA_DIR": str(home / "data"),
+        "OPENTODO_ADDR": address, "OPENTODO_BASE_URL": "http://" + address,
+        "OPENTODO_SETUP_TOKEN": setup, "OPENTODO_ALLOW_SIGNUP": "false",
+        "OPENTODO_BACKUP_SCHEDULE": "off",
+    }
+    server = subprocess.Popen(
+        [str(binary)], cwd=home, env=environment, stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )
+    try:
+        deadline = time.monotonic() + 15
+        while time.monotonic() < deadline:
+            if server.poll() is not None:
+                raise RuntimeError("A disposable server exited during startup")
+            try:
+                with socket.create_connection((HOST, port), timeout=0.25):
+                    break
+            except OSError:
+                time.sleep(0.1)
+        else:
+            raise TimeoutError("A disposable server did not start")
+        # The port could have been taken by another process while ours was failing to bind.
+        time.sleep(0.2)
+        if server.poll() is not None:
+            raise RuntimeError("A disposable server exited after startup")
+        yield server
+    finally:
+        stop(server)
+
+
+def seed(browser, port, setup):
+    """The account and the task that exist, with the same IDs, on both copies."""
+    registration = browser.request(port, "POST", "auth/register", {
+        "email": "owner@example.test", "name": "Synthetic Owner",
+        "password": secrets.token_urlsafe(32), "setupToken": setup,
+    }, status=201)
+    task = browser.request(port, "POST", "tasks", {"title": SEEDED_TITLE}, status=201)
+    return registration["user"]["id"], task["id"]
+
+
+def token_ids(browser, port):
+    """Token IDs by name. The list may be bare or wrapped in an object."""
+    listed = browser.request(port, "GET", "tokens")
+    if isinstance(listed, dict):
+        listed = next((value for value in listed.values() if isinstance(value, list)), [])
+    return {token["name"]: token["id"] for token in listed}
+
+
+def provision(browser, port):
+    """Tokens of one server, created after the copy, so the other server refuses them."""
+    def token(name):
+        return browser.request(port, "POST", "tokens", {"name": name, "scope": "full"}, status=201)["secret"]
+
+    created = {
+        "port": port,
+        "token": token("Dayline"),
+        "renewalToken": token("Dayline renewal"),
+        "auditToken": token("Audit"),
+    }
+    created["tokenID"] = token_ids(browser, port)["Dayline"]
+    created["cookie"] = browser.cookie_header()
+    return created
+
+
+def run(binary, folder, skip_build):
+    setup = secrets.token_urlsafe(32)
+    browser = Browser()
+    ports = free_ports(2)
+    homes = [folder / "a", folder / "b"]
+    homes[0].mkdir()
+    with serving(binary, homes[0], ports[0], setup) as server:
+        user, task = seed(browser, ports[0], setup)
+        stop(server)
+    # Copied only while stopped, so the copy is a consistent database.
+    shutil.copytree(homes[0], homes[1])
+
+    with serving(binary, homes[0], ports[0], setup), serving(binary, homes[1], ports[1], setup):
+        versions = [browser.request(port, "GET", "health").get("version") for port in ports]
+        print(f"Two disposable OpenTodo servers are running (versions {versions[0]} and {versions[1]}).")
+        fixture = folder / "fixture.json"
+        with fixture.open("x", encoding="utf-8") as handle:
+            os.fchmod(handle.fileno(), 0o600)
+            json.dump({
+                "user": user, "task": task, "title": SEEDED_TITLE,
+                "a": provision(browser, ports[0]), "b": provision(browser, ports[1]),
+            }, handle)
+        command = [
+            "swift", "test", "--package-path", str(ROOT / "Packages/OpenTodoKit"),
+            "--filter", "MultiServerLoopbackTests", "--disable-automatic-resolution",
+            "--jobs", "4", "-Xswiftc", "-gnone",
+        ]
+        if skip_build:
+            command.append("--skip-build")
+        subprocess.run(
+            command, cwd=ROOT, check=True, timeout=1200, env=dict(os.environ, **{FIXTURE_VARIABLE: str(fixture)}),
+        )
+        # Distinguishes success from a skipped suite or a filter that matches no test.
+        result = folder / "fixture.json.result"
+        if not result.is_file() or result.read_bytes() != b"passed":
+            raise RuntimeError("The Swift test did not complete the two-server run")
+        print("Two-server isolation, offline queues, reconnect and token revocation passed.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("binary", type=Path)
+    parser.add_argument("--skip-build", action="store_true", help="Use an already built test bundle")
+    args = parser.parse_args()
+    with tempfile.TemporaryDirectory(prefix="dayline-multi-server-") as directory:
+        run(args.binary.resolve(strict=True), Path(directory), args.skip_build)
+
+
+if __name__ == "__main__":
+    main()

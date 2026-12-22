@@ -8,13 +8,21 @@ import Testing
 @MainActor
 @Suite("Help in the app")
 struct HelpTests {
-    @Test("Both languages are bundled", arguments: [("en_GB", "first-steps"), ("de_DE", "first-steps")])
+    @Test(
+        "Every language is bundled, and others read English",
+        arguments: [
+            ("en_GB", "first-steps"), ("de_DE", "first-steps"), ("zh_CN", "first-steps"), ("zh_TW", "first-steps"),
+            ("ja_JP", "first-steps"), ("ko_KR", "first-steps"), ("ru_RU", "first-steps"), ("pt_BR", "first-steps"),
+            ("it_IT", "first-steps"), ("fr_FR", "first-steps"), ("es_MX", "first-steps"), ("zh_HK", "first-steps"),
+            ("ar_SA", "first-steps"), ("hi_IN", "first-steps"), ("tr_TR", "first-steps"),
+            ("nl_NL", "first-steps"), ("pl_PL", "first-steps"), ("sv_SE", "first-steps"),
+        ])
     func bundled(_ identifier: String, _ first: String) throws {
         let locale = Locale(identifier: identifier)
         let library = try #require(AppHelp.library(for: locale))
         #expect(library.articles.first?.id == first)
-        let english = try HelpLibrary.bundled(.english).articles.first?.title
-        #expect((library.articles.first?.title == english) == (HelpLanguage(locale: locale) == .english))
+        let expected = try HelpLibrary.bundled(HelpLanguage(locale: locale))
+        #expect(library.articles.map(\.title) == expected.articles.map(\.title))
     }
 
     @Test("Markdown becomes styled text, and links are underlined and keep their target")

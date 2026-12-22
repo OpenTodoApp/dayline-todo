@@ -19,13 +19,23 @@ private enum LabSamples {
     /// sidebar is covered for this launch: an argument wins over the stored value, and text
     /// in place of data reads as nothing stored. The app still writes to its own defaults,
     /// so a relaunch without it finds what this launch saved.
-    static func defaults(resetsSidebar: Bool) -> KeyValuePairs<String, String> {
-        resetsSidebar
-            ? [
+    static func defaults(resetsSidebar: Bool, restoreDraft: Bool = false) -> KeyValuePairs<String, String> {
+        // A draft relaunch must not inherit another test's favorites or folded servers.
+        if restoreDraft {
+            return [
                 "LabsAccess.revealed": "YES", "LabsAccess.multiServerEnabled": "YES",
                 "OpenTodoSampleLabSidebar": "reset",
             ]
-            : ["LabsAccess.revealed": "YES", "LabsAccess.multiServerEnabled": "YES"]
+        }
+        return resetsSidebar
+            ? [
+                "LabsAccess.revealed": "YES", "LabsAccess.multiServerEnabled": "YES",
+                "OpenTodoSampleLabSidebar": "reset", "OpenTodoLabCaptureDraft": "reset",
+            ]
+            : [
+                "LabsAccess.revealed": "YES", "LabsAccess.multiServerEnabled": "YES",
+                "OpenTodoLabCaptureDraft": "reset",
+            ]
     }
 }
 
@@ -33,6 +43,117 @@ private enum LabSamples {
 final class LabSidebarUITests: XCTestCase {
     override func setUp() {
         continueAfterFailure = false
+    }
+
+    @MainActor
+    private func captureSidebar(_ app: XCUIApplication, name: String) {
+        let detail = XCTAttachment(screenshot: app.screenshot())
+        detail.name = name
+        detail.lifetime = .keepAlways
+        add(detail)
+    }
+
+    /// The two projects share a name and a wire ID. At AX5 both accounts must still be
+    /// distinguishable, and the editor must remain reachable below the favorites.
+    @MainActor
+    func testGermanServerFavoritesAtLargestTextSize() {
+        let app = XCUIApplication.launchWithFixtures(
+            defaults: [
+                "AppleLanguages": "(de)", "AppleLocale": "de_DE",
+                "UIPreferredContentSizeCategoryName": "UICTContentSizeCategoryAccessibilityXXXL",
+            ],
+            flags: ["--switching-fixture"])
+        let projects = app.tabBars.buttons["Projekte"].firstMatch
+        guard waitUntil("Projekte opens", in: app, timeout: 12, { projects.exists && projects.isHittable }) else {
+            return
+        }
+        projects.tap()
+        let picker = app.buttons["server-switcher"].firstMatch
+        guard waitUntil("Alpha is selected", in: app, { picker.exists && picker.label.contains("Alpha") }) else {
+            return
+        }
+        captureSidebar(app, name: "Server favorites at AX5")
+        for name in ["Alpha", "Beta"] {
+            let pin = app.buttons["server-favorite-account:switch-qa-\(name)-launch"].firstMatch
+            scrollClearOfBottomBars(pin, in: app)
+            guard waitUntil("Favorite for \(name) is reachable", in: app, { pin.exists && pin.isHittable }) else {
+                return
+            }
+            XCTAssertTrue(pin.label.contains("Launch"))
+            XCTAssertTrue(pin.label.contains(name))
+        }
+        let edit = app.buttons["sidebar-edit"].firstMatch
+        scrollClearOfBottomBars(edit, in: app)
+        guard waitUntil("The editor is reachable", in: app, { edit.exists && edit.isHittable }) else { return }
+        edit.tap()
+        let done = app.buttons["sidebar-editor-done"].firstMatch
+        guard waitUntil("The editor can be closed", in: app, { done.exists && done.isHittable }) else { return }
+        captureSidebar(app, name: "Sidebar editor at AX5")
+        done.tap()
+    }
+
+    /// The regular picker, outside Labs. Both servers use the same project and task IDs.
+    @MainActor
+    func testServerFavoriteOpensOnlyItsOwnProject() {
+        let app = XCUIApplication.launchWithFixtures(flags: ["--switching-fixture"])
+        let projects = app.tabBars.buttons["Projects"].firstMatch
+        XCTAssertTrue(projects.waitForPresence(timeout: 12))
+        projects.tap()
+        let beta = app.buttons["server-favorite-account:switch-qa-Beta-launch"].firstMatch
+        XCTAssertTrue(beta.waitForPresence(timeout: 6))
+        captureSidebar(app, name: "Server favorites")
+        beta.tap()
+        let row = app.descendants(matching: .any)["task-row-one"].firstMatch
+        XCTAssertTrue(row.waitForPresence(timeout: 10))
+        XCTAssertTrue(row.label.contains("Beta only"))
+        XCTAssertFalse(row.label.contains("Alpha only"))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        let alpha = app.buttons["server-favorite-account:switch-qa-Alpha-launch"].firstMatch
+        XCTAssertTrue(alpha.waitForPresence(timeout: 6))
+        alpha.tap()
+        XCTAssertTrue(row.waitForPresence(timeout: 10))
+        XCTAssertTrue(row.label.contains("Alpha only"))
+        XCTAssertFalse(row.label.contains("Beta only"))
+    }
+
+    @MainActor
+    func testRegularSidebarCanHideAndRestoreFiltersAcrossServers() {
+        let app = XCUIApplication.launchWithFixtures(flags: ["--switching-fixture"])
+        let projects = app.tabBars.buttons["Projects"].firstMatch
+        guard waitUntil("Projects is reachable", in: app, timeout: 12, { projects.exists }) else { return }
+        projects.tap()
+        let edit = app.buttons["sidebar-edit"].firstMatch
+        let filters = app.descendants(matching: .any)["projects-filters"].firstMatch
+        let picker = app.buttons["server-switcher"].firstMatch
+        guard waitUntil("Alpha shows filters and Edit Sidebar", in: app, {
+            picker.exists && picker.label.contains("Alpha") && filters.exists && edit.exists
+        }) else { return }
+
+        func toggleFilters() {
+            edit.tap()
+            let toggle = app.switches["sidebar-editor-row-filters"].firstMatch
+            guard waitUntil("The Filters switch appears", in: app, { toggle.exists }) else { return }
+            let control = toggle.switches.firstMatch
+            (control.exists ? control : toggle).tap()
+            let done = app.buttons["sidebar-editor-done"].firstMatch
+            done.tap()
+            waitUntil("The editor is dismissed", in: app) { !done.exists && !toggle.exists }
+        }
+        toggleFilters()
+        guard waitUntil("Filters is hidden, the picker stays", in: app, {
+            picker.isHittable && !filters.exists
+        }) else { return }
+        picker.tap()
+        let beta = app.descendants(matching: .any)["server-choice-switch-qa-Beta"].firstMatch
+        guard waitUntil("Beta can be chosen", in: app, { beta.exists }) else { return }
+        beta.tap()
+        guard waitUntil("Beta's shell is ready", in: app, { projects.exists && projects.isHittable }) else { return }
+        projects.tap()
+        guard waitUntil("Beta still hides filters", in: app, {
+            picker.exists && picker.label.contains("Beta") && edit.isHittable && !filters.exists
+        }) else { return }
+        toggleFilters()
+        waitUntil("Filters is visible again", in: app) { filters.exists && picker.isHittable }
     }
 
     @MainActor
@@ -118,12 +239,158 @@ final class LabSidebarUITests: XCTestCase {
         waitForScreen("Alpha shows both workspaces again", in: app) { screen in
             screen[launch] != nil && screen[checklist] != nil && screen[plan] != nil
         }
+
+        tap(launch, in: app)
+        waitUntil("Alpha's Launch opens", in: app) { app.staticTexts["Alpha · Launch"].firstMatch.exists }
+        tap("labs-server-picker", in: app)
+        let betaTeam = app.buttons.matching(
+            NSPredicate(
+                format: "identifier == %@ OR (label CONTAINS %@ AND label CONTAINS %@)",
+                "labs-choice-\(LabSamples.beta)-team", "beta.example.test", "Team")
+        ).firstMatch
+        waitUntil("Beta's Team is available from the project", in: app) { betaTeam.exists && betaTeam.isHittable }
+        betaTeam.tap()
+        waitUntil("Switching closes the project", in: app) {
+            app.buttons["labs-today"].firstMatch.exists && !app.staticTexts["Alpha · Launch"].firstMatch.exists
+        }
+        tap("labs-today", in: app)
+        waitUntil("Only Beta switched to Team", in: app) {
+            app.staticTexts["Alpha · Launch"].firstMatch.exists && app.staticTexts["Beta · Plan"].firstMatch.exists
+                && !app.staticTexts["Beta · Launch"].firstMatch.exists
+        }
+    }
+
+    @MainActor
+    func testCombinedCompletionAndCaptureStayWithTheirServer() {
+        let app = openSamples(resetsSidebar: true)
+        tap("labs-today", in: app)
+        let alpha = app.staticTexts["Alpha · Launch"].firstMatch
+        let beta = app.staticTexts["Beta · Launch"].firstMatch
+        waitUntil("Both servers have a task with the same ID", in: app) { alpha.exists && beta.exists }
+        tap("labs-complete-\(LabSamples.alpha)-one", in: app)
+        waitUntil("Only Alpha changed", in: app) { !alpha.exists && beta.exists }
+        tap("labs-undo", in: app)
+        waitUntil("Alpha is back and Beta stayed visible", in: app) { alpha.exists && beta.exists }
+        goBack(in: app)
+        tap(LabSamples.project("shared", LabSamples.beta), in: app)
+        tap("labs-add-task", in: app)
+        let field = app.textFields["labs-task-title"].firstMatch
+        waitUntil("Capture opens", in: app) { field.isHittable }
+        field.tap()
+        field.typeText("Only Beta")
+        tap("labs-task-save", in: app)
+        let added = app.staticTexts["Only Beta"].firstMatch
+        waitUntil("The new task is in Beta's project", in: app) { added.exists && beta.exists }
+        goBack(in: app)
+        tap(LabSamples.project("shared", LabSamples.alpha), in: app)
+        waitUntil("The matching project on Alpha is unchanged", in: app) { alpha.exists && !added.exists }
+    }
+
+    @MainActor
+    func testRenameUndoFollowsOriginalServerAfterSwitch() {
+        let app = openSamples(resetsSidebar: true)
+        tap("labs-today", in: app)
+        tap("labs-rename-\(LabSamples.beta)-one", in: app)
+        let field = app.textFields["labs-task-title"].firstMatch
+        waitUntil("Editing the Beta title", in: app) { field.isHittable && field.value as? String == "Beta · Launch" }
+        field.tap()
+        field.typeText(" revised")
+        tap("labs-task-save", in: app)
+        let changed = app.staticTexts["Beta · Launch revised"].firstMatch
+        let alpha = app.staticTexts["Alpha · Launch"].firstMatch
+        waitUntil("Only Beta was renamed", in: app) { changed.exists && alpha.exists }
+        goBack(in: app)
+        tap(LabSamples.project("shared", LabSamples.alpha), in: app)
+        tap("labs-undo", in: app)
+        waitUntil("Alpha kept its title", in: app) { alpha.exists && !app.buttons["labs-undo"].firstMatch.exists }
+        goBack(in: app)
+        tap("labs-today", in: app)
+        waitUntil("Beta was restored", in: app) {
+            app.staticTexts["Beta · Launch"].firstMatch.exists && alpha.exists && !changed.exists
+        }
+    }
+
+    @MainActor
+    func testProjectDraftKeepsDestinationThroughRelaunch() {
+        let app = openSamples(resetsSidebar: true)
+        tap(LabSamples.project("shared", LabSamples.beta), in: app)
+        tap("labs-add-task", in: app)
+        let field = app.textFields["labs-task-title"].firstMatch
+        waitUntil("The new task opens", in: app) { field.isHittable }
+        field.tap()
+        field.typeText("Beta draft")
+        tap("labs-editor-close", in: app)
+        waitUntil("The draft is resumable", in: app) { app.buttons["labs-resume"].firstMatch.exists }
+        app.terminate()
+
+        let again = openSamples(resetsSidebar: true, restoreDraft: true)
+        tap(LabSamples.project("shared", LabSamples.alpha), in: again)
+        tap("labs-resume", in: again)
+        waitUntil("Beta text survives the restart", in: again) {
+            again.textFields["labs-task-title"].firstMatch.value as? String == "Beta draft"
+        }
+        tap("labs-task-save", in: again)
+        let added = again.staticTexts["Beta draft"].firstMatch
+        waitUntil("The draft is cleared without writing on Alpha", in: again) {
+            !again.buttons["labs-resume"].firstMatch.exists
+                && again.staticTexts["Alpha · Launch"].firstMatch.exists && !added.exists
+        }
+        goBack(in: again)
+        let beta = again.buttons[LabSamples.server(LabSamples.beta)].firstMatch
+        waitUntil("Back on the sample servers", in: again) { beta.exists }
+        if !again.buttons[LabSamples.project("shared", LabSamples.beta)].firstMatch.exists {
+            again.buttons[LabSamples.server(LabSamples.alpha)].firstMatch.swipeUp()
+        }
+        tap(LabSamples.project("shared", LabSamples.beta), in: again)
+        waitUntil("Beta has the only copy", in: again) {
+            again.staticTexts["Beta · Launch"].firstMatch.exists && added.exists
+                && again.staticTexts.matching(NSPredicate(format: "label == %@", "Beta draft")).count == 1
+        }
+    }
+
+    @MainActor
+    func testCombinedWorkspaceSelectionAlsoFiltersSearch() {
+        let app = openSamples(resetsSidebar: true)
+        tap("labs-today", in: app)
+        tap("labs-list-scope", in: app)
+        tap("All Workspaces", in: app)
+        let alpha = app.staticTexts["Alpha · Plan"].firstMatch
+        let beta = app.staticTexts["Beta · Plan"].firstMatch
+        waitUntil("Team tasks appear on both servers", in: app) { alpha.exists && beta.exists }
+        tap("labs-list-scope", in: app)
+        tap("New Workspace View…", in: app)
+        let name = app.textFields["labs-view-name"].firstMatch
+        waitUntil("Name the view", in: app) { name.isHittable }
+        name.tap()
+        name.typeText("Beta Team")
+        let choice = app.switches["labs-member-\(LabSamples.beta)-team"].firstMatch
+        waitUntil("Choose Beta's Team", in: app) { choice.isHittable }
+        let control = choice.switches.firstMatch
+        (control.exists ? control : choice).tap()
+        tap("labs-view-save", in: app)
+        waitUntil("Only Beta's Team remains", in: app) { !alpha.exists && beta.exists }
+        goBack(in: app)
+        tap("labs-more-lists", in: app)
+        // The Search tab beneath the Labs sheet has the same label.
+        let searches = app.buttons.matching(NSPredicate(format: "label == %@", "Search"))
+        var search: XCUIElement?
+        waitUntil("Search is available in More Lists", in: app) {
+            search = searches.allElementsBoundByIndex.first { $0.exists && $0.isHittable }
+            return search != nil
+        }
+        search?.tap()
+        let query = app.textFields["labs-query"].firstMatch
+        waitUntil("Search opens", in: app) { query.isHittable }
+        query.tap()
+        query.typeText("Plan")
+        waitUntil("Only Beta's Plan matches", in: app) { beta.exists && !alpha.exists }
     }
 
     /// Opens Settings › About › Multi-Server Lab on the sample servers.
     @MainActor
-    private func openSamples(resetsSidebar: Bool) -> XCUIApplication {
-        let app = XCUIApplication.launchWithFixtures(defaults: LabSamples.defaults(resetsSidebar: resetsSidebar))
+    private func openSamples(resetsSidebar: Bool, restoreDraft: Bool = false) -> XCUIApplication {
+        let app = XCUIApplication.launchWithFixtures(
+            defaults: LabSamples.defaults(resetsSidebar: resetsSidebar, restoreDraft: restoreDraft))
         tap("account-button", in: app)
         let sync = app.buttons["settings-page-sync"].firstMatch
         waitUntil("Settings opens", in: app) { sync.exists }

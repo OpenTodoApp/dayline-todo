@@ -633,7 +633,7 @@ struct SignInDoneStep: View {
                         .font(.headline)
                 } detail: {
                     Text(
-                        "Dayline can’t read encrypted text. New text won’t be end-to-end encrypted. Use the OpenTodo web app for personal tasks.",
+                        "Unlock your encryption on this device with your passphrase or recovery key; it never leaves the device. Personal tasks stay end-to-end encrypted. Tasks in shared workspaces aren’t end-to-end encrypted. Widgets, Spotlight, Siri and Apple Watch may not show encrypted text.",
                         tableName: "SignIn")
                 }
                 .accessibilityIdentifier("signIn.encryptionNotice")

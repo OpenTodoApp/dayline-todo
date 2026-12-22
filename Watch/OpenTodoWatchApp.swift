@@ -33,7 +33,7 @@ struct OpenTodoWatchApp: App {
             let uiLocale = Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en")
             let language = WatchFixtureFeed.language(for: uiLocale)
             let now = Date()
-            let snapshot = WatchFixtureFeed.todaySnapshot(
+            let snapshot = WatchFixtureFeed.snapshotWithLists(
                 language: language,
                 now: now,
                 calendar: calendar,

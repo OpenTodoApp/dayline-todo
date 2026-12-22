@@ -8,6 +8,15 @@ struct StructureStep: Sendable {
     /// The field writes it queued; empty while it is being performed.
     var writes: [FieldWrite]
     var isUndone = false
+    #if canImport(CryptoKit)
+    /// Set when the step put tasks of an encrypted session into a shared project or took
+    /// them back (issue #81): its undo then goes through
+    /// ``LiveRepository/undoDisclosure(_:step:_:)``.
+    var disclosure: StructureDisclosure?
+    /// Set when the step moved a task out of a shared project in an encrypted session, or
+    /// took that move back locally (issue #81): ``LiveRepository/undoWithdrawal(_:step:_:)``.
+    var withdrawal: StructureWithdrawal?
+    #endif
 
     /// The task that took `id`'s place in one of `steps` (issue #334): its copy while the
     /// step stands, its original once the step is undone.
@@ -36,6 +45,18 @@ extension LiveRepository {
     /// The run of ``perform(_:)-(StructureCommand)`` and of a move across sharing scopes
     /// (``perform(_:)-(Command)``), whose ID is reserved: the step is recorded once written.
     func performStructureNow(_ command: StructureCommand) async throws -> Bool {
+        #if canImport(CryptoKit)
+        // Issue #81: an encrypted session discloses a task to a shared project only with
+        // the user's confirmation of exactly this move, recorded with its ops.
+        if case .moveTaskAcrossScopes = command.intent, let disclosureGate {
+            return try await performDisclosingMove(command, gate: disclosureGate)
+        }
+        #endif
+        return try await performStructureWrite(command)
+    }
+
+    /// Writes `command` as planned on the store and records its step.
+    func performStructureWrite(_ command: StructureCommand) async throws -> Bool {
         let now = clock.now()
         let me = identity.current
         let writes = try await store.write { tx in
@@ -57,15 +78,21 @@ extension LiveRepository {
     }
 
     /// Writes the previous values of a structure change back as a new change (an entity
-    /// it created goes to the trash). Always queued as ops, also when the original has not
-    /// been sent yet: dropping a create's ops would leave its row behind. Writes on a
+    /// it created goes to the trash). Generally queued even for an unsent change, since
+    /// dropping a create's ops would leave its row behind. The encrypted session can
+    /// instead remove a complete, unattempted disclosure and its local copies. Writes on a
     /// project, section or label for which the server refused the change are left out
     /// (issue #26): the refused write is not sent again. A name that sync brought end-to-end
     /// encrypted since is never written over (issue #32): the undo, or redo, is refused whole
     /// in its write transaction (``LocalStructure/apply(_:commandID:now:in:)``) and stays
-    /// available.
+    /// available. A step that disclosed tasks to a shared project in an encrypted session,
+    /// or took them back, is undone with the disclosure checks (issue #81).
     func undoStructure(_ commandID: CommandID) async throws -> CommandID {
         guard let step = structureSteps[commandID] else { throw CommandError.unknownCommand(commandID) }
+        #if canImport(CryptoKit)
+        if let disclosure = step.disclosure { return try await undoDisclosure(commandID, step: step, disclosure) }
+        if let withdrawal = step.withdrawal { return try await undoWithdrawal(commandID, step: step, withdrawal) }
+        #endif
         guard !step.isUndone else { throw CommandError.alreadyUndone(commandID) }
         let inverse = StructurePlanner.inverse(of: step.writes, now: clock.now())
         guard !inverse.isEmpty else { throw StructureError.nothingToUndo }

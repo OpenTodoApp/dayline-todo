@@ -440,6 +440,9 @@ public actor FixtureRepository: Repository {
         try await simulateLatency()
         if log[command.id] != nil { return command.id }
         try checkThrowingFailure()
+        if case let .update(_, taskID, changes) = command, let review = changes.scheduleReview {
+            try review.check(task: tasks[taskID], due: changes.due) { reminderRows[$0] }
+        }
         // A viewer's project, as the live repository.
         if let refusal = teamValue.refusal(for: command, current: tasks[command.taskID]) {
             throw CommandError.unsupported(command.taskID, refusal)
@@ -464,6 +467,15 @@ public actor FixtureRepository: Repository {
     public func undo(_ commandID: CommandID) async throws -> CommandID {
         if occurrenceSteps[commandID] != nil { return try await undoOccurrenceStep(commandID) }
         if structureSteps[commandID] != nil { return try await undoStructure(commandID) }
+        return try await undoTaskCommand(commandID) { _, _ in }
+    }
+
+    /// Validate the current row and permissions on the actor after simulated latency,
+    /// before changing the row, the log or the queue.
+    @discardableResult
+    package func undoTaskCommand(
+        _ commandID: CommandID, validating validate: @Sendable (TaskItem?, Team) throws -> Void
+    ) async throws -> CommandID {
         guard let entry = log[commandID] else { throw CommandError.unknownCommand(commandID) }
         guard !entry.isUndone else { throw CommandError.alreadyUndone(commandID) }
         try await simulateLatency()
@@ -473,6 +485,7 @@ public actor FixtureRepository: Repository {
         // A fresh ID, so a later redo is never mistaken for the original by the server.
         let inverse = entry.command.inverse.withID(.generate())
         let current = tasks[inverse.taskID]
+        try validate(current, teamValue)
         let updated = try inverse.apply(to: current, at: now())
         let reminder = try inverse.applyToReminder(inverse.reminderID.flatMap { reminderRows[$0] }, at: now())
         if let reminder { reminderRows[reminder.id] = reminder }

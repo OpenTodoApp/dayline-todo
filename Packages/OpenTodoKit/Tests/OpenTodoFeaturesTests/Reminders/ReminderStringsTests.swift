@@ -18,6 +18,7 @@ struct ReminderStringsTests {
     private static let sources = [
         "App/Shared/Notifications/UserNotificationReminderCenter.swift",
         "App/Shared/Notifications/CoreLocationReminders.swift",
+        "App/Shared/Notifications/ReminderMoveAlert.swift",
         "App/Shared/Notifications/ReminderSettingsSection.swift",
         "App/Shared/Notifications/AppBadgeSettingsSection.swift",
     ]
@@ -82,6 +83,9 @@ struct ReminderStringsTests {
         #expect(keys.contains { $0.hasPrefix("The occurrence this reminder was for") })
         // The snooze buttons (issue #336).
         #expect(keys.isSuperset(of: ["Snooze 10 Min", "Snooze 1 Hour", "Tomorrow Morning"]))
+        // Move to Tomorrow and its question (issue #44).
+        #expect(
+            keys.isSuperset(of: ["Move to Tomorrow", "Move “%@” to tomorrow?", "Move this task to tomorrow?"]))
         // The words of the notification's second line (issue #416).
         #expect(keys.isSuperset(of: ["Today", "Tomorrow", "Inbox"]))
         #expect(catalog["Today"]?["de"] == "Heute")

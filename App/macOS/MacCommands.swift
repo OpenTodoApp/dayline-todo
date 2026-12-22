@@ -81,6 +81,8 @@ enum MacWindowCommand: Hashable {
     case manageLabels
     /// Edit › Find….
     case focusSearch
+    /// Edit › Command Palette….
+    case commandPalette
     /// View › Inbox, Today, Upcoming and Completed.
     case show(SidebarItem)
     /// View › Show Completed of the selected project (#168).
@@ -153,7 +155,7 @@ struct MacWindowMenu: Equatable {
         switch command {
         case .newTask: offersNewTask && !isCovered
         case .newTaskWithRamble: offersRamble && !isCovered
-        case .newProject, .manageLabels, .focusSearch, .show: !isCovered
+        case .newProject, .manageLabels, .focusSearch, .commandPalette, .show: !isCovered
         case .toggleShowsCompleted: showsCompleted != nil && !isCovered
         case .toggleInspector: offersInspector && !isCovered
         case .print: canPrint && !isCovered
@@ -429,8 +431,8 @@ extension FocusedValues {
 ///   the window's task changes, or the typing of the text field with the keyboard,
 ///   whichever is newer (issue #403). In a window without tasks, such as the sign-in form
 ///   or Help, they undo typing (``MacUndoMenuItems``). Find… ⌘F focuses the toolbar's
-///   search field. The system's Copy ⌘C and Delete act on the selected tasks while the list
-///   has the keyboard.
+///   search field, and Command Palette… ⌘K opens ``MacCommandPalette``. The system's
+///   Copy ⌘C and Delete act on the selected tasks while the list has the keyboard.
 /// - View: Inbox ⌘1, Today ⌘2, Upcoming ⌘3, Completed ⌘4, Show Completed ⇧⌘H (the
 ///   selected project's completed tasks, #168; dimmed without a project), Show/Hide
 ///   Inspector ⌥⌘I, and the system's sidebar toggle.
@@ -560,6 +562,14 @@ struct MacCommands: Commands {
             }
             .keyboardShortcut("f")
             .disabled(!allows(.focusSearch))
+
+            Button {
+                window?.run(.commandPalette)
+            } label: {
+                Text("Command Palette…", tableName: "MacCommandPalette")
+            }
+            .keyboardShortcut("k")
+            .disabled(!allows(.commandPalette))
         }
 
         CommandGroup(before: .sidebar) {

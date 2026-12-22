@@ -9,9 +9,14 @@ import SwiftUI
 struct ListMoreMenu: View {
     /// The window's team, for the lists that offer the others' tasks switch.
     var team: TeamModel?
+    /// Today's Plan Today (issue #45); `nil` on the other lists and while Today is empty.
+    var planToday: (() -> Void)?
 
     var body: some View {
         Menu {
+            if let planToday {
+                PlanTodayButton(action: planToday)
+            }
             PhoneSelectTasksButton()
             if let team {
                 OthersTasksToggle(team: team)

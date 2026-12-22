@@ -41,7 +41,7 @@ final class FakeNotificationCenter: ReminderNotificationCenter {
         /// Pending snoozed notifications by identifier (issue #336).
         var snoozes: [String: SnoozedReminderRequest] = [:]
         /// Delivered notifications by identifier, with their task when known.
-        var delivered: [String: TaskID?] = [:]
+        var delivered: [String: TaskRef?] = [:]
         var calls: [String] = []
         var authorization: ReminderAuthorization = .authorized
         var answer = true
@@ -49,6 +49,8 @@ final class FakeNotificationCenter: ReminderNotificationCenter {
     }
 
     let state = Mutex(State())
+    /// Awaited before a snooze is added, as the system takes its time.
+    let beforeSnooze = Mutex<(@Sendable () async -> Void)?>(nil)
 
     init(authorization: ReminderAuthorization = .authorized, answer: Bool = true) {
         state.withLock { state in
@@ -78,7 +80,7 @@ final class FakeNotificationCenter: ReminderNotificationCenter {
     func deliver(_ request: ReminderNotificationRequest) {
         state.withLock { state in
             state.pending[request.identifier] = nil
-            state.delivered[request.identifier] = request.taskID
+            state.delivered[request.identifier] = .some(request.taskRef)
         }
     }
 
@@ -93,7 +95,7 @@ final class FakeNotificationCenter: ReminderNotificationCenter {
     func deliver(_ snooze: SnoozedReminderRequest) {
         state.withLock { state in
             state.snoozes[snooze.identifier] = nil
-            state.delivered[snooze.identifier] = snooze.taskID
+            state.delivered[snooze.identifier] = .some(snooze.reminder.taskRef)
         }
     }
 
@@ -139,16 +141,18 @@ final class FakeNotificationCenter: ReminderNotificationCenter {
     }
 
     func addSnooze(_ request: SnoozedReminderRequest) async {
+        let hold = beforeSnooze.withLock { $0 }
+        await hold?()
         state.withLock { state in
             state.calls.append("addSnooze \(request.identifier)")
             state.snoozes[request.identifier] = request
         }
     }
 
-    func removeDelivered(of taskID: TaskID) async {
+    func removeDelivered(of task: TaskRef) async {
         state.withLock { state in
-            state.calls.append("removeDelivered \(taskID.rawValue)")
-            state.delivered = state.delivered.filter { $0.value != taskID }
+            state.calls.append("removeDelivered \(task.value.rawValue)")
+            state.delivered = state.delivered.filter { $0.value != task }
         }
     }
 

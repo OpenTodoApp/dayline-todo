@@ -31,7 +31,7 @@ public struct LocalFirstQuickAddParser: QuickAddStagedParsing {
 
     public init(
         local: any QuickAddParsing, server: ServerQuickAddParser, timeout: Duration = .seconds(3),
-        mode: @escaping @Sendable () -> QuickAddRecognitionMode = { .automatic }
+        mode: @escaping @Sendable () -> QuickAddRecognitionMode = { .defaultValue }
     ) {
         self.local = local
         self.server = server
@@ -57,7 +57,7 @@ public struct LocalFirstQuickAddParser: QuickAddStagedParsing {
             return try await group.next() ?? nil
         }
         // A line the route is not asked about (blank, too long) is the device's alone.
-        guard let answer else { return preview }
+        guard mode() == .automatic, let answer else { return preview }
         return QuickAddParseMapping.result(for: answer, line: line, adding: preview)
     }
 
@@ -83,7 +83,7 @@ public enum QuickAddRecognitionMode: String, Hashable, Sendable, CaseIterable {
     case onDevice
 
     public static let key = "quickAdd.recognitionMode"
-    public static let defaultValue = QuickAddRecognitionMode.automatic
+    public static let defaultValue = QuickAddRecognitionMode.onDevice
 
     public static func current(in defaults: UserDefaults = .standard) -> QuickAddRecognitionMode {
         defaults.string(forKey: key).flatMap(QuickAddRecognitionMode.init(rawValue:)) ?? defaultValue

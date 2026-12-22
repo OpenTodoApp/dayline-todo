@@ -25,7 +25,7 @@ extension TaskLists {
     @discardableResult
     public func drop(_ tasks: [TaskItem], onProject projectID: ProjectID?) async -> Bool {
         if tasks.count == 1 { return await drop(tasks[0], onProject: projectID) }
-        guard acceptsDrop(in: projectID) else { return false }
+        guard await canDropNow(in: projectID) else { return false }
         let movable = tasks.filter(canMove)
         guard !movable.isEmpty else { return false }
         let moving = movable.filter { $0.projectID != projectID }
@@ -64,7 +64,7 @@ extension TaskLists {
             case .inbox: (nil, nil)
             case let .section(projectID, sectionID): (projectID, sectionID)
             }
-        guard acceptsDrop(in: target.projectID) else { return false }
+        guard await canDropNow(in: target.projectID) else { return false }
         let movable = tasks.filter(canMove)
         let listed = Set(list.map(\.id))
         let moving = movable.filter { $0.projectID != target.projectID }
@@ -189,9 +189,10 @@ extension TaskLists {
         guard case let .success(ids) = DropRouting.tasks(of: refs, droppedInto: owner) else { return [] }
         var tasks: [TaskItem] = []
         for id in ids {
-            if let task = await storedTask(id), canMove(task) { tasks.append(task) }
+            if let task = await storedTask(id) { tasks.append(task) }
         }
-        return tasks
+        guard await acceptsDrag(tasks) else { return [] }
+        return tasks.filter(canMove)
     }
 }
 

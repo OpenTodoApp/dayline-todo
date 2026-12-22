@@ -16,6 +16,8 @@
 # a UI test class outside a top-level `#if os(iOS)` or `#if os(macOS)` block (issue #224), and
 # on `accentColor` in the app's and the Watch's code (issue #319), and on an App Intent text that
 # contains "Apple", which App Store Connect refuses after the upload (ITMS-90626; intent_texts.py).
+# It also fails on a String Catalog that misses a shipped language, breaks a placeholder or
+# plural form, or holds a language that is not complete yet (localization_coverage.py).
 #
 # Usage: scripts/ci/lint.sh            (from anywhere; needs `swift format`, Swift 6 toolchains ship it)
 #        LINT_LAYOUT=strict scripts/ci/lint.sh
@@ -120,6 +122,11 @@ fi
 intent_status=0
 python3 scripts/ci/intent_texts.py || intent_status=$?
 
+# String Catalogs: every shipped language complete, placeholders and plural forms intact, no
+# language that is only partly translated (scripts/ci/localization_coverage.py, issue #80).
+localization_status=0
+python3 scripts/ci/localization_coverage.py || localization_status=$?
+
 # Shared components migrated to the design-system grid. Zero is deliberate adjacency,
 # and hit targets or pixel corrections are metrics, not stack spacing or content insets.
 design_components='Packages/OpenTodoKit/Sources/OpenTodoDesignSystem/Components'
@@ -207,7 +214,7 @@ if [[ $status -ne 0 && -z "$blocking" && -z "$layout" ]]; then
 fi
 
 if [[ -n "$blocking" || -n "$launch_findings" || -n "$conflict_findings" || -n "$runner_findings" || -n "$ui_platform_findings" \
-    || -n "$accent_findings" || -n "$spacing_findings" || $intent_status -ne 0 ]]; then
+    || -n "$accent_findings" || -n "$spacing_findings" || $intent_status -ne 0 || $localization_status -ne 0 ]]; then
     exit 1
 fi
 if [[ -n "$layout" && "${LINT_LAYOUT:-advisory}" == "strict" ]]; then

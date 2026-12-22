@@ -114,3 +114,34 @@ public final class WorkspaceSelection: Sendable {
         return stream
     }
 }
+
+#if DEBUG
+/// A Labs choice includes its owner even on servers without a workspace directory.
+/// Revalidate at activation time because a menu or a favorite may outlive access.
+@MainActor
+extension AccountCoordinator {
+    public var browsableServers: [Server] { servers.filter { !$0.needsLogin } }
+
+    public var pickerServer: Server? {
+        let available = browsableServers
+        return available.first { $0.id == selected } ?? available.first
+    }
+
+    public func selectFromPicker(_ choice: Routed<WorkspaceID?>) throws {
+        guard let server = browsableServers.first(where: { $0.id == choice.owner }),
+            choice.value != nil || server.workspaces.isEmpty
+        else { throw Failure.missing }
+        try select(choice.owner, workspace: choice.value)
+        guard !server.needsLogin else { throw Failure.missing }
+    }
+
+    /// The project observation is account-wide. Resolve its root before selecting so
+    /// a pin also switches Today and Inbox on that server, including for subprojects.
+    public func selectSidebarProject(_ ref: ProjectRef) throws {
+        guard let server = resolve(ref), !server.needsLogin else { throw Failure.missing }
+        let partition = WorkspacePartition(workspaces: server.workspaces, projects: server.projects)
+        let workspace = partition.workspace(ofProject: ref.value) ?? server.workspaces.first?.id
+        try selectFromPicker(Routed(workspace, owner: ref.owner))
+    }
+}
+#endif

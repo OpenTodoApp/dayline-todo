@@ -585,7 +585,7 @@ public actor SyncEngine {
             if consecutiveFailures < configuration.retry.maximumAttempts {
                 _ = deferredForServerRetryHint()
             }
-        case .skipped, .localStoreFailure, .credentialsUnavailable, .cancelled:
+        case .skipped, .localStoreFailure, .credentialsUnavailable, .transferPaused, .cancelled:
             broadcast.update { $0.isSyncing = false }
         }
     }
@@ -836,6 +836,14 @@ public actor SyncEngine {
     private func runLoop(manual: Bool) async -> (SyncRunReport, OpenTodoErrorCode?) {
         var report = SyncRunReport()
         var opLimit = configuration.opsPerRequest
+        var byteLimit = configuration.bytesPerRequest
+        var pullOnly = false
+        var refreshed = false
+        #if canImport(CryptoKit)
+        let encrypted = transport as? any MembershipAwareTransport
+        let session = await encrypted?.sessionID
+        var observation: MembershipObservation?
+        #endif
         var restampRounds = 0
         // Held ops are released once per run, so a block that is still there stops it.
         var mayRelease = releaseNotBefore.map { clock.monotonicNow() >= $0 } ?? true
@@ -862,11 +870,13 @@ public actor SyncEngine {
             let plan: ExchangePlan
             do {
                 let limit = opLimit
-                let bytes = configuration.bytesPerRequest
+                let bytes = byteLimit
                 let zone = configuration.timeZone()
                 let now = clock.now()
+                let refreshing = pullOnly
                 plan = try await commit { tx in
-                    try ExchangePlan.prepare(in: tx, opLimit: limit, byteLimit: bytes, timeZone: zone, now: now)
+                    try ExchangePlan.prepare(
+                        in: tx, opLimit: limit, byteLimit: bytes, timeZone: zone, now: now, pullOnly: refreshing)
                 }
             } catch {
                 report.outcome = .localStoreFailure
@@ -887,7 +897,42 @@ public actor SyncEngine {
 
             let response: SyncResponse
             do {
+                #if canImport(CryptoKit)
+                if let encrypted, let session {
+                    response = try await encrypted.exchange(plan.request, observation: observation, session: session)
+                } else {
+                    response = try await transport.exchange(plan.request)
+                }
+                #else
                 response = try await transport.exchange(plan.request)
+                #endif
+            } catch SyncPreflightError.supersededOversizedText {
+                // A newer edit replaced text that could never fit after encryption.
+                // Nothing was submitted. Replan against the remaining outbox.
+                report.opsSent -= plan.sent.count
+                continue
+            } catch SyncPreflightError.refreshMemberships {
+                report.opsSent -= plan.sent.count
+                // Retry a blocked upload only once. An answer without memberships
+                // cannot authorize disclosure or trigger an endless pull loop.
+                guard !refreshed, !plan.sent.isEmpty else {
+                    report.outcome = .stopped(.contract())
+                    return (report, nil)
+                }
+                pullOnly = true
+                refreshed = true
+                continue
+            } catch SyncPreflightError.bodyTooLarge {
+                // Nothing went on the wire. Replan in outbox order, even when all
+                // ops belong to a single entity (which ignores the soft op limit).
+                report.opsSent -= plan.sent.count
+                guard plan.sent.count > 1 else {
+                    report.outcome = .stopped(.contract())
+                    return (report, nil)
+                }
+                let estimate = plan.sent.reduce(0) { $0 + OutboxBatchPlanner.estimatedBytes($1) }
+                byteLimit = max(1, estimate / 2)
+                continue
             } catch let error as AppError {
                 // Not a verdict on the ops: kept as failed and held until an exchange succeeds.
                 if HeldOps.holds(error), !(await hold(plan.sent, error: error)) {
@@ -925,6 +970,15 @@ public actor SyncEngine {
                 report.outcome = .cancelled
                 return (report, nil)
             } catch {
+                #if canImport(CryptoKit)
+                if let failure = error as? EncryptedExchange.Failure {
+                    // Only a reply failure follows a POST. Neither an outgoing refusal
+                    // nor an unreadable reply may acknowledge the planned operations.
+                    if failure != .invalidResponse { report.opsSent -= plan.sent.count }
+                    report.outcome = .transferPaused
+                    return (report, nil)
+                }
+                #endif
                 // The AuthProvider could not produce credentials (a Keychain that cannot be
                 // read): nothing was sent and the ops stay pending. Not a rejected token, so
                 // no error that asks for a sign-in (issue #387); the next trigger tries again.
@@ -942,6 +996,13 @@ public actor SyncEngine {
             do {
                 let sent = plan.sent
                 let receivedAt = clock.now()
+                #if canImport(CryptoKit)
+                let membership = encrypted.flatMap { account in
+                    response.memberships.map {
+                        MembershipObservation(user: account.intentAccount.user, memberships: $0, observedAt: receivedAt)
+                    }
+                }
+                #endif
                 let release = mayRelease
                 let mayRestore = progress.restores < Self.maximumRestoresPerRun
                 // The answer is in: it is stored whole even when the run is abandoned now.
@@ -951,6 +1012,16 @@ public actor SyncEngine {
                     // Not applied, as if the answer had been lost; the sent ops stay queued.
                     if !mayRestore, try Self.namesNewGeneration(response, in: tx) { return nil }
                     let result = try ExchangeApplier.apply(response, sent: sent, receivedAt: receivedAt, in: tx)
+                    #if canImport(CryptoKit)
+                    if let encrypted {
+                        if result.regenerated {
+                            try tx.setSyncMetadata(nil, for: SharedIntentLedger.key)
+                        } else {
+                            try SharedIntentLedger.reconcile(
+                                account: encrypted.intentAccount, observation: membership, in: tx)
+                        }
+                    }
+                    #endif
                     // The server answered: what blocked the held ops is gone.
                     let released = release && result.temporary == nil ? try HeldOps.release(in: tx) : 0
                     return (result, released)
@@ -960,6 +1031,10 @@ public actor SyncEngine {
                     return (report, nil)
                 }
                 (result, releasedNow) = applied
+                #if canImport(CryptoKit)
+                observation = result.regenerated || result.hasMore ? nil : membership
+                #endif
+                pullOnly = pullOnly && result.hasMore
             } catch {
                 report.outcome = .localStoreFailure
                 return (report, nil)
@@ -970,6 +1045,7 @@ public actor SyncEngine {
             report.diagnostics += result.diagnostics
             signals.send(result.signals)
             opLimit = configuration.opsPerRequest
+            byteLimit = configuration.bytesPerRequest
 
             if let temporary = result.temporary {
                 report.outcome = .stopped(temporary)

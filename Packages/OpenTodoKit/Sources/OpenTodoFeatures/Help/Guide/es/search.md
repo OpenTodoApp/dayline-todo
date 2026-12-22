@@ -1,0 +1,23 @@
+<!-- keywords: buscar, encontrar, filtrar, consultar, spotlight, búsqueda sin conexión -->
+
+# Encuentra una tarea o un proyecto
+
+La búsqueda revisa los títulos y las notas de tus tareas y los nombres de tus proyectos. Funciona sin conexión, y lo que escribes se queda en tu dispositivo.
+
+## Busca en Dayline
+
+- En el iPhone, abre **Buscar**.
+- En el Mac, pulsa `⌘F`.
+
+Selecciona un resultado para abrirlo. En el iPhone, la última fila convierte tu búsqueda en una tarea nueva.
+
+## Busca desde el sistema
+
+Tus tareas abiertas también aparecen en Spotlight. Desliza hacia abajo en la pantalla de inicio del iPhone, o pulsa `⌘Espacio` en el Mac, y escribe parte del título.
+
+## Si falta algo
+
+- Comprueba que está elegido el **Espacio de trabajo** correcto.
+- Las tareas que eliminaste están en la **Papelera**.
+- Los títulos y las notas con cifrado de extremo a extremo no se pueden leer aquí.
+- Una tarea que acabas de añadir en otro dispositivo aparece tras la siguiente sincronización. Consulta [Sincronización y trabajo sin conexión](sync-and-offline.md).

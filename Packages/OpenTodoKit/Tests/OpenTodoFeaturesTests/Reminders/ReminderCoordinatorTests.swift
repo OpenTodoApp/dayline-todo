@@ -197,6 +197,50 @@ struct ReminderCoordinatorTests {
         #expect(center.pendingRequests.isEmpty)
     }
 
+    /// Issue #81: an encrypted account's privacy policy redacts notifications whatever Show
+    /// Task Titles says, and none that named a task stays pending or delivered.
+    @Test("Hiding titles removes every notification and schedules them again without titles")
+    func hidingTitles() async {
+        let (coordinator, center) = make()
+        coordinator.settings.setShowsTitles(true)
+        coordinator.follow(FakeReminderSource(snapshot("t", [("a", 5), ("b", 6)])))
+        await coordinator.waitUntilIdle()
+        #expect(center.pendingRequests.map(\.title) == ["Task t", "Task t"])
+        center.deliver("delivered-with-title")
+
+        coordinator.setHidesTitles(true)
+        await coordinator.waitUntilIdle()
+        #expect(coordinator.hidesTitles)
+        #expect(center.calls.contains("removeAll"))
+        #expect(center.delivered.isEmpty)
+        #expect(center.pendingRequests.map(\.title) == [nil, nil])
+
+        // Show Task Titles cannot bring them back while hidden.
+        coordinator.settings.setShowsTitles(false)
+        coordinator.settings.setShowsTitles(true)
+        await coordinator.waitUntilIdle()
+        #expect(center.pendingRequests.map(\.title) == [nil, nil])
+
+        coordinator.setHidesTitles(false)
+        await coordinator.waitUntilIdle()
+        #expect(center.pendingRequests.map(\.title) == ["Task t", "Task t"])
+    }
+
+    @Test("Hiding titles without an account removes what is left and schedules nothing")
+    func hidingTitlesWithoutAccount() async {
+        let (coordinator, center) = make()
+        center.deliver("left-over")
+        coordinator.setHidesTitles(true)
+        await coordinator.waitUntilIdle()
+        #expect(center.delivered.isEmpty)
+        #expect(center.pendingRequests.isEmpty)
+        // Setting the same value again does nothing.
+        let calls = center.calls.count
+        coordinator.setHidesTitles(true)
+        await coordinator.waitUntilIdle()
+        #expect(center.calls.count == calls)
+    }
+
     @Test("Permission withdrawn in the system Settings: the next reschedule adds nothing")
     func permissionWithdrawn() async {
         let (coordinator, center) = make()

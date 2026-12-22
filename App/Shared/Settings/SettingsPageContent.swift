@@ -40,7 +40,7 @@ struct SettingsPageContent: View {
         case .account: AccountSettings(context: context)
         case .sync: SyncSettings(context: context)
         case .planning: PlanningSettings(model: context.model)
-        case .quickAdd: QuickAddSettings()
+        case .quickAdd: QuickAddSettings(offersServerRecognition: context.model.offersServerRecognition)
         case .shortcuts: ShortcutsSettings()
         case .notifications:
             ReminderSettingsSection(settings: AppReminders.shared.settings)
@@ -54,7 +54,7 @@ struct SettingsPageContent: View {
             EmptyView()
             #endif
         case .appearance: AppearanceSettings()
-        case .privacy: PrivacySettings()
+        case .privacy: PrivacySettings(offersServerRecognition: context.model.offersServerRecognition)
         case .about: AboutSettings(account: context.account, onboarding: context.onboarding)
         }
     }
@@ -122,6 +122,7 @@ private struct AccountSettings: View {
             } header: {
                 Text("Account", tableName: "Settings")
             }
+            ServerSettings()
             SharedDraftSection()
             if let onSignOut = context.onSignOut {
                 Section {
@@ -403,6 +404,8 @@ private struct PlanningSettings: View {
 // MARK: - Quick Add
 
 private struct QuickAddSettings: View {
+    let offersServerRecognition: Bool
+    @AppStorage(QuickAddRecognitionMode.key) private var mode = QuickAddRecognitionMode.defaultValue
     @AppStorage(QuickAddRecognitionPreference.key)
     private var recognisesWords = QuickAddRecognitionPreference.defaultValue
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -437,13 +440,26 @@ private struct QuickAddSettings: View {
                 Text("Recognise dates, priorities and #projects", tableName: "Settings")
             }
             .accessibilityIdentifier("settings-quick-add-recognition")
+            if offersServerRecognition && recognisesWords {
+                Toggle(
+                    isOn: Binding(
+                        get: { mode == .automatic },
+                        set: { mode = $0 ? .automatic : .onDevice })
+                ) {
+                    Text("Use server recognition", tableName: "Settings")
+                }
+                .accessibilityIdentifier("settings-quick-add-server-recognition")
+            }
         } footer: {
-            let footer = String(
-                localized:
-                    "With recognition on, your server reads your Quick Add text when you're online. Offline, this device reads it.",
-                table: "Settings")
-            Text(verbatim: footer)
-                .keepsWordsWhole(footer)
+            if offersServerRecognition && recognisesWords {
+                let footer = String(
+                    localized: "Server recognition sends text as you type to your server. Otherwise, text stays on this device until you save.",
+                    table: "Settings")
+                Text(verbatim: footer)
+                    .keepsWordsWhole(footer)
+            } else {
+                Text("On this device until you save", tableName: "Settings")
+            }
         }
     }
 }
@@ -536,10 +552,64 @@ private struct ShortcutsSettings: View {
 
 // MARK: - Appearance
 
+private struct StartPagePicker: View {
+    @Environment(\.repository) private var repository
+    @Environment(\.locale) private var locale
+    @AppStorage private var stored: String
+    @State private var rows: [ProjectRow] = []
+
+    init(owner: RouteOwner) {
+        _stored = AppStorage(wrappedValue: SidebarItem.today.rawValue, StartPage.key(for: owner))
+    }
+
+    private var selection: Binding<SidebarItem> {
+        Binding(
+            get: { StartPage.available(SidebarItem(rawValue: stored) ?? .today, in: rows) },
+            set: { stored = $0.rawValue })
+    }
+
+    var body: some View {
+        Section {
+            Picker(selection: selection) {
+                Text("Today").tag(SidebarItem.today)
+                Text("Inbox").tag(SidebarItem.inbox)
+                Text("Upcoming").tag(SidebarItem.upcoming)
+                Text("Projects").tag(SidebarItem.projects)
+                TeamText.assignedToMe.tag(SidebarItem.assigned)
+                FiltersText.title.tag(SidebarItem.filters)
+                ReportingText.title.tag(SidebarItem.reporting)
+                CompletedText.title.tag(SidebarItem.completed)
+                TrashScreen.title.tag(SidebarItem.trash)
+                if !rows.isEmpty {
+                    Section("Projects") {
+                        ForEach(rows) { row in
+                            let name = StructureNamePresentation.text(.project, row.project.name, locale: locale)
+                            Text(verbatim: String(repeating: "  ", count: row.depth) + name)
+                                .tag(SidebarItem.project(row.id))
+                        }
+                    }
+                }
+            } label: {
+                Text("Start page", tableName: "Settings")
+            }
+            .accessibilityIdentifier("settings-start-page")
+        } footer: {
+            Text("Applies to new windows on this device. Existing windows reopen where you left off.", tableName: "Settings")
+        }
+        .task {
+            for await projects in repository.projects() {
+                rows = ProjectsModel.hierarchy(of: projects.active)
+            }
+        }
+    }
+}
+
 private struct AppearanceSettings: View {
+    @Environment(\.routeOwner) private var owner
     @AppStorage(AccentPreference.key) private var accent = AccentColorChoice.default
 
     var body: some View {
+        StartPagePicker(owner: owner)
         TextSizeSettings()
         Section {
             #if os(macOS)
@@ -663,6 +733,8 @@ struct SettingsChoiceRow<Content: View>: View {
 // MARK: - Privacy
 
 private struct PrivacySettings: View {
+    let offersServerRecognition: Bool
+    @AppStorage(QuickAddRecognitionMode.key) private var mode = QuickAddRecognitionMode.defaultValue
     @AppStorage(QuickAddRecognitionPreference.key)
     private var recognitionEnabled = QuickAddRecognitionPreference.defaultValue
 
@@ -679,7 +751,7 @@ private struct PrivacySettings: View {
                 Text("Search", tableName: "Settings")
             }
             LabeledContent {
-                if recognitionEnabled {
+                if offersServerRecognition && recognitionEnabled && mode == .automatic {
                     Text("Your server and this device", tableName: "Settings")
                 } else {
                     Text("On this device until you save", tableName: "Settings")

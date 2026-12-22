@@ -135,7 +135,7 @@ struct WatchReminderResponseTests {
         #expect(WatchReminderResponse.accountKey(fromUserInfo: ["opentodo.taskID": "t1"]) == nil)
     }
 
-    @Test("Complete needs the very account on the Watch; Open is refused for a named other account")
+    @Test("Open and Complete both require the account shown on the Watch")
     func allowed() {
         let (open, complete) = (WatchReminderResponse.open("t1"), WatchReminderResponse.complete("t1"))
         let shown = WatchPhoneAccount.account("account-a")
@@ -144,8 +144,7 @@ struct WatchReminderResponseTests {
         #expect(!complete.isAllowed(notificationAccount: nil, phoneAccount: shown), "Nothing says whose task it is")
         #expect(open.isAllowed(notificationAccount: "account-a", phoneAccount: shown))
         #expect(!open.isAllowed(notificationAccount: "account-b", phoneAccount: shown))
-        // A location notification names no account: the iPhone's rule, the open account's.
-        #expect(open.isAllowed(notificationAccount: nil, phoneAccount: shown))
+        #expect(!open.isAllowed(notificationAccount: nil, phoneAccount: shown))
         // Signed out, or an iPhone that does not say which account is open: nothing.
         for phone in [WatchPhoneAccount.signedOut, .unknown] {
             for account in ["account-a", nil] as [String?] {

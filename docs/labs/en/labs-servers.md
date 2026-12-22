@@ -3,7 +3,7 @@
 > [!IMPORTANT]
 > Labs exists in Debug builds only. See [Labs in Dayline](../../labs-access.md).
 
-The Multi-Server Lab shows the projects of two servers in one list. Everything here is part of [Labs](labs.md) and read-only.
+The Multi-Server Lab shows the projects of two servers in one list. In [Labs](labs.md) you can make temporary changes to sample tasks. Connected test servers are read-only.
 
 ## Favorites
 
@@ -22,7 +22,13 @@ Select a server's name to fold or unfold its projects. Sub-projects stay below t
 
 Open the filter menu beside a server's name and turn workspaces on or off. You can show several at once, and each server has its own choice. This changes only the list of projects.
 
-**Today** and **Inbox** in Labs use one workspace per server. Choose it from the **Server and workspace** menu further down, under **Test servers** or **Sample servers**.
+**Today** and **Inbox** start with one workspace per server. In a list you can show all workspaces or save a selection under a name. **More Lists** opens Upcoming, Assigned to Me and Search. These lists use the same selection.
+
+On the sample servers you can rename and complete tasks. Undo still applies to the original server after you switch lists. Its name appears next to the action.
+
+In the workspace menu, choose **Default Inbox** to set a destination for combined lists. An open project or a single workspace takes priority. If a combined list has several destinations and your default is missing, choose an Inbox yourself.
+
+Use **Keep Draft** to save one unfinished task and its destination. **Resume Draft** opens it from any sample list, even after a restart. If its project disappears, the text stays available. Choose **Discard Draft** to remove it. Only use fictional data. The draft stays on this device until you discard it or add the task. Closing Labs resets the sample tasks.
 
 ## Hide projects and save views
 

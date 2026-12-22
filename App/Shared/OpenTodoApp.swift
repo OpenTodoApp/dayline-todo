@@ -132,6 +132,7 @@ extension View {
 /// What every window of the app shares: the open account's data, the sign-in gate and the
 /// onboarding.
 private struct AccountWindow: ViewModifier {
+    @State private var servers = ServerNavigation()
     let accounts: AppAccounts
     /// The app's phase (active while any scene is), not the window's.
     let scenePhase: ScenePhase
@@ -153,6 +154,12 @@ private struct AccountWindow: ViewModifier {
             // sign-out that changes it rebuilds them.
             .id(accounts.repositoryID)
             .signInGate(accounts)
+            .environment(\.serverAccounts, accounts)
+            .environment(\.serverNavigation, servers)
+            .alert(
+                Text("This project is no longer available on that server.", tableName: "Servers"),
+                isPresented: Bindable(servers).failed
+            ) {}
             // The first-run onboarding, and Show Welcome from Settings (issue #193).
             .onboardingGate(accounts.onboarding)
             // `.foreground` and the poll.

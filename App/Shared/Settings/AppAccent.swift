@@ -67,6 +67,7 @@ enum SettingsLaunchOptions {
         defaults.removeObject(forKey: TextSizePreference.key)
         defaults.removeObject(forKey: WhenPreferences.weekendDayKey)
         defaults.removeObject(forKey: QuickAddRecognitionPreference.key)
+        defaults.removeObject(forKey: QuickAddRecognitionMode.key)
         defaults.removeObject(forKey: macTabKey)
         #endif
     }

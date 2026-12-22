@@ -5,6 +5,12 @@
       "comment" : "The app's name on the home screen, in the Dock and in Siri (issue #170). The app target and Swift module stay OpenTodo.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12,6 +18,84 @@
           }
         },
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline"
@@ -23,6 +107,12 @@
       "comment" : "The app's name in the Mac's app menu (About, Hide, Quit) and About window (issue #170). Keep this in sync with PRODUCT_NAME for Finder and the Dock.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -34,12 +124,96 @@
             "state" : "translated",
             "value" : "Dayline"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline"
+          }
         }
       }
     },
     "NSCalendarsFullAccessUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يعرض Dayline أحداث تقاويمك فوق مهامك في «اليوم» و«القادمة». إنه يقرأها فقط، على هذا الجهاز، ولا يرسلها إلى أي مكان أبدًا."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -51,12 +225,96 @@
             "state" : "translated",
             "value" : "Dayline shows your calendars' events above your tasks in Today and Upcoming. It only reads them, on this device, and never sends them anywhere."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline muestra los eventos de tus calendarios encima de tus tareas en Hoy y Próximo. Solo los lee, en este dispositivo, y nunca los envía a ningún sitio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline affiche les événements de vos calendriers au-dessus de vos tâches dans Aujourd’hui et À venir. Elle ne fait que les lire, sur cet appareil, et ne les envoie jamais nulle part."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline आज और आगामी में आपके कार्यों के ऊपर आपके कैलेंडर के इवेंट दिखाता है। यह उन्हें केवल इसी डिवाइस पर पढ़ता है और उन्हें कहीं नहीं भेजता।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline mostra gli eventi dei tuoi calendari sopra le tue attività in Oggi e In programma. Li legge soltanto, su questo dispositivo, e non li invia mai da nessuna parte."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline は、カレンダーのイベントを「今日」と「予定」のタスクの上に表示します。このデバイス上で読み取るだけで、どこにも送信しません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline은 캘린더 이벤트를 오늘 및 예정의 할 일 위에 표시합니다. 이 기기에서 읽기만 하며 어디에도 전송하지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline toont de activiteiten in je agenda's boven je taken in Vandaag en Binnenkort. Het leest ze alleen, op dit apparaat, en stuurt ze nergens naartoe."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline pokazuje wydarzenia z Twoich kalendarzy nad zadaniami w widokach Dzisiaj i Nadchodzące. Tylko je odczytuje, na tym urządzeniu, i nigdzie ich nie wysyła."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Dayline mostra os eventos dos seus calendários acima das suas tarefas em Hoje e Próximas. Ele apenas os lê, neste dispositivo, e nunca os envia a lugar nenhum."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline показывает события ваших календарей над задачами в разделах «Сегодня» и «Предстоящие». Он только читает их, на этом устройстве, и никуда не отправляет."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline, takvimlerinizdeki etkinlikleri Bugün ve Yaklaşan listelerinde görevlerinizin üstünde gösterir. Bunları yalnızca bu aygıtta okur ve hiçbir yere göndermez."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 会在“今天”和“即将到来”中，将你日历中的日程显示在任务上方。它只在此设备上读取这些日程，绝不会将其发送到任何地方。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 會在「今天」和「即將到來」中，於你的任務上方顯示行事曆活動。它只在此裝置上讀取，絕不會傳送到任何地方。"
+          }
         }
       }
     },
     "NSLocalNetworkUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتصل Dayline بخادم OpenTodo الذي تختاره على شبكتك المحلية لمزامنة مهامك."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -68,12 +326,96 @@
             "state" : "translated",
             "value" : "Dayline connects to the OpenTodo server you choose on your local network to sync your tasks."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline se conecta al servidor OpenTodo que elijas en tu red local para sincronizar tus tareas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline se connecte au serveur OpenTodo que vous choisissez sur votre réseau local pour synchroniser vos tâches."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके कार्य सिंक करने के लिए Dayline आपके लोकल नेटवर्क पर आपके चुने हुए OpenTodo सर्वर से कनेक्ट होता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline si connette al server OpenTodo che scegli sulla tua rete locale per sincronizzare le tue attività."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline は、タスクを同期するためにローカルネットワーク上の指定した OpenTodo サーバに接続します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline은 할 일을 동기화하기 위해 로컬 네트워크에서 선택한 OpenTodo 서버에 연결합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline maakt verbinding met de OpenTodo-server die je kiest in je lokale netwerk om je taken te synchroniseren."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline łączy się z wybranym serwerem OpenTodo w Twojej sieci lokalnej, aby synchronizować zadania."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Dayline se conecta ao servidor OpenTodo que você escolher na sua rede local para sincronizar suas tarefas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline подключается к выбранному вами серверу OpenTodo в локальной сети, чтобы синхронизировать ваши задачи."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline, görevlerinizi eşzamanlamak için yerel ağınızda seçtiğiniz OpenTodo sunucusuna bağlanır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 会连接你在本地网络中选择的 OpenTodo 服务器，以同步你的任务。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 會連線到你在區域網路上選擇的 OpenTodo 伺服器以同步你的任務。"
+          }
         }
       }
     },
     "NSLocationAlwaysAndWhenInUseUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحتاج تذكيرات الموقع إلى إذن «دائمًا» لتنبيهك عند وصولك إلى مكان أو مغادرته بينما Dayline مغلق. يبقى موقعك على هذا الجهاز ولا يُرسل أبدًا إلى خادمك."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -85,12 +427,96 @@
             "state" : "translated",
             "value" : "Location reminders need “Always” to fire when you arrive at a place or leave it while Dayline is closed. Your position stays on this device and is never sent to your server."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los recordatorios por ubicación necesitan “Siempre” para avisarte cuando llegas a un lugar o sales de él mientras Dayline está cerrada. Tu posición se queda en este dispositivo y nunca se envía a tu servidor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les rappels de lieu ont besoin de « Toujours » pour se déclencher quand vous arrivez dans un lieu ou le quittez alors que Dayline est fermée. Votre position reste sur cet appareil et n’est jamais envoyée à votre serveur."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline बंद होने पर किसी जगह पहुँचने या वहाँ से निकलने पर लोकेशन रिमाइंडर चलाने के लिए “हमेशा” की अनुमति चाहिए। आपकी लोकेशन इसी डिवाइस पर रहती है और आपके सर्वर पर कभी नहीं भेजी जाती।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I promemoria di luogo richiedono “Sempre” per attivarsi quando arrivi in un luogo o lo lasci mentre Dayline è chiusa. La tua posizione resta su questo dispositivo e non viene mai inviata al tuo server."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline を閉じているときに場所に到着した、または場所を離れたことを場所のリマインダーで通知するには「常に」が必要です。位置情報はこのデバイスにとどまり、サーバには送信されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline이 닫혀 있을 때 장소에 도착하거나 떠나면 위치 기반 미리 알림을 보내려면 ‘항상’ 권한이 필요합니다. 위치는 이 기기에만 남으며 서버로 전송되지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locatieherinneringen hebben “Altijd” nodig om af te gaan wanneer je op een plek aankomt of er vertrekt terwijl Dayline gesloten is. Je positie blijft op dit apparaat en wordt nooit naar je server gestuurd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przypomnienia o miejscu wymagają dostępu „Zawsze”, aby działać, gdy docierasz do miejsca lub je opuszczasz, kiedy Dayline jest zamknięty. Twoje położenie pozostaje na tym urządzeniu i nigdy nie jest wysyłane na Twój serwer."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os lembretes por localização precisam de “Sempre” para disparar quando você chega a um lugar ou sai dele com o Dayline fechado. Sua posição fica neste dispositivo e nunca é enviada ao seu servidor."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напоминаниям по месту нужен доступ «Всегда», чтобы срабатывать, когда вы приходите в место или покидаете его, пока Dayline закрыт. Ваше местоположение остается на этом устройстве и никогда не отправляется на ваш сервер."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konum hatırlatıcılarının, Dayline kapalıyken bir yere vardığınızda veya oradan ayrıldığınızda çalışması için “Her Zaman” izni gerekir. Konumunuz bu aygıtta kalır ve sunucunuza asla gönderilmez."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置提醒需要“始终”权限，才能在 Dayline 关闭时于你到达或离开某地时触发。你的位置会保留在此设备上，绝不会发送到你的服务器。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置提醒需要「永遠」權限，才能在 Dayline 關閉時於你抵達或離開某地點時觸發。你的位置會保留在此裝置上，絕不會傳送到你的伺服器。"
+          }
         }
       }
     },
     "NSLocationWhenInUseUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم Dayline موقعك لتذكيرات الموقع فقط، لملاحظة وصولك إلى مكان أو مغادرته. يبقى موقعك على هذا الجهاز."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -101,6 +527,84 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline uses your location only for location reminders, to notice when you arrive at a place or leave it. Your position stays on this device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline usa tu ubicación solo para los recordatorios por ubicación, para detectar cuándo llegas a un lugar o sales de él. Tu posición se queda en este dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline utilise votre position uniquement pour les rappels de lieu, afin de remarquer quand vous arrivez dans un lieu ou le quittez. Votre position reste sur cet appareil."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline आपकी लोकेशन का उपयोग केवल लोकेशन रिमाइंडर के लिए करता है, यह पता लगाने के लिए कि आप किसी जगह पहुँचे या वहाँ से निकले। आपकी लोकेशन इसी डिवाइस पर रहती है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline usa la tua posizione solo per i promemoria di luogo, per accorgersi di quando arrivi in un luogo o lo lasci. La tua posizione resta su questo dispositivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline は、場所への到着や場所からの出発を検知する場所のリマインダーにのみ位置情報を使用します。位置情報はこのデバイスにとどまります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline은 장소에 도착하거나 떠나는 것을 알아차리기 위해 위치 기반 미리 알림에만 위치를 사용합니다. 위치는 이 기기에만 남습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline gebruikt je locatie alleen voor locatieherinneringen, om te merken wanneer je op een plek aankomt of er vertrekt. Je positie blijft op dit apparaat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline używa Twojej lokalizacji tylko do przypomnień o miejscu, aby zauważyć, kiedy docierasz do miejsca lub je opuszczasz. Twoje położenie pozostaje na tym urządzeniu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Dayline usa sua localização apenas para lembretes por localização, para perceber quando você chega a um lugar ou sai dele. Sua posição fica neste dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline использует ваше местоположение только для напоминаний по месту, чтобы заметить, когда вы приходите в место или покидаете его. Ваше местоположение остается на этом устройстве."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline konumunuzu yalnızca konum hatırlatıcıları için, bir yere vardığınızı veya oradan ayrıldığınızı fark etmek amacıyla kullanır. Konumunuz bu aygıtta kalır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 仅将你的位置用于位置提醒，以便察觉你何时到达或离开某地。你的位置会保留在此设备上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 只會將你的位置用於位置提醒，以察覺你何時抵達或離開某地點。你的位置會保留在此裝置上。"
           }
         }
       }

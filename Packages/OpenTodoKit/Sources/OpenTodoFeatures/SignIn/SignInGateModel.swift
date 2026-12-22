@@ -18,7 +18,7 @@ import OpenTodoModel
 /// logged in, ``signInWithAnotherAccount()`` runs the Access login again in a fresh session
 /// (issue #123), instead of only hiding the error.
 ///
-/// **Another account** (issue #154, owner decision D7: one account per device): when the
+/// **Replacing an account** (issue #154): when the
 /// token flow of "Sign in again" returns another OpenTodo user (``isAnotherAccount``), the
 /// gate asks first, like sign-out, with the number of the signed-in account's unsent
 /// changes (``accountSwitchRequest``). Confirming hands the result on (the app deletes the
@@ -29,6 +29,9 @@ import OpenTodoModel
 @Observable
 @MainActor
 public final class SignInGateModel {
+    /// Even restricted accounts with no extension queue have a distinct local ID.
+    @ObservationIgnored var signOutOwner: (@MainActor () -> String?)?
+
     /// A pending sign-out question.
     public struct SignOutRequest: Hashable, Sendable {
         /// Changes not yet confirmed by the server; they are lost on sign-out. Saves of the
@@ -43,6 +46,8 @@ public final class SignInGateModel {
         /// counted in ``unsentChangeCount``; `nil` without a shared folder to look in.
         /// Confirming checks it again (``SignInGateModel/signOut(confirming:)``).
         public private(set) var extensionSaves: PendingExtensionSaves?
+        /// Local account that was selected when counting began, even without extension access.
+        fileprivate var owner: String?
         /// The rest of the count, as asked: the repository's unsent changes and the edits.
         private var otherChangeCount: Int
         private var otherChangesAreUnknown: Bool
@@ -61,7 +66,10 @@ public final class SignInGateModel {
 
         /// The same question with what the extensions have waiting `now`; the rest as asked.
         func replacingSaves(with now: PendingExtensionSaves) -> SignOutRequest {
-            SignOutRequest(otherChanges: otherChangeCount, otherChangesAreUnknown: otherChangesAreUnknown, saves: now)
+            var updated = SignOutRequest(
+                otherChanges: otherChangeCount, otherChangesAreUnknown: otherChangesAreUnknown, saves: now)
+            updated.owner = owner
+            return updated
         }
 
         /// Whether the question must warn that unsent changes will be lost.
@@ -144,6 +152,21 @@ public final class SignInGateModel {
     /// (``AccountManager/isAnotherAccount(_:)`` in the live app). Without it, every new
     /// token is for the signed-in account (fixture data).
     public var isAnotherAccount: (@MainActor (SignInResult) -> Bool)?
+
+    /// A renewal must never retire this account's extension saves or data to
+    /// discover only afterwards that another stored account owns the server.
+    @ObservationIgnored var canReplaceAccount: (@MainActor (SignInResult) -> Bool)?
+    public private(set) var replacementRefused = false
+
+    public func dismissReplacementRefusal() { replacementRefused = false }
+
+    private func acceptsReplacement(_ result: SignInResult) -> Bool {
+        guard canReplaceAccount?(result) == false else { return true }
+        cancelSignInAgain()
+        replacementRefused = true
+        return false
+    }
+
     /// Whether a sign-in that ``isAnotherAccount`` reports is one whose identity could not
     /// be confirmed, not a known other user (``AccountManager/hasUnconfirmedIdentity(_:)``
     /// in the live app); `false` without it.
@@ -249,6 +272,7 @@ public final class SignInGateModel {
         accountSwitchRequest = nil
         signIn = nil
         self.account = account
+        replacementRefused = false
         signInAgainError = nil
         signInAgainReason = reason.flatMap { $0 == .active ? nil : $0 }
     }
@@ -291,7 +315,9 @@ public final class SignInGateModel {
         guard let account else { return }
         let question = await signOutQuestion(counting: count)
         // Signed out or replaced meanwhile: there is nothing to ask about any more.
-        guard self.account == account, extensionSaves?()?.accountID == question.extensionSaves?.accountID else {
+        guard self.account == account, question.owner == signOutOwner?(),
+            extensionSaves?()?.accountID == question.extensionSaves?.accountID
+        else {
             return
         }
         signOutRequest = question
@@ -302,19 +328,21 @@ public final class SignInGateModel {
     /// takes in meanwhile is counted here, and confirming notices any taken in after that.
     public func signOutQuestion(counting count: @MainActor () async -> Int?) async -> SignOutRequest {
         let saves = extensionSaves?()
+        let owner = signOutOwner?()
         var baseline = saves?.takenIn() ?? []
         // A handoff can finish on either side of the database read. Count again against
         // its receipt rather than counting both the outbox entry and the handoff.
         let unsent = await count()
         let pending = saves?.pending(since: baseline)
         guard let pending, !pending.takenInSince.isEmpty else {
-            return signOutQuestion(unsentChangeCount: unsent, saves: pending)
+            return signOutQuestion(unsentChangeCount: unsent, saves: pending, owner: owner)
         }
         baseline.formUnion(pending.takenInSince)
         let updated = await count()
         let latest = saves?.pending(since: baseline)
         // Don't keep the dialog waiting under sustained traffic. Warn without a number.
-        return signOutQuestion(unsentChangeCount: latest?.takenInSince.isEmpty == true ? updated : nil, saves: latest)
+        return signOutQuestion(
+            unsentChangeCount: latest?.takenInSince.isEmpty == true ? updated : nil, saves: latest, owner: owner)
     }
 
     /// The sign-out question for `unsentChangeCount`, counted in the open repository, and
@@ -331,10 +359,13 @@ public final class SignInGateModel {
     public func signOutQuestion(unsentChangeCount: Int?) -> SignOutRequest {
         let saves = extensionSaves?()
         return signOutQuestion(
-            unsentChangeCount: unsentChangeCount, saves: saves.map { $0.pending(since: $0.takenIn()) })
+            unsentChangeCount: unsentChangeCount, saves: saves.map { $0.pending(since: $0.takenIn()) },
+            owner: signOutOwner?())
     }
 
-    private func signOutQuestion(unsentChangeCount: Int?, saves: PendingExtensionSaves?) -> SignOutRequest {
+    private func signOutQuestion(
+        unsentChangeCount: Int?, saves: PendingExtensionSaves?, owner: String?
+    ) -> SignOutRequest {
         let unsent: Int? =
             if let databaseUnavailable {
                 databaseUnavailable.unsentChangeCount
@@ -344,9 +375,11 @@ public final class SignInGateModel {
                 unsentChangeCount
             }
         let edits: Int? = if let unsavedEditCount { unsavedEditCount() } else { 0 }
-        return SignOutRequest(
+        var question = SignOutRequest(
             otherChanges: (unsent ?? 0) + (edits ?? 0), otherChangesAreUnknown: unsent == nil || edits == nil,
             saves: saves)
+        question.owner = owner
+        return question
     }
 
     /// The user kept the account.
@@ -384,7 +417,7 @@ public final class SignInGateModel {
     /// - Returns: `nil` once signed out, or when no account is signed in.
     @discardableResult
     public func signOut(confirming question: SignOutRequest) -> SignOutRequest? {
-        guard let account else { return nil }
+        guard let account, question.owner == signOutOwner?() else { return nil }
         let saves = extensionSaves?()
         // A Settings window can outlive the account whose changes it counted.
         guard saves?.accountID == question.extensionSaves?.accountID else { return nil }
@@ -536,9 +569,9 @@ public final class SignInGateModel {
     /// it shows again with the new count instead, and nothing is switched. Otherwise the
     /// account is retired there, so nothing of it ever reaches the new account.
     public func confirmAccountSwitch() {
-        guard let request = accountSwitchRequest, let result = pendingSwitch else { return }
+        guard let request = accountSwitchRequest, let result = pendingSwitch, acceptsReplacement(result) else { return }
         let saves = extensionSaves?()
-        guard saves?.accountID == request.extensionSaves?.accountID else {
+        guard request.question.owner == signOutOwner?(), saves?.accountID == request.extensionSaves?.accountID else {
             cancelAccountSwitch()
             return
         }
@@ -585,14 +618,16 @@ public final class SignInGateModel {
     }
 
     private func attach(_ model: SignInModel) {
-        model.onFinish = { [weak self] result in
-            self?.complete(result)
+        model.onFinish = { [weak self, weak model] result in
+            guard let self, let model, self.signIn === model else { return }
+            self.complete(result)
         }
         signIn = model
     }
 
     private func complete(_ result: SignInResult) {
         if account != nil, isAnotherAccount?(result) == true {
+            guard acceptsReplacement(result) else { return }
             askBeforeSwitching(to: result)
         } else {
             finish(result)
@@ -612,7 +647,7 @@ public final class SignInGateModel {
                 if let count { return await count() }
                 return 0
             })
-            guard self.pendingSwitch == result else { return }
+            guard self.pendingSwitch == result, self.acceptsReplacement(result) else { return }
             self.accountSwitchRequest = AccountSwitchRequest(
                 newAccount: result.account, identityIsUnconfirmed: isUnconfirmed, question: question)
         }

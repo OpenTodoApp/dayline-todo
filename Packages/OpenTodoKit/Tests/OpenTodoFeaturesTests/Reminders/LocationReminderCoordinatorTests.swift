@@ -125,14 +125,18 @@ struct LocationReminderCoordinatorTests {
         account.id = AccountID(rawValue: "a")
         h.coordinator.follow(account)
         await h.coordinator.waitUntilIdle()
+        // Each circle names its account (issue #60).
+        let shop = WatchedRegion.identifier(for: "arrive-shop", account: account.id)
+        let home = WatchedRegion.identifier(for: "leave-home", account: account.id)
+        #expect(h.monitor.identifiers == [shop, home])
 
         // At the shop already (assumed inside): leaving does not fire "arrive".
-        h.coordinator.regionEvent(.init(identifier: "opentodo.region.arrive-shop", state: .outside, date: reminderNow))
+        h.coordinator.regionEvent(.init(identifier: shop, state: .outside, date: reminderNow))
         await h.coordinator.waitUntilIdle()
         #expect(h.poster.posted.isEmpty)
 
         h.coordinator.regionEvent(
-            .init(identifier: "opentodo.region.arrive-shop", state: .inside, date: reminderNow.adding(minutes: 1)))
+            .init(identifier: shop, state: .inside, date: reminderNow.adding(minutes: 1)))
         await h.coordinator.waitUntilIdle()
         #expect(h.poster.posted.map(\.reminderID) == ["arrive-shop"])
         #expect(LocationNotificationRequest.owner(in: h.poster.posted.first?.userInfo ?? [:]) == account.id)
@@ -143,7 +147,7 @@ struct LocationReminderCoordinatorTests {
         for (minutes, state) in [(2.0, RegionState.outside), (3, .inside), (4, .outside), (5, .inside)] {
             h.coordinator.regionEvent(
                 .init(
-                    identifier: "opentodo.region.arrive-shop", state: state, date: reminderNow.adding(minutes: minutes))
+                    identifier: shop, state: state, date: reminderNow.adding(minutes: minutes))
             )
         }
         await h.coordinator.waitUntilIdle()
@@ -151,16 +155,16 @@ struct LocationReminderCoordinatorTests {
 
         // An hour later it fires again.
         h.coordinator.regionEvent(
-            .init(identifier: "opentodo.region.arrive-shop", state: .outside, date: reminderNow.adding(minutes: 70)))
+            .init(identifier: shop, state: .outside, date: reminderNow.adding(minutes: 70)))
         h.coordinator.regionEvent(
-            .init(identifier: "opentodo.region.arrive-shop", state: .inside, date: reminderNow.adding(minutes: 71)))
+            .init(identifier: shop, state: .inside, date: reminderNow.adding(minutes: 71)))
         await h.coordinator.waitUntilIdle()
         #expect(h.poster.posted.count == 2)
 
         // Leaving home fires the leave reminder.
-        h.coordinator.regionEvent(.init(identifier: "opentodo.region.leave-home", state: .inside, date: reminderNow))
+        h.coordinator.regionEvent(.init(identifier: home, state: .inside, date: reminderNow))
         h.coordinator.regionEvent(
-            .init(identifier: "opentodo.region.leave-home", state: .outside, date: reminderNow.adding(minutes: 1)))
+            .init(identifier: home, state: .outside, date: reminderNow.adding(minutes: 1)))
         await h.coordinator.waitUntilIdle()
         #expect(h.poster.posted.last?.reminderID == "leave-home")
         #expect(h.poster.posted.last?.direction == .leave)
@@ -572,6 +576,114 @@ struct LocationReminderCoordinatorTests {
         #expect(request.userInfo[LocationNotificationRequest.UserInfoKey.occurrence] == nil)
         #expect(LocationNotificationRequest.occurrence(fromUserInfo: request.userInfo) == nil)
         #expect(LocationNotificationRequest.occurrence(fromUserInfo: ["opentodo.occurrence": "tomorrow"]) == nil)
+    }
+
+    // MARK: - Two accounts with the same reminder and task IDs (issue #60)
+
+    private static let accountA = AccountID(rawValue: "account-a")
+    private static let accountB = AccountID(rawValue: "account-b")
+
+    /// `h`'s reminders as another account's: the same IDs, a log of its own.
+    private func account(
+        _ id: AccountID, _ h: Harness, repository: (any Repository)? = nil,
+        firings: InMemoryLocationFiringStore = InMemoryLocationFiringStore()
+    ) -> LocationReminderAccount {
+        var account = LocationReminderAccount(
+            repository: repository ?? h.repository, source: h.source, firings: firings)
+        account.id = id
+        return account
+    }
+
+    @Test("A crossing of A's circle never fires B's reminder with the same ID, late or kept while nothing was open")
+    func crossingOfAnotherAccount() async {
+        let h = harness(twoPlaces)
+        h.coordinator.follow(account(Self.accountA, h))
+        await h.coordinator.waitUntilIdle()
+        let shopA = WatchedRegion.identifier(for: "arrive-shop", account: Self.accountA)
+        #expect(h.monitor.identifiers.contains(shopA))
+
+        // The switch: A closes, its circle is crossed, B opens. B was outside the shop.
+        h.coordinator.pause()
+        h.coordinator.regionEvent(.init(identifier: shopA, state: .inside, date: reminderNow))
+        let firings = InMemoryLocationFiringStore()
+        firings.save(LocationFiringLog(states: ["arrive-shop": .outside]))
+        h.coordinator.follow(account(Self.accountB, h, firings: firings))
+        await h.coordinator.waitUntilIdle()
+        #expect(h.poster.posted.isEmpty)
+        #expect(h.poster.removals == 1, "What A's reminders delivered is gone")
+        let shopB = WatchedRegion.identifier(for: "arrive-shop", account: Self.accountB)
+        let homeB = WatchedRegion.identifier(for: "leave-home", account: Self.accountB)
+        #expect(h.monitor.identifiers == [shopB, homeB], "None of A's circles is left")
+
+        // Reported only now.
+        for (minutes, state) in [(1.0, RegionState.outside), (2, .inside)] {
+            h.coordinator.regionEvent(
+                .init(identifier: shopA, state: state, date: reminderNow.adding(minutes: minutes)))
+        }
+        await h.coordinator.waitUntilIdle()
+        #expect(h.poster.posted.isEmpty)
+
+        // B's own circle fires for B.
+        for (minutes, state) in [(3.0, RegionState.outside), (4, .inside)] {
+            h.coordinator.regionEvent(
+                .init(identifier: shopB, state: state, date: reminderNow.adding(minutes: minutes)))
+        }
+        await h.coordinator.waitUntilIdle()
+        #expect(h.poster.posted.map(\.accountID) == [Self.accountB])
+    }
+
+    @Test("A circle of an earlier build fires once more for the account that watched it, never for another")
+    func unownedCircles() async {
+        let unowned = WatchedRegion.identifier(for: "arrive-shop")
+        for watchedBefore in [true, false] {
+            let h = harness(twoPlaces, position: nil)
+            let firings = InMemoryLocationFiringStore()
+            if watchedBefore { firings.save(LocationFiringLog(states: ["arrive-shop": .outside])) }
+            h.coordinator.regionEvent(.init(identifier: unowned, state: .inside, date: reminderNow))
+            h.coordinator.follow(account(Self.accountA, h, firings: firings))
+            await h.coordinator.waitUntilIdle()
+            #expect(h.poster.posted.count == (watchedBefore ? 1 : 0))
+            // Its circles name the account now: a late report without one is nobody's.
+            firings.save(LocationFiringLog(states: ["arrive-shop": .outside]))
+            h.coordinator.regionEvent(
+                .init(identifier: unowned, state: .inside, date: reminderNow.adding(minutes: 90)))
+            await h.coordinator.waitUntilIdle()
+            #expect(h.poster.posted.count == (watchedBefore ? 1 : 0))
+        }
+    }
+
+    @Test("Replacing an earlier build's circle keeps the side last seen when the position is unknown")
+    func unownedCircleKeepsItsSide() async throws {
+        let h = harness(twoPlaces, position: nil)
+        let region = try #require(LocationReminderSelection.armed(twoPlaces).first { $0.reminderID == "arrive-shop" })
+        await h.monitor.add([.init(region: region.monitored, assumed: nil)])
+        let firings = InMemoryLocationFiringStore()
+        firings.save(LocationFiringLog(states: ["arrive-shop": .outside, "leave-home": .inside]))
+        h.coordinator.follow(account(Self.accountA, h, firings: firings))
+        await h.coordinator.waitUntilIdle()
+        #expect(!h.monitor.identifiers.contains(region.identifier))
+        #expect(firings.load().states == ["arrive-shop": .outside], "leave-home had no circle")
+    }
+
+    @Test("Done used just before a switch writes to neither account", .timeLimit(.minutes(1)))
+    func doneAcrossSwitch() async {
+        let h = harness(twoPlaces)
+        let gate = WriteGate()
+        let held = FailingWritesRepository(
+            base: h.repository, afterRead: { _ in await gate.pass() }, fails: { _ in false })
+        let b = FixtureRepository(tasks: twoPlaces.tasks, reminders: twoPlaces.reminders, now: { reminderNow })
+        h.coordinator.follow(account(Self.accountA, h, repository: held))
+        await h.coordinator.waitUntilIdle()
+        let done = Task {
+            await h.coordinator.perform(.done, reminderID: "arrive-shop", taskID: "shop", accountID: Self.accountA)
+        }
+        await gate.reached()
+        h.coordinator.pause()
+        h.coordinator.follow(account(Self.accountB, h, repository: b))
+        await gate.open()
+        #expect(await done.value == .notFound)
+        #expect(await h.repository.task("shop")?.isCompleted == false)
+        #expect(await b.task("shop")?.isCompleted == false)
     }
 
     @Test("Without an open account the actions do nothing")

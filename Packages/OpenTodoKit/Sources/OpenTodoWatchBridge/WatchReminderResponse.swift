@@ -110,7 +110,7 @@ public enum WatchReminderResponse: Hashable, Sendable {
     }
 
     /// The account a notification names (``accountIDKey``); `nil` for an older notification
-    /// without an owner. The Watch delegate drops unowned location responses.
+    /// without an owner. The Watch delegate drops unowned responses.
     public static func accountKey(fromUserInfo userInfo: [AnyHashable: Any]) -> String? {
         guard let key = userInfo[accountIDKey] as? String, !key.isEmpty else { return nil }
         return key
@@ -121,17 +121,9 @@ public enum WatchReminderResponse: Hashable, Sendable {
     ///
     /// A task ID is only unique within its account, and a notification can outlive the
     /// account that scheduled it (it is still on the Watch after the iPhone switched).
-    /// - **Complete** writes: only for a notification that names the very account whose
-    ///   Today the Watch shows. One that names none is never completed.
-    /// - **Open** only shows a row of the Today list: for the named account when it is the
-    ///   one shown; a notification that names none follows the iPhone's rule for it (the
-    ///   open account's, as its notifications are removed when the account changes), but
-    ///   never while the Watch does not know which account is open.
+    /// Legacy notifications without an account cannot identify a task safely.
     public func isAllowed(notificationAccount: String?, phoneAccount: WatchPhoneAccount) -> Bool {
-        guard case let .account(open) = phoneAccount else { return false }
-        switch self {
-        case .complete: return notificationAccount == open
-        case .open: return notificationAccount.map { $0 == open } ?? true
-        }
+        guard case let .account(open) = phoneAccount, !open.isEmpty else { return false }
+        return notificationAccount == open
     }
 }

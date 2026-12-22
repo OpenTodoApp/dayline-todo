@@ -761,12 +761,12 @@ struct OpenRequestTests {
     @Test("Only the latest request waits, and only one window takes it")
     func pending() {
         var requests = PendingOpenRequests()
-        #expect(requests.take() == nil)
+        #expect(requests.take(for: .fixtures) == nil)
         requests.request(.today)
-        requests.request(.task("t"))
+        requests.request(.task("t"), owner: .fixtures)
         #expect(requests.count == 2)
-        #expect(requests.take() == .task("t"))
-        #expect(requests.take() == nil)
+        #expect(requests.take(for: .fixtures) == .task("t"))
+        #expect(requests.take(for: .fixtures) == nil)
     }
 
     @Test("iPhone: Today and Inbox open at the top of their tab; a task is pushed onto the selected tab once")

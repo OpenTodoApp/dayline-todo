@@ -295,6 +295,7 @@ for p in "${platforms[@]}"; do
             verify_args+=(--complication-entitlements "$work/$p-complication.entitlements.plist")
         fi
     else
+        bash scripts/release/check-mac-frameworks.sh "$app" || fail "[$p] the app cannot load SQLCipher"
         plugins="$app/Contents/PlugIns"
     fi
     # The widget and Share extensions (WP-51); verify_archive.py reports one that is missing.

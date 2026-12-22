@@ -107,7 +107,9 @@ struct QuickAddImmediateSaveTests {
         }
         let model = QuickAddModel(
             repository: repository, projects: lists.projects, store: store,
-            parsing: parsing ?? LocalFirstQuickAddParser(local: local, server: remote, timeout: .seconds(3_600)),
+            parsing: parsing
+                ?? LocalFirstQuickAddParser(
+                    local: local, server: remote, timeout: .seconds(3_600), mode: { .automatic }),
             recognitionEnabled: recognitionEnabled,
             // Typing never pauses long enough in these tests.
             parseDelay: .seconds(3_600), calendar: Fixtures.referenceCalendar, now: now)
@@ -318,7 +320,7 @@ struct QuickAddImmediateSaveTests {
                 QuickAddParseAnswer(
                     title: "Anna 8Uhr anrufen", fields: .init(due: .allDay(Self.day("2026-03-12"))),
                     chips: [.init(kind: "due", text: "morgen", start: 5, end: 11)])
-            })
+            }, mode: { .automatic })
         let (model, run) = makeModel(parsing: parser)
         defer { run.cancel() }
         model.title = line

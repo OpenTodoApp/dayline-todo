@@ -1,0 +1,883 @@
+#if DEBUG && canImport(CryptoKit) && canImport(CommonCrypto)
+import CryptoKit
+import Foundation
+import GRDB
+import OpenTodoAPI
+import OpenTodoCredentials
+import OpenTodoModel
+@testable import OpenTodoPersistence
+import OpenTodoRepository
+import OpenTodoSync
+import Testing
+@testable import OpenTodoFeatures
+
+/// The Debug integration of encrypted accounts (issue #81): the session transport on the
+/// account's own database. Synthetic key record and recovery key from the transport tests;
+/// no real secret.
+@Suite("Encrypted account session")
+struct EncryptedAccountSessionTests {
+    private let owner = AccountID(rawValue: "home")
+    private let recovery = UnlockSecret.recovery(
+        "QCAY-FA4E-QWDI-PCEJ-RKFY-ZDMO-R6IJ-DEUT-SSKZ-NF4Y-TGNJ-XHE5-T2PQ-QLMG")
+    private let recoveryText = "QCAY-FA4E-QWDI-PCEJ-RKFY-ZDMO-R6IJ-DEUT-SSKZ-NF4Y-TGNJ-XHE5-T2PQ-QLMG"
+    static let encrypted = #"{"user":{"id":"u"},"encryption":{"enabled":true,"keyVersion":2}}"#
+    static let ordinary = #"{"user":{"id":"u"},"encryption":{"enabled":false}}"#
+    private let wire = ScriptedTransport()
+    private let credentials = InMemoryCredentialStore()
+
+    private var client: OpenTodoClient {
+        get throws {
+            let config = try #require(ServerConfiguration(baseURL: liveServer.url))
+            return OpenTodoClient(
+                server: config, transport: wire, auth: OpenTodoTokenAuth(token: .init(liveToken)),
+                environment: testEnvironment)
+        }
+    }
+
+    private func account(userID: String? = "u") -> StoredAccount {
+        StoredAccount(
+            id: owner, account: SignedInAccount(server: liveServer, connectionMode: .tunnelOnly, userID: userID),
+            signedInAt: Date())
+    }
+
+    @Test("The Debug opener keeps a separate local key across close and protects pending edits on disk")
+    @MainActor
+    func sealedReopen() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appendingPathComponent("store.sqlite")
+        func open() throws -> OpenedRepository {
+            try OpenedRepository.encrypted(
+                databaseAt: url, account: account(), client: client, credentials: credentials,
+                prompt: SharedDisclosurePrompt())
+        }
+        let first = try open()
+        let title = "Synthetic unsent edit " + UUID().uuidString
+        let task = TaskItem(id: .generate(), title: title, createdAt: Date())
+        _ = try await first.repository.perform(.create(id: .generate(), task: task))
+        await first.close?()
+        #expect(try credentials.credential(.contentKey, for: owner) == nil)
+        #expect(try credentials.credential(.databaseKey, for: owner) != nil)
+        #expect(try Data(contentsOf: url).range(of: Data(title.utf8)) == nil)
+        let second = try open()
+        var iterator = second.repository.task(task.id).makeAsyncIterator()
+        let result = await iterator.next()
+        #expect(result??.title == title)
+        await second.close?()
+        try credentials.removeAll(for: owner)
+        let saved = try Data(contentsOf: url)
+        #expect(throws: DatabaseUnavailable(.openFailed)) { try open() }
+        #expect(try Data(contentsOf: url) == saved)
+        #expect(try credentials.credential(.databaseKey, for: owner) == nil)
+    }
+
+    @Test("The account opener requires both opt-ins, the selected file and the bound user")
+    @MainActor
+    func legacySelection() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let folder = directory.appendingPathComponent(owner.rawValue)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = folder.appendingPathComponent("store.sqlite")
+        let title = "Synthetic offline edit " + UUID().uuidString
+        let task = TaskItem(id: .generate(), title: title, createdAt: Date())
+        func seed() async throws {
+            let queue = try DatabaseQueue(path: url.path)
+            let store = try SQLiteLocalStore(writer: queue, faultInjector: nil)
+            try await store.write { tx in
+                try tx.setSyncMetadata(Data("u".utf8), for: "account_user_id")
+                try tx.setSyncMetadata(Data([1]), for: "requires_encrypted_sync")
+            }
+            let (repository, _) = try openSession(store)
+            _ = try await repository.perform(.create(id: .generate(), task: task))
+            try queue.close()
+        }
+        try await seed()
+        let bytes = try Data(contentsOf: url)
+        let digest = CryptoKit.SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
+        let enabled = EncryptedSessionOptIn.argument
+        let flag = "--seal-legacy-test-database=home:" + digest
+        func open(_ args: [String], user: String? = "u") throws -> OpenedRepository {
+            try OpenedRepository.encrypted(
+                databaseAt: url, account: account(userID: user), client: client, credentials: credentials,
+                prompt: SharedDisclosurePrompt(), arguments: args)
+        }
+        for args in [
+            [enabled], [flag], [enabled, flag, flag], [enabled, flag + "a"],
+            [enabled, "--seal-legacy-test-database=other:" + digest],
+        ] {
+            #expect(throws: (any Error).self) { try open(args) }
+        }
+        #expect(throws: (any Error).self) { try open([enabled, flag], user: nil) }
+        #expect(throws: (any Error).self) { try open([enabled, flag], user: "other") }
+        #expect(try credentials.credential(.databaseKey, for: owner) == nil)
+        #expect(try Data(contentsOf: url) == bytes)
+        let converted = try open([enabled, flag])
+        await converted.close?()
+        #expect(try Data(contentsOf: url).range(of: Data(title.utf8)) == nil)
+        let reopened = try open([enabled])
+        var iterator = reopened.repository.task(task.id).makeAsyncIterator()
+        let result = await iterator.next()
+        #expect(result??.title == title)
+        await reopened.close?()
+    }
+
+    /// The account's repository and session transport on `store`, as the Debug opener makes them.
+    private func openSession(
+        _ store: any LocalStore, userID: String? = "u", profile: String = Self.encrypted,
+        stored: StoredAccount? = nil
+    ) throws -> (LiveRepository, EncryptedSessionTransport) {
+        wire.on("/api/v1/health", Answer.health())
+        wire.on("/api/v1/me", Answer.json(200, profile))
+        wire.on(
+            "/api/v1/encryption/keys",
+            Answer.json(
+                200,
+                """
+                {"keys":{"version":2,"kdf":1,"iterations":600000,"salt":"EBESExQVFhcYGRobHB0eHw",
+                "wrappedByPassphrase":"jXCLEQv9tWytDNF5q8chmKuRFrlJooWCDwHCRApYsdC2hfTS2-wQDg",
+                "wrappedByRecovery":"LCFihcp0aqAZBq7Cl9C3ZQbzk03iDPjbEPS6-nUmlKdywd1DzgriFw"}}
+                """))
+        wire.on("/api/v1/sync", Answer.json(200, #"{"applied":0,"cursor":5,"serverTime":100,"ops":[]}"#))
+        let client = try self.client
+        let account = stored ?? self.account(userID: userID)
+        var made: EncryptedSessionTransport?
+        let repository = try LiveRepository.accountBound(
+            store: store, accountID: account.id.rawValue, client: client,
+            userID: userID.map { UserID($0) }, options: LiveRepository.Options(autoSync: false)
+        ) { database in
+            let gate = try EncryptedSessionTransport(
+                account: account, client: client, credentials: credentials, database: database)
+            made = gate
+            return gate
+        }
+        return (repository, try #require(made))
+    }
+
+    private func recordedUser(_ store: any LocalStore) async throws -> String? {
+        try await store.read { tx in
+            try tx.syncMetadata("account_user_id").map { String(decoding: $0, as: UTF8.self) }
+        }
+    }
+
+    /// A store with one planned private title change, as the sync planner leaves it.
+    private func plannedStore(user: String? = "u") async throws -> (SQLiteLocalStore, SyncRequest) {
+        let op = SyncOp(
+            id: "op-title", entity: "task", entityId: "t1", field: "title",
+            value: .string("Private dentist visit"), ts: 1, device: "d")
+        let request = SyncRequest(device: "d", cursor: 9, ops: [op])
+        let store = try SQLiteLocalStore.inMemory()
+        try await store.write { tx in
+            try tx.setSyncCheckpoint(SyncCheckpoint(deviceID: "d", cursor: 9))
+            if let user { try tx.setSyncMetadata(Data(user.utf8), for: "account_user_id") }
+            try tx.writeFieldRegister(
+                FieldRegister(
+                    entity: .task("t1"), field: "project_id", value: try JSONEncoder().encode(JSONValue.null), ts: 1,
+                    device: "d"))
+            _ = try tx.insertPendingOp(
+                PendingOp(
+                    id: OpID(op.id), entity: .task("t1"), field: op.field, value: try JSONEncoder().encode(op.value),
+                    ts: op.ts, device: op.device, createdAt: Date()))
+            try tx.markOpsSent([OpID(op.id)])
+        }
+        return (store, request)
+    }
+
+    // MARK: - Bootstrap and initial sync
+
+    @Test("A locked encrypted account sends, pulls and writes nothing; the first sync after unlock binds and pulls")
+    func bootstrap() async throws {
+        let store = try SQLiteLocalStore.inMemory()
+        let (repository, gate) = try openSession(store)
+        #expect(gate.currentStatus == .verifying)
+
+        let locked = await repository.syncEngine.sync()
+        #expect(locked.outcome == .credentialsUnavailable)
+        #expect(gate.currentStatus == .locked)
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+        #expect(try await recordedUser(store) == nil, "Nothing is written before the account is unlocked")
+        #expect(try await store.syncCheckpoint().cursor == 0)
+
+        let unlocking = try #require(gate.unlocking)
+        try await unlocking.unlock(recovery)
+        await gate.unlockSaved()
+        #expect(gate.currentStatus == .verifying)
+
+        let first = await repository.syncEngine.sync()
+        #expect(first.outcome == .completed)
+        #expect(gate.currentStatus == .unlocked)
+        #expect(wire.requests(to: "/api/v1/sync").count == 1)
+        #expect(try await recordedUser(store) == "u")
+        #expect(try await store.syncCheckpoint().cursor == 5)
+    }
+
+    @Test("A database bound to another user is never rebound and never syncs")
+    func identityConflict() async throws {
+        let (store, request) = try await plannedStore(user: "someone-else")
+        let (_, gate) = try openSession(store)
+        try await #require(gate.unlocking).unlock(recovery)
+        await #expect(throws: EncryptedSessionTransport.Failure.blocked(.identityConflict)) {
+            _ = try await gate.exchange(request)
+        }
+        #expect(try await recordedUser(store) == "someone-else")
+        #expect(gate.currentStatus == .blocked(.identityConflict))
+        // Sticky: the same session never tries again.
+        await #expect(throws: EncryptedSessionTransport.Failure.blocked(.identityConflict)) {
+            _ = try await gate.exchange(request)
+        }
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+        #expect(try await store.pendingOps(.all, limit: nil).count == 1)
+    }
+
+    @Test("Subsequent syncs keep the session's transport and send ciphertext only")
+    func sameTransport() async throws {
+        let (store, request) = try await plannedStore()
+        let (_, gate) = try openSession(store)
+        let unlocking = try #require(gate.unlocking)
+        try await unlocking.unlock(recovery)
+        wire.on("/api/v1/sync", Answer.json(200, #"{"applied":1,"cursor":10,"serverTime":100,"ops":[]}"#))
+        for _ in 0..<2 { _ = try await gate.exchange(request) }
+        #expect(gate.unlocking === unlocking)
+        let sent = wire.requests(to: "/api/v1/sync")
+        #expect(sent.count == 2)
+        for body in sent.compactMap(\.body).map({ String(decoding: $0, as: UTF8.self) }) {
+            #expect(body.contains("enc:v1:"))
+            #expect(!body.contains("Private dentist visit"))
+        }
+    }
+
+    @Test("An unconfirmed change pauses transfer without locking or sending, then a valid retry clears it")
+    func pausedTransfer() async throws {
+        let (store, request) = try await plannedStore()
+        let (_, gate) = try openSession(store)
+        let unlocking = try #require(gate.unlocking)
+        try await unlocking.unlock(recovery)
+        var stale = request
+        stale.ops[0].value = .string("An edit made after planning")
+        await #expect(throws: EncryptedExchange.Failure.unresolvedScope) {
+            _ = try await gate.exchange(stale)
+        }
+        #expect(gate.currentStatus == .transferPaused(.unconfirmedScope))
+        #expect(AccountContentExposure.restricted.showsAccountContent(at: gate.currentStatus))
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+        #expect(try await store.pendingOps(.all, limit: nil).count == 1)
+        _ = try await gate.exchange(request)
+        #expect(gate.currentStatus == .unlocked)
+    }
+
+    @Test("A missing, stale or oversized correction preserves every operation", arguments: ["none", "stale", "large"])
+    func unsafeCorrection(_ kind: String) async throws {
+        let store = try SQLiteLocalStore.inMemory()
+        let (repository, gate) = try openSession(store)
+        try await #require(gate.unlocking).unlock(recovery)
+        let huge = String(repeating: "abcde", count: 11_000)
+        let task = TaskItem(id: "t1", title: "Test", notes: huge, createdAt: Date())
+        try await repository.perform(.create(id: .generate(), task: task))
+        if kind != "none" {
+            let replacement = kind == "large" ? huge + "!" : "corrected"
+            let changes = TaskChanges(notes: .init(old: huge, new: replacement))
+            try await repository.perform(.update(id: .generate(), taskID: task.id, changes: changes))
+            if kind == "stale" {
+                try await store.write { tx in try tx.upsertTask(task) }
+            }
+        }
+        let before = try await store.pendingOps(.all, limit: nil).map(\.id)
+        let report = await repository.syncEngine.sync()
+        #expect(report.outcome == .transferPaused)
+        #expect(report.opsSent == 0)
+        #expect(report.opsAcknowledged == 0)
+        #expect(gate.currentStatus == .transferPaused(.valueTooLarge))
+        #expect(gate.reviewableEdit == nil, "A new task has no confirmed field to restore")
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+        #expect(try await store.pendingOps(.all, limit: nil).map(\.id) == before)
+    }
+
+    @MainActor
+    @Test("Review reveals the task only on demand and a retry or sign-out invalidates the old decision")
+    func reviewDiscard() async throws {
+        let fixture = AccountFixture()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        let manager = fixture.manager()
+        let stored = manager.store(signInResult(access: nil, userID: "u")).account
+        let store = try SQLiteLocalStore.inMemory()
+        let (repository, gate) = try openSession(store, stored: stored)
+        let session = AccountSession(
+            manager: manager,
+            signInService: LiveSignInService(
+                transport: fixture.transport, presenter: fixture.presenter, environment: testEnvironment),
+            transport: PausableTransport(fixture.transport), defaultServer: liveHost, contentExposure: .restricted,
+            openRepository: { _, _, _ in
+                var opened = OpenedRepository(repository: repository, close: { await gate.close() })
+                opened.encryptedSession = gate
+                return opened
+            })
+        let task = TaskItem(
+            id: "t1", title: "Personal task", notes: "Before", createdAt: Date(timeIntervalSince1970: 1))
+        try await store.write { tx in
+            try tx.setSyncMetadata(Data("[]".utf8), for: "shared_projects")
+            try tx.upsertTask(task)
+            let fields: [String: JSONValue] = [
+                "project_id": .null, "title": .string(task.title), "description": .string("Before"),
+            ]
+            for (name, value) in fields {
+                try tx.writeFieldRegister(
+                    FieldRegister(
+                        entity: .task(task.id), field: name, value: try JSONEncoder().encode(value),
+                        ts: 1, device: "remote"))
+            }
+        }
+        try await #require(gate.unlocking).unlock(recovery)
+        let huge = String(repeating: "abcde", count: 11_000)
+        let command = Command.update(
+            id: .generate(), taskID: task.id, changes: .init(notes: .init(old: "Before", new: huge)))
+        try await repository.perform(command)
+        let pause = await repository.syncEngine.sync()
+        try #require(pause.outcome == .transferPaused)
+        try #require(await eventually { session.blockedEditID != nil })
+        let id = try #require(session.blockedEditID)
+        let old = try #require(await session.reviewBlockedEdit(id))
+        #expect(old.title == task.title && !old.isTitle)
+        #expect(!old.isRevokedShared)
+        #expect(old.preview == String(huge.prefix(512)) + "…")
+        #expect(!String(reflecting: old).contains(task.title))
+        #expect(!String(reflecting: old).contains("abcde"))
+        #expect(try await store.task(task.id)?.notes == huge)
+        _ = await repository.syncEngine.sync()
+        try #require(await eventually { session.blockedEditID != nil && session.blockedEditID != id })
+        let refused = await session.discardBlockedEdit(old)
+        #expect(!refused)
+        #expect(try await store.task(task.id)?.notes == huge)
+        let latest = try #require(session.blockedEditID)
+        let review = try #require(await session.reviewBlockedEdit(latest))
+        #expect(await session.discardBlockedEdit(review))
+        #expect(try await store.task(task.id)?.notes == "Before")
+        #expect(session.blockedEditID == nil)
+        let next = command.withID(.generate())
+        try await repository.perform(next)
+        _ = await repository.syncEngine.sync()
+        try #require(await eventually { session.blockedEditID != nil })
+        let finalID = try #require(session.blockedEditID)
+        let beforeClose = try #require(await session.reviewBlockedEdit(finalID))
+        session.gate.requestSignOut(unsentChangeCount: 1)
+        session.gate.confirmSignOut()
+        #expect(session.blockedEditID == nil)
+        let discarded = await session.discardBlockedEdit(beforeClose)
+        #expect(!discarded)
+        #expect(try await store.task(task.id)?.notes == huge)
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+        #expect(await eventually { !session.isInTransition })
+    }
+
+    @Test("An unreadable reply covers the account and cannot settle or replay a partial page")
+    func invalidReply() async throws {
+        let (store, _) = try await plannedStore()
+        let (repository, gate) = try openSession(store)
+        try await #require(gate.unlocking).unlock(recovery)
+        wire.on(
+            "/api/v1/sync",
+            Answer.json(
+                200,
+                """
+                {"applied":1,"cursor":10,"serverTime":100,"ops":[
+                {"id":"bad","entity":"task","entityId":"t1","field":"title","value":"enc:v1:bad","device":"d","ts":2}]}
+                """))
+        let report = await repository.syncEngine.sync()
+        #expect(report.outcome == .transferPaused)
+        #expect(report.opsSent == 1)
+        #expect(report.opsAcknowledged == 0)
+        #expect(gate.currentStatus == .transferPaused(.invalidResponse))
+        #expect(!AccountContentExposure.restricted.showsAccountContent(at: gate.currentStatus))
+        #expect(try await store.pendingOps(.all, limit: nil).count == 1)
+        #expect(try await store.read { try $0.syncCheckpoint().cursor } == 9)
+    }
+
+    // MARK: - Ordinary accounts
+
+    @Test("An ordinary account syncs as before, with no key, no unlock and no binding by the session")
+    func ordinarySession() async throws {
+        let store = try SQLiteLocalStore.inMemory()
+        let (repository, gate) = try openSession(store, profile: Self.ordinary)
+        let report = await repository.syncEngine.sync()
+        #expect(report.outcome == .completed)
+        #expect(gate.currentStatus == .ordinary)
+        #expect(wire.requests(to: "/api/v1/sync").count == 1)
+        #expect(wire.requests(to: "/api/v1/encryption/keys").isEmpty)
+        #expect(credentials.itemCount == 0)
+        #expect(try await recordedUser(store) == nil)
+    }
+
+    @Test("An account stored without its user ID syncs while ordinary and is blocked once encrypted")
+    func unknownUser() async throws {
+        let (ordinaryStore, request) = try await plannedStore(user: nil)
+        let (_, ordinary) = try openSession(ordinaryStore, userID: nil, profile: Self.ordinary)
+        #expect(ordinary.unlocking == nil)
+        _ = try await ordinary.exchange(request)
+        #expect(wire.requests(to: "/api/v1/sync").count == 1)
+
+        wire.on("/api/v1/me", Answer.json(200, Self.encrypted))
+        await #expect(throws: EncryptedSessionTransport.Failure.blocked(.unknownUser)) {
+            _ = try await ordinary.exchange(request)
+        }
+        await #expect(throws: EncryptedSessionTransport.Failure.blocked(.unknownUser)) {
+            _ = try await ordinary.exchange(request)
+        }
+        let (store, _) = try await plannedStore(user: nil)
+        let (_, fresh) = try openSession(store, userID: nil, profile: Self.encrypted)
+        await #expect(throws: EncryptedSessionTransport.Failure.blocked(.unknownUser)) {
+            _ = try await fresh.exchange(request)
+        }
+        #expect(fresh.currentStatus == .blocked(.unknownUser))
+        #expect(wire.requests(to: "/api/v1/sync").count == 1)
+    }
+
+    @Test(
+        "The account session refreshes sharing before a queued edit and reports changes lost to revocation",
+        arguments: [false, true])
+    func revokedWhileOffline(_ revoked: Bool) async throws {
+        let database = try SQLiteLocalStore.inMemory()
+        let (repository, session) = try openSession(database)
+        let account = session.intentAccount
+        let title = "Offline title"
+        try await database.write { tx in
+            try tx.setSyncCheckpoint(SyncCheckpoint(deviceID: "d", cursor: 9))
+            try tx.setSyncMetadata(Data("u".utf8), for: "account_user_id")
+            try tx.setSyncMetadata(JSONCoding.encode(["s"]), for: "shared_projects")
+            let membership = ProjectMembership(projectID: "s", role: .editor, ownerID: "creator")
+            try tx.setSyncMetadata(JSONCoding.encode([membership]), for: "memberships")
+            try tx.writeFieldRegister(
+                FieldRegister(
+                    entity: .task("t1"), field: "project_id", value: JSONCoding.encode("s"), ts: 1, device: "d"))
+            let date = Date()
+            let edits = try tx.enqueue(
+                [LocalOp(entity: .task("t1"), field: "title", value: JSONCoding.encode(title))],
+                commandID: "shared-edit", now: date)
+            try SharedIntentLedger.record(edits.map(\.id), in: "s", origin: .shared, account: account, at: date, tx: tx)
+        }
+        try await #require(session.unlocking).unlock(recovery)
+        let memberships = revoked ? "[]" : #"[{"projectId":"s","role":"editor","ownerId":"creator"}]"#
+        wire.on(
+            "/api/v1/sync",
+            Answer.json(200, #"{"applied":0,"cursor":10,"serverTime":100,"ops":[],"memberships":\#(memberships)}"#),
+            Answer.json(200, #"{"applied":1,"cursor":11,"serverTime":100,"ops":[]}"#))
+        let report = await repository.syncEngine.sync()
+        let sent = wire.requests(to: "/api/v1/sync")
+        let first = try #require(sent.first?.body)
+        let initial = try #require(JSONSerialization.jsonObject(with: first) as? [String: Any])
+        #expect((initial["ops"] as? [Any])?.isEmpty == true)
+        #expect(!String(decoding: first, as: UTF8.self).contains(title))
+        #expect(report.opsSent == (revoked ? 0 : 1))
+        #expect(sent.count == (revoked ? 1 : 2))
+        #expect(try await database.read { try PurgedUnsentChanges.count($0) } == (revoked ? 1 : 0))
+        #expect(try await database.pendingOps(.all, limit: nil).isEmpty)
+        #expect(try await database.read { try $0.syncMetadata(SharedIntentLedger.key) } == nil)
+    }
+
+    @Test("Offline shared notes can be discarded only while the same unlocked session holds the review")
+    func downgradedNotes() async throws {
+        let database = try SQLiteLocalStore.inMemory()
+        let (repository, session) = try openSession(database)
+        let account = session.intentAccount
+        let text = "Local draft unavailable to the owner"
+        try await database.write { tx in
+            try tx.setSyncCheckpoint(SyncCheckpoint(deviceID: "d", cursor: 9))
+            try tx.setSyncMetadata(Data("u".utf8), for: "account_user_id")
+            try tx.setSyncMetadata(JSONCoding.encode(["s"]), for: "shared_projects")
+            let membership = ProjectMembership(projectID: "s", role: .editor, ownerID: "creator")
+            try tx.setSyncMetadata(JSONCoding.encode([membership]), for: "memberships")
+            let task = TaskItem(
+                id: "t1", title: "Shared", notes: text, projectID: "s", createdAt: Date(timeIntervalSince1970: 1))
+            try tx.upsertTask(task)
+            let fields: [String: JSONValue] = [
+                "project_id": .string("s"), "title": .string(task.title), "description": .null,
+                "created_at": .number(1000),
+            ]
+            for (name, value) in fields {
+                try tx.writeFieldRegister(
+                    FieldRegister(
+                        entity: .task(task.id), field: name, value: try JSONEncoder().encode(value),
+                        ts: 1, device: "remote"))
+            }
+            let date = Date()
+            let edits = try tx.enqueue(
+                [LocalOp(entity: .task(task.id), field: "description", value: JSONCoding.encode(text))],
+                commandID: "notes", now: date)
+            try SharedIntentLedger.record(edits.map(\.id), in: "s", origin: .shared, account: account, at: date, tx: tx)
+        }
+        let transport = try #require(session.unlocking)
+        try await transport.unlock(recovery)
+        wire.on(
+            "/api/v1/sync",
+            Answer.json(
+                200,
+                """
+                {"applied":0,"cursor":10,"serverTime":100,"ops":[],
+                "memberships":[{"projectId":"s","role":"viewer","ownerId":"creator"}]}
+                """))
+        let report = await repository.syncEngine.sync()
+        try #require(report.opsSent == 0 && report.outcome == .transferPaused)
+        let first = try #require(session.reviewableEdit)
+        #expect(first.proposal.isRevokedShared && !first.proposal.isTitle)
+        try await transport.lock()
+        #expect(session.reviewableEdit == nil)
+        try await transport.unlock(recovery)
+        let stale = try await transport.discardBlockedEdit(first.id)
+        #expect(!stale)
+        #expect(try await database.task("t1")?.notes == text)
+        let retry = await repository.syncEngine.sync()
+        try #require(retry.opsSent == 0 && retry.outcome == .transferPaused)
+        let latest = try #require(session.reviewableEdit)
+        try #require(latest.id != first.id)
+        try #require(try await transport.discardBlockedEdit(latest.id))
+        #expect(try await database.task("t1")?.notes == nil)
+        #expect(try await database.task("t1")?.title == "Shared")
+        #expect(try await database.pendingOps(.all, limit: nil).isEmpty)
+        let sent = wire.requests(to: "/api/v1/sync")
+        #expect(sent.count == 2)
+        for request in sent {
+            let body = try #require(request.body)
+            let json = try #require(JSONSerialization.jsonObject(with: body) as? [String: Any])
+            #expect((json["ops"] as? [Any])?.isEmpty == true)
+            #expect(!String(decoding: body, as: UTF8.self).contains(text))
+        }
+    }
+
+    // MARK: - No fallback to plaintext
+
+    @Test("The account screen stays covered until a verified session can show content")
+    func hiddenBeforeUnlock() {
+        let hidden: [EncryptedSessionStatus?] = [
+            nil, .verifying, .locked, .blocked(.closed), .blocked(.wrongAccount),
+            .blocked(.identityConflict), .blocked(.encryptionChanged), .blocked(.unknownUser),
+        ]
+        for state in hidden {
+            #expect(!AccountContentExposure.restricted.showsAccountContent(at: state))
+            #expect(AccountContentExposure.allowed.showsAccountContent(at: state))
+        }
+        #expect(AccountContentExposure.restricted.showsAccountContent(at: .ordinary))
+        #expect(AccountContentExposure.restricted.showsAccountContent(at: .unlocked))
+    }
+
+    @Test("A persisted encrypted login rejects a downgraded profile even before the first exchange")
+    func firstExchangeDowngrade() async throws {
+        let (store, request) = try await plannedStore()
+        var login = account()
+        login.account.encryptionEnabled = true
+        let (_, gate) = try openSession(store, profile: Self.ordinary, stored: login)
+        await #expect(throws: EncryptedSessionTransport.Failure.blocked(.encryptionChanged)) {
+            _ = try await gate.exchange(request)
+        }
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+        #expect(try await store.pendingOps(.all, limit: nil).count == 1)
+        #expect(try await store.syncCheckpoint().cursor == 9)
+    }
+
+    @Test("Once the session saw encryption, a profile without it never syncs in plaintext")
+    func noFallbackAfterEncryption() async throws {
+        let (store, request) = try await plannedStore()
+        let (_, gate) = try openSession(store)
+        await #expect(throws: EncryptedAccountTransport.Failure.locked) { _ = try await gate.exchange(request) }
+        for profile in [Self.ordinary, #"{"user":{"id":"u"}}"#] {
+            wire.on("/api/v1/me", Answer.json(200, profile))
+            await #expect(throws: EncryptedSessionTransport.Failure.blocked(.encryptionChanged)) {
+                _ = try await gate.exchange(request)
+            }
+        }
+        wire.on("/api/v1/me", Answer.json(200, Self.encrypted))
+        try await #require(gate.unlocking).unlock(recovery)
+        await #expect(throws: EncryptedSessionTransport.Failure.blocked(.encryptionChanged)) {
+            _ = try await gate.exchange(request)
+        }
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+        #expect(try await store.pendingOps(.all, limit: nil).count == 1)
+        #expect(try await store.syncCheckpoint().cursor == 9)
+    }
+
+    @Test("A new session cannot send queued personal edits in plaintext after losing the device key")
+    func noFallbackAfterReopening() async throws {
+        let (store, request) = try await plannedStore()
+        let (_, gate) = try openSession(store)
+        await #expect(throws: EncryptedAccountTransport.Failure.locked) { _ = try await gate.exchange(request) }
+        await gate.close()
+        let (_, reopened) = try openSession(store, profile: Self.ordinary)
+        await #expect(throws: EncryptedSessionTransport.Failure.blocked(.encryptionChanged)) {
+            _ = try await reopened.exchange(request)
+        }
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+        #expect(try await store.pendingOps(.all, limit: nil).count == 1)
+    }
+
+    @Test("A key stored on this device blocks plaintext sync even if this session never saw encryption")
+    func noFallbackWithStoredKey() async throws {
+        let (store, request) = try await plannedStore()
+        let (_, gate) = try openSession(store, profile: Self.ordinary)
+        try credentials.setCredential(StoredCredential(value: "synthetic"), .contentKey, for: owner)
+        await #expect(throws: EncryptedSessionTransport.Failure.blocked(.encryptionChanged)) {
+            _ = try await gate.exchange(request)
+        }
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+    }
+
+    // MARK: - Unknown or changed profile
+
+    @Test("An unknown profile sends nothing and keeps the changes; another user blocks the session")
+    func unknownOrChangedProfile() async throws {
+        let (store, request) = try await plannedStore()
+        let (_, gate) = try openSession(store)
+        try await #require(gate.unlocking).unlock(recovery)
+        let before = try await store.pendingOps(.all, limit: nil)
+
+        wire.on("/api/v1/me", Answer.json(200, #"{"user":{"id":"u"}}"#))
+        await #expect(throws: EncryptedSessionTransport.Failure.unverified) { _ = try await gate.exchange(request) }
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+        wire.on("/api/v1/me", Answer.json(200, #"{"user":{"name":"No ID"}}"#))
+        await #expect(throws: EncryptedSessionTransport.Failure.unverified) { _ = try await gate.exchange(request) }
+        wire.on("/api/v1/me", Answer.json(200, #"{"user":{"id":"u"},"encryption":{"enabled":true}}"#))
+        await #expect(throws: EncryptedSessionTransport.Failure.unverified) { _ = try await gate.exchange(request) }
+        wire.on("/api/v1/me", Answer.openTodoError(403, "forbidden"))
+        await #expect(throws: EncryptedSessionTransport.Failure.unverified) { _ = try await gate.exchange(request) }
+        #expect(gate.currentStatus == .verifying, "Not blocked: the next run asks again")
+
+        wire.on(
+            "/api/v1/me", Answer.json(200, #"{"user":{"id":"other"},"encryption":{"enabled":true,"keyVersion":2}}"#))
+        await #expect(throws: EncryptedSessionTransport.Failure.blocked(.wrongAccount)) {
+            _ = try await gate.exchange(request)
+        }
+        wire.on("/api/v1/me", Answer.json(200, Self.encrypted))
+        await #expect(throws: EncryptedSessionTransport.Failure.blocked(.wrongAccount)) {
+            _ = try await gate.exchange(request)
+        }
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+        #expect(try await store.pendingOps(.all, limit: nil) == before)
+        #expect(try await store.syncCheckpoint().cursor == 9)
+    }
+
+    @Test("A new key version locks the session again instead of sending with the old key")
+    func keyVersionChange() async throws {
+        let (store, request) = try await plannedStore()
+        let (_, gate) = try openSession(store)
+        try await #require(gate.unlocking).unlock(recovery)
+        wire.on("/api/v1/me", Answer.json(200, #"{"user":{"id":"u"},"encryption":{"enabled":true,"keyVersion":3}}"#))
+        await #expect(throws: EncryptedAccountTransport.Failure.profileChanged) { _ = try await gate.exchange(request) }
+        #expect(gate.currentStatus == .locked)
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+    }
+
+    // MARK: - Closing and cancellation
+
+    @Test("Closing ends exchanges and unlocks of the session and removes its key")
+    func closing() async throws {
+        let (store, request) = try await plannedStore()
+        let (_, gate) = try openSession(store)
+        let unlocking = try #require(gate.unlocking)
+        try await unlocking.unlock(recovery)
+        #expect(credentials.itemCount == 1)
+        let profileReads = wire.requests(to: "/api/v1/me").count
+        await gate.close()
+        #expect(credentials.itemCount == 0)
+        #expect(gate.currentStatus == .blocked(.closed))
+        await #expect(throws: EncryptedSessionTransport.Failure.blocked(.closed)) {
+            _ = try await gate.exchange(request)
+        }
+        await #expect(throws: EncryptedAccountTransport.Failure.locked) { try await unlocking.unlock(recovery) }
+        await gate.unlockSaved()
+        #expect(gate.currentStatus == .blocked(.closed))
+        #expect(wire.requests(to: "/api/v1/me").count == profileReads)
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+        #expect(credentials.itemCount == 0)
+    }
+
+    @Test("A cancelled exchange sends nothing")
+    func cancelledExchange() async throws {
+        let (store, request) = try await plannedStore()
+        let (_, gate) = try openSession(store)
+        let attempt = Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            return try await gate.exchange(request)
+        }
+        await #expect(throws: CancellationError.self) { _ = try await attempt.value }
+        #expect(wire.requests.isEmpty)
+        #expect(gate.currentStatus == .verifying)
+    }
+
+    @Test("A cancelled unlock stores no key and leaves the session locked")
+    @MainActor
+    func cancelledUnlock() async throws {
+        let (store, request) = try await plannedStore()
+        let (_, gate) = try openSession(store)
+        await #expect(throws: EncryptedAccountTransport.Failure.locked) { _ = try await gate.exchange(request) }
+        let model = AccountUnlockModel(
+            account: owner,
+            connection: EncryptedAccountUnlock(transport: { [owner] id in
+                id == owner ? gate.unlocking : nil
+            }))
+        model.choose(.recoveryKey)
+        model.recoveryKey = recoveryText
+        let submitting = Task { await model.submit() }
+        submitting.cancel()
+        await submitting.value
+        #expect(model.phase == .entering)
+        #expect(credentials.itemCount == 0)
+        #expect(gate.currentStatus == .locked)
+        await #expect(throws: EncryptedAccountTransport.Failure.locked) { _ = try await gate.exchange(request) }
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+    }
+
+    @Test("The opt-in is off unless the launch asks for it")
+    func optIn() {
+        #expect(!EncryptedSessionOptIn.isRequested(arguments: ["Dayline"]))
+        #expect(!EncryptedSessionOptIn.isRequested(arguments: ["Dayline", "--fixtures"]))
+        #expect(EncryptedSessionOptIn.isRequested(arguments: ["Dayline", "--encrypted-account-sessions"]))
+    }
+}
+
+/// The session side: content exposure, closing on sign-out, and the unlock model.
+@MainActor
+@Suite("Encrypted account session in AccountSession")
+struct EncryptedAccountSessionLifecycleTests {
+    let fixture = AccountFixture()
+
+    @MainActor
+    final class Closes {
+        var count = 0
+    }
+
+    private func session(
+        _ manager: AccountManager, exposure: AccountContentExposure = .allowed,
+        open: @escaping AccountSession.OpenRepository
+    ) -> AccountSession {
+        AccountSession(
+            manager: manager,
+            signInService: LiveSignInService(
+                transport: fixture.transport, presenter: fixture.presenter, environment: testEnvironment),
+            transport: PausableTransport(fixture.transport), defaultServer: liveHost, contentExposure: exposure,
+            openRepository: open)
+    }
+
+    private func cleanUp() { try? FileManager.default.removeItem(at: fixture.directory) }
+
+    @Test("Ordinary sessions keep content exposure allowed and offer no unlock")
+    func ordinaryExposure() {
+        defer { cleanUp() }
+        let manager = fixture.manager()
+        _ = manager.store(signInResult(access: nil))
+        let session = session(manager) { _, _, _ in
+            OpenedRepository(repository: FixtureRepository(projects: [], tasks: []))
+        }
+        #expect(session.contentExposure == .allowed)
+        #expect(session.encryptedSessionStatus == nil)
+        #expect(session.makeEncryptedUnlock() == nil)
+    }
+
+    @Test("Signing in again as an encrypted account changes the repository and privacy before publication")
+    func upgradedLogin() async throws {
+        defer { cleanUp() }
+        let manager = fixture.manager()
+        var login = signInResult(access: nil, userID: "u")
+        login.account.encryptionEnabled = false
+        let id = manager.store(login).account.id
+        var opened = [Bool]()
+        let session = session(manager) { account, _, _ in
+            opened.append(account.account.encryptionEnabled == true)
+            return OpenedRepository(repository: FixtureRepository(projects: [], tasks: []))
+        }
+        var published = [AccountContentExposure]()
+        session.onRepositoryChange = { [weak session] repository in
+            if repository != nil, let session { published.append(session.contentExposure) }
+        }
+        #expect(session.contentExposure == .allowed)
+        login.account.encryptionEnabled = true
+        session.gate.onSignedIn?(login)
+        #expect(await eventually { session.repository != nil && !session.isInTransition })
+        #expect(session.account?.id == id)
+        #expect(opened == [false, true])
+        #expect(published == [.restricted])
+        #expect(session.contentExposure == .restricted)
+        #expect(!session.contentExposure.showsAccountContent(at: nil))
+    }
+
+    @Test("An opt-in session is restricted for every account and state, also signed out")
+    func restrictedExposure() async {
+        defer { cleanUp() }
+        let manager = fixture.manager()
+        let session = session(manager, exposure: .restricted) { _, _, _ in
+            OpenedRepository(repository: FixtureRepository(projects: [], tasks: []))
+        }
+        #expect(session.contentExposure == .restricted)
+        session.gate.onSignedIn?(signInResult(access: nil))
+        #expect(await eventually { session.repository != nil })
+        #expect(session.contentExposure == .restricted)
+    }
+
+    @Test("Sign-out and another account close what was opened beside the repository, once")
+    func closeOnSignOutAndSwitch() async throws {
+        defer { cleanUp() }
+        let manager = fixture.manager()
+        _ = manager.store(signInResult(access: nil))
+        let closes = Closes()
+        let session = session(manager) { _, _, _ in
+            OpenedRepository(
+                repository: FixtureRepository(projects: [], tasks: []),
+                close: { await MainActor.run { closes.count += 1 } })
+        }
+        #expect(session.repository != nil)
+        session.gate.requestSignOut(unsentChangeCount: 0)
+        session.gate.confirmSignOut()
+        #expect(await eventually { closes.count == 1 && !session.isInTransition })
+
+        session.gate.onSignedIn?(signInResult(token: "ot_second-not-real", access: nil, userID: "user-2"))
+        #expect(await eventually { session.repository != nil && !session.isInTransition })
+        session.gate.onSignedIn?(signInResult(token: "ot_third-not-real", access: nil, userID: "user-3"))
+        #expect(await eventually { closes.count == 2 })
+        #expect(await staysTrue { closes.count == 2 })
+    }
+
+    @Test("A real encrypted session reports its status, unlocks through its own transport and closes at sign-out")
+    func encryptedSessionLifecycle() async throws {
+        defer { cleanUp() }
+        let manager = fixture.manager()
+        let stored = manager.store(signInResult(access: nil, userID: "u")).account
+        let wire = ScriptedTransport()
+        wire.on("/api/v1/health", Answer.health())
+        wire.on("/api/v1/me", Answer.json(200, EncryptedAccountSessionTests.encrypted))
+        let config = try #require(ServerConfiguration(baseURL: liveServer.url))
+        let client = OpenTodoClient(
+            server: config, transport: wire, auth: OpenTodoTokenAuth(token: .init(liveToken)),
+            environment: testEnvironment)
+        let credentials = fixture.credentials
+        var gates: [EncryptedSessionTransport] = []
+        let session = session(manager, exposure: .restricted) { account, _, _ in
+            var made: EncryptedSessionTransport?
+            let repository = try LiveRepository.accountBound(
+                store: try SQLiteLocalStore.inMemory(), accountID: account.id.rawValue, client: client,
+                userID: UserID("u"), options: LiveRepository.Options(autoSync: false)
+            ) { database in
+                let gate = try EncryptedSessionTransport(
+                    account: account, client: client, credentials: credentials, database: database)
+                made = gate
+                return gate
+            }
+            let gate = try #require(made)
+            gates.append(gate)
+            return OpenedRepository.encrypted(repository, gate: gate, client: client)
+        }
+        let gate = try #require(gates.first)
+        #expect(gate.owner == stored.id)
+        // The launch trigger may already have found the account locked; nothing was sent.
+        let status = try #require(session.encryptedSessionStatus)
+        #expect([.verifying, .locked].contains(status))
+        let model = try #require(session.makeEncryptedUnlock())
+        #expect(model.account == stored.id)
+        #expect(session.encryptedTransport(for: AccountID(rawValue: "another")) == nil)
+        #expect(session.encryptedTransport(for: stored.id) === gate.unlocking)
+
+        session.gate.requestSignOut(unsentChangeCount: 0)
+        session.gate.confirmSignOut()
+        #expect(session.encryptedSessionStatus == nil)
+        #expect(session.makeEncryptedUnlock() == nil)
+        #expect(await eventually { gate.currentStatus == .blocked(.closed) && !session.isInTransition })
+        #expect(session.encryptedTransport(for: stored.id) == nil)
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+    }
+}
+#endif

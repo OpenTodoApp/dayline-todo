@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import OpenTodoFeatures
+import OpenTodoModel
 import OpenTodoRepository
 #if os(iOS)
 import UIKit
@@ -16,12 +17,20 @@ import UIKit
 /// signed in" (WP-50) instead of storing a task where it would be lost. On fixture data it is the
 /// fixture repository the windows show. The rules are ``FollowedRepository``'s (tested in
 /// OpenTodoFeatures).
+///
+/// Privacy (issue #81): the account session's ``IntegrationPrivacy`` (``applyPrivacy(_:)``)
+/// decides what intents may name and change. Entity pickers list nothing and replies name
+/// no project or task unless the policy shows the account's lists; a shortcut that writes
+/// (``requireWrites(in:)``) is refused while the account is locked or its state unknown.
+/// ``IntegrationPrivacy/legacy`` (the default) keeps the 1.0 behavior.
 @Observable
 @MainActor
 final class QuickAddIntentBridge {
     static let shared = QuickAddIntentBridge()
 
     @ObservationIgnored private var target = FollowedRepository()
+    /// How often an open account's repository was closed or replaced by another account's.
+    @ObservationIgnored private var closings = 0
     /// Increases with every request to open Quick Add; windows observe it.
     private(set) var openRequestCount = 0
     @ObservationIgnored private var hasPendingOpenRequest = false
@@ -50,6 +59,31 @@ final class QuickAddIntentBridge {
     /// proof of an unlocked screen when available, especially just after locking.
     @ObservationIgnored var isDeviceLocked: @MainActor () -> Bool = QuickAddIntentBridge.isProtectedDataUnavailable
 
+    /// What intents may show and change (issue #81); the 1.0 behavior until the account
+    /// session connects a policy (`AppIntegrationPrivacy`). Read at every query and reply,
+    /// so a change applies to the next one.
+    @ObservationIgnored private(set) var privacy = IntegrationPrivacy.legacy
+
+    /// The account session's privacy policy for App Intents (issue #81).
+    func applyPrivacy(_ privacy: IntegrationPrivacy) {
+        self.privacy = privacy
+    }
+
+    /// Whether intents may list or name what `target` holds: its tasks and projects in
+    /// entity pickers, a title or project name in a reply (issue #81).
+    func showsContent(of target: IntentTarget) -> Bool {
+        target.isSame(as: intentTarget) && privacy.showsLists(for: target.owner)
+    }
+
+    /// Throws unless a shortcut may change `target`'s data now (issue #81): never while the
+    /// account is locked or its state unknown, and never for a target that is no longer the
+    /// open one. "Dayline can't open your tasks right now", as for data that can't be opened.
+    func requireWrites(in target: IntentTarget) throws {
+        guard target.isSame(as: intentTarget), privacy.allowsWrites(for: target.owner) else {
+            throw TaskIntentError.accountUnavailable
+        }
+    }
+
     /// An additional privacy check for entity pickers, independent of intent authentication.
     static func isProtectedDataUnavailable() -> Bool {
         #if os(iOS)
@@ -62,9 +96,17 @@ final class QuickAddIntentBridge {
     /// ``intentTarget`` once it is known whether there is one: the system starts the app for
     /// an intent, which then runs while the account's database is still opening. That is not
     /// "signed out".
+    ///
+    /// An intent never moves on to another account while it waits (issue #60): `nil` when the
+    /// account open at its start is not the open one any more, or when one opened and closed
+    /// meanwhile. An account whose database was still opening at the start is used.
     func readyTarget() async -> IntentTarget? {
+        let started = intentTarget?.owner
+        let closings = closings
         await waitForAccount?()
-        return intentTarget
+        guard let target = intentTarget else { return nil }
+        if let started { return target.owner == started ? target : nil }
+        return closings == self.closings ? target : nil
     }
 
     /// Queries may suspend while the database opens or the local copy is read. Do not
@@ -72,16 +114,18 @@ final class QuickAddIntentBridge {
     func visibleEntities<Entity: Sendable>(
         _ load: @MainActor (IntentTarget) async -> [Entity]
     ) async -> [Entity] {
-        guard !isDeviceLocked(), let target = await readyTarget(), !isDeviceLocked() else { return [] }
+        guard !isDeviceLocked(), let target = await readyTarget(), !isDeviceLocked(), showsContent(of: target)
+        else { return [] }
         let items = await load(target)
-        guard !isDeviceLocked(), target.isSame(as: intentTarget) else { return [] }
+        // The policy may have changed while the local copy was read (issue #81).
+        guard !isDeviceLocked(), target.isSame(as: intentTarget), showsContent(of: target) else { return [] }
         return items
     }
 
     /// Background Siri can run during the interval between locking and data protection.
     /// Keep spoken replies neutral on iOS unless Dayline itself is in the foreground.
     func mayNameProject(in target: IntentTarget) -> Bool {
-        guard target.isSame(as: intentTarget), !isDeviceLocked() else { return false }
+        guard target.isSame(as: intentTarget), !isDeviceLocked(), showsContent(of: target) else { return false }
         #if os(iOS)
         return UIApplication.shared.applicationState == .active
         #else
@@ -93,6 +137,7 @@ final class QuickAddIntentBridge {
     /// repository, or `nil` while signed out. `owner` is whose data it holds. Called by the
     /// app.
     func follow(_ repository: (any Repository)?, owner: RouteOwner = .fixtures) {
+        if let open = target.target, repository == nil || open.owner != owner { closings += 1 }
         target.follow(repository, owner: owner)
         onRepositoryChange?()
     }

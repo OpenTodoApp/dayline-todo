@@ -27,6 +27,9 @@ public final class AccountCoordinator {
         public private(set) var workspaces: [Workspace] = []
         public private(set) var status = RepositoryStatus()
         public fileprivate(set) var needsLogin: Bool
+        @ObservationIgnored var sampleCompletions: [CommandID: SampleCompletion] = [:]
+        /// Renames of sample tasks that can still be undone, oldest first.
+        @ObservationIgnored var sampleRenames: [SampleRename] = []
         fileprivate let session: AccountSyncSession
         @ObservationIgnored private var observers: [Task<Void, Never>] = []
 
@@ -103,6 +106,9 @@ public final class AccountCoordinator {
     private let transport: any HTTPTransport
     private let open: AccountSession.OpenRepository
     private let choices: any WorkspaceChoiceStore
+    public private(set) var isSample = false
+    public var isClosed: Bool { closed }
+    @ObservationIgnored var sampleWriteRunning = false
     private var closed = false
     public static let limit = 2
 
@@ -160,6 +166,7 @@ public final class AccountCoordinator {
     /// existing local store with another user of the same host.
     public func connect(_ result: SignInResult, renewing owner: RouteOwner? = nil) throws {
         guard !busy, !closed else { throw Failure.busy }
+        guard !isSample else { throw Failure.identity }
         guard let user = result.account.userID, !user.isEmpty else { throw Failure.identity }
         let saved: (account: StoredAccount, problem: AccountStorageError?)
         if let owner {
@@ -312,9 +319,11 @@ extension AccountCoordinator {
             let due = Due(date: CalendarDay(Date(), in: .current))
             let tasks = [
                 TaskItem(
-                    id: "one", title: name + " · Launch", due: due, projectID: "shared", createdAt: Date(), position: 1),
+                    id: "one", title: name + " · Launch", due: due, projectID: "shared", assigneeID: "user",
+                    createdAt: Date(), position: 1),
                 TaskItem(
-                    id: "two", title: name + " · Plan", due: due, projectID: "planning", createdAt: Date(), position: 2),
+                    id: "two", title: name + " · Plan", due: due, projectID: "planning", assigneeID: "user",
+                    createdAt: Date(), position: 2),
                 TaskItem(id: "three", title: name + " · Inbox", createdAt: Date(), position: 3),
             ]
             return OpenedRepository(
@@ -323,8 +332,9 @@ extension AccountCoordinator {
                     workspaces: [
                         Workspace(id: "default", name: "Personal", isDefault: true),
                         Workspace(id: "team", name: "Team"),
-                    ]))
+                    ], team: Team(me: "user")))
         }
+        coordinator.isSample = true
         return coordinator
     }
 }

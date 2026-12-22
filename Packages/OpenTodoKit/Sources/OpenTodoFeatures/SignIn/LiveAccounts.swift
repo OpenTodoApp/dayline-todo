@@ -36,7 +36,7 @@ public enum LiveAccounts {
     /// so launching on fixtures never touches the Keychain).
     public static func hasStoredAccount(in directory: URL? = try? defaultDirectory()) -> Bool {
         guard let directory, let list = try? registry(in: directory).load() else { return false }
-        return list.current != nil
+        return !list.accounts.isEmpty
     }
 
     /// The live session: Keychain credentials (access group from the Info.plist key
@@ -49,29 +49,95 @@ public enum LiveAccounts {
         presenter: any AccessLoginPresenter, browserLogin: BrowserAccessLogin? = nil, defaultServer: String,
         bundle: Bundle = .main
     ) -> AccountSession {
-        let directory = try? defaultDirectory()
+        makeSession(
+            presenter: presenter, browserLogin: browserLogin, defaultServer: defaultServer, bundle: bundle,
+            opensEncryptedSessions: false)
+    }
+
+    #if DEBUG && canImport(CryptoKit) && canImport(CommonCrypto)
+    /// Debug only (issue #81): ``makeSession(presenter:browserLogin:defaultServer:bundle:)``,
+    /// and with `encryptedSessions` (``EncryptedSessionOptIn``) the signed-in account opens
+    /// through an encrypted session on its own database
+    /// (``OpenedRepository/encrypted(databaseAt:account:client:credentials:)``), and the
+    /// session's ``AccountSession/contentExposure`` is ``AccountContentExposure/restricted``.
+    @MainActor
+    public static func makeSession(
+        presenter: any AccessLoginPresenter, browserLogin: BrowserAccessLogin? = nil, defaultServer: String,
+        bundle: Bundle = .main, encryptedSessions: Bool
+    ) -> AccountSession {
+        makeSession(
+            presenter: presenter, browserLogin: browserLogin, defaultServer: defaultServer, bundle: bundle,
+            opensEncryptedSessions: encryptedSessions)
+    }
+    #endif
+
+    @MainActor
+    private static func makeSession(
+        presenter: any AccessLoginPresenter, browserLogin: BrowserAccessLogin?, defaultServer: String,
+        bundle: Bundle, opensEncryptedSessions: Bool
+    ) -> AccountSession {
+        var directory = try? defaultDirectory()
+        #if DEBUG && canImport(CryptoKit) && canImport(CommonCrypto)
+        if opensEncryptedSessions {
+            // A subsequent ordinary launch must never pick up decrypted registers or
+            // upload this outbox without the account-bound transport.
+            directory = directory?.appendingPathComponent("EncryptedSessions", isDirectory: true)
+            // Private, protected and out of backups (EncryptedSessionStorage). A folder that
+            // fails its checks leaves the launch without an account store, never with a
+            // looser one.
+            if let root = directory, (try? EncryptedSessionStorage.prepare(root: root)) == nil {
+                directory = nil
+            }
+        }
+        #endif
         let network = URLSessionTransport()
         let browserPresenter = browserLogin?.presenter
         #if canImport(Security)
         // What Labs left in the Keychain on devices that ran an earlier TestFlight build;
         // once per device, Release builds only (audit I-10).
         RetiredLabsCredentials.removeInReleaseBuild()
-        let credentials: any CredentialStore = KeychainCredentialStore.app(bundle: bundle)
+        let credentials: any CredentialStore
+        #if DEBUG && canImport(CryptoKit) && canImport(CommonCrypto)
+        if opensEncryptedSessions {
+            // Orphan cleanup enumerates a whole service. Keep that namespace separate too.
+            credentials = KeychainCredentialStore(
+                accessGroup: bundle.object(forInfoDictionaryKey: "OpenTodoKeychainAccessGroup") as? String,
+                service: "Dayline encrypted sessions (Debug)")
+        } else {
+            credentials = KeychainCredentialStore.app(bundle: bundle)
+        }
+        #else
+        credentials = KeychainCredentialStore.app(bundle: bundle)
+        #endif
         #else
         let credentials: any CredentialStore = InMemoryCredentialStore()
         #endif
         let manager = AccountManager(
-            registry: registry(inAvailable: directory), credentials: credentials, presenter: presenter, browserPresenter: browserPresenter,
+            registry: registry(inAvailable: directory), credentials: credentials, presenter: presenter,
+            browserPresenter: browserPresenter,
             transport: network,
-            dataDirectory: directory?.appendingPathComponent("Accounts", isDirectory: true))
+            dataDirectory: directory?.appendingPathComponent("Accounts", isDirectory: true),
+            // Several accounts, one of them open at a time (issue #54). The Debug opt-in's
+            // separate store keeps to one.
+            allowsMultipleAccounts: !opensEncryptedSessions)
         return AccountSession.openingInBackground(
             manager: manager,
             signInService: LiveSignInService(
                 transport: network, presenter: presenter, browserPresenter: browserPresenter),
             transport: PausableTransport(network),
-            defaultServer: defaultServer
+            defaultServer: defaultServer,
+            contentExposure: opensEncryptedSessions ? .restricted : .allowed
         ) { account, client, databaseURL in
             guard let databaseURL else { throw AccountStorageError.registry }
+            #if canImport(CryptoKit) && canImport(CommonCrypto)
+            if opensEncryptedSessions || account.account.encryptionEnabled == true {
+                // Every reopen checks the account folder again and tightens the store's
+                // sidecars and drafts before SQLite touches them.
+                try EncryptedSessionStorage.prepareAccountFolder(forDatabaseAt: databaseURL)
+                return try await openEncryptedInBackground(
+                    databaseAt: databaseURL, account: account, client: client, credentials: credentials)
+            }
+            #endif
             return try await openInBackground(databaseAt: databaseURL, client: client, userID: account.account.userID)
         }
     }

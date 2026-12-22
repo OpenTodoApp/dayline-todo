@@ -97,6 +97,8 @@ struct MacTaskDetail: View {
     @State private var isPickingWhen = false
     /// Both versions of a note that another device changed during editing (issue #27).
     @State private var isComparingNoteVersions = false
+    /// The task Suggest Subtasks… was opened for (issue #46).
+    @State private var suggestingSubtasks: TaskItem?
     var focus: FocusState<MacFocus?>.Binding
     let whenRequest: Int
 
@@ -160,7 +162,7 @@ struct MacTaskDetail: View {
             await appends.run()
         }
         // Opening the task removes its snoozed reminder notification (issue #336).
-        .task(id: model.taskID) { await AppReminders.shared.responses.taskOpened(model.taskID) }
+        .task(id: model.taskID) { await AppReminders.shared.responses.taskOpened(lists.ref(model.taskID)) }
         .onChange(of: whenRequest) { isPickingWhen = true }
         .onChange(of: focus.wrappedValue) { old, new in
             if old == .title, new != .title { Task { await model.commitTitle() } }
@@ -301,6 +303,10 @@ struct MacTaskDetail: View {
 
                 notes(task)
 
+                if model.origin != .absent {
+                    TaskOriginRow(origin: model.origin)
+                }
+
                 // A draft that could not simply be saved (issue #27): another device changed
                 // the note, or it became read-only. The user decides what happens to it.
                 if model.noteConflict != nil || model.unsavedNoteDraft != nil {
@@ -337,14 +343,17 @@ struct MacTaskDetail: View {
             // The direct subtasks, open and completed, above the comments (issue #408):
             // the open subtasks of a completed task are reviewed here. An open task also
             // gets the "Add subtask" field, as in the iPhone's detail.
-            if !model.subtasks.isEmpty || (model.canAddSubtask && !model.isReadOnly) {
+            let canAddChild = model.canAddSubtask && !model.isReadOnly
+                && (!model.isInSharedProject || AppIntegrationPrivacy.current == .legacy)
+            if !model.subtasks.isEmpty || canAddChild {
                 MacTaskSubtasks(
                     subtasks: model.subtasks,
-                    canAdd: model.canAddSubtask && !model.isReadOnly,
+                    canAdd: canAddChild,
                     draft: $model.subtaskDraft,
                     focus: focus,
                     onToggle: { subtask in Task { await model.toggleSubtask(subtask) } },
-                    onAdd: { Task { await model.commitSubtask() } }
+                    onAdd: { Task { await model.commitSubtask() } },
+                    onSuggest: { suggestingSubtasks = task }
                 )
                 .disabled(model.isReadOnly)
             }
@@ -361,6 +370,9 @@ struct MacTaskDetail: View {
         // reliably presented (issue #93).
         .sheet(isPresented: $isEditingWhere) {
             MacWhereSheet(model: model, isPresented: $isEditingWhere)
+        }
+        .sheet(item: $suggestingSubtasks) { task in
+            SubtaskSuggestionsSheet(lists: lists, detail: model, task: task)
         }
         .sheet(isPresented: $isAddingToNote) {
             AddToNoteSheet(model: appends)
@@ -416,6 +428,8 @@ struct MacTaskSubtasks: View {
     var focus: FocusState<MacFocus?>.Binding
     let onToggle: (TaskItem) -> Void
     let onAdd: () -> Void
+    /// Suggest Subtasks… under the field (issue #46).
+    let onSuggest: () -> Void
 
     @Environment(\.locale) private var locale
 
@@ -450,6 +464,7 @@ struct MacTaskSubtasks: View {
             }
             if canAdd {
                 addField
+                SuggestSubtasksButton(action: onSuggest)
             }
         } header: {
             Text("Subtasks", tableName: "TaskDetail")

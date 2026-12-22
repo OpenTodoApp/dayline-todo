@@ -27,6 +27,10 @@ final class AccountIdentity: Sendable {
     /// The `sync_meta` key.
     static let key = "account_user_id"
 
+    /// Pending edits still belong to an encrypted account even without a device key.
+    /// Repository writes must be able to check this metadata on platforms without CryptoKit.
+    static let encryptionMarker = "requires_encrypted_sync"
+
     private struct State {
         var id: UserID?
         var hasReadStored = false

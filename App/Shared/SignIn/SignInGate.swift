@@ -74,10 +74,14 @@ extension View {
     /// model is available to the content through the environment, so Settings can call
     /// `requestSignOut(unsentChangeCount:)`.
     func signInGate(_ accounts: AppAccounts) -> some View {
-        modifier(
-            SignInGate(
-                model: accounts.gate, accessLogin: accounts.accessLogin, browserLogin: accounts.browserLogin,
-                onboarding: accounts.onboarding))
+        self
+            // Keep sign-out confirmation and credential renewal outside the locked content.
+            .modifier(EncryptedSessionUnlockHost(session: accounts.session))
+            .modifier(
+                SignInGate(
+                    model: accounts.gate, accessLogin: accounts.accessLogin, browserLogin: accounts.browserLogin,
+                    onboarding: accounts.onboarding)
+            )
     }
 }
 
@@ -96,6 +100,7 @@ struct SignInGate: ViewModifier {
         Group {
             if model.account == nil, let signIn = model.signIn, !onboarding.showsContentWithoutAccount {
                 SignInFlowView(model: signIn, onCancel: cancelBackToOnboarding, alternatives: alternatives)
+                    .safeAreaInset(edge: .bottom) { ServerSwitcher(includesCurrent: false) }
                     // For the storage notice at the top of the form (``StorageNoticeSection``).
                     .environment(model)
                     .transition(.opacity)
@@ -125,6 +130,12 @@ struct SignInGate: ViewModifier {
                     .environment(model)
             }
         }
+        .alert(
+            Text("This server is already connected. Switch to it to sign in again.", tableName: "Servers"),
+            isPresented: Binding(
+                get: { model.replacementRefused },
+                set: { if !$0 { model.dismissReplacementRefusal() } })
+        ) {}
         // Not while the flow that renews the token is open: its own sheet shows the login.
         .accessLoginSheet(model.isRenewingSignIn ? nil : accessLogin)
         .environment(browserLogin)

@@ -99,17 +99,24 @@ struct CompleteTaskIntent: UndoableIntent {
     func perform() async throws -> some IntentResult & ProvidesDialog & ShowsSnippetView {
         // The target is read once: everything below uses this repository, also when the
         // account changes meanwhile.
-        let target = try await QuickAddIntentBridge.shared.requiredTarget()
+        let bridge = QuickAddIntentBridge.shared
+        let target = try await bridge.requiredTarget()
         guard case let .success(taskID) = IntentRouting.task(task.id, for: target.owner) else {
             throw TaskIntentError.taskUnavailable
         }
+        // Issue #81: nothing is written while the account is locked or its state unknown.
+        try bridge.requireWrites(in: target)
         let repository = target.repository
         let outcome = await CompleteTaskAction.complete(taskID, in: repository)
+        // The reply names the task only where the policy shows the account's content.
+        let namesTask = bridge.showsContent(of: target)
         switch outcome {
         case .completed, .partiallyCompleted:
-            guard let receipt = CompletionReceipt(outcome, owner: target.owner) else {
+            guard var receipt = CompletionReceipt(outcome, owner: target.owner) else {
                 throw TaskIntentError.notStored
             }
+            // Also keeps the title out of the Reopen button's stored parameter.
+            if !namesTask { receipt.title = nil }
             AppIntentBridge.shared.syncAfterWrite()
             let undoTarget = CompletionUndoTarget(target: target, commands: receipt.commands)
             undoManager?.registerUndo(withTarget: undoTarget) { target in
@@ -127,7 +134,7 @@ struct CompleteTaskIntent: UndoableIntent {
                 dialog: IntentDialog(text),
                 view: CompleteTaskSnippet(text: text, reopen: ReopenTaskIntent(receipt)))
         case let .alreadyCompleted(title):
-            let text = TaskIntentText.alreadyCompleted(CompletionReceipt.visibleTitle(title))
+            let text = TaskIntentText.alreadyCompleted(namesTask ? CompletionReceipt.visibleTitle(title) : nil)
             return .result(dialog: IntentDialog(text), view: CompleteTaskSnippet(text: text, reopen: nil))
         case .repeats:
             throw TaskIntentError.repeats
@@ -241,18 +248,23 @@ struct ReopenTaskIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        let target = try await QuickAddIntentBridge.shared.requiredTarget()
+        let bridge = QuickAddIntentBridge.shared
+        let target = try await bridge.requiredTarget()
         // The result can still be on screen after the account changed: its commands are
         // then another account's, and are never looked up here.
         guard case let .success(ids) = IntentRouting.reopening(commands, storedOwner: owner, for: target.owner)
         else { throw TaskIntentError.notReopened }
+        // Issue #81: nothing is written while the account is locked or its state unknown.
+        try bridge.requireWrites(in: target)
         let outcome = await CompleteTaskAction.reopen(ids, in: target.repository)
+        // A title stored by an earlier result is named only where the policy allows it.
+        let title = bridge.showsContent(of: target) ? taskTitle : nil
         switch outcome {
         case .reopened:
             AppIntentBridge.shared.syncAfterWrite()
-            return .result(dialog: IntentDialog(TaskIntentText.reopened(taskTitle)))
+            return .result(dialog: IntentDialog(TaskIntentText.reopened(title)))
         case .alreadyReopened:
-            return .result(dialog: IntentDialog(TaskIntentText.alreadyReopened(taskTitle)))
+            return .result(dialog: IntentDialog(TaskIntentText.alreadyReopened(title)))
         case .failed:
             throw TaskIntentError.notReopened
         }
@@ -274,7 +286,8 @@ private final class CompletionUndoTarget {
     }
 
     func undo() {
-        guard target.isSame(as: QuickAddIntentBridge.shared.intentTarget) else { return }
+        // Issue #81: not while the account is locked or its state unknown.
+        guard (try? QuickAddIntentBridge.shared.requireWrites(in: target)) != nil else { return }
         let (repository, commands) = (target.repository, commands)
         Task {
             await CompleteTaskAction.undo(commands, in: repository)
@@ -316,10 +329,12 @@ struct OpenInboxIntent: AppIntent {
 extension QuickAddIntentBridge {
     /// ``readyTarget()``, or the reason there is none: no account is signed in
     /// (``TaskIntentError/signedOut``), or the signed-in account's data can't be opened right
-    /// now (``TaskIntentError/accountUnavailable``, December 2026 audit, D-3).
+    /// now (``TaskIntentError/accountUnavailable``, December 2026 audit, D-3), also when
+    /// another account opened while the intent waited (issue #60).
     func requiredTarget() async throws -> IntentTarget {
         if let target = await readyTarget() { return target }
-        throw isAccountDataPending?() == true ? TaskIntentError.accountUnavailable : TaskIntentError.signedOut
+        let isSignedIn = isAccountDataPending?() == true || intentTarget != nil
+        throw isSignedIn ? TaskIntentError.accountUnavailable : TaskIntentError.signedOut
     }
 }
 

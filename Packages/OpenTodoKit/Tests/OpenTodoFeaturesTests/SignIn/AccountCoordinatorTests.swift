@@ -40,6 +40,87 @@ struct AccountCoordinatorTests {
         #expect(coordinator.servers.isEmpty)
     }
 
+    @Test("Drop validation follows each account's workspace and rejects a stale target")
+    func workspaceDrop() async throws {
+        let coordinator = try AccountCoordinator.samples()
+        let servers = coordinator.servers
+        try #require(servers.count == 2)
+        try await waitUntil { servers.allSatisfy { $0.workspaces.count == 2 && $0.projects.count == 3 } }
+        let a = servers[0]
+        let b = servers[1]
+        let lists = TaskLists(repository: a.repository, owner: a.id)
+        let personal = lists.ref("one")
+        let team = lists.ref("two")
+        let first = try #require(await lists.droppedTask([personal]))
+        try coordinator.select(b.id, workspace: "team")
+        #expect(await lists.droppedTask([personal]) == first)
+        #expect(await lists.droppedTask([personal, team]) == nil)
+        #expect(await lists.droppedTasks([personal, team]).isEmpty)
+        #expect(await lists.droppedTasks([personal, TaskRef("one", owner: b.id)]).isEmpty)
+        #expect(!(await lists.drop(first, onProject: "planning")))
+        try coordinator.select(a.id, workspace: "team")
+        #expect(await lists.droppedTask([personal]) == nil)
+        let second = try #require(await lists.droppedTask([team]))
+        #expect(!(await lists.drop(second, onProject: "shared")))
+        #expect(!(await lists.drop(second, onProject: "missing")))
+        let repository = try #require(a.repository.base as? FixtureRepository)
+        await repository.setArchived(true, of: "planning")
+        try await waitUntil { coordinator.resolve(ProjectRef("planning", owner: a.id)) == nil }
+        #expect(coordinator.resolve(ProjectRef("planning", owner: b.id)) === b)
+        #expect(await lists.droppedTask([team]) == nil)
+        #expect(lists.undo.toast == nil)
+        for server in servers {
+            #expect(try await server.repository.currentTask("one")?.projectID == "shared")
+            #expect(try await server.repository.currentTask("two")?.projectID == "planning")
+        }
+        await coordinator.close()
+    }
+
+    @Test("An offline completion and its undo stay with the original account after selection changes")
+    func offlineOwnership() async throws {
+        let coordinator = try AccountCoordinator.samples()
+        let servers = coordinator.servers
+        try #require(servers.count == 2)
+        let a = servers[0]
+        let b = servers[1]
+        let repositoryA = try #require(a.repository.base as? FixtureRepository)
+        let repositoryB = try #require(b.repository.base as? FixtureRepository)
+        await repositoryA.setOffline(true)
+        await repositoryB.setOffline(true)
+        let listsA = TaskLists(repository: a.repository, owner: a.id, toastDuration: .seconds(60))
+        let listsB = TaskLists(repository: b.repository, owner: b.id, toastDuration: .seconds(60))
+        let storedA = SidebarItem.project("shared").stored(for: a.id)
+        let storedB = SidebarItem.project("shared").stored(for: b.id)
+        try coordinator.select(b.id)
+        for (window, stored, title) in [(listsA, storedA, "Alpha · Launch"), (listsB, storedB, "Beta · Launch")] {
+            let item = SidebarItem.restoring(stored, for: window.owner)
+            try #require(item.item == .project("shared"))
+            var tasks = window.repository.project("shared").makeAsyncIterator()
+            let row = try #require(await tasks.next()?.first)
+            #expect(row.id == "one")
+            #expect(await window.storedTask(row.id)?.title == title)
+        }
+        let task = try #require(await listsA.storedTask("one"))
+        try #require(await listsA.undo.complete(task, at: Date()))
+        await listsB.undo.undo()
+        #expect(await repositoryA.pendingCommands().map(\.taskID) == ["one"])
+        #expect(await repositoryB.pendingCommands().isEmpty)
+        #expect(await repositoryA.task("one")?.isCompleted == true)
+        #expect(await repositoryB.task("one")?.isCompleted == false)
+        await #expect(throws: AccountCoordinator.Failure.pendingChanges) { try await coordinator.remove(a.id) }
+        #expect(coordinator.selected == b.id)
+        await listsA.undo.undo()
+        #expect(await repositoryA.pendingCommands().isEmpty)
+        #expect(await repositoryA.task("one")?.isCompleted == false)
+        try await coordinator.remove(a.id)
+        #expect(throws: AccountCoordinator.Failure.missing) { try coordinator.select(a.id) }
+        #expect(SidebarItem.restoring(storedA, for: b.id).outcome == .rejectedOtherOwner)
+        #expect(await listsB.droppedTask([listsA.ref("one")]) == nil)
+        #expect(await repositoryB.pendingCommands().isEmpty)
+        #expect(await repositoryB.task("one")?.isCompleted == false)
+        await coordinator.close()
+    }
+
     @Test func renewBackgroundAndRemovalAreIndependent() async throws {
         let fixture = AccountFixture()
         defer { try? FileManager.default.removeItem(at: fixture.directory) }
@@ -157,6 +238,11 @@ extension AccountCoordinatorTests {
             try await server.repository.base.create(TaskDraft(title: server.name), taskID: "collision")
         }
         await first.close()
+        // The shipping gate must leave both real local outboxes intact.
+        let gated = fixture.manager()
+        #expect(!gated.isStoreAvailable)
+        #expect(gated.accounts.isEmpty)
+        #expect(!gated.reloadStore())
         let second = try launch()
         try #require(second.servers.count == 2)
         for server in second.servers {

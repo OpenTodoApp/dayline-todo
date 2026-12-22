@@ -138,7 +138,7 @@ struct TaskDetailScreen: View {
             await appends.run()
         }
         // Opening the task removes its snoozed reminder notification (issue #336).
-        .task(id: model.taskID) { await AppReminders.shared.responses.taskOpened(model.taskID) }
+        .task(id: model.taskID) { await AppReminders.shared.responses.taskOpened(lists.ref(model.taskID)) }
         .onChange(of: focusedField) { old, new in
             continuity?.edited(new)
             commit(old)
@@ -265,6 +265,11 @@ struct TaskDetailScreen: View {
 
                 notes(task)
 
+                if model.origin != .absent {
+                    TaskOriginRow(origin: model.origin)
+                        .padding(.leading, isTitleStacked ? 0 : CompletionButton.titleInset)
+                }
+
                 // A draft that could not simply be saved (issue #27): another device changed
                 // the note, or it became read-only. The user decides what happens to it.
                 if model.noteConflict != nil || model.unsavedNoteDraft != nil {
@@ -307,14 +312,17 @@ struct TaskDetailScreen: View {
             }
             .listRowSeparator(.hidden)
 
-            if !model.subtasks.isEmpty || model.canAddSubtask {
+            let canAddChild = model.canAddSubtask && !model.isReadOnly
+                && (!model.isInSharedProject || AppIntegrationPrivacy.current == .legacy)
+            if !model.subtasks.isEmpty || canAddChild {
                 TaskDetailSubtasks(
                     subtasks: model.subtasks,
-                    canAdd: model.canAddSubtask && !model.isReadOnly,
+                    canAdd: canAddChild,
                     draft: $model.subtaskDraft,
                     focusedField: $focusedField,
                     onToggle: { subtask in Task { await model.toggleSubtask(subtask) } },
-                    onAdd: { Task { await model.commitSubtask() } }
+                    onAdd: { Task { await model.commitSubtask() } },
+                    onSuggest: { show(.subtaskSuggestions) }
                 )
                 .disabled(model.isReadOnly)
             }

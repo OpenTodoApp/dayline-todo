@@ -31,3 +31,5 @@ Each day has its own place to add a task, and you can drag a task to another day
 ## See your calendar events
 
 Turn on **Show Calendar Events** under **Settings** › **Today & Upcoming**. Events from this device's calendars appear above your tasks. Dayline only reads them and never sends them to your server.
+
+In Today, choose **Plan Today…** to find a free time. Confirm one task to schedule it. Without calendar access you can still review your workload.

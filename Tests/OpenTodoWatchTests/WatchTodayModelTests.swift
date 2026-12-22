@@ -45,6 +45,23 @@ struct WatchTodayModelTests {
         #expect(model.content.allRows.allSatisfy { $0.change == nil })
     }
 
+    @Test("A stale detail or rotor action cannot edit the same ID in a new account")
+    func staleTaskRoute() {
+        let (model, link) = makeModel(reachable: false)
+        let old = WatchTaskRoute(id: plumberID, account: model.phoneAccount)
+        var next = fixtureSnapshot(at: referenceNow.addingTimeInterval(60))
+        next.accountKey = "other"
+        link.receive(.snapshot(next))
+        #expect(model.phoneAccount == .account("other"))
+        model.setCompletion(of: old, to: true)
+        #expect(model.queue.changes.isEmpty)
+        let current = WatchTaskRoute(id: plumberID, account: model.phoneAccount)
+        model.setCompletion(of: current, to: true)
+        model.setCompletion(of: old, to: false)
+        #expect(model.queue.changes.map(\.command.accountKey) == ["other"])
+        #expect(model.content.row(for: plumberID)?.isCompleted == true)
+    }
+
     @Test("Every change is sent at once, together with every change not yet confirmed")
     func changesAreSentAtOnce() {
         let (model, link) = makeModel()
@@ -311,6 +328,33 @@ struct WatchTodayModelTests {
         link.receive(.snapshot(.signedOut(at: referenceNow.addingTimeInterval(60))))
         #expect(model.capture(WatchDictation(line: "Buy stamps"), startedFor: model.phoneAccount) == .signedOut)
         #expect(link.deliveries.isEmpty)
+    }
+
+    @Test("Another account is open meanwhile: a change waits, and goes out as soon as its own account is back")
+    func changeWaitsForItsAccount() throws {
+        let (model, link) = makeModel(reachable: false)
+        model.complete(plumberID)
+        let id = try #require(model.queue.changes.first?.id)
+        #expect(link.sentIDs == [[id]])
+
+        var other = fixtureSnapshot(at: referenceNow.addingTimeInterval(60))
+        other.accountKey = "other"
+        other.setEnrolledAccounts(["fixtures", "other"])
+        link.receive(.snapshot(other))
+        #expect(model.content.row(for: plumberID)?.isCompleted == false, "The other account's task")
+        #expect(model.content.discarded == nil)
+        #expect(link.sentIDs == [[id]])
+
+        var withheld = TodaySnapshot.withheld(at: referenceNow.addingTimeInterval(120), accountKey: "fixtures")
+        withheld.setEnrolledAccounts(["fixtures", "other"])
+        link.receive(.snapshot(withheld))
+        #expect(link.sentIDs == [[id]], "The iPhone would not take it in yet")
+
+        var back = fixtureSnapshot(at: referenceNow.addingTimeInterval(180))
+        back.setEnrolledAccounts(["fixtures", "other"])
+        link.receive(.snapshot(back))
+        #expect(link.sentIDs == [[id], [id]])
+        #expect(model.content.row(for: plumberID)?.isCompleted == true)
     }
 
     @Test("At midnight the list re-buckets without new data")

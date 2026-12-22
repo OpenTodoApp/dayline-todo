@@ -14,6 +14,9 @@ struct MacSettingsView: View {
     var body: some View {
         MacSettingsContent(repository: accounts.repository, gate: accounts.gate, onboarding: accounts.onboarding)
             .id(accounts.repositoryID)
+            .environment(\.serverAccounts, accounts)
+            .environment(\.repository, accounts.repository)
+            .environment(\.routeOwner, RouteOwner(accounts))
             .environment(\.liveUpdates, accounts.liveUpdates)
             .appAccent()
     }
@@ -27,6 +30,8 @@ private struct MacSettingsContent: View {
     @State private var model: SettingsModel
     /// The account's team, for its own profile picture on the Account page (issue #397).
     @State private var team: TeamModel
+    @Environment(\.serverAccounts) private var serverAccounts
+    @State private var signOutOwner: RouteOwner?
     @State private var signOutRequest: SignInGateModel.SignOutRequest?
     @AppStorage(SettingsLaunchOptions.macTabKey) private var selection: SettingsPage = .account
     @Environment(\.openWindow) private var openWindow
@@ -119,6 +124,10 @@ private struct MacSettingsContent: View {
             // When something was saved meanwhile that it did not count (audit 1), the gate
             // signs nothing out and the question shows again with the new count.
             Button(role: .destructive) {
+                guard signOutOwner == serverAccounts.map({ RouteOwner($0) }) else {
+                    signOutRequest = nil
+                    return
+                }
                 signOutRequest = gate.signOut(confirming: request)
             } label: {
                 if request.warnsAboutUnsentChanges {
@@ -136,6 +145,10 @@ private struct MacSettingsContent: View {
         } message: { request in
             SignOutMessage(request: request)
         }
+        .onChange(of: serverAccounts?.session?.account?.id) { _, _ in
+            signOutRequest = nil
+            signOutOwner = nil
+        }
         .signOutStorageAlert(
             isPresented: Binding(
                 get: { signOutRequest?.extensionSaves?.retirementFailed == true },
@@ -145,6 +158,7 @@ private struct MacSettingsContent: View {
 
     /// Counts the changes that would be lost (fresh from the store), then asks.
     private func requestSignOut() {
+        let owner = serverAccounts.map { RouteOwner($0) }
         Task {
             // The live account's count waits for a database that is still opening; Settings can
             // be open before it is. Without a live account, the model's.
@@ -153,10 +167,13 @@ private struct MacSettingsContent: View {
             // about its unsent changes instead of this count of no repository (issue #28),
             // and it adds what the share sheet and the widgets saved (audit 1).
             let (gate, model, status) = (gate, model, status)
-            signOutRequest = await gate.signOutQuestion(counting: {
+            let question = await gate.signOutQuestion(counting: {
                 if let live = gate.unsentChangeCount { return await live() }
                 return await model.unsentChangeCount(status: status.status)
             })
+            guard owner == serverAccounts.map({ RouteOwner($0) }) else { return }
+            signOutOwner = owner
+            signOutRequest = question
         }
     }
 }

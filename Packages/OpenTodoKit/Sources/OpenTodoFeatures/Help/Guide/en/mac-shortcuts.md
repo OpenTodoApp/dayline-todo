@@ -11,6 +11,7 @@ Every command is in the menu bar, and you can do nearly everything without the m
 | **New Task** | `⌘N` |
 | **New Window** | `⇧⌘N` |
 | **Find…** | `⌘F` |
+| **Command Palette…** | `⌘K` |
 | **Refresh** | `⌘R` |
 | *Undo* | `⌘Z` |
 | *Redo* | `⇧⌘Z` |

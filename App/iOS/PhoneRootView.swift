@@ -8,7 +8,7 @@ import SwiftUI
 
 /// The iPhone shell (docs/design.md, "Platform layouts"; docs/ux-concept.md §3.2): the
 /// system's floating glass tab bar with Inbox · Today · Upcoming · Projects and Search
-/// in the search role, opening on Today. The bar minimises while a list scrolls down;
+/// in the search role, opening on Today by default. The bar minimises while a list scrolls down;
 /// the bottom accessory holds Add task and Undo for the latest change.
 /// Each tab has its own navigation stack. The selected tab, every tab's path, the
 /// search text and each list's scroll position survive tab switches and relaunches
@@ -43,6 +43,7 @@ struct PhoneShell: View {
     @State private var quickAdd: QuickAddModel
     @State private var navigation = NavigationState()
     @State private var hasRestored = false
+    @State private var pendingStartProject: ProjectID?
     /// The task a notification or Spotlight opened before the workspace was known.
     @State private var requestedTask: TaskID?
     @State private var isShowingSettings = false
@@ -105,6 +106,7 @@ struct PhoneShell: View {
         Group {
             if hasRestored {
                 layout.opensReminderTasks(openTask)
+                    .reviewsReminderMoves(in: lists, isBlocked: isShowingSettings || quickAdd.isPresented)
             } else {
                 // One frame, so every tab starts from the restored state.
                 Color.clear.onAppear(perform: restore)
@@ -113,6 +115,9 @@ struct PhoneShell: View {
         .quickAddSheet(quickAdd)
         .writeFailureBanners(lists.undo)
         .task { await lists.run() }
+        .task(id: lists.projects.hasLoaded && pendingStartProject != nil) {
+            if lists.projects.hasLoaded { await openStartProject() }
+        }
         .endsLaunchSignpost(when: lists.today.hasLoaded)
         // Task rows name time sectors ("This week") from the account's first day of
         // the week, `user_prefs.week_start` (issue #188).
@@ -158,6 +163,7 @@ struct PhoneShell: View {
             if let gate, gate.account == nil { storedNavigation = Data() }
         }
         .onChange(of: navigation) { old, state in
+            if state.selection != .today || !state.paths.isEmpty { pendingStartProject = nil }
             storedNavigation = state.encoded(for: lists.owner) ?? Data()
             if state.openTask != old.openTask {
                 commands.openTaskChanged(to: state.openTask)
@@ -176,6 +182,11 @@ struct PhoneShell: View {
         // Every way the workspace changes: the switcher of either layout, another window,
         // a workspace that is gone, and the first one known after restoring.
         .onChange(of: lists.workspaces.scopeID) { enterWorkspace() }
+        .followsServerFavorite(lists) { id, workspace in
+            pendingStartProject = nil
+            requestedTask = nil
+            navigation = StartPage.navigation(to: .project(id), workspace: workspace)
+        }
         .onChange(of: voiceOverEnabled, initial: true) { _, enabled in
             // VoiceOver users need Undo to stay until they reach it.
             lists.undo.autoDismissesToast = !enabled
@@ -256,6 +267,7 @@ struct PhoneShell: View {
         // restored, so the stored navigation never overwrites the request.
         .takesOpenRequests { request in
             isShowingSettings = false
+            pendingStartProject = nil
             if case let .task(id) = request { noteRequest(id) }
             navigation = navigation.opening(request)
         }
@@ -371,6 +383,7 @@ struct PhoneShell: View {
     /// Until the workspace is known, the next ``enterWorkspace()`` can drop what was
     /// restored; the task just asked for has to outlast that.
     private func noteRequest(_ id: TaskID) {
+        pendingStartProject = nil
         if lists.workspaces.scopeID == nil { requestedTask = id }
     }
 
@@ -381,8 +394,34 @@ struct PhoneShell: View {
         requestedTask = nil
     }
 
+    private func openStartProject() async {
+        guard let id = pendingStartProject else { return }
+        // The switcher and projects observe independently. Get the scope even when
+        // the switcher hasn't received its first value yet.
+        let scope: WorkspaceScope
+        if let scoped = lists.repository as? WorkspaceScopedRepository {
+            guard let current = try? await scoped.currentScope() else { return }
+            scope = current
+        } else {
+            scope = .everything
+        }
+        guard !Task.isCancelled, pendingStartProject == id else { return }
+        pendingStartProject = nil
+        guard let project = lists.projects.project(id), !project.isArchived, scope.contains(project),
+            navigation.selection == .today, navigation.paths.isEmpty
+        else { return }
+        navigation = StartPage.navigation(to: .project(id), workspace: scope.current ?? scope.workspaces.first?.id)
+    }
+
     private func restore() {
-        if !resetsNavigation {
+        if !resetsNavigation && storedNavigation.isEmpty {
+            let item = StartPage.choice(for: lists.owner)
+            if case let .project(id) = item {
+                pendingStartProject = id
+            } else {
+                navigation = StartPage.navigation(to: item)
+            }
+        } else if !resetsNavigation {
             // Projects, tasks and labels come back only for the owner that stored them
             // (issue #54): another account's object with the same ID is never opened.
             navigation = NavigationState.decoded(from: storedNavigation, for: lists.owner)

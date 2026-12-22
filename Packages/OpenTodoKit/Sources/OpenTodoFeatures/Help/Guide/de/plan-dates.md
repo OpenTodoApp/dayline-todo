@@ -31,3 +31,5 @@ An jedem Tag kannst du direkt eine Aufgabe hinzufügen oder eine Aufgabe auf ein
 ## Termine aus deinem Kalender sehen
 
 Schalte **Kalendertermine zeigen** unter **Einstellungen** › **Heute & Demnächst** ein. Termine aus den Kalendern dieses Geräts erscheinen dann über deinen Aufgaben. Dayline liest sie nur und sendet sie nie an deinen Server.
+
+Wähle unter „Heute“ die Option **Heute planen …**, um freie Zeit zu finden. Bestätige eine Aufgabe, um sie einzuplanen. Auch ohne Kalenderzugriff siehst du, wie viel ansteht.

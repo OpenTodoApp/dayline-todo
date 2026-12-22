@@ -52,6 +52,7 @@ struct QuickAddView: View {
         #endif
     }
 
+    @AppStorage(QuickAddRecognitionMode.key) private var recognitionMode = QuickAddRecognitionMode.defaultValue
     @AppStorage(QuickAddRecognitionPreference.key)
     private var recognitionEnabled = QuickAddRecognitionPreference.defaultValue
     @FocusState private var isTitleFocused: Bool
@@ -113,6 +114,7 @@ struct QuickAddView: View {
             .onChange(of: isTitleFocused) { _, isFocused in
                 if isFocused { QuickAddSignpost.finished() }
             }
+            .onChange(of: recognitionMode) { _, _ in model.recognitionPreferenceChanged() }
             .onChange(of: recognitionEnabled, initial: true) { _, _ in model.recognitionPreferenceChanged() }
             .onChange(of: model.title) { _, _ in
                 // Read the current draft. More typing may have arrived since this change.
@@ -828,7 +830,7 @@ struct QuickAddView: View {
     @ViewBuilder
     private func draftProblemActions(_ problem: QuickAddDraftProblem) -> some View {
         // A draft that only waits for its turn needs no retry.
-        if problem != .earlierWaiting {
+        if problem != .earlierWaiting && problem != .sessionOnly {
             Button {
                 model.retryDraft()
             } label: {
@@ -860,6 +862,8 @@ struct QuickAddView: View {
             String(
                 localized: "Your earlier draft can be read again. It opens after this task.", table: "QuickAdd",
                 locale: locale)
+        case .sessionOnly:
+            String(localized: "This draft will be lost when your session ends.", table: "QuickAdd", locale: locale)
         case .notStored:
             String(
                 localized: "This draft couldn't be stored on the device. Your text stays here while Dayline is open.",

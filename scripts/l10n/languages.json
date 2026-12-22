@@ -1,0 +1,30 @@
+{
+  "comment": "Languages of Dayline's String Catalogs, checked by scripts/ci/localization_coverage.py. A shipped language must be complete in every shipped catalog. A planned language is only reported: it may not appear in a catalog until it is moved to shipped, so a build never shows a half-translated language. internalCatalogs are not in the Release app (DesignLab target; Labs, excluded from Release in project.yml): they are reported but not required.",
+  "sourceLanguage": "en",
+  "shipped": [
+    "en",
+    "de",
+    "zh-Hans",
+    "es",
+    "fr",
+    "it",
+    "pt-BR",
+    "ja",
+    "ko",
+    "zh-Hant",
+    "ar",
+    "hi",
+    "ru",
+    "tr",
+    "nl",
+    "pl"
+  ],
+  "planned": [],
+  "internalCatalogs": [
+    "DesignLab/DesignLab.xcstrings",
+    "App/Shared/Labs/Labs.xcstrings",
+    "App/Shared/Labs/MultiServer.xcstrings",
+    "App/Shared/LabsAccess/LabsAccess.xcstrings"
+  ],
+  "pendingCatalogs": {}
+}

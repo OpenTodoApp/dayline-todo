@@ -1799,7 +1799,7 @@ private struct AllowedNotificationCenter: ReminderNotificationCenter {
     func add(_ requests: [ReminderNotificationRequest]) async {}
     func removePending(_ identifiers: [String]) async {}
     func removeAllReminders() async {}
-    func removeDelivered(of taskID: TaskID) async {}
+    func removeDelivered(of task: TaskRef) async {}
     func pendingSnoozes() async -> [SnoozedReminderRequest] { [] }
     func addSnooze(_ request: SnoozedReminderRequest) async {}
     func authorization() async -> ReminderAuthorization { .authorized }

@@ -411,6 +411,70 @@ struct SharedTodayPublisherRetryTests {
     }
 }
 
+// Issue #81: while the account session withholds the open account's content, the folder holds
+// the withheld state instead of its list: no title, no count, no account, nothing to queue.
+@Suite("The widgets' Today state while content is withheld (issue #81)")
+@MainActor
+struct SharedTodayWithholdTests {
+    @Test("Withholding replaces the account's list, keeps its queue and names no account")
+    func withholdReplacesList() async throws {
+        let folder = Folder()
+        defer { folder.cleanUp() }
+        let container = folder.container
+        let reloads = Counter()
+        let first = publisher(for: "A", in: folder, reloads: reloads)
+        #expect(await first.publishNow(ahead(of: "A")))
+        let waiting = share("Waiting", account: "A", id: "a1")
+        try container.enqueue(waiting)
+        #expect(folder.fileNames("A"))
+
+        // The policy withholds A: its publisher stops before the withheld state is written.
+        await first.stop()
+        let cleanupReloads = Counter()
+        let cleanup = SharedTodayCleanup(container: container, reload: { cleanupReloads.increment() })
+        #expect(cleanup.run(.withhold) == .written)
+        #expect(cleanupReloads.value == 1)
+        #expect(!folder.fileNames("A"))
+        #expect(folder.drawnTitles().isEmpty)
+        let state = try #require(container.readState())
+        #expect(state.isWithheld)
+        #expect(state.account == nil)
+        #expect(container.queuedCommands() == [waiting], "What A queued stays for later")
+        let content = WidgetTodayContent.make(state: state, queued: [waiting], now: now, calendar: calendar)
+        #expect(content.status == .withheld)
+        #expect(content.openCount == 0)
+        #expect(content.account == nil)
+        #expect(container.shareDestination() == .openAppFirst)
+        #expect(HomeScreenQuickAction.todayCount(state: state, queued: [], now: now, calendar: calendar) == nil)
+
+        // The same step again writes nothing new; the next publisher replaces it.
+        #expect(cleanup.run(.withhold) == .unchanged)
+        cleanup.handOver()
+        let second = publisher(for: "A", in: folder, reloads: reloads)
+        #expect(await second.publishNow(ahead(of: "A")))
+        #expect(container.readState()?.isWithheld == false)
+        #expect(folder.drawnTitles() == ["\(marker) A dentist"])
+    }
+
+    @Test("A withhold that could not be written stays open and is tried again")
+    func withholdRetries() throws {
+        let folder = Folder()
+        defer { folder.cleanUp() }
+        let container = folder.container
+        try container.writeState(state(of: "A"))
+        try folder.blockWrites(true)
+        let reloads = Counter()
+        let cleanup = SharedTodayCleanup(container: container, reload: { reloads.increment() })
+        #expect(cleanup.run(.withhold) == .failed)
+        #expect(cleanup.pending == .withhold)
+        try folder.blockWrites(false)
+        #expect(cleanup.retryPending() == .written)
+        #expect(cleanup.pending == nil)
+        #expect(container.readState()?.isWithheld == true)
+        #expect(!folder.fileNames("A"))
+    }
+}
+
 /// Counts calls from any thread.
 private final class Counter: Sendable {
     private let count = Mutex(0)

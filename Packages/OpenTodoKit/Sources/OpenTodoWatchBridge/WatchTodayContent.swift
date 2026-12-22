@@ -25,6 +25,10 @@ public enum WatchDueSummary: Hashable, Sendable {
     /// (``WatchDictation/Recognised``). It is not in Today's list yet, so the view says it as
     /// the iPhone's rows do (any day, "Tomorrow, 15:00"), on the account's days.
     case dictated(Due, dayStartMinutes: Int)
+    /// In a list next to Today (issue #97) and due on a later day.
+    case scheduled(Due, dayStartMinutes: Int)
+    /// In a list next to Today and without a due line: it has no date, or only a later start.
+    case undated
 
     /// - Parameter now: already moved back by the account's day start.
     public init(item: TodaySnapshot.Item, now: Date, calendar: Calendar) {
@@ -115,6 +119,10 @@ public struct WatchTodayContent: Hashable, Sendable {
     /// `true` while the iPhone app is signed out (``TodaySnapshot/isSignedOut``, issue
     /// #149): the Watch shows "Signed out on iPhone" instead of Today and takes no changes.
     public var isPhoneSignedOut: Bool
+    /// `true` while the iPhone app withholds the open account's content
+    /// (``TodaySnapshot/isWithheld``, issue #81): the Watch shows no Today and no "Updated"
+    /// time, and asks to open Dayline on the iPhone. Its own changes stay queued.
+    public var isPhoneWithheld: Bool
     /// Changes dropped unsent at a sign-out or account switch ("2 changes not sent"),
     /// until the user dismisses the notice.
     public var discarded: WatchDiscardedChanges?
@@ -141,6 +149,8 @@ public struct WatchTodayContent: Hashable, Sendable {
         snapshot: TodaySnapshot, queue: WatchCommandQueue, freshness: TodaySnapshot.Freshness = .current, now: Date,
         calendar: Calendar
     ) {
+        // Never those that wait for another account (issue #60).
+        let queue = queue.visible(to: snapshot.phoneAccount)
         // Changes the snapshot already reflects are not overlaid again: the snapshot is
         // the truth for them (it also carries rows completed from the Watch today). Indexed
         // by task once, so a long queue of dictations costs one pass, not one per row (audit R7).
@@ -179,6 +189,7 @@ public struct WatchTodayContent: Hashable, Sendable {
         hiddenCount = snapshot.hiddenCount
         isWaitingForPhone = snapshot.isPlaceholder
         isPhoneSignedOut = snapshot.isSignedOut
+        isPhoneWithheld = snapshot.isWithheld
         discarded = queue.discarded
         hasUnreadableChanges = queue.unreadableSince != nil
     }

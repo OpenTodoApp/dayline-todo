@@ -95,6 +95,8 @@ struct WatchTodayContentTests {
 
     @Test("The Watch's own changes are overlaid, and dictated tasks listed under Added to Inbox")
     func overlaysChangesAndDictation() throws {
+        var snapshot = self.snapshot
+        snapshot.accountKey = fixtureAccountKey
         var queue = WatchCommandQueue()
         let plumber = Fixtures.SampleTask.callPlumber.id(language)
         queue.enqueue(.complete(plumber, id: "c1"), now: now)

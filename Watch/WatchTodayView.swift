@@ -16,8 +16,10 @@ import SwiftUI
 /// last Today it has. While the iPhone app is signed out it says "Signed out on iPhone"
 /// and offers no capture; changes dropped at a sign-out or account switch are counted
 /// ("2 changes not sent") until dismissed (issue #149). A list of an earlier day says so on
-/// top, and tasks dictated for no account wait under "Not assigned yet": begun before an
-/// account was known, or for one the iPhone left meanwhile (audit G-12).
+/// top. Lists, at the top left, leads to the Inbox, the next seven days and the favorite
+/// projects (issue #97, ``WatchListsView``). Tasks dictated for no account wait under "Not
+/// assigned yet": begun before an account was known, or for one the iPhone left meanwhile
+/// (audit G-12).
 ///
 /// In Always On the system dims the screen and the task titles are redacted
 /// (`watchAppearance()`, audit G-5); the list adds no dimming of its own.
@@ -42,7 +44,7 @@ struct WatchTodayView: View {
     /// was known never goes into one that appeared meanwhile, and one begun for an account
     /// the iPhone left meanwhile is kept for no account (the draft stays open, audit G-12).
     @State private var captureAccount = WatchPhoneAccount.unknown
-    @State private var path: [TaskID] = []
+    @State private var path: [WatchRoute] = []
 
     /// The groups of the list, in order. This Evening follows Today (owner decision Q5,
     /// issue #113); with an older iPhone app, whose snapshot does not mark evening tasks,
@@ -58,6 +60,8 @@ struct WatchTodayView: View {
         case stale(isOutdated: Bool)
         /// The iPhone app is signed out.
         case signedOut
+        /// The iPhone app keeps the open account's content to itself (issue #81).
+        case withheld
         /// No snapshot from the iPhone yet.
         case waitingForPhone
         case nothingPlanned
@@ -90,15 +94,37 @@ struct WatchTodayView: View {
                 }
             }
             .navigationTitle(Text("Today"))
-            .navigationDestination(for: TaskID.self) { taskID in
-                WatchTaskDetailView(model: model, taskID: taskID)
+            .navigationDestination(for: WatchRoute.self) { route in
+                switch route {
+                case let .lists(scope): WatchListsView(model: model, scope: scope, path: $path)
+                case let .list(id, scope): WatchListView(model: model, id: id, scope: scope, path: $path)
+                case let .task(route): WatchTaskDetailView(model: model, route: route)
+                }
             }
-            .onChange(of: reminders?.pendingTaskID, initial: true) { _, pending in
-                // The task of a tapped reminder notification, on top of Today.
-                guard pending != nil, let taskID = reminders?.take() else { return }
-                path = [taskID]
+            // Another account or workspace, a project no longer shared: its screens close.
+            .onChange(of: WatchRoute.valid(path, account: model.phoneAccount, lists: model.lists)) { _, valid in
+                if valid != path { path = valid }
+            }
+            .onChange(of: reminders?.pending, initial: true) { _, pending in
+                guard pending != nil, let route = reminders?.take(), route.account == model.phoneAccount else {
+                    return
+                }
+                path = [.task(route)]
             }
             .toolbar {
+                if let lists = model.lists {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button {
+                            path = [.lists(WatchListScope(account: model.phoneAccount, lists: lists))]
+                        } label: {
+                            Label {
+                                Text("Lists", tableName: "WatchLists")
+                            } icon: {
+                                Image(systemName: "list.bullet")
+                            }
+                        }
+                    }
+                }
                 // No capture while the iPhone app is signed out: there is no account to
                 // add the task to.
                 if model.acceptsChanges {
@@ -160,6 +186,7 @@ struct WatchTodayView: View {
                         // No "Updated" time before the first snapshot or while signed
                         // out: it would mean nothing.
                         updatedAt: content.isWaitingForPhone || content.isPhoneSignedOut
+                            || content.isPhoneWithheld
                             ? nil : content.updatedAt,
                         hiddenCount: content.hiddenCount,
                         isPhoneReachable: model.isPhoneReachable
@@ -179,6 +206,8 @@ struct WatchTodayView: View {
         if content.hasUnreadableChanges { groups.append(.unreadable) }
         if content.isPhoneSignedOut {
             groups.append(.signedOut)
+        } else if content.isPhoneWithheld {
+            groups.append(.withheld)
         } else if content.isWaitingForPhone {
             groups.append(.waitingForPhone)
         } else {
@@ -197,7 +226,8 @@ struct WatchTodayView: View {
     @ViewBuilder
     private func header(of group: ListGroup) -> some View {
         switch group {
-        case .update, .discarded, .unreadable, .stale, .signedOut, .waitingForPhone, .nothingPlanned: EmptyView()
+        case .update, .discarded, .unreadable, .stale, .signedOut, .withheld, .waitingForPhone, .nothingPlanned:
+            EmptyView()
         case .overdue: Text("Overdue")
         case .today: Text("Today")
         case .evening: WatchLabel("This Evening", systemImage: "moon.stars")
@@ -229,6 +259,8 @@ struct WatchTodayView: View {
             WatchStaleNoticeView(updatedAt: content.updatedAt, isOutdated: isOutdated)
         case .signedOut:
             WatchSignedOutView()
+        case .withheld:
+            WatchWithheldView()
         case .waitingForPhone:
             WatchWaitingForPhoneView()
             // Dictation works without the iPhone: the task waits on the Watch.
@@ -266,8 +298,10 @@ struct WatchTodayView: View {
                 WatchButtonLabel("Add to Inbox", systemImage: "tray.and.arrow.down")
             }
         }
+        let account = model.phoneAccount
         ForEach(content.unassigned) { row in
-            taskLink(row)
+            let route = WatchTaskRoute(id: row.id, account: account)
+            taskLink(row, route: route)
                 .swipeActions(edge: .trailing) {
                     Button(role: .destructive) {
                         delete(row)
@@ -287,9 +321,10 @@ struct WatchTodayView: View {
     /// value-based `NavigationLink` would. A link outside the `NavigationStack` (the snapshot
     /// tests draw the sections without one) looks disabled and would hide how rows look
     /// (audit G-16).
-    private func taskLink(_ row: WatchTodayContent.Row) -> some View {
+    private func taskLink(_ row: WatchTodayContent.Row, route: WatchTaskRoute) -> some View {
         Button {
-            path.append(row.id)
+            guard route.account == model.phoneAccount else { return }
+            path.append(.task(route))
         } label: {
             WatchTaskRow(row: row, today: model.day)
                 // The text of a row, not of a control: never in the accent.
@@ -298,14 +333,12 @@ struct WatchTodayView: View {
     }
 
     private func rows(_ rows: [WatchTodayContent.Row]) -> some View {
-        ForEach(rows) { row in
-            taskLink(row)
+        let account = model.phoneAccount
+        return ForEach(rows) { row in
+            let route = WatchTaskRoute(id: row.id, account: account)
+            taskLink(row, route: route)
                 .accessibilityAction(named: row.isCompleted ? Text("Mark as not done") : Text("Complete")) {
-                    if row.isCompleted {
-                        model.uncomplete(row.id)
-                    } else {
-                        model.complete(row.id)
-                    }
+                    model.setCompletion(of: route, to: !row.isCompleted)
                 }
         }
     }

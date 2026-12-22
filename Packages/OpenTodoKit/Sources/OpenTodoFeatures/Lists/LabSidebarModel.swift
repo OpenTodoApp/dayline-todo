@@ -6,8 +6,8 @@ import OpenTodoModel
 
 // The Labs sidebar across several servers: one list of every account's projects, with
 // pins, a custom order, hidden projects and saved views. All of it is kept on this device
-// as project references (owner + ID) and the names the user typed for views; no project
-// name, colour or server name is ever stored, so nothing of a source that is not passed
+// as project references (owner + ID) and user-entered names and filters; no project
+// name, colour or server address is copied, so nothing of a source that is not passed
 // in can be shown.
 
 /// The projects of one account, as passed to the Labs sidebar: one source per server.
@@ -17,12 +17,16 @@ public struct LabProjectSource: Hashable, Sendable {
     public var name: String
     public var projects: [Project]
     public var workspaces: [Workspace] = []
+    public var isOffline: Bool
 
-    public init(owner: RouteOwner, name: String, projects: [Project], workspaces: [Workspace] = []) {
+    public init(
+        owner: RouteOwner, name: String, projects: [Project], workspaces: [Workspace] = [], isOffline: Bool = false
+    ) {
         self.owner = owner
         self.name = name
         self.projects = projects
         self.workspaces = workspaces
+        self.isOffline = isOffline
     }
 }
 
@@ -58,7 +62,112 @@ public struct LabSidebarLayout: Codable, Hashable, Sendable {
     /// The view the sidebar shows; `nil` for all projects.
     public private(set) var activeViewID: String?
 
+    // Optional so stored v1 sidebars without task list views still decode.
+    private var workspaceViews: WorkspaceViews?
+    public var taskViews: WorkspaceViews {
+        get { workspaceViews ?? WorkspaceViews() }
+        set { workspaceViews = newValue == WorkspaceViews() ? nil : newValue }
+    }
+
     public init() {}
+
+    // MARK: Local customization
+
+    public enum StandardList: String, Codable, Sendable { case today, inbox }
+
+    public struct Group: Codable, Hashable, Sendable, Identifiable {
+        public let id: UUID
+        public fileprivate(set) var name: String
+        public fileprivate(set) var collapsed = false
+    }
+
+    // Additive fields keep existing version 1 layouts readable.
+    private var aliases: [RouteOwner: String]?
+    private var hiddenLists: Set<StandardList>?
+    private var hiddenServers: Set<RouteOwner>?
+    private var flat: Bool?
+    private var pinGroups: [Group]?
+    private var membership: [ProjectRef: UUID]?
+
+    public func alias(for owner: RouteOwner) -> String? { aliases?[owner] }
+
+    public mutating func renameServer(_ owner: RouteOwner, to name: String) {
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        var names = aliases ?? [:]
+        names[owner] = name.isEmpty ? nil : name
+        aliases = names.isEmpty ? nil : names
+    }
+
+    public func showsList(_ list: StandardList) -> Bool { hiddenLists?.contains(list) != true }
+    public func showsServer(_ owner: RouteOwner) -> Bool { hiddenServers?.contains(owner) != true }
+
+    public mutating func showList(_ list: StandardList, _ show: Bool) {
+        Self.set(list, in: &hiddenLists, !show)
+    }
+
+    public mutating func showServer(_ owner: RouteOwner, _ show: Bool) {
+        Self.set(owner, in: &hiddenServers, !show)
+    }
+
+    public var isFlat: Bool {
+        get { flat == true }
+        set { flat = newValue ? true : nil }
+    }
+
+    public mutating func resetSidebar() {
+        let names = aliases
+        let lists = taskViews
+        self = Self()
+        taskViews = lists
+        aliases = names
+    }
+
+    /// Groups partition favorites. Removing a group returns its pins to Favorites.
+    public var groups: [Group] { pinGroups ?? [] }
+
+    @discardableResult
+    public mutating func addGroup(name: String) -> UUID? {
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { return nil }
+        let group = Group(id: UUID(), name: name)
+        pinGroups = groups + [group]
+        return group.id
+    }
+
+    public mutating func renameGroup(_ id: UUID, to name: String) {
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty, let index = groups.firstIndex(where: { $0.id == id }) else { return }
+        pinGroups?[index].name = name
+    }
+
+    public mutating func toggleGroup(_ id: UUID) {
+        guard let index = groups.firstIndex(where: { $0.id == id }) else { return }
+        pinGroups?[index].collapsed.toggle()
+    }
+
+    public mutating func moveGroup(_ id: UUID, up: Bool) {
+        guard let index = groups.firstIndex(where: { $0.id == id }) else { return }
+        let next = index + (up ? -1 : 1)
+        guard groups.indices.contains(next) else { return }
+        pinGroups?.swapAt(index, next)
+    }
+
+    public mutating func removeGroup(_ id: UUID) {
+        pinGroups?.removeAll { $0.id == id }
+        if pinGroups?.isEmpty == true { pinGroups = nil }
+        membership = membership?.filter { $0.value != id }
+        if membership?.isEmpty == true { membership = nil }
+    }
+
+    public func groupID(for ref: ProjectRef) -> UUID? { membership?[ref] }
+
+    public mutating func movePin(_ ref: ProjectRef, to group: UUID?) {
+        guard pinned.contains(ref) else { return }
+        if let group, !groups.contains(where: { $0.id == group }) { return }
+        var members = membership ?? [:]
+        members[ref] = group
+        membership = members.isEmpty ? nil : members
+    }
 
     // MARK: Pins and hidden projects
 
@@ -66,6 +175,7 @@ public struct LabSidebarLayout: Codable, Hashable, Sendable {
 
     public mutating func setPinned(_ ref: ProjectRef, _ isPinned: Bool) {
         if !isPinned {
+            movePin(ref, to: nil)
             pinned.removeAll { $0 == ref }
         } else if !pinned.contains(ref) {
             pinned.append(ref)
@@ -209,9 +319,14 @@ public struct LabSidebarLayout: Codable, Hashable, Sendable {
 
     /// Drops everything stored about `owner`'s projects, for an account that was removed.
     public mutating func forget(_ owner: RouteOwner) {
+        taskViews.forget(owner)
         for space in excludedSpaces ?? [] where space.owner == owner { Self.set(space, in: &excludedSpaces, false) }
         for ref in foldedProjects ?? [] where ref.owner == owner { Self.set(ref, in: &foldedProjects, false) }
         Self.set(owner, in: &foldedServers, false)
+        renameServer(owner, to: "")
+        showServer(owner, true)
+        membership = membership?.filter { $0.key.owner != owner }
+        if membership?.isEmpty == true { membership = nil }
         pinned.removeAll { $0.owner == owner }
         hidden = hidden.filter { $0.owner != owner }
         order.removeAll { $0.owner == owner }
@@ -259,7 +374,7 @@ public struct LabSidebarLayout: Codable, Hashable, Sendable {
                 let ref = ProjectRef(project.id, owner: source.owner)
                 let row = LabSidebarContent.Row(
                     ref: ref, name: project.name, ownerName: source.name, color: project.color,
-                    isPinned: pinned.contains(ref), isHidden: hidden.contains(ref)
+                    isOffline: source.isOffline, isPinned: pinned.contains(ref), isHidden: hidden.contains(ref)
                 )
                 available[ref] = row
                 let name = Self.folded(project.name)
@@ -278,9 +393,12 @@ public struct LabSidebarLayout: Codable, Hashable, Sendable {
                 {
                     continue
                 }
-                matching.append(project)
+                if showsServer(source.owner) { matching.append(project) }
             }
-            let tree = ProjectsModel.hierarchy(inOrder: matching)
+            if isFlat {
+                rows = matching.compactMap { available[ProjectRef($0.id, owner: source.owner)] }
+            }
+            let tree = ProjectsModel.hierarchy(inOrder: isFlat ? [] : matching)
             var foldedDepth: Int?
             for (index, entry) in tree.enumerated() {
                 if let depth = foldedDepth, entry.depth > depth { continue }
@@ -349,6 +467,7 @@ public struct LabSidebarContent: Hashable, Sendable {
         public var depth: Int = 0
         /// Whether its sub-projects show below it; `nil` when there is nothing to fold.
         public var isExpanded: Bool?
+        public var isOffline: Bool
         public var isPinned: Bool
         public var isHidden: Bool
         public var id: ProjectRef { ref }

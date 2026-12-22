@@ -39,6 +39,12 @@ public enum CompleteTaskAction {
         let found: TaskItem?
         do { found = try await repository.currentTask(id) } catch { return .notStored }
         guard let task = found, !task.isDeleted else { return .notFound }
+        // A saved entity can outlive project access. Re-check at execution even
+        // when the system has cached the result of the entity query.
+        if let project = task.projectID {
+            guard let projects = try? await repository.unscoped.currentProjects() else { return .notStored }
+            guard ProjectDestinations.accepts(project, in: projects) else { return .notFound }
+        }
         if task.isCompleted { return .alreadyCompleted(title: task.title) }
         if task.isRecurring, !task.canActOnOccurrence { return .repeats(title: task.title) }
         guard let commands = try? await SubtreeCompletion.commands(completing: task, at: date, repository: repository)

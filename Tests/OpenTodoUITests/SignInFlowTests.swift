@@ -27,7 +27,10 @@ final class SignInFlowTests: XCTestCase {
         app.enterAPIToken()
         let notice = app.element(containing: "End-to-end encryption is on")
         XCTAssertTrue(notice.waitForExistence(timeout: 10))
-        XCTAssertTrue(notice.label.contains("OpenTodo web app"))
+        let explanation = notice.label
+        XCTAssertTrue(explanation.contains("on this device with your passphrase or recovery key"))
+        XCTAssertTrue(explanation.contains("Personal tasks stay end-to-end encrypted"))
+        XCTAssertTrue(explanation.contains("Tasks in shared workspaces aren’t end-to-end encrypted"))
         app.buttons["signIn.back"].tap()
         XCTAssertTrue(app.secureTextFields["signIn.apiToken"].waitForExistence(timeout: 10))
         XCTAssertFalse(notice.exists)

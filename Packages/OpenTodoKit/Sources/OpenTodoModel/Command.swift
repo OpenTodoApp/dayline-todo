@@ -687,6 +687,7 @@ public struct FieldChange<Value: Hashable & Sendable & Codable>: Hashable, Senda
 /// are the same: the repository still writes it, which is how a part of the day is always
 /// written as the pair `day_part` and `evening` (``Command/setPartOfDay(_:to:id:)``).
 public struct TaskChanges: Hashable, Sendable, Codable {
+    package var scheduleReview: ScheduleReview?
     public var title: FieldChange<String>?
     public var notes: FieldChange<String?>?
     public var due: FieldChange<Due?>?

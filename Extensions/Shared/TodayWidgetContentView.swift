@@ -55,7 +55,8 @@ struct TodayWidgetContentView<CompleteButton: View>: View {
     var body: some View {
         Group {
             switch content.status {
-            case .notReady:
+            // Withheld (issue #81): an account is signed in, but its tasks stay in the app.
+            case .notReady, .withheld:
                 message(String(localized: "Open OpenTodo to show Today here.", table: "Widgets", bundle: bundle))
             case .signedOut:
                 message(String(localized: "Sign in to OpenTodo to see Today.", table: "Widgets", bundle: bundle))

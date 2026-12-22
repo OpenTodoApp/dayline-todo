@@ -49,7 +49,7 @@ struct UserNotificationReminderCenter: ReminderNotificationCenter, @unchecked Se
                 for: request, shownAt: request.fireAt, calendar: .current, locale: .current, words: Self.bodyWords)
             content.sound = .default
             content.userInfo = request.userInfo
-            // Its buttons (issue #27): Complete and Open, or Open alone.
+            // Its buttons (issue #27, ``ReminderNotificationCategory/actions``).
             content.categoryIdentifier = request.category.rawValue
             let trigger = UNTimeIntervalNotificationTrigger(
                 timeInterval: max(1, request.fireAt.timeIntervalSince(now)), repeats: false)
@@ -74,10 +74,10 @@ struct UserNotificationReminderCenter: ReminderNotificationCenter, @unchecked Se
         center.removeDeliveredNotifications(withIdentifiers: delivered)
     }
 
-    func removeDelivered(of taskID: TaskID) async {
+    func removeDelivered(of task: TaskRef) async {
         let delivered = await center.deliveredNotifications().filter { notification in
             Self.isReminderOrSnooze(notification.request.identifier)
-                && ReminderNotificationRequest.taskID(fromUserInfo: notification.request.content.userInfo) == taskID
+                && ReminderNotificationRequest(userInfo: notification.request.content.userInfo)?.taskRef == task
         }
         center.removeDeliveredNotifications(withIdentifiers: delivered.map(\.request.identifier))
     }
@@ -198,6 +198,10 @@ extension UserNotificationReminderCenter {
         case .snoozeTomorrowMorning:
             title = String(localized: "Tomorrow Morning", table: "Reminders")
             symbol = "sunrise"
+        // Issue #44: changes the task's due date, after a question in the app.
+        case .moveToTomorrow:
+            title = String(localized: "Move to Tomorrow", table: "Reminders")
+            symbol = "calendar"
         }
         return UNNotificationAction(
             identifier: action.rawValue, title: title, options: options,

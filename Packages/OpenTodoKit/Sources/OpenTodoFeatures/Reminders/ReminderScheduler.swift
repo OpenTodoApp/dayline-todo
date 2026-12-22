@@ -28,15 +28,16 @@ public struct ReminderScheduler: Sendable {
 
     /// The notifications `snapshot` of `account` calls for now.
     public func wanted(
-        _ snapshot: ReminderSnapshot, showsTitles: Bool, account: AccountID? = nil
+        _ snapshot: ReminderSnapshot, showsTitles: Bool, account: AccountID? = nil, moves: ReminderMovePolicy? = nil
     ) -> [ReminderNotificationRequest] {
-        wanted(snapshot, at: now(), showsTitles: showsTitles, account: account)
+        wanted(snapshot, at: now(), showsTitles: showsTitles, account: account, moves: moves)
     }
 
     func wanted(
-        _ snapshot: ReminderSnapshot, at date: Date, showsTitles: Bool, account: AccountID?
+        _ snapshot: ReminderSnapshot, at date: Date, showsTitles: Bool, account: AccountID?,
+        moves: ReminderMovePolicy? = nil
     ) -> [ReminderNotificationRequest] {
-        ReminderSelection.select(snapshot, now: date, window: window, limit: limit).map {
+        ReminderSelection.select(snapshot, now: date, window: window, limit: limit, moves: moves).map {
             ReminderNotificationRequest($0, showsTitles: showsTitles, account: account)
         }
     }

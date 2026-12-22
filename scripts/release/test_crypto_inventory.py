@@ -30,9 +30,17 @@ class RepositoryMatchesTheRecord(unittest.TestCase):
         problems = crypto_inventory.differences(crypto_inventory.scan(), crypto_inventory.RECORDED)
         self.assertEqual(problems, [], f"cryptography use changed; {RECORD}")
 
-    def test_no_cryptographic_library_or_further_system_api(self) -> None:
-        users = [path for path, kinds in crypto_inventory.scan().items() if "crypto-library" in kinds]
-        self.assertEqual(users, [], f"a cryptographic library or API is new; {RECORD}")
+    def test_only_recorded_apis_for_encrypted_accounts(self) -> None:
+        users = {
+            path: crypto_inventory.crypto_apis(ROOT / path)
+            for path, kinds in crypto_inventory.scan().items()
+            if kinds & {"crypto-library", "database-encryption"}
+        }
+        self.assertEqual(users, crypto_inventory.RECORDED_APIS, RECORD)
+
+    def test_sqlcipher_is_used_only_where_recorded(self) -> None:
+        users = {path for path, kinds in crypto_inventory.scan().items() if "database-encryption" in kinds}
+        self.assertEqual(users, set(crypto_inventory.DATABASE_ENCRYPTION), RECORD)
 
     def test_bundled_box_is_exactly_the_recorded_files(self) -> None:
         self.assertEqual(crypto_inventory.nacl_files(), crypto_inventory.NACL_FILES, RECORD)
@@ -46,7 +54,19 @@ class RepositoryMatchesTheRecord(unittest.TestCase):
             f"NaClBox.seal became callable from the app: the record says the app only opens boxes; {RECORD}")
 
     def test_third_party_packages_are_the_recorded_ones(self) -> None:
+        # Both the package's manifest and the vendored GRDB's, with their version pins.
         self.assertEqual(crypto_inventory.package_dependencies(), crypto_inventory.PACKAGE_DEPENDENCIES, RECORD)
+
+    def test_vendored_packages_are_the_recorded_ones(self) -> None:
+        self.assertEqual(crypto_inventory.vendored_packages(), crypto_inventory.VENDORED_PACKAGES, RECORD)
+
+    def test_every_recorded_dependency_is_pinned_exactly_or_vendored(self) -> None:
+        for dependency in crypto_inventory.PACKAGE_DEPENDENCIES:
+            with self.subTest(dependency.location):
+                if dependency.location.startswith("path:"):
+                    self.assertIn(dependency.location.removeprefix("path:Vendor/"), crypto_inventory.VENDORED_PACKAGES)
+                else:
+                    self.assertRegex(dependency.requirement, r'^exact: "\d+\.\d+\.\d+"$')
 
     def test_release_notes_name_every_recorded_file(self) -> None:
         text = (ROOT / "docs/release.md").read_text(encoding="utf-8")
@@ -58,6 +78,13 @@ class RepositoryMatchesTheRecord(unittest.TestCase):
         for claim in ("only encryption is the operating system", "no cryptographic code of its own"):
             self.assertNotIn(claim, text)
         self.assertIn("XSalsa20-Poly1305", text)
+
+    def test_release_notes_record_sqlcipher_apart_from_1_0(self) -> None:
+        text = (ROOT / "docs/release.md").read_text(encoding="utf-8")
+        update = text[text.index("### 1.1 development update"):text.index("### What ships in 1.0")]
+        for fact in ("SQLCipher 4.22.0", "GRDB 7.12.1", "usePassphrase", "HKDF", "export review",
+                     "not legal advice", "unchanged"):
+            self.assertIn(fact, update)
 
     def test_only_the_app_declares_the_answer_and_it_is_no(self) -> None:
         declaring = sorted(
@@ -102,6 +129,14 @@ class Scan(unittest.TestCase):
             self.kinds("func urlSession(_ s: URLSession, didReceive c: URLAuthenticationChallenge) {}\n"),
             {"crypto-library"})
 
+    def test_detects_new_calls_in_an_existing_crypto_file(self) -> None:
+        path = "App/Shared/Sample.swift"
+        self.write(path, "import CryptoKit\nlet key = SymmetricKey(data: data), trust = serverTrust\n")
+        self.assertEqual(crypto_inventory.crypto_apis(self.root / path),
+                         {"import CryptoKit", "SymmetricKey", "serverTrust"})
+        self.assertEqual(self.kinds("let checksum = CryptoKit.SHA256.hash(data: raw)\n"), {"crypto-library"})
+        self.assertEqual(self.kinds("let digest = SHA256.hash(bytes)\n"), {"own-hash"})
+
     def test_finds_the_box_the_keychain_and_data_protection(self) -> None:
         self.assertEqual(self.kinds("let text = try NaClBox.open(box, nonce: n)\n"), {"own-encryption"})
         self.assertEqual(self.kinds("let status = SecItemAdd(query as CFDictionary, nil)\n"), {"keychain"})
@@ -112,6 +147,29 @@ class Scan(unittest.TestCase):
     def test_finds_system_tls_clients(self) -> None:
         self.assertEqual(self.kinds("let session = URLSession(configuration: .ephemeral)\n"), {"system-tls"})
         self.assertEqual(self.kinds("let (data, _) = try await URLSession.shared.data(from: url)\n"), {"system-tls"})
+
+    def test_finds_sqlcipher_apart_from_the_system_apis(self) -> None:
+        self.assertEqual(self.kinds("import SQLCipher\n"), {"database-encryption"})
+        self.assertEqual(self.kinds("@_implementationOnly import SQLCipher\n"), {"database-encryption"})
+        self.assertEqual(self.kinds("#if canImport(SQLCipher)\nimport SQLCipher\n#else\nimport SQLite3\n#endif\n"),
+                         {"database-encryption"})
+        self.assertEqual(self.kinds("try db.usePassphrase(key)\n"), {"database-encryption"})
+        self.assertEqual(self.kinds("try db.changePassphrase(key)\n"), {"database-encryption"})
+        self.assertEqual(self.kinds("sqlite3_key_v2(db, \"main\", raw, 32)\n"), {"database-encryption"})
+        self.assertEqual(self.kinds("try db.execute(sql: \"PRAGMA key = \\(hex)\")\n"), {"database-encryption"})
+        self.assertEqual(self.kinds("try db.execute(sql: \"PRAGMA cipher_page_size = 4096\")\n"),
+                         {"database-encryption"})
+        self.assertEqual(self.kinds("import SQLite3\nimport GRDB\nsqlite3_serialize(db, \"main\", &n, 0)\n"), set())
+
+    def test_records_the_markers_of_an_hkdf_key_for_the_database(self) -> None:
+        path = "App/Shared/Sample.swift"
+        self.write(path, (
+            "import CryptoKit\nimport SQLCipher\n"
+            "let raw = HKDF<SHA256>.deriveKey(inputKeyMaterial: key, info: account, outputByteCount: 32)\n"
+            "config.prepareDatabase { db in try db.usePassphrase(raw) }\n"))
+        self.assertEqual(crypto_inventory.crypto_apis(self.root / path),
+                         {"import CryptoKit", "HKDF", "import SQLCipher", "usePassphrase"})
+        self.assertEqual(set(crypto_inventory.scan(self.root)[path]), {"crypto-library", "database-encryption"})
 
     def test_skips_comments_and_plain_code(self) -> None:
         self.assertEqual(self.kinds("/// Uses `SecItemAdd`, not CryptoKit.\n// import CryptoKit\nlet a = 1\n"), set())
@@ -144,12 +202,77 @@ class Scan(unittest.TestCase):
         self.assertEqual(crypto_inventory.nacl_callers(self.root), {"App/Shared/Other.swift"})
         self.assertTrue(crypto_inventory.seal_is_public(self.root))
 
+    def locations(self) -> set[str]:
+        return {dependency.location for dependency in crypto_inventory.package_dependencies(self.root)}
+
     def test_package_dependencies_skip_comments(self) -> None:
         self.write(
             "Packages/OpenTodoKit/Package.swift",
             '// .package(url: "https://example.org/old", from: "1.0.0"),\n'
             '.package(url: "https://example.org/new", from: "1.0.0"),\n')
-        self.assertEqual(crypto_inventory.package_dependencies(self.root), {"https://example.org/new"})
+        self.assertEqual(self.locations(), {"url:https://example.org/new"})
+
+    def write_planned_manifests(self, vendored: str = "") -> None:
+        """A synthetic copy of the planned 1.1 manifests: GRDB vendored, SQLCipher pinned for Apple hosts."""
+        self.write(crypto_inventory.ROOT_MANIFEST, (
+            "dependencies: [\n"
+            '    // .package(url: "https://github.com/groue/GRDB.swift", "7.12.1"..<"8.0.0"),\n'
+            '    .package(path: "Vendor/GRDB.swift"),\n'
+            '    .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", exact: "1.19.7"),\n'
+            "],\n"))
+        self.write(f"{crypto_inventory.VENDOR_FOLDER}/GRDB.swift/Package.swift", vendored or (
+            "var dependencies: [Package.Dependency] = []\n"
+            "#if os(macOS)\n"
+            "dependencies.append(\n"
+            '    .package(url: "https://github.com/sqlcipher/SQLCipher.swift.git", exact: "4.22.0"))\n'
+            "#endif\n"))
+
+    def test_planned_manifests_match_the_record(self) -> None:
+        self.write_planned_manifests()
+        self.assertEqual(crypto_inventory.package_dependencies(self.root), crypto_inventory.PACKAGE_DEPENDENCIES)
+        self.assertEqual(crypto_inventory.vendored_packages(self.root), crypto_inventory.VENDORED_PACKAGES)
+
+    def test_catches_a_changed_pin_or_condition_of_sqlcipher(self) -> None:
+        for changed in (
+            '#if os(macOS)\n.package(url: "https://github.com/sqlcipher/SQLCipher.swift.git", exact: "4.23.0")\n#endif\n',
+            '#if os(macOS)\n.package(url: "https://github.com/sqlcipher/SQLCipher.swift.git", from: "4.22.0")\n#endif\n',
+            '.package(url: "https://github.com/sqlcipher/SQLCipher.swift.git", exact: "4.22.0")\n',
+            '#if os(Linux)\n#else\n.package(url: "https://github.com/sqlcipher/SQLCipher.swift.git", exact: "4.22.0")\n#endif\n',
+        ):
+            with self.subTest(changed):
+                self.write_planned_manifests(changed)
+                self.assertNotEqual(
+                    crypto_inventory.package_dependencies(self.root), crypto_inventory.PACKAGE_DEPENDENCIES)
+
+    def test_catches_a_new_dependency_in_either_manifest(self) -> None:
+        self.write_planned_manifests(
+            '#if os(macOS)\n.package(url: "https://github.com/sqlcipher/SQLCipher.swift.git", exact: "4.22.0")\n'
+            '#endif\n.package(url: "https://github.com/apple/swift-docc-plugin", from: "1.0.0")\n')
+        self.assertEqual(
+            crypto_inventory.package_dependencies(self.root) - crypto_inventory.PACKAGE_DEPENDENCIES,
+            {crypto_inventory.Dependency(f"{crypto_inventory.VENDOR_FOLDER}/GRDB.swift/Package.swift",
+                                         "url:https://github.com/apple/swift-docc-plugin", 'from: "1.0.0"', "")})
+        self.write_planned_manifests()
+        manifest = self.root / crypto_inventory.ROOT_MANIFEST
+        manifest.write_text(manifest.read_text() + '.package(url: "https://github.com/groue/GRDB.swift", from: "7.0.0")\n')
+        self.assertIn("url:https://github.com/groue/GRDB.swift", self.locations())
+
+    def test_follows_nested_paths_and_reports_unreadable_declarations(self) -> None:
+        self.write_planned_manifests('.package(path: "../Other")\n')
+        self.write(f"{crypto_inventory.VENDOR_FOLDER}/Other/Package.swift", ".package(\n  url: someVariable)\n")
+        self.assertIn("unreadable:.package(", self.locations())
+        self.assertEqual(crypto_inventory.vendored_packages(self.root), {"GRDB.swift", "Other"})
+
+    def test_reads_the_branch_a_dependency_sits_in(self) -> None:
+        self.assertEqual(
+            crypto_inventory.manifest_dependencies(
+                '#if os(macOS)\n.package(url: "a", exact: "1.0.0")\n'
+                '#elseif os(Linux)\n.package(url: "b", exact: "1.0.0")\n'
+                '#else\n.package(path: "c")\n#endif\n.package(url: "d", "1.0.0"..<"2.0.0")\n'),
+            [("url", "a", 'exact: "1.0.0"', "os(macOS)"),
+             ("url", "b", 'exact: "1.0.0"', "!(os(macOS)) && os(Linux)"),
+             ("path", "c", "", "!(os(macOS) || os(Linux))"),
+             ("url", "d", '"1.0.0"..<"2.0.0"', "")])
 
 
 if __name__ == "__main__":

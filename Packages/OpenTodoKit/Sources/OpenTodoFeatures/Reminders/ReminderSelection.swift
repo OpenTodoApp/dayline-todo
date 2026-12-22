@@ -40,6 +40,8 @@ public struct DueReminder: Hashable, Sendable {
     /// relative reminder (``ReminderSelection/canComplete(_:from:at:)``). The notification
     /// then has no Complete button.
     public var canComplete: Bool
+    /// Whether the notification offers Move to Tomorrow (issue #44, ``ReminderMovePolicy``).
+    public var canMoveToTomorrow: Bool
     /// The due time the notification's second line shows (issue #416): the task's due
     /// date, with its time if it has one; for a `deadline` reminder the task's deadline, a
     /// day. `nil` when the task has neither.
@@ -50,13 +52,14 @@ public struct DueReminder: Hashable, Sendable {
 
     public init(
         reminderID: ReminderID, taskID: TaskID, fireAt: Date, taskTitle: String?, canComplete: Bool = true,
-        due: Due? = nil, project: ReminderNotificationProject? = nil
+        canMoveToTomorrow: Bool = false, due: Due? = nil, project: ReminderNotificationProject? = nil
     ) {
         self.reminderID = reminderID
         self.taskID = taskID
         self.fireAt = fireAt
         self.taskTitle = taskTitle
         self.canComplete = canComplete
+        self.canMoveToTomorrow = canMoveToTomorrow
         self.due = due
         self.project = project
     }
@@ -77,8 +80,11 @@ public enum ReminderSelection {
     /// in `(now, now + window]`. A reminder whose time has passed is not scheduled: how
     /// the official app treats a reminder that arrives after its time is not documented
     /// (unknown, ask upstream).
+    /// - Parameter moves: Says which notifications offer Move to Tomorrow, as of the time they
+    ///   fire; without it none does.
     public static func select(
-        _ snapshot: ReminderSnapshot, now: Date, window: TimeInterval = window, limit: Int = limit
+        _ snapshot: ReminderSnapshot, now: Date, window: TimeInterval = window, limit: Int = limit,
+        moves: ReminderMovePolicy? = nil
     ) -> [DueReminder] {
         let tasks = Dictionary(snapshot.tasks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let projects = Dictionary(snapshot.projects.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
@@ -94,6 +100,7 @@ public enum ReminderSelection {
                 reminderID: reminder.id, taskID: task.id, fireAt: fireAt,
                 taskTitle: task.isTitleEncrypted ? nil : task.title,
                 canComplete: canComplete(task, from: reminder, at: fireAt),
+                canMoveToTomorrow: moves?.movedDue(of: task, from: reminder, at: fireAt) != nil,
                 due: shownDue(of: task, for: reminder),
                 project: ReminderNotificationProject(task: task, projects: projects))
         }

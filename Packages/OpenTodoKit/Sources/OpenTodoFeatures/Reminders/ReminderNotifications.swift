@@ -55,7 +55,9 @@ public struct ReminderNotificationRequest: Hashable, Sendable {
         self.init(
             reminderID: reminder.reminderID, taskID: reminder.taskID, fireAt: reminder.fireAt,
             title: showsTitles ? reminder.taskTitle : nil, accountID: account,
-            category: ReminderNotificationCategory(canComplete: reminder.canComplete), due: reminder.due,
+            category: ReminderNotificationCategory(
+                canComplete: reminder.canComplete, canMoveToTomorrow: reminder.canMoveToTomorrow),
+            due: reminder.due,
             project: showsTitles ? reminder.project : nil)
     }
 
@@ -156,6 +158,11 @@ public struct ReminderNotificationRequest: Hashable, Sendable {
             due: due, project: project)
     }
 
+    /// Older notifications without an owner must never match by task ID alone.
+    public var taskRef: TaskRef? {
+        accountID.map { TaskRef(taskID, owner: .account($0)) }
+    }
+
     /// The task a notification's user info names, for opening it.
     public static func taskID(fromUserInfo userInfo: [AnyHashable: Any]) -> TaskID? {
         (userInfo[UserInfoKey.taskID] as? String).map { TaskID($0) }
@@ -205,9 +212,9 @@ public protocol ReminderNotificationCenter: Sendable {
     /// Removes every pending and delivered reminder notification of this client, snoozed
     /// ones (issue #336) included.
     func removeAllReminders() async
-    /// Removes the delivered reminder notifications of `taskID`, snoozed ones included (it
+    /// Removes the delivered reminder notifications of `task`, snoozed ones included (it
     /// was completed from one of them, issue #27).
-    func removeDelivered(of taskID: TaskID) async
+    func removeDelivered(of task: TaskRef) async
     /// This client's pending snoozed notifications (identifiers with
     /// ``SnoozedReminderRequest/identifierPrefix``, issue #336); one whose user info cannot
     /// be read is left out.

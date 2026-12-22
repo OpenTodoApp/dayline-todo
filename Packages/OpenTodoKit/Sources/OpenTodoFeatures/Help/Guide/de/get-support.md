@@ -17,7 +17,7 @@ Hat dir diese Hilfe nicht weitergeholfen, beschreibe uns, was passiert ist. Mit 
 Ohne Konto oder für eine private Frage nutze die [Support-Seite](https://dayline-todo.app/support).
 
 > [!IMPORTANT]
-> Das Formular ist öffentlich. Veröffentliche nie Tokens, Passwörter, die Adresse deines Servers oder Bildschirmfotos mit echten Aufgaben. Sicherheitsprobleme meldest du vertraulich über die Support-Seite.
+> Das Formular ist öffentlich. Veröffentliche nie Tokens, Passwörter, Passphrasen, Wiederherstellungsschlüssel, die Adresse deines Servers oder Bildschirmfotos mit echten Aufgaben. Sicherheitsprobleme meldest du vertraulich über die Support-Seite.
 
 ## Probleme mit dem Server selbst
 

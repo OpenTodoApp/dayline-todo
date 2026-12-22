@@ -28,6 +28,11 @@ public final class ReminderCoordinator {
     private var snoozeCount = 0
     /// How many reminders may be pending next to the snoozes.
     private var reminderBudget: Int { max(0, scheduler.limit - snoozeCount) }
+    /// Titles and project names stay out of every notification, whatever Show Task Titles
+    /// says (issue #81: an encrypted account's ``IntegrationPrivacy`` redacts them).
+    public private(set) var hidesTitles = false
+    /// Show Task Titles as the notifications apply it now.
+    private var showsTitles: Bool { settings.preferences.showsTitles && !hidesTitles }
 
     public init(scheduler: ReminderScheduler, settings: ReminderSettingsModel) {
         self.scheduler = scheduler
@@ -59,6 +64,24 @@ public final class ReminderCoordinator {
                 }
             }
         }
+        reschedule()
+    }
+
+    /// Keeps titles and project names out of the notifications (issue #81), or lets Show
+    /// Task Titles decide again. Hiding them removes every pending and delivered reminder
+    /// notification first, snoozed ones included, so none that names a task stays in
+    /// Notification Center; the account's reminders are then scheduled again without titles.
+    /// Showing them writes the pending ones again.
+    public func setHidesTitles(_ hides: Bool) {
+        guard hides != hidesTitles else { return }
+        hidesTitles = hides
+        guard hides else {
+            textFormatChanged()
+            return
+        }
+        resetSchedule()
+        enqueue { coordinator in await coordinator.scheduler.removeAll() }
+        guard source != nil else { return }
         reschedule()
     }
 
@@ -165,9 +188,11 @@ public final class ReminderCoordinator {
         }
         guard let snapshot = try? await source.reminderSnapshot(), current == generation, settings.schedulesReminders
         else { return }
+        let moves = await source.reminderMovePolicy()
+        guard current == generation, settings.schedulesReminders else { return }
         let now = scheduler.now()
         let candidates = scheduler.wanted(
-            snapshot, at: now, showsTitles: settings.preferences.showsTitles, account: account)
+            snapshot, at: now, showsTitles: showsTitles, account: account, moves: moves)
         var budget = reminderBudget
         var wanted = Array(candidates.prefix(budget))
         let needsReconcile =
@@ -194,7 +219,7 @@ public final class ReminderCoordinator {
             // A snoozed notification is no reminder the plan writes: it is written again for
             // a new text format, and without its title and project once titles are off
             // (finding D-2), so none shows the task after the user turned titles off.
-            let showsTitles = settings.preferences.showsTitles
+            let showsTitles = showsTitles
             for snooze in pending.snoozes where rewritesSnoozes || (!showsTitles && snooze.showsTask) {
                 await scheduler.center.addSnooze(showsTitles ? snooze : snooze.hidingTask())
             }

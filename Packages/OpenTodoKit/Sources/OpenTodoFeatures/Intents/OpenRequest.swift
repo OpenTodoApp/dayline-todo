@@ -12,7 +12,7 @@ public enum OpenRequest: Hashable, Sendable {
 }
 
 /// Requests to open a place, waiting for a window to take them. Only the latest counts,
-/// and only one window takes it (``take()``).
+/// and only one window takes it (``take(for:)``).
 ///
 /// A task is only unique within its owner (issue #54), so a request for one names the
 /// owner it was made for and only a window of that owner opens it (``take(for:)``).
@@ -32,20 +32,14 @@ public struct PendingOpenRequests: Hashable, Sendable {
         count += 1
     }
 
-    /// The request waiting, if any, whoever it was made for; it is gone afterwards.
-    public mutating func take() -> OpenRequest? {
-        defer { (pending, owner) = (nil, nil) }
-        return pending
-    }
-
     /// The request waiting, for a window of `window`; it is gone afterwards. A task of
     /// another owner, or of none (nothing says whose it is), is dropped and `nil` returned:
     /// it is never looked up in this owner's data, where another task can have its ID.
     public mutating func take(for window: RouteOwner) -> OpenRequest? {
-        let requestOwner = owner
-        guard let request = take() else { return nil }
-        if case .task = request, requestOwner != window { return nil }
-        return request
+        defer { (pending, owner) = (nil, nil) }
+        guard let pending else { return nil }
+        if case .task = pending, owner != window { return nil }
+        return pending
     }
 }
 

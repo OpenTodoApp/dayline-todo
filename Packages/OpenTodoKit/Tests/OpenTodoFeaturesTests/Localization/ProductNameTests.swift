@@ -22,6 +22,53 @@ struct ProductNameTests {
         "open OpenTodo at in your browser", "du OpenTodo im Browser",
         "Full access in OpenTodo", "all workspaces in OpenTodo", "in OpenTodo ein Token",
         "API-Pfade von OpenTodo", "labels you create in OpenTodo", "Labels, die du in OpenTodo anlegst",
+        "OpenTodo 服务器", "OpenTodo 网页版", "OpenTodo 账户", "OpenTodo 令牌", "OpenTodo 组织",
+        "改编自 OpenTodo", "在浏览器中打开 OpenTodo", "在 OpenTodo 中创建",
+        "servidor OpenTodo", "servidores OpenTodo", "app web de OpenTodo", "cuenta de OpenTodo",
+        "token de OpenTodo", "API de OpenTodo", "organización OpenTodo", "adaptada de OpenTodo",
+        "abres OpenTodo en tu navegador", "Full access en OpenTodo", "espacios de trabajo en OpenTodo",
+        "etiquetas que crees en OpenTodo",
+        "serveur OpenTodo", "serveurs OpenTodo", "app web OpenTodo", "compte OpenTodo",
+        "jeton OpenTodo", "API OpenTodo", "organisation OpenTodo", "adaptée d’OpenTodo",
+        "ouvrez OpenTodo dans votre navigateur", "Full access dans OpenTodo", "dans OpenTodo un jeton",
+        "créez dans OpenTodo",
+        "server OpenTodo", "app web di OpenTodo", "account OpenTodo", "token OpenTodo",
+        "API di OpenTodo", "organizzazione OpenTodo", "adattata da OpenTodo",
+        "apri OpenTodo nel browser", "Crea in OpenTodo un token", "etichette che crei in OpenTodo",
+        "Servidor OpenTodo", "app web do OpenTodo",
+        "conta OpenTodo", "token do OpenTodo", "organização OpenTodo", "adaptada do OpenTodo",
+        "abre o OpenTodo no navegador", "API do OpenTodo", "Full access no OpenTodo",
+        "espaços de trabalho no OpenTodo", "você criar no OpenTodo",
+        "OpenTodo サーバ", "OpenTodo アカウント", "OpenTodo の Web アプリ", "OpenTodo のトークン",
+        "OpenTodo Organization", "OpenTodo から採用", "ブラウザで OpenTodo を開く",
+        "OpenTodo で Full access", "OpenTodo ですべてのワークスペース", "OpenTodo で作成したプロジェクト",
+        "OpenTodo 서버", "OpenTodo 웹 앱", "OpenTodo 계정", "OpenTodo 토큰", "OpenTodo 조직",
+        "OpenTodo에서 가져왔습니다", "브라우저에서 OpenTodo를 열", "OpenTodo에서 Full access",
+        "OpenTodo에서 모든 작업 공간", "OpenTodo에서 만든 프로젝트",
+        "OpenTodo 伺服器", "OpenTodo 網頁 App", "OpenTodo 帳號", "OpenTodo 權杖", "OpenTodo 組織",
+        "改編自 OpenTodo", "在瀏覽器中打開 OpenTodo", "在 OpenTodo 中建立",
+        "خادم OpenTodo", "خوادم OpenTodo", "حساب OpenTodo", "تطبيق الويب OpenTodo",
+        "رمز OpenTodo", "رمز API لـ OpenTodo", "رمز API الخاص بـ OpenTodo", "مؤسسة OpenTodo",
+        "مقتبس من OpenTodo", "تفتح به OpenTodo في متصفحك", "Full access في OpenTodo",
+        "مساحات العمل في OpenTodo", "تنشئها في OpenTodo",
+        "OpenTodo सर्वर", "OpenTodo वेब ऐप", "OpenTodo अकाउंट", "OpenTodo टोकन",
+        "OpenTodo संगठन", "लॉजिक OpenTodo से लिया", "ब्राउज़र में OpenTodo खोलते",
+        "OpenTodo में Full access", "OpenTodo में सभी वर्कस्पेस", "OpenTodo में जो प्रोजेक्ट",
+        "сервер OpenTodo", "сервера OpenTodo", "серверу OpenTodo", "сервером OpenTodo", "сервере OpenTodo",
+        "серверов OpenTodo", "токен OpenTodo", "веб-приложение OpenTodo", "веб-приложения OpenTodo",
+        "веб-приложении OpenTodo", "учетной записи OpenTodo", "учетную запись OpenTodo",
+        "организации OpenTodo", "заимствована из OpenTodo", "открываете OpenTodo в браузере",
+        "Создайте в OpenTodo токен", "создаете в OpenTodo",
+        "OpenTodo sunucu", "OpenTodo Sunucunuz", "OpenTodo web uygulama", "OpenTodo belirteci",
+        "OpenTodo hesabı", "OpenTodo organizasyon", "OpenTodo’dan uyarlan", "OpenTodo’yu tarayıcı",
+        "OpenTodo’da oluşturdu", "OpenTodo’da tüm çalışma", "OpenTodo’da Full access",
+        "OpenTodo-server", "OpenTodo-webapp", "OpenTodo-account", "OpenTodo-token", "OpenTodo-organisatie",
+        "overgenomen van OpenTodo", "API-paden van OpenTodo", "OpenTodo in je browser",
+        "Maak in OpenTodo een token", "in OpenTodo maakt",
+        "serwer OpenTodo", "serwera OpenTodo", "serwerem OpenTodo", "serwerze OpenTodo", "serwerów OpenTodo",
+        "konta OpenTodo", "token OpenTodo", "aplikacji internetowej OpenTodo", "organizacji OpenTodo",
+        "zaadaptowana z OpenTodo", "otwierasz OpenTodo w przeglądarce", "Utwórz w OpenTodo token",
+        "utworzone w OpenTodo",
     ]
 
     private struct Entry {
@@ -29,7 +76,7 @@ struct ProductNameTests {
         var text: String
     }
 
-    /// Every English and German text of the app, the extensions, the Watch app and the packages.
+    /// Every translation in the app, the extensions, the Watch app and the packages.
     private static func texts() throws -> [Entry] {
         var entries: [Entry] = []
         for folder in ["App", "Extensions", "Watch", "Packages/OpenTodoKit/Sources"] {
@@ -60,7 +107,7 @@ struct ProductNameTests {
     func appName() throws {
         let entries = try Self.texts()
         #expect(entries.count > 1_000)
-        for entry in entries {
+        for entry in entries where entry.text.contains("OpenTodo") {
             let rest = Self.serverSide.reduce(entry.text) { $0.replacingOccurrences(of: $1, with: "") }
             #expect(!rest.contains("OpenTodo"), "\(entry.place): \(entry.text)")
         }

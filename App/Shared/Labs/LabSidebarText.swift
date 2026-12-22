@@ -31,4 +31,15 @@ enum LabSidebarText {
     static var moveDown: Text { Text("Move Down", tableName: "Labs") }
     static var addToView: Text { Text("Add to View", tableName: "Labs") }
     static var noProjects: Text { Text("No Projects", tableName: "Labs") }
+    static var edit: Text { Text("Edit Sidebar", tableName: "Labs") }
+    static var flat: Text { Text("Flat Project List", tableName: "Labs") }
+    static var reset: Text { Text("Reset Sidebar", tableName: "Labs") }
+    static var resetMessage: Text {
+        Text("Remove favorites, groups, views and other sidebar settings?", tableName: "Labs")
+    }
+    static var newGroup: Text { Text("New Favorite Group…", tableName: "Labs") }
+    static var groupName: Text { Text("Group Name", tableName: "Labs") }
+    static var renameGroup: Text { Text("Rename Group", tableName: "Labs") }
+    static var deleteGroup: Text { Text("Delete Group and Keep Favorites", tableName: "Labs") }
+    static var moveToGroup: Text { Text("Move Favorite to Group", tableName: "Labs") }
 }

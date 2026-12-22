@@ -20,7 +20,7 @@ struct MacRootView: View {
     @Environment(\.taskEditDrafts) private var editDrafts
 
     // Only the scene root has a restoration store. AppKit hosts supply their own bindings.
-    @SceneStorage("mac.sidebar") private var storedSidebar = SidebarItem.today.rawValue
+    @SceneStorage("mac.sidebar") private var storedSidebar = ""
     @SceneStorage("mac.inspector") private var showsInspector = true
     @SceneStorage("mac.sidebarHidden") private var hidesSidebar = false
 
@@ -82,12 +82,18 @@ struct MacShell: View {
     @State private var pendingProject: ProjectID?
     /// The tasks Move to Project… (⇧⌘M) is moving, while its sheet is open.
     @State private var movingTasks: MovingTasks?
+    /// The tasks the command palette (⌘K) was opened for, while it is open.
+    @State private var palette: MacCommandPaletteRequest?
+    /// The keyboard goes to the list when the palette closes; else it stays where it was.
+    @State private var paletteReturnsToList = false
     /// Managing projects, sections and labels (issue #320): the open sheet or dialog.
     @State private var structureEditor: StructureEditorRoute?
     @State private var structureDeletion: StructureDeletion?
     @State private var sectionsProject: Project?
     @State private var structureFailure: StructureFailure?
     @State private var showsLabels = false
+    /// Plan Today is open (issue #45).
+    @State private var isPlanningToday = false
     /// Schedule › Pick Date… asks the inspector to open its When popover (issue #318):
     /// counts up on each request.
     @State private var whenRequest = 0
@@ -226,6 +232,13 @@ struct MacShell: View {
                 move(moving.tasks, toProject: projectID)
             }
         }
+        .sheet(item: $palette) {
+            if paletteReturnsToList { focusList() }
+        } content: { request in
+            MacCommandPalette(state: paletteState(for: request)) { command, query in
+                runFromPalette(command, query: query, for: request)
+            }
+        }
         .sheet(item: $structureEditor) { route in
             StructureEditorSheet(route: route, structure: lists.structure)
         }
@@ -235,6 +248,7 @@ struct MacShell: View {
         .sheet(isPresented: $showsLabels) {
             LabelsManagerSheet(lists: lists)
         }
+        .planToday(isPresented: $isPlanningToday, lists: lists, onClose: focusList)
         .structureDeletion($structureDeletion, structure: lists.structure)
         .structureFailureAlert($structureFailure)
         // The field gets a state's own binding, not one made of closures: SwiftUI keeps the
@@ -296,12 +310,14 @@ struct MacShell: View {
         .task(id: sidebarSelection) { await observeCompleted() }
         .task(id: shownCompletedProject) { await observeProjectCompleted() }
         .onAppear(perform: restore)
+        .followsServerFavorite(lists) { id, _ in select(.project(id)) }
         .onChange(of: lists.projects.hasLoaded) { _, loaded in
             if loaded { restorePendingProject() }
         }
         // A tapped reminder notification (issue #156): the task in its list with the
         // inspector, also from the Trash and the project overview, which have none.
         .opensReminderTasks { handle(.task($0)) }
+        .reviewsReminderMoves(in: lists)
         .onChange(of: undoManager, initial: true) { _, manager in
             undoRegistrar.undoManager = manager
         }
@@ -353,6 +369,13 @@ struct MacShell: View {
                 .quickAddPopover(quickAdd)
             }
             ToolbarSpacer(.fixed, placement: .primaryAction)
+        }
+        if sidebarSelection == .today, !isSearching {
+            ToolbarItem(placement: .primaryAction) {
+                PlanTodayButton { isPlanningToday = true }
+                    .help(Text("Plan Today", tableName: "PlanToday"))
+                    .disabled(lists.today.buckets.isEmpty)
+            }
         }
         // "Show tasks assigned to others" in Today and Upcoming (issue #159, owner
         // decision Q4), while a shared project has another member.
@@ -559,15 +582,16 @@ struct MacShell: View {
         // A project is only restored for the owner that stored it (issue #54): another
         // account's project with the same ID is never opened in its place.
         let restored = SidebarItem.restoring(storedSidebar, for: lists.owner)
-        if case let .project(id) = restored.item {
+        let item = storedSidebar.isEmpty ? StartPage.choice(for: lists.owner) : restored.item
+        if case let .project(id) = item {
             // A project stream itself is unfiltered. Wait for the scoped project
             // directory before opening a saved project, even for the same owner.
             pendingProject = id
             if lists.projects.hasLoaded { restorePendingProject() }
             return
         }
-        sidebarSelection = restored.item
-        if restored.outcome != .restored { storedSidebar = restored.item.stored(for: lists.owner) }
+        sidebarSelection = item
+        if restored.outcome != .restored { storedSidebar = item.stored(for: lists.owner) }
     }
 
     /// The sidebar as the user left it in this window (audit F-11); the UI tests' fresh
@@ -586,7 +610,11 @@ struct MacShell: View {
 
     private func restorePendingProject() {
         guard let id = pendingProject else { return }
-        select(lists.projects.project(id) == nil ? .today : .project(id))
+        if storedSidebar.isEmpty {
+            select(StartPage.available(.project(id), in: lists.projects.rows))
+        } else {
+            select(lists.projects.project(id) == nil ? .today : .project(id))
+        }
     }
 
     private func observeProject() async {
@@ -762,7 +790,8 @@ struct MacShell: View {
             showsCompleted: selectedProjectID.map { completedVisibility.showsCompleted(in: $0) },
             isInspectorShown: inspectorColumn,
             offersInspector: offersInspector,
-            canPrint: MacListPrintout.isPrintable(sidebarSelection, isSearching: isSearching),
+            canPrint: MacContentExport.isAllowed
+                && MacListPrintout.isPrintable(sidebarSelection, isSearching: isSearching),
             selection: taskMenuCommands.map(MacSelectionMenu.init),
             project: isCovered ? nil : projectCommands.map(MacProjectMenu.init),
             canRetrySync: (lists.status.status?.failedChangeCount ?? 0) > 0)
@@ -783,6 +812,8 @@ struct MacShell: View {
             MacSelectionKeys.perform { showsLabels = true }
         case .focusSearch:
             MacSelectionKeys.perform { searchFocused = true }
+        case .commandPalette:
+            MacSelectionKeys.perform(openPalette)
         case let .show(item):
             // View › Inbox / Today / Upcoming / Completed: show the list and put the
             // keyboard in it.
@@ -807,6 +838,8 @@ struct MacShell: View {
 
     /// File › Print… (audit F-20): the list as it stands now, in the print panel over this window.
     private func printList() {
+        // Issue #81: a restricted session prints nothing; the menu item is dimmed already.
+        guard MacContentExport.isAllowed else { return }
         let source = MacListPrintout(
             lists: lists, item: sidebarSelection, isSearching: isSearching, project: project,
             projectCompleted: shownProjectCompleted, completed: completed, filterRows: shownTasks.filterRows,
@@ -816,9 +849,10 @@ struct MacShell: View {
     }
 
     /// What Services sends (audit F-20): the selected tasks the Task menu would act on, read
-    /// only ones included, as text; `nil` without any, and under Quick Add or a sheet.
+    /// only ones included, as text; `nil` without any, under Quick Add or a sheet, and while
+    /// the session keeps the content in the windows (issue #81).
     private func servicesText() -> String? {
-        guard !isCovered else { return nil }
+        guard !isCovered, MacContentExport.isAllowed else { return nil }
         let tasks = BulkSelection(selection, in: shownTasks.menuRows(visibleTasks, selection: selection)).tasks
         return tasks.isEmpty ? nil : TaskPrintout.servicesText(tasks, locale: locale)
     }
@@ -886,8 +920,9 @@ struct MacShell: View {
 
     /// Quick Add or one of the window's sheets is in front of the list.
     private var isCovered: Bool {
-        quickAdd.isPresented || movingTasks != nil || structureEditor != nil || sectionsProject != nil
-            || showsLabels || structureDeletion != nil || structureFailure != nil
+        quickAdd.isPresented || movingTasks != nil || palette != nil || structureEditor != nil
+            || sectionsProject != nil || showsLabels || isPlanningToday || structureDeletion != nil
+            || structureFailure != nil
     }
 
     /// The tasks the Task menu acts on: the selected one, or the selected ones the list
@@ -895,8 +930,44 @@ struct MacShell: View {
     /// and while Quick Add or a sheet hides the list. A task in the inspector that no list
     /// shows counts too: one Reporting opened, a subtask under a collapsed task (audit F-1).
     private var menuSelection: [TaskItem]? {
-        let rows = shownTasks.menuRows(visibleTasks, selection: selection)
-        return BulkSelection(selection, in: rows).menuTasks(in: lists.team.team, isCovered: isCovered)
+        shownSelection.menuTasks(in: lists.team.team, isCovered: isCovered)
+    }
+
+    /// The selected tasks the window shows, in a list or only in the inspector.
+    private var shownSelection: BulkSelection {
+        BulkSelection(selection, in: shownTasks.menuRows(visibleTasks, selection: selection))
+    }
+
+    // MARK: - Command palette
+
+    private func openPalette() {
+        paletteReturnsToList = focus == .list
+        palette = MacCommandPaletteRequest(taskIDs: Set(shownSelection.tasks.map(\.id)))
+    }
+
+    private func paletteState(for request: MacCommandPaletteRequest) -> MacCommandPaletteState {
+        MacCommandPaletteState(
+            opened: request.taskIDs, selection: shownSelection, team: lists.team.team, commands: selectionCommands)
+    }
+
+    /// Runs a command the palette chose, worked out from the window's state at this moment;
+    /// `false` when the selection changed under the palette, or the window closed or
+    /// changed accounts.
+    private func runFromPalette(
+        _ command: MacPaletteCommand, query: String, for request: MacCommandPaletteRequest
+    ) -> Bool {
+        guard palette?.id == request.id, commands.undo != nil else { return false }
+        switch command {
+        case let .task(command):
+            let state = paletteState(for: request)
+            guard state.allows(command) else { return false }
+            selectionCommands(for: state.tasks).run(command)
+        case .search:
+            search(query)
+            lists.search.submit()
+            paletteReturnsToList = true
+        }
+        return true
     }
 
     /// The Task menu's and the context menu's actions on one task, or on several (issue

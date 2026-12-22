@@ -29,6 +29,7 @@ struct NoteDraftNotice: View {
     let onCompare: () -> Void
 
     @Environment(\.locale) private var locale
+    @Environment(\.taskEditDrafts) private var taskEditDrafts
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -68,8 +69,9 @@ struct NoteDraftNotice: View {
                 }
             }
             Group {
-                if model.task?.areNotesEncrypted == true {
-                    // Not written to the device in the clear.
+                // Not written to the device in the clear: an encrypted note, or any draft of
+                // a restricted session (issue #81, `TaskEditDraftStore.sessionOnly()`).
+                if model.task?.areNotesEncrypted == true || taskEditDrafts?.isSessionOnly == true {
                     Text(
                         "This draft is only available in this window. Copy it before closing the window or quitting the app.",
                         tableName: "SignIn")

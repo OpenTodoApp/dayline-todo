@@ -1,0 +1,64 @@
+#if DEBUG && os(iOS) && targetEnvironment(simulator)
+import Foundation
+import OpenTodoAPI
+import OpenTodoCredentials
+import OpenTodoModel
+import OpenTodoRepository
+
+/// Exercises the regular server picker and routing in the simulator, with
+/// independent local stores and intentionally identical wire identifiers.
+@MainActor
+public enum SwitchingFixture {
+    public static var requested: Bool {
+        let arguments = ProcessInfo.processInfo.arguments
+        return arguments.contains("--fixtures") && arguments.contains("--switching-fixture")
+    }
+
+    private struct Offline: HTTPTransport {
+        func send(_ request: HTTPRequest) async throws -> HTTPResponse { throw URLError(.notConnectedToInternet) }
+    }
+
+    public static func session() throws -> AccountSession {
+        let credentials = InMemoryCredentialStore()
+        let project = Project(id: "launch", name: "Launch")
+        let accounts = try ["Alpha", "Beta"].map { name in
+            let id = AccountID(rawValue: "switch-qa-" + name)
+            try credentials.setCredential(StoredCredential(value: "fixture"), .openTodoToken, for: id)
+            return StoredAccount(
+                id: id,
+                account: SignedInAccount(
+                    server: try ServerAddress(parsing: name.lowercased() + ".example.test"),
+                    connectionMode: .tunnelOnly, accountName: name, userID: "user", encryptionEnabled: false),
+                signedInAt: Date())
+        }
+        let registry = InMemoryAccountRegistry(
+            AccountList(accounts: accounts, currentID: accounts.first?.id, format: .multiple))
+        let manager = AccountManager(
+            registry: registry, credentials: credentials, presenter: nil,
+            transport: Offline(), allowsMultipleAccounts: true)
+        let repositories = Dictionary(
+            uniqueKeysWithValues: accounts.map { account in
+                let task = TaskItem(
+                    id: "one", title: (account.account.accountName ?? "") + " only", projectID: project.id,
+                    createdAt: Date(), position: 1)
+                return (
+                    account.id,
+                    FixtureRepository(
+                        projects: [project], tasks: [task],
+                        workspaces: [Workspace(id: "default", name: "Personal", isDefault: true)])
+                )
+            })
+        let favorites = ServerFavorites.shared
+        favorites.reconcile(accounts: accounts)
+        for account in accounts {
+            favorites.toggle(account: account, project: project, workspace: "default")
+        }
+        return AccountSession(
+            manager: manager, signInService: FakeSignInService(), transport: PausableTransport(Offline())
+        ) { account, _, _ in
+            guard let repository = repositories[account.id] else { throw AccountStorageError.registry }
+            return OpenedRepository(repository: repository)
+        }
+    }
+}
+#endif

@@ -164,6 +164,32 @@ final class TaskDetailTests: XCTestCase {
     }
 
     @MainActor
+    func testReviewAndCancelSuggestedSubtasks() {
+        let app = openMilkInInbox()
+        let suggest = element("task-detail-suggest-subtasks", in: app)
+        XCTAssertTrue(scrollTo(suggest, in: app))
+        suggest.tap()
+        let add = element("subtask-suggestions-add", in: app)
+        XCTAssertTrue(add.waitForExistence(timeout: 10))
+        XCTAssertFalse(add.isEnabled)
+        let generate = element("subtask-suggestions-suggest", in: app)
+        XCTAssertTrue(scrollTo(generate, in: app))
+        generate.tap()
+        let step = element("subtask-suggestions-step", in: app)
+        XCTAssertTrue(step.waitForExistence(timeout: 10))
+        let review = XCTAttachment(screenshot: app.screenshot())
+        review.name = "Review suggested subtasks"
+        review.lifetime = .keepAlways
+        self.add(review)
+        let cancel = element("subtask-suggestions-cancel", in: app)
+        cancel.tap()
+        XCTAssertTrue(cancel.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(suggest.waitForExistence(timeout: 5))
+        let child = NSPredicate(format: "identifier BEGINSWITH 'task-detail-subtask-'")
+        XCTAssertFalse(app.descendants(matching: .any).matching(child).firstMatch.exists)
+    }
+
+    @MainActor
     func testAddSubtaskWithReturnInInbox() {
         let app = openMilkInInbox()
         let breadcrumb = element("task-detail-project", in: app)

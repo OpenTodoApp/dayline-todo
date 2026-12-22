@@ -137,6 +137,9 @@ public final class TaskEditDraftStore {
 
     /// `nil` keeps the drafts in memory only (fixture and demo data).
     private let file: URL?
+    /// Whether the store keeps an open account's drafts in memory only on purpose
+    /// (``sessionOnly()``, issue #81), so they end with the session.
+    public let isSessionOnly: Bool
     private let files: QuickAddDraftFiles
     private var drafts: [TaskEditDraft] = []
     private var editors: [UUID: WeakEditor] = [:]
@@ -153,15 +156,30 @@ public final class TaskEditDraftStore {
     /// - Parameters:
     ///   - file: The account's file; `nil` for memory only.
     ///   - files: The file operations (tests make them fail).
-    public init(file: URL? = nil, files: QuickAddDraftFiles = QuickAddDraftFiles()) {
+    public convenience init(file: URL? = nil, files: QuickAddDraftFiles = QuickAddDraftFiles()) {
+        self.init(file: file, files: files, isSessionOnly: false)
+    }
+
+    private init(file: URL?, files: QuickAddDraftFiles, isSessionOnly: Bool) {
         self.file = file
         self.files = files
+        self.isSessionOnly = isSessionOnly
         guard let file else { return }
         do {
             drafts = try read(file)
         } catch {
             isFileUnreadable = true
         }
+    }
+
+    /// An open account's drafts that never touch the disk (issue #81): a restricted session
+    /// (``AccountContentExposure/restricted``) keeps them for its own lifetime only, so text
+    /// typed into an encrypted account is never written in the clear and no draft of an
+    /// earlier launch is read. Unlike the fixtures' memory store, ``recordAll()`` answers
+    /// `false` while it holds text, because that text is lost when the app ends: the Mac's
+    /// Quit asks first, as for a file that could not be written.
+    public static func sessionOnly() -> TaskEditDraftStore {
+        TaskEditDraftStore(file: nil, files: QuickAddDraftFiles(), isSessionOnly: true)
     }
 
     /// Ends the store. The file is left to the account's owner (sign-out deletes the folder).
@@ -199,6 +217,7 @@ public final class TaskEditDraftStore {
 
     /// Writes the unsaved text of every open editor to the file, now.
     /// - Returns: `false` when the file could not be written: the text is in memory only.
+    ///   Also `false` for a ``sessionOnly()`` store while it holds any text.
     @discardableResult
     public func recordAll() -> Bool {
         guard !isClosed else { return true }
@@ -206,7 +225,8 @@ public final class TaskEditDraftStore {
         for editor in activeEditors {
             Self.set(resolved(editor.unfinishedEdit), by: editor.editorID, in: &updated)
         }
-        return store(updated)
+        let isStored = store(updated)
+        return isSessionOnly ? drafts.isEmpty : isStored
     }
 
     /// Writes the unsaved text to the file, then saves every edit that needs no choice of

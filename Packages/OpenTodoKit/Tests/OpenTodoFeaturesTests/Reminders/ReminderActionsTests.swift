@@ -76,23 +76,34 @@ private func makeHandler(
 
 @Suite("Reminder notification categories and content")
 struct ReminderNotificationCategoryTests {
-    @Test("Three categories, registered once: Complete, the snoozes and Open; the snoozes and Open; Open alone")
+    @Test("Four categories, registered once: with Complete, also with Move to Tomorrow, without Complete, Open alone")
     func categories() {
-        #expect(ReminderNotificationCategory.allCases.map(\.rawValue).count == 3)
-        #expect(Set(ReminderNotificationCategory.allCases.map(\.rawValue)).count == 3)
+        #expect(ReminderNotificationCategory.allCases.map(\.rawValue).count == 4)
+        #expect(Set(ReminderNotificationCategory.allCases.map(\.rawValue)).count == 4)
         #expect(
             ReminderNotificationCategory.reminder.actions == [
-                .complete, .snoozeTenMinutes, .snoozeOneHour, .snoozeTomorrowMorning, .open,
+                .complete, .snoozeOneHour, .snoozeTenMinutes, .snoozeTomorrowMorning, .open,
+            ])
+        #expect(
+            ReminderNotificationCategory.reminderWithMove.actions == [
+                .complete, .snoozeOneHour, .moveToTomorrow, .snoozeTenMinutes, .snoozeTomorrowMorning, .open,
             ])
         #expect(
             ReminderNotificationCategory.reminderWithoutComplete.actions == [
-                .snoozeTenMinutes, .snoozeOneHour, .snoozeTomorrowMorning, .open,
+                .snoozeOneHour, .snoozeTenMinutes, .snoozeTomorrowMorning, .open,
             ])
         // A follow-up's (issue #239): nothing to write, nothing to snooze. Its identifier is
         // the one reminders without Complete had before issue #336.
         #expect(ReminderNotificationCategory.openOnly.actions == [.open])
         #expect(ReminderNotificationCategory.openOnly.rawValue == "opentodo.category.reminder.open-only")
         #expect(ReminderNotificationCategory(canComplete: false) == .reminderWithoutComplete)
+        #expect(ReminderNotificationCategory(canComplete: true) == .reminder)
+        #expect(ReminderNotificationCategory(canComplete: true, canMoveToTomorrow: true) == .reminderWithMove)
+        #expect(ReminderNotificationCategory(canComplete: false, canMoveToTomorrow: true) == .reminderWithoutComplete)
+        // Move to Tomorrow asks in the app, on an unlocked device (issue #44).
+        #expect(ReminderNotificationAction.moveToTomorrow.opensApp)
+        #expect(ReminderNotificationAction.moveToTomorrow.requiresUnlock)
+        #expect(ReminderNotificationAction.moveToTomorrow.snooze == nil)
         #expect(ReminderNotificationAction.open.opensApp)
         #expect(!ReminderNotificationAction.complete.opensApp)
         #expect(ReminderNotificationAction.complete.requiresUnlock)
@@ -147,6 +158,8 @@ struct ReminderNotificationCategoryTests {
                     case .open: .open("t")
                     case .complete: .complete("t")
                     case .snoozeTenMinutes, .snoozeOneHour, .snoozeTomorrowMorning: nil
+                    // The Watch has no question to ask, so it must never write (issue #44).
+                    case .moveToTomorrow: nil
                     }
                 #expect(watch == expected)
             }
@@ -240,8 +253,17 @@ struct ReminderResponseHandlerTests {
         let handler = makeHandler(repository())
         #expect(await handler.handle(response(.open, notification())) == .opened("t"))
         #expect(handler.router.pendingTaskID == "t")
-        #expect(handler.router.take() == "t")
-        #expect(handler.router.take() == nil)
+        #expect(handler.router.take(for: .account(owner)) == "t")
+        #expect(handler.router.take(for: .account(owner)) == nil)
+    }
+
+    @Test("A window that gained focus cannot take another account's reminder")
+    func focusChangesBeforeOpen() async {
+        let handler = makeHandler(repository())
+        #expect(await handler.handle(response(.open, notification())) == .opened("t"))
+        #expect(handler.router.pending == TaskRef("t", owner: .account(owner)))
+        #expect(handler.router.take(for: .account(other)) == nil)
+        #expect(handler.router.take(for: .account(owner)) == nil)
     }
 
     @Test("Complete completes the task and its open subtasks through the repository, at one time")
@@ -264,6 +286,19 @@ struct ReminderResponseHandlerTests {
         #expect(steps.all == ["reschedule", "sync"])
         // Nothing to open.
         #expect(handler.router.pendingTaskID == nil)
+    }
+
+    @Test("Completing a task preserves another owner's notifications with the same task ID")
+    func cleanupByOwner() async {
+        let center = FakeNotificationCenter()
+        let foreign = notification(account: other)
+        center.deliver(foreign)
+        let snooze = SnoozedReminderRequest(reminder: foreign, fireAt: reminderNow.adding(minutes: 10))
+        await center.addSnooze(snooze)
+        let handler = makeHandler(repository(), center: center)
+        #expect(await handler.handle(response(.complete, notification())) == .completed("t"))
+        #expect(center.delivered == [foreign.identifier])
+        #expect(center.snoozes == [snooze])
     }
 
     @Test("Complete goes into the outbox as commands with inverses: undo reopens what it completed")
@@ -491,11 +526,11 @@ struct ReminderResponseHandlerTests {
         let handler = makeHandler(repository())
         #expect(
             await handler.openLocationNotification(identifier: request.identifier, taskID: "t", accountID: owner) == .opened("t"))
-        #expect(handler.router.take() == "t")
+        #expect(handler.router.take(for: .account(owner)) == "t")
         #expect(
             await handler.openLocationNotification(identifier: request.identifier, taskID: "t", accountID: nil)
                 == .ignored(.otherAccount))
-        #expect(handler.router.take() == nil)
+        #expect(handler.router.take(for: .account(owner)) == nil)
         // A time reminder's identifier, or no task: not a location notification to open.
         #expect(
             await handler.openLocationNotification(identifier: notification().identifier, taskID: "t", accountID: owner)
@@ -517,7 +552,7 @@ struct ReminderResponseHandlerTests {
         #expect(
             await handler.openTeamNotification(identifier: request.identifier, taskID: "t", accountID: owner)
                 == .opened("t"))
-        #expect(handler.router.take() == "t")
+        #expect(handler.router.take(for: .account(owner)) == "t")
         #expect(
             await handler.openTeamNotification(identifier: notification().identifier, taskID: "t", accountID: owner)
                 == .ignored(.notReminder))

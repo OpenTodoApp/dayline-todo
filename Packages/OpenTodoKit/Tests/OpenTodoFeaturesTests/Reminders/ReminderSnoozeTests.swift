@@ -202,6 +202,43 @@ struct ReminderSnoozeTests {
         #expect(center.snoozes.isEmpty)
     }
 
+    @Test("A snooze the system takes only after a switch is removed again", .timeLimit(.minutes(1)))
+    func snoozeAcrossSwitch() async {
+        let handler = handler()
+        let gate = WriteGate()
+        center.beforeSnooze.withLock { $0 = { await gate.pass() } }
+        let snooze = Task { await handler.handle(response(.snoozeTenMinutes, notification())) }
+        await gate.reached()
+        handler.follow(nil, account: nil)
+        await center.removeAllReminders()
+        handler.follow(FixtureRepository(tasks: [reminderTask("t")]), account: AccountID(rawValue: "account-b"))
+        await gate.open()
+        #expect(await snooze.value == .ignored(.otherAccount))
+        #expect(center.snoozes.isEmpty)
+    }
+
+    @Test("Complete used just before a switch, also away and back, writes nothing", .timeLimit(.minutes(1)))
+    func completeAcrossSwitch() async {
+        for returns in [false, true] {
+            let gate = WriteGate()
+            let base = FixtureRepository(tasks: [reminderTask("t")], now: { reminderNow })
+            let held = FailingWritesRepository(
+                base: base, afterRead: { _ in await gate.pass() }, fails: { _ in false })
+            let b = FixtureRepository(tasks: [reminderTask("t")], now: { reminderNow })
+            let handler = ReminderResponseHandler(center: center, now: { reminderNow })
+            handler.follow(held, account: owner)
+            let complete = Task { await handler.handle(response(.complete, notification())) }
+            await gate.reached()
+            handler.follow(nil, account: nil)
+            handler.follow(b, account: AccountID(rawValue: "account-b"))
+            if returns { handler.follow(base, account: owner) }
+            await gate.open()
+            #expect(await complete.value == .ignored(.otherAccount))
+            #expect(await base.task("t")?.isCompleted == false)
+            #expect(await b.task("t")?.isCompleted == false)
+        }
+    }
+
     @Test("Opening the task removes its snoozed notifications, only its own")
     func openRemoves() async {
         let handler = handler()
@@ -209,7 +246,9 @@ struct ReminderSnoozeTests {
         _ = await handler.handle(response(.snoozeTenMinutes, notification("r2", task: "u")))
         #expect(center.snoozes.count == 2)
         // Its detail opened in the app.
-        await handler.taskOpened("t")
+        await handler.taskOpened(TaskRef("t", owner: .account(AccountID(rawValue: "b"))))
+        #expect(center.snoozes.count == 2)
+        await handler.taskOpened(TaskRef("t", owner: .account(owner)))
         #expect(center.snoozes.map(\.taskID) == ["u"])
         // The notification's Open (or a tap), the snoozed one included.
         #expect(await handler.handle(response(.open, notification("r2", task: "u"), snoozed: true)) == .opened("u"))

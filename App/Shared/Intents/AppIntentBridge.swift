@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import OpenTodoFeatures
+import OpenTodoModel
 import OpenTodoRepository
 
 /// Connects the App Intents of WP-50 (Complete Task, Open Today, Open Inbox) and Spotlight
@@ -13,6 +14,10 @@ import OpenTodoRepository
 ///   `AppAccounts`): filled with the account's open tasks, cleared at sign-out and before
 ///   another account's tasks go in. Fixture data is never indexed (issue #185): on it the
 ///   index is cleared, as at sign-out, while the intents still use the fixtures.
+/// - **Privacy (issue #81):** Spotlight holds an account's tasks only while its
+///   ``IntegrationPrivacy`` shows lists (``applyPrivacy(_:)``): locked, unknown, or
+///   encrypted without an export grant clears the index, as at sign-out, and nothing is
+///   indexed until the policy allows it again.
 /// - **Sending a change made from Siri:** the system may launch the app in the background
 ///   for an intent and suspend it right after; ``syncAfterWrite()`` asks for a little
 ///   background time so the change reaches the server.
@@ -30,17 +35,36 @@ final class AppIntentBridge {
     @ObservationIgnored private weak var live: LiveRepository?
     #endif
     @ObservationIgnored private let spotlight = SpotlightTaskIndexer(index: CoreSpotlightTaskIndex())
+    /// What Spotlight may hold (issue #81); the 1.0 behavior until the account session
+    /// connects a policy (`AppIntegrationPrivacy`).
+    @ObservationIgnored private(set) var privacy = IntegrationPrivacy.legacy
+    @ObservationIgnored private var followed: (repository: (any Repository)?, owner: RouteOwner)?
 
     /// The live account's repository, or `nil` while signed out or on fixture data: Spotlight
     /// follows it.
     func follow(_ repository: (any Repository)?, owner: RouteOwner) {
+        followed = (repository, owner)
         #if os(iOS)
         // The capture bridge has a workspace wrapper. This bridge follows the
         // underlying account repository, which owns the sync engine.
         live = repository as? LiveRepository
         #endif
-        guard case .account = owner else { return spotlight.follow(nil) }
+        guard case let .account(id) = owner else { return spotlight.follow(nil) }
+        // Issue #81: an index the policy does not allow is cleared, as at sign-out.
+        guard privacy.showsLists(for: id.rawValue) else { return spotlight.follow(nil) }
         spotlight.follow(repository, owner: owner)
+    }
+
+    /// The account session's privacy policy for Spotlight (issue #81). When it stops
+    /// allowing the open account's tasks, the index is cleared; when it allows them again,
+    /// they are indexed again.
+    func applyPrivacy(_ privacy: IntegrationPrivacy) {
+        let previous = self.privacy
+        self.privacy = privacy
+        guard let followed, case let .account(id) = followed.owner,
+            previous.showsLists(for: id.rawValue) != privacy.showsLists(for: id.rawValue)
+        else { return }
+        follow(followed.repository, owner: followed.owner)
     }
 
     /// Asks a window to show `request`. A task names the `owner` whose data it is in

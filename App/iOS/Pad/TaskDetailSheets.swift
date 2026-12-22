@@ -121,6 +121,12 @@ struct TaskDetailSheetContent: View {
                     onKeep: { version in await model.resolveNoteConflict(conflict, keeping: version) },
                     onCancel: close)
             }
+        case .subtaskSuggestions:
+            // The model keeps the task it last saw, so the sheet stays when the task is
+            // deleted meanwhile, and says so when the steps are added (issue #46).
+            if let task = model.task {
+                SubtaskSuggestionsSheet(lists: lists, detail: model, task: task)
+            }
         }
     }
 }

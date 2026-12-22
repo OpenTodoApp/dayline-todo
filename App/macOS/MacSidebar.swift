@@ -24,6 +24,9 @@ import SwiftUI
 /// each names the list, and the Accessibility Inspector otherwise reports an image
 /// without a description, or reads the symbol's name ("tray") before the title (#413).
 struct MacSidebar: View {
+    @Environment(\.serverAccounts) private var serverAccounts
+    private var enrolled: [StoredAccount] { serverAccounts?.session?.enrolledAccounts ?? [] }
+    private var preferences: SidebarPreferences { .shared }
     @AppStorage(SidebarStyle.key) private var sidebarStyle = SidebarStyle.clear
     @Environment(\.openWindow) private var openWindow
     let lists: TaskLists
@@ -39,15 +42,8 @@ struct MacSidebar: View {
 
     var body: some View {
         List(selection: $selection) {
-            if lists.workspaces.isVisible {
-                // The workspace switcher (issue #196), only with two or more workspaces.
-                // Switching keeps the list when it is in every workspace and opens the
-                // Inbox instead of a project of the previous one (upstream
-                // openspec/specs/workspaces/spec.md v1.15.0).
-                WorkspaceSwitcher(model: lists.workspaces) {
-                    if case .project? = selection { selection = .inbox }
-                }
-                .selectionDisabled()
+            ServerSidebar(workspaces: lists.workspaces) {
+                if case .project? = selection { selection = .inbox }
             }
 
             Section {
@@ -99,51 +95,53 @@ struct MacSidebar: View {
                 }
             }
 
-            Section {
-                // The projects' root stands in for the section's heading, and opens the
-                // overview of every project.
-                row(.projects, count: 0) {
-                    Label {
-                        Text("Projects", tableName: "Mac")
-                    } icon: {
-                        SidebarGlyph(icon: .projects, style: sidebarStyle)
+            if preferences.shows(.projects, for: enrolled) {
+                Section {
+                    // The projects' root stands in for the section's heading, and opens the
+                    // overview of every project.
+                    row(.projects, count: 0) {
+                        Label {
+                            Text("Projects", tableName: "Mac")
+                        } icon: {
+                            SidebarGlyph(icon: .projects, style: sidebarStyle)
+                        }
                     }
+                    projects
                 }
-                projects
-            }
 
-            // Archived projects (issue #418): a section of its own below Projects, closed
-            // until asked for. A row opens the project read-only; it takes no dropped
-            // task, and its menu only restores it.
-            if !lists.projects.archivedRows.isEmpty {
-                Section(isExpanded: $showsArchived) {
-                    ForEach(lists.projects.archivedRows) { archived in
-                        row(.project(archived.id), count: counts.count(for: archived.id) ?? 0) {
-                            Label {
-                                Text(projectName: archived.project.name)
-                                    .lineLimit(2)
-                            } icon: {
-                                ProjectProgressRing(
-                                    color: archived.project.color,
-                                    progress: lists.counts.counts.progress(for: archived.id)
-                                )
-                                .iconColumn()
+                // Archived projects (issue #418): a section of its own below Projects, closed
+                // until asked for. A row opens the project read-only; it takes no dropped
+                // task, and its menu only restores it.
+                if !lists.projects.archivedRows.isEmpty {
+                    Section(isExpanded: $showsArchived) {
+                        ForEach(lists.projects.archivedRows) { archived in
+                            row(.project(archived.id), count: counts.count(for: archived.id) ?? 0) {
+                                Label {
+                                    Text(projectName: archived.project.name)
+                                        .lineLimit(2)
+                                } icon: {
+                                    ProjectProgressRing(
+                                        color: archived.project.color,
+                                        progress: lists.counts.counts.progress(for: archived.id)
+                                    )
+                                    .iconColumn()
+                                }
+                            }
+                            .accessibilityValue(
+                                ProjectProgressRing.accessibilityValue(lists.counts.counts.progress(for: archived.id))
+                            )
+                            .help(Text(verbatim: StructureNamePresentation.text(.project, archived.project.name)))
+                            .contextMenu {
+                                StructureArchivedProjectMenu(
+                                    project: archived.project, structure: lists.structure, failure: $failure)
                             }
                         }
-                        .accessibilityValue(
-                            ProjectProgressRing.accessibilityValue(lists.counts.counts.progress(for: archived.id))
-                        )
-                        .help(Text(verbatim: StructureNamePresentation.text(.project, archived.project.name)))
-                        .contextMenu {
-                            StructureArchivedProjectMenu(
-                                project: archived.project, structure: lists.structure, failure: $failure)
-                        }
+                    } header: {
+                        Text("Archived", tableName: "Mac")
                     }
-                } header: {
-                    Text("Archived", tableName: "Mac")
                 }
-            }
 
+            }
             Section {
                 // No count, like Upcoming: the list has no end.
                 row(.completed, count: 0) {
@@ -163,6 +161,9 @@ struct MacSidebar: View {
             }
         }
         .listStyle(.sidebar)
+        .onChange(of: preferences.hiddenRows(for: enrolled)) {
+            if !preferences.shows(selection?.standardRow, for: enrolled) { selection = .inbox }
+        }
         // Rows that scroll under the window's buttons are covered, not only softened: in a
         // small window "Inbox" stayed readable behind them (TestFlight, 2026-12-16), as the
         // iPad's rows did behind its title (issue #382).
@@ -232,6 +233,7 @@ struct MacSidebar: View {
                     _ = await lists.drop(tasks, onProject: node.id)
                 }
                 .contextMenu {
+                    ProjectPinButton(project: node.project, workspace: lists.workspaces.scopeID)
                     StructureProjectMenu(
                         project: node.project,
                         rights: lists.structure.rights(of: node.id),
@@ -253,16 +255,18 @@ struct MacSidebar: View {
         return Text("Sub-project of \(parent)", tableName: "Mac")
     }
 
-    private func row<Content: View>(
+    @ViewBuilder private func row<Content: View>(
         _ item: SidebarItem,
         count: Int,
         @ViewBuilder label: () -> Content
     ) -> some View {
-        label()
-            .padding(.vertical, sidebarStyle.rowPadding)
-            .badge(count)
-            .tag(item)
-            .accessibilityIdentifier("sidebar-\(item.rawValue)")
+        if preferences.shows(item.standardRow, for: enrolled) {
+            label()
+                .padding(.vertical, sidebarStyle.rowPadding)
+                .badge(count)
+                .tag(item)
+                .accessibilityIdentifier("sidebar-\(item.rawValue)")
+        }
     }
 }
 #endif

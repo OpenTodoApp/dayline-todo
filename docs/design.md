@@ -21,7 +21,7 @@ The layout follows **Todoist** and the **OpenTodo web app**; the look and behavi
 - iPhone add action: the system **bottom accessory** "Add Task" (work-packages.md, D6).
 - Priority tints the completion circle for **P1 and P2 only**.
 - v1 includes **Upcoming** (grouped by due date; `deadline` later), **sections** and **labels** (chips and label lists); no filter language and no saved views.
-- Quick Add recognises typed dates and tokens through the server's **parse route while online**; offline the title is saved as typed.
+- Quick Add recognises typed dates and tokens locally, even offline. In 1.1, Settings › Quick Add offers optional server recognition for accounts with a parse route. The separate recognition switch turns off both readers.
 - Counts: the Today badge counts everything the Today list shows (overdue included); a project counts only its own open tasks, not those of its sub-projects. A project's count (Projects list on iPhone, project rows in the Mac sidebar) is the number of open tasks its own screen shows: deferred and Someday tasks and subtasks included, completed and deleted ones not (owner decision 2026-12-08, #152).
 - Lead defaults, owner may override: tab order Inbox · Today · Upcoming · Projects · Search opening on Today; the heading "Overdue"; Settings from a gear in the Projects toolbar.
 

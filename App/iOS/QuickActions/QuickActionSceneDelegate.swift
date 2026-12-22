@@ -31,6 +31,31 @@ final class PhoneAppDelegate: NSObject, UIApplicationDelegate {
 /// Either way the window in use takes it, by the request window's rules.
 @MainActor
 final class QuickActionSceneDelegate: NSObject, UIWindowSceneDelegate {
+    private let privacyCover = ScenePrivacyCover()
+
+    func sceneWillResignActive(_ scene: UIScene) {
+        coverIfRestricted(scene)
+    }
+
+    func sceneDidEnterBackground(_ scene: UIScene) {
+        coverIfRestricted(scene)
+    }
+
+    private func coverIfRestricted(_ scene: UIScene) {
+        guard let scene = scene as? UIWindowScene,
+            !AppIntegrationPrivacy.current.showsLists(for: nil)
+        else { return }
+        privacyCover.show(in: scene)
+    }
+
+    func sceneDidBecomeActive(_ scene: UIScene) {
+        privacyCover.hide()
+    }
+
+    func sceneDidDisconnect(_ scene: UIScene) {
+        privacyCover.hide()
+    }
+
     func scene(
         _ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions
     ) {
@@ -65,5 +90,32 @@ final class QuickActionSceneDelegate: NSObject, UIWindowSceneDelegate {
     #if DEBUG
     private static var hasUsedLaunchArgument = false
     #endif
+}
+
+/// Each scene covers its own windows, including presented sheets, before the
+/// system takes its switcher snapshot. The cover never takes keyboard focus.
+@MainActor
+final class ScenePrivacyCover {
+    private(set) var window: UIWindow?
+
+    func show(in scene: UIWindowScene) {
+        guard window == nil else { return }
+        let cover = UIWindow(windowScene: scene)
+        cover.windowLevel = .alert + 1
+        cover.backgroundColor = .systemBackground
+        cover.isOpaque = true
+        cover.isUserInteractionEnabled = false
+        cover.accessibilityElementsHidden = true
+        let controller = UIViewController()
+        controller.view.backgroundColor = .systemBackground
+        cover.rootViewController = controller
+        window = cover
+        cover.isHidden = false
+    }
+
+    func hide() {
+        window?.isHidden = true
+        window = nil
+    }
 }
 #endif

@@ -135,6 +135,13 @@ extension LocalStoreTransaction {
             outcome: try receipt?.outcome ?? CommandOutcomeLog.read(self).outcome(of: id))
     }
 
+    /// A later edit superseded an untransmittable text. Do not mark the earlier
+    /// command as confirmed or cancel any other fields still waiting to sync.
+    package func cancelIfEmpty(_ commands: Set<CommandID>) throws {
+        let empty = try commands.filter { try pendingOps(.command($0), limit: 1).isEmpty }
+        try recordOutcomes(empty.map { ($0, .cancelled) })
+    }
+
     /// Records outcomes in one read and write of the log.
     func recordOutcomes(_ outcomes: [(CommandID, CommandOutcome)]) throws {
         guard !outcomes.isEmpty else { return }

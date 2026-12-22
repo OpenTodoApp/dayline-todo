@@ -22,15 +22,26 @@ package struct OpenedRepository: Sendable {
     /// so a profile stored without one can prove who it is at its next sign-in (security
     /// review S18). `nil` when the repository learns none (tests).
     package var userID: (@Sendable () -> String?)?
+    /// Ends what was opened beside the repository before the account's data is deleted or
+    /// another account opens (issue #81: an encrypted session's transport and its key).
+    /// The session calls it once, also for a database whose opening it no longer wants.
+    /// `nil` for ordinary sessions.
+    package var close: (@Sendable () async -> Void)?
+    #if canImport(CryptoKit) && canImport(CommonCrypto)
+    /// The account's encrypted session (``EncryptedSessionOptIn``); `nil` for ordinary ones.
+    var encryptedSession: EncryptedSessionTransport?
+    var disclosurePrompt: SharedDisclosurePrompt?
+    #endif
 
     package init(
         repository: any Repository, sync: SyncTarget? = nil, live: LiveUpdatesSource? = nil,
-        userID: (@Sendable () -> String?)? = nil
+        userID: (@Sendable () -> String?)? = nil, close: (@Sendable () async -> Void)? = nil
     ) {
         self.repository = repository
         self.sync = sync
         self.live = live
         self.userID = userID
+        self.close = close
     }
 
     /// Opens the account's ``LiveRepository`` on its SQLite store, with its live-updates
@@ -40,7 +51,8 @@ package struct OpenedRepository: Sendable {
         -> OpenedRepository
     {
         let repository = try LiveRepository.open(
-            databaseAt: url, client: client, userID: userID.flatMap { $0.isEmpty ? nil : UserID($0) })
+            databaseAt: url, client: client.requiringOrdinaryAccount(userID: userID),
+            userID: userID.flatMap { $0.isEmpty ? nil : UserID($0) })
         return OpenedRepository(
             repository: repository, sync: .live(repository),
             live: .live(client: client, engine: repository.syncEngine),
@@ -70,13 +82,19 @@ package struct OpenedRepository: Sendable {
 ///   and the outbox stay.
 /// - **Signed in again:** the transport and the triggers resume and the failed changes
 ///   are sent again (`retryFailed()`).
-/// - **Another account** (issue #154, D7: one account per device): when the token flow of
+/// - **Replacing an account** (issue #154): an already enrolled server must be selected through
+///   the picker. For other servers or a different user on this server, when the token flow of
 ///   "Sign in again" returns another OpenTodo user, or one that nothing confirms to be the
 ///   same (``SignInGateModel/AccountSwitchRequest/identityIsUnconfirmed``), the gate asks first, with the old
 ///   account's unsent changes (``UnsentChanges``). After the user confirms, the old account
 ///   is signed out as below (its credentials, Access web data and data folder deleted, its
 ///   notifications and Watch link following ``onRepositoryChange``), then the new one is
 ///   stored and opened. Cancelling changes nothing.
+/// - **Several servers** (issue #54, when the manager allows them): ``addServer(_:)`` and
+///   ``switchServer(to:)`` open another account without signing this one out. One account is
+///   open at a time; the others keep their data and unsent changes on this device and do not
+///   sync. Sign-out and "another account" above remove the open account only, and none of the
+///   others opens by itself.
 /// - **Sign-out** (after the gate's warning about unsent changes): the sign-out is put on
 ///   record first (``AccountManager/beginSignOut(_:)``, written before the gate's
 ///   confirmation returns), sync stops (no more triggers, the engine's scheduled runs
@@ -142,8 +160,11 @@ public final class AccountSession {
     private struct ClosedAccount {
         var sync: SyncTarget?
         var opening: Task<Void, Never>?
+        /// ``OpenedRepository/close``: first, so no exchange of the closed session goes on.
+        var closeOpened: (@Sendable () async -> Void)?
 
         func finish() async {
+            await closeOpened?()
             await opening?.value
             await sync?.cancelScheduledRuns()
         }
@@ -155,7 +176,8 @@ public final class AccountSession {
     /// The folder of the open account's local data; `nil` while no repository is open (or
     /// without a data directory, in tests).
     public private(set) var dataFolder: AccountDataFolder?
-    /// The open account's Quick Add draft: a file in ``dataFolder`` (in memory without one).
+    /// The open account's Quick Add draft: a file in ``dataFolder`` (in memory without one,
+    /// and always in memory while ``contentExposure`` is restricted: ``AccountDrafts``).
     /// Closed, and so no longer read or written, when the repository closes; `nil` while
     /// signed out.
     public private(set) var quickAddDraftStore: AccountQuickAddDraftStore?
@@ -164,10 +186,37 @@ public final class AccountSession {
     /// so a draft typed there is deleted at sign-out and never reaches another account.
     public private(set) var quickEntryDraftStore: AccountQuickAddDraftStore?
     /// The open account's unsaved task edits: a file in ``dataFolder`` (in memory without
-    /// one), opened and closed with the repository like the other drafts.
+    /// one, or while ``contentExposure`` is restricted), opened and closed with the
+    /// repository like the other drafts.
     public private(set) var taskEditDrafts: TaskEditDraftStore?
     /// The account the UI shows.
     public private(set) var account: StoredAccount?
+    /// Every account stored on this device, the open one included, in the order they were
+    /// added (issue #54). After a sign-out the others are still here, and none is open until
+    /// ``switchServer(to:)``.
+    public private(set) var enrolledAccounts: [StoredAccount] = []
+    /// `true` while ``switchServer(to:)`` or ``addServer(_:)`` runs.
+    public private(set) var isChangingServer = false
+    /// Why the last sign-in from ``makeServerSignInModel(onCompletion:)``, or one that
+    /// finished in the sign-in flow while signed out, was not stored; `nil` once one was, or
+    /// after ``dismissServerChangeFailure()``.
+    public private(set) var serverChangeFailure: ServerChangeError?
+    /// Whether the widgets, extensions and other system surfaces may read and show the
+    /// account's content. Read this before publishing a changed repository, including
+    /// on reauthentication. Debug isolation applies to the whole launch.
+    public var contentExposure: AccountContentExposure {
+        account?.account.encryptionEnabled == true ? .restricted : launchExposure
+    }
+    private let launchExposure: AccountContentExposure
+    /// Where the open account's encrypted session stands (issue #81); `nil` for
+    /// ordinary sessions and while no repository is open.
+    public private(set) var encryptedSessionStatus: EncryptedSessionStatus?
+    #if canImport(CryptoKit) && canImport(CommonCrypto)
+    public private(set) var disclosurePrompt: SharedDisclosurePrompt?
+    /// Presentation identity only. No account data is displayed in the paused banner.
+    public private(set) var blockedEditID: UUID?
+    #endif
+    @ObservationIgnored private var encryptedStatusObservation: Task<Void, Never>?
     /// Set when the Keychain or the account list could not be written at sign-in: the
     /// account works for this launch only. Also `.registry` while the account list could
     /// not be read (security review S03).
@@ -203,7 +252,23 @@ public final class AccountSession {
     /// tests and on fixture data.
     @ObservationIgnored public var extensionContainer: SharedContainer?
 
+    /// Asked before another account opens, while this one still is: the app writes what only
+    /// it holds (Quick Add's text that waits for its next write) and takes in what the
+    /// extensions queued. `false` keeps this account open
+    /// (``ServerChangeError/unsavedEdits``).
+    @ObservationIgnored public var prepareForServerChange: (@MainActor () async -> Bool)?
+
     private let manager: AccountManager
+    private let signInService: any SignInService
+    /// The network of what is open now. Paused for good when it closes, so a window or a
+    /// sync run that still holds the closed account's repository sends nothing any more.
+    @ObservationIgnored private var connection: PausableTransport?
+    private struct WeakRepository {
+        weak var repository: LiveRepository?
+    }
+    /// Closed ordinary repositories that something may still hold. Their databases close
+    /// before the same account opens encrypted (``LiveRepository/closeForUpgrade()``).
+    @ObservationIgnored private var lingering: [AccountID: [WeakRepository]] = [:]
     private let channels: AccountSyncChannels
     private let opener: Opener
     @ObservationIgnored private var opening: Opening?
@@ -243,11 +308,12 @@ public final class AccountSession {
         defaultServer: String = "",
         sync: SyncScheduler? = nil,
         live: LiveUpdates? = nil,
+        contentExposure: AccountContentExposure = .allowed,
         openRepository: @escaping OpenRepository
     ) {
         self.init(
             manager: manager, signInService: signInService, transport: transport, defaultServer: defaultServer,
-            sync: sync, live: live, opener: .atOnce(openRepository))
+            sync: sync, live: live, contentExposure: contentExposure, opener: .atOnce(openRepository))
     }
 
     /// The app's session: `open` opens and migrates an account's database away
@@ -260,22 +326,27 @@ public final class AccountSession {
         defaultServer: String = "",
         sync: SyncScheduler? = nil,
         live: LiveUpdates? = nil,
+        contentExposure: AccountContentExposure = .allowed,
         _ open: @escaping OpenRepositoryInBackground
     ) -> AccountSession {
         AccountSession(
             manager: manager, signInService: signInService, transport: transport, defaultServer: defaultServer,
-            sync: sync, live: live, opener: .inBackground(open))
+            sync: sync, live: live, contentExposure: contentExposure, opener: .inBackground(open))
     }
 
     private init(
         manager: AccountManager, signInService: any SignInService, transport: PausableTransport,
-        defaultServer: String, sync: SyncScheduler?, live: LiveUpdates?, opener: Opener
+        defaultServer: String, sync: SyncScheduler?, live: LiveUpdates?, contentExposure: AccountContentExposure,
+        opener: Opener
     ) {
         channels = AccountSyncChannels(transport: transport, sync: sync ?? SyncScheduler(), live: live)
         self.manager = manager
+        self.signInService = signInService
         self.opener = opener
+        self.launchExposure = contentExposure
         let current = manager.currentAccount
         account = current
+        enrolledAccounts = manager.accounts
         if !manager.isStoreAvailable { storageProblem = .registry }
         gate = SignInGateModel(
             account: current?.account,
@@ -293,6 +364,19 @@ public final class AccountSession {
         gate.isAnotherAccount = { [weak self] result in
             self?.recordLearnedIdentity()
             return manager.isAnotherAccount(result)
+        }
+        gate.canReplaceAccount = { [weak self] result in
+            guard let self, let current = self.account else { return false }
+            guard manager.allowsMultipleAccounts,
+                let enrolled = manager.accounts.first(where: {
+                    $0.id != current.id && $0.account.server == result.account.server
+                })
+            else { return true }
+            // Even a matching login should renew that account through the picker.
+            // Replacing this one would delete its offline work unnecessarily.
+            self.serverChangeFailure = manager.enrolment(of: result) == .unconfirmed
+                ? .unconfirmedIdentity : .serverInUse(enrolled.id)
+            return false
         }
         gate.hasUnconfirmedIdentity = { result in manager.hasUnconfirmedIdentity(result) }
         gate.onRetryStorage = { [weak self] in await self?.retryStorage() }
@@ -316,6 +400,9 @@ public final class AccountSession {
         }
         // And what the extensions saved for it that is not taken in yet (audit 1).
         gate.extensionSaves = { [weak self] in self?.extensionSaves }
+        if manager.allowsMultipleAccounts {
+            gate.signOutOwner = { [weak self] in self?.account?.id.rawValue }
+        }
         if let current {
             if let error = current.status.error { channels.pause(because: error) }
             open(current)
@@ -350,7 +437,21 @@ public final class AccountSession {
         return hasUnfinishedSignOut ? .signOutUnfinished : nil
     }
 
+    /// During a handoff the registry selects the next account before the previous
+    /// repository closes. The Watch must stop serving the old account at that point.
+    /// An unreadable registry gives no information about removals.
+    public var integrationAccounts: (enrolled: [String], selected: String?)? {
+        guard manager.isStoreAvailable else { return nil }
+        return (manager.accounts.map { $0.id.rawValue }, manager.currentAccount?.id.rawValue)
+    }
+
+    private func refreshEnrolledAccounts() {
+        let accounts = manager.accounts
+        if enrolledAccounts != accounts { enrolledAccounts = accounts }
+    }
+
     private func refreshStorageNotice() {
+        refreshEnrolledAccounts()
         let notice = Self.storageNotice(
             problem: storageProblem, isStoreAvailable: manager.isStoreAvailable, hasAccount: account != nil,
             hasUnfinishedSignOut: manager.hasUnfinishedSignOut, unreadableCredentials: credentialsProblem)
@@ -387,7 +488,7 @@ public final class AccountSession {
     /// The signed-in account's saves in ``extensionContainer``, whether or not its database
     /// is open; `nil` without a container or an account.
     var extensionSaves: ExtensionSaves? {
-        guard let extensionContainer, let account else { return nil }
+        guard contentExposure == .allowed, let extensionContainer, let account else { return nil }
         return ExtensionSaves(
             container: extensionContainer, accountID: account.id.rawValue,
             ledgerFile: manager.dataFolder(for: account.id)?.extensionCommandLedger)
@@ -509,12 +610,16 @@ public final class AccountSession {
         }
         recheck = running
         await running.value
+        // Another account opened meanwhile, whose own check waited for this one.
+        if account?.id != id { await recheckRejectedToken() }
     }
 
     private func finishRecheck(of id: AccountID) async {
         let result = await manager.recheckRejectedToken(id)
-        // Signed out, or signed in again, while the check ran.
-        guard account?.id == id, account?.status == .tokenRejected else {
+        // Another account is open: what is due now is its own check.
+        guard account?.id == id else { return }
+        // Signed in again while the check ran.
+        guard account?.status == .tokenRejected else {
             recheckIsDue = false
             return
         }
@@ -526,6 +631,7 @@ public final class AccountSession {
         case .accepted:
             recheckIsDue = false
             account?.status = .active
+            refreshEnrolledAccounts()
             channels.resume()
             gate.signedInAgain()
             retryFailedChanges()
@@ -573,6 +679,7 @@ public final class AccountSession {
     /// stored and opened.
     private func replace(_ old: StoredAccount, with result: SignInResult) {
         manager.beginSignOut(old.id)
+        refreshEnrolledAccounts()
         let stopping = close()
         account = nil
         storageProblem = manager.isStoreAvailable ? nil : .registry
@@ -606,15 +713,56 @@ public final class AccountSession {
     }
 
     private func store(_ result: SignInResult) {
+        // Next to other servers' accounts, a sign-in must not enrol one of them twice or put
+        // a second user on a server. Nobody is signed in here (a stored account's own
+        // sign-in never conflicts), so the sign-in flow starts again.
+        if manager.allowsMultipleAccounts, let conflict = manager.conflict(of: result) {
+            serverChangeFailure = ServerChangeError(conflict)
+            gate.signOut(confirming: SignInGateModel.SignOutRequest(unsentChangeCount: 0))
+            return
+        }
+        serverChangeFailure = nil
         // When the Keychain refuses, the account still works for this launch; the next
         // launch asks again.
         let (stored, problem) = manager.store(result)
+        adopt(stored, problem: problem)
+    }
+
+    /// Goes on with an account whose new sign-in was just stored.
+    private func adopt(_ stored: StoredAccount, problem: AccountStorageError?) {
         storageProblem = problem
         // The new credentials are in memory, whatever the Keychain said before.
         credentialsProblem = nil
         recheckIsDue = false
         channels.resume()
         defer { refreshStorageNotice() }
+        if stored.id == account?.id, stored.account.encryptionEnabled == true,
+            account?.account.encryptionEnabled != true, launchExposure == .allowed
+        {
+            // A reauthentication may report encryption enabled in the web app. Never
+            // retry the ordinary outbox through the previous transport in that case.
+            let ordinary = repository as? LiveRepository
+            account = stored
+            let stopping = close()
+            enqueue { [weak self] in
+                await stopping.finish()
+                do {
+                    try await ordinary?.closeForUpgrade()
+                    // And what a window kept from before the account was closed for another.
+                    if await self?.closeLingeringRepositories(of: stored) == false {
+                        throw DatabaseUnavailable(.openFailed)
+                    }
+                } catch {
+                    if self?.account?.id == stored.id {
+                        self?.setDatabaseUnavailable(DatabaseUnavailable(.openFailed))
+                    }
+                    return
+                }
+                guard self?.account?.id == stored.id else { return }
+                self?.open(stored)
+            }
+            return
+        }
         if stored.id == account?.id, opened != nil || opening != nil {
             // The client asks for the credentials with every request, so a database that is
             // still being opened for this account goes on with the new ones too.
@@ -630,8 +778,12 @@ public final class AccountSession {
             return
         }
         let closed = close()
-        Task { await closed.finish() }
         account = stored
+        if lingering[stored.id] != nil {
+            reopen(stored, after: closed)
+            return
+        }
+        Task { await closed.finish() }
         open(stored)
     }
 
@@ -641,12 +793,16 @@ public final class AccountSession {
         do {
             signedIn = try await manager.reauthenticateAccess(account.id, freshSession: freshSession)
         } catch {
+            refreshEnrolledAccounts()
+            // Another account is open by now: this failure is not about it.
+            guard self.account?.id == account.id else { return false }
             if let status = manager.accounts.first(where: { $0.id == account.id })?.status {
                 self.account?.status = status
             }
             throw error
         }
-        guard signedIn else { return false }
+        refreshEnrolledAccounts()
+        guard signedIn, self.account?.id == account.id else { return false }
         self.account?.status = .active
         refreshCredentialsProblem()
         channels.resume()
@@ -671,6 +827,8 @@ public final class AccountSession {
         // Written before the gate reports the sign-out: a launch from here on finishes the
         // deletion and never opens the account again.
         manager.beginSignOut(account.id)
+        // The close callback must distinguish removal from a temporary handoff.
+        refreshEnrolledAccounts()
         let stopping = close()
         self.account = nil
         storageProblem = manager.isStoreAvailable ? nil : .registry
@@ -693,12 +851,228 @@ public final class AccountSession {
             let stored = manager.confirmIdentity(of: account.id, userID: userID)
         else { return }
         self.account = stored
+        refreshEnrolledAccounts()
+    }
+
+    // MARK: - Several servers
+
+    /// Whether the app can offer another server next to the open one: ``addServer(_:)``
+    /// would not refuse because of what this device can store. `false` while nothing is
+    /// stored (the sign-in flow signs in to the first server).
+    public var canAddServer: Bool {
+        !enrolledAccounts.isEmpty && !isChangingServer && canChangeServer
+    }
+
+    /// A sign-in that is only in memory would not survive another account opening.
+    private var canChangeServer: Bool {
+        storageProblem == nil && manager.allowsMultipleAccounts && manager.isStoreAvailable
+    }
+
+    /// Closes the open account and opens the stored account `id` in its place; also after a
+    /// sign-out or a launch that left none open. Does nothing when `id` is open already.
+    ///
+    /// Nobody is signed out: the account that closes keeps its credentials, drafts and unsent
+    /// changes on this device, and goes on with them when it opens again. An encrypted one
+    /// has to be unlocked again.
+    ///
+    /// Returns once `id` is the current account, which can be before its database is open
+    /// (``isOpeningDatabase``, ``waitUntilOpened()``). A database that does not open is
+    /// ``databaseUnavailable``, and a credential that stopped working "Sign in again", as
+    /// after a launch; neither is thrown.
+    /// - Throws: why nothing changed.
+    public func switchServer(to id: AccountID) async throws(ServerChangeError) {
+        guard id != account?.id else { return }
+        try beginServerChange()
+        defer { isChangingServer = false }
+        guard manager.accounts.contains(where: { $0.id == id }) else { throw .unknownServer }
+        try await prepareToClose()
+        let stored: StoredAccount
+        do {
+            stored = try manager.switchCurrent(to: id)
+        } catch {
+            throw ServerChangeError(error)
+        }
+        show(stored)
+    }
+
+    /// Stores a finished sign-in to a further server and opens it, as ``switchServer(to:)``
+    /// opens a stored one. The sign-in of an account that is stored already renews that
+    /// account, with its data and unsent changes, and opens it: that is how a server whose
+    /// token stopped working is connected again.
+    /// - Throws: why nothing changed: the open account stays open, and neither the sign-in's
+    ///   account nor its credentials are kept.
+    public func addServer(_ result: SignInResult) async throws(ServerChangeError) {
+        try beginServerChange()
+        defer { isChangingServer = false }
+        recordLearnedIdentity()
+        if let account, manager.enrolment(of: result) == .renewal(account.id) {
+            // Nothing closes for the open account's own new token.
+            await waitForTransition()
+            guard self.account?.id == account.id else { throw .busy }
+        } else {
+            // Before anything of the open account is touched.
+            if let conflict = manager.conflict(of: result) { throw ServerChangeError(conflict) }
+            try await prepareToClose()
+        }
+        let stored: StoredAccount
+        let isNew: Bool
+        do {
+            (stored, isNew) = try manager.enrol(result)
+        } catch {
+            throw ServerChangeError(error)
+        }
+        serverChangeFailure = nil
+        if stored.id == account?.id {
+            gate.show(stored.account)
+            adopt(stored, problem: nil)
+        } else {
+            show(stored)
+            // What failed while its credential did not work.
+            retriesFailedWhenOpened = !isNew
+        }
+    }
+
+    /// The sign-in flow for a further server, with an empty address. When the user finishes
+    /// it, its account is stored and opened by ``addServer(_:)``: the app presents the model
+    /// and does not call that itself.
+    ///
+    /// A model finishes once. After a failure (also in ``serverChangeFailure``) the app drops
+    /// it and makes a new one to try again. Keep `onCompletion` from retaining the model.
+    /// - Parameter onCompletion: called once with how ``addServer(_:)`` ended.
+    public func makeServerSignInModel(
+        onCompletion: (@MainActor (Result<Void, ServerChangeError>) -> Void)? = nil
+    ) -> SignInModel {
+        serverChangeFailure = nil
+        let model = SignInModel(service: signInService)
+        let source = account?.id
+        let generation = signOutCount
+        model.onFinish = { [weak self] result in
+            Task {
+                guard let self else { return }
+                guard self.account?.id == source, self.signOutCount == generation else {
+                    onCompletion?(.failure(.busy))
+                    return
+                }
+                do throws(ServerChangeError) {
+                    try await self.addServer(result)
+                    onCompletion?(.success(()))
+                } catch {
+                    self.serverChangeFailure = error
+                    onCompletion?(.failure(error))
+                }
+            }
+        }
+        return model
+    }
+
+    public func dismissServerChangeFailure() { serverChangeFailure = nil }
+
+    private func beginServerChange() throws(ServerChangeError) {
+        guard canChangeServer else { throw .unavailable }
+        // An Access login for the open account may still be on screen.
+        guard !isChangingServer, !gate.isSigningInAgain else { throw .busy }
+        isChangingServer = true
+    }
+
+    private func waitForTransition() async {
+        while let transition { await transition.value }
+    }
+
+    /// Makes sure that nothing of the open account is lost when it closes, and that it is
+    /// still the open one afterwards. No suspension between the last check and the caller.
+    private func prepareToClose() async throws(ServerChangeError) {
+        await waitForTransition()
+        let (id, generation) = (account?.id, signOutCount)
+        // Saves what may be saved without asking; the rest goes to the account's file.
+        let edits = taskEditDrafts
+        if let edits, await !edits.saveAll(addsSubtasks: false) { throw .unsavedEdits }
+        if let prepareForServerChange, await !prepareForServerChange() { throw .unsavedEdits }
+        guard account?.id == id, signOutCount == generation, transition == nil, canChangeServer,
+            !gate.isSigningInAgain
+        else { throw .busy }
+        // Typed meanwhile.
+        if let taskEditDrafts, !taskEditDrafts.recordAll() { throw .unsavedEdits }
+        for store in [quickAddDraftStore, quickEntryDraftStore] {
+            store?.flush()
+            // A restricted account's draft is in memory only and would end with it.
+            if store?.problem == .notStored || store?.problem == .sessionOnly { throw .unsavedEdits }
+        }
+        if hasWaitingExtensionSaves { throw .extensionSavesWaiting }
+    }
+
+    /// Whether the extensions saved something for the open account that is not in its
+    /// database. Resolve known pending saves before switching. This applies also to
+    /// an account whose content they may not show, which can have saves from before.
+    private var hasWaitingExtensionSaves: Bool {
+        guard let extensionContainer, let account else { return false }
+        let saves = ExtensionSaves(
+            container: extensionContainer, accountID: account.id.rawValue,
+            ledgerFile: manager.dataFolder(for: account.id)?.extensionCommandLedger)
+        let pending = saves.pending(since: saves.takenIn())
+        return pending.isUnknown || pending.count > 0
+    }
+
+    /// Closes the open account and opens `stored`, which the manager made current.
+    private func show(_ stored: StoredAccount) {
+        // The question was about the account that closes.
+        gate.cancelSignOut()
+        // Reports `nil` while the session and the gate still name that account, so what
+        // follows it outside the windows is hidden and not signed out.
+        let closed = close()
+        account = stored
+        credentialsProblem = nil
+        recheckIsDue = stored.status == .tokenRejected
+        // The closed account's requests stop with its own connection.
+        if let error = stored.status.error { channels.pause(because: error) } else { channels.resume() }
+        gate.show(stored.account, signInAgainReason: stored.status)
+        refreshCredentialsProblem()
+        refreshStorageNotice()
+        reopen(stored, after: closed)
+        if recheckIsDue { Task { [weak self] in await self?.recheckRejectedToken() } }
+    }
+
+    /// Opens `stored` once what `closed` left has ended, so an account that is opened again
+    /// at once never has two databases being opened, and an encrypted session's key is gone
+    /// before another account opens. Counts as opening from the start.
+    private func reopen(_ stored: StoredAccount, after closed: ClosedAccount) {
+        let attempt = Opening()
+        opening = attempt
+        setOpeningDatabase(true)
+        attempt.task = Task { [weak self] in
+            await closed.finish()
+            let isFree = await self?.closeLingeringRepositories(of: stored) ?? false
+            guard let self, self.opening === attempt else { return }
+            self.opening = nil
+            self.setOpeningDatabase(false)
+            guard isFree else {
+                self.setDatabaseUnavailable(DatabaseUnavailable(.openFailed))
+                return
+            }
+            // With what a sign-in or the server changed meanwhile.
+            self.open(self.account ?? stored)
+        }
+    }
+
+    /// Ends the ordinary connections to a database that opens encrypted now.
+    /// - Returns: `false` when one could not be closed; the database is then left alone.
+    private func closeLingeringRepositories(of stored: StoredAccount) async -> Bool {
+        guard stored.account.encryptionEnabled == true, let held = lingering[stored.id] else { return true }
+        do {
+            for entry in held { try await entry.repository?.closeForUpgrade() }
+        } catch {
+            return false
+        }
+        lingering[stored.id] = nil
+        return true
     }
 
     // MARK: - Repository
 
     private func open(_ account: StoredAccount) {
-        guard let client = manager.client(for: account, transport: channels.transport) else { return }
+        connection?.pause(because: .offline)
+        let transport = PausableTransport(channels.transport)
+        connection = transport
+        guard let client = manager.client(for: account, transport: transport) else { return }
         let folder = manager.dataFolder(for: account.id)
         switch opener {
         case let .atOnce(open):
@@ -714,8 +1088,12 @@ public final class AccountSession {
                 } catch {
                     result = .failure(error)
                 }
-                // Closed meanwhile (a sign-out, another account): nothing was started on it.
-                guard let self, self.opening === attempt else { return }
+                // Closed meanwhile (a sign-out, another account): nothing was started on it,
+                // and what was opened beside it (an encrypted session) ends here.
+                guard let self, self.opening === attempt else {
+                    if case let .success(opened) = result { await opened.close?() }
+                    return
+                }
                 self.opening = nil
                 // Before the app hears of the repository: it asks what is still pending.
                 self.setOpeningDatabase(false)
@@ -736,13 +1114,19 @@ public final class AccountSession {
             let session = AccountSyncSession(
                 owner: account.id, opened: opened, channels: channels)
             running = session
+            #if canImport(CryptoKit) && canImport(CommonCrypto)
+            // Before the app hears of the repository and before the launch trigger, so what
+            // follows the account sees the status and no status is missed.
+            disclosurePrompt = opened.disclosurePrompt
+            observeEncryptedSession(opened.encryptedSession, of: session)
+            #endif
             setDatabaseUnavailable(nil)
             dataFolder = folder
-            quickAddDraftStore = AccountQuickAddDraftStore(
-                folder.map { FileQuickAddDraftStore(url: $0.quickAddDraft) } ?? InMemoryQuickAddDraftStore())
-            quickEntryDraftStore = AccountQuickAddDraftStore(
-                folder.map { FileQuickAddDraftStore(url: $0.quickEntryDraft) } ?? InMemoryQuickAddDraftStore())
-            taskEditDrafts = TaskEditDraftStore(file: folder?.taskEditDrafts)
+            // In memory only for a restricted session (issue #81, ``AccountDrafts``).
+            let drafts = AccountDrafts.open(in: folder, exposure: contentExposure)
+            quickAddDraftStore = drafts.quickAdd
+            quickEntryDraftStore = drafts.quickEntry
+            taskEditDrafts = drafts.taskEdits
             repository = opened.repository
             onRepositoryChange?(opened.repository)
             guard running === session else { return }
@@ -776,7 +1160,25 @@ public final class AccountSession {
     }
 
     private func close() -> ClosedAccount {
-        let closed = ClosedAccount(sync: running?.stop(), opening: opening?.task)
+        connection?.pause(because: .offline)
+        connection = nil
+        if manager.allowsMultipleAccounts, let account, account.account.encryptionEnabled != true,
+            let live = repository as? LiveRepository
+        {
+            let held = lingering[account.id, default: []].filter { $0.repository != nil }
+            lingering[account.id] = held + [WeakRepository(repository: live)]
+        }
+        let closeOpened = running?.opened.close
+        let closed = ClosedAccount(sync: running?.stop(), opening: opening?.task, closeOpened: closeOpened)
+        #if canImport(CryptoKit) && canImport(CommonCrypto)
+        opened?.encryptedSession?.unlocking?.recovery.invalidate()
+        blockedEditID = nil
+        disclosurePrompt?.close()
+        disclosurePrompt = nil
+        #endif
+        encryptedStatusObservation?.cancel()
+        encryptedStatusObservation = nil
+        if encryptedSessionStatus != nil { encryptedSessionStatus = nil }
         // An account whose database was still opening counts as open: what follows it
         // outside the windows kept its data and is told now that the account is gone.
         let hadRepository = repository != nil || databaseUnavailable != nil || opening != nil
@@ -806,7 +1208,94 @@ public final class AccountSession {
         else { return }
         manager.markNeedsSignIn(id, because: error)
         account?.status = status
+        refreshEnrolledAccounts()
         channels.pause(because: status.error ?? error)
         gate.markNeedsSignIn(status)
     }
 }
+
+#if canImport(CryptoKit) && canImport(CommonCrypto)
+// The open account’s encrypted session (issue #81).
+extension AccountSession {
+    /// Look up the task only once the user asks to review this particular edit.
+    public func reviewBlockedEdit(_ id: UUID) async -> BlockedEditReview? {
+        guard let gate = opened?.encryptedSession, let offer = gate.reviewableEdit, offer.id == id,
+            let repository, gate.owner == account?.id
+        else { return nil }
+        var tasks = repository.task(offer.proposal.taskID).makeAsyncIterator()
+        guard let row = await tasks.next(), let task = row, !Task.isCancelled,
+            task.id == offer.proposal.taskID, opened?.encryptedSession === gate, gate.reviewableEdit?.id == id
+        else { return nil }
+        let text = offer.proposal.isTitle ? task.title : (task.notes ?? "")
+        // Bound the text laid out by SwiftUI even when encryption rejected a very large field.
+        let excerpt = text.prefix(512)
+        let preview = String(excerpt) + (excerpt.endIndex == text.endIndex ? "" : "…")
+        return BlockedEditReview(
+            id: id, title: String(task.title.prefix(160)), isTitle: offer.proposal.isTitle,
+            isRevokedShared: offer.proposal.isRevokedShared, preview: preview)
+    }
+
+    /// The button confirms a specific, previously reviewed edit, never the latest one.
+    public func discardBlockedEdit(_ review: BlockedEditReview) async -> Bool {
+        guard let gate = opened?.encryptedSession, gate.owner == account?.id, gate.reviewableEdit?.id == review.id,
+            let transport = gate.unlocking
+        else { return false }
+        let discarded = (try? await transport.discardBlockedEdit(review.id)) == true
+        guard opened?.encryptedSession === gate else { return false }
+        blockedEditID = gate.reviewableEdit?.id
+        if discarded { await sync.refresh() }
+        return discarded
+    }
+
+    /// A model that unlocks the open account through its own encrypted session, the same
+    /// transport its sync uses; `nil` when no encrypted session that can unlock is open (an
+    /// ordinary session, or an account stored without its server user ID). The model stops
+    /// working when the account closes: it then reports the account as unavailable. After
+    /// an unlock, sync runs as the user's own request.
+    public func makeEncryptedUnlock() -> AccountUnlockModel? {
+        guard let account, encryptedTransport(for: account.id) != nil else { return nil }
+        let model = AccountUnlockModel(
+            account: account.id,
+            connection: EncryptedAccountUnlock(transport: { [weak self] id in await self?.encryptedTransport(for: id) })
+        )
+        model.onUnlock = { [weak self] id in self?.encryptedUnlockSaved(id) }
+        return model
+    }
+
+    /// The open session's transport, only for the account it belongs to.
+    func encryptedTransport(for id: AccountID) -> EncryptedAccountTransport? {
+        guard account?.id == id, let gate = opened?.encryptedSession, gate.owner == id else { return nil }
+        return gate.unlocking
+    }
+
+    private func encryptedUnlockSaved(_ id: AccountID) {
+        guard account?.id == id, let gate = opened?.encryptedSession, gate.owner == id else { return }
+        let sync = sync
+        Task {
+            await gate.unlockSaved()
+            await sync.refresh(manual: true)
+        }
+    }
+
+    /// Follows the status of `gate` while `session` is the running one.
+    private func observeEncryptedSession(_ gate: EncryptedSessionTransport?, of session: AccountSyncSession) {
+        encryptedStatusObservation?.cancel()
+        encryptedStatusObservation = nil
+        guard let gate else {
+            if encryptedSessionStatus != nil { encryptedSessionStatus = nil }
+            return
+        }
+        encryptedSessionStatus = gate.currentStatus
+        blockedEditID = gate.reviewableEdit?.id
+        let statuses = gate.statuses()
+        encryptedStatusObservation = Task { [weak self] in
+            for await status in statuses {
+                guard !Task.isCancelled, let self, self.running === session else { return }
+                if !self.contentExposure.showsAccountContent(at: status) { self.disclosurePrompt?.cancel() }
+                self.blockedEditID = gate.reviewableEdit?.id
+                if self.encryptedSessionStatus != status { self.encryptedSessionStatus = status }
+            }
+        }
+    }
+}
+#endif
