@@ -39,6 +39,45 @@ struct SiriAccountNameTests {
 
     // MARK: Named
 
+    @Test("Complete Task shows the account with or without a project, never a server address")
+    func completionChoices() async throws {
+        let rows = [
+            TaskSummary(id: "t1", title: "Lunch", projectName: "Errands"),
+            TaskSummary(id: "t2", title: "Lunch"),
+        ]
+        func subtitles() async -> [String?] {
+            let choices = await TaskEntityQuery.choices(from: bridge) { _ in rows }
+            return choices.map { $0.displayRepresentation.subtitle.map(Self.text) }
+        }
+        open(a)
+        #expect(await subtitles() == ["Private · Errands", "Private"])
+        open(b)
+        #expect(await subtitles() == ["Work · Errands", "Work"])
+        favorites.rename(b.stored, to: "")
+        #expect(await subtitles() == ["Alex · Errands", "Alex"])
+        // Only when both use "Alex" does the sidebar append the server's address.
+        favorites.rename(a.stored, to: "")
+        #expect(await subtitles() == ["Errands", nil])
+        signIn([b])
+        #expect(await subtitles() == ["Errands", nil])
+    }
+
+    @Test("A switch or lock while loading Complete Task choices withholds every row")
+    func completionChoiceInterrupted() async throws {
+        let rows = [TaskSummary(id: "t1", title: "Lunch", projectName: "Errands")]
+        open(a)
+        let switched = await TaskEntityQuery.choices(from: bridge) { _ in
+            open(b)
+            return rows
+        }
+        #expect(switched.isEmpty)
+        let locked = await TaskEntityQuery.choices(from: bridge) { _ in
+            bridge.isDeviceLocked = { true }
+            return rows
+        }
+        #expect(locked.isEmpty)
+    }
+
     @Test("Projects of the same name: the picker and the answer say whose it is")
     func sameNameProjects() async throws {
         let when = try #require(ShortcutDue.text(for: Self.due))
