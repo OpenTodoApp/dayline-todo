@@ -49,6 +49,8 @@ Undo restores the series' dates, and its completion if the action ended it. The 
 
 Dayline doesn't split a series. It acts on one piece at a time: the last occurrence of an earlier piece ends that piece only, and a repair never takes a date of the piece that follows.
 
+A later piece can end up on a date that an earlier piece has already used, for example when two devices change them at the same time. After the next pull it moves to its own next free date. This also applies to the last date of an earlier piece, which ends without a record. The earlier piece stays as it is.
+
 ## Known limitations
 
 - **Watch compatibility.** The [current Watch and iPhone apps](watch-lists.md) check the occurrence date shown before completing a repeating task. A queued change from an older Watch, an older iPhone receiver or a row without a due date can still rely on the tap time alone. That check can miss a series that advanced shortly before delivery.
@@ -57,13 +59,13 @@ Dayline doesn't split a series. It acts on one piece at a time: the last occurre
 - Retry also sends nothing if only the due time was changed since. Tap again to complete it.
 - A skip by another client through the server's API looks the same as one's own lost skip and counts as done.
 - Undo writes the earlier dates back even if someone changed them after the action.
-- A series or piece with no free date left stays on its recorded date.
+- A series or piece with no free date left stays on its recorded date. So does one whose next free date is more than 366 days later, such as `every 2 years`: the repair reads one range, and the server answers at most 366 days.
 
-The repair request starts one day after the already recorded date. All 366 days of the inclusive range can then contain a free date, including the next yearly occurrence across February 29.
+The repair request starts one day after the already recorded date. All 366 days of the inclusive range can then contain a free date, including the next yearly occurrence across February 29. A yearly task due on February 29 moves to February 28 in common years, which is within the range too.
 
 ## Verification
 
-The regression tests simulate the documented routes. The [loopback test](../scripts/qa/multi_server_loopback.py) also checks an annual series on two disposable OpenTodo 1.25.1 servers. It drops a response after the server commits, checks the next date on a second replica, retries the original action, checks the request count and log, and syncs Undo. See the [results](1.1-verification.md#recognition-repeating-tasks-and-notifications).
+The regression tests simulate the documented routes. `LiveOccurrenceBoundaryTests` also moves a piece of a split series onto both clock changes, loses the answer to its completion, retries and undoes it. The [loopback test](../scripts/qa/multi_server_loopback.py) also checks an annual series on two disposable OpenTodo 1.25.1 servers. It drops a response after the server commits, checks the next date on a second replica, retries the original action, checks the request count and log, and syncs Undo. See the [results](1.1-verification.md#recognition-repeating-tasks-and-notifications).
 
 ```sh
 python3 scripts/qa/multi_server_loopback.py "$OPENTODO_1251" --recurrence
