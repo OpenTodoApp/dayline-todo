@@ -68,6 +68,25 @@ public final class WorkspaceSwitcherModel {
         return counts(for: workspace)
     }
 
+    /// The current window already observes these three lists. Reuse its results for the
+    /// server menu without starting any reads on inactive accounts.
+    public struct PickerSnapshot: Equatable, Sendable {
+        public let workspaces: [Workspace]
+        public let counts: [WorkspaceID: WorkspaceCounts]
+    }
+
+    private var hasScope = false
+    private var hasInbox = false
+    private var hasToday = false
+
+    public var pickerSnapshot: PickerSnapshot? {
+        guard hasScope, hasInbox, hasToday else { return nil }
+        if workspaces.count == 1, let workspace = workspaces.first {
+            return PickerSnapshot(workspaces: workspaces, counts: [workspace.id: accountCounts])
+        }
+        return PickerSnapshot(workspaces: workspaces, counts: counts)
+    }
+
     /// Shows `id` in every list of this account's windows on this device and remembers it.
     /// - Returns: `true` when the workspace changed.
     @discardableResult
@@ -100,6 +119,7 @@ public final class WorkspaceSwitcherModel {
     }
 
     private func apply(_ scope: WorkspaceScope) {
+        hasScope = true
         self.scope = scope
         workspaces = scope.workspaces
         current = scope.current
@@ -107,11 +127,13 @@ public final class WorkspaceSwitcherModel {
     }
 
     private func apply(inbox: [TaskItem]) {
+        hasInbox = true
         self.inbox = inbox
         recount()
     }
 
     private func apply(today: TodayBuckets) {
+        hasToday = true
         self.today = today
         recount()
     }

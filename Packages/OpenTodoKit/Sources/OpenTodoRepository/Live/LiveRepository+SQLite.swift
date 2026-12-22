@@ -30,6 +30,7 @@ extension LiveRepository {
         userID: UserID? = nil
     ) throws -> LiveRepository {
         let store = try openStore(at: fileURL)
+        if let userID { try store.bindOrdinaryUser(userID.rawValue) }
         return LiveRepository(
             store: store, client: client, clock: clock, calendar: calendar, calendars: calendars, options: options,
             dayChanges: dayChanges, userID: userID, avatarFolder: avatarFolder(forDatabaseAt: fileURL))
@@ -66,5 +67,20 @@ extension LiveRepository {
         try fileManager.createDirectory(at: folder, withIntermediateDirectories: true)
         #endif
         return try SQLiteLocalStore(fileURL: fileURL)
+    }
+}
+
+extension LiveRepository {
+    /// No live client, credentials, sync engine or writable repository is created.
+    package typealias CachedQuery = ServerListQuery
+
+    package static func cachedList(
+        at file: URL, user: String, query: CachedQuery, now: Date, calendar: Calendar
+    ) async throws -> (scope: WorkspaceScope, tasks: [TaskItem], parents: [TaskID: TaskItem], synced: Date?, next: Date) {
+        try Task.checkCancellation()
+        let snapshot = try ServerListSnapshot.read(
+            fileURL: file, userID: user, query: query, now: now, calendar: calendar)
+        let scope = WorkspaceScope(workspaces: snapshot.workspaces, projects: snapshot.projects, chosen: nil)
+        return (scope, snapshot.tasks, snapshot.parents, snapshot.lastSyncedAt, snapshot.nextDay)
     }
 }

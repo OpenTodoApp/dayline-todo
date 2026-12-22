@@ -71,6 +71,7 @@ struct WorkspaceSwitcherTests {
                 && lists.workspaces.counts(for: "ws-personal") == WorkspaceCounts(inbox: 1, today: 1)
         })
 
+        #expect(await eventually { lists.workspaces.pickerSnapshot?.counts == lists.workspaces.counts })
         #expect(lists.workspaces.choose("ws-work"))
         #expect(await eventually { lists.inbox.tasks.map(\.id) == ["inbox-work", "inbox-work-sub"] })
         #expect(await eventually { lists.today.tasks.map(\.id) == ["launch-today"] })
@@ -136,6 +137,8 @@ struct WorkspaceSwitcherTests {
         #expect(await eventually { lists.inbox.tasks.count == 3 })
         #expect(await eventually { lists.projects.projects.count == 3 && lists.labels.labels.count == 2 })
         #expect(await staysTrue { !lists.workspaces.isVisible })
+        let expected = [personal.id: WorkspaceCounts(inbox: 3, today: 2)]
+        #expect(await eventually { lists.workspaces.pickerSnapshot?.counts == expected })
         #expect(!lists.workspaces.choose("ws-personal"))
     }
 

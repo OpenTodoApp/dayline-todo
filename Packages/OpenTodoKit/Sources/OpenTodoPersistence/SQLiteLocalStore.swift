@@ -189,6 +189,24 @@ public final class SQLiteLocalStore: LocalStore {
     /// The identifiers of every migration this version knows, in order.
     public static var knownMigrations: [String] { SQLiteSchema.migrationIdentifiers }
 
+    /// Record the verified identity on a normal open. A later combined list can then check
+    /// the inactive file without opening a second session or writing any metadata itself.
+    package func bindOrdinaryUser(_ user: String) throws {
+        guard !user.isEmpty else { throw DatabaseUnavailable(.openFailed) }
+        try writer.write { db in
+            let tx = SQLiteTransaction(db: db, faultInjector: nil, sealed: false)
+            guard try tx.syncMetadata("requires_encrypted_sync") == nil,
+                try tx.syncMetadata("open_encrypted_registers") == nil
+            else { throw DatabaseUnavailable(.openFailed) }
+            let expected = Data(user.utf8)
+            if let stored = try tx.syncMetadata("account_user_id") {
+                guard stored == expected else { throw DatabaseUnavailable(.openFailed) }
+            } else {
+                try tx.setSyncMetadata(expected, for: "account_user_id")
+            }
+        }
+    }
+
     // MARK: - Transactions
 
     public func write<R: Sendable>(_ body: @Sendable (any LocalStoreTransaction) throws -> R) async throws -> R {

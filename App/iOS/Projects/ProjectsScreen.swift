@@ -110,6 +110,7 @@ struct ProjectsScreen: View {
                 // A workspace without projects and labels can still be left.
                 if enrolled.count > 1 {
                     ServerSwitcher(workspaces: lists.workspaces)
+                    CombinedListsButton()
                     SidebarEditButton(accounts: enrolled)
                 } else if lists.workspaces.isVisible {
                     WorkspaceSwitcher(model: lists.workspaces)

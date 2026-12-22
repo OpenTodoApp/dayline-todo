@@ -36,16 +36,24 @@ public enum SwitchingFixture {
         let manager = AccountManager(
             registry: registry, credentials: credentials, presenter: nil,
             transport: Offline(), allowsMultipleAccounts: true)
+        let multiple = ProcessInfo.processInfo.arguments.contains("--two-workspaces")
         let repositories = Dictionary(
             uniqueKeysWithValues: accounts.map { account in
                 let task = TaskItem(
                     id: "one", title: (account.account.accountName ?? "") + " only", projectID: project.id,
                     createdAt: Date(), position: 1)
+                var workspaces = [Workspace(id: "default", name: "Personal", isDefault: true)]
+                var tasks = [task]
+                if multiple {
+                    workspaces.append(Workspace(id: "team", name: "Team"))
+                    tasks.append(
+                        TaskItem(
+                            id: "team-inbox", title: (account.account.accountName ?? "") + " team only",
+                            workspaceID: "team", createdAt: Date()))
+                }
                 return (
                     account.id,
-                    FixtureRepository(
-                        projects: [project], tasks: [task],
-                        workspaces: [Workspace(id: "default", name: "Personal", isDefault: true)])
+                    FixtureRepository(projects: [project], tasks: tasks, workspaces: workspaces)
                 )
             })
         let favorites = ServerFavorites.shared
@@ -53,12 +61,14 @@ public enum SwitchingFixture {
         for account in accounts {
             favorites.toggle(account: account, project: project, workspace: "default")
         }
-        return AccountSession(
+        let session = AccountSession(
             manager: manager, signInService: FakeSignInService(), transport: PausableTransport(Offline())
         ) { account, _, _ in
             guard let repository = repositories[account.id] else { throw AccountStorageError.registry }
             return OpenedRepository(repository: repository)
         }
+        session.combinedFixtures = repositories
+        return session
     }
 }
 #endif

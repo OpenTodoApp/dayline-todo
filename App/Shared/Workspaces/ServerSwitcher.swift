@@ -6,6 +6,9 @@ import SwiftUI
 /// the previous account's store and resume when it is selected again.
 struct ServerSwitcher: View {
     @Environment(\.serverAccounts) private var accounts
+    @Environment(\.serverNavigation) private var navigation
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @State private var failed = false
     var includesCurrent = true
     var workspaces: WorkspaceSwitcherModel?
@@ -24,12 +27,12 @@ struct ServerSwitcher: View {
                             } label: {
                                 if workspaces.scopeID == workspace.id {
                                     Label {
-                                        WorkspaceText.name(of: workspace)
+                                        workspaceName(workspace, on: current)
                                     } icon: {
                                         Image(systemName: "checkmark")
                                     }
                                 } else {
-                                    WorkspaceText.name(of: workspace)
+                                    workspaceName(workspace, on: current)
                                 }
                                 WorkspaceText.counts(workspaces.pickerCounts(for: workspace.id))
                             }
@@ -42,27 +45,28 @@ struct ServerSwitcher: View {
                 }
                 ForEach(session.enrolledAccounts) { server in
                     let selected = session.account?.id == server.id
-                    Button {
-                        Task {
-                            do {
-                                try await session.switchServer(to: server.id)
-                            } catch { failed = true }
+                    let rows = accounts.workspaceDirectory.rows(for: server)
+                    if !selected, workspaces != nil, let navigation, !rows.isEmpty {
+                        Section {
+                            ForEach(rows) { row in
+                                Button {
+                                    let request = ServerNavigation.Request(
+                                        workspace: row.id, owner: .account(server.id))
+                                    navigation.open(request, accounts: accounts)
+                                } label: {
+                                    workspaceName(row.workspace, on: server)
+                                    WorkspaceText.counts(row.counts)
+                                }
+                                .accessibilityIdentifier("server-workspace-\(server.id.rawValue)-\(row.id.rawValue)")
+                            }
+                        } header: {
+                            let name = ServerFavorites.shared.displayName(for: server)
+                            let detail = String(localized: "Last known counts", table: "Servers")
+                            Text(verbatim: name + " · " + detail)
                         }
-                    } label: {
-                        Label {
-                            Text(verbatim: ServerFavorites.shared.displayName(for: server))
-                        } icon: {
-                            Image(systemName: selected ? "checkmark" : "server.rack")
-                        }
-                        if server.status != .active {
-                            Text("Sign In Again", tableName: "Servers")
-                        } else {
-                            Text(verbatim: server.account.server.displayName)
-                        }
+                    } else if !selected || (workspaces?.workspaces.isEmpty ?? true) {
+                        serverButton(server, selected: selected, session: session)
                     }
-                    .accessibilityIdentifier("server-choice-\(server.id.rawValue)")
-                    .disabled(selected)
-                    .accessibilityAddTraits(selected ? .isSelected : [])
                 }
             } label: {
                 Label {
@@ -89,6 +93,39 @@ struct ServerSwitcher: View {
                 isPresented: $failed
             ) {}
         }
+    }
+
+    /// A menu section header can scroll out of sight or be skipped when moving by button.
+    private func workspaceName(_ workspace: Workspace, on server: StoredAccount) -> Text {
+        guard typeSize.isAccessibilitySize || voiceOver else { return WorkspaceText.name(of: workspace) }
+        let name =
+            workspace.usesTranslatedDefaultName
+            ? String(localized: "Personal", table: "Workspaces") : workspace.name
+        return Text(verbatim: ServerFavorites.shared.displayName(for: server) + " · " + name)
+    }
+
+    private func serverButton(_ server: StoredAccount, selected: Bool, session: AccountSession) -> some View {
+        Button {
+            Task {
+                do {
+                    try await session.switchServer(to: server.id)
+                } catch { failed = true }
+            }
+        } label: {
+            Label {
+                Text(verbatim: ServerFavorites.shared.displayName(for: server))
+            } icon: {
+                Image(systemName: selected ? "checkmark" : "server.rack")
+            }
+            if server.status != .active {
+                Text("Sign In Again", tableName: "Servers")
+            } else {
+                Text(verbatim: server.account.server.displayName)
+            }
+        }
+        .accessibilityIdentifier("server-choice-\(server.id.rawValue)")
+        .disabled(selected)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
@@ -185,8 +222,9 @@ struct ServerSidebar: View {
     var body: some View {
         if let accounts, let session = accounts.session, session.enrolledAccounts.count > 1 {
             ServerSwitcher(workspaces: workspaces, onWorkspaceChange: onWorkspaceChange).selectionDisabled()
+            CombinedListsButton().selectionDisabled()
             ServerFavoritesSection(accounts: session.enrolledAccounts) { ref, workspace in
-                navigation?.open(ref, workspace: workspace, accounts: accounts)
+                navigation?.open(.init(project: ref, workspace: workspace), accounts: accounts)
             }
             SidebarEditButton(accounts: session.enrolledAccounts).selectionDisabled()
         } else if workspaces.isVisible {

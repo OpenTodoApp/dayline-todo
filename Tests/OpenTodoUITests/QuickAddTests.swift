@@ -103,6 +103,25 @@ final class QuickAddTests: XCTestCase {
     }
 
     @MainActor
+    func testOfflineQuickAddAndCompleteInInbox() {
+        _ = addQuickAddDraftCleanup()
+        let app = launch(defaults: ["OpenTodoFixtureScenario": "offline", "OpenTodoResetSettings": "YES"])
+        selectTab("Inbox", in: app)
+        let title = openQuickAdd(in: app)
+        let name = "Collect the parcel"
+        app.typeText(name)
+        waitForValue(name, of: title)
+        app.typeText("\n")
+        let rows = taskRows(titled: name, in: app)
+        let row = rows.firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertEqual(rows.count, 1)
+        row.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 38, dy: 28)).tap()
+        XCTAssertTrue(row.waitForNonExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["undo-button"].waitForExistence(timeout: 3))
+    }
+
+    @MainActor
     func testBuyMilkLandsInInboxInOneStep() {
         let app = launch()
         selectTab("Inbox", in: app)

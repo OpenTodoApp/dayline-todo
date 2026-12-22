@@ -132,7 +132,10 @@ extension XCTestCase {
             ? [100, width / 2, width - 30, 30]
             : [100, width / 2, width * 0.6, width * 0.4, width * 0.7]
         var attempted = false
-        for x in offsets where x > 0 && x < width {
+        var grips = offsets.filter { $0 > 0 && $0 < width }
+        var corrections = 2
+        while let x = grips.first {
+            grips.removeFirst()
             let frame = window.frame
             if reached(frame) { return }
             let path = CGRect(
@@ -144,9 +147,14 @@ extension XCTestCase {
             print("Moving Dayline window from \(frame) to y=\(target) at offset \(x)")
             attempted = true
             start.click(forDuration: 0.2, thenDragTo: end)
-            // A toolbar control may consume the drag. Try a different grip only
-            // if the window did not move at all.
-            if window.frame != frame { break }
+            // A drag can stop a few points short, leaving the edge of Quick Entry
+            // under the alert. Recheck the path before using a working grip again.
+            let moved = window.frame
+            if reached(moved) { return }
+            if abs(moved.minY - target) < abs(frame.minY - target), corrections > 0 {
+                corrections -= 1
+                grips.insert(x, at: 0)
+            }
         }
         guard attempted else {
             XCTFail("No clear drag path from \(initial) to y=\(target)", file: file, line: line)

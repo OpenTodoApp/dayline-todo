@@ -23,8 +23,12 @@ final class MacFocusTests: XCTestCase {
         XCTAssertTrue(row.waitForPresence(timeout: 12))
         row.click()
         let compare = window.buttons["note-draft-compare"].firstMatch
+        let originalY = window.frame.minY
+        defer { restore(window, toY: originalY, in: app) }
         for action in ["note-draft-cancel", "note-draft-keep-stored"] {
             XCTAssertTrue(compare.waitForPresence(timeout: 10))
+            if !compare.isHittable { moveClearOfSystemAlert(window, in: app) }
+            XCTAssertTrue(compare.wait(for: \.isHittable, toEqual: true, timeout: 10))
             compare.click()
             let button = window.buttons[action].firstMatch
             XCTAssertTrue(button.waitForExistence(timeout: 10))
@@ -162,8 +166,9 @@ final class MacFocusTests: XCTestCase {
     @MainActor
     func testArchivedProjectsCompletedTaskStaysCompleted() {
         let app = XCUIApplication.launchMac(defaults: ["OpenTodoResetWorkCompleted": "YES"])
+        clickSidebarItem("sidebar-projects", in: app)
         for id in [
-            "sidebar-projects", "project-overview-menu-fixture-en-project-work", "structure-archive-project",
+            "project-overview-menu-fixture-en-project-work", "structure-archive-project",
             "structure-archive-confirm",
         ] {
             let item = element(id, in: app)
@@ -174,15 +179,23 @@ final class MacFocusTests: XCTestCase {
         XCTAssertTrue(archived.waitForNonExistence(timeout: 10), "Work is archived")
 
         let flights = element("task-row-fixture-en-book-flights", in: app)
-        // Move only for the covered toggle. The completed row needs the full screen height.
+        // The completed row needs the full screen height after the toggle.
         let window = app.windows.firstMatch
         let originalY = window.frame.minY
         moveClearOfSystemAlert(window, in: app)
         showArchivedProjects(true, in: app)
-        dragWindow(window, toY: originalY, in: app) { abs($0.minY - originalY) <= 8 }
+        restore(window, toY: originalY, in: app)
         checkProjectOverview(app)
+        // The completed rows follow ten open tasks. Fold the first seven so
+        // XCTest doesn't have to scroll while clicking the archived task.
+        let heading = element("section-heading-no-section", in: app)
+        if heading.value as? String != "Collapsed" {
+            waitUntil("The first section can be folded", in: app) { heading.isHittable }
+            heading.click()
+            XCTAssertTrue(wait(for: heading, value: "Collapsed"))
+        }
         app.pressKey("h", modifierFlags: [.command, .shift])
-        waitUntil("Work lists its archived history", in: app) { flights.exists }
+        waitUntil("The archived task can be clicked", in: app) { flights.exists && flights.isHittable }
         flights.click()
         XCTAssertTrue(
             wait(for: element("task-title-field", in: app), value: "Book conference flights"), "Its detail opens")
@@ -290,13 +303,32 @@ final class MacFocusTests: XCTestCase {
 
     // MARK: - Helpers
 
+    /// AppKit can reopen the main window with the sidebar behind a system alert.
+    /// Move only for the covered click, then leave room for the rows below it.
+    @MainActor
+    private func clickSidebarItem(_ id: String, in app: XCUIApplication) {
+        let item = element(id, in: app)
+        XCTAssertTrue(item.waitForPresence(timeout: 10))
+        let window = app.windows.firstMatch
+        let originalY = window.frame.minY
+        if !item.isHittable { moveClearOfSystemAlert(window, in: app) }
+        guard waitUntil("\(id) can be clicked", in: app, { item.exists && item.isHittable }) else { return }
+        item.click()
+        restore(window, toY: originalY, in: app)
+    }
+
+    @MainActor
+    private func restore(_ window: XCUIElement, toY originalY: CGFloat, in app: XCUIApplication) {
+        if abs(window.frame.minY - originalY) > 8 {
+            dragWindow(window, toY: originalY, in: app) { abs($0.minY - originalY) <= 8 }
+        }
+    }
+
     /// Opens the Home project, expands "Sort through the boxes…" to show its only subtask,
     /// and selects it. The row below the two is "Renew passport".
     @MainActor
     private func openExpandedHome(in app: XCUIApplication) -> (parent: XCUIElement, child: XCUIElement) {
-        let home = element("sidebar-project:fixture-en-project-home", in: app)
-        waitUntil("The sidebar lists Home", in: app) { home.exists }
-        home.click()
+        clickSidebarItem("sidebar-project:fixture-en-project-home", in: app)
         let parent = element("task-row-fixture-en-long-title", in: app)
         let child = element("task-row-fixture-en-label-boxes", in: app)
         let passport = element("task-row-fixture-en-renew-passport", in: app)

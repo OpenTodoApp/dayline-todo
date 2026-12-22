@@ -40,13 +40,7 @@ public enum UserPreferences {
 
     /// Parses a `day_start` value; anything malformed or out of range is midnight (0).
     public static func dayStartMinutes(_ text: String) -> Int {
-        let parts = text.split(separator: ":", omittingEmptySubsequences: false)
-        guard parts.count == 2, parts[0].count == 2, parts[1].count == 2,
-            let hour = Int(parts[0]), let minute = Int(parts[1]),
-            (0...23).contains(hour), (0...59).contains(minute)
-        else { return 0 }
-        let minutes = hour * 60 + minute
-        return minutes <= 6 * 60 ? minutes : 0
+        DayStart.parseMinutes(text)
     }
 
     /// The account's day order (issue #390): `today_sort_by`, `today_sort_dir`,

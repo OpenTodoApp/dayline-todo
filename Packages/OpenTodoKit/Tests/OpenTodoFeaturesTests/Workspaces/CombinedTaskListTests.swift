@@ -1,4 +1,5 @@
 import Foundation
+import OpenTodoCredentials
 @testable import OpenTodoFeatures
 import OpenTodoFixtures
 import OpenTodoModel
@@ -14,6 +15,7 @@ private let me = UserID("me")
 /// from this share every ID: `prefix` tells their titles apart.
 private func makeServer(_ prefix: String, workspaces: [Workspace] = [personal, work]) -> FixtureRepository {
     let now = Fixtures.referenceDate
+    let future = Due.allDay(CalendarDay(now, in: Fixtures.referenceCalendar).adding(days: 1))
     let today = Due.allDay(CalendarDay(now, in: Fixtures.referenceCalendar))
     return FixtureRepository(
         projects: [
@@ -21,6 +23,8 @@ private func makeServer(_ prefix: String, workspaces: [Workspace] = [personal, w
             Project(id: "site", name: "Site", position: 2, workspaceID: "ws-work"),
         ],
         tasks: [
+            TaskItem(id: "home-future", title: "Later", due: future, projectID: "home", createdAt: now),
+            TaskItem(id: "site-future", title: "Later", due: future, projectID: "site", createdAt: now),
             TaskItem(id: "home-today", title: "\(prefix) home today", due: today, projectID: "home", createdAt: now),
             TaskItem(id: "site-today", title: "\(prefix) site today", due: today, projectID: "site", createdAt: now),
             TaskItem(id: "inbox-home", title: "\(prefix) inbox home", createdAt: now, position: 1),
@@ -81,6 +85,60 @@ struct CombinedTaskListTests {
         #expect(ids(await rows(.assigned, "ws-work")) == ["assigned-site"])
         #expect(ids(await rows(.assigned, "ws-personal")) == ["assigned-home"])
         #expect(ids(await rows(.search("inbox"), "ws-work")) == ["inbox-work", "inbox-work-sub"])
+    }
+
+    @Test("A device event occurs once per day across overlapping sources")
+    func calendarRows() throws {
+        let today = CalendarDay(Fixtures.referenceDate, in: Fixtures.referenceCalendar)
+        let event = try #require(Fixtures.calendarEvents(calendar: Fixtures.referenceCalendar).first)
+        let rows = [0, 1, 7, 8].map {
+            CalendarEventOccurrence(event: event, day: today.adding(days: $0), span: .allDay)
+        }
+        let repeated = rows + rows
+        #expect(CombinedTaskList.today.calendarRows(repeated, today: today) == [rows[0]])
+        #expect(CombinedTaskList.upcoming.calendarRows(repeated, today: today) == [rows[1], rows[2]])
+        for list in [CombinedTaskList.inbox, .assigned, .search("meeting")] {
+            #expect(list.calendarRows(repeated, today: today).isEmpty)
+        }
+    }
+
+    @Test("Saved membership picks two of three sources on every list, including colliding IDs")
+    func savedMembership() async throws {
+        let a = RouteOwner.account(AccountID(rawValue: "a"))
+        let b = RouteOwner.account(AccountID(rawValue: "b"))
+        let first = makeServer("A")
+        let second = makeServer("B", workspaces: [work])
+        var views = WorkspaceViews()
+        let left = WorkspaceRef(work.id, owner: a)
+        let right = WorkspaceRef(work.id, owner: b)
+        views.save(name: "Work", sources: [left, right])
+        let lists: [(CombinedTaskList, Set<TaskID>, Set<TaskID>)] = [
+            (.inbox, ["inbox-work", "inbox-work-sub"], ["inbox-home"]),
+            (.today, ["site-today"], ["home-today"]),
+            (.assigned, ["assigned-site"], ["assigned-home"]),
+            (.search("inbox"), ["inbox-work", "inbox-work-sub"], ["inbox-home"]),
+            (.upcoming, ["site-future"], ["home-future"]),
+        ]
+        for (list, workIDs, otherIDs) in lists {
+            let groupsA = await value(of: CombinedTaskList.groups(list, repository: first))
+            let groupsB = await value(of: CombinedTaskList.groups(list, repository: second))
+            let alpha = CombinedServer(owner: a, groups: try #require(groupsA))
+            let beta = CombinedServer(owner: b, groups: try #require(groupsB))
+            let shown = alpha.selected(in: views) + beta.selected(in: views)
+            #expect(shown.map(\.id) == [left, right])
+            #expect(shown.map { $0.tasks.count } == [workIDs.count, workIDs.count + otherIDs.count])
+            #expect(ids(shown.first?.tasks) == workIDs)
+            #expect(ids(shown.last?.tasks) == workIDs.union(otherIDs))
+            #expect(alpha.selected(in: .unavailable).isEmpty)
+        }
+
+        let revoked = CombinedServer(owner: a, groups: [WorkspaceGroup(workspace: personal, tasks: [])])
+        #expect(!revoked.isUnavailable)
+        #expect(revoked.missing(in: views.selectedView) == [left])
+        #expect(revoked.selected(in: views).isEmpty)
+        let failed = CombinedServer(owner: a)
+        #expect(failed.isUnavailable)
+        #expect(failed.missing(in: views.selectedView).isEmpty)
     }
 
     @Test("Two servers with the same IDs never mix: each stream reads its own server")

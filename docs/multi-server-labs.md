@@ -13,7 +13,27 @@ Use two disposable servers with a project and a task that have identical IDs but
 
 The simulator-only UI test `LabSidebarUITests.testServerFavoriteOpensOnlyItsOwnProject` exercises both directions with in-memory accounts. The regular picker and the Labs browser use different storage. The companion test `testRegularSidebarCanHideAndRestoreFiltersAcrossServers` switches servers from the picker with a hidden standard list.
 
+After opening two ordinary accounts, open Projects and choose a workspace under the other server. Its Inbox should open in the initiating window. The other windows change accounts too. The picker shows the last known Inbox and Today counts from this launch. It keeps workspace names and counts in memory only for active accounts known to be unencrypted. A server with no snapshot still has a switch button. Dayline checks the workspace against the reopened account's local directory before selecting it. Changes made remotely while offline become visible on sync.
+
+`testChooseInactiveWorkspaceOpensOnlyItsInbox` uses identical Team workspace and task IDs on Alpha and Beta. It checks both sections and verifies the Inbox title after switching in each direction. `AccountSessionServerWorkTests` checks SQLite queues, Undo, late edits from old windows, drafts and remembered workspaces across switches and simulated restarts.
+
+### Combined lists
+
+Use two accounts confirmed as unencrypted. Open each once on this build. Give A a personal workspace and a team workspace, and B a team workspace with the same ID as A’s. Make the titles distinguishable. Use Projects on iPhone or the sidebar on iPad and Mac.
+
+1. Choose Combined Lists. Check that All Workspaces shows three sources. Create a view containing just the two team workspaces. Compare Inbox, Today, Upcoming, Assigned to Me and a search with the individual lists. Each source shows its own count. Recurring tasks appear once in Upcoming. Device calendar events appear once per day outside the server groups, using the active account’s day start for Today and the next seven days.
+2. Edit the view, hide a server’s favorites in Edit Sidebar, close and reopen the app. The saved view and its membership should survive. Delete the view and check that All Workspaces returns.
+3. Edit on the selected server in a second window. The list should update live. Refresh reads the other accounts’ local copies, including pending edits. It must leave the active server, sync and credentials alone. Check an overdue task across each account’s day boundary.
+4. Force a sign-in failure on one account. Its entry should be unavailable while other servers remain usable. A missing workspace on a readable server has a separate message. Remove the last account in a saved selection while keeping two others enrolled. Its selection must stay empty. Encrypted and unverified accounts are excluded.
+5. Opening a workspace checks access again and switches the account for all windows. Editing and completing from the combined list itself are outside this read-only flow.
+
+The simulator test `testCombinedRegularListsKeepSearchInSavedWorkspace` uses identical task IDs, chooses only Beta’s Team and searches inside the saved view. `testCombinedListsIdentifyServersAtLargestTextSize` scrolls to the two tasks and checks the German interface exposes each task’s server and workspace at the largest accessibility text size. `AccountSessionServerWorkTests` exercises separate SQLite files without a network.
+
+### Offline capture and completion
+
 Run `python3 scripts/qa/multi_server_loopback.py /path/to/verified/opentodo` from the repository root for the offline test. The launcher creates two disposable local servers with identical user and task IDs. It checks token isolation, local edits, reopening both databases, reconnecting in stages, revocation on A while B continues working, and renewal of A. It uses synthetic data and in-memory credentials. It does not cover a physical Watch, a system Keychain upgrade or mixed server versions.
+
+The test disconnects a client of A, saves through Quick Add and completes the task. An independent client of A must see nothing before reconnection and exactly one completed task after the first pull and the next one. The server log must contain one creation and one non-null completion. B's log must be unchanged. The separate iPhone simulator test `QuickAddTests.testOfflineQuickAddAndCompleteInInbox` covers the offline UI with fixtures. The simulator does not connect to the local servers.
 
 ### Reauthentication and stale windows
 
@@ -32,6 +52,18 @@ The regular Projects tab shows two projects named Launch. The account name below
 | ![Alpha and Beta favorites on the Projects tab](images/multi-server/light.png) | ![The same two favorites in dark mode](images/multi-server/dark.png) | ![Both account names at the largest accessibility text size](images/multi-server/large-de.png) |
 
 `testGermanServerFavoritesAtLargestTextSize` checks the spoken labels and scrolls the edit button above Quick Add before opening and closing the editor. It does not exercise VoiceOver itself.
+
+The iPhone 18 Pro simulator shows the same two Team workspaces in the regular picker. At accessibility text sizes and with VoiceOver enabled, the server name travels with each workspace button so it stays identifiable when its section heading scrolls away.
+
+| Light | Dark | German, largest text |
+| --- | --- | --- |
+| ![Beta and Alpha with workspace counts](images/multi-server/workspaces-light.png) | ![Both groups in dark mode](images/multi-server/workspaces-dark.png) | ![The inactive Team button includes its server name](images/multi-server/workspaces-large-de.png) |
+
+Combined Lists uses one section per server and identifies each task by server and workspace. The disk icon marks an inactive account. The time is the last successful sync, so a local edit can be newer than that time.
+
+| Light | Dark | German, largest text |
+| --- | --- | --- |
+| ![All workspaces across two servers](images/multi-server/combined-light.png) | ![The combined Inbox in dark mode](images/multi-server/combined-dark.png) | ![The task and its source at the largest text size](images/multi-server/combined-large-de.png) |
 
 ## Debug Labs
 

@@ -27,6 +27,17 @@ public struct DayStart: Hashable, Sendable {
     /// Midnight: the calendar day, as without a day start.
     public static let midnight = DayStart(minutes: 0)
 
+    /// The server's HH:MM preference, defaulting to midnight when malformed.
+    package static func parseMinutes(_ text: String) -> Int {
+        let parts = text.split(separator: ":", omittingEmptySubsequences: false)
+        guard parts.count == 2, parts[0].count == 2, parts[1].count == 2,
+            let hour = Int(parts[0]), let minute = Int(parts[1]),
+            (0...23).contains(hour), (0...59).contains(minute)
+        else { return 0 }
+        let minutes = hour * 60 + minute
+        return minutes <= latestMinutes ? minutes : 0
+    }
+
     /// Minutes after midnight, 0…360.
     public let minutes: Int
 
