@@ -30,8 +30,8 @@ extension CombinedTaskList {
     ///   account with one workspace sees everything").
     /// - Nothing is yielded before the server's workspaces and projects are known.
     /// - A task that follows a parent outside the list also follows that parent's later
-    ///   moves. It is left out until the parent has been read, and never holds up the other
-    ///   rows or a revocation.
+    ///   moves. It is left out while the parent has not been read or cannot be, and never
+    ///   holds up the other rows or a revocation.
     /// - Consecutive equal rows are yielded once.
     ///
     /// The rows, in the repository's order: Today is Overdue, then today, then the evening
@@ -115,8 +115,8 @@ extension CombinedTaskList {
             for await event in events {
                 switch event {
                 case let .input(newTasks, newScope): (tasks, scope) = (newTasks, newScope)
-                case let .parent(id, observation, value):
-                    guard parents.receive(value, for: id, from: observation) else { continue }
+                case let .parents(read, observation):
+                    guard parents.receive(read, from: observation) else { continue }
                 }
                 guard let scope else { continue }
                 let rows = parents.groups(of: tasks, in: scope)
@@ -136,44 +136,56 @@ extension CombinedTaskList {
     }
 }
 
+/// Tasks by ID, `nil` when there is no such task. A task without an entry has not been read,
+/// or cannot be.
+private typealias ReadTasks = [TaskID: TaskItem?]
+
 /// What can change the rows of one source workspace.
 private enum ScopeEvent: Sendable {
     /// One account’s rows and workspace directory.
     case input([TaskItem], WorkspaceScope)
-    /// A parent as the numbered observation read it; `nil` when there is no such task.
-    case parent(TaskID, Int, TaskItem?)
+    /// Parents as the numbered observation read them.
+    case parents(ReadTasks, Int)
 }
 
 /// The parent tasks a list needs for its workspace and does not hold, observed for as long
 /// as it needs them: the list itself does not change when such a parent moves.
+///
+/// The live repository on SQLite reads all of them and their ancestors in one observation, so
+/// a commit costs one read and one grouping however many there are. Any other repository
+/// observes each on its own, and an ancestor once the walk reaches it.
 private struct ObservedParents {
-    private struct Entry {
-        let observation: Int
+    private struct Observation {
+        let ids: Set<TaskID>
         let task: Task<Void, Never>
-        var isRead = false
-        /// `nil` until read, and when there is no such task.
-        var value: TaskItem?
+        var read: ReadTasks = [:]
     }
 
-    let repository: any Repository
-    let sink: AsyncStream<ScopeEvent>.Continuation
-    private var entries: [TaskID: Entry] = [:]
-    private var observations = 0
+    private let repository: any Repository
+    private let sink: AsyncStream<ScopeEvent>.Continuation
+    /// Observes tasks and their ancestors together; `nil` when the repository cannot.
+    private let together: (@Sendable (Set<TaskID>) -> AsyncStream<ReadTasks>)?
+    private var observations: [Int: Observation] = [:]
+    /// The number of the observation started last.
+    private var newest = 0
 
     init(repository: any Repository, sink: AsyncStream<ScopeEvent>.Continuation) {
         self.repository = repository
         self.sink = sink
+        together = (repository.unscoped as? LiveRepository)?.ancestorObservation
     }
 
-    /// Keeps `value`; `false` when it comes from an observation that has ended.
-    mutating func receive(_ value: TaskItem?, for id: TaskID, from observation: Int) -> Bool {
-        guard entries[id]?.observation == observation else { return false }
-        entries[id]?.isRead = true
-        entries[id]?.value = value
+    /// Keeps what an observation read; `false` when that observation has ended.
+    mutating func receive(_ read: ReadTasks, from number: Int) -> Bool {
+        guard observations[number] != nil else { return false }
+        observations[number]?.read = read
+        if together != nil {
+            for earlier in observations.keys where earlier < number { end(earlier) }
+        }
         return true
     }
 
-    /// The rows of `tasks` in `scope`, without those whose parents are still being read.
+    /// The rows of `tasks` in `scope`, without those whose parents have not been read.
     /// Observes exactly the parents these rows need.
     mutating func groups(of tasks: [TaskItem], in scope: WorkspaceScope) -> [WorkspaceGroup] {
         guard scope.isPartitioned else {
@@ -181,18 +193,31 @@ private struct ObservedParents {
             return [.init(workspace: scope.workspaces.first, tasks: tasks)]
         }
         let listed = Dictionary(tasks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let read = observations.values.reduce(into: ReadTasks()) { all, observation in
+            all.merge(observation.read) { _, new in new }
+        }
         var needed: Set<TaskID> = []
-        let resolved = tasks.filter { isResolved($0, listed: listed, partition: scope.partition, needed: &needed) }
-        observe(needed)
-        return WorkspaceGroup.split(resolved, scope: scope, parents: entries.compactMapValues(\.value))
+        let resolved = tasks.filter {
+            Self.isResolved($0, listed: listed, read: read, partition: scope.partition, needed: &needed)
+        }
+        if let together {
+            observe(scope.missingParents(of: tasks), with: together)
+        } else {
+            observeEach(needed)
+        }
+        return WorkspaceGroup.split(resolved, scope: scope, parents: read.compactMapValues { $0 })
     }
 
-    mutating func stop() { observe([]) }
+    mutating func stop() {
+        for observation in observations.values { observation.task.cancel() }
+        observations = [:]
+    }
 
     /// Walks up from `task` as ``WorkspacePartition/workspace(ofTask:parent:)`` does, adding
-    /// each parent that is not listed to `needed`. `false` when one has not been read yet.
-    private func isResolved(
-        _ task: TaskItem, listed: [TaskID: TaskItem], partition: WorkspacePartition, needed: inout Set<TaskID>
+    /// each parent that is not listed to `needed`. `false` when one has not been read.
+    private static func isResolved(
+        _ task: TaskItem, listed: [TaskID: TaskItem], read: ReadTasks, partition: WorkspacePartition,
+        needed: inout Set<TaskID>
     ) -> Bool {
         var current = task
         for _ in 0..<64 {
@@ -203,29 +228,43 @@ private struct ObservedParents {
                 continue
             }
             needed.insert(parentID)
-            guard let entry = entries[parentID], entry.isRead else { return false }
-            guard let parent = entry.value else { return true }
+            guard let value = read[parentID] else { return false }
+            guard let parent = value else { return true }
             current = parent
         }
         return true
     }
 
-    private mutating func observe(_ needed: Set<TaskID>) {
-        for (id, entry) in entries where !needed.contains(id) {
-            entry.task.cancel()
-            entries[id] = nil
+    /// One observation for all `ids`. The one before it goes on until this one has read, so
+    /// that a new parent does not take the other parents' rows off the list.
+    private mutating func observe(
+        _ ids: Set<TaskID>, with together: @Sendable (Set<TaskID>) -> AsyncStream<ReadTasks>
+    ) {
+        guard !ids.isEmpty else { return stop() }
+        guard observations[newest]?.ids != ids else { return }
+        start(ids, together(ids))
+    }
+
+    /// One observation for each of `ids`.
+    private mutating func observeEach(_ ids: Set<TaskID>) {
+        for (number, observation) in observations where !observation.ids.isSubset(of: ids) { end(number) }
+        let observed = observations.values.reduce(into: Set<TaskID>()) { $0.formUnion($1.ids) }
+        for id in ids.subtracting(observed) {
+            start([id], repository.task(id).mapDistinct { [id: $0] })
         }
-        for id in needed where entries[id] == nil {
-            observations += 1
-            let observation = observations
-            let (repository, sink) = (self.repository, self.sink)
-            let task = Task {
-                for await value in repository.task(id) {
-                    sink.yield(.parent(id, observation, value))
-                }
-            }
-            entries[id] = Entry(observation: observation, task: task)
+    }
+
+    private mutating func start(_ ids: Set<TaskID>, _ values: AsyncStream<ReadTasks>) {
+        newest += 1
+        let (number, sink) = (newest, self.sink)
+        let task = Task {
+            for await read in values { sink.yield(.parents(read, number)) }
         }
+        observations[number] = Observation(ids: ids, task: task)
+    }
+
+    private mutating func end(_ number: Int) {
+        observations.removeValue(forKey: number)?.task.cancel()
     }
 }
 

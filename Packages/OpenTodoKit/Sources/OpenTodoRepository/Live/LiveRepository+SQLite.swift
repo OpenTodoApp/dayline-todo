@@ -9,6 +9,14 @@ extension LiveRepository {
         try (store as? SQLiteLocalStore)?.closeForUpgrade()
     }
 
+    /// Observes any number of tasks with all their ancestors at once
+    /// (``SQLiteLocalStore/observeVisibleAncestors(from:)``). `nil` when the store can only
+    /// observe each task on its own (``task(_:)``).
+    package nonisolated var ancestorObservation: (@Sendable (Set<TaskID>) -> AsyncStream<[TaskID: TaskItem?]>)? {
+        guard let store = store as? SQLiteLocalStore else { return nil }
+        return { ids in store.observeVisibleAncestors(from: ids) }
+    }
+
     /// Opens the app's database at `fileURL` (creating the file and its parent folder if
     /// needed) and returns a repository on it. The app wiring itself is WP-24.
     ///

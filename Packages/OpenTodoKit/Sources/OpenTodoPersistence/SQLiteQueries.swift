@@ -108,14 +108,36 @@ enum SQLiteQueries {
         try task(db, id: id, condition: "t.id = ? AND t.deleted_at IS NULL AND \(projectVisible)")
     }
 
-    /// One ancestor level of an inactive account, including completed tasks.
-    /// Use the same visibility predicate and strict decoding as visibleTask.
-    static func visibleTasks(_ db: Database, ids: Set<TaskID>) throws -> [TaskItem] {
+    /// One level of ancestors, including completed tasks.
+    /// Use the same visibility predicate and whole-row decoding as visibleTask.
+    static func visibleTasks(
+        _ db: Database, ids: Set<TaskID>, unreadable: UnreadableTasks? = nil
+    ) throws -> [TaskItem] {
         guard !ids.isEmpty else { return [] }
         let json = String(decoding: try JSONEncoder().encode(ids.map(\.rawValue)), as: UTF8.self)
         return try tasks(
             db, where: "t.id IN (SELECT value FROM json_each(?)) AND t.deleted_at IS NULL AND " + projectVisible,
-            arguments: [json])
+            arguments: [json], unreadable: unreadable)
+    }
+
+    /// The tasks with `ids` and their ancestors, one query per level: `nil` for a task that
+    /// does not exist or is hidden. A task that cannot be decoded has no entry and goes to
+    /// `unreadable`, so it is never taken for a missing one. A chain is followed for 64
+    /// levels, as in ``WorkspacePartition``, and a cycle once.
+    static func visibleAncestors(
+        _ db: Database, from ids: Set<TaskID>, unreadable: UnreadableTasks
+    ) throws -> [TaskID: TaskItem?] {
+        var ancestors: [TaskID: TaskItem?] = [:]
+        var seen: Set<TaskID> = []
+        var wanted = ids
+        for _ in 0..<64 where !wanted.isEmpty {
+            seen.formUnion(wanted)
+            let level = try visibleTasks(db, ids: wanted, unreadable: unreadable)
+            for id in wanted where !unreadable.ids.contains(id.rawValue) { ancestors.updateValue(nil, forKey: id) }
+            for task in level { ancestors.updateValue(task, forKey: task.id) }
+            wanted = Set(level.compactMap(\.parentID)).subtracting(seen)
+        }
+        return ancestors
     }
 
     /// A candidate for Today: a stored due date that can be today or earlier for the
