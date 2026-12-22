@@ -108,6 +108,16 @@ enum SQLiteQueries {
         try task(db, id: id, condition: "t.id = ? AND t.deleted_at IS NULL AND \(projectVisible)")
     }
 
+    /// One ancestor level of an inactive account, including completed tasks.
+    /// Use the same visibility predicate and strict decoding as visibleTask.
+    static func visibleTasks(_ db: Database, ids: Set<TaskID>) throws -> [TaskItem] {
+        guard !ids.isEmpty else { return [] }
+        let json = String(decoding: try JSONEncoder().encode(ids.map(\.rawValue)), as: UTF8.self)
+        return try tasks(
+            db, where: "t.id IN (SELECT value FROM json_each(?)) AND t.deleted_at IS NULL AND " + projectVisible,
+            arguments: [json])
+    }
+
     /// A candidate for Today: a stored due date that can be today or earlier for the
     /// viewer, a deadline today or earlier, or a start date today or earlier (a started
     /// task). Deadlines and start dates are floating dates, so `latest` is a safe superset.

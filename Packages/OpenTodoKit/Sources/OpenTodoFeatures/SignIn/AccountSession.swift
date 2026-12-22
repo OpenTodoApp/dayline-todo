@@ -1382,15 +1382,14 @@ extension AccountSession {
         if live == nil { live = combinedFixtures[server.id] }
         #endif
         if let live {
-            let groups = CombinedTaskList.groups(list, repository: live)
-            for await (rows, status) in StreamCombiner.combine(groups, live.status()) {
+            let updates = CombinedServer.updates(list, repository: live, owner: owner, live: server.id == active)
+            for await (result, date) in updates {
                 guard !Task.isCancelled else { return }
                 guard eligible() else {
                     receive(CombinedServer(owner: owner))
                     return
                 }
-                receive(
-                    CombinedServer(owner: owner, groups: rows, synced: status.lastSyncedAt, live: server.id == active))
+                receive(result.synced(at: date))
             }
             return
         }
@@ -1403,12 +1402,10 @@ extension AccountSession {
         do {
             repeat {
                 guard eligible() else { break }
-                let cached = try await LiveRepository.cachedList(
-                    at: url, user: user, query: list.cachedQuery, now: Date(), calendar: .current)
+                let cached = try await CombinedServer.cached(list, at: url, owner: owner, user: user)
                 try Task.checkCancellation()
                 guard eligible() else { break }
-                let rows = WorkspaceGroup.split(cached.tasks, scope: cached.scope, parents: cached.parents)
-                receive(CombinedServer(owner: owner, groups: rows, synced: cached.synced))
+                receive(cached.server)
                 guard list == .today || list == .upcoming else { return }
                 try await Task.sleep(for: .seconds(max(1, cached.next.timeIntervalSinceNow)))
             } while !Task.isCancelled

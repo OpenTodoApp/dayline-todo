@@ -95,20 +95,23 @@ package struct ServerListSnapshot: Sendable {
     /// candidates; ``EncryptedValue`` decides. A location is stored as JSON, so its
     /// ciphertext begins after a quotation mark.
     private static func checkPlaintext(_ db: Database) throws {
-        let candidates = try String.fetchCursor(
+        // A single scan still checks every live row, including those outside the
+        // search results. A false positive in one field must not mask another.
+        let candidates = try Row.fetchCursor(
             db,
             sql: """
-                SELECT title FROM tasks WHERE deleted_at IS NULL AND title GLOB 'enc:v[0-9]*:*'
+                SELECT title, notes, CASE WHEN location GLOB '"enc:v[0-9]*:*' THEN substr(location, 2) END
+                FROM tasks
+                WHERE deleted_at IS NULL AND (
+                    title GLOB 'enc:v[0-9]*:*' OR notes GLOB 'enc:v[0-9]*:*' OR location GLOB '"enc:v[0-9]*:*')
                 UNION ALL
-                SELECT notes FROM tasks WHERE deleted_at IS NULL AND notes GLOB 'enc:v[0-9]*:*'
-                UNION ALL
-                SELECT substr(location, 2) FROM tasks
-                WHERE deleted_at IS NULL AND location GLOB '"enc:v[0-9]*:*'
-                UNION ALL
-                SELECT name FROM projects WHERE deleted_at IS NULL AND name GLOB 'enc:v[0-9]*:*'
+                SELECT name, NULL, NULL FROM projects WHERE deleted_at IS NULL AND name GLOB 'enc:v[0-9]*:*'
                 """)
-        while let value = try candidates.next() {
-            guard !EncryptedValue.isEncrypted(value) else { throw DatabaseUnavailable(.openFailed) }
+        while let row = try candidates.next() {
+            for index in 0..<3 {
+                let value = try row.decode(String?.self, atIndex: index)
+                guard !EncryptedValue.isEncrypted(value) else { throw DatabaseUnavailable(.openFailed) }
+            }
         }
     }
 
@@ -174,14 +177,14 @@ package struct ServerListSnapshot: Sendable {
         var parents: [TaskID: TaskItem] = [:]
         var seen: Set<TaskID> = []
         var wanted = Set(tasks.compactMap(\.parentID))
-        for _ in 0..<maxDepth where !wanted.isEmpty {
-            var next: Set<TaskID> = []
-            for id in wanted where seen.insert(id).inserted {
-                guard let parent = try SQLiteQueries.visibleTask(db, id: id) else { continue }
-                parents[id] = parent
-                if let parentID = parent.parentID { next.insert(parentID) }
-            }
-            wanted = next
+        for _ in 0..<maxDepth {
+            wanted.subtract(seen)
+            guard !wanted.isEmpty else { break }
+            try Task.checkCancellation()
+            seen.formUnion(wanted)
+            let level = try SQLiteQueries.visibleTasks(db, ids: wanted)
+            for parent in level { parents[parent.id] = parent }
+            wanted = Set(level.compactMap(\.parentID))
         }
         return parents
     }

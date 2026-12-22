@@ -100,6 +100,35 @@ struct ServerListSnapshotTests {
         #expect(home.tasks(snapshot.tasks, parents: snapshot.parents).isEmpty)
     }
 
+    @Test("A broad level keeps all visible parents and skips deleted or absent ones")
+    func wideTree() async throws {
+        var tasks: [TaskItem] = []
+        for i in 0..<1_001 {
+            let id = TaskID(rawValue: "parent-\(i)")
+            tasks.append(task(id))
+            tasks.append(task(TaskID(rawValue: "leaf-\(i)"), due: 0, parent: id))
+        }
+        let url = try await file(tasks: tasks) { db in
+            try db.execute(sql: "UPDATE tasks SET deleted_at = 1 WHERE id = 'parent-0'")
+        }
+        let snapshot = try read(url, .today)
+        #expect(snapshot.parents.count == 1_000)
+        #expect(snapshot.parents["parent-0"] == nil)
+        #expect(snapshot.parents["parent-1000"]?.id == "parent-1000")
+    }
+
+    @Test(
+        "A misleading first match cannot hide encrypted data outside the results",
+        arguments: [
+            "notes = 'enc:v1:invented'", #"location = '"enc:v2:invented"'"#,
+        ])
+    func hiddenCandidate(field: String) async throws {
+        let url = try await file(tasks: [task("shown", "Banana"), task("other", "enc:v1 notes: plain")]) { db in
+            try db.execute(sql: "UPDATE tasks SET \(field) WHERE id = 'other'")
+        }
+        #expect(throws: DatabaseUnavailable(.openFailed)) { try read(url, .search("Banana")) }
+    }
+
     @Test("A parent cycle and a missing parent end the walk")
     func brokenParents() async throws {
         let url = try await file(

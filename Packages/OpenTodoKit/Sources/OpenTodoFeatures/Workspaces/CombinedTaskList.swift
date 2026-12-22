@@ -45,7 +45,7 @@ extension CombinedTaskList {
         if case let .search(text) = list, text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             return AsyncStream { $0.yield([]) }
         }
-        return groups(list, repository: repository).mapRows { groups in
+        return groups(list, repository: repository).mapDistinct { groups in
             groups.first { $0.workspace?.id == workspace }?.tasks ?? []
         }
     }
@@ -55,11 +55,11 @@ extension CombinedTaskList {
         let source: AsyncStream<[TaskItem]>
         switch list {
         case .today:
-            source = repository.todayRows().mapRows { $0.all }
+            source = repository.todayRows().mapDistinct { $0.all }
         case .inbox:
             source = repository.inboxRows()
         case .upcoming:
-            source = repository.upcomingRows().mapRows { firstOccurrences($0) }
+            source = repository.upcomingRows().mapDistinct { firstOccurrences($0) }
         case .assigned:
             source = repository.assignedToMe()
         case let .search(text):
@@ -231,16 +231,16 @@ private struct ObservedParents {
 
 extension AsyncStream where Element: Sendable {
     /// Every value through `transform`, until the iterating task is cancelled.
-    fileprivate func mapRows(
-        _ transform: @escaping @Sendable (Element) -> [TaskItem]
-    ) -> AsyncStream<[TaskItem]> {
-        let (stream, continuation) = AsyncStream<[TaskItem]>.makeStream(bufferingPolicy: .bufferingNewest(1))
+    func mapDistinct<Value: Sendable & Equatable>(
+        _ transform: @escaping @Sendable (Element) -> Value
+    ) -> AsyncStream<Value> {
+        let (stream, continuation) = AsyncStream<Value>.makeStream(bufferingPolicy: .bufferingNewest(1))
         let task = Task {
-            var last: [TaskItem]?
+            var last: Value?
             for await value in self {
                 let rows = transform(value)
                 if rows != last { continuation.yield(rows) }
-                last = rows
+                last = .some(rows)
             }
             continuation.finish()
         }

@@ -72,6 +72,42 @@ private func ids(_ tasks: [TaskItem]?) -> Set<TaskID>? {
 
 @Suite("Combined task lists per source workspace (issue #58)")
 struct CombinedTaskListTests {
+    @Test("An initial nil sync date is delivered, then only changes of date", .timeLimit(.minutes(1)))
+    func statusProjection() async throws {
+        let (statuses, sink) = AsyncStream.makeStream(of: RepositoryStatus.self)
+        let dates = statuses.mapDistinct { $0.lastSyncedAt }
+        var reader = dates.makeAsyncIterator()
+        sink.yield(RepositoryStatus())
+        let first = await reader.next()
+        #expect(first == .some(nil))
+        let date = Fixtures.referenceDate
+        sink.yield(RepositoryStatus(pendingChangeCount: 2))
+        sink.yield(RepositoryStatus(lastSyncedAt: date))
+        let synced = await reader.next()
+        #expect(synced == .some(date))
+        sink.yield(RepositoryStatus(isOffline: true, lastSyncedAt: date))
+        sink.finish()
+        let end = await reader.next()
+        #expect(end == nil)
+    }
+
+    @Test("Sync timestamps reuse validated sources and never revive blocked text")
+    func timestampOnly() {
+        let owner = RouteOwner.account(AccountID(rawValue: "a"))
+        let now = Fixtures.referenceDate
+        for title in ["Task", "enc:v1:blocked"] {
+            let item = TaskItem(id: "row", title: title, createdAt: now)
+            let group = WorkspaceGroup(workspace: personal, tasks: [item])
+            let initial = CombinedServer(owner: owner, groups: [group], live: true)
+            let refreshed = initial.synced(at: now)
+            #expect(initial.lastSyncedAt == nil)
+            #expect(refreshed.lastSyncedAt == now)
+            #expect(refreshed.isLive)
+            #expect(refreshed.isUnavailable == (title != "Task"))
+            #expect(refreshed.sources.first?.tasks == initial.sources.first?.tasks)
+        }
+    }
+
     @Test("Each workspace lists its own tasks, whatever this device chose")
     func scopesByWorkspace() async {
         let server = makeServer("A")

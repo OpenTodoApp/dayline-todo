@@ -30,7 +30,7 @@ public struct CombinedServer: Sendable {
     }
 
     public let sources: [Source]
-    public let lastSyncedAt: Date?
+    public private(set) var lastSyncedAt: Date?
     public let isLive: Bool
     public var isUnavailable: Bool { sources.isEmpty }
 
@@ -48,6 +48,40 @@ public struct CombinedServer: Sendable {
         sources = groups.map {
             Source(id: WorkspaceRef($0.workspace?.id, owner: owner), workspace: $0.workspace, tasks: $0.tasks)
         }
+    }
+
+    /// Grouping and checking the text run off the UI actor. A pending count or
+    /// connectivity change alone does not affect what this view displays.
+    static func updates(
+        _ list: CombinedTaskList, repository: any Repository, owner: RouteOwner, live: Bool
+    ) -> AsyncStream<(CombinedServer, Date?)> {
+        let groups = CombinedTaskList.groups(list, repository: repository)
+        let (servers, sink) = AsyncStream.makeStream(of: CombinedServer.self, bufferingPolicy: .bufferingNewest(1))
+        let validation = Task {
+            for await rows in groups {
+                guard !Task.isCancelled else { break }
+                sink.yield(CombinedServer(owner: owner, groups: rows, live: live))
+            }
+            sink.finish()
+        }
+        sink.onTermination = { _ in validation.cancel() }
+        return StreamCombiner.combine(servers, repository.status().mapDistinct { $0.lastSyncedAt })
+    }
+
+    func synced(at date: Date?) -> Self {
+        var copy = self
+        copy.lastSyncedAt = date
+        return copy
+    }
+
+    static func cached(
+        _ list: CombinedTaskList, at url: URL, owner: RouteOwner, user: String
+    ) async throws -> (server: CombinedServer, next: Date) {
+        let cached = try await LiveRepository.cachedList(
+            at: url, user: user, query: list.cachedQuery, now: Date(), calendar: .current)
+        try Task.checkCancellation()
+        let rows = WorkspaceGroup.split(cached.tasks, scope: cached.scope, parents: cached.parents)
+        return (CombinedServer(owner: owner, groups: rows, synced: cached.synced), cached.next)
     }
 
     /// Reuse the same selection rules everywhere, including a missing saved view.
