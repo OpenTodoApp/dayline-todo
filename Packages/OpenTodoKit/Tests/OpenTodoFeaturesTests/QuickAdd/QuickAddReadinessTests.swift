@@ -113,6 +113,49 @@ struct QuickAddReadinessTests {
         #expect(await titles() == ["Buy milk and bread"])
     }
 
+    @Test("Search prefills the next task only after a saved draft is identified")
+    func searchAfterExit() async throws {
+        let drafts = InMemoryQuickAddDraftStore()
+        let model = makeModel(base, store: drafts)
+        drafts.save(try await leftover())
+        await model.presentFromSearch(title: "Call Sam", from: "search-add-task")
+        #expect(model.isPresented && model.title == "Call Sam")
+        #expect(drafts.draft?.title == "Call Sam")
+        #expect(await titles() == ["Buy milk"])
+    }
+
+    @Test("An unsaved draft keeps its own title when Search opens it")
+    func searchOverDraft() async {
+        let drafts = InMemoryQuickAddDraftStore(draft: QuickAddDraft(context: .inbox, title: "Still typing"))
+        let model = makeModel(base, store: drafts)
+        await model.presentFromSearch(title: "Call Sam", from: "search-add-task")
+        #expect(model.isPresented && model.title == "Still typing")
+        #expect(drafts.draft?.title == "Still typing")
+    }
+
+    @Test(
+        "A pending Search request cannot reopen capture after leaving the destination",
+        arguments: ["query", "account", "workspace"])
+    func staleSearch(reason: String) async throws {
+        let gate = WriteGate()
+        let repository = scoped(
+            FailingWritesRepository(base: base, afterRead: { _ in await gate.pass() }, fails: { _ in false }))
+        let drafts = InMemoryQuickAddDraftStore(draft: try await leftover(workspace: personal))
+        let model = makeModel(repository, store: drafts)
+        await gate.reached()
+        let adding = Task.immediate { await model.presentFromSearch(title: "Call Sam", from: "search-add-task") }
+        switch reason {
+        case "query": adding.cancel()
+        case "account": model.invalidate()
+        default: repository.selection.choose(work.id)
+        }
+        await gate.open()
+        await adding.value
+        #expect(!model.isPresented && model.title != "Call Sam")
+        #expect(drafts.draft?.title != "Call Sam")
+        #expect(await titles() == ["Buy milk"])
+    }
+
     // MARK: - Cancelled
 
     @Test("A cancelled caller is not told too early that a save has ended")

@@ -835,6 +835,16 @@ public final class QuickAddModel {
         refreshLabels()
     }
 
+    /// Search may find a draft that was saved before the last app exit. Applying
+    /// the query before that check would clear it along with the completed draft.
+    public func presentFromSearch(title: String, from sourceID: String) async {
+        guard !isPresented, !invalidated, !Task.isCancelled else { return }
+        let destination = scoped?.selection.chosen
+        await waitUntilReady()
+        guard !isPresented, !invalidated, !Task.isCancelled, scoped?.selection.chosen == destination else { return }
+        present(in: .inbox, title: title, from: sourceID)
+    }
+
     /// Reads the account's labels again, for suggestions; one read at a time.
     public func refreshLabels() {
         guard labelLoad == nil else { return }
