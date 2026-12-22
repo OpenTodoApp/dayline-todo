@@ -44,6 +44,10 @@ One rule covers pending snoozes and those remembered for a closed account. Befor
 
 The snooze buttons follow the same rule. If the reminder was moved, dismissed or deleted since its notification appeared, no snooze is scheduled.
 
+The time counts from the button, not from the moment the app has read the task. Snoozing at 23:59 with Tomorrow Morning means the next morning, even if the account opens or the task is read after midnight. If that takes longer than the snooze itself, the notification shows at once.
+
+There is one snooze per reminder. If the system delivers a button again, also after a restart, the later one replaces the earlier.
+
 A snooze whose time has come is not written again, because the system would show it twice.
 
 ## Snoozes and switching accounts
@@ -58,6 +62,8 @@ A launch and an account switch remove all reminder notifications and then schedu
 
 - A snooze button that starts the app is scheduled after the launch has cleaned up, so the cleanup can't take it away.
 - A snooze that is being scheduled when the account changes is remembered for its own account. If that account signs out, the snooze is dropped.
+- The same goes for a snooze whose task is still being read when the account closes. It is remembered at once, without the answer, and never reaches the notification center while another account is open. Whether it is still right is checked when the account returns. Nothing is remembered if the account signs out or becomes encrypted, if reminders are off, or if the snoozed time has passed.
+- Reading the task holds nothing up. A sign-out, a switch and turning reminders off remove the notifications without waiting for it, and no snooze is scheduled once reminders are off.
 - Opening a task during the launch also removes a snooze that the launch is about to bring back.
 
 ### Why other accounts stay silent
@@ -129,7 +135,7 @@ Dayline does not mark reminders as Time Sensitive, and this change adds no entit
 
 - **Watch.** The Watch mirrors the iPhone's buttons. Move to Tomorrow opens an app, so watchOS may hand it to the Watch app, which ignores it: nothing is written and nothing is shown. Hiding the button or opening the task there needs a change to the Watch app.
 - **Outdated notifications.** Snoozing one whose reminder was moved, dismissed or deleted does nothing and doesn't say so. A follow-up needs new text in all languages.
-- **Snoozing while the account closes.** If the account closes in the moment the app still reads the task, the snooze is lost.
+- **Quitting right after the button.** If the app ends before a snooze is scheduled or remembered, it is lost.
 - **Buttons after a changed setting.** A new day start or project role reaches notifications that are already scheduled only at the next replan. The rules are checked again when the button is used, so nothing wrong is written.
 - **Notification Center after a launch.** Every launch removes the reminders already delivered, also those of the same account and when a button started the app. They stay under the bell. 1.1 does not change this.
 - **Cancel.** The system removes a notification when one of its buttons is used, so Cancel does not bring it back. The task keeps its due date.
