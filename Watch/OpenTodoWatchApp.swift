@@ -74,7 +74,9 @@ struct OpenTodoWatchApp: App {
         let router = WatchReminderRouter()
         router.start(
             opens: { [weak model] taskID, account in model?.opensReminderTask(taskID, accountKey: account) ?? false },
-            complete: { [weak model] taskID, account in model?.completeFromReminder(taskID, accountKey: account) })
+            complete: { [weak model] taskID, account, due in
+                model?.completeFromReminder(taskID, accountKey: account, due: due)
+            })
         return router
     }
 

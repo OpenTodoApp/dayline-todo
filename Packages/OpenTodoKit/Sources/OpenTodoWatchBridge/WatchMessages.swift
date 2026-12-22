@@ -42,7 +42,7 @@ import OpenTodoModel
 /// Fields added after the first release (``appliedCommandIDs``, ``dayStartMinutes``,
 /// ``accountKey``, ``enrolledAccountKeys``, ``signedOut``, ``withheld``, ``ahead``, ``coveredThrough``, ``order``,
 /// ``lists``, ``Item/deadline``,
-/// ``Item/completedAt``, ``Item/priority``, ``Item/isEvening``, ``Item/start``) are optional on the wire: an older Watch ignores
+/// ``Item/completedAt``, ``Item/priority``, ``Item/isEvening``, ``Item/start``, ``Item/isRepeating``) are optional on the wire: an older Watch ignores
 /// their keys, and a newer Watch reads a missing key from an older iPhone as `nil`
 /// (``WatchSchema``).
 public struct TodaySnapshot: Hashable, Sendable, Codable {
@@ -490,6 +490,11 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
         /// Today". Says when an item of ``TodaySnapshot/ahead`` joins, and that a task without
         /// a date is there because it started. `nil` from an older iPhone (optional on the wire).
         public var start: CalendarDay?
+        /// `true` for a repeating task, whose ``due`` is the occurrence the row shows
+        /// (``occurrence``): the series keeps its task ID when it moves on, so the ID alone does
+        /// not say which one. Encoded only when `true`; `nil` also from an older iPhone (issue
+        /// #10, optional on the wire).
+        public var isRepeating: Bool?
 
         public init(
             id: TaskID,
@@ -501,7 +506,8 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
             deadline: CalendarDay? = nil,
             priority: Int? = nil,
             isEvening: Bool? = nil,
-            start: CalendarDay? = nil
+            start: CalendarDay? = nil,
+            isRepeating: Bool? = nil
         ) {
             self.id = id
             self.title = title
@@ -513,6 +519,7 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
             self.priority = priority
             self.isEvening = isEvening
             self.start = start
+            self.isRepeating = isRepeating == true ? true : nil
         }
 
         /// The row of `task`, with its priority; `isEvening` when the iPhone lists it in
@@ -528,9 +535,15 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
                 deadline: task.deadline,
                 priority: task.priority,
                 isEvening: isEvening,
-                start: task.due == nil ? task.start?.day : nil
+                start: task.due == nil ? task.start?.day : nil,
+                isRepeating: task.isRecurring
             )
         }
+
+        /// The occurrence of a repeating task the row shows: its due date, as in
+        /// `TaskItem.currentOccurrence`, but also once it is completed. `nil` for every other task,
+        /// and from an iPhone app that does not say which tasks repeat.
+        public var occurrence: CalendarDay? { isRepeating == true ? due?.date : nil }
 
         /// Where the item's own dates put it as an open task (WP-27b: a deadline today keeps a
         /// task in Today, a passed one makes it overdue); `nil` without any date (a started
@@ -579,6 +592,10 @@ public enum WatchPhoneAccount: Hashable, Sendable {
 /// Watch showed when the change was made. The iPhone applies a change only to that
 /// account; one without a key (made before the Watch knew an account, or by a Watch app
 /// from before issue #149) goes to the account that is open.
+///
+/// ``shown`` (issue #10, optional on the wire) is the date of the row the change was made on. A
+/// repeating task keeps its ID when it moves on, so without it a change that arrives late could
+/// reach the next occurrence, which the user never saw.
 public struct WatchCommand: Hashable, Sendable, Codable, Identifiable {
     public enum Kind: String, Hashable, Sendable, Codable, CaseIterable {
         case complete
@@ -594,6 +611,27 @@ public struct WatchCommand: Hashable, Sendable, Codable, Identifiable {
         /// the Watch, so the Watch can show the new row before the iPhone answers.
         /// The task always goes to Inbox (no project picker on the Watch).
         case dictation(taskID: TaskID, title: String)
+    }
+
+    /// The due date the row showed when the user completed or reopened its task.
+    public struct Shown: Hashable, Sendable, Codable {
+        public var due: CalendarDay
+        /// `true` when the row was a repeating task's (``TodaySnapshot/Item/isRepeating``): the
+        /// change is then for the occurrence ``due`` only, whatever became of the series. `nil`
+        /// when it was not, or the iPhone had not said: the iPhone then looks whether the task
+        /// repeats now.
+        public var isRepeating: Bool?
+
+        public init(due: CalendarDay, isRepeating: Bool? = nil) {
+            self.due = due
+            self.isRepeating = isRepeating == true ? true : nil
+        }
+
+        /// What `item` shows; `nil` without a due date.
+        public init?(_ item: TodaySnapshot.Item) {
+            guard let due = item.due?.date else { return nil }
+            self.init(due: due, isRepeating: item.isRepeating)
+        }
     }
 
     /// Generated on the Watch, stable across retries. Becomes the Command ID. It names one
@@ -615,10 +653,13 @@ public struct WatchCommand: Hashable, Sendable, Codable, Identifiable {
     /// the title and loses nothing; one that knows it saves this title with this due
     /// date. `nil` when the words name none, and for every other kind.
     public let recognised: WatchDictation.Recognised?
+    /// For `complete` and `uncomplete`: what the row showed. `nil` for a task without a due date,
+    /// for a change made with a Watch app from before issue #10, and for a dictation.
+    public let shown: Shown?
 
     private init(
         id: CommandID, kind: Kind, payload: Payload, issuedAt: Date, accountKey: String?,
-        recognised: WatchDictation.Recognised? = nil
+        recognised: WatchDictation.Recognised? = nil, shown: Shown? = nil
     ) {
         self.id = id
         self.kind = kind
@@ -626,18 +667,23 @@ public struct WatchCommand: Hashable, Sendable, Codable, Identifiable {
         self.issuedAt = issuedAt
         self.accountKey = accountKey.flatMap { $0.isEmpty ? nil : $0 }
         self.recognised = kind == .createFromDictation ? recognised.flatMap { $0.isUsable ? $0 : nil } : nil
+        self.shown = kind == .createFromDictation ? nil : shown
     }
 
     public static func complete(
-        _ taskID: TaskID, id: CommandID = .generate(), issuedAt: Date = Date(), accountKey: String? = nil
+        _ taskID: TaskID, id: CommandID = .generate(), issuedAt: Date = Date(), accountKey: String? = nil,
+        shown: Shown? = nil
     ) -> WatchCommand {
-        WatchCommand(id: id, kind: .complete, payload: .task(taskID), issuedAt: issuedAt, accountKey: accountKey)
+        WatchCommand(
+            id: id, kind: .complete, payload: .task(taskID), issuedAt: issuedAt, accountKey: accountKey, shown: shown)
     }
 
     public static func uncomplete(
-        _ taskID: TaskID, id: CommandID = .generate(), issuedAt: Date = Date(), accountKey: String? = nil
+        _ taskID: TaskID, id: CommandID = .generate(), issuedAt: Date = Date(), accountKey: String? = nil,
+        shown: Shown? = nil
     ) -> WatchCommand {
-        WatchCommand(id: id, kind: .uncomplete, payload: .task(taskID), issuedAt: issuedAt, accountKey: accountKey)
+        WatchCommand(
+            id: id, kind: .uncomplete, payload: .task(taskID), issuedAt: issuedAt, accountKey: accountKey, shown: shown)
     }
 
     public static func createFromDictation(
@@ -665,6 +711,14 @@ public struct WatchCommand: Hashable, Sendable, Codable, Identifiable {
         return recognised?.title ?? title
     }
 
+    /// Whether the change is about what `item` shows: its task and, when the task repeats, the
+    /// same occurrence. A change that names no date goes by the task alone, as before issue #10.
+    func concerns(_ item: TodaySnapshot.Item) -> Bool {
+        guard taskID == item.id else { return false }
+        guard let shown, let occurrence = item.occurrence else { return true }
+        return shown.due == occurrence
+    }
+
     /// An unassigned change cannot be applied by any account.
     public func belongs(toAccount key: String) -> Bool { accountKey == key }
 
@@ -677,7 +731,7 @@ public struct WatchCommand: Hashable, Sendable, Codable, Identifiable {
     func assigned(toAccount key: String?, as id: CommandID? = nil) -> WatchCommand {
         WatchCommand(
             id: id ?? self.id, kind: kind, payload: payload, issuedAt: issuedAt, accountKey: key,
-            recognised: recognised)
+            recognised: recognised, shown: shown)
     }
 
     var fitsWireLimits: Bool {
@@ -696,7 +750,7 @@ public struct WatchCommand: Hashable, Sendable, Codable, Identifiable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case id, kind, payload, issuedAt, accountKey, recognised
+        case id, kind, payload, issuedAt, accountKey, recognised, shown
     }
 
     public init(from decoder: any Decoder) throws {
@@ -720,8 +774,12 @@ public struct WatchCommand: Hashable, Sendable, Codable, Identifiable {
         }
         // A recognition this build cannot read is left out: the whole line is the title.
         let recognised = (try? container.decodeIfPresent(WatchDictation.Recognised.self, forKey: .recognised)) ?? nil
+        // Not left out when it cannot be read: without its date the change could reach another
+        // occurrence.
+        let shown = try container.decodeIfPresent(Shown.self, forKey: .shown)
         self.init(
-            id: id, kind: kind, payload: payload, issuedAt: issuedAt, accountKey: accountKey, recognised: recognised)
+            id: id, kind: kind, payload: payload, issuedAt: issuedAt, accountKey: accountKey, recognised: recognised,
+            shown: shown)
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -732,6 +790,7 @@ public struct WatchCommand: Hashable, Sendable, Codable, Identifiable {
         try container.encode(issuedAt, forKey: .issuedAt)
         try container.encodeIfPresent(accountKey, forKey: .accountKey)
         try container.encodeIfPresent(recognised, forKey: .recognised)
+        try container.encodeIfPresent(shown, forKey: .shown)
     }
 }
 

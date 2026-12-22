@@ -338,7 +338,7 @@ struct WatchTodayView: View {
             let route = WatchTaskRoute(id: row.id, account: account)
             taskLink(row, route: route)
                 .accessibilityAction(named: row.isCompleted ? Text("Mark as not done") : Text("Complete")) {
-                    model.setCompletion(of: route, to: !row.isCompleted)
+                    model.setCompletion(of: route, shown: row, to: !row.isCompleted)
                 }
         }
     }

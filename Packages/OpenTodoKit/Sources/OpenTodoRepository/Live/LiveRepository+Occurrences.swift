@@ -279,7 +279,13 @@ extension LiveRepository {
 
     /// Persist the exact REST operation before sending it. A retry first pulls and looks
     /// for the original completion, and never resolves a different occurrence date.
-    func performWatchOccurrence(_ requested: OccurrenceAction, retrying saved: OccurrenceAttempt? = nil) async throws {
+    ///
+    /// - Parameter namesOccurrence: the Watch said which date it showed. A series standing on a
+    ///   recorded date then is not completed for the free date its repair moves it to: the date
+    ///   shown is done already, and the user never saw the other (issue #10).
+    func performWatchOccurrence(
+        _ requested: OccurrenceAction, retrying saved: OccurrenceAttempt? = nil, namesOccurrence: Bool = false
+    ) async throws {
         guard let occurrences else { throw CommandError.unsupported(requested.seriesID, .recurringCompletion) }
         let attempt: OccurrenceAttempt
         if let saved {
@@ -289,6 +295,9 @@ extension LiveRepository {
             }
         } else {
             let action = try await prepare(requested)
+            guard !namesOccurrence || action.date == requested.date else {
+                throw CommandError.occurrenceMoved(action.seriesID)
+            }
             attempt = OccurrenceAttempt(action: action, before: try await snapshot(of: action.seriesID))
             try await store.write { tx in
                 let key = Self.watchOccurrenceKey(action.id)

@@ -58,12 +58,12 @@ public struct WatchListsContent: Hashable, Sendable {
         func makeRow(_ item: TodaySnapshot.Item) -> Row {
             var item = item
             item.isOverdue = item.bucket(now: accountNow, calendar: calendar) == .overdue
-            item.isCompleted = index.isCompleted(item.id, base: item.isCompleted)
+            item.isCompleted = index.completion(of: item) ?? item.isCompleted
             return Row(
                 item: item,
                 due: WatchDueSummary(
                     listed: item, now: accountNow, calendar: calendar, dayStartMinutes: dayStartMinutes),
-                change: index.latestChange(for: item.id)?.state)
+                change: index.change(of: item)?.state)
         }
         let items = Dictionary(source.tasks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         lists = source.lists.map { list in

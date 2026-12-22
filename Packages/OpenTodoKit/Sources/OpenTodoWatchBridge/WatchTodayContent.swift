@@ -159,8 +159,8 @@ public struct WatchTodayContent: Hashable, Sendable {
         let snapshotIDs = Set(snapshot.items.map(\.id))
         func makeRow(_ item: TodaySnapshot.Item) -> Row {
             Self.row(
-                item, isCompleted: index.isCompleted(item.id, base: item.isCompleted),
-                change: index.latestChange(for: item.id)?.state, isInSnapshot: snapshotIDs.contains(item.id),
+                item, isCompleted: index.completion(of: item) ?? item.isCompleted,
+                change: index.change(of: item)?.state, isInSnapshot: snapshotIDs.contains(item.id),
                 accountNow: accountNow, calendar: calendar)
         }
         // A dictated task's title is without the words of the date they named, so the row

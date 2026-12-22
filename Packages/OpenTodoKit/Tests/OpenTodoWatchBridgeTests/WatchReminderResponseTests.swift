@@ -127,6 +127,42 @@ struct WatchReminderResponseTests {
         #expect(store.queue.changes.count == 1)
     }
 
+    @Test("Complete from a notification is for the occurrence it reminded of, never for the next one (#10)")
+    func completeFromReminderOfAnOccurrence() {
+        func store(showing day: CalendarDay) -> WatchTodayStore {
+            var series = Tasks.task("series", due: .allDay(day))
+            series.serverFacts.recurrence = "every day"
+            let buckets = TodayBucketing.buckets(for: [series], now: Times.now, calendar: Times.calendar)
+            return .inMemory(
+                snapshot: TodaySnapshot(generatedAt: Times.now, buckets: buckets, accountKey: fixtureAccountKey),
+                calendar: Times.calendar, now: clock.closure)
+        }
+        let yesterday = Times.today.adding(days: -1)
+        // The series moved on since the reminder: nothing is queued.
+        let moved = store(showing: Times.today)
+        #expect(!moved.completeFromReminder("task-series", accountKey: fixtureAccountKey, due: yesterday))
+        #expect(moved.queue.changes.isEmpty)
+        #expect(moved.completeFromReminder("task-series", accountKey: fixtureAccountKey, due: Times.today))
+        #expect(moved.queue.changes.map(\.command.shown) == [.init(due: Times.today, isRepeating: true)])
+        // The Watch missed the snapshot that moved it: the change names the reminder's date.
+        let behind = store(showing: yesterday)
+        #expect(behind.completeFromReminder("task-series", accountKey: fixtureAccountKey, due: Times.today))
+        #expect(behind.queue.changes.map(\.command.shown) == [.init(due: Times.today, isRepeating: true)])
+        #expect(behind.content().row(for: "task-series")?.isCompleted == false, "its row is another occurrence")
+        // A notification without a due date: the row's.
+        let older = store(showing: Times.today)
+        #expect(older.completeFromReminder("task-series", accountKey: fixtureAccountKey))
+        #expect(older.queue.changes.map(\.command.shown?.due) == [Times.today])
+    }
+
+    @Test("The due date a notification names is read from its user info")
+    func due() {
+        #expect(WatchReminderResponse.due(fromUserInfo: ["opentodo.dueDate": "2026-03-11"]) == Times.today)
+        #expect(WatchReminderResponse.due(fromUserInfo: ["opentodo.dueDate": "11.03.2026"]) == nil)
+        #expect(WatchReminderResponse.due(fromUserInfo: ["opentodo.dueDate": 7]) == nil)
+        #expect(WatchReminderResponse.due(fromUserInfo: ["opentodo.taskID": "t1"]) == nil)
+    }
+
     @Test("The account a notification names is read from its user info")
     func accountKey() {
         #expect(WatchReminderResponse.accountKey(fromUserInfo: ["opentodo.accountID": "account-a"]) == "account-a")

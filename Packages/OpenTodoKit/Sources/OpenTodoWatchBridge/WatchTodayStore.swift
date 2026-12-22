@@ -189,11 +189,26 @@ public final class WatchTodayStore {
     /// open. Send it at once with ``delivery(isPhoneReachable:force:)`` (`force: true`).
     /// Returns `false` and queues nothing while the iPhone app is signed out, or for a task
     /// that is for no account yet.
+    ///
+    /// The change names the date the row showed (``WatchCommand/shown``, issue #10): a repeating
+    /// task can move on while the change waits, and the next occurrence is not the one the user
+    /// completed.
+    ///
+    /// - Parameter item: the row the user acted on; without one, the row the Watch shows now.
     @discardableResult
-    public func complete(_ taskID: TaskID) -> Bool {
+    public func complete(_ taskID: TaskID, shown item: TodaySnapshot.Item? = nil) -> Bool {
+        complete(taskID, showing: (item ?? shownItem(taskID)).flatMap(WatchCommand.Shown.init))
+    }
+
+    private func complete(_ taskID: TaskID, showing shown: WatchCommand.Shown?) -> Bool {
         recoverQueue()
         guard let key = phoneAccount.key, !isUnassigned(taskID) else { return false }
-        return outbox.submit(.complete(taskID, issuedAt: now(), accountKey: key)) != .duplicate
+        return outbox.submit(.complete(taskID, issuedAt: now(), accountKey: key, shown: shown)) != .duplicate
+    }
+
+    /// The task's row in Today, else in a list next to it.
+    private func shownItem(_ taskID: TaskID) -> TodaySnapshot.Item? {
+        content().row(for: taskID)?.item ?? lists()?.lists.lazy.compactMap { $0.row(for: taskID)?.item }.first
     }
 
     /// Queues completing a task from the Complete button of a reminder notification, when
@@ -201,13 +216,21 @@ public final class WatchTodayStore {
     /// the account whose Today this Watch shows (`accountKey`, issue #60: another account
     /// can have a task with the same ID), and only a task it shows open. `false` when
     /// nothing was queued.
+    ///
+    /// - Parameter due: the due date the notification names
+    ///   (``WatchReminderResponse/due(fromUserInfo:)``). It can be older than the row: a repeating
+    ///   task that moved on since is not completed for the date of the notification, and never for
+    ///   the next one. It can also be newer, when the Watch missed a snapshot; the iPhone then
+    ///   decides.
     @discardableResult
-    public func completeFromReminder(_ taskID: TaskID, accountKey: String?) -> Bool {
+    public func completeFromReminder(_ taskID: TaskID, accountKey: String?, due: CalendarDay? = nil) -> Bool {
         guard WatchReminderResponse.complete(taskID).isAllowed(
             notificationAccount: accountKey, phoneAccount: phoneAccount),
             let row = content().row(for: taskID), !row.isCompleted
         else { return false }
-        return complete(taskID)
+        guard let due else { return complete(taskID, shown: row.item) }
+        if let occurrence = row.item.occurrence, occurrence > due { return false }
+        return complete(taskID, showing: WatchCommand.Shown(due: due, isRepeating: row.item.isRepeating))
     }
 
     /// Whether a tap on a notification of `accountKey` may show its task here
@@ -216,12 +239,14 @@ public final class WatchTodayStore {
         WatchReminderResponse.open(taskID).isAllowed(notificationAccount: accountKey, phoneAccount: phoneAccount)
     }
 
-    /// Queues the undo of a completion ("Mark as not done"); not while signed out.
+    /// Queues the undo of a completion ("Mark as not done"); not while signed out. Names the date
+    /// the row showed, as ``complete(_:shown:)``.
     @discardableResult
-    public func uncomplete(_ taskID: TaskID) -> Bool {
+    public func uncomplete(_ taskID: TaskID, shown item: TodaySnapshot.Item? = nil) -> Bool {
         recoverQueue()
         guard let key = phoneAccount.key, !isUnassigned(taskID) else { return false }
-        return outbox.submit(.uncomplete(taskID, issuedAt: now(), accountKey: key)) != .duplicate
+        let shown = (item ?? shownItem(taskID)).flatMap(WatchCommand.Shown.init)
+        return outbox.submit(.uncomplete(taskID, issuedAt: now(), accountKey: key, shown: shown)) != .duplicate
     }
 
     /// Queues a dictated task for the Inbox, trimmed. Returns `false` and queues

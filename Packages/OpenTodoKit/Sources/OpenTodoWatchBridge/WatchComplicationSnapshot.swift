@@ -209,9 +209,8 @@ public struct WatchComplicationSnapshot: Hashable, Sendable, Codable {
             let index = queue.visible(to: snapshot.phoneAccount).index(applied: Set(snapshot.appliedCommandIDs))
             var completions: [TaskID: Bool] = [:]
             if !index.completions.isEmpty {
-                let ids = snapshot.items.map(\.id) + (snapshot.ahead ?? []).flatMap { $0.items.map(\.id) }
-                for id in ids {
-                    if let completed = index.completions[id] { completions[id] = completed }
+                for item in snapshot.items + (snapshot.ahead ?? []).flatMap(\.items) {
+                    if let completed = index.completion(of: item) { completions[item.id] = completed }
                 }
             }
             self.completions = completions

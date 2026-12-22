@@ -133,7 +133,8 @@ func fixturePort(_ repository: FixtureRepository) -> PhoneWatchBridge.Port {
         progress: { commandID, taskID in
             let queued = await repository.pendingCommands().contains { $0.id == commandID }
             return CommandProgress(isQueued: queued, taskState: await repository.task(taskID)?.syncState)
-        }
+        },
+        isRepeating: { await repository.task($0)?.isRecurring ?? false }
     )
 }
 
@@ -143,9 +144,11 @@ func commandsEnvelope(_ commands: WatchCommand...) -> WatchEnvelope {
         guard command.accountKey == nil else { return command }
         switch command.payload {
         case let .task(task) where command.kind == .complete:
-            return .complete(task, id: command.id, issuedAt: command.issuedAt, accountKey: fixtureAccountKey)
+            return .complete(
+                task, id: command.id, issuedAt: command.issuedAt, accountKey: fixtureAccountKey, shown: command.shown)
         case let .task(task):
-            return .uncomplete(task, id: command.id, issuedAt: command.issuedAt, accountKey: fixtureAccountKey)
+            return .uncomplete(
+                task, id: command.id, issuedAt: command.issuedAt, accountKey: fixtureAccountKey, shown: command.shown)
         case let .dictation(task, title):
             return .createFromDictation(
                 title: title, taskID: task, id: command.id, issuedAt: command.issuedAt, accountKey: fixtureAccountKey,

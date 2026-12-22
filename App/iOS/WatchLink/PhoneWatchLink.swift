@@ -229,6 +229,9 @@ extension PhoneWatchBridge.Port {
     /// (``CompletionCascade``, issue #148); the Watch's command keeps its ID, so its acks
     /// and sync state are the task's own completion.
     ///
+    /// A completion whose row did not say whether its task repeats is checked against the task as
+    /// stored (issue #10), so it never completes an occurrence the Watch did not show.
+    ///
     /// The snapshot carries the account's day start (issue #113), so the Watch's day turns
     /// when the iPhone's Today list does: `LiveRepository.dayStartMinutes`. Other
     /// repositories (the fixtures) have none, and the Watch's day turns at midnight.
@@ -237,6 +240,7 @@ extension PhoneWatchBridge.Port {
         return Self(
             perform: { try await CompletionCascade.perform($0, on: repository, fromWatch: true) },
             commandSyncState: { try await repository.commandSyncStateSnapshot($0) },
+            isRepeating: { try await repository.currentTask($0)?.isRecurring ?? false },
             dayStartMinutes: { live?.dayStartMinutes }
         )
     }
