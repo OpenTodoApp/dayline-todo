@@ -3,6 +3,7 @@ import AppKit
 import OpenTodoFeatures
 import OpenTodoModel
 import OpenTodoRepository
+import SwiftUI
 import Synchronization
 import Testing
 @testable import OpenTodo
@@ -156,6 +157,119 @@ struct QuickEntryAccountChangeTests {
         takeSaves(into: window)
         #expect(window.canUndo)
         controller.close()
+    }
+
+    // MARK: - Destination, retry and Services (issue #59)
+
+    @Test("Two servers with the same IDs: a draft and its project stay with their own")
+    func collidingIDs() async throws {
+        let (one, two) = (Account("Plans"), Account("Plans"))
+        open(one)
+        let old = try await presentForm()
+        #expect(await eventually { old.projectOptions.map(\.project.name) == ["Plans"] })
+        old.title = "Draft of the first server"
+        old.projectID = "Plans"
+
+        open(two)
+        let model = try await presentForm()
+        #expect(model.title.isEmpty && model.projectID == nil)
+        model.title = "Water the herbs"
+        model.projectID = "Plans"
+        #expect(await model.save())
+        #expect(await one.repository.allTasks().isEmpty)
+        #expect(await two.repository.allTasks().map(\.title) == ["Water the herbs"])
+
+        open(one)
+        let back = try await presentForm()
+        #expect(back.title == "Draft of the first server" && back.projectID == "Plans")
+        controller.close()
+    }
+
+    @Test("A task saved while the account changed is not offered again when it is back")
+    func savedDuringSwitch() async throws {
+        let slow = Account("Slow", latency: .milliseconds(50))
+        open(slow)
+        let model = try await presentForm()
+        model.title = "Just in time"
+        let save = Task { await model.save() }
+        try #require(await eventually { model.isSaving })
+        // The write is on its way before the account changes.
+        try await Task.sleep(for: .milliseconds(20))
+        open(second)
+        _ = await save.value
+        let saved = await slow.inboxTitles()
+
+        open(slow)
+        let back = try await presentForm()
+        await back.waitUntilReady()
+        #expect(back.title == (saved.isEmpty ? "Just in time" : ""), "Kept only when it was not stored")
+        if !back.title.isEmpty { #expect(await back.save()) }
+        #expect(await slow.inboxTitles() == ["Just in time"])
+        controller.close()
+    }
+
+    @Test("Text from Services during a save is the next task, with its notes, in the open panel")
+    func serviceDuringSave() async throws {
+        let slow = Account("Slow", latency: .milliseconds(50))
+        open(slow)
+        let model = try await presentForm()
+        model.title = "Buy milk"
+        let save = Task { await model.save() }
+        try #require(await eventually { model.isSaving })
+        await controller.present(from: .service, title: "Jörg anrufen", notes: QuickAddNotes("Wegen Samstag"))
+        #expect(await save.value)
+        #expect(model.title == "Jörg anrufen" && model.attachedNotes?.text == "Wegen Samstag")
+        // The form of the saved task asks to close a moment later.
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(controller.panel?.isVisible == true && model.attachedNotes != nil)
+        #expect(await model.save())
+        let tasks = await slow.repository.allTasks()
+        #expect(tasks.map(\.title).sorted() == ["Buy milk", "Jörg anrufen"])
+        #expect(tasks.first { $0.title == "Buy milk" }?.notes == nil)
+        #expect(tasks.first { $0.title == "Jörg anrufen" }?.notes == "Wegen Samstag")
+        controller.close()
+    }
+
+    @Test("A refused server leaves the form open, says why and gives the title the keyboard back")
+    func refusedSwitch() async throws {
+        open(first)
+        let model = try await presentForm()
+        let refusal = AsyncStream.makeStream(of: Void.self)
+        controller.switchDestination {
+            for await _ in refusal.stream { break }
+            return .shown(ServerSwitchProblem.unavailable.message)
+        }
+        #expect(controller.destination.isChanging, "No typing for the server that is being left")
+        #expect(controller.destination.problem == nil)
+        refusal.continuation.yield()
+        #expect(await eventually { controller.destination.problem == ServerSwitchProblem.unavailable.message })
+        #expect(!controller.destination.isChanging)
+        #expect(controller.panel?.isVisible == true && controller.session?.model === model)
+        #expect(await eventually { controller.panel?.firstResponder is NSTextView })
+        controller.close()
+        #expect(controller.destination.problem == nil)
+    }
+
+    @Test("A workspace that is gone on the new server: its form opens and says so")
+    func refusedWorkspace() async throws {
+        open(first)
+        let old = try await presentForm()
+        let gone = Text("This server or workspace is no longer available.", tableName: "Servers")
+        controller.switchDestination {
+            open(second)
+            return .shown(gone)
+        }
+        #expect(await eventually { controller.destination.problem == gone })
+        #expect(controller.panel?.isVisible == true && controller.shownContent == .form)
+        let model = try #require(controller.session?.model)
+        #expect(model !== old && model.title.isEmpty)
+        #expect(await eventually { model.projectOptions.map(\.project.name) == ["Second"] })
+
+        // Another choice made elsewhere meanwhile is left alone.
+        controller.close()
+        controller.switchDestination { .superseded }
+        #expect(await eventually { !controller.destination.isChanging })
+        #expect(controller.panel?.isVisible == false && controller.destination.problem == nil)
     }
 
     // MARK: - Helpers

@@ -26,6 +26,9 @@ import OpenTodoRepository
 ///   so typing never waits for the disk. A draft that could not be written, read or
 ///   removed is reported in ``draftProblem`` (issue #39) with ``retryDraft()`` and
 ///   ``discardEarlierDraft()``; typing and saving go on.
+/// - **Saved once:** the app can end, or the account change, after a task was stored and
+///   before its draft was removed. That draft is not offered as an unsaved task again, and
+///   text added to it becomes a task of its own (``settleStoredDraft()``, issue #59).
 /// - **Recognised words:** with a ``QuickAddParsing``, the line is parsed while the user types; recognised words set their
 ///   option, are highlighted (``tokens``) and are left out of the saved title. Choosing
 ///   an option by hand, or ``clear(_:)``, keeps the words as text.
@@ -133,6 +136,7 @@ public final class QuickAddModel {
         // The heading takes tasks again (restored, or access given back).
         if failure?.needsAnotherTarget == true { phase = .editing }
         inlineHeading = .section(project, section?.id)
+        openedIn = .project(project)
         sourceID = nil
         isConfirmingDiscard = false
         isPresented = true
@@ -251,6 +255,18 @@ public final class QuickAddModel {
     @ObservationIgnored private var beginning: Beginning?
     /// The line was not read because this device shows another workspace than the draft's.
     @ObservationIgnored private var readingWaits = false
+    /// The draft's command when it may have been stored before: the draft came from the store,
+    /// or its last save failed. Asked once, by ``settle(_:)``.
+    @ObservationIgnored private var unsettled: CommandID?
+    @ObservationIgnored private var settling: Task<Void, Never>?
+    /// Where the user opened capture; `nil` when only a stored draft opened it.
+    @ObservationIgnored private var openedIn: QuickAddContext?
+    /// The project ``lostProject(in:found:)`` kept: the line's words named it once, and no
+    /// reading of the line finds it now.
+    private var keptProject: ProjectID?
+    /// Every label this Quick Add has seen in the account, so that one that is gone is told
+    /// from one that only the server knows yet.
+    @ObservationIgnored private var seenLabels: Set<LabelID> = []
     @ObservationIgnored private let store: any QuickAddDraftStore
     /// The Quick Add of every window on ``store`` (audit E-8).
     @ObservationIgnored private let windows: QuickAddWindowDrafts
@@ -328,10 +344,12 @@ public final class QuickAddModel {
         windows.join(self, storing: stored != nil)
         bindDraft(in: nil)
         followWorkspaces()
+        if stored != nil { settleStoredDraft() }
     }
 
     deinit {
         scopeFollower?.cancel()
+        settling?.cancel()
         for follower in inlineFollowers { follower.cancel() }
         labelLoad?.cancel()
     }
@@ -395,9 +413,11 @@ public final class QuickAddModel {
     }
 
     /// `true` when `option` was set by recognised words; its chip's × then keeps the
-    /// words as text.
+    /// words as text. Not for a project that is gone: the words name nothing any more, and
+    /// the form says that the project is unavailable, not "Inbox".
     public func isRecognised(_ option: QuickAddOption) -> Bool {
-        draft.optionsFromWords.contains(option)
+        if option == .project, let keptProject, keptProject == draft.projectID, projectName == nil { return false }
+        return draft.optionsFromWords.contains(option)
     }
 
     /// The recognised words that set `option`, as typed; `nil` when the user or the
@@ -540,7 +560,9 @@ public final class QuickAddModel {
                 draft.keepWordsAsText(for: .recurrence)
                 draft.recurrence = nil
             case .priority: draft.priority = TaskItem.defaultPriority
-            case .project: draft.projectID = nil
+            case .project:
+                draft.projectID = nil
+                draft.initialSection = nil
             case .labels: draft.labelIDs = []
             case .recurrence:
                 draft.recurrence = nil
@@ -729,6 +751,7 @@ public final class QuickAddModel {
         windows.stored(self)
         beginning = nil
         bindStoredDraft(in: workspaceScope)
+        settleStoredDraft()
     }
 
     private func followWorkspaces() {
@@ -794,6 +817,7 @@ public final class QuickAddModel {
         takeFreeDraft()
         inlineHeading = nil
         if !draft.isEdited || draft.initialSection == nil { adopt(context) }
+        openedIn = context
         self.sourceID = sourceID
         isConfirmingDiscard = false
         isPresented = true
@@ -808,6 +832,7 @@ public final class QuickAddModel {
             let labels = (try? await repository.currentLabels()) ?? []
             guard let self else { return }
             if labels != self.knownLabels { self.knownLabels = labels }
+            self.seenLabels.formUnion(labels.map(\.id))
             self.labelLoad = nil
         }
     }
@@ -849,6 +874,7 @@ public final class QuickAddModel {
     @discardableResult
     public func presentRestoredDraft() -> Bool {
         guard draft.isEdited else { return false }
+        openedIn = nil
         sourceID = nil
         isPresented = true
         return true
@@ -883,6 +909,87 @@ public final class QuickAddModel {
         take(stored)
         readLine = nil
         scheduleParse()
+    }
+
+    /// Finds out whether the stored draft that just opened was saved already: the app ended,
+    /// or the account changed, between storing the task and removing its draft. Such a draft
+    /// is dropped. Text its task does not have stays, as a draft with IDs of its own: under
+    /// the old ones the repository would take the task for stored and drop the text.
+    ///
+    /// ``save()`` asks again when this has no answer yet.
+    private func settleStoredDraft() {
+        let opened = draft
+        let edits = handEdits
+        unsettled = opened.commandID
+        settling?.cancel()
+        settling = Task { [weak self, repository] in
+            guard let earlier = try? await Self.earlierSave(of: opened, in: repository) else { return }
+            guard let self, !Task.isCancelled, !invalidated, !isSaving, unsettled == opened.commandID else { return }
+            // Not stored: the save asks once more, as a write of the last session can still end.
+            guard case let .stored(task) = earlier else { return }
+            // Edited meanwhile, or more than the task got: not saved yet.
+            guard draft.title == opened.title, handEdits == edits, attachedNotes == nil, let task,
+                task.title.hasPrefix(opened.taskDraft.trimmedTitle)
+            else {
+                renewIDs()
+                return
+            }
+            let context = openedIn
+            reset()
+            isConfirmingDiscard = false
+            if let context { adopt(context) } else { isPresented = false }
+        }
+    }
+
+    /// What the repository knows of a draft's `create` command.
+    private enum EarlierSave {
+        case none
+        /// It was stored. The task as it is now; `nil` when it was deleted since.
+        case stored(TaskItem?)
+    }
+
+    /// - Throws: When the device's data cannot be read, which says nothing about the draft.
+    private static func earlierSave(
+        of draft: QuickAddDraft, in repository: any Repository
+    ) async throws -> EarlierSave {
+        let task = try await repository.currentTask(draft.taskID)
+        // Outcomes are kept for a while only; the task itself says it, too.
+        if task == nil, try await repository.commandSyncStateSnapshot(draft.commandID) == .unknown { return .none }
+        return .stored(task)
+    }
+
+    /// Waits for a running save, and until it is known whether the stored draft was saved
+    /// already, so that text added from outside (the Mac's Services) goes into the next task
+    /// and not into one that is stored.
+    public func waitUntilReady() async {
+        await settling?.value
+        guard isSaving else { return }
+        let saves = Observations { @MainActor [weak self] in self?.isSaving ?? false }
+        for await isRunning in saves where !isRunning { return }
+    }
+
+    /// For ``save()``: whether `saving` was stored before, exactly as it is now. When only
+    /// something like it was, the draft gets new IDs and is a task of its own.
+    private func wasSaved(_ saving: QuickAddDraft) async throws -> Bool {
+        guard unsettled == saving.commandID else { return false }
+        guard case let .stored(task) = try await Self.earlierSave(of: saving, in: repository) else {
+            unsettled = nil
+            return false
+        }
+        // An Inbox task is another one in another workspace, which the user can have chosen since.
+        let isHere = saving.projectID != nil || liveScope.map { $0.workspaceIDForNewItems == task?.workspaceID } ?? true
+        if isHere, attachedNotes == nil, let task, saving.isStored(as: task) { return true }
+        // Not of an ended session, and not of a draft that gave way meanwhile.
+        if !invalidated, draft.commandID == saving.commandID { renewIDs() }
+        return false
+    }
+
+    /// Makes the draft a task of its own, apart from the one stored under its old IDs.
+    private func renewIDs() {
+        unsettled = nil
+        draft.taskID = .generate()
+        draft.commandID = .generate()
+        keepDraft()
     }
 
     /// Deletes the earlier draft that can't be read. What is being typed stays.
@@ -1080,13 +1187,13 @@ public final class QuickAddModel {
         return result
     }
 
-    /// The words that set the project of a draft with a workspace, when they are still in
-    /// `line` but were not read as a project again (`found`), although the project was not
-    /// given up by the user: it is gone or takes no tasks any more, or the draft is being
-    /// saved with what its chip shows. They keep the project, so that ``save()`` says it is
-    /// unavailable instead of putting the task into the Inbox (issue #59).
+    /// The words that set the draft's project, when they are still in `line` but were not
+    /// read as a project again (`found`), although the project was not given up by the user:
+    /// it is gone or takes no tasks any more, or the draft is being saved with what its chip
+    /// shows. They keep the project, so that ``save()`` says it is unavailable instead of
+    /// putting the task into the Inbox (issue #59).
     private func lostProject(in line: String, found: [QuickAddToken]) -> QuickAddToken? {
-        guard draft.workspace != nil, let projectID = draft.projectID, isRecognised(.project),
+        guard let projectID = draft.projectID, draft.optionsFromWords.contains(.project),
             let token = QuickAddLine.relocate(draft.tokens, in: line).last(where: { $0.value == .project(projectID) }),
             !found.contains(where: { $0.option == .project || $0.range.overlaps(token.range) })
         else { return nil }
@@ -1096,9 +1203,17 @@ public final class QuickAddModel {
         guard end == characters.count || characters[end].isWhitespace || ",.;:!?)".contains(characters[end]) else {
             return nil
         }
-        let project = workspaceScope?.allProjects.first { $0.id == projectID }
+        if isSaving { return token }
+        let project: Project?
+        if draft.workspace != nil {
+            project = workspaceScope?.allProjects.first { $0.id == projectID }
+        } else {
+            // Not known yet: the save, which reads the line again, decides.
+            guard projects.hasLoaded else { return nil }
+            project = projects.project(projectID)
+        }
         let takesTasks = project?.isArchived == false && team?.canWriteTasks(in: projectID) != false
-        return isSaving || !takesTasks ? token : nil
+        return takesTasks ? nil : token
     }
 
     private func apply(_ result: QuickAddParseResult?, to line: String, keepingLostProject: Bool = true) {
@@ -1119,6 +1234,7 @@ public final class QuickAddModel {
         }
         let lost = keepingLostProject ? lostProject(in: line, found: writable) : nil
         if let lost { found = writable + [lost] }
+        keptProject = lost == nil ? nil : draft.projectID
         edit { draft in
             let tokens = found.compactMap { QuickAddToken(value: $0.value, range: $0.range, in: line) }
                 .filter { token in
@@ -1188,13 +1304,22 @@ public final class QuickAddModel {
         } catch {
             return endSave(error is CancellationError || invalidated ? nil : Self.failure(for: error))
         }
+        await dropLostLabels()
         guard !invalidated, !Task.isCancelled, draft.taskDraft.canSave else { return endSave(nil) }
-        let saving = draft
+        var saving = draft
         // Read with the draft: from here on this task is saved as it was when Add was pressed.
         let notes = attachedNotes?.text
         // A draft can outlive its section, its project or the right to write there.
         let isAvailable: Bool
         do {
+            if try await wasSaved(saving) {
+                guard !invalidated else { return false }
+                // Nothing to write, and nothing this session could undo.
+                reset(keeping: Self.typedWhileSaving(saving.title, line: draft.title))
+                isPresented = false
+                return true
+            }
+            (saving.taskID, saving.commandID) = (draft.taskID, draft.commandID)
             isAvailable = try await isTargetAvailable(of: saving)
         } catch {
             return endSave(error is CancellationError || invalidated ? nil : Self.failure(for: error))
@@ -1204,6 +1329,8 @@ public final class QuickAddModel {
         // The projects are the shown workspace's: after a switch meanwhile none is the draft's.
         guard isAvailable else { return endSave(workspaceFailure ?? Self.unavailableTarget(of: saving)) }
         let task = saving.task(createdAt: now(), notes: notes)
+        // If the app ends before the draft is removed, the stored one is what was saved.
+        if windows.writer === self { store.flush() }
         do {
             let id = try await create(task, from: saving)
             guard !invalidated else { return false }
@@ -1226,6 +1353,27 @@ public final class QuickAddModel {
         }
     }
 
+    /// Labels the account no longer has are not saved. Their words stay in the title with a
+    /// hint, as for an `@name` that names no label. All workspaces count: the lists follow
+    /// the shown one a moment later.
+    private func dropLostLabels() async {
+        guard !seenLabels.isDisjoint(with: draft.labelIDs),
+            let current = try? await (scoped?.base ?? repository).currentLabels()
+        else { return }
+        let lost = seenLabels.intersection(draft.labelIDs).subtracting(current.map(\.id))
+        guard !lost.isEmpty else { return }
+        func isLost(_ token: QuickAddToken) -> Bool {
+            if case let .label(id, _) = token.value { lost.contains(id) } else { false }
+        }
+        hints += draft.tokens.filter(isLost).map { QuickAddHint(text: $0.text, range: $0.range, reason: .noLabel) }
+        serverTokens.removeAll(where: isLost)
+        edit { draft in
+            draft.tokens.removeAll(where: isLost)
+            draft.labelIDs.removeAll(where: lost.contains)
+            if draft.labelIDs.isEmpty { draft.optionsFromWords.remove(.labels) }
+        }
+    }
+
     /// Stores the task, in the draft's workspace or not at all: the last check and the write
     /// go together (``WorkspaceScopedRepository/create(_:id:in:)``).
     private func create(_ task: TaskItem, from draft: QuickAddDraft) async throws -> CommandID {
@@ -1238,6 +1386,7 @@ public final class QuickAddModel {
     /// - Returns: `false`, for ``save()``.
     private func endSave(_ failure: Failure?) -> Bool {
         phase = failure.map(Phase.failed) ?? .editing
+        if let failure, !failure.needsAnotherTarget { unsettled = draft.commandID }
         let target = draft.projectID.map { TaskListHeading.section($0, draft.section?.id) }
         let lostHeading = failure?.needsAnotherTarget == true && target == inlineHeading
         if leavesInlineAfterSave || lostHeading {
@@ -1268,7 +1417,9 @@ public final class QuickAddModel {
         } else {
             // Gone from the device. Only words of the line may name a project that is not here
             // yet: the server reads `#name` against its own list, which can be ahead of sync.
-            guard draft.optionsFromWords.contains(.project), projectID != draft.initialProjectID else { return false }
+            guard draft.optionsFromWords.contains(.project), projectID != draft.initialProjectID,
+                projectID != keptProject || serverTokens.contains(where: { $0.value == .project(projectID) })
+            else { return false }
             // In a workspace, only what the server read for this very line may be ahead: a
             // project of another workspace, or one that was here, is not the draft's target.
             if draft.workspace != nil, let scoped {
@@ -1291,6 +1442,7 @@ public final class QuickAddModel {
         invalidated = true
         parseTask?.cancel()
         scopeFollower?.cancel()
+        settling?.cancel()
         onSave = nil
         lastSaved = nil
         attachedNotes = nil
@@ -1422,10 +1574,14 @@ public final class QuickAddModel {
         readLine = nil
         readingWaits = false
         beginning = nil
+        unsettled = nil
+        settling?.cancel()
+        keptProject = nil
         // What was typed on belongs where the saved task was typed.
-        let workspace = typed.isEmpty ? nil : draft.workspace
+        let (workspace, section) = typed.isEmpty ? (nil, nil) : (draft.workspace, draft.initialSection)
         draft = .new(for: draft.context, today: today)
         draft.workspace = workspace
+        draft.initialSection = section
         phase = .editing
         // Only this window's draft is removed; another window's unsaved one takes its place
         // in the store, so it survives the app ending (audit E-8).

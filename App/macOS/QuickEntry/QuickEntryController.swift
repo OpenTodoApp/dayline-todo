@@ -37,6 +37,13 @@ import SwiftUI
 ///   task's notes (``QuickAddModel/attachedNotes``). Those notes are never written to
 ///   the draft's file. They go when the task is saved, when the panel closes or is
 ///   cancelled, and with the session when the account changes.
+///   What a Service sends while a task is being saved waits for that save, so it is part of
+///   the next task and not lost with the one before.
+/// - **Another server** (issue #59): the form's destination menu opens another account
+///   (``switchDestination(_:workspace:model:)``). The form takes no typing meanwhile: what is
+///   typed belongs to the server that was chosen, not to the draft of the one before. When
+///   that server or workspace can't be opened, the panel comes back and says so
+///   (``QuickEntrySwitch/problem``), next to where a task goes now.
 /// - **Undo** (issue #106): every saved task is handed to a window (``undoHandoff``);
 ///   the active window registers it like its own Quick Add's, so Edit › Undo Add Task
 ///   (⌘Z) there removes it and Redo brings it back, until the account changes.
@@ -71,31 +78,68 @@ final class QuickEntryController {
         guard let accounts, let active = accounts.session, session?.model === model,
             !model.isEdited, !model.isSaving, model.attachedNotes == nil
         else { return }
-        Task {
-            guard self.session?.model === model, !model.isEdited, !model.isSaving, model.attachedNotes == nil,
-                active.canShowCombinedLists, active.enrolledAccounts.contains(target),
-                target.status == .active, target.account.encryptionEnabled == false
-            else { return }
-            do {
-                try await active.switchServer(to: target.id)
-                await active.waitUntilOpened()
-                guard active.account == target, active.canShowCombinedLists,
-                    let scoped = bridge.repository as? WorkspaceScopedRepository
-                else { return }
-                if let workspace {
-                    let request = ServerNavigation.Request(workspace: workspace, owner: .account(target.id))
-                    let scope = try await scoped.currentScope()
-                    guard active.account == target, bridge.repository as AnyObject? === scoped,
-                        ServerNavigation.canOpen(request, owner: .account(target.id), scope: scope)
-                    else { return }
-                    scoped.selection.choose(workspace)
-                }
-                guard active.account == target, active.canShowCombinedLists else { return }
-                await present(from: .menu)
-            } catch {
-                NSSound.beep()
-            }
+        let source = active.account?.id
+        switchDestination {
+            let problem = await self.open(target, workspace: workspace, in: active)
+            // Another account was opened from elsewhere meanwhile: that choice stands.
+            let current = active.account?.id
+            return current == source || current == target.id ? .shown(problem) : .superseded
         }
+    }
+
+    /// How a change of server from the panel ended.
+    enum SwitchResult {
+        /// The panel shows where a task goes now, with what went wrong, if anything did.
+        case shown(Text?)
+        /// Something else was opened meanwhile; the panel stays as that left it.
+        case superseded
+    }
+
+    /// Runs `change` while the form takes no typing, then shows the panel again.
+    func switchDestination(_ change: @escaping @MainActor () async -> SwitchResult) {
+        guard !destination.isChanging else { return }
+        destination.problem = nil
+        destination.isChanging = true
+        Task {
+            let result = await change()
+            destination.isChanging = false
+            guard case let .shown(problem) = result else { return }
+            // The same form is still there after a refusal, without the keyboard focus it had.
+            if let panel, panel.isVisible, shownContent == .form { install(.form, in: panel) }
+            await present(from: .menu)
+            guard let problem, shownContent == .form else { return }
+            destination.problem = problem
+            NSSound.beep()
+        }
+    }
+
+    /// Opens `target` and `workspace` there.
+    /// - Returns: Why they are not open; `nil` when they are.
+    private func open(_ target: StoredAccount, workspace: WorkspaceID?, in active: AccountSession) async -> Text? {
+        guard !active.isInTransition, !active.isChangingServer, !active.gate.isRenewingSignIn else {
+            return ServerSwitchProblem.busy.message
+        }
+        guard active.canShowCombinedLists, active.enrolledAccounts.contains(target),
+            target.account.encryptionEnabled == false
+        else { return ServerSwitchProblem.unavailable.message }
+        guard target.status == .active else { return ServerSwitchProblem.signIn.message }
+        do {
+            try await active.switchServer(to: target.id)
+        } catch {
+            return ServerSwitchProblem(error).message
+        }
+        await active.waitUntilOpened()
+        guard active.account == target, active.canShowCombinedLists,
+            let scoped = bridge.repository as? WorkspaceScopedRepository
+        else { return ServerSwitchProblem.unavailable.message }
+        guard let workspace else { return nil }
+        let request = ServerNavigation.Request(workspace: workspace, owner: .account(target.id))
+        guard let scope = try? await scoped.currentScope(), active.account == target,
+            bridge.repository as AnyObject? === scoped,
+            ServerNavigation.canOpen(request, owner: .account(target.id), scope: scope)
+        else { return Text("This server or workspace is no longer available.", tableName: "Servers") }
+        scoped.selection.choose(workspace)
+        return nil
     }
 
     /// What opened the panel.
@@ -135,6 +179,8 @@ final class QuickEntryController {
     private(set) var panel: NSPanel?
     /// How large the panel's content may get on its screen (U4).
     let room = QuickEntryRoom()
+    /// A change of server from the panel's destination menu.
+    let destination = QuickEntrySwitch()
     private var resignKeyObserver: (any NSObjectProtocol)?
     private var frameObservers: [any NSObjectProtocol] = []
     private let screens: QuickEntryScreens
@@ -211,9 +257,10 @@ final class QuickEntryController {
         // rather than saving into a placeholder. A database that is still opening is not
         // "signed out": the panel waits for it.
         await bridge.waitForAccount?()
+        if title != nil || notes != nil { await waitForForm() }
         let content: Content
         // Read after the suspension so an intervening account switch wins.
-        if let target = bridge.intentTarget, !Self.showsForm(for: target, in: bridge) {
+        if isFormWithheld {
             // Issue #81: the panel floats over other apps and would show the account's
             // project names and draft while the session keeps its content in the windows
             // (locked, still verifying, or a restricted session). Nothing is read or kept:
@@ -247,6 +294,22 @@ final class QuickEntryController {
             place(panel, on: screen)
         }
         panel.makeKeyAndOrderFront(nil)
+    }
+
+    /// Whether the open account's form may not be shown outside the windows now.
+    private var isFormWithheld: Bool {
+        bridge.intentTarget.map { !Self.showsForm(for: $0, in: bridge) } ?? false
+    }
+
+    /// Until the open account's form takes text for a new task: no save is running, and a
+    /// stored draft that was saved already is out of the way.
+    private func waitForForm() async {
+        while !isFormWithheld, let repository = bridge.repository {
+            let form = session ?? makeSession(on: repository)
+            await form.model.waitUntilReady()
+            // Not the form of an account that was left meanwhile.
+            if session === form { return }
+        }
     }
 
     /// Hides the panel. If OpenTodo became active just to show it (for example when
@@ -291,6 +354,7 @@ final class QuickEntryController {
         panel.orderOut(nil)
         panel.contentViewController = nil
         shownContent = nil
+        destination.problem = nil
         installation += 1
     }
 
@@ -333,6 +397,8 @@ final class QuickEntryController {
         installation += 1
         let close: @MainActor () -> Void = { [weak self, installation] in
             guard let self, self.installation == installation else { return }
+            // Opened again since its task was saved or discarded: the form is in use.
+            if content == .form, self.session?.model.isPresented == true { return }
             self.close()
         }
         let hosting: NSViewController
@@ -342,7 +408,7 @@ final class QuickEntryController {
             hosting = hostingController(
                 // Outside the app's scenes nothing else sets it, and the When picker would
                 // read the placeholder's week start and tasks instead of the account's.
-                QuickEntryView(model: session.model, room: room, onClose: close)
+                QuickEntryView(model: session.model, room: room, destination: destination, onClose: close)
                     .environment(\.serverAccounts, accounts)
                     .environment(\.repository, session.repository))
         case .signIn:

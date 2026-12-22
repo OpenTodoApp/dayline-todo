@@ -14,17 +14,49 @@ struct QuickEntryView: View {
     @Bindable var model: QuickAddModel
     /// How large the form may get on the panel's screen.
     let room: QuickEntryRoom
+    let destination: QuickEntrySwitch
     let onClose: @MainActor () -> Void
+    @AccessibilityFocusState private var isProblemFocused: Bool
 
     var body: some View {
-        QuickAddView(model: model, style: .popover)
-            .quickEntrySurface(room)
-            .onChange(of: model.isPresented) { _, isPresented in
-                guard !isPresented else { return }
-                // Close after this update: the panel removes this view.
-                Task { @MainActor in onClose() }
+        VStack(alignment: .leading, spacing: 0) {
+            if let problem = destination.problem {
+                Label {
+                    problem.fixedSize(horizontal: false, vertical: true)
+                } icon: {
+                    Image(systemName: "exclamationmark.triangle")
+                        .foregroundStyle(StatusTint(.attention))
+                }
+                .font(.subheadline)
+                .padding([.horizontal, .top], 20)
+                .accessibilityElement(children: .combine)
+                .accessibilityFocused($isProblemFocused)
+                .accessibilityIdentifier("quick-entry-switch-problem")
             }
+            QuickAddView(model: model, style: .popover)
+                .disabled(destination.isChanging)
+        }
+        .quickEntrySurface(room)
+        // VoiceOver reads it; the keyboard stays in the title.
+        .onChange(of: destination.problem) { _, problem in
+            isProblemFocused = problem != nil
+        }
+        .onChange(of: model.isPresented) { _, isPresented in
+            guard !isPresented else { return }
+            // Close after this update: the panel removes this view.
+            Task { @MainActor in onClose() }
+        }
     }
+}
+
+/// A change of server from the panel's destination menu (issue #59).
+@MainActor
+@Observable
+final class QuickEntrySwitch {
+    /// The chosen server is being opened: the form takes no typing.
+    var isChanging = false
+    /// Why the chosen server or workspace is not open, until the panel closes.
+    var problem: Text?
 }
 
 extension View {

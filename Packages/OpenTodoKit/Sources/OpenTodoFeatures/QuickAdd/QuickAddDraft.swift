@@ -270,6 +270,16 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
         task.sectionID = section?.id
         return task
     }
+
+    /// Whether `stored` is the task this draft creates, with everything Quick Add sets and
+    /// nothing changed since.
+    func isStored(as stored: TaskItem) -> Bool {
+        let own = task(createdAt: stored.createdAt)
+        return own.id == stored.id && own.title == stored.title && own.due == stored.due
+            && own.priority == stored.priority && own.evening == stored.evening && own.start == stored.start
+            && own.serverFacts.recurrence == stored.serverFacts.recurrence && own.projectID == stored.projectID
+            && own.sectionID == stored.sectionID && Set(own.labelIDs) == Set(stored.labelIDs)
+    }
 }
 
 /// A task that Quick Add has just created, for the confirmation with Undo.
