@@ -67,6 +67,12 @@ Combined Lists uses one section per server and identifies each task by server an
 | --- | --- | --- |
 | ![All workspaces across two servers](images/multi-server/combined-light.png) | ![The combined Inbox in dark mode](images/multi-server/combined-dark.png) | ![The task and its source at the largest text size](images/multi-server/combined-large-de.png) |
 
+When several workspaces are in view, the New Task menu pairs each workspace with its server. The two Team entries below lead to separate Inboxes.
+
+| Light | Dark |
+| --- | --- |
+| ![Choose a server and workspace before typing](images/multi-server/destination-light.png) | ![Choose a destination or set a default in dark mode](images/multi-server/destination-dark.png) |
+
 ## Debug Labs
 
 The [Debug-only Labs screen](labs-access.md) lets you edit in-memory sample tasks and browse connected servers read-only. Use dedicated test accounts. Connecting runs the real sign-in and sync clients. Normal Dayline windows, widgets, Watch, reminders and shortcuts keep using the normal account.
