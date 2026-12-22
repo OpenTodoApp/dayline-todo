@@ -127,9 +127,52 @@ Before the account's day start, tomorrow is the calendar's today. With a day sta
 
 Each question can be confirmed once. Locking an encrypted account, signing out or switching accounts drops it.
 
+## Badge and Today when the day starts
+
+The number on the app icon counts Today, Overdue included, in every workspace of the open account. Today in a window counts the chosen workspace. Both change at the account's day start, which can be later than midnight: with 04:00, Thursday's tasks don't count yet at 03:59 on Thursday.
+
+A repeating task counts once. Left open, it is overdue after the day start, and its next occurrence isn't added. Completed at 03:59, it leaves the count and comes back at 04:00 with the next occurrence.
+
+| Case | Test |
+| --- | --- |
+| Badge at 02:30 with a day start of midnight and 04:00, and after a change or Undo | `AppBadgeTests` |
+| Badge across workspaces after Move to Tomorrow | `ReminderMoveTests/countsAcrossWorkspaces` |
+| Today when the day changes, and when a 04:30 day start arrives by sync | `LiveTodayGroupsTests`, `LiveDayStartTests` |
+| How long the timer waits, also on the night the clocks change | `LiveStatusTests` |
+| Badge and Today in two workspaces while the day starts at midnight and at 04:00, with a daily task completed just before and one left open | `LiveBadgeDayBoundaryTests/dayStart` |
+| Badge after a day start the app slept through, one second before and at the first instant | `LiveBadgeDayBoundaryTests/missedDayStart` |
+
+`LiveBadgeDayBoundaryTests` is new. Until then the badge was only tested with a clock that stood still. It uses SQLite, the fake server, invented tasks and the app's own day timer on a clock the test moves. It was parsed and linted, but not compiled or run yet.
+
+```
+swift test --package-path Packages/OpenTodoKit --filter 'LiveBadgeDayBoundaryTests|AppBadgeTests|LiveTodayGroupsTests|LiveDayStartTests'
+```
+
+Not covered by these tests:
+
+- **The number on the icon.** The tests end at the count given to the system. The iPhone's icon and the Mac's Dock tile need a device.
+- **An iPhone app that isn't running.** Nothing wakes it at the day start. The icon keeps yesterday's number until iOS grants a background refresh or the app opens.
+- **An earlier day start, synced during the night.** From reading the code, the timer still waits for the old time once. If 04:00 becomes midnight at 23:00, the counts change at the first sync after midnight instead of at midnight.
+- **Badge and workspaces on the night the clocks change.** Only the timer and the day rule are tested for it.
+
 ## Time Sensitive notifications
 
-Dayline does not mark reminders as Time Sensitive, and this change adds no entitlement or interruption level. Reminders follow the user's Focus and notification summary. Turning it on needs its own decision: which reminders qualify, a setting that is off by default, and the entitlement in the project.
+Dayline does not mark reminders as Time Sensitive, and 1.1 adds no entitlement or interruption level. Reminders follow the user's Focus and notification summary.
+
+A Time Sensitive notification can break through a Focus and skips the scheduled summary, unless the user turns that off for the app. It fits only when the reminder is about a moment the user chose and is of little use later. This is a proposal, not a decision:
+
+| Notification | Time Sensitive |
+| --- | --- |
+| Reminder at a fixed time, or relative to a due time | Appropriate, if the user turned it on |
+| Snooze 10 Min or Snooze 1 Hour of such a reminder | Appropriate, as the reminder itself |
+| Reminder of a task without a time, which counts as 09:00 | No. The hour is Dayline's, not the user's |
+| Tomorrow Morning | No. It puts the task off without an exact time |
+| Overdue tasks, the badge, team notifications | No. They can wait for the user |
+| Location reminders | Open. Arriving or leaving passes quickly, but a place can be passed several times a day |
+
+Priority alone is no reason: a P1 task due today isn't tied to a moment.
+
+Turning it on needs a decision on which reminders qualify, a setting that is off by default, the Time Sensitive Notifications entitlement in the project, and a check with a Focus and the summary on a device.
 
 ## Known gaps
 
