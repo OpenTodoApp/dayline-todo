@@ -124,7 +124,7 @@ The identity holds only for a store that is a class. `CredentialStore` doesn't r
 | Another account gets new editors, also for a task with the same ID | [`AccountWindow`](../App/Shared/OpenTodoApp.swift#L160) gives its content the repository's identity. The [Mac inspector](../App/macOS/MacInspector.swift#L43) and [`TaskDetailContinuity`](../App/iOS/Pad/TaskDetailContinuity.swift) know only the task's ID and rely on that. |
 | Typed text is saved in the account it was typed in | A detail keeps its own repository. `AccountSession` saves the open details before it closes the account. Closed drafts take nothing more. |
 | A detail that is gone follows no later change | The view's task runs `TaskDetailModel.run()`, and cancelling it ends the streams. |
-| Caret and selection stay with their text when another device changes it | `TitleSelection` for titles on every platform and for notes on the Mac. The iPhone notes field still needs a [caret check](#open). |
+| Caret and selection stay with their text when another device changes it | `TitleSelection` for titles on every platform and for notes on the Mac, and [`TaskDetailNotesField`](../App/iOS/TaskDetail/TaskDetailNotesField.swift) for [notes on iPhone and iPad](#notes-on-iphone-and-ipad). |
 
 ## Account switches and callback isolation
 
@@ -132,10 +132,22 @@ The first run of `TaskDetailAccountSwitchTests.subtaskTypedAtTheSwitch` reproduc
 
 [WatchReminderDelegate](../Watch/Model/WatchReminderRouting.swift) now handles notification taps on the main actor, as the iPhone does after TF-2. The foreground presentation callback uses only the identifier and answers synchronously. A Watch crash was never reproduced. [InMemoryOnboardingStorage](../Packages/OpenTodoKit/Sources/OpenTodoFeatures/Onboarding/OnboardingModel.swift) protects both flags with a mutex. Neither class needs unchecked sendability.
 
+## Notes on iPhone and iPad
+
+The notes were a plain `TextField`, and nothing moved the caret when another device changed the note. [`TaskDetailNotesField`](../App/iOS/TaskDetail/TaskDetailNotesField.swift) is still SwiftUI's field, now with a selection binding. The field gets the new note and the moved selection in one step, so it never gets a selection past the end of a note that became shorter. This and its [tests](#tests) still have to run on a simulator.
+
+| When another device changes the note | What happens |
+| --- | --- |
+| The field has the keyboard and no unsaved text | It shows the new note. The caret or selection stays with its words, on whole characters. A line inserted right above a selected one is not selected, so typing doesn't replace it. |
+| Text is being composed | Composed text counts as unsaved text. The composition goes on. |
+| There is unsaved text | Text and caret stay. `TaskDetailModel` keeps both notes until the user chooses. |
+| A key is pressed before the new note is on screen | The key press is dropped. It was an edit of the old note and would have replaced the new one. |
+
 ## Open
 
-1. **The iPhone's notes may lose the caret.** [The field](../App/iOS/TaskDetailScreen.swift#L447) is a plain `TextField`. When it has the keyboard, nothing is typed yet and another device changes the note, nothing in Dayline moves the caret along.
-2. **Rules that only comments hold:** the queue of `SystemTaskSoundOutput` (`dispatchPrecondition` would enforce it) and classes for `CredentialStore`.
+1. **Text typed and deleted again can bring back an old note.** The user types into a note, another device changes it, and the user deletes what they typed or cancels a composition. `TaskDetailModel.noteConflict` is then `nil`, because the draft equals the note it started from, and `commitNotes()` writes that old note over the other device's. This was found by reading the code and has no test yet. It affects iPhone, iPad and Mac.
+2. **Mac notes and all titles can select too much.** `TitleSelection` adds a line or word inserted right before a selection to that selection. Typing then replaces it.
+3. **Rules that only comments hold:** the queue of `SystemTaskSoundOutput` (`dispatchPrecondition` would enforce it) and classes for `CredentialStore`.
 
 ## Tests
 
@@ -155,6 +167,7 @@ swift test --package-path Packages/OpenTodoKit --filter 'ContentKeyLedgerTests|T
 - `TaskDetailAccountSwitchTests`: typed text across a switch to an account with the same task ID, a cancelled detail, and exactly one addition from the restored subtask draft.
 - `OpenTodoTests/MacInspectorIdentityTests` (macOS): the real inspector during changes elsewhere, and when another task, another account or nothing takes its place. The test gives its window the repository's identity as `AccountWindow` does; it doesn't open an `AccountWindow`.
 - `OpenTodoTests/TaskDetailContinuityIdentityTests` (iOS): which model and field a new layout goes on with.
+- `OpenTodoTests/TaskDetailNotesCaretTests` (iOS): where the notes' selection goes, the field in a window, and the detail's screen while a revision arrives with no unsaved text, with unsaved text and during a composition. They compose with `setMarkedText`, not with a real keyboard.
 
 Earlier tests cover the caret (`TaskDetailTitleSelectionTests`, `MacInspectorInsertionTests`), closed drafts (`TaskEditDraftTests`), closed windows (`MacWindowTeardownTests`) and iPad windows of another account (`PadWindowAccountTests`).
 
@@ -165,6 +178,6 @@ Earlier tests cover the caret (`TaskDetailTitleSelectionTests`, `MacInspectorIns
 - **Shared project with many people:** first scroll with cold pictures. Look for hitches and for many decodes at once.
 - **Typing and switching lists:** SwiftUI updates caused by `CalendarEventsModel` and `TeamModel`.
 - **Access:** allow, refuse and withdraw it in the system Settings, on an iPhone and a Mac.
-- **Editors:** switch accounts and close a window while typing, on an iPhone, an iPad and a Mac. On iPhone, change a note on another device while its field has the keyboard and look at the caret.
+- **Editors:** switch accounts and close a window while typing, on an iPhone, an iPad and a Mac. On iPhone and iPad, change a note on another device while its field has the keyboard, also in the middle of a Japanese or Chinese composition, and look at the caret.
 - **Watch:** tap a reminder and its buttons, with the Watch app closed and open.
 - **Data races:** run the app's and the package's tests once with Thread Sanitizer.

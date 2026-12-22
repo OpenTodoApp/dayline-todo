@@ -444,15 +444,14 @@ struct TaskDetailScreen: View {
                         }
                         .accessibilityIdentifier("task-notes-formatted")
                 } else {
-                    TextField(
+                    // The insertion point stays put when the stored note changes while it is
+                    // edited, as in the title (issue #49).
+                    TaskDetailNotesField(
                         text: $model.notesDraft,
                         // At the accessibility text sizes the screen draws the prompt itself
                         // (``TaskDetailNotesPrompt``), so the field has none of its own there.
-                        prompt: drawsNotesPrompt ? Text(verbatim: "") : Text("Notes").foregroundStyle(.secondaryText),
-                        axis: .vertical
-                    ) {
-                        Text("Notes")
-                    }
+                        prompt: drawsNotesPrompt ? Text(verbatim: "") : Text("Notes").foregroundStyle(.secondaryText)
+                    )
                     .lineLimit(1...)
                     .focused($focusedField, equals: .notes)
                     // The empty field's placeholder stops at the largest standard text size, so
