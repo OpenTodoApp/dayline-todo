@@ -314,11 +314,10 @@ struct MultiServerRequestVolumeTests {
         await session.sync.refresh()
         #expect(try servers.take() == [Self.b: .exchange()])
 
-        // Incidental: the delay that those changes started is still there. It may cost one more
-        // exchange, with nothing left to send.
+        // A successful refresh drained the edits. Their timer must not ask for a
+        // profile or an empty exchange a second time.
         await endDelays(of: repository)
-        let late = try servers.take()
-        #expect(late.isEmpty || late == [Self.b: .exchange()])
+        #expect(try servers.take().isEmpty)
 
         // Incidental: changes in a row share one exchange when nobody refreshes.
         try await create("Beta four", "Beta five", in: repository)

@@ -479,7 +479,14 @@ public actor SyncEngine {
             return endWithoutExchange(.skipped)
         }
         broadcast.update { $0.isSyncing = true }
+        // A successful manual upload can beat the edit timer. Retire only the timer
+        // present before the run, never one armed during an await or needed after failure.
+        let editTimer = manual ? debounce?.id : nil
         let (report, refusal) = await runLoop(manual: manual)
+        if let editTimer, report.outcome == .completed, report.opsSent > 0, debounce?.id == editTimer {
+            debounce?.task.cancel()
+            debounce = nil
+        }
         // Abandoned on the way (audit R3): what it stored is kept, nothing is armed for it.
         record(report, refusal: refusal, run: id, abandoned: Task.isCancelled)
         await storeServerRetryHint()
