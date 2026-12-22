@@ -117,7 +117,8 @@ TEST_MARKERS = (
     b"OpenTodoResetWorkCompleted", b"OpenTodoResetHomeCompleted", b"OpenTodoResetNavigation",
     b"OpenTodoQuickAction", b"--quick-actions-fixture-count",
     b"--quick-add-recovery", b"--switching-fixture", b"--revocable-alpha-team",
-    b"--revocable-alpha-launch", b"--profile-from-1.0", b"--long-inbox", b"--enrol-server",
+    b"--revocable-alpha-launch", b"--profile-from-1.0", b"--hold-alpha-save",
+    b"--long-inbox", b"--enrol-server",
 )
 # The Ramble placeholder (App/Shared/QuickAdd/RamblePlaceholderView.swift) belongs to Debug builds
 # only (U7): the view's type name and its accessibility identifier. Not the word "Ramble": the

@@ -88,6 +88,8 @@ def selectors(platform, suites):
         chosen.add("MacFocusTests")
     if "QuickAddTests" in suites:
         chosen.add("MacQuickEntryRecoveryUITests" if platform == "Mac" else "QuickAddRecoveryUITests")
+    if platform == "Mac" and {"SettingsTests", "QuickAddTests"}.intersection(suites):
+        chosen.add("MacQuickEntryAccountSwitchUITests")
     if "ProjectsTests" in suites:
         chosen.add("MacProjectOverviewUITests" if platform == "Mac" else "ProjectOverviewUITests")
     if "SettingsTests" in suites:
@@ -210,6 +212,11 @@ REQUIRED_FLOWS = {
         "testSwitchingInOneWindowNeverOpensTheMatchingTaskInTheOther",
         "testReopenedWindowTakesNothingFromTheClosedOne",
         "testTaskPickedOnAnotherServerOpensOnlyInItsWindow",
+    ),
+    "MacQuickEntryAccountSwitchUITests": (
+        "testSaveThatEndsAfterTheSwitchStaysOnItsServer",
+        "testRetryBeforeTheSaveEndsAddsOneTask",
+        "testTextOfASaveThatFailsAfterTheSwitchIsAddedOnceOnItsServer",
     ),
     "MacQuickEntryRecoveryUITests": (
         "testInterruptedSaveIsNotOfferedAgain",

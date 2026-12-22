@@ -60,6 +60,14 @@ class PartitionTests(unittest.TestCase):
         text = Path("Tests/OpenTodoUITests", suite + ".swift").read_text()
         self.assertEqual(set(REQUIRED_FLOWS[suite]), set(re.findall(r"func (test\w+)\(", text)))
 
+    def test_switch_during_quick_entry_runs_with_capture_and_settings(self):
+        suite = "MacQuickEntryAccountSwitchUITests"
+        for area in ("SettingsTests", "QuickAddTests"):
+            self.assertIn("OpenTodoUITests/" + suite, selectors("Mac", [area]))
+            self.assertNotIn("OpenTodoUITests/" + suite, selectors("iPhone", [area]))
+        text = Path("Tests/OpenTodoUITests", suite + ".swift").read_text()
+        self.assertEqual(set(REQUIRED_FLOWS[suite]), set(re.findall(r"func (test\w+)\(", text)))
+
     def test_interrupted_capture_is_required_on_both_platforms(self):
         for platform, suite in (("iPhone", "QuickAddRecoveryUITests"), ("Mac", "MacQuickEntryRecoveryUITests")):
             selector = "OpenTodoUITests/" + suite
