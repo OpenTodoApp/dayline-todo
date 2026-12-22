@@ -64,6 +64,8 @@ struct SubtaskSuggestionsModelTests {
         await model.suggest()?.value
         #expect(model.proposals.map(\.title) == ["Beet räumen", "Kies bestellen", "Kräuter pflanzen"])
         #expect(model.notice == .unavailable(reason))
+        #expect(model.notice?.canRetry == false, "It only explains the steps, so it comes after them")
+        #expect(model.reviewStart == .step(model.proposals[0].id))
     }
 
     @Test("A failed or unfounded answer falls back to the lines; trying again can use the model")
@@ -81,11 +83,14 @@ struct SubtaskSuggestionsModelTests {
         for _ in 0..<2 {
             await model.suggest()?.value
             #expect(model.notice == .failed)
+            #expect(model.notice?.canRetry == true)
+            #expect(model.reviewStart == .failure, "Try Again comes before the steps it would replace")
             #expect(model.proposals.count == 3)
         }
         await model.suggest()?.value
         #expect(model.notice == nil)
         #expect(model.proposals.map(\.title) == ["Order the gravel"])
+        #expect(model.reviewStart == .step(model.proposals[0].id))
     }
 
     @Test("Stopping keeps the text and drops an answer that arrives later")
@@ -126,6 +131,45 @@ struct SubtaskSuggestionsModelTests {
         none.text = String(repeating: "a", count: SubtaskSteps.maximumSourceLength + 1)
         #expect(none.isTextTooLong)
         #expect(none.suggest() == nil)
+    }
+
+    // MARK: Closing
+
+    @Test("Edited text keeps the sheet from being swiped away; the untouched copy doesn't")
+    func editedText() async throws {
+        let (model, _) = try await suggestions(Self.english, title: "Garden")
+        #expect(!model.hasWork)
+        model.choose(.title)
+        #expect(!model.hasWork, "The other text is a copy too")
+        model.text = "Garden shed"
+        #expect(model.hasWork)
+        model.text = "Garden"
+        #expect(!model.hasWork, "Changed back")
+
+        // No step comes of it, so only the text itself is left to lose.
+        model.text = "---"
+        let run = try #require(model.suggest())
+        #expect(model.stage == .suggesting)
+        #expect(model.hasWork)
+        await run.value
+        #expect(model.stage == .review)
+        #expect(model.proposals.isEmpty)
+        #expect(model.reviewStart == .noSteps)
+        #expect(model.hasWork)
+        model.changeText()
+        #expect(model.text == "---")
+        #expect(model.hasWork)
+    }
+
+    @Test("Steps keep the sheet from being swiped away until they are given up")
+    func listedSteps() async throws {
+        let (model, _) = try await suggestions(Self.english)
+        await model.suggest()?.value
+        #expect(model.hasWork)
+        for proposal in model.proposals { model.setSelected(false, of: proposal.id) }
+        #expect(model.hasWork, "Deselected steps can be edited ones")
+        model.changeText()
+        #expect(!model.hasWork)
     }
 
     // MARK: Adding
@@ -190,6 +234,7 @@ struct SubtaskSuggestionsModelTests {
         await repository.setFailure(.throwingOnce(.timeout()))
         #expect(await model.add() == false)
         #expect(model.problem == .notStored(added: 2, failed: 1))
+        #expect(model.hasWork, "A swipe can't hide what failed")
         #expect(model.proposals.map(\.id) == [ids[0]])
         #expect(undo.failure == nil, "Retried here, with the checks")
         #expect(undo.latestUndo?.action == .subtaskAdded(title: "Kies bestellen (+1)"))

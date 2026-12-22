@@ -8,23 +8,35 @@ import SwiftUI
 /// from. Nothing is written before **Add**.
 struct SubtaskSuggestionsSheet: View {
     @State private var model: SubtaskSuggestionsModel
+    /// Counts the times **Add** left something out: each one shows its problem.
+    @State private var failedAdds = 0
+    @AccessibilityFocusState private var spoken: SubtaskSuggestionsModel.ReviewStart?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
 
     init(lists: TaskLists, detail: TaskDetailModel, task: TaskItem) {
-        _model = State(initialValue: lists.subtaskSuggestionsModel(for: detail, task: task, generator: .onDevice))
+        self.init(model: lists.subtaskSuggestionsModel(for: detail, task: task, generator: .onDevice))
+    }
+
+    /// The sheet at the stage `model` is in, for tests.
+    init(model: SubtaskSuggestionsModel) {
+        _model = State(initialValue: model)
     }
 
     var body: some View {
         NavigationStack {
-            Form {
-                switch model.stage {
-                case .text: SubtaskSuggestionsText(model: model)
-                case .suggesting: progress
-                case .review, .adding: SubtaskSuggestionsReview(model: model)
+            ScrollViewReader { proxy in
+                Form {
+                    switch model.stage {
+                    case .text: SubtaskSuggestionsText(model: model)
+                    case .suggesting: progress
+                    case .review, .adding: SubtaskSuggestionsReview(model: model, spoken: $spoken)
+                    }
                 }
+                .formStyle(.grouped)
+                // Add is in the bar, so the list can be scrolled past the problem above it.
+                .onChange(of: failedAdds) { proxy.scrollTo(SubtaskSuggestionsReview.problemID, anchor: .top) }
             }
-            .formStyle(.grouped)
             .navigationTitle(Text("Suggest Subtasks", tableName: "SubtaskSuggestions"))
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -49,10 +61,21 @@ struct SubtaskSuggestionsSheet: View {
         #if os(macOS)
         .frame(minWidth: 460, idealWidth: 520, minHeight: 440, idealHeight: 560)
         #endif
-        // A swipe must not drop edited steps, or hide a write that failed.
+        // A swipe must not drop edited text or steps, or hide a write that failed.
         .interactiveDismissDisabled(model.hasWork)
+        // The button that led to the list is gone, and VoiceOver's place with it.
+        .task(id: isReviewing) {
+            guard isReviewing else { return }
+            // A focus set while the rows come in is overwritten.
+            try? await Task.sleep(for: .milliseconds(450))
+            guard !Task.isCancelled else { return }
+            spoken = model.reviewStart
+        }
         .onDisappear { model.cancelSuggesting() }
     }
+
+    /// The list is shown; it stays while its steps are added.
+    private var isReviewing: Bool { model.stage == .review || model.stage == .adding }
 
     private var progress: some View {
         Section {
@@ -83,6 +106,7 @@ struct SubtaskSuggestionsSheet: View {
                 ).post()
                 dismiss()
             } else if let problem = model.problem {
+                failedAdds += 1
                 ActionAnnouncement.failure(SubtaskSuggestionsWording.problem(problem, locale: locale)).post()
             }
         }
@@ -185,9 +209,13 @@ private struct SubtaskSuggestionsText: View {
     }
 }
 
-/// The steps to edit and pick from, each with the words it comes from.
+/// The steps to edit and pick from, each with the words it comes from. Above them is only what
+/// the user has to act on: at the largest text sizes one sentence there fills the screen.
 private struct SubtaskSuggestionsReview: View {
+    static let problemID = "problem"
+
     let model: SubtaskSuggestionsModel
+    var spoken: AccessibilityFocusState<SubtaskSuggestionsModel.ReviewStart?>.Binding
 
     /// The step whose words are marked in the text.
     @State private var markedID: TaskID?
@@ -197,23 +225,25 @@ private struct SubtaskSuggestionsReview: View {
 
     var body: some View {
         let issues = model.issues
-        if model.problem != nil || model.notice != nil {
+        let failure = model.notice.flatMap { $0.canRetry ? $0 : nil }
+        let explanation = model.notice.flatMap { $0.canRetry ? nil : $0 }
+        if model.problem != nil || failure != nil {
             Section {
                 if let problem = model.problem {
                     notice(SubtaskSuggestionsWording.problem(problem, locale: locale), isProblem: true)
+                        .id(Self.problemID)
                         .accessibilityIdentifier("subtask-suggestions-problem")
                 }
-                if let reason = model.notice {
-                    notice(SubtaskSuggestionsWording.notice(reason, locale: locale), isProblem: false)
+                if let failure {
+                    notice(SubtaskSuggestionsWording.notice(failure, locale: locale), isProblem: false)
+                        .accessibilityFocused(spoken, equals: .failure)
                         .accessibilityIdentifier("subtask-suggestions-notice")
-                    if reason == .failed {
-                        Button {
-                            model.suggest()
-                        } label: {
-                            Text("Try Again", tableName: "SubtaskSuggestions")
-                        }
-                        .accessibilityIdentifier("subtask-suggestions-again")
+                    Button {
+                        model.suggest()
+                    } label: {
+                        Text("Try Again", tableName: "SubtaskSuggestions")
                     }
+                    .accessibilityIdentifier("subtask-suggestions-again")
                 }
             }
             .disabled(model.stage == .adding)
@@ -222,11 +252,12 @@ private struct SubtaskSuggestionsReview: View {
             if model.proposals.isEmpty {
                 Text("No steps found. Add your own or choose other text.", tableName: "SubtaskSuggestions")
                     .foregroundStyle(.secondaryText)
+                    .accessibilityFocused(spoken, equals: .noSteps)
             }
             ForEach(model.proposals) { proposal in
                 SubtaskProposalRow(
                     proposal: proposal, issue: issues[proposal.id], isMarked: markedID == proposal.id,
-                    model: model, focusedID: $focusedID
+                    model: model, focusedID: $focusedID, spoken: spoken
                 ) {
                     markedID = markedID == proposal.id ? nil : proposal.id
                 }
@@ -246,8 +277,18 @@ private struct SubtaskSuggestionsReview: View {
         } header: {
             Text("Steps", tableName: "SubtaskSuggestions")
         } footer: {
-            if model.isShortened {
-                Text("Only the first \(SubtaskSteps.limit) steps are shown.", tableName: "SubtaskSuggestions")
+            if model.isShortened || explanation != nil {
+                VStack(alignment: .leading, spacing: Spacing.s) {
+                    if model.isShortened {
+                        Text("Only the first \(SubtaskSteps.limit) steps are shown.", tableName: "SubtaskSuggestions")
+                    }
+                    if let explanation {
+                        Text(verbatim: SubtaskSuggestionsWording.notice(explanation, locale: locale))
+                            .foregroundStyle(.secondaryText)
+                            .accessibilityIdentifier("subtask-suggestions-notice")
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
         .disabled(model.stage == .adding)
@@ -298,6 +339,7 @@ private struct SubtaskProposalRow: View {
     let isMarked: Bool
     let model: SubtaskSuggestionsModel
     var focusedID: FocusState<TaskID?>.Binding
+    var spoken: AccessibilityFocusState<SubtaskSuggestionsModel.ReviewStart?>.Binding
     let onMark: () -> Void
 
     @Environment(\.locale) private var locale
@@ -315,6 +357,7 @@ private struct SubtaskProposalRow: View {
             .buttonStyle(.borderless)
             .accessibilityLabel(Text("Include step: \(proposal.title)", tableName: "SubtaskSuggestions"))
             .accessibilityAddTraits(proposal.isSelected ? .isSelected : [])
+            .accessibilityFocused(spoken, equals: .step(proposal.id))
             .accessibilityIdentifier("subtask-suggestions-include")
 
             VStack(alignment: .leading, spacing: 4) {

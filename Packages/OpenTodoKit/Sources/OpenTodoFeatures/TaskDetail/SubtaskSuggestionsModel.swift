@@ -67,6 +67,18 @@ public final class SubtaskSuggestionsModel {
     public enum Notice: Hashable, Sendable {
         case unavailable(SubtaskStepGenerator.Unavailable)
         case failed
+
+        /// Trying again can give other steps, so the user has something to do before editing
+        /// these. Otherwise the notice only explains the steps, and comes after them.
+        public var canRetry: Bool { self == .failed }
+    }
+
+    /// What VoiceOver starts a new list with.
+    public enum ReviewStart: Hashable, Sendable {
+        /// The ``notice`` with its Try Again.
+        case failure
+        case step(TaskID)
+        case noSteps
     }
 
     /// Why ``add()`` did not add everything.
@@ -249,8 +261,17 @@ public final class SubtaskSuggestionsModel {
         return !selected.isEmpty && selected.allSatisfy { issues[$0.id] == nil }
     }
 
-    /// Closing now loses steps, or would leave a write unreported.
-    public var hasWork: Bool { stage == .adding || !proposals.isEmpty }
+    /// Closing now loses edited text or steps, or would leave a write unreported.
+    public var hasWork: Bool { stage == .adding || !proposals.isEmpty || isTextEdited }
+
+    /// ``text`` is no longer the copy the user started from.
+    private var isTextEdited: Bool { text != texts[choice] ?? "" }
+
+    /// The first thing in the list that the user can act on.
+    public var reviewStart: ReviewStart {
+        if notice?.canRetry == true { return .failure }
+        return proposals.first.map { .step($0.id) } ?? .noSteps
+    }
 
     public func setTitle(_ title: String, of id: TaskID) {
         guard stage == .review, let index = proposals.firstIndex(where: { $0.id == id }) else { return }
