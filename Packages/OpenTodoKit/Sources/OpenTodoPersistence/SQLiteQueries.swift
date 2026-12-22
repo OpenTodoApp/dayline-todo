@@ -110,7 +110,7 @@ enum SQLiteQueries {
 
     /// One level of ancestors, including completed tasks.
     /// Use the same visibility predicate and whole-row decoding as visibleTask.
-    static func visibleTasks(
+    private static func visibleTasks(
         _ db: Database, ids: Set<TaskID>, unreadable: UnreadableTasks? = nil
     ) throws -> [TaskItem] {
         guard !ids.isEmpty else { return [] }
@@ -122,18 +122,23 @@ enum SQLiteQueries {
 
     /// The tasks with `ids` and their ancestors, one query per level: `nil` for a task that
     /// does not exist or is hidden. A task that cannot be decoded has no entry and goes to
-    /// `unreadable`, so it is never taken for a missing one. A chain is followed for 64
-    /// levels, as in ``WorkspacePartition``, and a cycle once.
+    /// `unreadable`, so it is never taken for a missing one. Without that collector a
+    /// decoding error fails the entire snapshot. Follow at most 64 levels, as in
+    /// ``WorkspacePartition``, and a cycle once.
     static func visibleAncestors(
-        _ db: Database, from ids: Set<TaskID>, unreadable: UnreadableTasks
+        _ db: Database, from ids: Set<TaskID>, unreadable: UnreadableTasks? = nil
     ) throws -> [TaskID: TaskItem?] {
         var ancestors: [TaskID: TaskItem?] = [:]
         var seen: Set<TaskID> = []
         var wanted = ids
-        for _ in 0..<64 where !wanted.isEmpty {
+        for _ in 0..<64 {
+            guard !wanted.isEmpty else { break }
+            try Task.checkCancellation()
             seen.formUnion(wanted)
             let level = try visibleTasks(db, ids: wanted, unreadable: unreadable)
-            for id in wanted where !unreadable.ids.contains(id.rawValue) { ancestors.updateValue(nil, forKey: id) }
+            for id in wanted where unreadable?.ids.contains(id.rawValue) != true {
+                ancestors.updateValue(nil, forKey: id)
+            }
             for task in level { ancestors.updateValue(task, forKey: task.id) }
             wanted = Set(level.compactMap(\.parentID)).subtracting(seen)
         }

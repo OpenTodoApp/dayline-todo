@@ -28,9 +28,6 @@ package struct ServerListSnapshot: Sendable {
     package let lastSyncedAt: Date?
     package let nextDay: Date
 
-    /// The longest parent chain followed, as in ``WorkspacePartition``.
-    private static let maxDepth = 64
-
     /// Reads `query` in one transaction on a read-only connection that is closed before
     /// this returns. The file is never created, migrated or written.
     ///
@@ -180,18 +177,6 @@ package struct ServerListSnapshot: Sendable {
     }
 
     private static func parents(_ db: Database, of tasks: [TaskItem]) throws -> [TaskID: TaskItem] {
-        var parents: [TaskID: TaskItem] = [:]
-        var seen: Set<TaskID> = []
-        var wanted = Set(tasks.compactMap(\.parentID))
-        for _ in 0..<maxDepth {
-            wanted.subtract(seen)
-            guard !wanted.isEmpty else { break }
-            try Task.checkCancellation()
-            seen.formUnion(wanted)
-            let level = try SQLiteQueries.visibleTasks(db, ids: wanted)
-            for parent in level { parents[parent.id] = parent }
-            wanted = Set(level.compactMap(\.parentID))
-        }
-        return parents
+        try SQLiteQueries.visibleAncestors(db, from: Set(tasks.compactMap(\.parentID))).compactMapValues { $0 }
     }
 }
