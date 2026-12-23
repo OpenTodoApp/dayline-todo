@@ -115,6 +115,10 @@ struct EncryptedLoopbackTests {
                     || (request.operation == .createSharedTask(notes: "Shared note") && request.title == "Updated task"
                         && request.contentRevision.map(\.field) == ["deleted_at"] && request.sourceProjectID == nil)
             }
+            if request.operation == .editTaskText(notes: "Held shared note") {
+                return request.taskID == editedTask && request.sourceProjectID?.rawValue == destination
+                    && titles.contains(request.title)
+            }
             if case .editTaskText(notes: nil) = request.operation {
                 return request.taskID == editedTask && request.sourceProjectID?.rawValue == destination
                     && titles.contains(request.title)
@@ -361,13 +365,16 @@ struct EncryptedLoopbackTests {
         let account = member.session.intentAccount
         try #require(try await member.database.task(personal.id)?.title == personal.title)
         let original = try #require(try await member.database.task(shared))
-        try #require(original.title == "Shared original")
+        try #require(original.title == "Shared original" && original.notes == "Original shared note")
         let changes = TaskChanges(title: .init(old: original.title, new: approved))
         let edit = try await member.repository.perform(.update(id: .generate(), taskID: shared, changes: changes))
+        let notes = TaskChanges(notes: .init(old: original.notes, new: "Held shared note"))
+        let noteEdit = try await member.repository.perform(.update(id: .generate(), taskID: shared, changes: notes))
         let queued = try await member.database.pendingOps(.all, limit: nil)
-        try #require(queued.count == 1 && queued[0].commandID == edit)
+        try #require(queued.map(\.commandID) == [edit, noteEdit])
         let approvals = try await member.database.read { try SharedIntentLedger.intents(for: account, in: $0) }
-        try #require(approvals.map(\.opID) == [queued[0].id.rawValue] && approvals[0].revokedAt == nil)
+        try #require(Set(approvals.map(\.opID)) == Set(queued.map { $0.id.rawValue }))
+        try #require(approvals.allSatisfy { $0.revokedAt == nil })
         let before = try #require(try await member.database.syncCheckpoint().generation)
 
         try Data("ready".utf8).write(to: file.appendingPathExtension("restore"), options: .atomic)
@@ -390,9 +397,10 @@ struct EncryptedLoopbackTests {
         try #require(try await member.database.syncCheckpoint().generation == restored.generation)
         try #require(try await serverOps(raw).map(\.id) == restored.ops.map(\.id))
         let revoked = try await member.database.read { try SharedIntentLedger.intents(for: account, in: $0) }
-        try #require(revoked.map(\.opID) == approvals.map(\.opID) && revoked[0].revokedAt != nil)
+        try #require(
+            Set(revoked.map(\.opID)) == Set(approvals.map(\.opID)) && revoked.allSatisfy { $0.revokedAt != nil })
         let waiting = try await member.database.pendingOps(.command(edit), limit: nil)
-        try #require(waiting.map(\.id) == queued.map(\.id))
+        try #require(waiting.map(\.id) == [queued[0].id])
         try #require(try await member.database.task(shared)?.title == approved)
         // A task without access is purged. The private series must stay intact locally.
         try #require(try await member.database.task(lostTask) == nil)
@@ -406,6 +414,21 @@ struct EncryptedLoopbackTests {
         try #require(member.session.reviewableEdit == nil)
         try #require(try await member.database.commandRecord(edit).outcome == .cancelled)
         try #require(try await member.database.task(shared)?.title == original.title)
+        try #require(try await member.database.task(shared)?.notes == "Held shared note")
+        let remaining = try await member.database.pendingOps(.command(noteEdit), limit: nil)
+        try #require(remaining.map(\.id) == [queued[1].id])
+
+        let again = await member.engine.sync()
+        try #require(again.outcome == .transferPaused && again.opsSent == 0)
+        let noteReview = try #require(member.session.reviewableEdit)
+        try #require(noteReview.id != offered.id && noteReview.proposal.isRevokedShared && !noteReview.proposal.isTitle)
+        try #require(noteReview.proposal.taskID == shared)
+        let stale = try await member.transport.discardBlockedEdit(offered.id)
+        try #require(!stale)
+        try #require(try await member.transport.discardBlockedEdit(noteReview.id))
+        try #require(try await member.database.task(shared)?.notes == original.notes)
+        try #require(try await member.database.commandRecord(noteEdit).outcome == .cancelled)
+        try #require(try await serverOps(raw).map(\.id) == restored.ops.map(\.id))
         try #require(try await member.database.read { try $0.syncMetadata(SharedIntentLedger.key) } == nil)
         let replay = try await member.database.pendingOps(.all, limit: nil)
         try #require(replay.contains { $0.entity == .task(personal.id) && $0.field == "title" })

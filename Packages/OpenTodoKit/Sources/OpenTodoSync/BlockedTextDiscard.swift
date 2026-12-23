@@ -74,8 +74,8 @@ enum BlockedTextDiscardCheck {
 
     /// The ticket for exactly `opID`, or `nil` unless every condition holds:
     /// - the store is marked encrypted, records `account.user` and its applied memberships;
-    /// - `opID` is the one and only queued op of its task and of its command: a pending
-    ///   title or description edit from this device, a JSON string that is no envelope;
+    /// - each edit is an independent, pending title or description command from this device.
+    ///   A revoked shared title and note may coexist. No other edit may touch the task.
     /// - the task is a live row the server confirmed;
     /// - the server confirmed a prior plaintext value or explicitly absent notes,
     ///   and no register of the task's text is an encrypted placeholder;
@@ -83,7 +83,7 @@ enum BlockedTextDiscardCheck {
     /// - for ``Purpose/oversized(_:)``: the task is personal on every confirmed and queued
     ///   relationship, reaching no shared project, with no recorded sharing intent, and the
     ///   actual writer refuses the value as too large once sealed;
-    /// - for ``Purpose/revokedShared(_:)``: see ``revokedSharedScope(_:op:wire:row:account:observation:evidence:pending:in:)``.
+    /// - for ``Purpose/revokedShared(_:)``: see ``revokedSharedScope(_:row:account:observation:evidence:pending:in:)``.
     static func inspect(
         _ opID: OpID, account: SharedIntentAccount, purpose: Purpose, in tx: any LocalStoreTransaction
     ) throws -> BlockedTextDiscard? {
@@ -97,28 +97,23 @@ enum BlockedTextDiscardCheck {
             return nil
         }
 
-        // The op: unique, pending, from this device, a simple text edit.
         let matching = pending.filter { $0.id == opID }
         guard matching.count == 1, let op = matching.first, op.entity.kind == .task,
-            let field = TaskField(rawValue: op.field), field == .title || field == .description,
-            op.status == .pending, op.attempts > 0, op.commandID != nil, op.device == checkpoint.deviceID,
-            OutboxBatchPlanner.isClientDevice(op.device),
-            case .string(let text)? = decode(op.value), !text.hasPrefix("enc:"),
-            let wire = OutboxBatchPlanner.wireOp(op, deviceID: checkpoint.deviceID), wire.device == op.device
+            let field = TaskField(rawValue: op.field), OutboxBatchPlanner.isClientDevice(checkpoint.deviceID)
         else { return nil }
         let entity = op.entity
         let taskID = TaskID(entity.id)
+        guard let row = try tx.task(taskID), !row.isDeleted, row.id == taskID else { return nil }
 
-        // Nothing else waits for the task or the command: no creation, correction, move,
-        // held, failed or refused op.
-        guard pending.allSatisfy({ $0.id == op.id || ($0.entity != entity && !sameCommand($0, op)) }) else {
-            return nil
+        // Two different fields may be reviewed separately only if each command can
+        // stand on its own. Never split one command or expose an earlier correction.
+        let others = pending.filter { $0.entity == entity && $0.id != op.id }
+        if !others.isEmpty {
+            guard case .revokedShared = purpose, others.count == 1, others.first?.field != op.field else {
+                return nil
+            }
         }
-
-        // A live task the server confirmed, its row still showing the queued value.
-        guard let row = try tx.task(taskID), !row.isDeleted, row.id == taskID,
-            decode(field.value(of: row)) == .string(text)
-        else { return nil }
+        let edits = [op] + others
         let registers = try tx.fieldRegisters(of: entity).sorted { $0.field < $1.field }
         guard !registers.isEmpty, registers.allSatisfy({ $0.entity == entity }) else { return nil }
         for textField in [TaskField.title, .description] {
@@ -133,16 +128,24 @@ enum BlockedTextDiscardCheck {
                 }
             }
         }
-        // The prior plaintext the server confirmed, beaten only by this edit.
-        guard let confirmed = registers.first(where: { $0.field == op.field }),
-            confirmed.ts < op.ts, op.register.wins(over: confirmed)
-        else { return nil }
-
-        let single = SyncRequest(device: checkpoint.deviceID, cursor: checkpoint.cursor, ops: [wire])
+        for edit in edits {
+            guard let property = TaskField(rawValue: edit.field), property == .title || property == .description,
+                edit.status == .pending, edit.attempts > 0, edit.device == checkpoint.deviceID,
+                edit.commandID != nil, !pending.contains(where: { $0.id != edit.id && sameCommand($0, edit) }),
+                case .string(let text)? = decode(edit.value), !text.hasPrefix("enc:"),
+                decode(property.value(of: row)) == .string(text),
+                let prior = registers.first(where: { $0.field == edit.field }),
+                prior.ts < edit.ts, edit.register.wins(over: prior)
+            else { return nil }
+        }
+        guard let confirmed = registers.first(where: { $0.field == op.field }) else { return nil }
         let ledger = try tx.syncMetadata(SharedIntentLedger.key)
         let observation: MembershipObservation?
         switch purpose {
         case .oversized(let exchange):
+            guard let wire = OutboxBatchPlanner.wireOp(op, deviceID: checkpoint.deviceID), wire.device == op.device
+            else { return nil }
+            let single = SyncRequest(device: checkpoint.deviceID, cursor: checkpoint.cursor, ops: [wire])
             guard
                 try personalScope(
                     op, wire: wire, single: single, row: row, shared: shared, ledger: ledger, account: account,
@@ -152,8 +155,7 @@ enum BlockedTextDiscardCheck {
         case .revokedShared(let seen):
             guard
                 try revokedSharedScope(
-                    op, wire: wire, row: row, account: account, observation: seen, evidence: evidence,
-                    pending: pending, in: tx)
+                    edits, row: row, account: account, observation: seen, evidence: evidence, pending: pending, in: tx)
             else { return nil }
             observation = seen
         }
@@ -176,13 +178,18 @@ enum BlockedTextDiscardCheck {
                 utf8(checkpoint.deviceID), number(checkpoint.cursor),
                 utf8(checkpoint.generation.map { "g:" + $0 } ?? "-"),
             ])
-        add(
-            "op",
-            [
-                utf8(op.id.rawValue), utf8(op.commandID.map { "c:" + $0.rawValue } ?? "-"), utf8(entity.kind.rawValue),
-                utf8(entity.id), utf8(op.field), op.value, number(op.ts), utf8(op.device), number(op.sequence),
-                number(JSONCoding.milliseconds(op.createdAt)),
-            ])
+        // The selected field is always first. Any change to its companion invalidates
+        // the review, even if its visible text has not changed.
+        for edit in edits {
+            add(
+                "op",
+                [
+                    utf8(edit.id.rawValue), utf8(edit.commandID.map { "c:" + $0.rawValue } ?? "-"),
+                    utf8(entity.kind.rawValue), utf8(entity.id), utf8(edit.field), edit.value, number(edit.ts),
+                    utf8(edit.device), number(edit.sequence), number(JSONCoding.milliseconds(edit.createdAt)),
+                    number(Int64(edit.attempts)),
+                ])
+        }
         add("confirmed", [confirmed.value, number(confirmed.ts), utf8(confirmed.device)])
         for register in registers {
             add("register", [utf8(register.field), register.value, number(register.ts), utf8(register.device)])
@@ -237,21 +244,10 @@ enum BlockedTextDiscardCheck {
         }
     }
 
-    /// A shared edit revoked by a role change or a server restore, in the same project with
-    /// the same owner, `observation` now proving it, when:
-    /// - `observation` is of `account.user`, well formed, made in the last
-    ///   ``SharedIntentLedger/maximumObservationAge`` and exactly what the store applied;
-    /// - it still lists the intent's project with the intent's owner and a known role
-    ///   (even an unchanged role cannot renew a revoked intent);
-    /// - the ledger is this account's and holds, for exactly this op, an intent of origin
-    ///   ``SharingOrigin/shared`` matching the op, revoked no earlier than it was recorded and
-    ///   no later than `observation`; no other intent names the op or the task, and every
-    ///   other intent still matches its own queued op, so reconciling drops nothing else;
-    /// - the task resolves alone into that project only, which its row and confirmed
-    ///   `project_id` name;
-    /// - the ledger check of every attempt refuses the op as revoked and for nothing else.
+    /// Every edit must be a revoked direct edit in the same confirmed project. Recheck
+    /// ownership, scope and the applied observation for both fields before offering either.
     private static func revokedSharedScope(
-        _ op: PendingOp, wire: SyncOp, row: TaskItem, account: SharedIntentAccount,
+        _ edits: [PendingOp], row: TaskItem, account: SharedIntentAccount,
         observation: MembershipObservation, evidence: StoreScopeEvidence, pending: [PendingOp],
         in tx: any LocalStoreTransaction
     ) throws -> Bool {
@@ -263,37 +259,37 @@ enum BlockedTextDiscardCheck {
 
         guard let data = try tx.syncMetadata(SharedIntentLedger.key),
             let stored = try? JSONDecoder().decode(SharedIntentLedger.Stored.self, from: data),
-            stored.version == 1, stored.account == account,
-            let intent = stored.intents[op.id.rawValue], intent.opID == op.id.rawValue, intent.matches(op),
-            intent.entity == ScopeEntity(wire), intent.field == op.field, intent.origin == .shared,
-            intent.device == op.device, let revokedAt = intent.revokedAt,
-            intent.recordedAt > 0, revokedAt >= intent.recordedAt, revokedAt <= observation.observedAt
+            stored.version == 1, stored.account == account, let project = row.projectID?.rawValue,
+            let entry = projects[project], let owner = entry.ownerID,
+            let role = entry.role.map({ ProjectRole($0) }), SharedIntentLedger.knownRoles.contains(role)
         else { return false }
         var queued: [String: PendingOp] = [:]
         for queuedOp in pending {
             guard queued.updateValue(queuedOp, forKey: queuedOp.id.rawValue) == nil else { return false }
         }
-        for (id, other) in stored.intents where id != op.id.rawValue {
-            guard other.opID == id, other.opID != op.id.rawValue, other.entity != intent.entity,
-                let otherOp = queued[id], other.matches(otherOp), otherOp.commandID != op.commandID
-            else { return false }
+        // Reconciliation after a discard must not drop any unrelated intent.
+        for (id, intent) in stored.intents {
+            guard intent.opID == id, let other = queued[id], intent.matches(other) else { return false }
         }
-
-        guard let entry = projects[intent.projectID], let owner = entry.ownerID, owner == intent.ownerID,
-            let role = entry.role.map({ ProjectRole($0) }), SharedIntentLedger.knownRoles.contains(role),
-            row.projectID?.rawValue == intent.projectID,
-            try evidence.confirmedValue(of: intent.entity, field: TaskField.projectID.rawValue)
-                == .string(intent.projectID),
-            try evidence.isConfirmed(ScopeEntity(wire))
-        else { return false }
-        let alone = try EncryptedScopeResolver.resolve([wire], owner: account.user, evidence: evidence)
-        guard alone.isResolved, alone.decision(for: wire) == .shared,
-            alone.sharedProjects(for: ScopeEntity(wire)) == [intent.projectID]
-        else { return false }
-        let checked = try SharedIntentLedger.authorize(
-            [wire], resolution: alone, pending: pending, account: account, observation: observation,
-            now: now, in: tx)
-        return checked.refusals == [wire.id: .projectRevoked]
+        for op in edits {
+            guard let wire = OutboxBatchPlanner.wireOp(op, deviceID: op.device), wire.device == op.device,
+                let intent = stored.intents[op.id.rawValue], intent.entity == ScopeEntity(wire),
+                intent.projectID == project, intent.ownerID == owner, intent.origin == .shared,
+                let revokedAt = intent.revokedAt, intent.recordedAt > 0,
+                revokedAt >= intent.recordedAt, revokedAt <= observation.observedAt,
+                try evidence.confirmedValue(of: intent.entity, field: TaskField.projectID.rawValue) == .string(project),
+                try evidence.isConfirmed(intent.entity)
+            else { return false }
+            let alone = try EncryptedScopeResolver.resolve([wire], owner: account.user, evidence: evidence)
+            guard alone.isResolved, alone.decision(for: wire) == .shared,
+                alone.sharedProjects(for: intent.entity) == [project]
+            else { return false }
+            let checked = try SharedIntentLedger.authorize(
+                [wire], resolution: alone, pending: pending, account: account, observation: observation,
+                now: now, in: tx)
+            guard checked.refusals == [wire.id: .projectRevoked] else { return false }
+        }
+        return true
     }
 
     /// Removes the ticket's op, records its command cancelled once empty and puts the

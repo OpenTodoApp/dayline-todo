@@ -388,7 +388,8 @@ struct RevokedSharedTextDiscardTests {
                         FieldRegister(entity: other, field: register.field, value: value, ts: 1, device: "d"))
                 }
                 try tx.upsertTask(
-                    TaskItem(id: "u", title: editedTitle, projectID: "second", createdAt: Date(timeIntervalSince1970: 1)))
+                    TaskItem(
+                        id: "u", title: editedTitle, projectID: "second", createdAt: Date(timeIntervalSince1970: 1)))
             }
             let first = try await enqueue("first", .string(editedTitle), in: store)
             let second = try await enqueue("second", entity: other, .string(editedTitle), command: "other", in: store)
@@ -419,6 +420,54 @@ struct RevokedSharedTextDiscardTests {
                 #expect(try await discard(fresh, store: store))
                 #expect(await pending(store).isEmpty)
             }
+        }
+    }
+
+    @Test("A note can be discarded before a separately revoked title. A replan invalidates the first review")
+    func noteBeforeTitle() async throws {
+        let store = try await makeStore()
+        let note = try await enqueue("notes", field: "description", .string(editedNotes), command: "note", in: store)
+        let title = try await enqueue("title", .string(editedTitle), in: store)
+        try await record([note, title], store: store)
+        let request = try await plan([note, title], in: store)
+        try await observe(viewers, at: downgraded, store: store)
+        let original = try #require(try await prepare(request, store: store))
+        #expect(!original.isTitle)
+
+        // Only the other field's attempt count changes. The row, registers and ledger do not.
+        _ = try await plan([title], in: store)
+        #expect(try await !discard(original, store: store))
+        #expect(await pending(store) == [note, title])
+        let fresh = try #require(try await prepare(request, store: store))
+        #expect(try await discard(fresh, store: store))
+        #expect(await pending(store) == [title])
+        #expect(try await intents(store).map(\.opID) == [title.rawValue])
+        #expect(await store.task("t")?.title == editedTitle)
+        #expect(await store.task("t")?.notes == confirmedNotes)
+    }
+
+    @Test("A second field needs its own revoked intent and a separate single-field command")
+    func invalidCompanion() async throws {
+        for scenario in ["missing", "same field", "third edit", "other command op", "different value"] {
+            let store = try await makeStore()
+            let title = try await enqueue("title", .string(editedTitle), in: store)
+            let other = try await enqueue(
+                "other", field: scenario == "same field" ? "title" : "description",
+                .string(scenario == "different value" ? "Other" : scenario == "same field" ? editedTitle : editedNotes),
+                command: "separate", in: store)
+            try await record(scenario == "missing" ? [title] : [title, other], store: store)
+            _ = try await plan([title, other], in: store)
+            try await observe(viewers, at: downgraded, store: store)
+            if scenario == "third edit" {
+                try await enqueue("third", .string("Correction"), command: "third", in: store)
+            } else if scenario == "other command op" {
+                try await enqueue(
+                    "extra", entity: .label("l"), field: "name", .string("L"), command: "separate", in: store)
+            }
+            let request = try await plan([title], in: store)
+            #expect(try await prepare(request, store: store) == nil, "\(scenario)")
+            #expect(await pending(store).contains(title))
+            #expect(await pending(store).contains(other))
         }
     }
 

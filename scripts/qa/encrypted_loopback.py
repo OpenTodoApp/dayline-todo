@@ -128,13 +128,16 @@ def session(base):
     return create
 
 
-def provision(owner, create, setup, password):
+def provision(owner, create, setup, password, restore=False):
     owner("auth/register", {
         "email": "owner@example.test", "name": "Project Owner",
         "password": secrets.token_urlsafe(32), "setupToken": setup,
     })
     project = owner("projects", {"name": "Synthetic shared project"})["id"]
-    task = owner("tasks", {"title": "Shared original", "project_id": project})["id"]
+    original = {"title": "Shared original", "project_id": project}
+    if restore:
+        original["description"] = "Original shared note"
+    task = owner("tasks", original)["id"]
     tree = owner("tasks", {"title": "Shared parent", "project_id": project})["id"]
     child = owner("tasks", {"title": "Shared child", "project_id": project, "parent_id": tree})["id"]
     invite = owner(f"projects/{project}/invites", {
@@ -295,7 +298,7 @@ def run(binary, folder, skip_build, node, playwright=None, restore=False):
         fixture = folder / "fixture.json"
         password = secrets.token_urlsafe(32)
         owner, member = session(base), session(base)
-        account = provision(owner, member, setup, password)
+        account = provision(owner, member, setup, password, restore)
         if restore:
             archive = backup(base, account["ownerToken"], folder)
             # This project and its invitation will disappear with the restore.
@@ -345,7 +348,7 @@ def run(binary, folder, skip_build, node, playwright=None, restore=False):
         if not result.is_file() or result.read_bytes() != b"passed":
             raise RuntimeError("The Swift test did not complete the two-client round trip")
         if restore:
-            print("Local backup restore, revoked shared edit and encrypted personal replay passed.")
+            print("Local backup restore, separate shared edit reviews and encrypted personal replay passed.")
         else:
             if web:
                 check_browser_reply(node, folder, web)
