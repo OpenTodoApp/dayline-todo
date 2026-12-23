@@ -249,6 +249,34 @@ struct EncryptedAccountSessionTests {
         }
     }
 
+    @Test("A reminder queued before encryption keeps both edits and reports an unsupported change")
+    func previouslyQueuedReminder() async throws {
+        let (store, title) = try await plannedStore()
+        let reminder = SyncOp(
+            id: "op-reminder", entity: "reminder", entityId: "r1", field: "task_id",
+            value: .string("t1"), ts: 2, device: "d")
+        try await store.write { tx in
+            _ = try tx.insertPendingOp(
+                PendingOp(
+                    id: OpID(reminder.id), entity: .reminder("r1"), field: reminder.field,
+                    value: try JSONEncoder().encode(reminder.value), ts: reminder.ts,
+                    device: reminder.device, createdAt: Date()))
+            try tx.markOpsSent([OpID(reminder.id)])
+        }
+        let request = SyncRequest(device: "d", cursor: 9, ops: title.ops + [reminder])
+        let pending = try await store.pendingOps(.all, limit: nil)
+        let (_, gate) = try openSession(store)
+        try await #require(gate.unlocking).unlock(recovery)
+        for _ in 0..<2 {
+            await #expect(throws: EncryptedExchange.Failure.unsupportedWrite) {
+                _ = try await gate.exchange(request)
+            }
+            #expect(gate.currentStatus == .transferPaused(.unsupportedWrite))
+            #expect(try await store.pendingOps(.all, limit: nil) == pending)
+            #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+        }
+    }
+
     @Test("An unconfirmed change pauses transfer without locking or sending, then a valid retry clears it")
     func pausedTransfer() async throws {
         let (store, request) = try await plannedStore()

@@ -5,7 +5,8 @@
 No push: reminders and team notifications come from synced data and are refreshed in the background.
 Apple Watch shows Today, Inbox, the next seven days and up to three favorite projects. You can add and complete tasks. Edit them on your phone.
 Completing or skipping a repeating task needs a connection.
-Unlock encrypted accounts in each new session. Widgets, Share, Siri, Spotlight, Apple Watch and notifications withhold their content. Use the web app for personal repeat rules, completing or skipping repeats, reminders, new comments and synced settings.
+Unlock encrypted accounts in each new session. Widgets, Share, Siri, Spotlight, Apple Watch and notifications withhold their content. Use the web app for new repeat rules, completing or skipping repeats, reminders, new comments and synced settings.
+An older unsent change can pause an encrypted account. Keep a copy of your edits before signing out. Signing out removes unsent changes.
 Local http servers: only addresses on your own network (localhost, .local, private IP ranges).
 Apple Watch at the largest text sizes: only a word wider than a whole line is split with a hyphen; shorter words stay whole.
 Going back to an earlier build: if it says your tasks were saved by a newer version of Dayline, install the newest build again.
