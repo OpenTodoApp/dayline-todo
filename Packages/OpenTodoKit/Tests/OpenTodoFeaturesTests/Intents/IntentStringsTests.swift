@@ -102,6 +102,9 @@ struct IntentStringsTests {
             "Added “%@” to the Inbox in the “%@” account.", "Added “%@” to the Inbox in the “%@” account for %@.",
             // Issue #81: an encrypted account's answer.
             "Task added.",
+            // Issue #60: the question which Inbox is meant, and why nothing was added.
+            "Which Inbox should the task go to?", "The account open in Dayline", "No task was added.",
+            "The task needs a destination. Set Default for New Tasks in Combined Lists, or pick a project.",
         ] {
             #expect(keys.contains(key), "\(key) is used by the intent")
         }
@@ -142,6 +145,8 @@ struct IntentStringsTests {
             "Packages/OpenTodoKit/Sources/OpenTodoFeatures/Intents/EncryptedIntentSession.swift",
             "Packages/OpenTodoKit/Sources/OpenTodoFeatures/Intents/TaskChoicePage.swift",
             "Packages/OpenTodoKit/Sources/OpenTodoFeatures/Intents/IntentAccountName.swift",
+            "Packages/OpenTodoKit/Sources/OpenTodoFeatures/Intents/IntentCapture.swift",
+            "Packages/OpenTodoKit/Sources/OpenTodoFeatures/SignIn/AccountSession+IntentCapture.swift",
         ] {
             let code = Self.code(Self.source(path))
             #expect(!code.isEmpty, "\(path) is readable")
