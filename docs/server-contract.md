@@ -94,6 +94,13 @@ The website's developer page still says the OpenAPI file is served "from the nex
 
 **Decided:** **v1.15.0** is the tested baseline. The floor stays **1.6.0** (lead).
 
+**Version visibility in 1.25.1.** The server [returns an empty version to
+anonymous callers](https://github.com/OpenTodoApp/OpenTodo/blob/v1.25.1/internal/httpapi/health_test.go).
+Initial discovery stays anonymous. Before acting on an encrypted series, the
+verified account session requests health with its own credentials. If the
+server still gives no usable version, the action stops before modifying the
+series.
+
 **When Dayline checks (#31).** Sign-in probes the server. Each live account also checks `GET /api/v1/health` before its first sync exchange, after the network returns or a run loses contact, and before replaying data after a server restore. A missing health route or a version below 1.6.0 pauses sync. An unversioned build such as `dev` can still sync. After updating the server, choose Retry or Sync Now. See [sync triggers](architecture.md#sync-triggers-and-background-sync-issue-156) for the failure and recovery rules.
 
 **Checked against v1.20.0 (issue #25, 2026-12-14):** both stay as they are. The comparison found nothing the client needs that a server from 1.6.0 on lacks, and the later local checks cover only part of the compatibility matrix. Dayline still reports 1.20.0 as "newer than tested". Updating the tested version would leave the minimum unchanged ([OpenTodo 1.20.0 compatibility check](#opentodo-1200-compatibility-check-issue-25), "Result").

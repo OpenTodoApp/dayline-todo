@@ -231,7 +231,7 @@ actor EncryptedSessionTransport: MembershipAwareTransport, OccurrenceSession {
     private func requireServer(_ minimum: ServerVersion) async throws {
         let reported: String?
         do {
-            reported = try await client.health().version
+            reported = try await client.health(authenticated: true).version
         } catch is OpenTodoRefusal {
             // A refusal of the health route is none of the request that waits for it.
             throw Failure.unverified

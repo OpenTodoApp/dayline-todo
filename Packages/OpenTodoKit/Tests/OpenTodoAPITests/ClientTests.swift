@@ -40,6 +40,16 @@ struct ClientCredentialTests {
         #expect(request.headers["cf-access-token"] == testAccessJWT.exposedValue)
     }
 
+    @Test("Version checks in an open session can see the version hidden from anonymous probes")
+    func signedInHealth() async throws {
+        let transport = StubTransport([Reply.json(200, #"{"status":"ok","version":"1.25.1"}"#)])
+        let health = try await makeClient(transport).health(authenticated: true)
+        #expect(health.version == "1.25.1")
+        let request = try #require(transport.requests.first)
+        #expect(request.url.absoluteString == "https://opentodo.example.com/api/v1/health")
+        #expect(request.headers["authorization"] == "Bearer \(testToken.exposedValue)")
+    }
+
     @Test("Redirect to another host: not followed, nothing sent there, contract error")
     func redirectToOtherHost() async throws {
         let transport = StubTransport(always: Reply.redirect(to: "https://elsewhere.example.net/api/v1/tasks"))
