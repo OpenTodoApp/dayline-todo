@@ -67,10 +67,16 @@ Shares and widget actions can wait as plain text when the app learns that the ac
 - **While the account is unlocked**, its intake lists them (`ExtensionCommandIntake.earlierSaves`) and Settings → Account & Server shows them. Nothing is listed while the account is locked, not verified or paused. A lock or a switch clears the list, also in windows that are open.
 - **A share** is offered one at a time, oldest first, with its title and notes to edit. *Save to Inbox* stores it in the encrypted database directly from memory (`addEarlierShare`). The edited text is never written back to the shared folder. The view has no Copy Text. If the workspace it was saved to is gone, the user has to pick another Inbox of the same account.
 - **A widget action** is never applied. The list shows the task's title, what was tapped and when, and whether the task is open or completed now. The task may have changed on another device since, so the user changes it in the app and then clears the list.
+- **A share whose task was already added** can still be offered, for example when the app could not note it at the time, or when the task arrives with the first sync of a new sign-in. *Save to Inbox* then changes nothing in the account, and what happens to the entry depends on the task as it is now:
+  - The text was not edited, or the task has the edited text already: only the file goes.
+  - The task has another text, or another Inbox was picked: Settings says that the changes weren't saved and that the task itself can be edited (`changesNotSaved`).
+  - The task was deleted since: Settings says so, also without an edit (`deletedSince`). It is not restored, and no second task is made.
+
+  In the last two cases the entry and the edited text stay on screen until the user discards them. A lock, a switch or quitting the app drops the edited text, which is held in memory only.
 - **Discard…** deletes exactly the entries that were shown, after a question. It changes no task.
 - **Sign-out** counts them like before.
 
-Right before a write the app checks again that the account is open and unlocked, that it hasn't signed out, and that the file still holds the entry that was shown. Anything that fails leaves the entry where it is. The task keeps the ID from the share sheet. An entry the account took in before is recognised by the ledger, the task or the command, and then only its file goes. A deleted task stays deleted. An account that has never synced on this device can't rule out a duplicate, so it adds nothing yet.
+Right before a write the app checks again that the account is open and unlocked, that it hasn't signed out, and that the file still holds the entry that was shown. Anything that fails leaves the entry where it is. The task keeps the ID from the share sheet. An entry the account took in before is recognised by the ledger, the task or the command, and then only its file goes, also while it is on screen. It stays if the user edited it, is saving it or has not answered a message about it (`ShareReview.letGo(of:)`). A deleted task stays deleted. An account that has never synced on this device can't rule out a duplicate, so it adds nothing yet.
 
 ## When something goes wrong
 
@@ -118,11 +124,11 @@ The app also checks extension saves again under the folder lock. An additional s
 | `SealedShareFolderTests` | folder: no readable text, retry, stale address, failed and interrupted writes, damaged files, counting, sign-out, size limit |
 | `ShareModelTests` | sheet: save, retry, account or address changed meanwhile, copy fallback |
 | `SealedShareIntakeTests` | intake: order, lock before and during a pass, duplicates with and without the ledger, failed writes, other accounts, lost key |
-| `EarlierSavesTests`, `EarlierSavesSessionTests` | Saved before the encryption: nothing goes in by itself, adding and discarding, a lock before and during both, a restart, a switch, another server, a missing workspace, changed files, failed writes, entries taken in before. The session tests start with an ordinary account and turn on its encryption. |
+| `EarlierSavesTests`, `EarlierSavesSessionTests` | Saved before the encryption: nothing goes in by itself, adding and discarding, a lock before and during both, a restart, a switch, another server, a missing workspace, changed files, failed writes, entries taken in before. An edit to a share whose task is already there, was deleted since or is stored at the same moment is never reported as added and never vanishes. The session tests start with an ordinary account and turn on its encryption. |
 | `SharedContainerEarlierSavesTests` | folder: looking changes no file, only the very entry is discarded |
 | `EncryptedShareInboxTests` | session with real database files: address only after an unlock, restart, server switch, sign-out, Keychain errors. Every file is searched for the shared text. |
 | `SignOutRecountTests` | Confirm a question after more changes, unreadable counts, another save or a switch to another account. |
-| `LiveDeletedShareTests` | Retry after a ledger failure, deletion, a forgotten command or a purge, with the same IDs in another account. Also when the account was encrypted in between and the user adds the old share. |
+| `LiveDeletedShareTests` | Retry after a ledger failure, deletion, a forgotten command or a purge, with the same IDs in another account. Also when the account was encrypted in between and the user adds the old share, and when its task arrives with the first sync only after the share was offered. |
 | `ShareCaptureTests`, `ShareTargetsTests`, `WidgetWithheldTests` | An open or inactive account turns out to be encrypted while its database hangs or fails, at a launch and during a publication. The same for a single account without a choice, with its list still being published. A stale choice or an open sheet saves nothing, and the other account keeps its list and destinations. |
 | `ShareReviewTests` | Show only the count for a sealed share and clear it when the session closes. |
 | `EncryptionTests`, `CredentialStoreTests` | the size limit against the real encryption in both formats, and the protection of the new Keychain item |
@@ -136,7 +142,7 @@ waiting in that last case. Tests used a substitute for the device Keychain.
 
 - The real Keychain, a locked device, the share sheet on iPhone, iPad and Mac, and VoiceOver.
 - The translations of the new strings, by native speakers.
-- The list of earlier saves in Settings on a device, with VoiceOver and at the largest text size. A signed build has no simple way to leave such an entry behind, because the app takes the queue in at launch.
+- The list of earlier saves in Settings, with its messages, on a device, with VoiceOver and at the largest text size. A signed build has no simple way to leave such an entry behind, because the app takes the queue in at launch.
 
 ## Checking a signed build
 

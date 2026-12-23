@@ -54,6 +54,18 @@ public final class ShareReview {
         }
     }
 
+    /// The intake found that `command` was taken in before and wants to remove it
+    /// (``ExtensionCommandIntake``). An entry the user has not touched goes, and its editor with it,
+    /// in one step, so nothing can be typed into it any more.
+    /// - Returns: `false` while something of the user would vanish with it: text they changed, a
+    ///   save that is still running, or a message they have not answered.
+    public func letGo(of command: ExtensionCommand) -> Bool {
+        guard let editor, editor.isEarlier, editor.command == command else { return true }
+        guard !editor.saving, !editor.isEdited, editor.earlierResult?.needsAttention != true else { return false }
+        self.editor = nil
+        return true
+    }
+
     /// All windows edit the same in-memory copy. A refresh for the same command
     /// leaves unsaved edits alone. Each new command gets a separate editor.
     ///
@@ -76,10 +88,17 @@ public final class ShareReview {
         public var notes: String
         public var saving = false
         public var failed = false
+        /// What the last attempt to add a share from before the encryption came to.
+        public var earlierResult: EarlierShareResult?
         /// Empty when the share keeps its destination.
         public private(set) var places: [Place] = []
         /// The picked one of ``places``.
         public var place: ExtensionCommand.Destination?
+        /// The user changed something that is stored nowhere yet.
+        var isEdited: Bool {
+            guard case let .create(_, title, notes) = command.action else { return false }
+            return self.title != title || self.notes != notes ?? "" || place != nil
+        }
         /// The text can be saved once an Inbox is picked.
         public var needsPlace: Bool { !places.isEmpty && place == nil }
         /// The text as edited, with the limit of the account it goes to.

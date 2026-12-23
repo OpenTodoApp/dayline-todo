@@ -56,11 +56,30 @@ struct EarlierSavesTests {
     }
 
     private func intake(
-        _ repository: any Repository, after previous: ExtensionCommandIntake? = nil
+        _ repository: any Repository, after previous: ExtensionCommandIntake? = nil, review: ShareReview? = nil
     ) -> ExtensionCommandIntake {
         ExtensionCommandIntake(
             container: container, accountID: account, repository: repository, ledgerFile: ledger,
-            sealedShares: lock.reader, after: previous, now: { now })
+            sealedShares: lock.reader, after: previous, letGo: { review?.letGo(of: $0) ?? true }, now: { now })
+    }
+
+    /// One pass and what Settings shows after it, as the app does it.
+    @discardableResult
+    private func takeIn(_ intake: ExtensionCommandIntake, showing review: ShareReview) async -> ExtensionIntakeReport {
+        let report = await intake.takeIn()
+        review.show(nil, sealedReport: report, earlier: await intake.earlierSaves)
+        return report
+    }
+
+    /// The account has the task of `share` already, for example since its first sync on this device,
+    /// and nothing here knows the command that made it.
+    @discardableResult
+    private func store(
+        _ share: ExtensionCommand, as title: String, in base: FixtureRepository, id: CommandID = .generate()
+    ) async throws -> TaskItem {
+        let task = TaskItem(id: share.taskID, title: title, createdAt: share.issuedAt)
+        try await base.perform(.create(id: id, task: task))
+        return task
     }
 
     /// What the extensions left while the account counted as an ordinary one.
@@ -198,7 +217,8 @@ struct EarlierSavesTests {
         #expect(try files(holding: "Original").isEmpty)
 
         // A second window, a restart, and the same file once more.
-        #expect(await intake.addEarlierShare(share, with: draft("Twice")) == .alreadyAdded)
+        #expect(await intake.addEarlierShare(share, with: draft("Edited", notes: "New")) == .alreadyAdded)
+        #expect(await intake.addEarlierShare(share, with: draft("Twice")) == .changesNotSaved)
         try container.enqueue(share)
         let later = self.intake(base)
         #expect(await later.takeIn().alreadyTakenIn == [share.id])
@@ -357,6 +377,166 @@ struct EarlierSavesTests {
         #expect(try await base.currentTask(share.taskID)?.isDeleted != false, "Deleted since, and it stays so")
     }
 
+    @Test("Already there with another text: edits are not stored, not lost unseen, and make no second task")
+    func editedButTakenInBefore() async throws {
+        defer { cleanUp() }
+        let share = try queueShare("Original", notes: "Notes")
+        let base = repository()
+        let review = ShareReview()
+        let intake = intake(base, review: review)
+        await takeIn(intake, showing: review)
+        let editor = try #require(review.editor)
+        editor.title = "Edited"
+        try await store(share, as: "Changed in the web app", in: base)
+        let stored = try await base.currentTask(share.taskID)
+
+        // The app becomes active again while the user is typing.
+        #expect(await takeIn(intake, showing: review) == ExtensionIntakeReport())
+        try #require(review.editor === editor)
+        #expect(await intake.addEarlierShare(share, with: editor.draft) == .changesNotSaved)
+        editor.earlierResult = .changesNotSaved
+        #expect(await takeIn(intake, showing: review) == ExtensionIntakeReport())
+        #expect(review.editor === editor)
+        #expect(editor.title == "Edited")
+        #expect(try await base.currentTask(share.taskID) == stored)
+        #expect(await base.inboxSnapshot().map(\.id) == [share.taskID])
+        #expect(container.queuedCommands() == [share], "Unchanged, until the user discards it")
+        #expect(try files(holding: "Edited").isEmpty)
+
+        #expect(await intake.discardEarlierSaves([share]))
+        await takeIn(intake, showing: review)
+        #expect(review.editor == nil)
+        #expect(try await base.currentTask(share.taskID) == stored)
+        #expect(container.queuedCommands().isEmpty)
+    }
+
+    @Test("Already there: an entry with nothing new in it goes, and its task stays as it is")
+    func uneditedAndTakenInBefore() async throws {
+        defer { cleanUp() }
+        let base = repository()
+        let review = ShareReview()
+        let intake = intake(base, review: review)
+        // Saved as it was, and with an edit that the task has as well.
+        for title in ["Original", "Edited"] {
+            let share = try queueShare("Original")
+            await takeIn(intake, showing: review)
+            try #require(review.editor?.command == share)
+            let stored = try await store(share, as: "Edited", in: base)
+            #expect(await intake.addEarlierShare(share, with: draft(title)) == .alreadyAdded)
+            #expect(try await base.currentTask(share.taskID)?.title == stored.title)
+            #expect(container.queuedCommands().isEmpty)
+        }
+        // On screen, but not touched: the next pass removes it.
+        let share = try queueShare("Original")
+        await takeIn(intake, showing: review)
+        try #require(review.editor?.command == share)
+        try await store(share, as: "Edited", in: base)
+        #expect(await takeIn(intake, showing: review).alreadyTakenIn == [share.id])
+        #expect(review.editor == nil)
+        #expect(container.queuedCommands().isEmpty)
+    }
+
+    @Test("Deleted since: saving says so, also without an edit, and the task stays deleted", arguments: [true, false])
+    func deletedSince(isEdited: Bool) async throws {
+        defer { cleanUp() }
+        let share = try queueShare("Original")
+        let base = repository()
+        let review = ShareReview()
+        let intake = intake(base, review: review)
+        await takeIn(intake, showing: review)
+        let editor = try #require(review.editor)
+        if isEdited { editor.title = "Edited" }
+        // The command is still known, so the pass after the answer could remove the entry.
+        try await base.perform(.delete(store(share, as: "Original", in: base, id: share.id)))
+
+        #expect(await intake.addEarlierShare(share, with: editor.draft) == .deletedSince)
+        editor.earlierResult = .deletedSince
+        #expect(await takeIn(intake, showing: review) == ExtensionIntakeReport())
+        #expect(review.editor === editor, "Until the user has read it")
+        #expect(try await base.currentTask(share.taskID) == nil)
+        #expect(await base.inboxSnapshot().isEmpty)
+        #expect(container.queuedCommands() == [share])
+
+        // After a lock nothing of the edit is left, and the entry goes by itself.
+        review.show(nil)
+        #expect(await takeIn(self.intake(base, review: review), showing: review).alreadyTakenIn == [share.id])
+        #expect(review.editor == nil)
+        #expect(try await base.currentTask(share.taskID) == nil)
+        #expect(container.queuedCommands().isEmpty)
+    }
+
+    @Test("Stored by someone else right before the write: the edit is not reported as added", arguments: [true, false])
+    func collision(sameCommand: Bool) async throws {
+        defer { cleanUp() }
+        let share = try queueShare("Original")
+        let base = repository()
+        let colliding = FailingWritesRepository(
+            base: base,
+            beforeWrite: { command in
+                let task = TaskItem(id: share.taskID, title: "Original", createdAt: now)
+                _ = try? await base.perform(.create(id: sameCommand ? command.id : "other", task: task))
+            }, fails: { _ in false })
+        let intake = intake(colliding)
+        await intake.takeIn()
+        #expect(await intake.addEarlierShare(share, with: draft("Edited")) == .changesNotSaved)
+        #expect(await base.inboxSnapshot().map(\.title) == ["Original"])
+        #expect(container.queuedCommands() == [share])
+        #expect(await intake.takenInCommandIDs.isEmpty)
+    }
+
+    @Test("Locked, closed or unreadable while the earlier task is looked up: nothing is said or removed")
+    func unknownWhetherTakenInBefore() async throws {
+        defer { cleanUp() }
+        let share = try queueShare("Original")
+        let base = repository()
+        let lock = lock
+        let reads = Mutex<[@MainActor @Sendable () -> Void]>([])
+        let watched = FailingWritesRepository(
+            base: base,
+            afterRead: { _ in
+                if let next = reads.withLock({ $0.isEmpty ? nil : $0.removeFirst() }) { await next() }
+            }, fails: { _ in false })
+        let locking = intake(watched)
+        let closing = intake(watched)
+        let unreadable = Mutex(false)
+        let failing = intake(
+            FailingWritesRepository(
+                base: base, afterRead: { _ in unreadable.withLock { $0 = true } },
+                failsRead: { _ in unreadable.withLock { $0 } }, fails: { _ in false }))
+        for intake in [locking, closing, failing] { await intake.takeIn() }
+        unreadable.withLock { $0 = false }
+        try await store(share, as: "Changed", in: base)
+
+        // The first read finds the task, the second one asks what it says.
+        reads.withLock { $0 = [{}, { lock.lock() }] }
+        #expect(await locking.addEarlierShare(share, with: draft("Edited")) == .kept)
+        lock.isUnlocked = true
+        reads.withLock { $0 = [{}, { closing.close() }] }
+        #expect(await closing.addEarlierShare(share, with: draft("Edited")) == .kept)
+        #expect(await failing.addEarlierShare(share, with: draft("Edited")) == .kept)
+        #expect(try await base.currentTask(share.taskID)?.title == "Changed")
+        #expect(container.queuedCommands() == [share])
+    }
+
+    @Test("Already there, and another Inbox was picked: the task is not moved, and the user learns that")
+    func pickedButTakenInBefore() async throws {
+        defer { cleanUp() }
+        let share = try queueShare("Lost", in: "ws-gone")
+        let base = repository(workspaces: [personal, work])
+        let review = ShareReview()
+        let intake = intake(base, review: review)
+        await takeIn(intake, showing: review)
+        let editor = try #require(review.editor)
+        editor.place = ExtensionCommand.Destination(workspaceID: work.id)
+        try await store(share, as: "Lost", in: base)
+        #expect(await takeIn(intake, showing: review) == ExtensionIntakeReport())
+        try #require(review.editor === editor)
+        #expect(
+            await intake.addEarlierShare(share, with: editor.draft, destination: editor.place) == .changesNotSaved)
+        #expect(try await base.currentTask(share.taskID)?.workspaceID == nil)
+        #expect(container.queuedCommands() == [share])
+    }
+
     // MARK: - Discarding
 
     @Test("Discarding deletes exactly the entries the user saw, and changes no task")
@@ -447,7 +627,8 @@ struct EarlierSavesTests {
         #expect(review.earlierShareCount == 0)
         #expect(review.earlierWidgetChanges.isEmpty)
         review.show(share)
-        #expect(review.editor?.isEarlier == false)
+        #expect(review.letGo(of: share))
+        #expect(review.editor?.isEarlier == false, "Not one of these")
         #expect(review.editor?.draft.maximumTextBytes == SyncValueSize.maximumBytes)
     }
 }

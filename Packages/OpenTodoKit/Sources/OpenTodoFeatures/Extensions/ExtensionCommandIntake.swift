@@ -123,6 +123,8 @@ public actor ExtensionCommandIntake {
     private var previous: [ExtensionCommandIntake]
     /// For an account that is not open: whether a share may still be stored for it.
     private let whileClosed: (@MainActor @Sendable () -> Bool)?
+    /// Whether an earlier share that was taken in before may go, or the user is at it.
+    private let letGo: (@MainActor @Sendable (ExtensionCommand) -> Bool)?
     private var idleWaiters: [CheckedContinuation<Void, Never>] = []
     /// The earlier shares being stored for the user now (``addEarlierShare(_:with:destination:)``).
     private var adding: Set<CommandID> = []
@@ -145,10 +147,13 @@ public actor ExtensionCommandIntake {
     ///     first pass waits for too: it may be this account's.
     ///   - whileClosed: for an account that is not open: whether it still may be written to. The
     ///     intake then takes in only shares saved to a picked Inbox of `accountID`.
+    ///   - letGo: with `sealedShares`, asked before one of ``earlierSaves`` is removed because it was
+    ///     taken in before (``ShareReview/letGo(of:)``). `nil` removes it.
     public init(
         container: SharedContainer, accountID: String, repository: any Repository, ledgerFile: URL?,
         sealedShares: SealedShareReader? = nil, after previous: ExtensionCommandIntake? = nil,
         and other: ExtensionCommandIntake? = nil, whileClosed: (@MainActor @Sendable () -> Bool)? = nil,
+        letGo: (@MainActor @Sendable (ExtensionCommand) -> Bool)? = nil,
         now: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.container = container
@@ -158,6 +163,7 @@ public actor ExtensionCommandIntake {
         self.sealedShares = sealedShares
         self.previous = [previous, other].compactMap(\.self)
         self.whileClosed = whileClosed
+        self.letGo = letGo
         self.now = now
         var ledger = ExtensionCommandLedger()
         var hasReadLedger = true
@@ -440,7 +446,8 @@ public actor ExtensionCommandIntake {
     public private(set) var earlierSaves: EarlierSaves?
 
     /// Lists the account's own plain text entries and stores none of them. One that was taken in
-    /// before is known by its ID or its task, as in the plain queue, and only its file goes.
+    /// before is known by its ID or its task, as in the plain queue, and only its file goes. It stays
+    /// listed while the user is at it (``mayGo(_:)``).
     private func lookForEarlierSaves(
         with reader: SealedShareReader, into report: inout ExtensionIntakeReport
     ) async -> EarlierSaves? {
@@ -450,7 +457,7 @@ public actor ExtensionCommandIntake {
         var saves = EarlierSaves()
         do {
             for command in waiting {
-                if try await wasTakenIn(command) {
+                if try await wasTakenIn(command), await mayGo(command) {
                     guard mayWrite else { return nil }
                     settle(command)
                     report.alreadyTakenIn.append(command.id)
@@ -493,6 +500,15 @@ public actor ExtensionCommandIntake {
         }
     }
 
+    /// Whether an entry that was taken in before can be removed unseen. What the user changed in it
+    /// would vanish with it: ``addEarlierShare(_:with:destination:)`` tells them first.
+    private func mayGo(_ command: ExtensionCommand) async -> Bool {
+        // Their own save was stored and noted. Only the file could not be removed yet.
+        if ledger.contains(command.id) { return true }
+        if let letGo, mayWrite, !(await letGo(command)) { return false }
+        return !adding.contains(command.id)
+    }
+
     /// Notes `command` as taken in, then removes its file, as after every other one.
     private func settle(_ command: ExtensionCommand) {
         ledger.record(command.id, at: now())
@@ -506,6 +522,9 @@ public actor ExtensionCommandIntake {
     /// task keeps the ID the share sheet gave it, so it can't be made twice. Whatever fails leaves
     /// the entry as it is. An account that never synced on this device can't tell whether the
     /// server has the task, so nothing is stored for it yet.
+    ///
+    /// The share may have been taken in before without a note of it, which shows only now. Its task
+    /// is then neither changed nor restored, and the entry goes only when the user loses nothing.
     /// - Parameter destination: the Inbox the user picked instead of one that is gone; one of
     ///   ``EarlierSaves/workspaces``.
     public func addEarlierShare(
@@ -513,7 +532,7 @@ public actor ExtensionCommandIntake {
     ) async -> EarlierShareResult {
         guard let sealedShares, let earlierSaves, earlierSaves.shares.first == original,
             Self.isOffered(destination, among: earlierSaves.workspaces), readLedgerIfNeeded(),
-            case let .create(taskID, _, _) = original.action, draft.taskDraft.canSave,
+            case let .create(taskID, title, notes) = original.action, draft.taskDraft.canSave,
             adding.insert(original.id).inserted
         else { return .kept }
         defer {
@@ -528,17 +547,39 @@ public actor ExtensionCommandIntake {
         var command = original
         command.action = .create(taskID: taskID, title: task.trimmedTitle, notes: task.notes)
         if let destination { command.destination = destination }
+        let isStored: Bool
         switch await perform(command, queuedAs: original) {
-        case .stored:
+        case .stored: isStored = true
+        case .nothingToDo: isStored = false
+        // Also a refusal: only the user throws the text away.
+        case .needsEditing, .needsDestination, .partiallyStored, .refused, .notStored: return .kept
+        }
+        // The write alone doesn't tell: the repository answers a command it holds already as if it
+        // had stored it now.
+        let found: TaskItem?
+        do {
+            guard await sealedShares.isUnlocked(repository), mayWrite else { throw CancellationError() }
+            found = try await repository.currentTask(taskID)
+            guard await sealedShares.isUnlocked(repository), mayWrite else { throw CancellationError() }
+        } catch {
+            // Locked or closed meanwhile, or unreadable: only a write that happened counts.
+            guard isStored else { return .kept }
             settle(original)
             return .added
-        case .nothingToDo:
-            settle(original)
-            return .alreadyAdded
-        // Also a refusal: only the user throws the text away.
-        case .needsEditing, .needsDestination, .partiallyStored, .refused, .notStored:
-            return .kept
         }
+        guard let found, !found.isDeleted else { return .deletedSince }
+        let entered = Self.text(draft.title, draft.notes)
+        let isEdited = entered != Self.text(title, notes) || destination != nil
+        let isThere = entered == Self.text(found.title, found.notes) && (isStored || destination == nil)
+        guard !isEdited || isThere else { return .changesNotSaved }
+        settle(original)
+        return isStored ? .added : .alreadyAdded
+    }
+
+    /// A shared title and its notes as a task has them, to compare.
+    private static func text(_ title: String, _ notes: String?) -> [String] {
+        let task = SharedTaskDraft(title: title, notes: notes).taskDraft
+        return [task.trimmedTitle, task.notes ?? ""]
     }
 
     /// The user confirmed that `commands`, all of them from ``earlierSaves``, are to be deleted.

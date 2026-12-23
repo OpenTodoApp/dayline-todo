@@ -2807,6 +2807,309 @@
         }
       }
     },
+    "This task was already added, so your changes weren’t saved. Edit the task itself, then discard this copy.": {
+      "comment": "Settings > Account & Server: the user edited a waiting shared task and saved it, but the task was already in the account with another text. \"This copy\" is the waiting entry; Discard… is the button below it.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سبقت إضافة هذه المهمة، لذلك لم تُحفظ تغييراتك. عدّل المهمة نفسها، ثم تجاهل هذه النسخة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Aufgabe wurde bereits übernommen, deshalb wurden deine Änderungen nicht gesichert. Bearbeite die Aufgabe selbst und verwirf dann diese Kopie."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This task was already added, so your changes weren’t saved. Edit the task itself, then discard this copy."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta tarea ya se había añadido, así que no se han guardado tus cambios. Edita la propia tarea y luego descarta esta copia."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette tâche a déjà été ajoutée, vos modifications n’ont donc pas été enregistrées. Modifiez la tâche elle-même, puis supprimez cette copie."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह कार्य पहले ही जोड़ा जा चुका था, इसलिए आपके बदलाव सहेजे नहीं गए। कार्य में ही बदलाव करें, फिर यह कॉपी हटाएँ।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa attività era già stata aggiunta, quindi le tue modifiche non sono state salvate. Modifica l’attività stessa, poi scarta questa copia."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このタスクはすでに追加されていたため、変更は保存されませんでした。タスク自体を編集してから、このコピーを破棄してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 할 일은 이미 추가되어 있어 변경 사항이 저장되지 않았습니다. 할 일 자체를 편집한 다음 이 사본을 폐기하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze taak was al toegevoegd, dus je wijzigingen zijn niet bewaard. Bewerk de taak zelf en gooi daarna deze kopie weg."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To zadanie zostało już wcześniej dodane, więc Twoje zmiany nie zostały zachowane. Edytuj samo zadanie, a potem odrzuć tę kopię."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta tarefa já tinha sido adicionada, por isso suas alterações não foram salvas. Edite a própria tarefa e depois descarte esta cópia."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эта задача уже была добавлена, поэтому ваши изменения не сохранены. Измените саму задачу, а затем удалите эту копию."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu görev zaten eklenmişti, bu yüzden değişiklikleriniz kaydedilmedi. Görevin kendisini düzenleyin, ardından bu kopyayı atın."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此任务之前已添加，因此你的更改未存储。请直接编辑该任务，然后丢弃此副本。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此任務先前已加入，因此你的更改未儲存。請直接編輯該任務，然後捨棄此副本。"
+          }
+        }
+      }
+    },
+    "This task was already added and has since been deleted. It stays deleted, and this text wasn’t saved. To keep the text, create a new task, then discard this copy.": {
+      "comment": "Settings > Account & Server: the user saved a waiting shared task whose task was added earlier and deleted since. Nothing was stored. \"This copy\" is the waiting entry; Discard… is the button below it.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سبقت إضافة هذه المهمة ثم حُذفت. ستبقى محذوفة، ولم يُحفظ هذا النص. للاحتفاظ بالنص، أنشئ مهمة جديدة، ثم تجاهل هذه النسخة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Aufgabe wurde bereits übernommen und seitdem gelöscht. Sie bleibt gelöscht, und dieser Text wurde nicht gesichert. Wenn du den Text behalten möchtest, erstelle eine neue Aufgabe und verwirf dann diese Kopie."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This task was already added and has since been deleted. It stays deleted, and this text wasn’t saved. To keep the text, create a new task, then discard this copy."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta tarea ya se había añadido y después se eliminó. Sigue eliminada y este texto no se ha guardado. Si quieres conservar el texto, crea una tarea nueva y luego descarta esta copia."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette tâche a déjà été ajoutée, puis supprimée. Elle reste supprimée et ce texte n’a pas été enregistré. Pour conserver le texte, créez une nouvelle tâche, puis supprimez cette copie."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह कार्य पहले ही जोड़ा गया था और बाद में हटा दिया गया। यह हटा हुआ ही रहेगा, और यह टेक्स्ट सहेजा नहीं गया। टेक्स्ट रखने के लिए नया कार्य बनाएँ, फिर यह कॉपी हटाएँ।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa attività era già stata aggiunta e poi è stata eliminata. Resta eliminata e questo testo non è stato salvato. Per conservare il testo, crea una nuova attività, poi scarta questa copia."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このタスクはすでに追加され、その後削除されました。削除されたままになり、このテキストは保存されませんでした。テキストを残すには、新しいタスクを作成してから、このコピーを破棄してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 할 일은 이미 추가된 후 삭제되었습니다. 삭제된 상태로 유지되며 이 텍스트는 저장되지 않았습니다. 텍스트를 보관하려면 새로운 할 일을 만든 다음 이 사본을 폐기하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze taak was al toegevoegd en is daarna verwijderd. De taak blijft verwijderd en deze tekst is niet bewaard. Wil je de tekst houden, maak dan een nieuwe taak en gooi daarna deze kopie weg."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To zadanie zostało już wcześniej dodane, a potem usunięte. Pozostanie usunięte, a ten tekst nie został zachowany. Aby zachować tekst, utwórz nowe zadanie, a potem odrzuć tę kopię."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta tarefa já tinha sido adicionada e depois foi apagada. Ela continua apagada, e este texto não foi salvo. Para manter o texto, crie uma nova tarefa e depois descarte esta cópia."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эта задача уже была добавлена, а затем удалена. Она останется удаленной, а этот текст не сохранен. Чтобы сохранить текст, создайте новую задачу, а затем удалите эту копию."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu görev zaten eklenmiş, sonra da silinmişti. Silinmiş olarak kalır ve bu metin kaydedilmedi. Metni saklamak için yeni bir görev oluşturun, ardından bu kopyayı atın."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此任务之前已添加，后来被删除。它将保持删除状态，此文本未存储。若要保留文本，请新建任务，然后丢弃此副本。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此任務先前已加入，後來被刪除。它會維持刪除狀態，此文字未儲存。若要保留文字，請新增任務，然後捨棄此副本。"
+          }
+        }
+      }
+    },
+    "Only this waiting copy is deleted. Your tasks stay as they are.": {
+      "comment": "Message below the question \"Discard this shared task?\" once Settings said that the task was already added.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تُحذف هذه النسخة المنتظرة فقط. وتبقى مهامك كما هي."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur diese wartende Kopie wird gelöscht. Deine Aufgaben bleiben, wie sie sind."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only this waiting copy is deleted. Your tasks stay as they are."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo se elimina esta copia en espera. Tus tareas se quedan como están."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seule cette copie en attente est supprimée. Vos tâches restent telles quelles."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सिर्फ़ प्रतीक्षा कर रही यह कॉपी हटेगी। आपके कार्य वैसे ही रहेंगे।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viene eliminata solo questa copia in attesa. Le tue attività restano come sono."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待機中のこのコピーだけが削除されます。タスクはそのまま残ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대기 중인 이 사본만 삭제됩니다. 할 일은 그대로 유지됩니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alleen deze wachtende kopie wordt verwijderd. Je taken blijven zoals ze zijn."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usunięta zostanie tylko ta oczekująca kopia. Twoje zadania pozostają bez zmian."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Só esta cópia em espera é apagada. Suas tarefas continuam como estão."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Будет удалена только эта ожидающая копия. Ваши задачи не изменятся."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnızca bekleyen bu kopya silinir. Görevleriniz olduğu gibi kalır."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只会删除这份等待处理的副本。你的任务保持不变。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只會刪除這份等待中的副本。你的任務維持不變。"
+          }
+        }
+      }
+    },
     "Couldn’t add the task. It’s still waiting on this device. Sync, then try again.": {
       "comment": "Settings > Account & Server: adding a waiting shared task failed and nothing was lost.",
       "localizations": {

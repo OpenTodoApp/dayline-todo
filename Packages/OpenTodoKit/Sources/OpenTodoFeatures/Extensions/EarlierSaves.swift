@@ -48,8 +48,18 @@ public struct EarlierSaves: Hashable, Sendable {
 public enum EarlierShareResult: Hashable, Sendable {
     /// Its task is in the account's database now: the app should sync.
     case added
-    /// It was taken in before. Nothing was written, also when its task was deleted since.
+    /// It was taken in before, and its task is still there. Nothing was written.
     case alreadyAdded
+    /// It was taken in before, and its task says something else than the user entered now. Nothing
+    /// of that was stored, and the entry still waits, so the text does not go unseen.
+    case changesNotSaved
+    /// It was taken in before, and its task was deleted since. The task stays deleted, and the entry
+    /// still waits until the user discards it.
+    case deletedSince
     /// Nothing was written, and it still waits.
     case kept
+
+    /// The entry was taken in before and still waits, for the user to read why saving it again did
+    /// nothing. Only they remove it now.
+    public var needsAttention: Bool { self == .changesNotSaved || self == .deletedSince }
 }

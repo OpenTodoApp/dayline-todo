@@ -294,7 +294,8 @@ final class AppExtensionLink {
         guard privacy.allowsWrites(for: account) || sealed?.accountID == account else { return }
         let next = ExtensionCommandIntake(
             container: container, accountID: account, repository: repository, ledgerFile: ledger,
-            sealedShares: sealed, after: lastIntake, and: shareCapture?.lastIntake)
+            sealedShares: sealed, after: lastIntake, and: shareCapture?.lastIntake,
+            letGo: { [shareReview] in shareReview.letGo(of: $0) })
         intake = next
         lastIntake = next
         isTakingInSealedShares = sealed != nil
@@ -383,17 +384,17 @@ final class AppExtensionLink {
 
     /// Adds a share that was saved before the account was encrypted, because the user asked for it
     /// (issue #81). The intake checks the account, its lock and the file again.
-    /// - Returns: `false` when nothing was stored and the share still waits.
     func addEarlierShare(
         _ original: ExtensionCommand, with draft: SharedTaskDraft, destination: ExtensionCommand.Destination? = nil
-    ) async -> Bool {
-        guard let intake, isTakingInSealedShares, followedAccount == original.accountID else { return false }
+    ) async -> EarlierShareResult {
+        guard let intake, isTakingInSealedShares, followedAccount == original.accountID else { return .kept }
         let result = await intake.addEarlierShare(original, with: draft, destination: destination)
-        if self.intake === intake {
+        // The user reads why first. Nothing in the list changed.
+        if self.intake === intake, !result.needsAttention {
             if result == .added { AppIntentBridge.shared.syncAfterWrite() }
             await takeIn()
         }
-        return result != .kept
+        return result
     }
 
     /// Deletes what was saved before the account was encrypted, after the user confirmed it.

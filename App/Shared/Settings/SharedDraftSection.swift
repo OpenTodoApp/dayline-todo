@@ -96,10 +96,15 @@ private struct SharedDraftEditor: View {
             Button {
                 resolve {
                     let link = AppExtensionLink.shared
-                    editor.failed =
-                        editor.isEarlier
-                        ? !(await link.addEarlierShare(editor.command, with: draft, destination: editor.place))
-                        : !(await link.reviseShare(editor.command, with: draft, destination: editor.place))
+                    if editor.isEarlier {
+                        editor.earlierResult = nil
+                        editor.earlierResult = await link.addEarlierShare(
+                            editor.command, with: draft, destination: editor.place)
+                    } else {
+                        let isRevised = await link.reviseShare(
+                            editor.command, with: draft, destination: editor.place)
+                        editor.failed = !isRevised
+                    }
                 }
             } label: {
                 Text("Save to Inbox", tableName: "Settings")
@@ -113,12 +118,22 @@ private struct SharedDraftEditor: View {
             if discardFailed {
                 Text("Couldn’t discard this. It’s still waiting on this device.", tableName: "Settings")
             } else if editor.failed {
-                if editor.isEarlier {
+                Text("Couldn’t update the shared task. Copy your edits before leaving.", tableName: "Settings")
+            } else {
+                switch editor.earlierResult {
+                case .kept:
                     Text(
                         "Couldn’t add the task. It’s still waiting on this device. Sync, then try again.",
                         tableName: "Settings")
-                } else {
-                    Text("Couldn’t update the shared task. Copy your edits before leaving.", tableName: "Settings")
+                case .changesNotSaved:
+                    Text(
+                        "This task was already added, so your changes weren’t saved. Edit the task itself, then discard this copy.",
+                        tableName: "Settings")
+                case .deletedSince:
+                    Text(
+                        "This task was already added and has since been deleted. It stays deleted, and this text wasn’t saved. To keep the text, create a new task, then discard this copy.",
+                        tableName: "Settings")
+                case .added, .alreadyAdded, nil: EmptyView()
                 }
             }
         }
@@ -164,7 +179,11 @@ private struct SharedDraftEditor: View {
                 Text("Cancel", tableName: "Servers")
             }
         } message: {
-            Text("It will be deleted from this device and can’t be restored.", tableName: "Settings")
+            if editor.earlierResult?.needsAttention == true {
+                Text("Only this waiting copy is deleted. Your tasks stay as they are.", tableName: "Settings")
+            } else {
+                Text("It will be deleted from this device and can’t be restored.", tableName: "Settings")
+            }
         }
     }
 

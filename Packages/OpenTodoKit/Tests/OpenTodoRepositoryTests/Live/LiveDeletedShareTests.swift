@@ -241,12 +241,70 @@ struct LiveDeletedShareTests {
         let last = intake()
         #expect(await last.takeIn() == ExtensionIntakeReport())
         try #require(await last.earlierSaves?.shares == [share])
-        let draft = SharedTaskDraft(title: "Read later", notes: nil)
-        #expect(await last.addEarlierShare(share, with: draft) == .alreadyAdded)
+        // Edited or not, the user learns that nothing was saved.
+        for notes in ["https://example.com/article", "New notes"] {
+            let draft = SharedTaskDraft(title: "Read later", notes: notes)
+            #expect(await last.addEarlierShare(share, with: draft) == .deletedSince)
+        }
+        #expect(device.container.queuedCommands() == [share])
+        #expect(await last.discardEarlierSaves([share]))
         await repository.flush()
         #expect(try await h.task(share.taskID) == deleted)
         #expect(h.server.sentOps.count == sent, "Nothing to send")
         #expect(device.container.queuedCommandIDs(for: account) == [])
+    }
+
+    @Test(
+        "Encrypted since, on a database that gets the task with its first sync: an edit never changes or repeats it",
+        arguments: StoreKind.allCases, [true, false])
+    func arrivedAfterTheOffer(kind: StoreKind, isDeleted: Bool) async throws {
+        let device = Device(.ordinary)
+        defer { device.cleanUp() }
+        let share = try device.share(for: account)
+        let h = try await open(kind, for: .sealed)
+        let reader = SealedShareReader(accountID: account, isUnlocked: { _ in true }, opener: { _ in { _ in nil } })
+        let intake = ExtensionCommandIntake(
+            container: device.container, accountID: account, repository: h.repository, ledgerFile: nil,
+            sealedShares: reader, now: { Fixtures.referenceDate })
+        await intake.takeIn()
+        try #require(await intake.earlierSaves?.shares == [share])
+        let draft = SharedTaskDraft(title: "Edited", notes: nil)
+        #expect(await intake.addEarlierShare(share, with: draft) == .kept, "Never synced")
+
+        // What the account's earlier sign-in on this device had sent.
+        h.server.seed(
+            TaskItem(
+                id: share.taskID, title: "Read later", deletedAt: isDeleted ? Fixtures.referenceDate : nil,
+                createdAt: Fixtures.referenceDate))
+        await h.repository.refresh()
+        let arrived = try #require(try await h.task(share.taskID))
+        try #require(arrived.isDeleted == isDeleted)
+        let sent = h.server.sentOps.count
+        #expect(await intake.addEarlierShare(share, with: draft) == (isDeleted ? .deletedSince : .changesNotSaved))
+        await h.repository.flush()
+        #expect(try await h.task(share.taskID) == arrived)
+        #expect(h.server.sentOps.count == sent, "Nothing to send")
+        #expect(device.container.queuedCommands() == [share])
+    }
+
+    @Test("Encrypted since, and never taken in: the edited text is what the account stores and sends")
+    func editedShare() async throws {
+        let device = Device(.ordinary)
+        defer { device.cleanUp() }
+        let share = try device.share(for: account)
+        let h = try await open(.sqlite, for: .ordinary)
+        await h.repository.refresh()
+        let reader = SealedShareReader(accountID: account, isUnlocked: { _ in true }, opener: { _ in { _ in nil } })
+        let intake = ExtensionCommandIntake(
+            container: device.container, accountID: account, repository: h.repository, ledgerFile: nil,
+            sealedShares: reader, now: { Fixtures.referenceDate })
+        await intake.takeIn()
+        let draft = SharedTaskDraft(title: "  Edited ", notes: "First\n\nSecond \n")
+        #expect(await intake.addEarlierShare(share, with: draft) == .added)
+        let task = try #require(try await h.repository.currentTask(share.taskID))
+        #expect(task.title == "Edited")
+        #expect(task.notes == "First\n\nSecond")
+        #expect(device.container.queuedCommands().isEmpty)
     }
     #endif
 }
