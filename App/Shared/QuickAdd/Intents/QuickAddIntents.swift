@@ -21,6 +21,10 @@ import OpenTodoRepository
 /// device did not just say or the shortcut did not already show: no project's or account's name
 /// ("Added “Buy milk” for Friday …", ``Destination/unnamedProject``), and the project picker
 /// offers no projects (``ProjectEntityQuery/suggestions(from:)``).
+///
+/// In an encrypted account (issue #81) it adds only while the session and the device are
+/// unlocked, and says "Task added.": the answer can stay on screen, in Siri's history or in
+/// the next action of the shortcut after the account is locked again.
 struct AddTaskIntent: AppIntent {
     static let title = LocalizedStringResource("Add Task", table: "QuickAdd")
     static let description = IntentDescription(
@@ -68,6 +72,9 @@ struct AddTaskIntent: AppIntent {
         let draft: TaskDraft
         /// The project's name as the account has it now; `nil` in the Inbox.
         let projectName: String?
+        /// Whether the account withheld its content when the task was stored (issue #81): the
+        /// answer then repeats nothing of it, whatever is open by the time it is given.
+        var withholdsContent = false
     }
 
     /// Stores the task in the account that is open when the intent starts, or throws why it
@@ -98,7 +105,7 @@ struct AddTaskIntent: AppIntent {
             projectID = id
         }
         // Issue #81: nothing is stored while the account is locked or its state unknown.
-        try bridge.requireWrites(in: target)
+        try await bridge.requireVerifiedWrites(in: target)
         var projectName: String?
         if let projectID {
             // A saved shortcut can outlive its project: it is archived or gone by now.
@@ -109,23 +116,33 @@ struct AddTaskIntent: AppIntent {
             guard let project = ProjectDestinations.projects(in: projects).first(where: { $0.id == projectID }) else {
                 throw AddTaskIntentError.projectUnavailable
             }
+            if bridge.withholdsContent(of: target) {
+                // Dayline asks in a window before the members of a shared project get
+                // unencrypted text. Without one the task stays unsaved, and nothing waits.
+                let team = await target.repository.currentTeam()
+                try bridge.requireWrites(in: target)
+                guard !team.sharesTasks(of: projectID, in: projects) else { throw AddTaskIntentError.notSaved }
+            }
             projectName = project.name
         }
         let draft = TaskDraft(title: title, due: due, projectID: projectID)
         guard draft.canSave else { throw AddTaskIntentError.emptyTitle }
+        let withholdsContent = bridge.withholdsContent(of: target)
         do {
             try await target.repository.create(draft)
         } catch {
             throw AddTaskIntentError.notSaved
         }
-        return Added(target: target, draft: draft, projectName: projectName)
+        return Added(target: target, draft: draft, projectName: projectName, withholdsContent: withholdsContent)
     }
 
     /// What Add Task says about `added`. Once another account is open, neither a project nor
     /// "the Inbox" is named: it would be taken for that account's. While several accounts are
-    /// signed in, the one it went to is named wherever its project may be (issue #60).
+    /// signed in, the one it went to is named wherever its project may be (issue #60). An
+    /// encrypted account's answer names nothing, not even the title (issue #81).
     @MainActor
     static func answer(for added: Added, through bridge: QuickAddIntentBridge) -> LocalizedStringResource {
+        if added.withholdsContent { return LocalizedStringResource("Task added.", table: "QuickAdd") }
         let (title, due) = (added.draft.trimmedTitle, added.draft.due)
         guard added.target.isSame(as: bridge.intentTarget) else {
             return answer(title: title, destination: .unnamedProject, due: due)

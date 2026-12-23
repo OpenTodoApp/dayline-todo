@@ -27,6 +27,9 @@ public enum CompleteTaskOutcome: Hashable, Sendable {
     /// The caller may not write any more (`mayWrite`): the account changed or locked while
     /// the task was read (issue #60). Nothing was written.
     case refused
+    /// The task is in a shared project of an encrypted account: Dayline asks in a window
+    /// before the project's members get the change (issue #81). Nothing was written.
+    case asksInApp(title: String)
 }
 
 /// Complete Task's write (an explicit Shortcuts action only, issue #400: never an App
@@ -36,11 +39,13 @@ public enum CompleteTaskOutcome: Hashable, Sendable {
 /// task completes its current occurrence through the server, as in a list (issue #221).
 public enum CompleteTaskAction {
     /// Completes the task with ID `id` at `date`.
+    /// - Parameter refusesShared: `true` in an encrypted account: a task in a shared project
+    ///   is left alone (``CompleteTaskOutcome/asksInApp(title:)``).
     /// - Parameter mayWrite: Asked once, after the task was read and right before the first
     ///   write; `false` writes nothing (``CompleteTaskOutcome/refused``). Not asked between
     ///   the task and its subtasks, which are one completion.
     public static func complete(
-        _ id: TaskID, in repository: any Repository, at date: Date = Date(),
+        _ id: TaskID, in repository: any Repository, at date: Date = Date(), refusesShared: Bool = false,
         mayWrite: @MainActor () -> Bool = { true }
     ) async -> CompleteTaskOutcome {
         let found: TaskItem?
@@ -48,11 +53,14 @@ public enum CompleteTaskAction {
         guard let task = found, !task.isDeleted else { return .notFound }
         // A saved entity can outlive project access. Re-check at execution even
         // when the system has cached the result of the entity query.
+        var isShared = false
         if let project = task.projectID {
             guard let projects = try? await repository.unscoped.currentProjects() else { return .notStored }
             guard ProjectDestinations.accepts(project, in: projects) else { return .notFound }
+            if refusesShared { isShared = await repository.currentTeam().sharesTasks(of: project, in: projects) }
         }
         if task.isCompleted { return .alreadyCompleted(title: task.title) }
+        if isShared { return .asksInApp(title: task.title) }
         if task.isRecurring, !task.canActOnOccurrence { return .repeats(title: task.title) }
         guard let commands = try? await SubtreeCompletion.commands(completing: task, at: date, repository: repository)
         else { return .notStored }

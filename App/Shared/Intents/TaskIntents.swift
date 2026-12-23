@@ -22,6 +22,11 @@ import SwiftUI
 // issue #400): it is not an App Shortcut (`OpenTodoShortcuts`), so it has no Siri phrase,
 // its tasks are never offered as Spotlight results or Siri suggestions, and nothing donates
 // it. A task found in Spotlight only ever opens (`View.opensSpotlightResults()`).
+//
+// Encrypted accounts (issue #81): Shortcuts keeps a picked task with its title, syncs it and
+// offers it again, so no `TaskEntity` ever holds one of theirs. Complete Task asks on screen
+// instead, while it runs and the account and the device are unlocked, and says nothing about
+// the task afterwards (`CompleteTaskIntent.choose(saved:in:through:ask:)`).
 
 /// A task to pick in Shortcuts and Siri: its title, and its project's name below it.
 struct TaskEntity: AppEntity {
@@ -43,6 +48,15 @@ struct TaskEntity: AppEntity {
         projectName = summary.projectName
     }
 
+    /// A saved task of an account that withholds its content (``TaskEntityQuery/saved(_:from:)``):
+    /// its identifier as stored, and neither title nor project.
+    init(unnamed identifier: String) {
+        id = identifier
+        title = String(localized: "Task", table: "Intents")
+        projectName = nil
+        accountName = nil
+    }
+
     var displayRepresentation: DisplayRepresentation {
         let subtitle = [accountName, projectName].compactMap { $0 }.joined(separator: " · ")
         if !subtitle.isEmpty {
@@ -58,10 +72,7 @@ struct TaskEntityQuery: EntityStringQuery {
     /// Only tasks picked in the account that is open now: a task of another account, or a
     /// bare ID stored by an earlier build, is not found (and never looked up).
     func entities(for identifiers: [TaskEntity.ID]) async throws -> [TaskEntity] {
-        await Self.choices(from: .shared) { target in
-            let ids = IntentRouting.tasks(identifiers, for: target.owner)
-            return await TaskShortcutQuery.tasks(for: ids, in: target.repository)
-        }
+        await Self.saved(identifiers, from: .shared)
     }
 
     func entities(matching string: String) async throws -> [TaskEntity] {
@@ -73,6 +84,23 @@ struct TaskEntityQuery: EntityStringQuery {
     func suggestedEntities() async throws -> [TaskEntity] {
         await Self.choices(from: .shared) { target in
             await TaskShortcutQuery.suggestedTasks(in: target.repository)
+        }
+    }
+
+    /// The saved tasks of the account that is open now. An encrypted account's (issue #81: picked
+    /// before it was encrypted) come back without a name, and nothing is looked up for them:
+    /// Complete Task asks on screen before it uses one.
+    @MainActor
+    static func saved(_ identifiers: [String], from bridge: QuickAddIntentBridge) async -> [TaskEntity] {
+        if let target = await bridge.readyTarget(), bridge.withholdsContent(of: target) {
+            return identifiers.compactMap { identifier in
+                guard case .success = IntentRouting.task(identifier, for: target.owner) else { return nil }
+                return TaskEntity(unnamed: identifier)
+            }
+        }
+        return await choices(from: bridge) { target in
+            let ids = IntentRouting.tasks(identifiers, for: target.owner)
+            return await TaskShortcutQuery.tasks(for: ids, in: target.repository)
         }
     }
 
@@ -96,6 +124,9 @@ struct TaskEntityQuery: EntityStringQuery {
 /// this run completed (issue #420). The system's Undo, where it offers one, does the same.
 ///
 /// Only an action in the Shortcuts app (issue #400): never an App Shortcut, never donated.
+///
+/// In an encrypted account (issue #81) the task is chosen on screen in every run, and the
+/// result, its Reopen button and Undo name nothing.
 struct CompleteTaskIntent: UndoableIntent {
     static let title = LocalizedStringResource("Complete Task", table: "Intents")
     static let description = IntentDescription(
@@ -104,15 +135,18 @@ struct CompleteTaskIntent: UndoableIntent {
     /// Only on an unlocked device: it names tasks of the account and changes them.
     static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
+    /// Optional only because an encrypted account's picker offers no task (issue #81):
+    /// ``perform()`` asks when none is set, as the system does for a required parameter.
     @Parameter(
         title: LocalizedStringResource("Task", table: "Intents"),
         requestValueDialog: IntentDialog(LocalizedStringResource("Which task?", table: "Intents")))
-    var task: TaskEntity
+    var task: TaskEntity?
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog & ShowsSnippetView {
         let bridge = QuickAddIntentBridge.shared
-        let (target, outcome) = try await Self.complete(task.id, through: bridge)
+        let identifier = try await chosenTask(through: bridge)
+        let (target, outcome) = try await Self.complete(identifier, through: bridge)
         // The reply names the task only where the policy shows the account's content.
         let namesTask = !bridge.isDeviceLocked() && bridge.showsContent(of: target)
         let accountName = bridge.accountName(of: target)?.saved
@@ -145,16 +179,95 @@ struct CompleteTaskIntent: UndoableIntent {
                 dialog: IntentDialog(text), view: CompleteTaskSnippet(text: text, accountName: accountName, reopen: nil)
             )
         case .repeats:
-            throw TaskIntentError.repeats
+            throw bridge.withholdsContent(of: target) ? TaskIntentError.repeatsEncrypted : TaskIntentError.repeats
         case .needsConnection:
             throw TaskIntentError.needsConnection
         case .notFound:
             throw TaskIntentError.notFound
-        case .notStored:
+        case .notStored, .asksInApp:
             throw TaskIntentError.notStored
         case .refused:
             throw TaskIntentError.accountUnavailable
         }
+    }
+
+    /// The task to complete (``TaskEntity/id``): the shortcut's, or the one the user picks now.
+    @MainActor
+    private func chosenTask(through bridge: QuickAddIntentBridge) async throws -> String {
+        let target = try await bridge.requiredTarget()
+        if bridge.withholdsContent(of: target) {
+            return try await Self.choose(saved: task?.id, in: target, through: bridge) { page in
+                try await askForTask(page)
+            }
+        }
+        if let task { return task.id }
+        let picked: TaskEntity = try await $task.requestValue(
+            IntentDialog(LocalizedStringResource("Which task?", table: "Intents")))
+        return picked.id
+    }
+
+    /// Lets the user choose a task of an encrypted account on screen (issue #81), always in
+    /// this run: a task the shortcut saved is offered alone, to confirm it. Its titles are
+    /// read and shown only while the account's session and the device are unlocked, asked
+    /// again after every read and every answer, and only the identifier leaves here.
+    ///
+    /// - Parameter ask: Shows one page and returns the answer, `nil` for none.
+    @MainActor
+    static func choose(
+        saved: String?, in target: IntentTarget, through bridge: QuickAddIntentBridge,
+        ask: @MainActor (TaskChoicePage) async throws -> TaskChoicePage.Answer?
+    ) async throws -> String {
+        var savedTask: TaskID?
+        if let saved {
+            guard case let .success(id) = IntentRouting.task(saved, for: target.owner) else {
+                throw TaskIntentError.taskUnavailable
+            }
+            savedTask = id
+        }
+        try await bridge.requireVerifiedWrites(in: target)
+        try bridge.requireQuestions(in: target)
+        let tasks: [TaskSummary]
+        if let savedTask {
+            tasks = await TaskShortcutQuery.tasks(for: [savedTask], in: target.repository)
+            try bridge.requireQuestions(in: target)
+            if tasks.isEmpty { throw TaskIntentError.notFound }
+        } else {
+            tasks = await TaskShortcutQuery.completableTasks(in: target.repository)
+        }
+        for page in TaskChoicePage.pages(of: tasks, avoiding: otherChoices) {
+            try bridge.requireQuestions(in: target)
+            let answer = try await ask(page)
+            try bridge.requireQuestions(in: target)
+            switch answer {
+            case let .task(id)?: return TaskRef(id, owner: target.owner).intentIdentifier
+            case .more?: continue
+            case nil: throw TaskIntentError.nothingChosen
+            }
+        }
+        throw TaskIntentError.nothingChosen
+    }
+
+    /// The question for one page: its tasks, More while others follow, and Cancel. The system
+    /// answers with an option's text (``TaskChoicePage/answer(_:among:)``).
+    private func askForTask(_ page: TaskChoicePage) async throws -> TaskChoicePage.Answer? {
+        var options: [IntentChoiceOption] = []
+        for row in page.rows {
+            options.append(IntentChoiceOption(title: LocalizedStringResource("\(row.label)")))
+        }
+        if page.hasMore { options.append(IntentChoiceOption(title: Self.more)) }
+        options.append(.cancel)
+        var shown: [String] = []
+        for option in options { shown.append(String(localized: option.title)) }
+        let chosen = try await requestChoice(
+            between: options, dialog: IntentDialog(LocalizedStringResource("Which task?", table: "Intents")))
+        return page.answer(String(localized: chosen.title), among: shown)
+    }
+
+    private static var more: LocalizedStringResource { LocalizedStringResource("More", table: "Intents") }
+
+    /// The texts of the question's own options, which no task may have.
+    private static var otherChoices: Set<String> {
+        [String(localized: more), String(localized: IntentChoiceOption.cancel.title)]
     }
 
     /// Completes the task `identifier` names (``TaskEntity/id``) in the account it was picked
@@ -170,9 +283,10 @@ struct CompleteTaskIntent: UndoableIntent {
         }
         // Issue #81: nothing is written while the account is locked or its state unknown.
         // Asked again once the task was read: the account can change or lock meanwhile.
-        try bridge.requireWrites(in: target)
+        try await bridge.requireVerifiedWrites(in: target)
         let outcome = await CompleteTaskAction.complete(
-            taskID, in: target.repository, mayWrite: { bridge.allowsWrites(in: target) })
+            taskID, in: target.repository, refusesShared: bridge.withholdsContent(of: target),
+            mayWrite: { bridge.allowsWrites(in: target) })
         return (target, outcome)
     }
 }
@@ -290,7 +404,7 @@ struct ReopenTaskIntent: AppIntent {
         guard case let .success(ids) = IntentRouting.reopening(commands, storedOwner: owner, for: target.owner)
         else { throw TaskIntentError.notReopened }
         // Issue #81: nothing is written while the account is locked or its state unknown.
-        try bridge.requireWrites(in: target)
+        try await bridge.requireVerifiedWrites(in: target)
         let outcome = await CompleteTaskAction.reopen(ids, in: target.repository)
         // A title stored by an earlier result is named only where the policy allows it.
         let title = bridge.showsContent(of: target) ? taskTitle : nil
@@ -388,6 +502,11 @@ enum TaskIntentError: Error, CustomLocalizedStringResourceConvertible {
     /// A repeating task while the server can't be reached: its occurrence is completed
     /// there (issue #221).
     case needsConnection
+    /// A repeating task of an encrypted account: the server completes its occurrences, and
+    /// can't read them there (issue #81).
+    case repeatsEncrypted
+    /// The question which task to complete ended without one (issue #81).
+    case nothingChosen
     case notStored
     /// Reopen could not take the completion back (it is unknown to this account, or the
     /// change could not be stored).
@@ -412,6 +531,12 @@ enum TaskIntentError: Error, CustomLocalizedStringResourceConvertible {
             LocalizedStringResource(
                 "Completing a repeating task needs a connection to your server. Try again when you're online.",
                 table: "Intents")
+        case .repeatsEncrypted:
+            LocalizedStringResource(
+                "Dayline can’t complete this repeating task in an encrypted account yet. Complete it in the OpenTodo web app.",
+                table: "AccountUnlock")
+        case .nothingChosen:
+            LocalizedStringResource("No task was completed.", table: "Intents")
         case .notStored:
             LocalizedStringResource("Couldn't complete the task. Open OpenTodo and try again.", table: "Intents")
         case .taskUnavailable:

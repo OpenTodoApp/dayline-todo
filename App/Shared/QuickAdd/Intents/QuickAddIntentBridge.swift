@@ -5,6 +5,8 @@ import OpenTodoModel
 import OpenTodoRepository
 #if os(iOS)
 import UIKit
+#elseif os(macOS)
+import CoreGraphics
 #endif
 
 /// Connects the capture App Intents to the running app: the repository they write to,
@@ -23,6 +25,10 @@ import UIKit
 /// no project or task unless the policy shows the account's lists; a shortcut that writes
 /// (``requireWrites(in:)``) is refused while the account is locked or its state unknown.
 /// ``IntegrationPrivacy/legacy`` (the default) keeps the 1.0 behavior.
+///
+/// An encrypted account's policy stays unknown, unlocked or not, so nothing of it is listed
+/// or named for the system. An intent the user runs may still change it, on the open account's
+/// own repository, while its session is unlocked and so is the device (``allowsWrites(in:)``).
 @Observable
 @MainActor
 final class QuickAddIntentBridge {
@@ -70,6 +76,15 @@ final class QuickAddIntentBridge {
     /// Whether Dayline is in front, which only an unlocked iPhone or iPad shows
     /// (``mayNameProject(in:)``).
     @ObservationIgnored var isInFront: @MainActor () -> Bool = QuickAddIntentBridge.isAppActive
+    /// Whether the Mac's screen is locked or shows another user's session. Asked for an
+    /// encrypted account only.
+    @ObservationIgnored var isScreenLocked: @MainActor () -> Bool = QuickAddIntentBridge.isMacScreenLocked
+    /// Whether a target is the open account's own repository and its encrypted session is
+    /// unlocked right now (issue #81); set by the app on live data. Without it, never.
+    @ObservationIgnored var isSessionUnlocked: (@MainActor (IntentTarget) -> Bool)?
+    /// Waits a moment while the encrypted session has not checked the account yet, as when the
+    /// system launches the app for an intent; set by the app on live data.
+    @ObservationIgnored var waitForSession: (@MainActor () async -> Void)?
     /// What an account is called while several are signed in (issue #60); set by the app on
     /// live data. Read through ``accountName(of:)``, which asks first whether it may be shown.
     @ObservationIgnored var accountNames: (@MainActor (RouteOwner) -> IntentAccountName?)?
@@ -88,6 +103,19 @@ final class QuickAddIntentBridge {
     /// entity pickers, a title or project name in a reply (issue #81).
     func showsContent(of target: IntentTarget) -> Bool {
         target.isSame(as: intentTarget) && privacy.showsLists(for: target.owner)
+    }
+
+    /// Whether nothing of `target`'s account may be kept by the system, or said after the
+    /// intent has run (issue #81): the policy does not show its lists.
+    func withholdsContent(of target: IntentTarget) -> Bool {
+        !privacy.showsLists(for: target.owner)
+    }
+
+    /// Lets the intents use the encrypted account of `session` while it is unlocked
+    /// (issue #81). The session is asked at each use, never remembered as unlocked.
+    func followEncryption(of session: AccountSession) {
+        isSessionUnlocked = { [weak session] target in session?.isUnlocked(for: target) == true }
+        waitForSession = { [weak session] in await session?.waitUntilEncryptionVerified() }
     }
 
     /// Names the open account of `session` in Add Task while it is not the only one signed in
@@ -118,14 +146,54 @@ final class QuickAddIntentBridge {
 
     /// ``requireWrites(in:)`` as an answer. An intent that reads before it writes asks again
     /// right before the write: the account can change or lock while it reads (issue #60).
+    ///
+    /// Where the policy withholds the content, an encrypted account, the device has to be
+    /// unlocked too, and an unknown policy counts as allowed only while the open account's own
+    /// session says that it is unlocked. A policy that says locked, or names another account,
+    /// always refuses.
     func allowsWrites(in target: IntentTarget) -> Bool {
-        target.isSame(as: intentTarget) && privacy.allowsWrites(for: target.owner)
+        guard target.isSame(as: intentTarget) else { return false }
+        guard withholdsContent(of: target) else { return privacy.allowsWrites(for: target.owner) }
+        guard !isDeviceLocked(), !isScreenLocked() else { return false }
+        return privacy.allowsWrites(for: target.owner)
+            || (privacy == .unknown && isSessionUnlocked?(target) == true)
+    }
+
+    /// ``requireWrites(in:)`` for the start of an intent: the system can launch the app for it,
+    /// and an encrypted session is only known to be unlocked after its first exchange. Waits
+    /// for that, briefly.
+    func requireVerifiedWrites(in target: IntentTarget) async throws {
+        if withholdsContent(of: target), !allowsWrites(in: target), !isDeviceLocked(), !isScreenLocked() {
+            await waitForSession?()
+        }
+        try requireWrites(in: target)
+    }
+
+    /// Throws unless a running intent may show titles of `target`'s encrypted account in a
+    /// question on screen: only while it may write there and the session itself is unlocked.
+    func requireQuestions(in target: IntentTarget) throws {
+        try requireWrites(in: target)
+        guard isSessionUnlocked?(target) == true else { throw TaskIntentError.accountUnavailable }
     }
 
     /// An additional privacy check for entity pickers, independent of intent authentication.
     static func isProtectedDataUnavailable() -> Bool {
         #if os(iOS)
         return !UIApplication.shared.isProtectedDataAvailable
+        #else
+        return false
+        #endif
+    }
+
+    /// The Mac has no protected data that says so; the window server knows. Without a session
+    /// (nobody is logged in at the screen) it counts as locked. "CGSSessionScreenIsLocked" is
+    /// not in the SDK's headers: macOS sets it while the screen is locked and leaves it out
+    /// otherwise.
+    static func isMacScreenLocked() -> Bool {
+        #if os(macOS)
+        guard let session = CGSessionCopyCurrentDictionary() as? [String: Any] else { return true }
+        return session["CGSSessionScreenIsLocked"] as? Bool == true
+            || session["kCGSSessionOnConsoleKey"] as? Bool != true
         #else
         return false
         #endif

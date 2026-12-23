@@ -54,6 +54,33 @@ public enum TaskShortcutQuery {
             of: today + inbox, limit: limit, projects: (try? await repository.currentProjects()) ?? [])
     }
 
+    /// The tasks Complete Task offers while it runs in an encrypted account (issue #81), where
+    /// the picker names nothing (``TaskChoicePage``): Today and the Inbox first, as in
+    /// ``suggestedTasks(in:limit:)``, then what is planned, then the other tasks project by
+    /// project. Left out are tasks the intent would refuse: repeating ones, which the server
+    /// completes, and those in a shared project (``Team/sharesTasks(of:in:)``).
+    public static func completableTasks(in repository: any Repository, limit: Int = limit) async -> [TaskSummary] {
+        guard let projects = try? await repository.unscoped.currentProjects() else { return [] }
+        let team = await repository.currentTeam()
+        func completable(_ tasks: [TaskItem]) -> [TaskItem] {
+            tasks.filter { task in
+                !task.isRecurring && ProjectDestinations.accepts(task.projectID, in: projects)
+                    && !team.sharesTasks(of: task.projectID, in: projects)
+            }
+        }
+        var found = completable(await currentValue(of: repository.today())?.all ?? [])
+        found += completable(await currentValue(of: repository.inbox()) ?? [])
+        found += completable(await currentValue(of: repository.upcoming())?.flatMap(\.tasks) ?? [])
+        found += completable(await currentValue(of: repository.planned()) ?? [])
+        // The chosen workspace's projects, as in the app.
+        let listed = ((try? await repository.currentProjects()) ?? []).sortedForList()
+        for project in listed where !project.isArchived && !team.sharesTasks(of: project.id, in: projects) {
+            guard Set(found.lazy.map(\.id)).count < limit else { break }
+            found += completable(await currentValue(of: repository.project(project.id)) ?? [])
+        }
+        return summaries(of: found, limit: limit, projects: projects)
+    }
+
     // MARK: - Helpers
 
     /// The open tasks of `tasks` as summaries, each once, at most `limit`; none of an
