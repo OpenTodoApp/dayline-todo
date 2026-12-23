@@ -215,8 +215,28 @@ struct LiveEncryptedProjectMoveTests {
             $0.memberships = ["loft", "renovation"].map { Self.membership($0, owner: "u-alex") }
         }
 
+        let s = try await open(h, Wire(server: h.server, store: h.store))
+        for (index, project) in ["loft", "renovation"].enumerated() {
+            h.server.write("project", project, "name", .string(project.capitalized), ts: 1)
+            h.server.write("project", project, "position", .number(Double(index + 1)), ts: 1)
+        }
+        let created = Fixtures.referenceDate
+        h.server.seed(TaskItem(id: "theirs", title: "Paint", projectID: "renovation", createdAt: created))
+        h.server.seed(
+            TaskItem(id: "primer", title: "Primer", projectID: "renovation", parentID: "theirs", createdAt: created))
+        let sealed = try s.content.seal(Self.privateTitle, for: Self.title(of: "errand"), format: .v1)
+        h.server.seed(TaskItem(id: "errand", title: sealed, createdAt: created))
+        await s.repository.refresh()
+        try #require(try await h.task("primer")?.parentID == "theirs")
+        try #require(try await h.task("errand")?.title == Self.privateTitle)
+        return s
+    }
+
+    /// Opens the account on the store of `h` and unlocks it. A session can't use the key of an
+    /// earlier one, so a second call is a relaunch: only the store, `wire` and the server stay.
+    func open(_ h: Harness, _ wire: Wire) async throws -> Setup {
+        let now = h.clock.now
         let address = try ServerAddress(parsing: "opentodo.example.com")
-        let wire = Wire(server: h.server, store: h.store)
         let client = OpenTodoClient(
             server: try #require(ServerConfiguration(baseURL: address.url)), transport: wire,
             auth: OpenTodoTokenAuth(token: "ot_test_token_not_real"),
@@ -241,20 +261,6 @@ struct LiveEncryptedProjectMoveTests {
         let unlocking = try #require(made?.unlocking)
         try await unlocking.unlock(.recovery("QCAY-FA4E-QWDI-PCEJ-RKFY-ZDMO-R6IJ-DEUT-SSKZ-NF4Y-TGNJ-XHE5-T2PQ-QLMG"))
         let content = try EncryptedContent(key: Self.contentKey(in: credentials))
-
-        for (index, project) in ["loft", "renovation"].enumerated() {
-            h.server.write("project", project, "name", .string(project.capitalized), ts: 1)
-            h.server.write("project", project, "position", .number(Double(index + 1)), ts: 1)
-        }
-        let created = Fixtures.referenceDate
-        h.server.seed(TaskItem(id: "theirs", title: "Paint", projectID: "renovation", createdAt: created))
-        h.server.seed(
-            TaskItem(id: "primer", title: "Primer", projectID: "renovation", parentID: "theirs", createdAt: created))
-        let sealed = try content.seal(Self.privateTitle, for: Self.title(of: "errand"), format: .v1)
-        h.server.seed(TaskItem(id: "errand", title: sealed, createdAt: created))
-        await repository.refresh()
-        try #require(try await h.task("primer")?.parentID == "theirs")
-        try #require(try await h.task("errand")?.title == Self.privateTitle)
         return Setup(h: h, wire: wire, repository: repository, unlocking: unlocking, content: content)
     }
 
@@ -268,7 +274,7 @@ struct LiveEncryptedProjectMoveTests {
         return SymmetricKey(data: try JSONDecoder().decode(Saved.self, from: data).key)
     }
 
-    private func move(_ s: Setup) async throws -> Command {
+    func move(_ s: Setup) async throws -> Command {
         let task = try #require(try await s.h.task("theirs"))
         return try #require(Command.move(task, toProject: "loft"))
     }
