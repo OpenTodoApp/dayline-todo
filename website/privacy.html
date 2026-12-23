@@ -156,12 +156,15 @@
             as a task. It uses no network.
           </li>
           <li>
-            Apple Watch: your iPhone sends the Watch a copy of today and the next six days, with each task’s title,
+            Apple Watch: in version 1.0, your iPhone sends the Watch a copy of today and the next six days, with each task’s title,
             dates, priority and whether it is done: up to 50 tasks for today, at most 10 of them completed, and 50
             coming up. Notes, projects and places are not sent, and neither are tasks assigned to other people. The Watch stores this
             copy, replaces it with every update and drops it when you sign out on the iPhone. Tasks you add or
             complete on the Watch go to the iPhone, which syncs them. The Watch app connects to nothing else; when
             you dictate a task, watchOS dictation does the speech recognition.
+            In the 1.1 development build, the iPhone also sends up to 25 tasks per list for the Inbox, the
+            next seven days and up to three favorite projects. It includes the project names and, if you have
+            several workspaces, the selected workspace’s name. Notes and places stay off the Watch.
           </li>
           <li>
             Watch face and Smart Stack: for today and the next six days, the Watch app keeps the number of open
@@ -259,7 +262,9 @@
           send them to the developer. Personal titles, notes and names are encrypted on the device before they are
           sent to your server. The local copy of an encrypted account is stored in a separately encrypted database
           whose key stays in the device’s Keychain. For these accounts, Dayline keeps new drafts in memory.
-          Unsaved text is lost when the app quits.
+          Unsaved text is lost when the app quits. If the web app converts a note to a document while an offline
+          edit is waiting to sync, Dayline can keep the superseded saved text in this account’s encrypted database.
+          You can copy or discard it on this device.
         </p>
         <p>
           Shared projects stay in plain text on your server, as in the web app. Dayline asks before personal
@@ -436,13 +441,17 @@
             Aufgabe. Es nutzt dabei kein Netzwerk.
           </li>
           <li>
-            Apple Watch: Dein iPhone sendet der Watch eine Kopie von heute und den nächsten sechs Tagen, mit Titel,
+            Apple Watch: In Version 1.0 sendet dein iPhone der Watch eine Kopie von heute und den nächsten sechs Tagen, mit Titel,
             Datum, Priorität und Erledigt-Status jeder Aufgabe: bis zu 50 Aufgaben für heute, davon höchstens 10
             erledigte, und 50 kommende. Notizen, Projekte und Orte werden nicht gesendet, ebenso wenig Aufgaben, die
             anderen zugewiesen sind. Die Watch speichert diese Kopie, ersetzt sie bei jeder Aktualisierung und
             verwirft sie, wenn du dich auf dem iPhone abmeldest. Aufgaben, die du auf der Watch anlegst oder
             erledigst, gehen an das iPhone, das sie synchronisiert. Die Watch-App verbindet sich mit nichts anderem;
             diktierst du eine Aufgabe, übernimmt die Diktierfunktion von watchOS die Spracherkennung.
+            In der Entwicklungsversion 1.1 sendet das iPhone außerdem bis zu 25 Aufgaben pro Liste für den
+            Eingang, die nächsten sieben Tage und bis zu drei Lieblingsprojekte. Es überträgt die Namen dieser
+            Projekte und bei mehreren Arbeitsbereichen auch den Namen des ausgewählten Arbeitsbereichs.
+            Notizen und Orte bleiben auf dem iPhone.
           </li>
           <li>
             Zifferblatt und Smart Stack: Für heute und die nächsten sechs Tage legt die Watch-App die Zahl der
@@ -550,6 +559,9 @@
           sie an deinen Server gehen. Die lokale Kopie eines verschlüsselten Kontos liegt in einer eigens
           verschlüsselten Datenbank, deren Schlüssel im Schlüsselbund des Geräts bleibt. Bei diesen Konten hält
           Dayline neue Entwürfe nur im Arbeitsspeicher. Wenn die App beendet wird, geht ungesicherter Text verloren.
+          Wandelt die Web-App eine Notiz in ein Dokument um, während eine offline gesicherte Änderung auf die
+          Synchronisierung wartet, kann Dayline den überschriebenen Text in der verschlüsselten Datenbank dieses
+          Kontos behalten. Du kannst ihn auf diesem Gerät kopieren oder verwerfen.
         </p>
         <p>
           Geteilte Projekte bleiben wie in der Web-App im Klartext auf deinem Server. Dayline fragt nach, bevor

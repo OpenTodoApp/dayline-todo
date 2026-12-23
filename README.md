@@ -30,7 +30,7 @@ Maintained by [@Olli0103](https://github.com/Olli0103) · [MIT licence](LICENSE)
 2. Choose **demo data** to explore the app, or enter your OpenTodo server address.
 3. For your own tasks, create an API token in OpenTodo under **Settings → Integrations → API tokens** and sign in.
 
-Dayline is free and available in English and German. You don't need a Dayline account. If you'd like to test upcoming builds, the [TestFlight beta](https://testflight.apple.com/join/XfPDGUBB) is optional.
+Dayline is free and available in [16 languages](docs/localization.md). You don't need a Dayline account. If you'd like to test upcoming builds, the [TestFlight beta](https://testflight.apple.com/join/XfPDGUBB) is optional.
 
 **Using end-to-end encryption?** With Dayline 1.0, use the OpenTodo web app for encrypted personal tasks. The 1.1 development build unlocks existing encrypted accounts on your device with your passphrase or recovery key. Shared projects remain in plaintext. [What leaves your device](Packages/OpenTodoKit/Sources/OpenTodoFeatures/Help/Guide/en/privacy.md)
 
@@ -75,7 +75,7 @@ Dayline also supports Siri, Shortcuts, Spotlight, the Share sheet and Control Ce
 | Mac | macOS 26 |
 | Apple Watch | watchOS 26 and an iPhone running Dayline |
 
-For sync, use an [OpenTodo](https://open-todo.app/) server you own or have access to. Dayline has been tested with OpenTodo v1.15 and supports [Cloudflare Tunnel and Access](docs/cloudflare.md).
+For sync, use an [OpenTodo](https://open-todo.app/) server you own or have access to. Dayline has been tested with OpenTodo v1.15 and [local servers running 1.6.0, 1.14.0 and 1.25.1](docs/1.1-verification.md). It supports [Cloudflare Tunnel and Access](docs/cloudflare.md).
 
 ## Privacy and sync
 

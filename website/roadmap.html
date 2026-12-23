@@ -46,7 +46,7 @@
     <div class="intro"><small>In development</small><h1>Roadmap</h1>
     <p class="meta">See what we’re working on for Dayline and what may come next. Plans can change. Find released features in the <a href="/changelog">changelog</a>.</p>
     <p>Missing something? Suggest a feature, or vote for one with a 👍, in the <a href="https://github.com/OpenTodoApp/dayline-todo/issues?q=is%3Aissue+is%3Aopen+sort%3Areactions-%2B1-desc">public feedback tracker</a>.</p>
-    <p>Dayline connects to your own OpenTodo server. We compared features with OpenTodo 1.20.0. Dayline requires 1.6.0 or later and has been tested with 1.15.0. We’re checking compatibility with 1.20.0.</p>
+    <p>Dayline connects to your own OpenTodo server. It requires OpenTodo 1.6.0 or later. We’ve tested syncing with 1.6.0, 1.14.0, 1.15.0 and 1.25.1.</p>
     </div>
     <div class="reading">
     <div class="switch" data-panels>
@@ -57,47 +57,25 @@
 
     <section class="release roadmap" id="now" aria-labelledby="now-title">
       <h2 id="now-title">Now</h2>
-      <p><strong>Version 1, planned for early 2027.</strong> We’re focusing on keeping your work safe across devices and making everyday edits easier.</p>
+      <p><strong>Version 1.1 is in development.</strong> You can <a href="/start">download version 1.0</a> from the App Store.</p>
       <h3 class="kind new">What we’re working on</h3>
       <ul>
-        <li>Keep note drafts available if someone else edits the same note.</li>
-        <li>Explain when the server declines a change to a project, section or label and help you recover your edit.</li>
-        <li>Show a clear way to try again if your saved tasks cannot be opened.</li>
-        <li>Keep the sidebar and task list usable when you open or fold an iPhone Duo.</li>
-        <li>Recognise German times like 8Uhr, keep the cursor where you type and show project sections on Mac. (<a href="https://github.com/OpenTodoApp/dayline-todo/issues/23">requested</a>)</li>
+        <li>Sign in to accounts that already use end-to-end encryption, unlock them on the device with the passphrase or recovery key from the web app, and read and edit personal tasks, also offline. Personal text is encrypted before it syncs. Shared projects stay in plain text, and Dayline asks before personal content goes into one. Widgets, Share, Siri, Spotlight, Apple Watch and notifications show no content from these accounts. Turning on encryption and changing keys stay in the web app. (<a href="https://github.com/OpenTodoApp/dayline-todo/issues/81">requested</a>)</li>
+        <li>Switch between OpenTodo servers and pin projects from different servers together. (<a href="https://github.com/OpenTodoApp/dayline-todo/issues/51">requested</a>)</li>
+        <li>Choose which list or project opens in a new window. (<a href="https://github.com/OpenTodoApp/dayline-todo/issues/105">requested</a>)</li>
+        <li>See where a task came from and open its original web link. (<a href="https://github.com/OpenTodoApp/dayline-todo/issues/113">requested</a>)</li>
+        <li>Open your Inbox, the next seven days and up to three favorite projects on Apple Watch.</li>
+        <li>Keep a local copy you can retrieve if the web app converts a note to a document while your edit is offline.</li>
+        <li>Keep your text when a project becomes read-only while you’re adding a task.</li>
         <li>Check that larger text fits and that VoiceOver reads controls clearly in English and German.</li>
-      </ul>
-      <h3 class="kind new">What’s in scope for version 1</h3>
-      <ul>
-        <li>iPhone, iPad, Mac and Apple Watch.</li>
-        <li>Today, Upcoming, Inbox and projects.</li>
-        <li>Quick Add that recognises dates, priorities, projects and repeat rules as you type.</li>
-        <li>Repeating tasks.</li>
-        <li>Reminders, including when you arrive at or leave a place.</li>
-        <li>Teams: shared projects, assigning tasks and comments.</li>
-        <li>A Today widget, a Control Center button, a Share extension and a Watch complication.</li>
-        <li>Your calendar’s events in Today and Upcoming.</li>
-        <li>Drag and drop for tasks, including sorting them by hand in your lists and in Today.</li>
-        <li>Selecting several tasks at once on iPhone.</li>
-        <li>Trash: look through deleted tasks and projects and restore them.</li>
-        <li>A preview of a task’s notes in the list.</li>
-        <li>Notes shown formatted (bold, lists, links, headings) in a task’s details.</li>
-        <li>Profile pictures from your server for you and your team.</li>
-        <li>A welcome that gets you connected to your server.</li>
       </ul>
     </section>
 
     <section class="release roadmap" id="next" aria-labelledby="next-title">
       <h2 id="next-title">Next</h2>
-      <p>After version 1.</p>
       <ul>
-        <li>In development: sign in to accounts that already use end-to-end encryption, unlock them on the device with the passphrase or recovery key from the web app, and read and edit personal tasks, also offline. Personal text is encrypted before it syncs. Shared projects stay in plain text, and Dayline asks before personal content goes into one. Widgets, Siri, Spotlight, the Apple Watch and notifications show no encrypted content. Turning on encryption and changing keys stay in the web app. (<a href="https://github.com/OpenTodoApp/dayline-todo/issues/81">requested</a>)</li>
-        <li>Switch between OpenTodo servers and pin projects from different servers together. (<a href="https://github.com/OpenTodoApp/dayline-todo/issues/51">requested</a>)</li>
-        <li>Choose which list or project opens in a new window. (<a href="https://github.com/OpenTodoApp/dayline-todo/issues/105">requested</a>)</li>
-        <li>See where a task came from and open its original web link. (<a href="https://github.com/OpenTodoApp/dayline-todo/issues/113">requested</a>)</li>
         <li>A Focus timer and time tracking, using the time entries of your OpenTodo server.</li>
         <li>Push notifications from your server while the app is closed. This needs the OpenTodo server’s Apple push relay to accept Dayline.</li>
-        <li>A full Apple Watch app with more lists, and complications that show your tasks.</li>
         <li>More options for repeating tasks, such as changing a single occurrence while offline.</li>
         <li>A place to manage your saved places.</li>
       </ul>
