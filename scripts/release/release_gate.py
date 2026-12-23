@@ -29,12 +29,18 @@ def require_green(sha):
     print(f"Release CI passed for {sha}")
 
 
+def main(args):
+    current = revision()
+    if args == ["--revision"]:
+        print(current)
+        return
+    if args and args != ["--expect-revision", current]:
+        raise ValueError("Release checkout does not match the requested revision")
+    require_green(current)
+
+
 if __name__ == "__main__":
     try:
-        current = revision()
-        if sys.argv[1:] == ["--revision"]:
-            print(current)
-        else:
-            require_green(current)
+        main(sys.argv[1:])
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
         sys.exit(f"Release CI verification failed: {error}")

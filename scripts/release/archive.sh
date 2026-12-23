@@ -5,7 +5,7 @@
 #
 # Usage (on a Mac with Xcode, from anywhere):
 #   scripts/release/archive.sh [--build-number <n>] [--platform ios|macos|all]
-#                              [--expect-bundle-id <id>] [--no-upload | --upload-only | --local-archives-only]
+#                              [--expect-bundle-id <id>] [--no-upload | --upload-only | --local-archives-only [--update-profiles]]
 #
 #   --build-number      CFBundleVersion of this build, for iPhone, iPad, Watch and Mac alike.
 #                       Default: the UTC time, <yyyymmdd>.<hhmm without leading zeros>, which
@@ -17,6 +17,9 @@
 #                       in the archives. A mismatch stops the script before any upload.
 #   --local-archives-only  Sign and check archives with installed profiles. No provisioning
 #                          updates, export or upload. No App Store Connect key is read.
+#   --update-profiles   Allow Xcode provisioning for local archives after successful Release CI.
+#                       Requires --local-archives-only and the expected bundle ID. Uses the
+#                       account in Xcode and can change Apple developer account settings.
 #   --no-upload         Export the signed builds into the output folder instead of uploading.
 #   --upload-only       Archive nothing: check the archives of an earlier run in
 #                       build/release/<n>/ again, then export and upload them. Needs
@@ -47,6 +50,7 @@ platform="all"
 upload=1
 upload_only=0
 local_only=0
+update_profiles=0
 expected_bundle_id="${OPENTODO_EXPECT_BUNDLE_ID:-}"
 
 usage() { awk 'NR == 1 { next } /^# Signing:/ { exit } { sub(/^# ?/, ""); print }' "$0"; }
@@ -73,6 +77,7 @@ while [[ $# -gt 0 ]]; do
         --platform) [[ $# -ge 2 ]] || fail "--platform needs a value"; platform="$2"; shift 2 ;;
         --expect-bundle-id) [[ $# -ge 2 ]] || fail "--expect-bundle-id needs a value"; expected_bundle_id="$2"; shift 2 ;;
         --local-archives-only) local_only=1; upload=0; shift ;;
+        --update-profiles) update_profiles=1; shift ;;
         --no-upload) upload=0; shift ;;
         --upload-only) upload_only=1; shift ;;
         -h | --help) usage; exit 0 ;;
@@ -88,6 +93,10 @@ case "$platform" in
 esac
 has_ios=0
 [[ "$platform" == macos ]] || has_ios=1
+if [[ $update_profiles -eq 1 ]]; then
+    [[ $local_only -eq 1 ]] || fail "--update-profiles requires --local-archives-only"
+    [[ -n "$expected_bundle_id" ]] || fail "--update-profiles requires an expected bundle ID"
+fi
 
 if [[ $upload_only -eq 1 ]]; then
     [[ $local_only -eq 0 ]] || fail "--upload-only and --local-archives-only exclude each other"
@@ -116,7 +125,11 @@ command -v xcodebuild >/dev/null 2>&1 || fail "xcodebuild not found"
 # App Store Connect API key: never printed, only its file's permissions are checked.
 auth=()
 if [[ $local_only -eq 1 ]]; then
-    echo "Local archive checks only. Using installed signing profiles."
+    if [[ $update_profiles -eq 1 ]]; then
+        echo "Local archives only. Checking Release CI before Xcode can update signing profiles."
+    else
+        echo "Local archive checks only. Using installed signing profiles."
+    fi
 else
     issuer_id="${OPENTODO_ASC_ISSUER_ID:-}"
     if [[ -n "${OPENTODO_ASC_ISSUER_ID_FILE:-}" ]]; then
@@ -172,6 +185,9 @@ else
     work="$out"
 fi
 revision=$(python3 scripts/release/release_gate.py --revision)
+if [[ $update_profiles -eq 1 ]]; then
+    [[ "$revision" =~ ^[0-9a-f]{40}$ ]] || fail "A clean checkout is required for provisioning"
+fi
 if [[ $upload_only -eq 1 ]]; then
     [[ -f "$out/revision" && "$(cat "$out/revision")" == "$revision" ]] \
         || fail "Archive revision missing or different from HEAD. Rebuild before uploading."
@@ -180,9 +196,9 @@ derived_data="build/release/DerivedData"
 project=(-project OpenTodo.xcodeproj -scheme OpenTodo)
 
 # The build settings of one configuration, kept in memory.
-settings() { # <configuration>
-    xcodebuild "${project[@]}" -configuration "$1" -destination 'generic/platform=iOS' \
-        -showBuildSettings 2>/dev/null || true
+settings() { # <configuration> [platform]
+    xcodebuild "${project[@]}" -configuration "$1" -destination "generic/platform=${2:-iOS}" \
+        -showBuildSettings 2>/dev/null
 }
 # One value from settings() output; empty when the setting is missing or empty.
 value() { # <settings> <name>
@@ -201,7 +217,7 @@ check_bundle_id() { # <target label> <resolved ID> <expected ID>
 
 if [[ $upload_only -eq 0 ]]; then
     echo "Checking signing settings..."
-    release_settings="$(settings Release)"
+    release_settings="$(settings Release)" || fail "Could not read release settings"
     [[ -n "$release_settings" ]] || fail "xcodebuild -showBuildSettings failed; run it by hand to see why"
     [[ -n "$(value "$release_settings" DEVELOPMENT_TEAM)" ]] \
         || fail "DEVELOPMENT_TEAM is empty: set it in Config/Local.xcconfig"
@@ -227,12 +243,35 @@ if [[ $upload_only -eq 0 ]]; then
     else
         echo "No expected bundle ID given (--expect-bundle-id or OPENTODO_EXPECT_BUNDLE_ID); comparison skipped."
     fi
+    if [[ $update_profiles -eq 1 ]]; then
+        for p in "${platforms[@]}"; do
+            resolved="$release_settings"
+            if [[ "$p" == macos ]]; then
+                resolved="$(settings Release macOS)" || fail "Could not read Mac signing settings"
+            fi
+            [[ "$(value "$resolved" DEVELOPMENT_TEAM)" == "$(value "$release_settings" DEVELOPMENT_TEAM)" ]] \
+                || fail "Signing teams differ between platforms"
+            check_bundle_id "$p app" "$(value "$resolved" PRODUCT_BUNDLE_IDENTIFIER)" "$expected_bundle_id"
+            check_bundle_id "$p widgets" "$(value "$resolved" PRODUCT_BUNDLE_IDENTIFIER_WIDGETS)" "$expected_bundle_id.widgets"
+            check_bundle_id "$p share" "$(value "$resolved" PRODUCT_BUNDLE_IDENTIFIER_SHARE)" "$expected_bundle_id.share"
+            if [[ "$p" == ios ]]; then
+                check_bundle_id "Watch widgets" "$(value "$resolved" PRODUCT_BUNDLE_IDENTIFIER_WATCH_COMPLICATION)" \
+                    "$expected_bundle_id.watchkitapp.widgets"
+            fi
+        done
+        unset resolved
+        python3 scripts/release/release_gate.py --expect-revision "$revision" \
+            || fail "Release CI must pass before updating signing profiles"
+        auth=(-allowProvisioningUpdates)
+    fi
     unset release_settings prefix app_id watch_id
 else
     echo "Upload only: checking, exporting and uploading the archives in $out; nothing is archived."
 fi
 # The Debug server's host must not end up anywhere in a release build (verify_archive.py).
-OPENTODO_RELEASE_FORBIDDEN_TEXT="$(value "$(settings Debug)" OPENTODO_SERVER_URL)"
+debug_settings="$(settings Debug)" || fail "Could not read Debug settings"
+OPENTODO_RELEASE_FORBIDDEN_TEXT="$(value "$debug_settings" OPENTODO_SERVER_URL)"
+unset debug_settings
 export OPENTODO_RELEASE_FORBIDDEN_TEXT
 
 mkdir -m 700 -p "$work"
@@ -278,6 +317,10 @@ for p in "${platforms[@]}"; do
     archive="$out/OpenTodo-$p.xcarchive"
 
     if [[ $upload_only -eq 0 ]]; then
+        if [[ $update_profiles -eq 1 ]]; then
+            [[ "$(python3 scripts/release/release_gate.py --revision)" == "$revision" ]] \
+                || fail "Checkout changed before provisioning"
+        fi
         echo "[$p] Archiving build $build_number..."
         run_logged "$work/$p-archive.log" archive "${project[@]}" -configuration Release \
             -destination "$destination" -archivePath "$archive" -derivedDataPath "$derived_data" \

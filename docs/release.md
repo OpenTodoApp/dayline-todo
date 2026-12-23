@@ -19,8 +19,17 @@ If interrupted, inspect the diff and rerun the same command with the original in
 Compare the entries in `website/changelog.html`, `website/changelog.xml` and `TestFlight/WhatToTest.en-US.txt`. Check the tester instructions against the PRs in that range. Commit the three reviewed files together, push the branch and open a draft PR against main with the build number and source commit. Leave the local PR descriptions and generated social drafts out of the commit.
 
 See the [1.1 distribution review](1.1-distribution.md) and [historical evidence](1.0-evidence-review.md).
+
+## Local archive signing
+
 For local signing with existing profiles, use `scripts/release/archive.sh --local-archives-only`.
 It stops after verification without export, upload or provisioning updates.
+Only when the maintainer has approved Xcode provisioning for Dayline, add
+`--update-profiles --expect-bundle-id "$OPENTODO_EXPECT_BUNDLE_ID"` to
+`--local-archives-only`. This checks the selected app and extension IDs
+and requires successful Release CI on the clean revision before archiving.
+Confirm the selected team and existing signing identity in Xcode first.
+Automatic provisioning can change capabilities and signing profiles.
 The separate `--no-upload` mode allows provisioning updates and exports signed packages.
 
 ## TestFlight approval
