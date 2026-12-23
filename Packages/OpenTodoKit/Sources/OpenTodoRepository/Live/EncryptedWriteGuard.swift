@@ -66,14 +66,48 @@ enum EncryptedWriteGuard {
         _ writes: [FieldWrite], approved: Set<EntityRef> = [], otherwise error: StructureError = .notAllowed,
         in tx: any LocalStoreTransaction
     ) throws {
-        let ops = writes.map { write in
+        guard try refusal(of: ops(writes), approved: approved, in: tx) != nil else { return }
+        try LocalStructure.refuseProtectedNames(writes, in: tx)
+        throw error
+    }
+
+    /// Throws when `writes`, the whole plan of `intent`, cannot be queued: exactly the changes
+    /// ``check(_:approved:otherwise:in:)`` refuses. ``StructureError/unsupported`` replaces
+    /// ``StructureError/notAllowed`` for a change of projects that spans several of them, because
+    /// ``StructurePlanner`` has checked the user's role for it already.
+    static func check(
+        _ writes: [FieldWrite], of intent: StructureIntent, in tx: any LocalStoreTransaction
+    ) throws {
+        do {
+            try check(writes, in: tx)
+        } catch StructureError.notAllowed {
+            guard isRoleChecked(intent), try spansProjects(ops(writes), in: tx) else { throw StructureError.notAllowed }
+            throw StructureError.unsupported
+        }
+    }
+
+    /// Whether the plan of `intent` holds only writes on projects the user's role allows. Not so
+    /// for a deletion, which also moves up sub-projects whatever the role in them is.
+    private static func isRoleChecked(_ intent: StructureIntent) -> Bool {
+        switch intent {
+        case .createProject, .editProject, .moveProject, .archiveProject, .unarchiveProject: true
+        default: false
+        }
+    }
+
+    /// Whether `ops` write more than one project, or one that lies under another.
+    private static func spansProjects(_ ops: [LocalOp], in tx: any LocalStoreTransaction) throws -> Bool {
+        let projects = Set(ops.map(\.entity).filter { $0.kind == .project })
+        guard projects.count == 1, let project = projects.first else { return projects.count > 1 }
+        return try !Sharing(ops, in: tx).targets(of: project).isEmpty
+    }
+
+    private static func ops(_ writes: [FieldWrite]) -> [LocalOp] {
+        writes.map { write in
             LocalOp(
                 entity: EntityRef(kind: EntityKind(rawValue: write.entity.rawValue), id: write.id),
                 field: write.field, value: LocalStructure.value(write.value))
         }
-        guard try refusal(of: ops, approved: approved, in: tx) != nil else { return }
-        try LocalStructure.refuseProtectedNames(writes, in: tx)
-        throw error
     }
 
     /// The existing reason that fits best. ``UnsupportedWrite/readOnlyProject`` is what an
@@ -165,7 +199,7 @@ extension EncryptedWriteGuard {
             return false
         }
 
-        private func targets(of entity: EntityRef) throws -> Set<EntityRef> {
+        func targets(of entity: EntityRef) throws -> Set<EntityRef> {
             guard Self.links[entity.kind] != nil else { return [] }
             var targets = written[entity] ?? []
             for register in try tx.fieldRegisters(of: entity) {

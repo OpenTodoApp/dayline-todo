@@ -130,6 +130,26 @@ struct DeclinedSharingTests {
         #expect(StructureFailure(AppError.offline) == .notSaved)
     }
 
+    @Test("Archiving more than this app can is told apart from a missing role, and offers no undo")
+    func unsupportedProject() async throws {
+        let project = Project(id: "p", name: "Renovation", position: 1)
+        let base = FixtureRepository(
+            projects: [project, Project(id: "q", name: "Attic", position: 2, parentID: "p")],
+            now: { Fixtures.referenceDate })
+        let before = await base.projectsSnapshot()
+        let reasons: [(StructureError, StructureFailure)] = [
+            (.unsupported, .unsupported), (.notAllowed, .notAllowed),
+        ]
+        for (error, failure) in reasons {
+            let repository = FailingWritesRepository(
+                base: base, error: error, failsStructure: { _ in true }, fails: { _ in false })
+            let lists = TaskLists(repository: repository, now: { Fixtures.referenceDate })
+            #expect(await lists.structure.archiveProject(project) == failure)
+            #expect(lists.undo.toast == nil && lists.undo.latestUndo == nil && lists.undo.failure == nil)
+        }
+        #expect(await base.projectsSnapshot() == before)
+    }
+
     /// The value `stream` starts with.
     private func current<Value: Sendable>(_ stream: AsyncStream<Value>) async -> Value? {
         for await value in stream { return value }

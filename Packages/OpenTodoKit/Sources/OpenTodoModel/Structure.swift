@@ -155,6 +155,9 @@ public enum StructureError: Error, Hashable, Sendable {
     case cannotMove
     /// The user's role in the shared project does not allow it.
     case notAllowed
+    /// The user's role allows it, but this client cannot send it from an encrypted account: it
+    /// spans several projects, and at least one of them is shared (issue #81).
+    case unsupported
     /// A write would replace an encrypted value or restore one that can't be verified.
     case protectedName
     /// The name the person typed starts with the prefix reserved for encrypted values.

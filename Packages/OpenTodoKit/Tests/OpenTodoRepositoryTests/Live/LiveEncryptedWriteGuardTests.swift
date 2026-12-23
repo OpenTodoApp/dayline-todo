@@ -394,6 +394,9 @@ struct LiveEncryptedWriteGuardTests {
             default: false
             }
         }
+
+        /// The role allows a sub-project of loft. It would lie in two projects.
+        var refusal: StructureError { self == .subproject ? .unsupported : .notAllowed }
     }
 
     @Test(
@@ -402,7 +405,7 @@ struct LiveEncryptedWriteGuardTests {
     func refusedStructure(_ blocked: BlockedStructure, kind: StoreKind) async throws {
         let (h, repository, asked) = try await session(kind)
         let before = try await stored(h)
-        await #expect(throws: StructureError.notAllowed) {
+        await #expect(throws: blocked.refusal) {
             try await repository.perform(StructureCommand(blocked.intent))
         }
         #expect(await asked.requests.isEmpty)

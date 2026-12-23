@@ -83,6 +83,8 @@ enum StructureText {
                 table: "Structure")
         case .notAllowed:
             String(localized: "Your role in this shared project doesn't allow this change.", table: "Structure")
+        // In the app's own table, as for a task (``UnsupportedWrite``).
+        case .unsupported: String(localized: "This app can't make this change yet.")
         case .cannotMoveTask: String(localized: "The task can't move there.", table: "Structure")
         case .cannotMove: String(localized: "It can't move any further.", table: "Structure")
         case .notFound: String(localized: "It's no longer there. It may have been deleted on another device.", table: "Structure")

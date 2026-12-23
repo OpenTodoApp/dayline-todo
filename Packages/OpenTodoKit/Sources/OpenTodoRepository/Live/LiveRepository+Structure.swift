@@ -88,7 +88,7 @@ extension LiveRepository {
         let writes = try await store.write { tx in
             let snapshot = try LocalStructure.snapshot(for: command.intent, me: me, in: tx)
             let writes = try StructurePlanner.plan(command.intent, in: snapshot, now: now)
-            try EncryptedWriteGuard.check(writes, in: tx)
+            try EncryptedWriteGuard.check(writes, of: command.intent, in: tx)
             if !writes.isEmpty { try LocalStructure.apply(writes, commandID: command.id, now: now, in: tx) }
             return writes
         }

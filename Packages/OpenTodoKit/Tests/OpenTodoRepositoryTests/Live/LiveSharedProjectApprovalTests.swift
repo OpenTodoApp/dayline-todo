@@ -615,6 +615,15 @@ extension LiveSharedEditApprovalTests {
             }
         }
 
+        /// A project under another one spans both, which this app can't change yet whatever the
+        /// role. The others keep the reason they had.
+        var refusal: StructureError {
+            switch self {
+            case .underShared, .underPersonal: .unsupported
+            default: .notAllowed
+            }
+        }
+
         func apply(in tx: any LocalStoreTransaction) throws {
             typealias Tests = LiveSharedEditApprovalTests
             switch self {
@@ -646,7 +655,7 @@ extension LiveSharedEditApprovalTests {
             let (h, repository) = try await housed(confirmer, isArchived: step.startsArchived)
             try await h.store.write { tx in try unclear.apply(in: tx) }
             let before = try await houses(h)
-            await #expect(throws: StructureError.notAllowed) {
+            await #expect(throws: unclear.refusal) {
                 try await repository.perform(StructureCommand(step.intent))
             }
             #expect(await confirmer.requests.isEmpty)
@@ -672,10 +681,8 @@ extension LiveSharedEditApprovalTests {
 
     // MARK: - Other projects
 
-    @Test("Archiving a project with an active sub-project is refused as a whole", arguments: [true, false])
-    func archivedSubprojects(isShared: Bool) async throws {
-        let confirmer = Confirmer()
-        let (h, repository) = try await housed(confirmer)
+    /// Puts an active sub-project under renovation: loft, which is shared, or a personal one.
+    private func addSubproject(_ h: Harness, isShared: Bool) async throws {
         try await h.store.write { tx in
             if isShared {
                 try Self.edit("loft", in: tx) { $0.parentID = "renovation" }
@@ -683,9 +690,61 @@ extension LiveSharedEditApprovalTests {
                 try Self.store(Project(id: "shed", name: "Shed", position: 9, parentID: "renovation"), in: tx)
             }
         }
+    }
+
+    @Test(
+        "Archiving a project with an active sub-project is refused as a whole, and not for the role",
+        arguments: [true, false], ["owner", "admin"])
+    func archivedSubprojects(isShared: Bool, role: String) async throws {
+        let confirmer = Confirmer()
+        let (h, repository) = try await housed(confirmer, role: role)
+        try await addSubproject(h, isShared: isShared)
+        let before = try await houses(h)
+        await #expect(throws: StructureError.unsupported) {
+            try await repository.perform(StructureCommand(ProjectStep.archive.intent))
+        }
+        #expect(await confirmer.requests.isEmpty)
+        #expect(try await houses(h) == before)
+
+        // An ordinary account still archives both.
+        try await h.store.write { tx in try tx.setSyncMetadata(nil, for: AccountBoundDatabase.encryptionMarker) }
+        try await repository.perform(StructureCommand(ProjectStep.archive.intent))
+        #expect(try await h.outbox().map(\.field) == ["archived", "archived"])
+        #expect(await confirmer.requests.isEmpty)
+    }
+
+    @Test(
+        "A role that may not change the project stays the reason, also with a sub-project",
+        arguments: ["editor", "viewer", "guest"], [true, false])
+    func subprojectsWithoutRights(role: String, isEncrypted: Bool) async throws {
+        let confirmer = Confirmer()
+        let (h, repository) = try await housed(confirmer, role: role)
+        try await addSubproject(h, isShared: true)
+        if !isEncrypted {
+            try await h.store.write { tx in try tx.setSyncMetadata(nil, for: AccountBoundDatabase.encryptionMarker) }
+        }
+        let before = try await houses(h)
+        let changes: [StructureIntent] = [
+            ProjectStep.archive.intent, ProjectStep.rename.intent, .moveProject("loft", .up),
+            .createProject("new", name: "Roof", color: Self.red, parentID: "renovation", workspaceID: nil),
+        ]
+        for intent in changes {
+            await #expect(throws: StructureError.notAllowed) {
+                try await repository.perform(StructureCommand(intent))
+            }
+        }
+        #expect(await confirmer.requests.isEmpty)
+        #expect(try await houses(h) == before)
+    }
+
+    @Test("A shared sub-project the role may not change stays the reason not to delete its parent")
+    func deletedParent() async throws {
+        let confirmer = Confirmer()
+        let (h, repository) = try await housed(confirmer, role: "viewer")
+        try await h.store.write { tx in try Self.edit("loft", in: tx) { $0.parentID = "garden" } }
         let before = try await houses(h)
         await #expect(throws: StructureError.notAllowed) {
-            try await repository.perform(StructureCommand(ProjectStep.archive.intent))
+            try await repository.perform(StructureCommand(.deleteProject("garden")))
         }
         #expect(await confirmer.requests.isEmpty)
         #expect(try await houses(h) == before)
@@ -741,7 +800,7 @@ extension LiveSharedEditApprovalTests {
             for (id, position) in move.positions { try Self.edit(id, in: tx) { $0.position = position } }
         }
         let before = try await houses(h)
-        await #expect(throws: StructureError.notAllowed) {
+        await #expect(throws: StructureError.unsupported) {
             try await repository.perform(StructureCommand(move.intent))
         }
         #expect(await confirmer.requests.isEmpty)

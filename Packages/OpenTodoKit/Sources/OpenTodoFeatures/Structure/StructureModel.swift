@@ -11,6 +11,8 @@ public enum StructureFailure: Hashable, Sendable, Error {
     case labelExists(name: String)
     /// The user's role in the shared project does not allow it.
     case notAllowed
+    /// The user's role allows it, but this app cannot make it (``StructureError/unsupported``).
+    case unsupported
     /// A task cannot move there (issue #334).
     case cannotMoveTask
     /// The item is already at that edge.
@@ -42,6 +44,7 @@ public enum StructureFailure: Hashable, Sendable, Error {
             case let .labelExists(id): self = .labelExists(name: labels.first { $0.id == id }?.name ?? "")
             case .cannotMove: self = .cannotMove
             case .notAllowed: self = .notAllowed
+            case .unsupported: self = .unsupported
             case .protectedName: self = .encrypted
             case .reservedName: self = .reservedName
             case .cannotMoveTask: self = .cannotMoveTask
