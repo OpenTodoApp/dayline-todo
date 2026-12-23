@@ -1,4 +1,5 @@
 import Foundation
+import OpenTodoAPI
 import OpenTodoCredentials
 import OpenTodoExtensionBridge
 import OpenTodoModel
@@ -41,17 +42,39 @@ struct ShareCaptureTests {
             manager: manager(),
             signInService: LiveSignInService(
                 transport: fixture.transport, presenter: fixture.presenter, environment: testEnvironment),
-            transport: PausableTransport(fixture.transport)
-        ) { account, client, url in
-            let user = account.account.userID
-            return OpenedRepository(
-                repository: try LiveRepository.open(
-                    databaseAt: try #require(url), client: client.requiringOrdinaryAccount(userID: user),
-                    options: LiveRepository.Options(autoSync: false), userID: user.map { UserID($0) }))
-        }
+            transport: PausableTransport(fixture.transport), openRepository: Self.open)
         session.extensionContainer = container
         await session.waitUntilOpened()
         return session
+    }
+
+    /// A launch where the database of an encrypted account hangs at `opening` and then can't be
+    /// opened. Returns while the current account's is still being opened.
+    private func launch(opening: WriteGate) -> AccountSession {
+        let session = AccountSession.openingInBackground(
+            manager: manager(),
+            signInService: LiveSignInService(
+                transport: fixture.transport, presenter: fixture.presenter, environment: testEnvironment),
+            transport: PausableTransport(fixture.transport)
+        ) { account, client, url in
+            guard account.account.encryptionEnabled != true else {
+                await opening.pass()
+                throw DatabaseUnavailable(.openFailed)
+            }
+            return try Self.open(account, client, url)
+        }
+        session.extensionContainer = container
+        return session
+    }
+
+    private nonisolated static func open(
+        _ account: StoredAccount, _ client: OpenTodoClient, _ url: URL?
+    ) throws -> OpenedRepository {
+        let user = account.account.userID
+        return OpenedRepository(
+            repository: try LiveRepository.open(
+                databaseAt: try #require(url), client: client.requiringOrdinaryAccount(userID: user),
+                options: LiveRepository.Options(autoSync: false), userID: user.map { UserID($0) }))
     }
 
     /// What the last sync left in the database of an account that is not open; `nil` for none yet.
@@ -68,8 +91,9 @@ struct ShareCaptureTests {
     }
 
     /// A and B are stored and have synced once, and A is open.
+    /// - Parameter opening: where the database of an account that turns out to be encrypted hangs.
     private func two(
-        encryptedA: Bool = false
+        encryptedA: Bool = false, opening: WriteGate? = nil
     ) async throws -> (session: AccountSession, capture: ShareCapture, a: AccountID, b: AccountID) {
         var first = signInResult(token: "ot_token-a", access: nil)
         first.account.encryptionEnabled = encryptedA
@@ -79,7 +103,8 @@ struct ShareCaptureTests {
         let accounts = manager()
         let a = try accounts.add(first).account.id
         let b = try accounts.add(second).account.id
-        let session = await launch()
+        let session = if let opening { launch(opening: opening) } else { await launch() }
+        await session.waitUntilOpened()
         try #require(session.account?.id == b)
         try await synced([personal, work], on: b)
         try await session.switchServer(to: a)
@@ -160,10 +185,170 @@ struct ShareCaptureTests {
                 == .choose(
                     ShareOffer(
                         options: [.inbox(choice(personal, on: b)), .inbox(choice(work, on: b))], preselected: nil)))
-        for file in try #require(FileManager.default.subpaths(atPath: container.url.path)) {
+        #expect(try files(naming: "Home").isEmpty)
+    }
+
+    /// The files in the shared folder that contain `name`.
+    private func files(naming name: String) throws -> [String] {
+        try #require(FileManager.default.subpaths(atPath: container.url.path)).filter { file in
             let data = (try? Data(contentsOf: container.url.appendingPathComponent(file))) ?? Data()
-            #expect(!String(decoding: data, as: UTF8.self).contains("Home"), "\(file)")
+            return String(decoding: data, as: UTF8.self).contains(name)
         }
+    }
+
+    // MARK: - An account that turns out to be encrypted
+
+    /// The next sign-in of an account whose encryption was turned on in the web app.
+    private func encryptedSignIn(ofFirst isFirst: Bool) throws -> SignInResult {
+        var result =
+            isFirst
+            ? signInResult(token: "ot_again", access: nil)
+            : signInResult(token: "ot_again", access: nil, server: try ServerAddress(parsing: "b.example.test"))
+        result.account.encryptionEnabled = true
+        return result
+    }
+
+    /// What a share sheet that was open all along gets for the destination it still shows.
+    private func isRefused(_ choice: ShareChoice) throws -> Bool {
+        try container.queueSharedTask(
+            SharedTaskDraft(title: "Private", notes: nil), to: .inbox(choice), at: testNow) == .destinationUnavailable
+    }
+
+    @Test("The open account turns out to be encrypted: its Inbox goes at once, though its database hangs or fails")
+    func encryptedWhileOpening() async throws {
+        defer { cleanUp() }
+        let opening = WriteGate()
+        let (session, capture, a, b) = try await two(opening: opening)
+        views.setCaptureDefault(WorkspaceRef(work.id, owner: .account(b)))
+        await capture.publish()
+        let home = ShareChoice(target: ShareTarget(accountID: a.rawValue), accountName: "Home")
+        // Saved before the change: it stays as it is.
+        let before = try share("Before", to: home)
+        let rest = [choice(personal, on: b), choice(work, on: b)].map(ShareOption.inbox)
+
+        func expectOnlyOffice(_ moment: Comment) throws {
+            #expect(
+                container.shareOpening() == .choose(ShareOffer(options: rest, preselected: rest[1])), moment)
+            #expect(try isRefused(home), moment)
+            #expect(try files(naming: "Home").isEmpty, moment)
+            #expect(container.queuedCommands().filter { $0.accountID == a.rawValue } == [before], moment)
+        }
+
+        try await session.addServer(encryptedSignIn(ofFirst: true))
+        try #require(session.isOpeningDatabase && session.repository == nil)
+        try expectOnlyOffice("Nothing was published since")
+        await opening.reached()
+        await capture.publish()
+        try expectOnlyOffice("Its database hangs")
+        let other = try share("For work", to: choice(work, on: b))
+
+        await opening.open()
+        await session.waitUntilOpened()
+        try #require(session.databaseUnavailable != nil)
+        await capture.publish()
+        try expectOnlyOffice("Its database can't be opened")
+        #expect(container.queuedCommands().contains(other))
+    }
+
+    @Test("An account that is not open turns out to be encrypted: the one that was open stays offered")
+    func encryptedInactive() async throws {
+        defer { cleanUp() }
+        let opening = WriteGate()
+        let (session, capture, a, b) = try await two(opening: opening)
+        await capture.publish()
+        let home = ShareChoice(target: ShareTarget(accountID: a.rawValue), accountName: "Home")
+        let before = try share("Before", to: choice(work, on: b))
+
+        try await session.addServer(encryptedSignIn(ofFirst: false))
+        try #require(session.account?.id == b && session.isOpeningDatabase)
+        for _ in 0..<2 {
+            #expect(container.shareOpening() == .choose(ShareOffer(options: [.inbox(home)], preselected: nil)))
+            #expect(try isRefused(choice(personal, on: b)))
+            #expect(try isRefused(choice(work, on: b)))
+            #expect(try files(naming: "Office").isEmpty)
+            #expect(container.queuedCommands() == [before])
+            await opening.reached()
+            await capture.publish()
+        }
+        let other = try share("At home", to: home)
+        #expect(Set(container.queuedCommands()) == [before, other])
+        await opening.open()
+        await session.waitUntilOpened()
+    }
+
+    @Test("A launch takes the Inbox of an encrypted account away that the last one left, before its database opens")
+    func encryptedBeforeLaunch() async throws {
+        defer { cleanUp() }
+        let (_, capture, a, b) = try await two()
+        await capture.publish()
+        let home = ShareChoice(target: ShareTarget(accountID: a.rawValue), accountName: "Home")
+        // The app ended right after it stored the sign-in.
+        _ = try manager().enrol(encryptedSignIn(ofFirst: true))
+
+        let opening = WriteGate()
+        let session = launch(opening: opening)
+        try #require(session.account?.id == a && session.isOpeningDatabase)
+        let next = ShareCapture(container: container, session: session, views: views) { _ in "Office" }
+        next.start()
+        #expect(try isRefused(home))
+        #expect(try files(naming: "Home").isEmpty)
+        let rest = [choice(personal, on: b), choice(work, on: b)].map(ShareOption.inbox)
+        #expect(container.shareOpening() == .choose(ShareOffer(options: rest, preselected: nil)))
+        await opening.open()
+        await session.waitUntilOpened()
+        withExtendedLifetime(next) {}
+    }
+
+    @Test("When the folder can't be written, the Inbox of an encrypted account goes with the next refresh")
+    func encryptedRetry() async throws {
+        defer { cleanUp() }
+        let opening = WriteGate()
+        let (session, capture, a, _) = try await two(opening: opening)
+        await capture.publish()
+        let home = ShareChoice(target: ShareTarget(accountID: a.rawValue), accountName: "Home")
+        // Nobody can take the folder's lock, the share sheet included.
+        let lock = container.url.appendingPathComponent("queue.lock")
+        try FileManager.default.removeItem(at: lock)
+        try FileManager.default.createDirectory(at: lock, withIntermediateDirectories: false)
+        try await session.addServer(encryptedSignIn(ofFirst: true))
+        try #require(try files(naming: "Home") == ["share-destinations.json"])
+
+        try FileManager.default.removeItem(at: lock)
+        capture.refresh()
+        #expect(try files(naming: "Home").isEmpty)
+        #expect(try isRefused(home))
+        await opening.open()
+        await session.waitUntilOpened()
+    }
+
+    @Test("A publication that is on its way does not bring an encrypted account back", arguments: [true, false])
+    func encryptedWhilePublishing(isOpenAccount: Bool) async throws {
+        defer { cleanUp() }
+        let opening = WriteGate()
+        let (session, capture, a, b) = try await two(opening: opening)
+        await capture.publish()
+        let result = try encryptedSignIn(ofFirst: isOpenAccount)
+        var signIn: Task<Void, any Error>?
+        let late = ShareCapture(container: container, session: session, views: views) { account in
+            // Named once its Inboxes are read. The other account's are read next.
+            if signIn == nil { signIn = Task { try await session.addServer(result) } }
+            return account.id == a ? "Home" : "Office"
+        }
+        await late.publish()
+        try await #require(signIn).value
+        #expect(session.isOpeningDatabase)
+        #expect(try files(naming: isOpenAccount ? "Home" : "Office").isEmpty)
+        guard case let .choose(offer) = container.shareOpening() else {
+            Issue.record("The other account stays offered")
+            return
+        }
+        #expect(
+            offer.options.allSatisfy { option in
+                guard case let .inbox(choice) = option else { return false }
+                return choice.target.accountID == (isOpenAccount ? b : a).rawValue
+            })
+        await opening.open()
+        await session.waitUntilOpened()
     }
 
     @Test("A single account has no destinations to pick from")

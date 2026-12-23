@@ -14,7 +14,8 @@ import OpenTodoRepository
 ///   the default changes, and when the app becomes active. With a single account and no default,
 ///   or only encrypted ones, the file is taken away and the share sheet works as before. A lost
 ///   default (``ServerViewStore/lostCaptureDefault``) keeps it, also with a single account left:
-///   the user picks, and no other Inbox takes its place.
+///   the user picks, and no other Inbox takes its place. An account that turns out to be
+///   encrypted loses its destinations at once, whatever its database or a publication waits for.
 /// - **Taking them in** (``takeIn(after:)``): a share for the open account goes the usual way.
 ///   One for another account is stored in that account's own database while it stays closed:
 ///   the file is checked first as for the combined lists. The account shares a repository
@@ -81,6 +82,9 @@ public final class ShareCapture {
 
     /// Publishes the destinations as they are now, also when the last write failed.
     public func refresh() {
+        // First, and never behind a publication that waits for a database. The session does the same
+        // when it learns of the encryption; this covers a launch and a write that failed.
+        session.withdrawEncryptedShareChoices(from: container)
         followWorkspaces()
         Task { await publish() }
     }

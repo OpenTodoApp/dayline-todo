@@ -301,6 +301,13 @@ struct ShareTargetsTests {
         }
         #expect(container.queuedCommands().map(\.accountID) == ["office"])
 
+        // Taking plain text destinations away leaves the sealed ones and what waits as they are.
+        let (queued, sealed) = (container.queuedCommands(), container.sealedShares(for: "secret"))
+        for account in ["secret", "office"] { try container.withdrawShareChoices(of: account) }
+        #expect(offer(container) == ShareOffer(options: [option], preselected: nil))
+        #expect(container.queuedCommands() == queued)
+        #expect(container.sealedShares(for: "secret") == sealed)
+
         // Another account opened meanwhile: nothing goes to it.
         try container.writeState(todayState(account: "office", items: []))
         #expect(try container.queueSharedTask(draft, to: option, at: referenceNow) == .destinationUnavailable)
