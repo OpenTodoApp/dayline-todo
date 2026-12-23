@@ -303,6 +303,107 @@
         }
       }
     },
+    "Dayline can't add this from here right now. Copy the text, then open Dayline and paste it into a new task." : {
+      "comment" : "Footer under Copy Text: the signed-in account's content stays in the app (an encrypted account).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن لـ Dayline إضافة هذا من هنا الآن. انسخ النص، ثم افتح Dayline والصقه في مهمة جديدة."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline kann das von hier aus gerade nicht hinzufügen. Kopiere den Text, öffne dann Dayline und füge ihn in eine neue Aufgabe ein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline can't add this from here right now. Copy the text, then open Dayline and paste it into a new task."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline no puede añadir esto desde aquí ahora mismo. Copia el texto, abre Dayline y pégalo en una tarea nueva."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline ne peut pas ajouter ceci depuis ici pour le moment. Copiez le texte, puis ouvrez Dayline et collez-le dans une nouvelle tâche."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline अभी इसे यहाँ से नहीं जोड़ सकता। टेक्स्ट कॉपी करें, फिर Dayline खोलें और उसे नए कार्य में पेस्ट करें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline non può aggiungere questo contenuto da qui in questo momento. Copia il testo, poi apri Dayline e incollalo in una nuova attività."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在、ここから Dayline に追加することはできません。テキストをコピーしてから Dayline を開き、新規タスクにペーストしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금은 여기에서 Dayline에 추가할 수 없습니다. 텍스트를 복사한 다음 Dayline을 열고 새로운 할 일에 붙여넣으세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline kan dit nu niet vanaf hier toevoegen. Kopieer de tekst, open daarna Dayline en plak de tekst in een nieuwe taak."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline nie może teraz dodać tego z tego miejsca. Skopiuj tekst, a potem otwórz Dayline i wklej go do nowego zadania."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Dayline não consegue adicionar isto daqui agora. Copie o texto, abra o Dayline e cole-o em uma nova tarefa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline сейчас не может добавить это отсюда. Скопируйте текст, затем откройте Dayline и вставьте его в новую задачу."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline şu anda bunu buradan ekleyemiyor. Metni kopyalayın, ardından Dayline’ı açıp yeni bir göreve yapıştırın."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 目前无法从这里添加此内容。请拷贝文本，然后打开 Dayline 并粘贴到新任务中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 目前無法從這裡加入此內容。請拷貝文字，然後打開 Dayline 並貼到新任務中。"
+          }
+        }
+      }
+    },
     "Inbox" : {
       "localizations" : {
         "ar" : {

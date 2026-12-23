@@ -77,6 +77,14 @@ struct NotificationPrivacyTests {
         #expect(access(.unlocked, of: nil, for: owner) == .withheld)
     }
 
+    @Test("The widget's folder names an account by its local ID: the same answer")
+    func accountByLocalID() {
+        let unlocked = NotificationPrivacy(account: owner, exposure: .restricted, status: .unlocked, wasUnlocked: true)
+        #expect(unlocked.access(forAccountID: owner.rawValue) == .contentFree)
+        #expect(unlocked.access(forAccountID: other.rawValue) == .withheld)
+        #expect(NotificationPrivacy.unencrypted.access(forAccountID: owner.rawValue) == .full)
+    }
+
     @Test("From nothing to everything")
     func order() {
         let all: [Access] = [.withheld, .locked, .waiting, .contentFree, .full]

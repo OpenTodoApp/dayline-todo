@@ -33,11 +33,16 @@ import WidgetKit
 /// - **Privacy (issue #81):** ``applyPrivacy(_:)`` takes the account session's
 ///   ``IntegrationPrivacy``. While it withholds the open account's lists (locked, unknown,
 ///   or encrypted without an export grant) the folder holds ``SharedTodayState/withheld``
-///   instead of the list: no titles, no count, no account, so the widgets and the share
-///   sheet queue nothing. While it refuses writes, the queue is not taken in and stays
-///   for later. A change of either is applied at once: the previous publisher stops before
-///   the withheld state replaces its list. ``IntegrationPrivacy/legacy`` (the default)
-///   keeps the 1.0 behavior.
+///   instead of the list: no titles, no account, so the widgets and the share sheet queue
+///   nothing. While it refuses writes, the queue is not taken in and stays for later. A
+///   change of either is applied at once: the previous publisher stops before the withheld
+///   state replaces its list. ``IntegrationPrivacy/legacy`` (the default) keeps the 1.0
+///   behavior.
+/// - **The number of an encrypted account (issue #81):** a withheld widget may say how many
+///   tasks Today holds, under the same rule as the app icon's badge
+///   (``applyCountPrivacy(_:)``, ``NotificationPrivacy``): only while the session is
+///   unlocked. The list is counted in the app and never written. Tapping the widget or its
+///   "+" opens Today or Quick Add in the app, where the request waits for the unlock.
 ///
 /// Only ever started for a live account (`AppLaunchMode.sharesDataWithExtensions`):
 /// fixture data and the fake sign-in never read or write the shared folder, so demo tasks
@@ -78,6 +83,10 @@ final class AppExtensionLink {
     /// What the extensions may show and change (issue #81); the 1.0 behavior until the
     /// account session connects a policy (`AppIntegrationPrivacy`).
     private(set) var privacy = IntegrationPrivacy.legacy
+    /// Whether a withheld widget may show Today's number, as the app icon's badge does. Until
+    /// the account session connects a policy, none is shown for a withheld account:
+    /// ``NotificationPrivacy/unencrypted`` never says ``NotificationPrivacy/Access/contentFree``.
+    private(set) var countPrivacy = NotificationPrivacy.unencrypted
     /// The last ``follow(_:account:ledger:)``, followed again when ``privacy`` changes what
     /// it allows for that account.
     private var followed: (repository: (any Repository)?, account: String?, ledger: URL?)?
@@ -93,6 +102,20 @@ final class AppExtensionLink {
         guard let followed, let account = followed.account, followed.repository != nil,
             previous.showsLists(for: account) != privacy.showsLists(for: account)
                 || previous.allowsWrites(for: account) != privacy.allowsWrites(for: account)
+        else { return }
+        follow(followed.repository, account: account, ledger: followed.ledger)
+    }
+
+    /// The account session's policy for the app icon's count, which Today's number in a
+    /// withheld widget follows (issue #81). Call it whenever the notifications' policy is
+    /// applied, before ``applyPrivacy(_:)``. It never makes the widgets show a list, and an
+    /// account whose lists they show is not followed again.
+    func applyCountPrivacy(_ countPrivacy: NotificationPrivacy) {
+        let previous = self.countPrivacy
+        self.countPrivacy = countPrivacy
+        guard let followed, let account = followed.account, followed.repository != nil,
+            !privacy.showsLists(for: account),
+            previous.access(forAccountID: account) != countPrivacy.access(forAccountID: account)
         else { return }
         follow(followed.repository, account: account, ledger: followed.ledger)
     }
@@ -174,19 +197,23 @@ final class AppExtensionLink {
             lastIntake = next
             Task { await takeIn() }
         }
-        guard privacy.showsLists(for: account) else {
+        let showsLists = privacy.showsLists(for: account)
+        let countAccess = countPrivacy.access(forAccountID: account)
+        guard showsLists || countAccess == .contentFree else {
             // The account's list leaves the folder once its publisher stopped; nothing of it
-            // is written again until the policy allows it (issue #81).
+            // is written again until the policy allows it (issue #81). Until the server has
+            // answered, the widget keeps the number it has, as the app icon does.
+            let step: SharedTodayCleanup.Step = countAccess == .waiting ? .wait(account: account) : .withhold
             transition = Task {
                 await before?.value
                 await previous?.stop()
-                cleanup.run(.withhold)
+                cleanup.run(step)
             }
             return
         }
         let live = repository as? LiveRepository
         let next = SharedTodayPublisher(
-            container: container, account: SharedAccount(id: account),
+            container: container, account: SharedAccount(id: account), disclosure: showsLists ? .list : .count,
             dayStartMinutes: { live?.dayStartMinutes },
             onChange: { Task { @MainActor in AppExtensionLink.reloadWidgets() } })
         publisher = next
@@ -197,7 +224,10 @@ final class AppExtensionLink {
             await previous?.stop()
             // From here on the account's own list replaces the folder's state: a sign-out
             // cleanup that is still open is never written over it (audit 6).
-            cleanup.handOver()
+            guard !showsLists else { return cleanup.handOver() }
+            // Only the number will be written, so a list from before the encryption goes now,
+            // also when nothing can be counted. A failure stays open and is tried again.
+            cleanup.run(.wait(account: account))
         }
         transition = started
         publishing = Task {

@@ -17,7 +17,19 @@ import OpenTodoWatchBridge
 /// for "unchanged": the latest list stays to be written, by the next list or by
 /// ``retryPending()``, which the app calls when it becomes active. Once it is in place, the
 /// widgets reload, also when the file turns out to hold it already.
+///
+/// An encrypted account's list never reaches the folder (issue #81): with
+/// ``Disclosure/count`` the list stays in this process and only its number is written, for the
+/// day it is of (``countOnly(of:now:calendar:)``).
 public actor SharedTodayPublisher {
+    /// How much of the account's Today list the folder gets.
+    public enum Disclosure: Hashable, Sendable {
+        /// The list, with its titles.
+        case list
+        /// How many open tasks Today holds, and nothing else (``SharedTodayState/withholding(_:)``).
+        case count
+    }
+
     public struct Timing: Sendable {
         /// The shortest time between two writes.
         public var interval: TimeInterval
@@ -40,6 +52,7 @@ public actor SharedTodayPublisher {
 
     private let container: SharedContainer
     private let account: SharedAccount
+    private let disclosure: Disclosure
     private let dayStartMinutes: @Sendable () -> Int?
     private let calendar: Calendar
     private let onChange: @Sendable () -> Void
@@ -53,17 +66,20 @@ public actor SharedTodayPublisher {
     public private(set) var hasFailedWrite = false
 
     /// - Parameters:
+    ///   - disclosure: ``Disclosure/count`` for an account whose lists stay in the app.
     ///   - dayStartMinutes: the account's day start as the repository applies it
     ///     (`LiveRepository.dayStartMinutes`), read for every write.
     ///   - onChange: called after the file changed (reload the widgets).
     public init(
-        container: SharedContainer, account: SharedAccount, dayStartMinutes: @escaping @Sendable () -> Int? = { nil },
+        container: SharedContainer, account: SharedAccount, disclosure: Disclosure = .list,
+        dayStartMinutes: @escaping @Sendable () -> Int? = { nil },
         calendar: Calendar = .autoupdatingCurrent, timing: Timing = Timing(),
         now: @escaping @Sendable () -> Date = { Date() },
         onChange: @escaping @Sendable () -> Void
     ) {
         self.container = container
         self.account = account
+        self.disclosure = disclosure
         self.dayStartMinutes = dayStartMinutes
         self.calendar = calendar
         self.timing = timing
@@ -144,8 +160,14 @@ public actor SharedTodayPublisher {
     @discardableResult
     private func publish() -> SharedTodayWrite? {
         guard !isStopped, let latest else { return nil }
-        let state = Self.state(
-            account: account, ahead: latest, now: now(), calendar: calendar, dayStartMinutes: dayStartMinutes())
+        let moment = now()
+        let list = Self.state(
+            account: account, ahead: latest, now: moment, calendar: calendar, dayStartMinutes: dayStartMinutes())
+        let state =
+            switch disclosure {
+            case .list: list
+            case .count: Self.countOnly(of: list, now: moment, calendar: calendar)
+            }
         let outcome: SharedTodayWrite
         do {
             outcome = try container.writeState(state) ? .written : .unchanged
@@ -175,6 +197,18 @@ public actor SharedTodayPublisher {
         }.map(\.id)
         return SharedTodayState(account: account, today: snapshot, notCompletableTaskIDs: blocked)
     }
+
+    /// `list` as the folder gets it for an account whose lists stay in the app (issue #81): the
+    /// number the widget would show above the list, until the account's next day starts. The
+    /// following days' tasks are not counted ahead, as that would say how many are due when.
+    static func countOnly(of list: SharedTodayState, now: Date, calendar: Calendar) -> SharedTodayState {
+        guard let account = list.account else { return .withheld }
+        let content = WidgetTodayContent.make(state: list, queued: [], now: now, calendar: calendar)
+        let count = WidgetTodayContent.nextDayStart(state: list, now: now, calendar: calendar).map {
+            SharedWithheldAccount.TodayCount(openCount: content.openCount, validUntil: $0)
+        }
+        return .withholding(SharedWithheldAccount(id: account.id, today: count))
+    }
 }
 
 /// What became of a write of the widgets' Today state (audit 6). Three answers, so a failure
@@ -203,7 +237,8 @@ public enum SharedTodayWrite: Hashable, Sendable {
 ///   (``handOver()``), nothing open is tried again: its own list replaces the old state.
 /// - **Reloads.** The widgets reload after each step, so they read the folder again also when
 ///   the write failed, and after a try again that settled the open step. A try again that
-///   fails again, or finds nothing open, reloads nothing.
+///   fails again, or finds nothing open, reloads nothing. Neither does ``Step/wait(account:)``
+///   when it kept what is there: every start in the background would otherwise cost a reload.
 @MainActor
 public final class SharedTodayCleanup {
     public enum Step: Hashable, Sendable {
@@ -217,6 +252,11 @@ public final class SharedTodayCleanup {
         /// ``IntegrationPrivacy``): the widgets show ``SharedTodayState/withheld``, which
         /// replaces the account's list and names no account, and what it queued stays.
         case withhold
+        /// As ``withhold``, but a number that is already there for `account` stays
+        /// (``SharedContainer/withholdKeepingCount(of:)``): whether it may be shown is not known
+        /// yet, or its publisher (``SharedTodayPublisher/Disclosure/count``) starts now. The
+        /// account's list, with its titles, goes either way.
+        case wait(account: String)
     }
 
     private let container: SharedContainer
@@ -250,8 +290,10 @@ public final class SharedTodayCleanup {
             case let .signOut(retiring): changed = try container.reset(retiring: retiring, preservingQueue: retrying)
             case .hide: changed = try container.writeState(.signedOut)
             case .withhold: changed = try container.writeState(.withheld)
+            case let .wait(account): changed = try container.withholdKeepingCount(of: account)
             }
             pending = nil
+            if case .wait = step, !changed, !retrying { return .unchanged }
             reload()
             return changed ? .written : .unchanged
         } catch {

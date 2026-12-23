@@ -17,6 +17,8 @@ import AppKit
 /// account changed while the sheet was open, Save queued nothing, and the draft stays with
 /// Copy Text, so nothing typed is lost (audit G-13). A draft too long to sync stays whole, says
 /// which text is too long and offers Shorten to Fit and Copy Text; Save stays off (audit 7).
+/// For an account whose content stays in the app (issue #81) there is no Save either: the draft
+/// is there to copy into a new task in the app.
 struct ShareView: View {
     @Bindable var model: ShareModel
 
@@ -83,7 +85,7 @@ struct ShareView: View {
         case .loading:
             ProgressView()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-        case .editing, .accountChanged:
+        case .editing, .accountChanged, .appOnly:
             ShareForm(model: model)
         case .signedOut:
             ContentUnavailableView {
@@ -148,8 +150,8 @@ private struct ShareForm: View {
             if model.canShorten {
                 TooLongSection(model: model)
             }
-            if model.phase == .accountChanged {
-                NotSavedSection(text: model.draftText)
+            if model.phase != .editing {
+                NotSavedSection(model: model)
             } else {
                 Section {
                     LabeledContent {
@@ -174,7 +176,8 @@ private struct ShareForm: View {
         .formStyle(.grouped)
         // Saved: an edit made while the sheet closes would be lost.
         .disabled(model.isSaved)
-        .onAppear { titleFocused = true }
+        // Only a draft to save is typed into: the keyboard would cover Copy Text.
+        .onAppear { titleFocused = model.phase == .editing }
         // VoiceOver hears why Save went off: when the sheet opens with a draft too long, and
         // when an edit makes it so. Not again while it stays the same.
         .onChange(of: tooLong, initial: true) { _, fields in
@@ -221,20 +224,27 @@ private struct TooLongSection: View {
     }
 }
 
-/// Why nothing was saved after the account changed, and Copy Text for the draft: the title
-/// and the notes stay above it, so the user can also select a part of them.
+/// Why nothing was saved after the account changed, or can be saved from here (issue #81), and
+/// Copy Text for the draft: the title and the notes stay above it, so the user can also select
+/// a part of them.
 private struct NotSavedSection: View {
-    let text: String
+    let model: ShareModel
 
     var body: some View {
         Section {
-            CopyTextButton(text: text)
+            CopyTextButton(text: model.draftText) { model.draftCopied() }
         } header: {
             Text("Not Saved", tableName: "Share")
         } footer: {
-            Text(
-                "The signed-in account changed while this was open, so nothing was saved. Copy the text, then share again.",
-                tableName: "Share")
+            if model.phase == .appOnly {
+                Text(
+                    "Dayline can't add this from here right now. Copy the text, then open Dayline and paste it into a new task.",
+                    tableName: "Share")
+            } else {
+                Text(
+                    "The signed-in account changed while this was open, so nothing was saved. Copy the text, then share again.",
+                    tableName: "Share")
+            }
         }
     }
 }
@@ -242,6 +252,7 @@ private struct NotSavedSection: View {
 /// Copy Text: the title and the notes on the clipboard, then Copied until the text changes.
 private struct CopyTextButton: View {
     let text: String
+    var onCopy: () -> Void = {}
 
     @State private var isCopied = false
 
@@ -271,6 +282,7 @@ private struct CopyTextButton: View {
         NSPasteboard.general.setString(text, forType: .string)
         #endif
         isCopied = true
+        onCopy()
         AccessibilityNotification.Announcement(String(localized: "Copied", table: "Share")).post()
     }
 }

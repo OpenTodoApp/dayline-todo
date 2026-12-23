@@ -2,7 +2,9 @@ import OpenTodoCredentials
 
 /// What this device's local notifications and the app icon's count may do with one account
 /// (issue #81). The widgets, Siri, Spotlight and the Watch follow ``IntegrationPrivacy``
-/// instead and stay withheld for an encrypted account, also once it is unlocked.
+/// instead and stay withheld for an encrypted account, also once it is unlocked. Only the
+/// number a withheld Today widget shows follows this one, as the icon's does
+/// (``access(forAccountID:)``).
 ///
 /// The system keeps every notification in its own storage and shows it on the Lock Screen, so
 /// an encrypted account's say only that a reminder is due: a fixed title and the reminder's
@@ -71,6 +73,12 @@ public struct NotificationPrivacy: Hashable, Sendable {
     /// What `account` may have: nothing when this was determined for another one.
     public func access(for account: AccountID?) -> Access {
         self.account == nil || self.account == account ? access : .withheld
+    }
+
+    /// ``access(for:)`` for an account by its local ID, as the extensions' shared folder names
+    /// it (`SharedAccount`).
+    public func access(forAccountID id: String) -> Access {
+        access(for: AccountID(rawValue: id))
     }
 }
 

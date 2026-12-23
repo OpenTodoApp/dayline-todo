@@ -26,7 +26,8 @@ public struct WidgetTodayContent: Hashable, Sendable {
         case notReady
         case signedOut
         /// An account is signed in whose content the widget may not show: no rows, no
-        /// count, no account, no completion. The widget asks to open the app.
+        /// account, no completion, and at most Today's number (``withheldCount``). The widget
+        /// asks to open the app.
         case withheld
         case ready
     }
@@ -69,8 +70,12 @@ public struct WidgetTodayContent: Hashable, Sendable {
     /// Overdue first, then Today, then This Evening (the app's order within each group).
     public var rows: [Row]
     /// Open Today tasks, the ones that did not fit into the app's snapshot included, minus
-    /// those completed in the widget.
+    /// those completed in the widget. 0 unless ``status`` is ready (``shownCount``).
     public var openCount: Int
+    /// Today's number while ``status`` is withheld, when the app may count (issue #81,
+    /// ``SharedWithheldAccount/TodayCount``); `nil` otherwise. Apart from ``openCount``, so
+    /// nothing takes it for a list's.
+    public var withheldCount: Int?
     /// When the app built the state ("Updated 14:02"); `nil` unless ``status`` is ready.
     public var updatedAt: Date?
     /// Whether the state is of today, of an earlier day but covers today, or too old for it.
@@ -82,7 +87,7 @@ public struct WidgetTodayContent: Hashable, Sendable {
 
     public init(
         status: Status, account: SharedAccount? = nil, rows: [Row] = [], openCount: Int = 0, updatedAt: Date? = nil,
-        freshness: TodaySnapshot.Freshness = .current, dayStart: DayStart = .midnight
+        freshness: TodaySnapshot.Freshness = .current, dayStart: DayStart = .midnight, withheldCount: Int? = nil
     ) {
         self.status = status
         self.account = status == .ready ? account : nil
@@ -91,6 +96,16 @@ public struct WidgetTodayContent: Hashable, Sendable {
         self.updatedAt = updatedAt
         self.freshness = freshness
         self.dayStart = status == .ready ? dayStart : .midnight
+        self.withheldCount = status == .withheld ? withheldCount : nil
+    }
+
+    /// The number beside "Today"; `nil` when there is none to show.
+    public var shownCount: Int? {
+        switch status {
+        case .ready: openCount
+        case .withheld: withheldCount
+        case .notReady, .signedOut: nil
+        }
     }
 
     /// The content at `now`.
@@ -102,7 +117,10 @@ public struct WidgetTodayContent: Hashable, Sendable {
         state: SharedTodayState?, queued: [ExtensionCommand], now: Date, calendar: Calendar
     ) -> WidgetTodayContent {
         guard let state, state.version == ExtensionSchema.version else { return WidgetTodayContent(status: .notReady) }
-        if state.isWithheld { return WidgetTodayContent(status: .withheld) }
+        if state.isWithheld {
+            return WidgetTodayContent(
+                status: .withheld, withheldCount: state.withheldAccount?.today?.openCount(at: now))
+        }
         guard let account = state.account else { return WidgetTodayContent(status: .signedOut) }
         let context = state.today.dayContext(at: now, in: calendar)
         // A reopen can coexist with a completion while a withdrawal is retrying or
@@ -187,6 +205,8 @@ public struct WidgetTodayContent: Hashable, Sendable {
 ///   (``SharedContainer/queuedCompletions()``): no share is opened for it.
 /// - **Signed out, or nothing from the app yet:** one entry, asked again only when the app
 ///   reloads the widget, which it does whenever it writes a state.
+/// - **Withheld** (issue #81): the same, with a second entry where the number's day ends, which
+///   shows none (``SharedWithheldAccount/TodayCount/validUntil``).
 /// - **Could not be read now** (before the first unlock after a restart, an I/O error): the
 ///   state shows as not ready and the queue as nothing checked off, never as an empty list or
 ///   a signed-out account, and the widget looks again after ``retryInterval``, at most that
@@ -241,8 +261,16 @@ public struct WidgetTodayTimeline: Hashable, Sendable {
         let dates = WidgetTodayContent.timelineDates(state: current, now: now, calendar: calendar)
         guard !dates.isEmpty else {
             // Signed out or withheld: the app reloads the widget when that changes.
-            let content = WidgetTodayContent.make(state: current, queued: [], now: now, calendar: calendar)
-            return WidgetTodayTimeline(entries: [Entry(date: now, content: content)], reload: .never)
+            var moments = [now]
+            if current.isWithheld, let end = current.withheldAccount?.today?.validUntil, end > now {
+                moments.append(end)
+            }
+            let entries = moments.map { date in
+                Entry(
+                    date: date,
+                    content: WidgetTodayContent.make(state: current, queued: [], now: date, calendar: calendar))
+            }
+            return WidgetTodayTimeline(entries: entries, reload: .never)
         }
         let queued = completions?.commands
         let entries = dates.map { date in

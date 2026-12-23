@@ -86,10 +86,12 @@ private func state(of account: String) -> SharedTodayState {
         dayStartMinutes: nil)
 }
 
-private func publisher(for account: String, in folder: Folder, reloads: Counter) -> SharedTodayPublisher {
+private func publisher(
+    for account: String, in folder: Folder, disclosure: SharedTodayPublisher.Disclosure = .list, reloads: Counter
+) -> SharedTodayPublisher {
     SharedTodayPublisher(
-        container: folder.container, account: SharedAccount(id: account), calendar: calendar, timing: .immediate,
-        now: { now }, onChange: { reloads.increment() })
+        container: folder.container, account: SharedAccount(id: account), disclosure: disclosure, calendar: calendar,
+        timing: .immediate, now: { now }, onChange: { reloads.increment() })
 }
 
 /// A Share save for `account`.
@@ -412,7 +414,8 @@ struct SharedTodayPublisherRetryTests {
 }
 
 // Issue #81: while the account session withholds the open account's content, the folder holds
-// the withheld state instead of its list: no title, no count, no account, nothing to queue.
+// the withheld state instead of its list: no title, no account, nothing to queue, and at most
+// Today's number while the app icon may show one.
 @Suite("The widgets' Today state while content is withheld (issue #81)")
 @MainActor
 struct SharedTodayWithholdTests {
@@ -444,7 +447,7 @@ struct SharedTodayWithholdTests {
         #expect(content.status == .withheld)
         #expect(content.openCount == 0)
         #expect(content.account == nil)
-        #expect(container.shareDestination() == .openAppFirst)
+        #expect(container.shareDestination() == .appOnly)
         #expect(HomeScreenQuickAction.todayCount(state: state, queued: [], now: now, calendar: calendar) == nil)
 
         // The same step again writes nothing new; the next publisher replaces it.
@@ -472,6 +475,82 @@ struct SharedTodayWithholdTests {
         #expect(cleanup.pending == nil)
         #expect(container.readState()?.isWithheld == true)
         #expect(!folder.fileNames("A"))
+    }
+
+    @Test("An unlocked encrypted account: only Today's number is written, never a title or a task's ID")
+    func countOnly() async throws {
+        let folder = Folder()
+        defer { folder.cleanUp() }
+        let container = folder.container
+        // A list from before the encryption.
+        try container.writeState(state(of: "A"))
+        let cleanupReloads = Counter()
+        let cleanup = SharedTodayCleanup(container: container, reload: { cleanupReloads.increment() })
+        #expect(cleanup.run(.wait(account: "A")) == .written)
+        #expect(cleanupReloads.value == 1)
+        #expect(!folder.fileNames("A"), "The old titles go before the first number is written")
+
+        let reloads = Counter()
+        let counting = publisher(for: "A", in: folder, disclosure: .count, reloads: reloads)
+        #expect(await counting.publishNow(ahead(of: "A")))
+        #expect(reloads.value == 1)
+        let stored = String(decoding: try Data(contentsOf: folder.stateFile), as: UTF8.self)
+        #expect(!stored.contains(marker))
+        #expect(!stored.contains("a-1"))
+        let shared = try #require(container.readState())
+        #expect(shared.isWithheld)
+        #expect(shared.account == nil)
+        #expect(shared.withheldAccount?.id == "A")
+        let content = WidgetTodayContent.make(state: shared, queued: [], now: now, calendar: calendar)
+        #expect(content.status == .withheld)
+        #expect(content.shownCount == 1)
+        #expect(content.rows.isEmpty)
+        #expect(HomeScreenQuickAction.todayCount(state: shared, queued: [], now: now, calendar: calendar) == nil)
+
+        // It is the number of the account's day only.
+        let end = try #require(shared.withheldAccount?.today?.validUntil)
+        #expect(end == WidgetTodayContent.nextDayStart(state: state(of: "A"), now: now, calendar: calendar))
+        #expect(WidgetTodayContent.make(state: shared, queued: [], now: end, calendar: calendar).shownCount == nil)
+
+        // The same number writes and reloads nothing.
+        #expect(await !counting.publishNow(ahead(of: "A")))
+        #expect(reloads.value == 1)
+    }
+
+    @Test("The next start keeps the number without a reload until the session is verified; locked, it goes")
+    func waitKeepsTheNumber() async throws {
+        let folder = Folder()
+        defer { folder.cleanUp() }
+        let container = folder.container
+        let counting = publisher(for: "A", in: folder, disclosure: .count, reloads: Counter())
+        #expect(await counting.publishNow(ahead(of: "A")))
+        await counting.stop()
+
+        let reloads = Counter()
+        let cleanup = SharedTodayCleanup(container: container, reload: { reloads.increment() })
+        #expect(cleanup.run(.wait(account: "A")) == .unchanged)
+        #expect(reloads.value == 0)
+        #expect(container.readState()?.withheldAccount?.today?.openCount == 1)
+
+        #expect(cleanup.run(.withhold) == .written)
+        #expect(reloads.value == 1)
+        #expect(container.readState() == .withheld)
+    }
+
+    @Test("Another account's number does not stay, and a signed-out account's is not written again")
+    func numberOfAnotherAccount() async throws {
+        let folder = Folder()
+        defer { folder.cleanUp() }
+        let container = folder.container
+        let counting = publisher(for: "A", in: folder, disclosure: .count, reloads: Counter())
+        #expect(await counting.publishNow(ahead(of: "A")))
+        let cleanup = SharedTodayCleanup(container: container, reload: {})
+        #expect(cleanup.run(.wait(account: "B")) == .written)
+        #expect(container.readState() == .withheld)
+
+        #expect(cleanup.run(.signOut(retiring: "A")) == .written)
+        #expect(await !counting.publishNow(ahead(of: "A")))
+        #expect(container.readState() == .signedOut)
     }
 }
 
