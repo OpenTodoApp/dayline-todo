@@ -19,6 +19,9 @@ struct StructureStep: Sendable {
     /// Set when the step changed a section of a shared project in an encrypted session, or took
     /// such a change back (issue #81): ``LiveRepository/undoSharedSection(_:step:_:)``.
     var sharedSection: SharedSectionStep?
+    /// The same for a change of a shared project itself:
+    /// ``LiveRepository/undoSharedProject(_:step:_:)``.
+    var sharedProject: SharedProjectStep?
     #endif
 
     /// The task that took `id`'s place in one of `steps` (issue #334): its copy while the
@@ -60,6 +63,11 @@ extension LiveRepository {
             try await performSharedSection(approval)
             return true
         }
+        // And for the shared project itself.
+        if let approval = try await confirmSharedProject(command) {
+            try await performSharedProject(approval)
+            return true
+        }
         #endif
         return try await performStructureWrite(command)
     }
@@ -96,14 +104,15 @@ extension LiveRepository {
     /// encrypted since is never written over (issue #32): the undo, or redo, is refused whole
     /// in its write transaction (``LocalStructure/apply(_:commandID:now:in:)``) and stays
     /// available. A step that disclosed tasks to a shared project in an encrypted session,
-    /// or took them back, or that changed one of its sections, is undone with the disclosure
-    /// checks (issue #81).
+    /// or took them back, or that changed such a project or one of its sections, is undone with
+    /// the disclosure checks (issue #81).
     func undoStructure(_ commandID: CommandID) async throws -> CommandID {
         guard let step = structureSteps[commandID] else { throw CommandError.unknownCommand(commandID) }
         #if canImport(CryptoKit)
         if let disclosure = step.disclosure { return try await undoDisclosure(commandID, step: step, disclosure) }
         if let withdrawal = step.withdrawal { return try await undoWithdrawal(commandID, step: step, withdrawal) }
         if let shared = step.sharedSection { return try await undoSharedSection(commandID, step: step, shared) }
+        if let shared = step.sharedProject { return try await undoSharedProject(commandID, step: step, shared) }
         #endif
         guard !step.isUndone else { throw CommandError.alreadyUndone(commandID) }
         let inverse = StructurePlanner.inverse(of: step.writes, now: clock.now())

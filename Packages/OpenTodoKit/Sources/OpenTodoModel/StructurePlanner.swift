@@ -178,16 +178,7 @@ public enum StructurePlanner {
         case let .moveProject(id, step):
             let project = try live(id, in: snapshot.projects)
             guard snapshot.rights(of: id).canEditProject else { throw .notAllowed }
-            // As the web app's tree: an archived project is in no list, so it is not a
-            // neighbour to step over, and its sub-projects are at the top level.
-            let active = snapshot.projects.active
-            let known = Set(active.map(\.id))
-            func parent(of item: Project) -> ProjectID? { item.parentID.flatMap { known.contains($0) ? $0 : nil } }
-            let siblings = active.filter { item in
-                guard parent(of: item) == parent(of: project) else { return false }
-                // A project of another workspace is never a neighbour a move steps over.
-                return parent(of: project) != nil || item.workspaceID == project.workspaceID
-            }
+            let siblings = projectSiblings(of: project, in: snapshot.projects)
             let items = siblings.map {
                 ManualOrder.Item(id: $0.id.rawValue, position: $0.position, isWritable: snapshot.rights(of: $0.id).canEditProject)
             }
@@ -405,6 +396,20 @@ public enum StructurePlanner {
             writes.append(FieldWrite(.task, original.id, "deleted_at", nowMillis, previous: .null))
         }
         return writes
+    }
+
+    /// The projects of `projects` that `project` is ordered among, itself included when it is
+    /// active. As the web app's tree: an archived project is in no list, so it is not a neighbour
+    /// to step over, and its sub-projects are at the top level.
+    package static func projectSiblings(of project: Project, in projects: [Project]) -> [Project] {
+        let active = projects.active
+        let known = Set(active.map(\.id))
+        func parent(of item: Project) -> ProjectID? { item.parentID.flatMap { known.contains($0) ? $0 : nil } }
+        return active.filter { item in
+            guard parent(of: item) == parent(of: project) else { return false }
+            // A project of another workspace is never a neighbour a move steps over.
+            return parent(of: project) != nil || item.workspaceID == project.workspaceID
+        }
     }
 
     /// What archiving `id` archives: the project, then every project below it, without the

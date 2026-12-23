@@ -234,12 +234,13 @@ struct SharedSectionApproval: Sendable {
 
     /// Whether every write is proven to go to `project` and to no other audience, as the ledger
     /// and the transport check it later. Nobody is asked about a change that is then refused.
-    private static func isProven(
+    /// Also asked for a change of the project itself (``SharedProjectApproval``).
+    static func isProven(
         _ writes: [FieldWrite], in project: ProjectID, user: String, tx: any LocalStoreTransaction
     ) throws -> Bool {
         let ops = try writes.enumerated().map { index, write in
             SyncOp(
-                id: "section-\(index)", entity: write.entity.rawValue, entityId: write.id, field: write.field,
+                id: "write-\(index)", entity: write.entity.rawValue, entityId: write.id, field: write.field,
                 value: try JSONDecoder().decode(JSONValue.self, from: LocalStructure.value(write.value)), ts: 1,
                 device: "")
         }
@@ -435,7 +436,7 @@ extension LiveRepository {
 
 extension SharedDisclosureGate {
     /// The account an approval given here is recorded for.
-    fileprivate var account: SharedIntentAccount {
+    var account: SharedIntentAccount {
         SharedIntentAccount(accountID: accountID, server: server, user: user)
     }
 }

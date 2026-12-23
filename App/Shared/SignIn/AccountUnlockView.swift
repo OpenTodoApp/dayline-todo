@@ -699,13 +699,15 @@ private struct DisclosureHost: ViewModifier {
                 NavigationStack {
                     Form {
                         Section {
-                            LabeledContent {
-                                Text(verbatim: request.title).privacySensitive()
-                            } label: {
-                                if request.section != nil {
-                                    Text("Section", tableName: "TaskDetail")
-                                } else {
-                                    Text("Task", tableName: "AccountUnlock")
+                            if request.projectChange == nil {
+                                LabeledContent {
+                                    Text(verbatim: request.title).privacySensitive()
+                                } label: {
+                                    if request.section != nil {
+                                        Text("Section", tableName: "TaskDetail")
+                                    } else {
+                                        Text("Task", tableName: "AccountUnlock")
+                                    }
                                 }
                             }
                             LabeledContent {
@@ -776,6 +778,8 @@ private struct DisclosureHost: ViewModifier {
                                 Text("The comment is deleted for every project member.", tableName: "AccountUnlock")
                             case nil where request.section != nil:
                                 if let section = request.section { DisclosureSectionEffect(section: section) }
+                            case nil where request.projectChange != nil:
+                                if let change = request.projectChange { DisclosureProjectEffect(change: change) }
                             case nil where request.isDeletion:
                                 Text("The task is deleted for every project member.", tableName: "AccountUnlock")
                             case nil where request.placement != nil:
@@ -821,6 +825,11 @@ private struct DisclosureHost: ViewModifier {
                                     case .rename, .reorder: Text("Share Changes", tableName: "AccountUnlock")
                                     case .delete: Text("Delete", tableName: "TaskTrees")
                                     case .restore: Text("Restore", tableName: "Trash")
+                                    }
+                                } else if let change = request.projectChange {
+                                    switch change.action {
+                                    case .edit, .reorder: Text("Share Changes", tableName: "AccountUnlock")
+                                    case .archive, .restore: DisclosureProjectAction(action: change.action)
                                     }
                                 } else if request.isDeletion {
                                     Text("Delete", tableName: "TaskTrees")
@@ -1038,7 +1047,7 @@ private struct DisclosureSectionEffect: View {
 
 /// What a shared change sends besides the task's title, notes, date, rule and priority: the parent of
 /// a new, deleted, restored or placed subtask, the task's new place, the planning fields, labels,
-/// location, duration and assignee, a comment, or a change of a section.
+/// location, duration and assignee, a comment, or a change of a section or of the project itself.
 private struct DisclosureDetails: View {
     let request: SharedDisclosurePrompt.Presentation
 
@@ -1061,6 +1070,7 @@ private struct DisclosureDetails: View {
         }
         if let placement = request.placement { DisclosurePlacement(placement: placement) }
         if let section = request.section { DisclosureSectionChange(section: section) }
+        if let change = request.projectChange { DisclosureProjectChange(change: change) }
         if let comment = request.comment {
             Text(verbatim: comment.body).privacySensitive()
             if !comment.mentions.isEmpty {

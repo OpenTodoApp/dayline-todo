@@ -480,6 +480,50 @@ struct SharedDisclosurePromptTests {
         #expect(try await shown(change).section == nil)
     }
 
+    @Test("The sheet shows what happens to the project itself, before and after, and nothing of a task or section")
+    func projectChanges() async throws {
+        typealias Change = SharedDisclosureRequest.ProjectChange
+        typealias Shown = SharedDisclosurePrompt.ProjectChange
+        let name = FieldChange<String>(old: "Renovation", new: "Conversion")
+        let color = FieldChange<String?>(old: "#ef4444", new: "#3b82f6")
+        let first = FieldChange<String?>(old: nil, new: "#3b82f6")
+        let order: [Change.Item] = [
+            .init(id: "renovation", name: "Renovation"), .init(id: "garden", name: "Garden"),
+        ]
+        let cases: [(Change.Kind, [Change.Item], Shown)] = [
+            (.edit(name: name, color: nil), [], Shown(action: .edit, name: name)),
+            (.edit(name: nil, color: color), [], Shown(action: .edit, color: color)),
+            (.edit(name: name, color: first), [], Shown(action: .edit, name: name, color: first)),
+            (.reorder, order, Shown(action: .reorder, order: ["Renovation", "Garden"])),
+            (.archive, [], Shown(action: .archive)),
+            (.restore, [], Shown(action: .restore)),
+        ]
+        var change = request("Renovation")
+        change.sourceProjectID = change.destinationProjectID
+        change.taskID = ""
+        change.taskCount = 0
+        for (kind, order, expected) in cases {
+            change.operation = .changeProject(
+                Change(kind: kind, role: .admin, members: ["u-alex", "u-me"], order: order))
+            change.title = expected.name?.new ?? "Renovation"
+            change.contentRevision = [
+                FieldWrite(.project, "renovation", "archived", .bool(true), previous: .bool(false))
+            ]
+            let sheet = try await shown(change)
+            #expect(sheet.projectChange == expected)
+            // The name after the change, and the project as its members know it now.
+            #expect(sheet.title == change.title && sheet.project == "Renovation")
+            #expect(sheet.isTextEdit && !sheet.isCreation && !sheet.isDeletion && !sheet.isRestoration)
+            #expect(sheet.section == nil && sheet.placement == nil && sheet.comment == nil && sheet.occurrence == nil)
+            #expect(sheet.details.isEmpty && !sheet.changesDate && !sheet.clearsNotes && sheet.completion == nil)
+            #expect(!sheet.changesSeries && !sheet.trashesPrivateCopy && !sheet.leavesParent)
+        }
+        change.operation = .editTaskText(notes: nil)
+        #expect(try await shown(change).projectChange == nil)
+        change.operation = .changeSection(.init(kind: .create, sectionID: "hall"))
+        #expect(try await shown(change).projectChange == nil)
+    }
+
     @Test("The sheet shows a comment with its action, text and mentions")
     func comments() async throws {
         var change = request()

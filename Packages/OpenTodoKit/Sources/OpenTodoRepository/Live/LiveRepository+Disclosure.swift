@@ -33,6 +33,9 @@ package struct SharedDisclosureRequest: Hashable, Sendable {
         case placeTask(Placement)
         /// A section of the shared project is new, renamed, reordered, deleted or brought back.
         case changeSection(SectionChange)
+        /// The shared project itself gets another name, colour or position, or is archived or
+        /// restored.
+        case changeProject(ProjectChange)
     }
 
     /// A change of the sections of one shared project. ``title`` is the section's name after the
@@ -189,7 +192,7 @@ package struct SharedDisclosureRequest: Hashable, Sendable {
     package var user: String
     /// The command the move (or its redo) is performed as.
     package var commandID: CommandID
-    /// Empty for a change of a section (``SectionChange/sectionID``).
+    /// Empty for a change of a section (``SectionChange/sectionID``) or of the project itself.
     package var taskID: TaskID
     /// The task's project before the move; `nil` for the Inbox.
     package var sourceProjectID: ProjectID?

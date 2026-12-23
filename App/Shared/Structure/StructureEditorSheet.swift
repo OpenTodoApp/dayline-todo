@@ -31,6 +31,9 @@ enum StructureEditorRoute: Identifiable, Hashable {
 /// is encrypted and why it can't be changed here (``EncryptedNameNotice``) in the field's
 /// place, before anything is edited, and Save changes only the colour. Neither the stored
 /// value nor a placeholder can be typed over or saved as the name.
+///
+/// A shared project of an encrypted account asks here before the change is saved (issue #81).
+/// When the user declines, the sheet stays open with what they entered and says nothing.
 struct StructureEditorSheet: View {
     let route: StructureEditorRoute
     let structure: StructureModel
@@ -42,6 +45,7 @@ struct StructureEditorSheet: View {
     @FocusState private var isNameFocused: Bool
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
+    @Environment(\.serverAccounts) private var accounts
     @Environment(\.sheetFocusesField) private var focusesField
 
     init(route: StructureEditorRoute, structure: StructureModel) {
@@ -145,6 +149,7 @@ struct StructureEditorSheet: View {
         #if os(macOS)
             .frame(minWidth: 380, minHeight: 340)
         #endif
+        .asksBeforeSharingTasks(accounts?.session?.disclosurePrompt)
         .onAppear { if focusesField, encryptedKind == nil { isNameFocused = true } }
     }
 
@@ -215,7 +220,9 @@ struct StructureEditorSheet: View {
                 failure = await structure.editLabel(label, name: savingName ? name : label.name, color: color)
             }
             isSaving = false
-            if let failure {
+            if failure == .declined {
+                self.failure = nil
+            } else if let failure {
                 self.failure = failure
                 ActionAnnouncement.failure(StructureText.failure(failure)).post()
             } else {

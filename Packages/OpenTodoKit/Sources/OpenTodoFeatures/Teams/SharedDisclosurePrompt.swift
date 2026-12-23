@@ -3,8 +3,9 @@ import Observation
 import OpenTodoModel
 import OpenTodoRepository
 
-/// Asks the user, one change at a time, whether a task or section of their encrypted account may
-/// go, unencrypted, to the members of a shared project (issue #81). Only the opt-in encrypted
+/// Asks the user, one change at a time, whether a task or section of their encrypted account, or a
+/// change of the project itself, may go, unencrypted, to the members of a shared project (issue
+/// #81). Only the opt-in encrypted
 /// Debug session injects it into its repository
 /// (``LiveRepository/openAccountBound(databaseAt:legacySHA256:loadKey:saveKey:accountID:client:userID:confirmDisclosure:transport:)``).
 ///
@@ -22,8 +23,10 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
     /// gets a fresh ID, even if a cancelled command is retried unchanged.
     public struct Presentation: Identifiable, Equatable, Sendable {
         public let id = UUID()
-        /// The task's title, or the section's name for a ``section``.
+        /// The task's title, the section's name for a ``section``, or the project's name after a
+        /// ``projectChange``.
         public let title: String
+        /// The project's name as it is now.
         public let project: String
         public let count: Int
         public let isTextEdit: Bool
@@ -62,6 +65,8 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         public let placement: Placement?
         /// What happens to the project's sections; `nil` for every other change.
         public let section: SectionChange?
+        /// What happens to the project itself; `nil` for every other change.
+        public let projectChange: ProjectChange?
     }
 
     /// Another place for a shared task within its project.
@@ -175,6 +180,7 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         var occurrence: SharedDisclosureRequest.Occurrence?
         var placement: Placement?
         var section: SectionChange?
+        var projectChange: ProjectChange?
         switch request.operation {
         case .editTaskText(let notes):
             (editedNotes, isTextEdit, isCreation) = (notes, true, false)
@@ -205,6 +211,9 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         case .changeSection(let change):
             (editedNotes, isTextEdit, isCreation) = (nil, true, false)
             section = Self.section(change)
+        case .changeProject(let change):
+            (editedNotes, isTextEdit, isCreation) = (nil, true, false)
+            projectChange = ProjectChange(change)
         }
         // Preview only fields bound to this approval. A move can contain many
         // different tasks and has a separate summary.
@@ -245,7 +254,8 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
             parent: request.names.parent,
             details: comment == nil ? Self.details(of: request, isCreation: isCreation, value: value) : [],
             assignee: value("assignee_id").map { Self.assignee($0, of: request) }, comment: comment,
-            occurrence: occurrence.map { Self.occurrence($0) }, placement: placement, section: section)
+            occurrence: occurrence.map { Self.occurrence($0) }, placement: placement, section: section,
+            projectChange: projectChange)
         return await withTaskCancellationHandler {
             await withCheckedContinuation { continuation in
                 presentingWindow = window

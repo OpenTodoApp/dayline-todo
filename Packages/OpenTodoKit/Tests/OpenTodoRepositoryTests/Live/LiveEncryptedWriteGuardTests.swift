@@ -386,10 +386,11 @@ struct LiveEncryptedWriteGuardTests {
             }
         }
 
-        /// Sent once the user confirms it (LiveSharedSectionApprovalTests.swift).
+        /// Sent once the user confirms it (LiveSharedSectionApprovalTests.swift and
+        /// LiveSharedProjectApprovalTests.swift).
         var asks: Bool {
             switch self {
-            case .createSection, .renameSection, .deleteSection: true
+            case .renameProject, .archiveProject, .createSection, .renameSection, .deleteSection: true
             default: false
             }
         }
@@ -410,9 +411,9 @@ struct LiveEncryptedWriteGuardTests {
     }
 
     @Test(
-        "A section change of a shared project is only queued with the approval it asks for",
+        "A change of a shared project or its sections is only queued with the approval it asks for",
         arguments: BlockedStructure.allCases.filter(\.asks), StoreKind.allCases)
-    func confirmedSection(_ change: BlockedStructure, kind: StoreKind) async throws {
+    func confirmedStructure(_ change: BlockedStructure, kind: StoreKind) async throws {
         let (h, repository, asked) = try await session(kind)
         let id = try await repository.perform(StructureCommand(change.intent))
         #expect(await asked.requests.map(\.commandID) == [id])

@@ -39,7 +39,7 @@ struct RefusedStructureSheet: View {
 
     var body: some View {
         if isCurrent {
-            // Issue #81: a name entered again for a section of a shared project asks here.
+            // Issue #81: a change entered again for a shared project or its section asks here.
             content.asksBeforeSharingTasks(accounts?.session?.disclosurePrompt)
         }
     }
