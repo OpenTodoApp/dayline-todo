@@ -42,7 +42,7 @@ Met end-to-end-versleuteling kun je een taak ook rechtstreeks van het ene gedeel
 2. Verplaats de taak. Dayline noemt beide projecten en vraagt het eerst, omdat de leden van het nieuwe project de taak daarna met subtaken en notities kunnen lezen.
 3. Bevestig. Dayline kopieert de taak eerst. Pas als de server de kopie heeft geaccepteerd, verwijdert Dayline het origineel voor alle leden van het vorige project.
 
-Reacties, herinneringen en de locatie blijven bij het origineel in de **Prullenmand**. Is er onderweg een probleem, dan verwijdert Dayline niets en staat de taak mogelijk in beide projecten. Controleer beide voordat je het opnieuw probeert en verwijder de taak die je niet nodig hebt.
+Reacties, herinneringen en de locatie blijven bij het origineel in de **Prullenmand**. Wordt het verplaatsen of herstellen onderbroken, dan staat de taak mogelijk in beide projecten, of er staat al een kopie in de **Prullenmand**. Controleer beide projecten en de **Prullenmand** voordat je opnieuw verplaatst of herstelt. Biedt Dayline **Niet-gesynchroniseerde wijzigingen bekijken** aan, dan verandert weggooien alleen dit apparaat. Wat de server al heeft bereikt, wordt daarmee niet ongedaan gemaakt.
 
 Ook **Herstel** vraagt het opnieuw en heeft een verbinding nodig. Het is alleen beschikbaar tot het account wordt vergrendeld of Dayline opnieuw wordt gestart.
 

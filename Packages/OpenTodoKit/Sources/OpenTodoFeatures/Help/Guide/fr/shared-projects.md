@@ -42,7 +42,7 @@ Avec le chiffrement de bout en bout, vous pouvez aussi déplacer une tâche dire
 2. Déplacez la tâche. Dayline indique les deux projets et demande d’abord, car les membres du nouveau projet pourront lire la tâche avec ses sous-tâches et ses notes.
 3. Confirmez. Dayline copie d’abord la tâche. L’original n’est supprimé pour tous les membres du projet précédent qu’une fois la copie acceptée par le serveur.
 
-Les commentaires, les rappels et le lieu restent avec l’original dans la **Corbeille**. Si un problème survient en cours de route, Dayline ne supprime rien et la tâche se trouve peut-être dans les deux projets. Vérifiez les deux avant de réessayer, et supprimez la tâche dont vous n’avez pas besoin.
+Les commentaires, les rappels et le lieu restent avec l’original dans la **Corbeille**. Si le déplacement ou son annulation est interrompu, la tâche se trouve peut-être dans les deux projets, ou une copie est peut-être déjà dans la **Corbeille**. Vérifiez les deux projets et la **Corbeille** avant de réessayer le déplacement ou son annulation. Si Dayline propose **Vérifier les modifications non synchronisées**, les abandonner ne change que cet appareil. Cela n’annule rien de ce qui est déjà arrivé sur le serveur.
 
 **Annuler** demande aussi une nouvelle confirmation et nécessite une connexion. Ce n’est possible que jusqu’au verrouillage du compte ou au redémarrage de Dayline.
 

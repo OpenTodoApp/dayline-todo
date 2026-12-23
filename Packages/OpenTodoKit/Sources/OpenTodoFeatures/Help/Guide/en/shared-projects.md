@@ -42,7 +42,7 @@ With end-to-end encryption, you can also move a task directly from one shared pr
 2. Move the task. Dayline names both projects and asks first, because members of the new project can then read the task with its subtasks and notes.
 3. Confirm. Dayline copies the task first. It deletes the original for all members of the previous project only after the server has accepted the copy.
 
-Comments, reminders and the location stay with the original in the **Trash**. If there's a problem on the way, Dayline deletes nothing and the task may be in both projects. Check both before you try again, and delete the task you don't need.
+Comments, reminders and the location stay with the original in the **Trash**. If the move or Undo is interrupted, the task may be in both projects, or one copy may already be in the **Trash**. Check both projects and the **Trash** before you try the move or Undo again. If Dayline offers **Review Unsynced Changes**, discarding them only changes this device. It doesn't undo anything that already reached the server.
 
 **Undo** asks again too and needs a connection. It's only available until the account is locked or Dayline restarts.
 

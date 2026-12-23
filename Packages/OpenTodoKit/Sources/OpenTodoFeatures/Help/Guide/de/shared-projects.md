@@ -42,7 +42,7 @@ Mit Ende-zu-Ende-Verschlüsselung kannst du eine Aufgabe auch direkt von einem g
 2. Verschiebe die Aufgabe. Dayline nennt beide Projekte und fragt erst nach, denn die Mitglieder des neuen Projekts können die Aufgabe danach mit Unteraufgaben und Notizen lesen.
 3. Bestätige. Dayline kopiert die Aufgabe zuerst. Das Original löscht es für alle Mitglieder des bisherigen Projekts erst, wenn der Server die Kopie angenommen hat.
 
-Kommentare, Erinnerungen und der Ort der Aufgabe bleiben beim Original im **Papierkorb**. Gibt es unterwegs ein Problem, löscht Dayline nichts, und die Aufgabe ist möglicherweise in beiden Projekten. Prüfe beide, bevor du es erneut versuchst, und lösche die Aufgabe, die du nicht brauchst.
+Kommentare, Erinnerungen und der Ort der Aufgabe bleiben beim Original im **Papierkorb**. Wird das Verschieben oder Widerrufen unterbrochen, ist die Aufgabe möglicherweise in beiden Projekten, oder eine Kopie liegt bereits im **Papierkorb**. Prüfe beide Projekte und den **Papierkorb**, bevor du das Verschieben oder Widerrufen erneut versuchst. Bietet Dayline **Nicht synchronisierte Änderungen prüfen** an, ändert das Verwerfen nur dieses Gerät. Was den Server schon erreicht hat, wird dadurch nicht rückgängig gemacht.
 
 Auch **Widerrufen** fragt erneut nach und braucht eine Verbindung. Es ist nur möglich, bis das Konto gesperrt oder Dayline neu gestartet wird.
 

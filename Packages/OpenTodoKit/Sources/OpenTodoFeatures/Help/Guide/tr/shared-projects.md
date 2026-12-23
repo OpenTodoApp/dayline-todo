@@ -42,7 +42,7 @@ Uçtan uca şifreleme kullanıyorsanız bir görevi paylaşılan bir projeden do
 2. Görevi taşıyın. Dayline iki projeyi de belirtir ve önce sorar, çünkü yeni projenin üyeleri bundan sonra görevi alt görevleri ve notlarıyla birlikte okuyabilir.
 3. Onaylayın. Dayline önce görevi kopyalar. Aslını, önceki projenin tüm üyeleri için ancak sunucu kopyayı kabul ettikten sonra siler.
 
-Yorumlar, hatırlatıcılar ve konum, **Çöp Kutusu**’ndaki asıl görevde kalır. Bu sırada bir sorun çıkarsa Dayline hiçbir şey silmez ve görev her iki projede de olabilir. Yeniden denemeden önce iki projeyi de kontrol edin ve ihtiyacınız olmayan görevi silin.
+Yorumlar, hatırlatıcılar ve konum, **Çöp Kutusu**’ndaki asıl görevde kalır. Taşıma veya geri alma yarıda kalırsa görev her iki projede de olabilir veya bir kopyası zaten **Çöp Kutusu**’nda olabilir. Yeniden taşımadan veya geri almadan önce iki projeyi ve **Çöp Kutusu**’nu kontrol edin. Dayline **Eşzamanlanmamış Değişiklikleri İncele** seçeneğini sunarsa değişikliklerden vazgeçmek yalnızca bu aygıtı değiştirir. Sunucuya zaten ulaşmış olanları geri almaz.
 
 **Geri Al** da yeniden sorar ve bağlantı gerektirir. Yalnızca hesap kilitlenene veya Dayline yeniden başlatılana kadar kullanılabilir.
 

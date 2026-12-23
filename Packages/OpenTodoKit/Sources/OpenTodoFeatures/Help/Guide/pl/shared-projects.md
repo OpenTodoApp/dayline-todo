@@ -42,7 +42,7 @@ Przy szyfrowaniu end-to-end możesz też przenieść zadanie bezpośrednio z jed
 2. Przenieś zadanie. Dayline poda nazwy obu projektów i najpierw zapyta, bo członkowie nowego projektu będą mogli przeczytać zadanie wraz z podzadaniami i notatkami.
 3. Potwierdź. Dayline najpierw kopiuje zadanie. Oryginał usuwa u wszystkich członków poprzedniego projektu dopiero wtedy, gdy serwer przyjmie kopię.
 
-Komentarze, przypomnienia i miejsce pozostają przy oryginale na liście **Kosz**. Jeśli po drodze wystąpi problem, Dayline niczego nie usunie, a zadanie może być w obu projektach. Sprawdź oba, zanim spróbujesz ponownie, i usuń zadanie, którego nie potrzebujesz.
+Komentarze, przypomnienia i miejsce pozostają przy oryginale na liście **Kosz**. Jeśli przenoszenie lub jego cofanie zostanie przerwane, zadanie może być w obu projektach albo jedna kopia może już być na liście **Kosz**. Sprawdź oba projekty i listę **Kosz**, zanim ponownie spróbujesz przenieść zadanie lub cofnąć przeniesienie. Jeśli Dayline zaproponuje **Przejrzyj niezsynchronizowane zmiany**, odrzucenie ich zmieni tylko to urządzenie. Nie cofnie tego, co już dotarło na serwer.
 
 **Cofnij** też wymaga ponownego potwierdzenia i połączenia. Jest dostępne tylko do zablokowania konta lub ponownego uruchomienia Dayline.
 

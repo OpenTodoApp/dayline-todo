@@ -42,7 +42,7 @@ Con la crittografia end-to-end puoi anche spostare un’attività direttamente d
 2. Sposta l’attività. Dayline indica entrambi i progetti e chiede prima conferma, perché i membri del nuovo progetto potranno leggere l’attività con le sue sottoattività e note.
 3. Conferma. Dayline copia prima l’attività. Elimina l’originale per tutti i membri del progetto precedente solo dopo che il server ha accettato la copia.
 
-Commenti, promemoria e luogo restano con l’originale nel **Cestino**. Se si verifica un problema durante lo spostamento, Dayline non elimina nulla e l’attività potrebbe trovarsi in entrambi i progetti. Controllali entrambi prima di riprovare ed elimina l’attività che non ti serve.
+Commenti, promemoria e luogo restano con l’originale nel **Cestino**. Se lo spostamento o il suo annullamento si interrompe, forse l’attività è in entrambi i progetti o una copia è già nel **Cestino**. Controlla entrambi i progetti e il **Cestino** prima di ripetere lo spostamento o annullarlo di nuovo. Se Dayline propone **Rivedi modifiche non sincronizzate**, scartarle cambia solo questo dispositivo. Non annulla ciò che è già arrivato al server.
 
 Anche **Annulla** chiede di nuovo conferma e richiede una connessione. È disponibile solo finché l’account non viene bloccato o Dayline non viene riavviato.
 

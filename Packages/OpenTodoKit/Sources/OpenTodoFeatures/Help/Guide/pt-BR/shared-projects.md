@@ -42,7 +42,7 @@ Com criptografia de ponta a ponta, você também pode mover uma tarefa diretamen
 2. Mova a tarefa. O Dayline mostra os dois projetos e pergunta antes, porque os membros do novo projeto poderão ler a tarefa com as subtarefas e as notas.
 3. Confirme. O Dayline copia a tarefa primeiro. Ele só apaga a original para todos os membros do projeto anterior depois que o servidor aceita a cópia.
 
-Comentários, lembretes e o local ficam com a original na **Lixeira**. Se houver um problema no caminho, o Dayline não apaga nada e a tarefa pode estar nos dois projetos. Verifique os dois antes de tentar novamente e apague a tarefa de que você não precisa.
+Comentários, lembretes e o local ficam com a original na **Lixeira**. Se a mudança for interrompida, também ao desfazer, a tarefa pode estar nos dois projetos, ou uma cópia já pode estar na **Lixeira**. Verifique os dois projetos e a **Lixeira** antes de tentar mover ou desfazer novamente. Se o Dayline oferecer **Revisar alterações não sincronizadas**, descartá-las muda apenas este dispositivo. Isso não desfaz o que já chegou ao servidor.
 
 **Desfazer** também pergunta de novo e precisa de conexão. Só está disponível até a conta ser bloqueada ou o Dayline ser reiniciado.
 

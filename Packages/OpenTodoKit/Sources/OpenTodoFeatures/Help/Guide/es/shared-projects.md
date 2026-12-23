@@ -42,7 +42,7 @@ Con cifrado de extremo a extremo, también puedes mover una tarea directamente d
 2. Mueve la tarea. Dayline indica los dos proyectos y pregunta antes, porque los miembros del proyecto nuevo podrán leer la tarea con sus subtareas y notas.
 3. Confirma. Dayline copia primero la tarea. Solo elimina el original para todos los miembros del proyecto anterior cuando el servidor ha aceptado la copia.
 
-Los comentarios, los recordatorios y el lugar se quedan con el original en la **Papelera**. Si surge un problema por el camino, Dayline no elimina nada y es posible que la tarea esté en ambos proyectos. Comprueba los dos antes de volver a intentarlo y elimina la tarea que no necesites.
+Los comentarios, los recordatorios y el lugar se quedan con el original en la **Papelera**. Si el movimiento se interrumpe, también al deshacerlo, puede que la tarea esté en ambos proyectos o que una copia ya esté en la **Papelera**. Comprueba los dos proyectos y la **Papelera** antes de volver a mover la tarea o a deshacer el movimiento. Si Dayline ofrece **Revisar cambios sin sincronizar**, descartarlos solo cambia este dispositivo. No deshace nada que ya haya llegado al servidor.
 
 **Deshacer** también vuelve a preguntar y necesita conexión. Solo está disponible hasta que se bloquee la cuenta o se reinicie Dayline.
 
