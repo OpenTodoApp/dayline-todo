@@ -144,7 +144,10 @@ REQUIRED_FLOWS = {
         "testProjectTurnedViewOnlyWithAProfileFromVersionOne",
     ),
     "RevokedAccessUITests": ("testWorkspaceRevokedWhileEditingAViewNeverRedirectsANewTask",),
-    "RevokedTaskDefaultUITests": ("testLostDefaultKeepsTheTextAndIsNeverReplaced",),
+    "RevokedTaskDefaultUITests": (
+        "testLostDefaultKeepsTheTextAndIsNeverReplaced",
+        "testOnlyInboxLeftIsPreselectedForAFreshDraftAlone",
+    ),
     "SignInFlowTests": (
         "testLocalHTTPRequiresConsentBeforeSendingTheToken",
         "testEncryptedAccountExplainsLimitsBeforeStartingSync",
