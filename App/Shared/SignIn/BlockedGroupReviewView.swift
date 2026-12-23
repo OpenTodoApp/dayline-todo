@@ -102,6 +102,7 @@ struct BlockedGroupSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
     @State private var copied = false
+    @State private var copyFailed = false
     @State private var confirming = false
 
     var body: some View {
@@ -138,6 +139,10 @@ struct BlockedGroupSheet: View {
                         }
                     }
                     .accessibilityIdentifier("blockedGroup.copy")
+                    if copyFailed {
+                        Text("Couldn’t copy the text. Try again.", tableName: "BlockedUploads")
+                            .accessibilityIdentifier("blockedGroup.copyFailure")
+                    }
                     Button(role: .destructive) {
                         confirming = true
                     } label: {
@@ -195,9 +200,13 @@ struct BlockedGroupSheet: View {
     }
 
     private func copy() {
-        BlockedGroupText.copyLocally(BlockedGroupText.plainText(review, locale))
-        copied = true
-        let message = BlockedGroupText.string(LocalizedStringResource("Copied", table: "Settings"), locale)
+        copied = BlockedGroupText.copyLocally(BlockedGroupText.plainText(review, locale))
+        copyFailed = !copied
+        let label =
+            copied
+            ? LocalizedStringResource("Copied", table: "Settings")
+            : LocalizedStringResource("Couldn’t copy the text. Try again.", table: "BlockedUploads")
+        let message = BlockedGroupText.string(label, locale)
         AccessibilityNotification.Announcement(message).post()
     }
 }
@@ -386,12 +395,13 @@ enum BlockedGroupText {
 
     /// Copies private text without handing it to Universal Clipboard: what the user copies
     /// from an encrypted account stays on this device until they paste it.
-    static func copyLocally(_ text: String) {
+    static func copyLocally(_ text: String) -> Bool {
         #if os(iOS)
         UIPasteboard.general.setItems([[UTType.utf8PlainText.identifier: text]], options: [.localOnly: true])
+        return true
         #elseif os(macOS)
         NSPasteboard.general.prepareForNewContents(with: .currentHostOnly)
-        NSPasteboard.general.setString(text, forType: .string)
+        return NSPasteboard.general.setString(text, forType: .string)
         #endif
     }
 }

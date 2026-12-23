@@ -279,6 +279,7 @@ private struct CopyTextButton: View {
     var onCopy: () -> Void = {}
 
     @State private var isCopied = false
+    @State private var copyFailed = false
 
     var body: some View {
         Button {
@@ -295,7 +296,13 @@ private struct CopyTextButton: View {
             }
         }
         .disabled(text.isEmpty)
-        .onChange(of: text) { isCopied = false }
+        .onChange(of: text) {
+            isCopied = false
+            copyFailed = false
+        }
+        if copyFailed {
+            Text("Couldn’t copy the text. Try again.", tableName: "Share")
+        }
     }
 
     private func copy() {
@@ -311,8 +318,16 @@ private struct CopyTextButton: View {
         } else {
             NSPasteboard.general.clearContents()
         }
-        NSPasteboard.general.setString(text, forType: .string)
+        guard NSPasteboard.general.setString(text, forType: .string) else {
+            isCopied = false
+            copyFailed = true
+            AccessibilityNotification.Announcement(
+                String(localized: "Couldn’t copy the text. Try again.", table: "Share")
+            ).post()
+            return
+        }
         #endif
+        copyFailed = false
         isCopied = true
         onCopy()
         AccessibilityNotification.Announcement(String(localized: "Copied", table: "Share")).post()
