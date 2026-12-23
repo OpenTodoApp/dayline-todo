@@ -1,6 +1,6 @@
 # Dayline 1.1 store listing drafts
 
-Refs [#33](https://github.com/OpenTodoApp/dayline-todo/issues/33). Written on 23 December 2026 at `fc30b19d`.
+Refs [#33](https://github.com/OpenTodoApp/dayline-todo/issues/33). Written on 23 December 2026 at `fc30b19d`. The line about several servers follows `21377360`.
 
 **Candidate drafts for the owner to review.** Nothing here has been published, submitted or approved. The text comes only from this repository: the app, [Help](help/README.md), tests, the [1.0 evidence review](1.0-evidence-review.md) and the [1.1 distribution review](1.1-distribution.md). App Store Connect and the App Store were not opened, so these drafts say nothing about any existing listing. No 1.1 candidate has been selected.
 
@@ -71,7 +71,7 @@ Version 1.1 works with encrypted OpenTodo accounts and adds new ways to capture 
 • Turn one spoken or typed note into several tasks with Ramble. Nothing is added until you've reviewed it.
 • See Today as a timeline. Set times and durations by dragging or from a menu.
 • Allow calendar access to find free time with Plan Today. Break a task into steps with Suggest Subtasks.
-• Connect several OpenTodo servers and switch between them. Only the selected one syncs and sends reminders. Combined Lists shows tasks from accounts without encryption together.
+• Connect several OpenTodo servers and switch between them. Timed reminders can come from all of them, not only from the selected one. Combined Lists shows tasks from accounts without encryption together.
 • Open your Inbox, the next seven days and up to three favorite projects on Apple Watch.
 • Allow links to other apps in Settings › Privacy. The first time on each device, Dayline shows the full address and asks before opening one.
 • Let timed reminders through a Focus if your system settings allow it. This is off until you turn it on.
@@ -150,7 +150,7 @@ Version 1.1 unterstützt verschlüsselte OpenTodo-Konten und bietet neue Wege zu
 • Mache mit Ramble aus einer gesprochenen oder getippten Notiz mehrere Aufgaben. Hinzugefügt wird erst etwas, wenn du es geprüft hast.
 • Sieh „Heute“ als Zeitleiste. Uhrzeit und Dauer änderst du durch Ziehen oder über ein Menü.
 • Finde mit „Heute planen“ freie Zeit, wenn du den Kalenderzugriff erlaubst. Teile Aufgaben mit „Unteraufgaben vorschlagen“ in Schritte auf.
-• Verbinde mehrere OpenTodo-Server und wechsle zwischen ihnen. Nur der ausgewählte wird synchronisiert und kann dich erinnern. „Kombinierte Listen“ zeigt Aufgaben aus Konten ohne Verschlüsselung zusammen.
+• Verbinde mehrere OpenTodo-Server und wechsle zwischen ihnen. Erinnerungen mit Uhrzeit können von allen kommen, nicht nur vom ausgewählten. „Kombinierte Listen“ zeigt Aufgaben aus Konten ohne Verschlüsselung zusammen.
 • Öffne auf der Apple Watch den Eingang, die nächsten sieben Tage und bis zu drei Lieblingsprojekte.
 • Erlaube Links zu anderen Apps unter „Einstellungen“ › „Datenschutz“. Beim ersten Mal auf jedem Gerät zeigt Dayline die vollständige Adresse und fragt vor dem Öffnen nach.
 • Lass Erinnerungen mit Uhrzeit auch während eines Fokus zu, wenn deine Systemeinstellungen es erlauben. Das ist aus, bis du es einschaltest.
@@ -231,7 +231,7 @@ Version 1.1 works with encrypted OpenTodo accounts and adds new ways to capture 
 • See Today as a timeline. Set times and durations by dragging, from a menu or with the keyboard.
 • Press Command-K to find tasks, or to schedule, prioritize or move the ones you've selected.
 • Allow calendar access to find free time with Plan Today. Break a task into steps with Suggest Subtasks.
-• Connect several OpenTodo servers and switch between them. Only the selected one syncs and sends reminders. Combined Lists shows tasks from accounts without encryption together.
+• Connect several OpenTodo servers and switch between them. Timed reminders can come from all of them, not only from the selected one. Combined Lists shows tasks from accounts without encryption together.
 • Allow links to other apps in Settings › Privacy. The first time on each device, Dayline shows the full address and asks before opening one.
 • Let timed reminders through a Focus if your system settings allow it. This is off until you turn it on.
 • Quick Add recognizes text on your Mac by default and understands phrases like “tomorrow morning at 8”.
@@ -311,7 +311,7 @@ Version 1.1 unterstützt verschlüsselte OpenTodo-Konten und bietet neue Wege zu
 • Sieh „Heute“ als Zeitleiste. Uhrzeit und Dauer änderst du durch Ziehen, über ein Menü oder mit der Tastatur.
 • Drücke Befehl-K, um Aufgaben zu finden oder die ausgewählten zu planen, zu priorisieren oder zu verschieben.
 • Finde mit „Heute planen“ freie Zeit, wenn du den Kalenderzugriff erlaubst. Teile Aufgaben mit „Unteraufgaben vorschlagen“ in Schritte auf.
-• Verbinde mehrere OpenTodo-Server und wechsle zwischen ihnen. Nur der ausgewählte wird synchronisiert und kann dich erinnern. „Kombinierte Listen“ zeigt Aufgaben aus Konten ohne Verschlüsselung zusammen.
+• Verbinde mehrere OpenTodo-Server und wechsle zwischen ihnen. Erinnerungen mit Uhrzeit können von allen kommen, nicht nur vom ausgewählten. „Kombinierte Listen“ zeigt Aufgaben aus Konten ohne Verschlüsselung zusammen.
 • Erlaube Links zu anderen Apps unter „Einstellungen“ › „Datenschutz“. Beim ersten Mal auf jedem Gerät zeigt Dayline die vollständige Adresse und fragt vor dem Öffnen nach.
 • Lass Erinnerungen mit Uhrzeit auch während eines Fokus zu, wenn deine Systemeinstellungen es erlauben. Das ist aus, bis du es einschaltest.
 • Die Schnelleingabe erkennt Text standardmäßig auf deinem Mac und versteht Angaben wie „morgen früh um 8“.
@@ -331,10 +331,10 @@ Counted locally with a script that reads the code blocks above. Text fields are 
 | Listing | App name | Subtitle | Description | What's new | Keywords |
 |---|---|---|---|---|---|
 | Limit | 30 | 30 | 4,000 | 4,000 | 100 bytes |
-| iOS, US English | 20 | 24 | 2,955 | 1,227 | 96 |
-| iOS, German | 20 | 26 | 3,567 | 1,486 | 95 |
-| macOS, US English | 20 | 24 | 3,034 | 1,252 | 92 |
-| macOS, German | 20 | 26 | 3,702 | 1,512 | 94 |
+| iOS, US English | 20 | 24 | 2,955 | 1,253 | 96 |
+| iOS, German | 20 | 26 | 3,567 | 1,500 | 95 |
+| macOS, US English | 20 | 24 | 3,034 | 1,278 | 92 |
+| macOS, German | 20 | 26 | 3,702 | 1,526 | 94 |
 
 Checked on 23 December 2026 against Apple's [app information](https://developer.apple.com/help/app-store-connect/reference/app-information/app-information/) and [platform version fields](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/). All four drafts fit. Each comma-separated keyword has at least three characters. App Store Connect still needs to validate the final text.
 
