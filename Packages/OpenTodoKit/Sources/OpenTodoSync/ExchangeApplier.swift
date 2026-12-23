@@ -50,11 +50,14 @@ struct ExchangePlan: Sendable {
         // Issue #81: deletions that were checked after the last pull go before everything else.
         #if canImport(CryptoKit)
         let deletions = try GuardedDeletions.plan(in: tx, now: now, pullOnly: pullOnly, pulled: pulled)
+        // Copies of a shared move that can be neither sent nor reviewed hold nothing else back.
+        let isolated = try RevokedMoveCopies.isolate(in: tx)
         #else
         let deletions: (ready: [PendingOp], waiting: Set<EntityRef>) = ([], [])
+        let isolated: Set<EntityRef> = []
         #endif
         var checked = deletions.ready
-        let held = try heldEntities(in: tx).union(deletions.waiting)
+        let held = try heldEntities(in: tx).union(deletions.waiting).union(isolated)
         while !pullOnly && wire.isEmpty {
             if checked.isEmpty {
                 batch = try OutboxBatchPlanner.nextBatch(in: tx, limit: opLimit, byteLimit: byteLimit, excluding: held)
@@ -97,15 +100,18 @@ struct ExchangePlan: Sendable {
     }
 
     /// `true` when a request planned now would carry ops. Deletions that still wait for a
-    /// complete pull (``GuardedDeletions``) don't count.
+    /// complete pull (``GuardedDeletions``) don't count, and neither does what is left out with
+    /// the copies of a shared move (``RevokedMoveCopies``).
     static func hasOpsToSend(in tx: any LocalStoreTransaction) throws -> Bool {
         #if canImport(CryptoKit)
         let deletions = try GuardedDeletions.state(in: tx)
+        let isolated = try RevokedMoveCopies.isolate(in: tx)
         #else
         let deletions: (isReady: Bool, waiting: Set<EntityRef>) = (false, [])
+        let isolated: Set<EntityRef> = []
         #endif
         if deletions.isReady { return true }
-        let held = try heldEntities(in: tx).union(deletions.waiting)
+        let held = try heldEntities(in: tx).union(deletions.waiting).union(isolated)
         return try !OutboxBatchPlanner.nextBatch(in: tx, limit: 1, byteLimit: .max, excluding: held).isEmpty
     }
 }

@@ -444,7 +444,7 @@ struct BlockedUploadGroupCheck {
     }
 
     /// The entities `op`'s value names by ID.
-    private static func entities(namedBy op: PendingOp) -> [EntityRef] {
+    static func entities(namedBy op: PendingOp) -> [EntityRef] {
         entities(in: decode(op.value), field: op.field, of: op.entity.kind)
     }
 

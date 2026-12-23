@@ -7,6 +7,9 @@ import OpenTodoPersistence
 /// (issue #81). The move looked finished until then, so the app says that the task may be in
 /// both projects.
 ///
+/// Also a move whose copies may have arrived when the destination was lost or got another owner:
+/// they stay queued without being sent again (``RevokedMoveCopies``).
+///
 /// Kept in `sync_meta` of the account's own store until the user dismisses it, also over a
 /// relaunch: only the notice's ID, never which tasks or projects, or how many.
 package enum StoppedMoves {
@@ -26,7 +29,8 @@ package enum StoppedMoves {
         try tx.setSyncMetadata(nil, for: key)
     }
 
-    /// Call it in the transaction that takes a move's queued deletions back, once per move.
+    /// Call it in the transaction that takes a move's queued deletions back, or first leaves its
+    /// copies out of a request, once per move.
     /// Replaces a notice that is still shown with a new one, so a late dismissal of the old one
     /// does not hide this stop.
     package static func record(in tx: any LocalStoreTransaction) throws {

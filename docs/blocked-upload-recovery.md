@@ -72,4 +72,5 @@ Everything stays queued and the pause remains when:
 - Only the same command is kept from copying twice. If the user moves the task again after the discard, that is a new command. It asks again and creates another copy, even if the first one arrived.
 - If part of a command was acknowledged before, only the rest of it can be discarded.
 - A transferred project keeps its revoked edits blocked, as in the single review.
+- The copies of a move between two shared projects are an exception. If their project is gone or has another owner, they and the changes that depend on them are left out of each request, so they don't pause other uploads ([Shared projects in encrypted accounts](encrypted-shared-intent.md#integration)). No review is offered for them until the project is back with the same owner.
 - A shared edit without any approval gets a review only if the same sync run received memberships.

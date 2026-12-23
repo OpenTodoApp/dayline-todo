@@ -28,12 +28,12 @@ struct LiveEncryptedProjectMoveTests {
     private static let privateTitle = "Book the dentist"
     private static let newPrivateTitle = "Book the dentist for Friday"
 
-    private static func membership(_ project: String, owner: String) -> JSONValue {
+    static func membership(_ project: String, owner: String, role: String = "editor") -> JSONValue {
         .object([
-            "projectId": .string(project), "role": .string("editor"), "ownerId": .string(owner),
+            "projectId": .string(project), "role": .string(role), "ownerId": .string(owner),
             "members": .array([
                 .object(["userId": .string(owner), "name": .string("Alex"), "role": .string("owner")]),
-                .object(["userId": .string("u-me"), "name": .string("Robin"), "role": .string("editor")]),
+                .object(["userId": .string("u-me"), "name": .string("Robin"), "role": .string(role)]),
             ]),
         ])
     }
@@ -62,7 +62,7 @@ struct LiveEncryptedProjectMoveTests {
     /// ``FakeServer`` with what it doesn't know of an encrypted account: the profile and the key
     /// record. Records every request that carries changes, and lets a test change or break
     /// something at an exact point of the move.
-    private final class Wire: HTTPTransport {
+    final class Wire: HTTPTransport {
         /// One request with changes, whether or not it arrived.
         struct Upload: Sendable {
             var ops: [SyncOp]
@@ -183,17 +183,19 @@ struct LiveEncryptedProjectMoveTests {
         }
     }
 
-    private struct Setup {
+    struct Setup {
         let h: Harness
         let wire: Wire
         let repository: LiveRepository
+        /// Offers the review of changes the session can't send.
+        let unlocking: EncryptedAccountTransport
         /// The account's content, with the key the session unlocked.
         let content: EncryptedContent
 
         var server: FakeServer { h.server }
     }
 
-    private static func title(of id: TaskID) -> SyncOp {
+    static func title(of id: TaskID) -> SyncOp {
         SyncOp(
             id: "op", entity: "task", entityId: id.rawValue, field: "title", value: .null, ts: 1,
             device: "other-device")
@@ -202,7 +204,7 @@ struct LiveEncryptedProjectMoveTests {
     /// An unlocked encrypted account, pulled once. The shared project renovation holds `theirs`
     /// with the subtask `primer`, the shared project loft is empty, and `errand` is a private
     /// task in the Inbox with a sealed title.
-    private func setUp(_ kind: StoreKind) async throws -> Setup {
+    func setUp(_ kind: StoreKind) async throws -> Setup {
         let h = try await Harness(kind, userID: Self.me)
         // The session measures how old the memberships are with the device's clock.
         h.clock.advance(by: Date().timeIntervalSince(h.clock.now) - 1)
@@ -253,7 +255,7 @@ struct LiveEncryptedProjectMoveTests {
         await repository.refresh()
         try #require(try await h.task("primer")?.parentID == "theirs")
         try #require(try await h.task("errand")?.title == Self.privateTitle)
-        return Setup(h: h, wire: wire, repository: repository, content: content)
+        return Setup(h: h, wire: wire, repository: repository, unlocking: unlocking, content: content)
     }
 
     /// The key the unlocked session stored, to seal and open like another device of the account.
@@ -272,13 +274,13 @@ struct LiveEncryptedProjectMoveTests {
     }
 
     /// Moves `theirs`, which has to fail, and returns why.
-    private func failedMove(_ s: Setup) async throws -> SharedDisclosureError? {
+    func failedMove(_ s: Setup) async throws -> SharedDisclosureError? {
         let command = try await move(s)
         return await #expect(throws: SharedDisclosureError.self) { try await s.repository.perform(command) }
     }
 
     /// The tasks in the loft on the server.
-    private func copies(_ s: Setup) -> Set<String> {
+    func copies(_ s: Setup) -> Set<String> {
         s.server.taskIDs.filter { s.server.task(TaskID($0))?["project_id"] == .string("loft") }
     }
 
@@ -286,7 +288,7 @@ struct LiveEncryptedProjectMoveTests {
 
     /// Both originals are as before, here and on the server, and no change of one was ever sent
     /// or waits to be.
-    private func expectOriginalsKept(_ s: Setup) async throws {
+    func expectOriginalsKept(_ s: Setup) async throws {
         for (id, title) in [("theirs", "Paint"), ("primer", "Primer")] as [(TaskID, String)] {
             let here = try #require(try await s.h.task(id))
             #expect(here.title == title && !here.isDeleted && here.projectID == "renovation")
@@ -307,7 +309,7 @@ struct LiveEncryptedProjectMoveTests {
     }
 
     /// The pull applied `change`: a project that is gone is purged here.
-    private func expectApplied(_ change: TargetChange, _ s: Setup) async throws {
+    func expectApplied(_ change: TargetChange, _ s: Setup) async throws {
         let (listed, owner, isStored) = try await s.h.store.read { tx in
             let loft = try TeamDirectory.read(tx).first { $0.projectID == "loft" }
             return (loft != nil, loft?.ownerID, try tx.project("loft") != nil)
@@ -317,7 +319,7 @@ struct LiveEncryptedProjectMoveTests {
     }
 
     /// Renames the private task and syncs once: the title arrives, sealed with the account's key.
-    private func expectPrivateTitleArrivesSealed(_ s: Setup) async throws {
+    func expectPrivateTitleArrivesSealed(_ s: Setup) async throws {
         let changes = TaskChanges(title: FieldChange(old: Self.privateTitle, new: Self.newPrivateTitle))
         try await s.repository.perform(.update(id: .generate(), taskID: "errand", changes: changes))
         await s.repository.refresh()

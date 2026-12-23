@@ -52,6 +52,9 @@ struct SharedMove: Sendable {
 /// However long the deletions then wait, also across a restart, they are sent only right after
 /// a pull that changed nothing about the originals. Otherwise they are dropped and the
 /// originals stay (``GuardedDeletions``).
+///
+/// Copies whose upload got no answer stay queued. If the destination is then lost or gets another
+/// owner, they wait there alone and everything else syncs (``RevokedMoveCopies``).
 extension LiveRepository {
     /// Whether `command` moves a task from one shared project to another.
     static func isMoveBetweenSharedProjects(
@@ -95,6 +98,10 @@ extension LiveRepository {
         try await approve(asked.request, gate: gate, session: session)
 
         let account = SharedIntentAccount(accountID: gate.accountID, server: gate.server, user: gate.user)
+        // Until this returns, copies that can't be sent pause the sync, which keeps the proof that
+        // they never left this device. After that they no longer hold anything else back.
+        RevokedMoveCopies.beginMove(command.id)
+        defer { RevokedMoveCopies.endMove(command.id) }
         let copiedAt = clock.now()
         let copied = try await store.write { tx in
             guard try SharedMovePlan(command, gate: gate, me: me, in: tx) == asked else {
