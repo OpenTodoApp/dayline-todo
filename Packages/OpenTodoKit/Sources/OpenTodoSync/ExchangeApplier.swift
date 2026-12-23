@@ -46,9 +46,21 @@ struct ExchangePlan: Sendable {
         var unsendable: [SyncDiagnostic] = []
         var batch: [PendingOp] = []
         var wire: [SyncOp] = []
-        let held = try heldEntities(in: tx)
+        // Issue #81: deletions that were checked after the last pull go before everything else.
+        #if canImport(CryptoKit)
+        let deletions = try GuardedDeletions.plan(in: tx, now: now, pullOnly: pullOnly)
+        #else
+        let deletions: (ready: [PendingOp], waiting: Set<EntityRef>) = ([], [])
+        #endif
+        var checked = deletions.ready
+        let held = try heldEntities(in: tx).union(deletions.waiting)
         while !pullOnly && wire.isEmpty {
-            batch = try OutboxBatchPlanner.nextBatch(in: tx, limit: opLimit, byteLimit: byteLimit, excluding: held)
+            if checked.isEmpty {
+                batch = try OutboxBatchPlanner.nextBatch(in: tx, limit: opLimit, byteLimit: byteLimit, excluding: held)
+            } else {
+                batch = checked
+                checked = []
+            }
             if batch.isEmpty { break }
             try LocalStructure.protectQueuedNames(&batch, in: tx)
             var bad: [OpID] = []
@@ -82,9 +94,17 @@ struct ExchangePlan: Sendable {
         Set(try HeldOps.current(in: tx).map(\.entity))
     }
 
-    /// `true` when a request planned now would carry ops.
+    /// `true` when a request planned now would carry ops. Deletions that still wait for a
+    /// complete pull (``GuardedDeletions``) don't count.
     static func hasOpsToSend(in tx: any LocalStoreTransaction) throws -> Bool {
-        try !OutboxBatchPlanner.nextBatch(in: tx, limit: 1, byteLimit: .max, excluding: heldEntities(in: tx)).isEmpty
+        #if canImport(CryptoKit)
+        let deletions = try GuardedDeletions.state(in: tx)
+        #else
+        let deletions: (isReady: Bool, waiting: Set<EntityRef>) = (false, [])
+        #endif
+        if deletions.isReady { return true }
+        let held = try heldEntities(in: tx).union(deletions.waiting)
+        return try !OutboxBatchPlanner.nextBatch(in: tx, limit: 1, byteLimit: .max, excluding: held).isEmpty
     }
 }
 
@@ -161,6 +181,9 @@ enum ExchangeApplier {
             try metadata.write(tx)
             try adjustClock(serverTime: response.serverTime, receivedAt: receivedAt, restamping: answer, in: tx)
             result.diagnostics = try materialize(touched, purged: [], refusedFields: answer.refusedFields, in: tx)
+            #if canImport(CryptoKit)
+            try GuardedDeletions.settle(sent: sent, complete: false, restored: true, at: receivedAt, in: tx)
+            #endif
             try RefusedStructureChanges.changes(in: tx)
             // Judged once the pull from zero is complete.
             try ConcurrentNoteEdits.settle(noteEdits, purged: [], complete: false, in: tx)
@@ -237,6 +260,10 @@ enum ExchangeApplier {
         touched.formUnion(received.map(\.entity))
         touched = try access.placed(touched, purged: purgedSet, hasMore: response.hasMore, in: tx)
         result.diagnostics = try materialize(touched, purged: purgedSet, refusedFields: answer.refusedFields, in: tx)
+        #if canImport(CryptoKit)
+        // Issue #81: what this answer brought can be a reason not to delete a moved task.
+        try GuardedDeletions.settle(sent: sent, complete: !response.hasMore, at: receivedAt, in: tx)
+        #endif
         // Issue #26: what the user entered for an item that just left the account goes too.
         try RefusedStructureChanges.changes(in: tx)
         try ConcurrentNoteEdits.settle(noteEdits, purged: purgedSet, complete: !response.hasMore, in: tx)

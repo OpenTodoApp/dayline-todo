@@ -1,0 +1,330 @@
+#if canImport(CryptoKit)
+import Foundation
+import OpenTodoModel
+import OpenTodoPersistence
+
+/// Deletions that are sent only while what they delete is still what was checked when they were
+/// queued (issue #81): the originals of a move between two shared projects of an encrypted
+/// account, and the copies when it is undone.
+///
+/// The move checks everything before it queues them. They can wait after that, for example while
+/// the app is suspended or closed, and a later pull can bring an edit, a subtask or a comment
+/// that the copies don't have. So the deletions of one command are recorded here as a unit
+/// (`sync_meta`, in the transaction that queues them) with a digest of what they delete:
+/// - every confirmed or queued field of the tasks, with its clock, `deleted_at` included;
+/// - every live subtask that isn't deleted with them;
+/// - their comments, the user's own reminders and time entries.
+///
+/// **Order.** A waiting unit is left out of every request, so the next one pulls. Once a pull is
+/// complete the unit is compared. An unchanged unit goes in the next request, alone and at most
+/// ``checkLifetime`` later, after it was compared once more. A run that stops in between checks
+/// again.
+///
+/// **Cancelling.** When anything differs, the server was restored, the tasks that take their place
+/// are gone, or the approval to delete no longer holds, all deletions of the unit leave the outbox
+/// and the tasks show their current state again. What others changed stays, and so does every
+/// other queued change.
+///
+/// **Only what was never submitted.** A pull never returns this device's own ops, so a deletion
+/// that may have reached the server is never cancelled: this device would not learn that it was
+/// stored. Attempts don't tell the two apart, because the engine counts one before the encrypted
+/// transport has checked the request. The unit therefore keeps its own ``Phase``. Without an answer
+/// the unit ends, and its ops stay queued and are sent again like any others.
+package enum GuardedDeletions {
+    /// The `sync_meta` key.
+    static let key = "guarded_deletions"
+    /// How long after a complete pull a unit may be sent without another one.
+    static let checkLifetime: TimeInterval = 60
+
+    package enum Failure: Error, Equatable {
+        /// The command's ops are not all unsent task deletions with an approval.
+        case notDeletions
+    }
+
+    enum Phase: Codable, Hashable, Sendable {
+        /// Not compared since it was queued, or since the last page of an unfinished pull.
+        case waiting
+        /// Unchanged after a complete pull at this time (Unix milliseconds).
+        case checked(at: Int64)
+        /// Part of the last request that was planned. Its outcome is not known yet.
+        case submitted
+    }
+
+    struct Unit: Codable, Hashable, Sendable {
+        var command: CommandID
+        /// In outbox order.
+        var ops: [OpID]
+        /// The tasks that take the place of the deleted ones.
+        var kept: [TaskID]
+        /// ``GuardedDeletions/digest(of:in:)``, never a value itself.
+        var digest: String
+        var phase = Phase.waiting
+
+        /// The ops that still wait for a verdict of the server.
+        func queued(in tx: any LocalStoreTransaction) throws -> [PendingOp] {
+            try ops.compactMap { try tx.pendingOp($0) }.filter { !$0.status.isRejected }
+        }
+
+        /// Whether all of `queued` can be sent now.
+        func isSendable(_ queued: [PendingOp]) -> Bool {
+            queued.count == ops.count && queued.allSatisfy(\.status.isSendable)
+        }
+    }
+
+    // MARK: - Recording
+
+    /// Guards the deletions queued as `command`. Call it in the transaction that queued and
+    /// approved them, once everything else about them was checked.
+    ///
+    /// - Parameter kept: the tasks that hold the content afterwards.
+    package static func record(
+        _ command: CommandID, keeping kept: [TaskID], in tx: any LocalStoreTransaction
+    ) throws {
+        let ops = try tx.pendingOps(.command(command), limit: nil)
+        guard !ops.isEmpty, Set(ops.map(\.entity)).count == ops.count,
+            ops.allSatisfy({
+                $0.entity.kind == .task && $0.field == TaskField.deletedAt.rawValue && $0.attempts == 0
+                    && $0.status.isSendable && SharedIntentLedger.isTombstone($0.value)
+            }), try areApproved(ops, in: tx)
+        else { throw Failure.notDeletions }
+        let unit = Unit(command: command, ops: ops.map(\.id), kept: kept, digest: try digest(of: ops, in: tx))
+        try write(try read(tx).filter { $0.command != command } + [unit], in: tx)
+    }
+
+    // MARK: - Planning
+
+    /// The unit to send in the request planned now, and the tasks whose ops stay out of it.
+    /// Marks the unit as submitted.
+    ///
+    /// - Parameter pullOnly: the engine plans such a request only right after the transport
+    ///   refused the last one before it submitted anything.
+    static func plan(
+        in tx: any LocalStoreTransaction, now: Date, pullOnly: Bool
+    ) throws -> (ready: [PendingOp], waiting: Set<EntityRef>) {
+        let units = try read(tx)
+        guard !units.isEmpty else { return ([], []) }
+        let held = Set(try HeldOps.current(in: tx).map(\.id))
+        var ready: [PendingOp] = []
+        var waiting: Set<EntityRef> = []
+        var left: [Unit] = []
+        for var unit in units {
+            let queued = try unit.queued(in: tx)
+            guard !queued.isEmpty else { continue }
+            if unit.phase == .submitted {
+                // Ops that failed without being held were refused with their whole request.
+                let wasRefused = queued.allSatisfy { $0.status.isFailed && !held.contains($0.id) }
+                guard pullOnly || wasRefused else { continue }
+                unit.phase = .waiting
+            }
+            guard queued.count == unit.ops.count, try areApproved(queued, in: tx) else {
+                try cancel(unit, queued: queued, in: tx)
+                continue
+            }
+            if !pullOnly, ready.isEmpty, isFresh(unit.phase, now: now), unit.isSendable(queued) {
+                guard try isUnchanged(unit, queued: queued, in: tx) else {
+                    try cancel(unit, queued: queued, in: tx)
+                    continue
+                }
+                // One request, whatever the batch size: a deletion is far smaller than the
+                // planner's budget per op. Only the rest of a larger tree is sent unguarded.
+                ready = Array(queued.prefix(OutboxBatchPlanner.serverMaximumOps))
+                unit.phase = .submitted
+            } else {
+                waiting.formUnion(queued.map(\.entity))
+            }
+            left.append(unit)
+        }
+        if left != units { try write(left, in: tx) }
+        return (ready, waiting)
+    }
+
+    /// Whether a unit can go in the next request, and the tasks whose ops still wait.
+    static func state(in tx: any LocalStoreTransaction) throws -> (isReady: Bool, waiting: Set<EntityRef>) {
+        var isReady = false
+        var waiting: Set<EntityRef> = []
+        for unit in try read(tx) where unit.phase != .submitted {
+            let queued = try unit.queued(in: tx)
+            if case .checked = unit.phase, unit.isSendable(queued) { isReady = true }
+            waiting.formUnion(queued.map(\.entity))
+        }
+        return (isReady, waiting)
+    }
+
+    // MARK: - Answers
+
+    /// Takes in one applied answer: call it once its ops, purges and refusals are stored and the
+    /// touched rows are derived.
+    ///
+    /// - Parameters:
+    ///   - sent: the ops of the request it answers.
+    ///   - complete: `true` when the pull reached the end of the server's log.
+    ///   - restored: the server was restored from a backup, which may lack the kept tasks.
+    static func settle(
+        sent: [PendingOp], complete: Bool, restored: Bool = false, at date: Date, in tx: any LocalStoreTransaction
+    ) throws {
+        let units = try read(tx)
+        guard !units.isEmpty else { return }
+        let answered = Set(sent.map(\.id))
+        var left: [Unit] = []
+        for var unit in units {
+            let queued = try unit.queued(in: tx)
+            guard !queued.isEmpty else { continue }
+            if unit.phase == .submitted {
+                guard unit.ops.contains(where: { answered.contains($0) }) else {
+                    left.append(unit)
+                    continue
+                }
+                // Once the server settled one of them, the others finish what it began.
+                guard queued.count == unit.ops.count else { continue }
+                // An answer that settled none (a rate limit, a skewed clock) stored none.
+                unit.phase = .waiting
+            }
+            if restored {
+                try cancel(unit, queued: queued, in: tx)
+                continue
+            }
+            if complete {
+                guard try isUnchanged(unit, queued: queued, in: tx) else {
+                    try cancel(unit, queued: queued, in: tx)
+                    continue
+                }
+                unit.phase = .checked(at: JSONCoding.milliseconds(date))
+            } else {
+                unit.phase = .waiting
+            }
+            left.append(unit)
+        }
+        if left != units { try write(left, in: tx) }
+    }
+
+    // MARK: - Checks
+
+    private static func isFresh(_ phase: Phase, now: Date) -> Bool {
+        guard case let .checked(at) = phase else { return false }
+        return (0...Int64(checkLifetime * 1_000)).contains(JSONCoding.milliseconds(now) - at)
+    }
+
+    private static func isUnchanged(
+        _ unit: Unit, queued: [PendingOp], in tx: any LocalStoreTransaction
+    ) throws -> Bool {
+        guard queued.count == unit.ops.count, try !isAnyGone(unit.kept, in: tx) else { return false }
+        return try digest(of: queued, in: tx) == unit.digest
+    }
+
+    /// Whether the server purged one of `tasks`, or another device deleted it. A deletion made on
+    /// this device is the user's own, made after the move.
+    private static func isAnyGone(_ tasks: [TaskID], in tx: any LocalStoreTransaction) throws -> Bool {
+        let device = try tx.syncCheckpoint().deviceID
+        for id in tasks {
+            let registers = try tx.fieldRegisters(of: .task(id))
+            guard !registers.isEmpty else { return true }
+            if let deletion = registers.first(where: { $0.field == TaskField.deletedAt.rawValue }),
+                SharedIntentLedger.isTombstone(deletion.value), deletion.device != device
+            {
+                return true
+            }
+        }
+        return false
+    }
+
+    /// Whether every op still has the approval it was queued with. The ledger never renews one,
+    /// so without it the transport would refuse the op, and everything sent with it, for good.
+    private static func areApproved(_ ops: [PendingOp], in tx: any LocalStoreTransaction) throws -> Bool {
+        guard let data = try tx.syncMetadata(SharedIntentLedger.key),
+            let ledger = try? JSONDecoder().decode(SharedIntentLedger.Stored.self, from: data)
+        else { return false }
+        return ops.allSatisfy { op in
+            guard let intent = ledger.intents[op.id.rawValue] else { return false }
+            return intent.revokedAt == nil && intent.matches(op)
+        }
+    }
+
+    /// The fields that attach something to a task.
+    private static let links: [(kind: EntityKind, field: String)] = [
+        (.task, TaskField.parentID.rawValue), (.comment, CommentField.taskID.rawValue),
+        (.reminder, ReminderField.taskID.rawValue), ("time_entry", "task_id"),
+    ]
+
+    /// The server writes these when a reminder fires. They say nothing about the task.
+    private static let deliveryFields: Set<String> = [
+        ReminderField.deliveredAt.rawValue, ReminderField.dismissedAt.rawValue,
+    ]
+
+    /// The state of the tasks `deletions` delete and of everything attached to them, as if
+    /// `deletions` were not queued. A queued change counts like a confirmed one with the same
+    /// clock, so an acknowledgement changes nothing.
+    private static func digest(of deletions: [PendingOp], in tx: any LocalStoreTransaction) throws -> String {
+        let own = Set(deletions.map(\.id))
+        let tasks = Set(deletions.map(\.entity.id))
+        let others = try tx.pendingOps(.all, limit: nil).filter { !own.contains($0.id) }
+        let pending = Dictionary(grouping: others, by: \.entity)
+        func winners(_ entity: EntityRef) throws -> [String: FieldRegister] {
+            RowMaterializer.winners(registers: try tx.fieldRegisters(of: entity), pending: pending[entity] ?? [])
+        }
+        func isAttached(_ value: Data) -> Bool {
+            guard let id = try? JSONDecoder().decode(String.self, from: value) else { return false }
+            return tasks.contains(id)
+        }
+
+        var states: [EntityRef: [String: FieldRegister]] = [:]
+        for deletion in deletions { states[deletion.entity] = try winners(deletion.entity) }
+        for (kind, field) in links {
+            var linked = Set(
+                try tx.fieldRegisters(kind: kind, field: field).filter { isAttached($0.value) }.map(\.entity))
+            for op in others where op.entity.kind == kind && op.field == field && isAttached(op.value) {
+                linked.insert(op.entity)
+            }
+            for entity in linked where states[entity] == nil {
+                let state = try winners(entity)
+                guard let link = state[field], isAttached(link.value) else { continue }
+                // A subtask that was in the Trash before stays there.
+                if kind == .task, let deletion = state[TaskField.deletedAt.rawValue],
+                    SharedIntentLedger.isTombstone(deletion.value)
+                {
+                    continue
+                }
+                states[entity] = state
+            }
+        }
+
+        var lines: [[String]] = []
+        for (entity, state) in states.sorted(by: { $0.key < $1.key }) {
+            for (field, register) in state.sorted(by: { $0.key < $1.key }) {
+                if entity.kind == .reminder, deliveryFields.contains(field) { continue }
+                lines.append([
+                    entity.kind.rawValue, entity.id, field, String(register.ts), register.device,
+                    SharedIntent.digest(register.value),
+                ])
+            }
+        }
+        return SharedIntent.digest(JSONCoding.encode(lines))
+    }
+
+    // MARK: - Cancelling
+
+    /// Takes `queued` out of the outbox again and derives the tasks' rows without them. Their
+    /// approvals go with the next reconciliation of the ledger.
+    private static func cancel(
+        _ unit: Unit, queued: [PendingOp], in tx: any LocalStoreTransaction
+    ) throws {
+        try tx.removePendingOps(queued.map(\.id))
+        try tx.cancelIfEmpty([unit.command])
+        let tasks = Set(queued.map(\.entity))
+        // A task that was never deleted can lack a confirmed `deleted_at`.
+        let defaults = Dictionary(uniqueKeysWithValues: tasks.map { ($0, Set([TaskField.deletedAt.rawValue])) })
+        _ = try ExchangeApplier.materialize(tasks, purged: [], refusedFields: defaults, in: tx)
+    }
+
+    // MARK: - Storage
+
+    /// A list that does not decode counts as empty, so it never stops a sync.
+    static func read(_ tx: any LocalStoreTransaction) throws -> [Unit] {
+        guard let data = try tx.syncMetadata(key) else { return [] }
+        return (try? JSONDecoder().decode([Unit].self, from: data)) ?? []
+    }
+
+    private static func write(_ units: [Unit], in tx: any LocalStoreTransaction) throws {
+        try tx.setSyncMetadata(units.isEmpty ? nil : JSONCoding.encode(units), for: key)
+    }
+}
+#endif

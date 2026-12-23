@@ -48,6 +48,10 @@ struct SharedMove: Sendable {
 /// alone and ends the move (``SharedDisclosureError/incompleteMove``). It is never resumed
 /// by itself. The undo runs the same steps the other way round: the originals come back
 /// before a copy is deleted.
+///
+/// However long the deletions then wait, also across a restart, they are sent only right after
+/// a pull that changed nothing about the originals. Otherwise they are dropped and the
+/// originals stay (``GuardedDeletions``).
 extension LiveRepository {
     /// Whether `command` moves a task from one shared project to another.
     static func isMoveBetweenSharedProjects(
@@ -121,7 +125,8 @@ extension LiveRepository {
                 }
                 try Self.requireAccepted(copied.writes, of: command.id, in: tx)
                 let deletions = try Self.delete(
-                    asked.originals, from: asked.source, command: deletionID, account: account, at: deletedAt, in: tx)
+                    asked.originals, from: asked.source, command: deletionID, keeping: copied.copies,
+                    account: account, at: deletedAt, in: tx)
                 let move = SharedMove(
                     account: account, taskID: taskID, placement: placement, source: asked.source,
                     destination: asked.destination, originals: copied.originals,
@@ -291,7 +296,8 @@ extension LiveRepository {
                 try Self.requireSettled(originals + copies, in: tx)
                 try Self.requireAccepted(undo.restores, of: undo.restoreID, in: tx)
                 return try Self.delete(
-                    copies, from: move.destination, command: deletionID, account: move.account, at: deletedAt, in: tx)
+                    copies, from: move.destination, command: deletionID, keeping: originals,
+                    account: move.account, at: deletedAt, in: tx)
             }
         } catch {
             // The originals are back or will be. The copies stay too.
@@ -372,10 +378,11 @@ extension LiveRepository {
     }
 
     /// Queues the deletion of `tasks` from the shared project `end` as `command`, which holds
-    /// nothing else, and records it for that project and owner.
+    /// nothing else, and records it for that project and owner. It is dropped again if `tasks`
+    /// change, or the `kept` tasks are gone, before it is sent (``GuardedDeletions``).
     private static func delete(
-        _ tasks: [TaskID], from end: SharedMoveEnd, command: CommandID, account: SharedIntentAccount, at now: Date,
-        in tx: any LocalStoreTransaction
+        _ tasks: [TaskID], from end: SharedMoveEnd, command: CommandID, keeping kept: [TaskID],
+        account: SharedIntentAccount, at now: Date, in tx: any LocalStoreTransaction
     ) throws -> [FieldWrite] {
         let writes = tasks.map {
             FieldWrite(.task, $0.rawValue, TaskField.deletedAt.rawValue, .date(now), previous: .null)
@@ -386,6 +393,7 @@ extension LiveRepository {
         try recordTombstones(
             of: writes, command: command, from: WithdrawalSource(projectID: end.projectID, ownerID: end.ownerID),
             account: account, at: now, in: tx)
+        try GuardedDeletions.record(command, keeping: kept, in: tx)
         return writes
     }
 
