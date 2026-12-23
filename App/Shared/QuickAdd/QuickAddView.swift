@@ -86,6 +86,7 @@ struct QuickAddView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.serverNavigation) private var serverNavigation
     @Environment(\.serverAccounts) private var serverAccounts
+    @Environment(\.isEncryptedSession) private var isEncryptedSession
 
     @AppStorage(FeedbackPreference.haptics) private var haptics = true
 
@@ -94,6 +95,18 @@ struct QuickAddView: View {
     private var changingServer: Bool {
         serverNavigation?.isOpeningServer == true || serverAccounts?.session?.isChangingServer == true
     }
+
+    /// Whether the task can repeat where it goes: in an encrypted session only in a shared
+    /// project (``EncryptedSession``).
+    private var allowsRepeatRule: Bool {
+        EncryptedSession.allowsRepeatRule(
+            isEncrypted: isEncryptedSession, isShared: model.team?.isShared(model.projectID) == true)
+    }
+
+    /// The draft has a rule, typed or chosen before its project changed, that can't be saved
+    /// there. Add waits until the rule is removed or a shared project is chosen: the task is
+    /// never saved without the repetition the user asked for.
+    private var hasRefusedRepeat: Bool { hasRepeat && !allowsRepeatRule }
 
     var body: some View {
         layout
@@ -236,6 +249,9 @@ struct QuickAddView: View {
             }
             if let hint = model.labelHint {
                 projectHintMessage(hint)
+            }
+            if hasRefusedRepeat {
+                refusedRepeatMessage
             }
             chips
         }
@@ -552,12 +568,12 @@ struct QuickAddView: View {
 
     private func submit() {
         guard !changingServer else { return }
-        guard model.canSave else {
+        guard model.canSave, !hasRefusedRepeat else {
             isTitleFocused = true
             return
         }
         Task {
-            guard !changingServer else { return }
+            guard !changingServer, !hasRefusedRepeat else { return }
             // The model moves the new row in its own window only (`QuickAddModel.arrival`).
             if await model.save(), model.lastSaved != nil {
                 TaskSounds.shared.play(.plus)
@@ -659,7 +675,7 @@ struct QuickAddView: View {
             .onAccentLabel()
         }
         .keyboardShortcut(.defaultAction)
-        .disabled(!model.canSave)
+        .disabled(!model.canSave || hasRefusedRepeat)
         .accessibilityIdentifier("quick-add-save")
         #if os(macOS)
         .background { commandReturn }
@@ -952,6 +968,26 @@ struct QuickAddView: View {
         .accessibilityIdentifier(hint.reason.isAboutLabel ? "quick-add-label-hint" : "quick-add-project-hint")
     }
 
+    /// Why the task can't be added with its rule (``hasRefusedRepeat``).
+    private var refusedRepeatMessage: some View {
+        Label {
+            EncryptedSession.unsupportedChange
+                .fixedSize(horizontal: false, vertical: true)
+        } icon: {
+            Image(systemName: "repeat")
+        }
+        .font(.footnote)
+        .foregroundStyle(.secondaryText)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("quick-add-repeat-unavailable")
+        .onAppear {
+            // After whatever is being read: it never interrupts typing.
+            var announcement = AttributedString(EncryptedSession.unsupportedChangeText(locale: locale))
+            announcement.accessibilitySpeechAnnouncementPriority = .low
+            AccessibilityNotification.Announcement(announcement).post()
+        }
+    }
+
     private func projectHintText(_ hint: QuickAddHint) -> String {
         switch hint.reason {
         case .noProject:
@@ -1015,7 +1051,9 @@ struct QuickAddView: View {
         return layout {
             dateChip
             priorityChip
-            repeatChip
+            if allowsRepeatRule || hasRepeat {
+                repeatChip
+            }
             if model.isRecognised(.project) {
                 recognisedProjectChip
             }
@@ -1215,7 +1253,8 @@ struct QuickAddView: View {
         return chip(clearing: hasRepeat ? .recurrence : nil, tint: hasRepeat ? accent.dynamicColor : nil) {
             Menu {
                 RepeatMenuItems(
-                    choices: choices, onChoose: { model.setRepeat($0) }, onCustom: { isEditingCustomRepeat = true })
+                    choices: choices, allowsRules: allowsRepeatRule, onChoose: { model.setRepeat($0) },
+                    onCustom: { isEditingCustomRepeat = true })
             } label: {
                 chipLabel(
                     hasRepeat ? choices.valueText(locale: locale) : Text("Repeat", tableName: "Repeat"),

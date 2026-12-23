@@ -34,6 +34,9 @@ extension RepeatChoices {
 /// for a rule no preset is) and, while the task repeats, Stop Repeating.
 struct RepeatMenuItems: View {
     let choices: RepeatChoices
+    /// `false` where no rule can be chosen (``EncryptedSession``): the menu says so instead
+    /// of the presets and Custom…, and keeps Stop Repeating.
+    var allowsRules = true
     /// A preset's rule, or `nil` for Stop Repeating.
     let onChoose: (RepeatRule?) -> Void
     let onCustom: () -> Void
@@ -41,6 +44,24 @@ struct RepeatMenuItems: View {
     @Environment(\.locale) private var locale
 
     var body: some View {
+        if allowsRules {
+            rules
+        } else {
+            EncryptedSession.unsupportedChange
+        }
+        if choices.stored != nil {
+            Divider()
+            Button(role: .destructive) {
+                onChoose(nil)
+            } label: {
+                Text("Stop Repeating", tableName: "Repeat")
+            }
+            .accessibilityIdentifier("repeat-stop")
+        }
+    }
+
+    @ViewBuilder
+    private var rules: some View {
         ForEach(choices.choices) { choice in
             Button {
                 onChoose(choice.rule)
@@ -68,15 +89,6 @@ struct RepeatMenuItems: View {
             }
         }
         .accessibilityIdentifier("repeat-custom")
-        if choices.stored != nil {
-            Divider()
-            Button(role: .destructive) {
-                onChoose(nil)
-            } label: {
-                Text("Stop Repeating", tableName: "Repeat")
-            }
-            .accessibilityIdentifier("repeat-stop")
-        }
     }
 }
 

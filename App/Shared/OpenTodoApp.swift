@@ -174,6 +174,8 @@ private struct AccountWindow: ViewModifier {
             .id(accounts.repositoryID)
             .signInGate(accounts)
             .environment(\.serverAccounts, recoveryFixture == nil ? accounts : nil)
+            .environment(
+                \.isEncryptedSession, recoveryFixture == nil && accounts.session?.isEncryptedSession == true)
             .environment(\.serverNavigation, servers)
             .alert(servers.failureMessage, isPresented: Bindable(servers).failed) {}
             // The first-run onboarding, and Show Welcome from Settings (issue #193).

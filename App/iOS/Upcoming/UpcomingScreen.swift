@@ -30,6 +30,9 @@ struct UpcomingScreen: View {
     @Environment(\.calendar) private var calendar
     /// The device's calendar events above each day's tasks, when turned on (issue #322).
     @Environment(\.calendarEvents) private var calendarEvents
+    /// The day order can't change there; a drop on another day sets only the date
+    /// (``EncryptedSession``).
+    @Environment(\.isEncryptedSession) private var isEncryptedSession
 
     private var model: UpcomingModel { lists.upcoming }
 
@@ -148,9 +151,13 @@ struct UpcomingScreen: View {
                 // A drop among a day's rows places the task there in the day order; from
                 // another day it also moves to this day, as one undo step.
                 .taskInsertDestination(lists: lists) { task, index in
+                    guard !isEncryptedSession else {
+                        _ = await lists.dropWithoutOrder([task], among: section.tasks, onDay: section.day)
+                        return
+                    }
                     _ = await lists.dropInUpcoming(task, at: outline.insertionIndex(index, in: section.tasks), in: section.tasks, day: section.day)
                 }
-                .taskMove(outline.map(\.task)) { task, index in
+                .taskMove(outline.map(\.task), isEnabled: !isEncryptedSession) { task, index in
                     _ = await lists.dropInUpcoming(task, at: outline.insertionIndex(index, in: section.tasks), in: section.tasks, day: section.day)
                 }
             }

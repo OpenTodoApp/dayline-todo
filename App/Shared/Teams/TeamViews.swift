@@ -112,9 +112,12 @@ struct ViewerNote: View {
 
 /// "Show tasks assigned to others" in Today's and Upcoming's menus (owner decision Q4):
 /// shown while a shared project has another member; the account's synced choice
-/// (`user_prefs.today_assignees`).
+/// (`user_prefs.today_assignees`). An encrypted session shows the choice and can't change
+/// it (``EncryptedSession``).
 struct OthersTasksToggle: View {
     let team: TeamModel
+
+    @Environment(\.isEncryptedSession) private var isEncryptedSession
 
     var body: some View {
         if team.offersOthersTasksSwitch {
@@ -127,7 +130,9 @@ struct OthersTasksToggle: View {
                     Image(systemName: "person.2")
                 }
             }
+            .disabled(isEncryptedSession)
             .accessibilityIdentifier("show-others-tasks")
+            if isEncryptedSession { EncryptedSession.unsupportedChange }
         }
     }
 }

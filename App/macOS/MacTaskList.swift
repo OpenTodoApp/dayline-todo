@@ -92,6 +92,8 @@ struct MacTaskListColumn: View {
     /// The device's calendar events above Today's and each Upcoming day's tasks, when
     /// turned on (issue #322).
     @Environment(\.calendarEvents) private var calendarEvents
+    /// The order by hand of Today and Upcoming can't change there (``EncryptedSession``).
+    @Environment(\.isEncryptedSession) private var isEncryptedSession
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.calendar) private var calendar
     @Environment(\.locale) private var locale
@@ -200,7 +202,9 @@ struct MacTaskListColumn: View {
                     if section.group == .overdue {
                         rows(section.rows, of: section.tasks, context: .overdueGroup)
                     } else {
-                        rows(section.rows, of: section.tasks, context: .today, drops: .dayOrder)
+                        rows(
+                            section.rows, of: section.tasks, context: .today,
+                            drops: isEncryptedSession ? .keepsOrder : .dayOrder)
                     }
                 } header: {
                     todayHeader(section.group)
@@ -894,7 +898,8 @@ struct MacTaskListColumn: View {
         }
         // Move Up and Move Down where the list is ordered by hand (issue #390).
         if !isSearching,
-            let reorder = TaskReorderActions.mac(task, in: item, projectRows: project?.tasks ?? [], lists: lists)
+            let reorder = TaskReorderActions.mac(
+                task, in: item, projectRows: project?.tasks ?? [], lists: lists, ordersDays: !isEncryptedSession)
         {
             TaskReorderMenuItems(actions: reorder)
         }
@@ -1058,6 +1063,7 @@ struct MacTaskListColumn: View {
         case .keepsOrder: break
         case .inbox: _ = await lists.drop(dropped, at: index, in: tasks, heading: .inbox)
         case let .project(id, section): _ = await lists.drop(dropped, at: index, in: tasks, heading: .section(id, section))
+        case let .day(day) where isEncryptedSession: _ = await lists.dropWithoutOrder(dropped, among: tasks, onDay: day)
         case let .day(day): _ = await lists.dropInUpcoming(dropped, at: index, in: tasks, day: day)
         case .dayOrder: _ = await lists.dropInDay(dropped, at: index, in: tasks)
         }
@@ -1132,13 +1138,18 @@ extension TaskReorderActions {
     /// Move Up and Move Down of `task` for the Task menu and the context menu: in the Inbox,
     /// in its heading of a project, and in the day order of Today and of Upcoming's days;
     /// none in the other lists. A search has none either.
-    /// - Parameter projectRows: The open project's tasks, while one is selected.
+    /// - Parameters:
+    ///   - projectRows: The open project's tasks, while one is selected.
+    ///   - ordersDays: Whether the day order can change: not in an encrypted session
+    ///     (``EncryptedSession``).
     @MainActor
     static func mac(
-        _ task: TaskItem, in item: SidebarItem?, projectRows: [TaskItem], lists: TaskLists
+        _ task: TaskItem, in item: SidebarItem?, projectRows: [TaskItem], lists: TaskLists, ordersDays: Bool = true
     ) -> TaskReorderActions? {
         guard !task.isCompleted else { return nil }
         switch item {
+        case .today where !ordersDays, .upcoming where !ordersDays:
+            return nil
         case .today:
             return .day(task, lists: lists)
         case .inbox:

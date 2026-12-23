@@ -46,6 +46,7 @@ struct TaskRowActions: ViewModifier {
     @Environment(\.whenPresenter) private var whenPresenter
     /// Move Up and Move Down, where the row's list is ordered by hand (issue #390).
     @Environment(\.taskReorderActions) private var reorder
+    @Environment(\.isEncryptedSession) private var isEncryptedSession
     @Environment(\.calendar) private var calendar
     /// The accent the user chose, for Complete's swipe button.
     @Environment(\.accentColorChoice) private var accent
@@ -72,7 +73,7 @@ struct TaskRowActions: ViewModifier {
                 }
                 .contextMenu {
                     PhoneSelectTaskButton(taskID: task.id)
-                    ForEach(TaskRowAction.contextMenu.filter { $0.applies(to: task) }) { action in
+                    ForEach(TaskRowAction.contextMenu.filter { isOffered($0) }) { action in
                         menuItem(action, model: model)
                             .accessibilityIdentifier("row-action-\(action.rawValue)")
                         if offersDoToday, action == .complete {
@@ -86,7 +87,7 @@ struct TaskRowActions: ViewModifier {
                 }
                 .accessibilityActions {
                     PhoneSelectTaskButton(taskID: task.id)
-                    ForEach(TaskRowAction.accessibilityActions.filter { $0.applies(to: task) }) { action in
+                    ForEach(TaskRowAction.accessibilityActions.filter { isOffered($0) }) { action in
                         Button {
                             perform(action, model: model)
                         } label: {
@@ -319,9 +320,10 @@ struct TaskRowActions: ViewModifier {
     }
 
     /// Delete is not offered for a task this client cannot delete (an occurrence record),
-    /// Skip only for a repeating task's current occurrence (``TaskRowAction/applies(to:)``).
+    /// Skip only for a repeating task's current occurrence (``TaskRowAction/applies(to:)``)
+    /// and not in an encrypted session.
     private func isOffered(_ action: TaskRowAction) -> Bool {
-        action.applies(to: task)
+        EncryptedSession.offers(action, for: task, isEncrypted: isEncryptedSession)
     }
 
     /// The action's name in menus and for VoiceOver.
