@@ -95,6 +95,13 @@ Quick Entry tests. The Mac job was created 823 seconds after the first job
 in the batch. Elapsed time includes that delay, while queue time starts
 at the creation of each job.
 
+The [Mac-only follow-up](https://github.com/Olli0103/opentodo-apple/actions/runs/51353340348/attempts/1)
+at `ce329e8b` reused all six other groups, so it is excluded from the
+median. The previous six failures passed. Of 78 Mac UI tests, three
+were skipped and six others failed in the same window movement helper.
+Each tried a single drag at 100 points and reported an unchanged window
+frame. The helper now has four more positions to try in clear space.
+
 Collect one more complete first attempt before comparing medians. Keep
 retries, reused statuses and public runs separate from these measurements.
 
