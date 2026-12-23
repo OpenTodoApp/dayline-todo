@@ -10,8 +10,9 @@ import UniformTypeIdentifiers
 /// a sync acts on the current tasks.
 ///
 /// The owner (issue #54) is whose data the task is in. A drop into a window of another
-/// owner, or of tasks of several owners, does nothing: the ID is never looked up in data
-/// where another task can have it. A drag from a build without the owner does not decode.
+/// owner, or of tasks of several owners, moves nothing: the ID is never looked up in data
+/// where another task can have it, and the window says so (``SwiftUI/View/tellsRefusedDrops(_:)``).
+/// A drag from a build without the owner does not decode.
 ///
 /// Its type is this app's own (`<bundle id>.task`, declared in Config/OpenTodo-Info.plist),
 /// so a task dragged out of the app is nothing other apps take, and text or files dragged
@@ -48,9 +49,9 @@ extension UTType {
 
 extension TaskLists {
     /// Runs `drop` with the first dragged task that is still stored, open and movable; a
-    /// drop of anything else, or of tasks that are not all this window's owner's (issue
-    /// #54), does nothing. Nonisolated: SwiftUI's drop actions are not
-    /// main-actor closures, so the work hops to the main actor here.
+    /// drop of anything else does nothing, and one of tasks that are not all this window's
+    /// owner's (issue #54) only shows ``TaskLists/refusedDrop``. Nonisolated: SwiftUI's drop
+    /// actions are not main-actor closures, so the work hops to the main actor here.
     nonisolated func performDrop(_ items: [TaskDragItem], _ drop: @escaping @MainActor (TaskItem) async -> Void) {
         let refs = items.flatMap(\.refs)
         Task { @MainActor in
@@ -74,6 +75,13 @@ extension TaskLists {
 }
 
 extension View {
+    /// Tells the user in an alert that a drop of another account's tasks into this window moved
+    /// nothing (issue #54). It comes after the drop, never while dragging, and names neither the
+    /// tasks nor their account. Once per window: every drop target of `lists` reports to it.
+    func tellsRefusedDrops(_ lists: TaskLists) -> some View {
+        modifier(TellsRefusedDrops(notice: lists.refusedDrop))
+    }
+
     /// Takes a dragged task (issue #336): a project or the Inbox in a sidebar, a section
     /// header, a day of Upcoming. `drop` gets the task as stored now.
     func taskDropDestination(
@@ -82,6 +90,22 @@ extension View {
         dropDestination(for: TaskDragItem.self, isEnabled: isEnabled) { (items: [TaskDragItem], _: DropSession) in
             lists.performDrop(items, drop)
         }
+    }
+}
+
+private struct TellsRefusedDrops: ViewModifier {
+    @Bindable var notice: RefusedDropNotice
+
+    func body(content: Content) -> some View {
+        content
+            .alert(Text("Nothing was moved", tableName: "Ordering"), isPresented: $notice.isShown) {
+            } message: {
+                Text("Tasks from another account can’t be dropped here.", tableName: "Ordering")
+            }
+            #if os(iOS)
+        // The menu bar's commands are dimmed under it (audit E-1).
+        .coversWindow(while: notice.isShown)
+            #endif
     }
 }
 

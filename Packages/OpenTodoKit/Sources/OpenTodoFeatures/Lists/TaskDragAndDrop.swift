@@ -315,7 +315,8 @@ public enum TaskMoveChoices {
 }
 
 /// The ordering catalog (App/Shared/Ordering/Ordering.xcstrings, issue #336): the undo text
-/// of a task moved within its list and the VoiceOver actions that move a task.
+/// of a task moved within its list, the VoiceOver actions that move a task and the alert after
+/// a drop of another account's tasks (issue #54).
 public enum OrderingStrings {
     /// The table's name.
     public static let table = "Ordering"
@@ -326,5 +327,7 @@ public enum OrderingStrings {
         "Order changed", "Reorder",
         // VoiceOver actions on a task row and the Move to… choices
         "Move Up", "Move Down", "Move to…", "Move “%@” to", "Cancel",
+        // The alert after a drop from another account (RefusedDropNotice)
+        "Nothing was moved", "Tasks from another account can’t be dropped here.",
     ]
 }

@@ -2,6 +2,7 @@ import Foundation
 import OpenTodoCredentials
 import OpenTodoFeatures
 import OpenTodoModel
+import OpenTodoRepository
 import Testing
 @testable import OpenTodo
 
@@ -24,6 +25,33 @@ struct AccountDragPayloadTests {
         let first = try #require(decoded.first)
         #expect(DropRouting.task(of: first.refs, droppedInto: work) == .failure(.otherOwner))
         #expect(DropRouting.task(of: first.refs, droppedInto: home) == .success(task.id))
+    }
+
+    @Test("Dropped into another account's window, one task or several run no drop and only say so")
+    func refusedDrop() async {
+        let home = RouteOwner.account(AccountID(rawValue: "home"))
+        let work = RouteOwner.account(AccountID(rawValue: "work"))
+        // The target window has a task of its own with the dragged ID.
+        let task = TaskItem(id: "same", title: "Synthetic task", createdAt: .distantPast)
+        let lists = TaskLists(repository: FixtureRepository(tasks: [task]), owner: work)
+        let foreign = TaskDragItem(task, owner: home)
+
+        lists.performDrop([foreign]) { _ in Issue.record("The drop ran") }
+        #expect(await isShown(lists.refusedDrop))
+
+        lists.refusedDrop.isShown = false
+        lists.performDropOfAll([TaskDragItem(task, owner: work), foreign]) { _ in Issue.record("The drop ran") }
+        #expect(await isShown(lists.refusedDrop))
+        #expect(lists.undo.toast == nil)
+        #expect(lists.undo.failure == nil)
+    }
+
+    private func isShown(_ notice: RefusedDropNotice) async -> Bool {
+        let end = ContinuousClock.now.advanced(by: .seconds(20))
+        while !notice.isShown && ContinuousClock.now < end {
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        return notice.isShown
     }
 
     @Test("A drag without a valid owner never inherits the current account")

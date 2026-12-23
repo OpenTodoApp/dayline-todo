@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 import OpenTodoCredentials
 import OpenTodoModel
 import OpenTodoRepository
@@ -248,6 +249,27 @@ public enum DropRouting {
     }
 }
 
+/// Tells the user why a drop moved nothing: a dragged task belongs to another account
+/// (issue #54). It keeps only that it happened, neither the tasks nor their account, so a
+/// window can't show anything of another account's data.
+@Observable
+@MainActor
+public final class RefusedDropNotice {
+    /// Whether the window shows the notice. Dismissing it sets this back.
+    public var isShown = false
+
+    public init() {}
+
+    /// Notes a drop that ``DropRouting`` refused. Only for tasks already dropped, never while
+    /// they are dragged over a window. A drag without tasks says nothing about an account.
+    func note(_ refusal: DropRouting.Refusal) {
+        switch refusal {
+        case .mixedOwners, .otherOwner: isShown = true
+        case .empty: break
+        }
+    }
+}
+
 extension TaskLists {
     /// `task` with this window's owner, for a drag or anything else that outlives the view.
     public func ref(_ task: TaskID) -> TaskRef {
@@ -261,7 +283,8 @@ extension TaskLists {
 
     /// The task a drop of `tasks` moves, as stored now: `nil` (the drop does nothing) when
     /// the drop is refused (``DropRouting``), or the task is gone or may not be moved
-    /// (``canMove(_:)``). Tasks of another owner are never looked up in this repository.
+    /// (``canMove(_:)``). Tasks of another owner are never looked up in this repository;
+    /// ``refusedDrop`` then tells the user.
     public func droppedTask(_ tasks: [TaskRef]) async -> TaskItem? {
         // A single-row target validates the whole drag but only moves its first ID.
         guard let first = await droppedTasks(tasks).first, first.id == tasks.first?.value else { return nil }

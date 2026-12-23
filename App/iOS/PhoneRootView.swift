@@ -129,6 +129,7 @@ struct PhoneShell: View {
         }
         .quickAddSheet(quickAdd, ramble: ramble)
         .writeFailureBanners(lists.undo)
+        .tellsRefusedDrops(lists)
         .task { await lists.run() }
         .task(id: lists.projects.hasLoaded && pendingStartProject != nil) {
             if lists.projects.hasLoaded { await openStartProject() }

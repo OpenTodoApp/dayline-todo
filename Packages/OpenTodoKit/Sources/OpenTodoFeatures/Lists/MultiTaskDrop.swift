@@ -184,9 +184,17 @@ extension TaskLists {
     /// The tasks a drop of `refs` moves, as stored now, in the order dragged and each once
     /// (every dragged row can name the whole selection). Empty (the drop does nothing) when
     /// the drop is refused (``DropRouting``) or no task is left that may be moved
-    /// (``canMove(_:)``). Tasks of another owner are never looked up in this repository.
+    /// (``canMove(_:)``). Tasks of another owner are never looked up in this repository;
+    /// ``refusedDrop`` then tells the user, so call this only once something was dropped.
     public func droppedTasks(_ refs: [TaskRef]) async -> [TaskItem] {
-        guard case let .success(ids) = DropRouting.tasks(of: refs, droppedInto: owner) else { return [] }
+        let ids: [TaskID]
+        switch DropRouting.tasks(of: refs, droppedInto: owner) {
+        case let .success(dropped):
+            ids = dropped
+        case let .failure(refusal):
+            refusedDrop.note(refusal)
+            return []
+        }
         var tasks: [TaskItem] = []
         for id in ids {
             if let task = await storedTask(id) { tasks.append(task) }
