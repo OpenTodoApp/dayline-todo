@@ -1,4 +1,4 @@
-<!-- keywords: zespół, współpraca, przypisz, osoba przypisana, komentarz, członek, rola, obserwator, edytor, zaproś, udostępnij -->
+<!-- keywords: zespół, współpraca, przypisz, osoba przypisana, komentarz, członek, rola, obserwator, edytor, zaproś, udostępnij, przenieś zadanie, kopia -->
 
 # Pracuj we wspólnych projektach
 
@@ -28,6 +28,12 @@ Komentarze są na końcu szczegółów zadania. Każdy w projekcie może napisa�
 
 W sekcji **Ustawienia** › **Powiadomienia** › **Wspólne zadania** wybierz, o czym chcesz wiedzieć: o nowych przypisaniach, ukończonych zadaniach lub komentarzach. Te powiadomienia przychodzą, gdy urządzenie się synchronizuje, więc mogą się spóźniać.
 
+## Przenoś zadania do wspólnego projektu lub z niego
+
+Przenieś zadanie jak zwykle. Dayline tworzy w nowym miejscu kopię ze wszystkimi podzadaniami, a oryginał trafia na listę **Kosz**. Komentarze i przypomnienia pozostają przy oryginale. Osoba przypisana pozostaje tylko wtedy, gdy można ją przypisać w nowym miejscu. **Cofnij** przywraca poprzedni stan.
+
+W obu miejscach potrzebujesz uprawnień do edycji. Jeśli Twoje konto używa szyfrowania end-to-end, Dayline pyta, zanim zadanie trafi do wspólnego projektu, także wtedy, gdy wraca tam po cofnięciu. Jeśli zadanie lub jego kopia zmieniły się w międzyczasie, cofnięcie może nie być możliwe.
+
 ## Jeśli nie możesz czegoś zmienić
 
-Z rolą **Obserwator** możesz czytać zadania, ale nie możesz ich edytować. Poproś właściciela projektu o inną rolę. Zadań nie można też przenosić do wspólnego projektu ani z niego.
+Z rolą **Obserwator** możesz czytać zadania, ale nie możesz ich edytować. Poproś właściciela projektu o inną rolę. Jeśli Twoje konto używa szyfrowania end-to-end, we wspólnych projektach przypisuj osoby, zmieniaj etykiety i dodawaj podzadania w aplikacji internetowej OpenTodo.

@@ -1,4 +1,4 @@
-<!-- keywords: inloggen mislukt, ongeldig token, opnieuw inloggen, verlopen, niet bereikbaar, cloudflare blokkeert, sessie, 401, certificaat, werkt niet, oidc, toegangssleutel, passkey, identiteitsprovider, pocketid -->
+<!-- keywords: inloggen mislukt, ongeldig token, opnieuw inloggen, verlopen, niet bereikbaar, cloudflare blokkeert, sessie, 401, certificaat, werkt niet, oidc, toegangssleutel, passkey, identiteitsprovider, pocketid, wachtwoordzin, herstelsleutel, ontgrendelen, versleuteld account -->
 
 # Los inlogproblemen op
 
@@ -33,10 +33,10 @@ Zie je **Cloudflare blokkeert de app**, dan kan alleen de eigenaar van de server
 
 ## Je account gebruikt end-to-end-versleuteling
 
-Versie 1.0 logt in, maar toont een plaatsaanduiding voor versleutelde tekst. Zie [Wat je apparaat verlaat](privacy.md).
+Na het inloggen vraagt Dayline om de wachtwoordzin of herstelsleutel uit de OpenTodo-webapp. In elke nieuwe sessie vraagt het er opnieuw om. Voor het ontgrendelen is een verbinding met je server nodig. Zie [Wat je apparaat verlaat](privacy.md).
 
-Versie 1.1 is in ontwikkeling en nog niet uitgebracht. Het plan is dat deze na het inloggen vraagt om de wachtwoordzin of herstelsleutel uit de OpenTodo-webapp. Als je annuleert, kun je het opnieuw proberen of uitloggen. Dayline kan een vergeten wachtwoordzin niet herstellen. Gebruik je herstelsleutel of de webapp.
+Als je annuleert, blijven je taken verborgen. Kies **Ontgrendel** om het opnieuw te proberen, of log uit. Dayline kan een vergeten wachtwoordzin niet herstellen. Gebruik je herstelsleutel of de webapp.
 
-Heb je een versleuteld account met een eerdere versie gebruikt, laat wachtende wijzigingen dan eerst synchroniseren voordat je uitlogt en opnieuw inlogt. Verwijder nooit de app of de gegevens ervan om het ontgrendelen over te slaan.
+Is de versleuteling ingeschakeld nadat je was ingelogd, of heb je het account met een eerdere versie van Dayline gebruikt, dan kan Dayline je vragen opnieuw in te loggen. Kies **Log in** in het bericht. Log niet eerst uit, want dan gaan wijzigingen verloren die nog niet zijn gesynchroniseerd. Verwijder nooit de app of de gegevens ervan om het ontgrendelen over te slaan.
 
 Kom je er nog steeds niet uit? [Vraag om hulp](get-support.md).

@@ -1,4 +1,4 @@
-<!-- keywords: dane, śledzenie, analityka, bezpieczeństwo, lokalizacja, kalendarz, szyfrowanie, rodo, gdpr, kto widzi -->
+<!-- keywords: dane, śledzenie, analityka, bezpieczeństwo, lokalizacja, kalendarz, szyfrowanie, rodo, gdpr, kto widzi, fraza hasła, klucz odzyskiwania, zaszyfrowane konto -->
 
 # Co opuszcza Twoje urządzenie
 
@@ -18,25 +18,20 @@ Dayline komunikuje się z serwerem, z którym się łączysz, i z żadną własn
 
 Jeśli serwer działa za Cloudflare, połączenie przechodzi przez Cloudflare. Osoba prowadząca Twój serwer może mieć dostęp do tego, co jest na nim przechowywane.
 
-## Zaszyfrowane konta w wersji 1.0
+## Zaszyfrowane konta
 
-Dayline nie może odszyfrować zaszyfrowanego tekstu. W miejscu chronionych tytułów zadań, notatek, nazw projektów, sekcji i etykiet pokazuje symbol zastępczy. Nadal możesz zmienić termin lub ukończyć zadanie, jeśli masz uprawnienia.
-
-Dayline nie szyfruje nowego tekstu kluczem Twojego konta. Dotyczy to także tekstu dodanego offline i zsynchronizowanego później. Do treści osobistych, w tym kopiowania i przenoszenia między wspólnymi i osobistymi projektami, używaj odblokowanej aplikacji internetowej OpenTodo. Wspólne projekty używają zwykłego tekstu. Jeśli nie masz pewności, czy szyfrowanie jest włączone, sprawdź to w aplikacji internetowej przed wpisaniem tekstu.
-
-## Zaszyfrowane konta w wersji 1.1
-
-Wersja 1.1 jest w trakcie tworzenia i nie została jeszcze wydana. Sekcja powyżej opisuje wersję 1.0. Plany dla wersji 1.1 mogą się jeszcze zmienić:
+Jeśli Twoje konto używa szyfrowania end-to-end, Dayline pokazuje zadania dopiero po jego odblokowaniu. Nowa sesja zaczyna się na przykład wtedy, gdy zakończysz Dayline i otworzysz go ponownie albo zmienisz serwer. Dayline nie zapisuje frazy hasła ani klucza odzyskiwania.
 
 - Dayline rozpoznaje zaszyfrowane konto podczas logowania. W każdej nowej sesji odblokowujesz je na tym urządzeniu frazą hasła lub kluczem odzyskiwania z aplikacji internetowej OpenTodo.
 - Osobiste tytuły, notatki i nazwy są szyfrowane na urządzeniu przed synchronizacją.
 - Wspólne projekty pozostają zwykłym tekstem. Dayline pyta, zanim osobiste treści trafią do wspólnego projektu, i wstrzymuje zmiany, których nie może bezpiecznie wysłać.
-- Widżety, udostępnianie, Spotlight, Siri, Apple Watch i powiadomienia nie pokazują treści z zaszyfrowanego konta, nawet po odblokowaniu. Rozpoznawanie szybkiego dodawania na serwerze i wyszukiwanie adresów są wyłączone.
+- Widżety, udostępnianie, Spotlight, Siri, Apple Watch i powiadomienia nie pokazują treści z zaszyfrowanego konta, nawet po odblokowaniu. Rozpoznawanie szybkiego dodawania na serwerze i wyszukiwanie adresów są wyłączone. Nie przychodzą też przypomnienia, a Szybki wpis na Macu jest niedostępny.
+- Po odblokowaniu konta wyszukiwanie w Dayline znajduje także zaszyfrowane tytuły i notatki. Nowe szkice szybkiego dodawania pozostają tylko w pamięci i zostają utracone po zakończeniu sesji.
 - Włączanie szyfrowania, przenoszenie do niego istniejących zadań oraz zmiana frazy hasła lub klucza odzyskiwania pozostają w aplikacji internetowej.
 
 ## Zatrzymaj tekst szybkiego dodawania na urządzeniu
 
-Wyłącz **Rozpoznawaj daty, priorytety i #projekty** w sekcji **Ustawienia** › **Szybkie dodawanie**. Tekst zostanie wtedy wysłany dopiero po zachowaniu zadania.
+Domyślnie Dayline rozpoznaje daty, priorytety i projekty na tym urządzeniu. Jeśli włączone jest rozpoznawanie na serwerze, wyłącz **Używaj rozpoznawania na serwerze** w sekcji **Ustawienia** › **Szybkie dodawanie**. Tekst zostanie wtedy wysłany dopiero po zachowaniu zadania. Przełącznik **Rozpoznawaj daty, priorytety i #projekty** może pozostać włączony.
 
 ## Inne sytuacje, w których coś jest przekazywane
 

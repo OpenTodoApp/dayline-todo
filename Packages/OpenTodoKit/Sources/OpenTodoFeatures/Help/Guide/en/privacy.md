@@ -18,25 +18,20 @@ Dayline talks to the server you connect, and to no service of its own. There is 
 
 If your server is behind Cloudflare, the connection runs through Cloudflare. Whoever runs your server can have access to what is stored on it.
 
-## Encrypted accounts in version 1.0
+## Encrypted accounts
 
-Dayline can't unlock encrypted text. It shows a placeholder for protected task titles, notes, project names, section names and label names. You can still change a due date or complete a task if you have permission.
-
-Dayline doesn't encrypt new text with your account key. This includes text you add offline and sync later. Use the unlocked OpenTodo web app for personal content, including copies and moves between shared and personal projects. Shared projects use plain text. If you're unsure whether encryption is on, check in the web app before entering text.
-
-## Encrypted accounts in version 1.1
-
-Version 1.1 is in development and hasn't been released. The section above describes version 1.0. What's planned for 1.1 can still change:
+If your account uses end-to-end encryption, Dayline shows your tasks only after you unlock it. A new session starts, for example, when you quit and reopen Dayline or switch servers. Dayline doesn't save your passphrase or recovery key.
 
 - Dayline recognises an encrypted account when you sign in. You unlock it on this device in each new session with the passphrase or recovery key from the OpenTodo web app.
 - Personal titles, notes and names are encrypted on the device before they sync.
 - Shared projects stay in plain text. Dayline asks before personal content goes into a shared project and holds back changes it can't send safely.
-- Widgets, Share, Spotlight, Siri, Apple Watch and notifications show no content from an encrypted account, even when it's unlocked. Quick Add recognition on the server and address search are off.
+- Widgets, Share, Spotlight, Siri, Apple Watch and notifications show no content from an encrypted account, even when it's unlocked. Quick Add recognition on the server and address search are off. Reminders don't arrive either, and Quick Entry on the Mac isn't available.
+- Once the account is unlocked, search in Dayline also finds encrypted titles and notes. New Quick Add drafts stay in memory only and are lost when the session ends.
 - Turning on encryption, moving existing tasks to it and changing the passphrase or recovery key stay in the web app.
 
 ## Keep Quick Add text on the device
 
-Turn off **Recognise dates, priorities and #projects** under **Settings** › **Quick Add**. Your text is then sent only when you save the task.
+By default, Dayline recognises dates, priorities and projects on this device. If you've turned on server recognition, turn off **Use server recognition** under **Settings** › **Quick Add**. Your text is then sent only when you save the task. **Recognise dates, priorities and #projects** can stay on.
 
 ## Other times something is handed over
 

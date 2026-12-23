@@ -1,4 +1,4 @@
-<!-- keywords: equipe, colaborar, atribuir, responsável, comentário, membro, função, leitor, editor, convidar, compartilhar -->
+<!-- keywords: equipe, colaborar, atribuir, responsável, comentário, membro, função, leitor, editor, convidar, compartilhar, mover tarefa, cópia -->
 
 # Trabalhar em projetos compartilhados
 
@@ -28,6 +28,12 @@ Os comentários ficam no fim dos detalhes de uma tarefa. Todos no projeto podem 
 
 Em **Ajustes** › **Notificações** › **Tarefas Compartilhadas**, escolha sobre o que você quer saber: novas atribuições, tarefas concluídas ou comentários. Essas notificações chegam quando o seu dispositivo sincroniza, então podem atrasar.
 
+## Mover tarefas para dentro ou para fora de um projeto compartilhado
+
+Mova a tarefa normalmente. O Dayline cria uma cópia com todas as subtarefas no novo lugar e move a original para a **Lixeira**. Comentários e lembretes ficam com a original. A pessoa responsável só é mantida se puder receber tarefas no novo lugar. **Desfazer** reverte a mudança.
+
+Você precisa de permissão para editar nos dois lugares. Se a sua conta usa criptografia de ponta a ponta, o Dayline pergunta antes de uma tarefa ir para um projeto compartilhado, também quando ela volta para lá ao desfazer. Talvez não seja possível desfazer se a tarefa ou a cópia mudou desde então.
+
 ## Se você não consegue alterar algo
 
-Com a função **Leitor**, você pode ler as tarefas, mas não editá-las. Peça outra função ao dono do projeto. As tarefas também não podem ser movidas para dentro ou para fora de um projeto compartilhado.
+Com a função **Leitor**, você pode ler as tarefas, mas não editá-las. Peça outra função ao dono do projeto. Se a sua conta usa criptografia de ponta a ponta, use o app web do OpenTodo para atribuir pessoas, alterar etiquetas ou adicionar subtarefas em projetos compartilhados.

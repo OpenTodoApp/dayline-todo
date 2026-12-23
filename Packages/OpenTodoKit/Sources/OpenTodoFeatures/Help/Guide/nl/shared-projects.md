@@ -1,4 +1,4 @@
-<!-- keywords: team, samenwerken, toewijzen, toegewezen, opmerking, lid, rol, kijker, bewerker, uitnodigen, delen -->
+<!-- keywords: team, samenwerken, toewijzen, toegewezen, opmerking, lid, rol, kijker, bewerker, uitnodigen, delen, taak verplaatsen, kopie -->
 
 # Werken in gedeelde projecten
 
@@ -28,6 +28,12 @@ Opmerkingen staan aan het einde van de taakgegevens. Iedereen in het project kan
 
 Kies onder **Instellingen** › **Meldingen** › **Gedeelde taken** waarover je iets wilt weten: nieuwe toewijzingen, voltooide taken of opmerkingen. Deze meldingen komen binnen wanneer je apparaat synchroniseert, dus ze kunnen later zijn.
 
+## Taken naar of uit een gedeeld project verplaatsen
+
+Verplaats de taak zoals altijd. Dayline zet een kopie met alle subtaken op de nieuwe plek en verplaatst het origineel naar de **Prullenmand**. Reacties en herinneringen blijven bij het origineel. De toegewezen persoon blijft alleen staan als die op de nieuwe plek kan worden toegewezen. **Herstel** maakt de verplaatsing ongedaan.
+
+Je hebt op beide plekken toestemming nodig om te bewerken. Gebruikt je account end-to-end-versleuteling, dan vraagt Dayline het voordat een taak in een gedeeld project terechtkomt, ook als die daar door Herstel weer terugkomt. Herstellen kan soms niet als de taak of de kopie intussen is gewijzigd.
+
 ## Als je iets niet kunt wijzigen
 
-Met de rol **Kijker** kun je taken lezen, maar niet wijzigen. Vraag de eigenaar van het project om een andere rol. Taken kunnen ook niet naar of uit een gedeeld project worden verplaatst.
+Met de rol **Kijker** kun je taken lezen, maar niet wijzigen. Vraag de eigenaar van het project om een andere rol. Gebruikt je account end-to-end-versleuteling, gebruik dan de OpenTodo-webapp om in gedeelde projecten mensen toe te wijzen, labels te wijzigen of subtaken toe te voegen.

@@ -1,4 +1,4 @@
-<!-- keywords: team, collaborate, assign, assignee, comment, member, role, viewer, editor, invite, share -->
+<!-- keywords: team, collaborate, assign, assignee, comment, member, role, viewer, editor, invite, share, move task, copy -->
 
 # Work in shared projects
 
@@ -28,6 +28,12 @@ Comments are at the end of a task's details. Everyone in the project can write o
 
 Under **Settings** › **Notifications** › **Shared Tasks**, choose what you want to know about: new assignments, completed tasks or comments. These notifications arrive when your device syncs, so they can be late.
 
+## Move tasks into or out of a shared project
+
+Move the task as usual. Dayline puts a copy with all subtasks in the new place and moves the original to the **Trash**. Comments and reminders stay with the original. The assigned person stays only if they can be assigned in the new place. **Undo** takes the move back.
+
+You need permission to edit in both places. If your account uses end-to-end encryption, Dayline asks before a task goes into a shared project, also when Undo puts it back there. Undo may not be available if the task or its copy has changed since.
+
 ## If you can't change something
 
-With the role **Viewer** you can read tasks but not edit them. Ask the owner of the project for another role. Tasks also can't be moved into or out of a shared project.
+With the role **Viewer** you can read tasks but not edit them. Ask the owner of the project for another role. If your account uses end-to-end encryption, use the OpenTodo web app to assign people, change labels or add subtasks in shared projects.

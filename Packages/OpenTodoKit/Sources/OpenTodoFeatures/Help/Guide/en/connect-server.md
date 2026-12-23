@@ -4,7 +4,7 @@
 
 You need two things: the address you use to open OpenTodo in a browser, and an API token from the OpenTodo web app.
 
-If you use end-to-end encryption, read [What leaves your device](privacy.md) before signing in. It covers version 1.0 and what's planned for version 1.1, which is in development. In version 1.0, use the OpenTodo web app to work with encrypted text.
+If you use end-to-end encryption, have the passphrase or recovery key from the OpenTodo web app ready. Dayline asks for it after you sign in and in each new session. [What leaves your device](privacy.md) explains what's encrypted and what isn't available for encrypted accounts.
 
 ## Create a token
 

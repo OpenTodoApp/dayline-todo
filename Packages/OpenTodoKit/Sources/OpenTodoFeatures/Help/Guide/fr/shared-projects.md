@@ -1,4 +1,4 @@
-<!-- keywords: équipe, collaborer, attribuer, responsable, commentaire, membre, rôle, lecteur, éditeur, inviter, partager -->
+<!-- keywords: équipe, collaborer, attribuer, responsable, commentaire, membre, rôle, lecteur, éditeur, inviter, partager, déplacer une tâche, copie -->
 
 # Travailler dans des projets partagés
 
@@ -28,6 +28,12 @@ Les commentaires se trouvent à la fin des détails d’une tâche. Tout le mond
 
 Dans **Réglages** › **Notifications** › **Tâches partagées**, choisissez ce que vous voulez savoir : nouvelles attributions, tâches terminées ou commentaires. Ces notifications arrivent quand votre appareil se synchronise, elles peuvent donc être en retard.
 
+## Déplacer des tâches vers ou hors d’un projet partagé
+
+Déplacez la tâche comme d’habitude. Dayline crée une copie avec toutes les sous-tâches au nouvel emplacement et place l’original dans la **Corbeille**. Les commentaires et les rappels restent avec l’original. La personne responsable n’est conservée que si des tâches peuvent lui être attribuées au nouvel emplacement. **Annuler** revient sur le déplacement.
+
+Vous devez avoir le droit de modifier aux deux endroits. Si votre compte utilise le chiffrement de bout en bout, Dayline demande avant qu’une tâche n’entre dans un projet partagé, y compris lorsqu’une annulation l’y remet. L’annulation peut être impossible si la tâche ou sa copie a changé entre-temps.
+
 ## Si vous ne pouvez pas modifier quelque chose
 
-Avec le rôle **Lecteur**, vous pouvez lire les tâches mais pas les modifier. Demandez un autre rôle au propriétaire du projet. Par ailleurs, les tâches ne peuvent pas être déplacées vers ou hors d’un projet partagé.
+Avec le rôle **Lecteur**, vous pouvez lire les tâches mais pas les modifier. Demandez un autre rôle au propriétaire du projet. Si votre compte utilise le chiffrement de bout en bout, utilisez l’app web OpenTodo pour attribuer des personnes, modifier des étiquettes ou ajouter des sous-tâches dans les projets partagés.

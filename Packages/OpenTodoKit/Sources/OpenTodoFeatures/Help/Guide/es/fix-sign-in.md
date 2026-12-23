@@ -1,4 +1,4 @@
-<!-- keywords: error de inicio de sesión, token no válido, volver a iniciar sesión, caducado, inaccesible, cloudflare bloquea, sesión, 401, certificado, no funciona, oidc, llave de acceso, passkey, proveedor de identidad, pocketid -->
+<!-- keywords: error de inicio de sesión, token no válido, volver a iniciar sesión, caducado, inaccesible, cloudflare bloquea, sesión, 401, certificado, no funciona, oidc, llave de acceso, passkey, proveedor de identidad, pocketid, frase de contraseña, clave de recuperación, desbloquear, cuenta cifrada -->
 
 # Soluciona problemas de inicio de sesión
 
@@ -33,10 +33,10 @@ Si ves **Cloudflare está bloqueando la app**, solo el propietario del servidor 
 
 ## Tu cuenta usa cifrado de extremo a extremo
 
-La versión 1.0 inicia sesión, pero muestra un marcador en lugar del texto cifrado. Consulta [Qué sale de tu dispositivo](privacy.md).
+Tras iniciar sesión, Dayline pide la frase de contraseña o la clave de recuperación de la app web de OpenTodo. Vuelve a pedirla en cada nueva sesión y necesita conexión con tu servidor para desbloquear la cuenta. Consulta [Qué sale de tu dispositivo](privacy.md).
 
-La versión 1.1 está en desarrollo y aún no se ha publicado. Está previsto que, tras iniciar sesión, pida la frase de contraseña o la clave de recuperación de la app web de OpenTodo. Si cancelas, puedes volver a intentarlo o cerrar sesión. Dayline no puede restablecer una frase de contraseña olvidada. Usa tu clave de recuperación o la app web.
+Si cancelas, tus tareas permanecen ocultas. Elige **Desbloquear** para volver a intentarlo, o cierra sesión. Dayline no puede restablecer una frase de contraseña olvidada. Usa tu clave de recuperación o la app web.
 
-Si usaste una cuenta cifrada con una versión anterior, deja que se sincronicen los cambios pendientes antes de cerrar sesión y volver a iniciarla. Nunca borres la app ni sus datos para saltarte el desbloqueo.
+Si el cifrado se activó después de iniciar sesión, o si usaste la cuenta con una versión anterior de Dayline, es posible que Dayline te pida volver a iniciar sesión. Elige **Iniciar sesión** en el mensaje. No cierres sesión antes, porque se perderían los cambios que aún no se han sincronizado. Nunca borres la app ni sus datos para saltarte el desbloqueo.
 
 ¿Sigues sin poder? [Obtén ayuda](get-support.md).

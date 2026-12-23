@@ -4,7 +4,7 @@
 
 Du brauchst zwei Dinge: die Adresse, unter der du OpenTodo im Browser öffnest, und ein API-Token aus der OpenTodo-Web-App.
 
-Wenn du Ende-zu-Ende-Verschlüsselung nutzt, lies vor der Anmeldung [Was dein Gerät verlässt](privacy.md). Dort erfährst du, was Version 1.0 unterstützt und was für die kommende Version 1.1 geplant ist. Bearbeite verschlüsselte Texte in Version 1.0 mit der OpenTodo-Web-App.
+Wenn du Ende-zu-Ende-Verschlüsselung nutzt, halte die Passphrase oder den Wiederherstellungsschlüssel aus der OpenTodo-Web-App bereit. Dayline fragt nach der Anmeldung und in jeder neuen Sitzung danach. Unter [Was dein Gerät verlässt](privacy.md) steht, was verschlüsselt wird und was mit verschlüsselten Konten nicht verfügbar ist.
 
 ## Token erstellen
 

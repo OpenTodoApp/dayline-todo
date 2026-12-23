@@ -4,7 +4,7 @@
 
 Ti servono due cose: l’indirizzo con cui apri OpenTodo nel browser e un token API dall’app web di OpenTodo.
 
-Se usi la crittografia end-to-end, leggi [Cosa lascia il tuo dispositivo](privacy.md) prima di accedere. L’articolo descrive la versione 1.0 e quanto previsto per la versione 1.1, che è in sviluppo. Nella versione 1.0, usa l’app web di OpenTodo per lavorare con testo crittografato.
+Se usi la crittografia end-to-end, tieni a portata di mano la passphrase o la chiave di recupero dell’app web di OpenTodo. Dayline la chiede dopo l’accesso e a ogni nuova sessione. [Cosa lascia il tuo dispositivo](privacy.md) spiega cosa viene crittografato e cosa non è disponibile per gli account crittografati.
 
 ## Crea un token
 

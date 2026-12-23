@@ -1,4 +1,4 @@
-<!-- keywords: equipo, colaborar, asignar, responsable, comentario, miembro, rol, lector, editor, invitar, compartir -->
+<!-- keywords: equipo, colaborar, asignar, responsable, comentario, miembro, rol, lector, editor, invitar, compartir, mover tarea, copia -->
 
 # Trabaja en proyectos compartidos
 
@@ -28,6 +28,12 @@ Los comentarios están al final de los detalles de una tarea. Todas las personas
 
 En **Ajustes** › **Notificaciones** › **Tareas compartidas**, elige de qué quieres enterarte: nuevas asignaciones, tareas completadas o comentarios. Estas notificaciones llegan cuando tu dispositivo sincroniza, así que pueden retrasarse.
 
+## Mueve tareas a un proyecto compartido o fuera de él
+
+Mueve la tarea como siempre. Dayline crea una copia con todas las subtareas en el nuevo lugar y mueve el original a la **Papelera**. Los comentarios y recordatorios se quedan con el original. La persona responsable solo se mantiene si se le pueden asignar tareas en el nuevo lugar. **Deshacer** revierte el movimiento.
+
+Necesitas permiso para editar en ambos lugares. Si tu cuenta usa cifrado de extremo a extremo, Dayline pregunta antes de que una tarea pase a un proyecto compartido, también cuando vuelve a él al deshacer. Es posible que no se pueda deshacer si la tarea o su copia han cambiado desde entonces.
+
 ## Si no puedes cambiar algo
 
-Con el rol **Lector** puedes leer las tareas, pero no editarlas. Pide otro rol al propietario del proyecto. Además, las tareas no se pueden mover a un proyecto compartido ni sacar de él.
+Con el rol **Lector** puedes leer las tareas, pero no editarlas. Pide otro rol al propietario del proyecto. Si tu cuenta usa cifrado de extremo a extremo, usa la app web de OpenTodo para asignar personas, cambiar etiquetas o añadir subtareas en proyectos compartidos.

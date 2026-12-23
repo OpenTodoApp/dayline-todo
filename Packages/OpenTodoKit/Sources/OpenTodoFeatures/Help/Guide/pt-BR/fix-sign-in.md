@@ -1,4 +1,4 @@
-<!-- keywords: falha no login, token inválido, iniciar sessão de novo, expirado, inacessível, cloudflare bloqueando, sessão, 401, certificado, não funciona, oidc, chave-senha, passkey, provedor de identidade, pocketid -->
+<!-- keywords: falha no login, token inválido, iniciar sessão de novo, expirado, inacessível, cloudflare bloqueando, sessão, 401, certificado, não funciona, oidc, chave-senha, passkey, provedor de identidade, pocketid, frase-senha, chave de recuperação, desbloquear, conta criptografada -->
 
 # Resolver problemas para iniciar sessão
 
@@ -33,10 +33,10 @@ Se você vir **O Cloudflare está bloqueando o app**, só o responsável pelo se
 
 ## Sua conta usa criptografia de ponta a ponta
 
-A versão 1.0 faz login, mas mostra um marcador no lugar do texto criptografado. Veja [O que sai do seu dispositivo](privacy.md).
+Depois do login, o Dayline pede a frase-senha ou a chave de recuperação do app web do OpenTodo. Ele pede de novo a cada nova sessão e precisa de uma conexão com o seu servidor para desbloquear a conta. Veja [O que sai do seu dispositivo](privacy.md).
 
-A versão 1.1 está em desenvolvimento e ainda não foi lançada. Está previsto que ela peça, depois do login, a frase secreta ou a chave de recuperação do app web do OpenTodo. Se você cancelar, pode tentar de novo ou sair. O Dayline não consegue redefinir uma frase secreta esquecida. Use sua chave de recuperação ou o app web.
+Se você cancelar, as suas tarefas continuam ocultas. Escolha **Desbloquear** para tentar de novo, ou saia da conta. O Dayline não consegue redefinir uma frase-senha esquecida. Use sua chave de recuperação ou o app web.
 
-Se você usou uma conta criptografada com uma versão anterior, deixe as alterações pendentes sincronizarem antes de sair e entrar de novo. Nunca apague o app ou os dados dele para passar do desbloqueio.
+Se a criptografia foi ativada depois do seu login, ou se você usou a conta com uma versão anterior do Dayline, o Dayline pode pedir que você inicie sessão de novo. Escolha **Iniciar Sessão** na mensagem. Não saia da conta antes, porque as alterações ainda não sincronizadas seriam perdidas. Nunca apague o app ou os dados dele para passar do desbloqueio.
 
 Ainda não deu certo? [Obter suporte](get-support.md).

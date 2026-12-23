@@ -4,7 +4,7 @@
 
 Necesitas dos cosas: la dirección con la que abres OpenTodo en un navegador y un token de API de la app web de OpenTodo.
 
-Si usas cifrado de extremo a extremo, lee [Qué sale de tu dispositivo](privacy.md) antes de iniciar sesión. El artículo describe la versión 1.0 y lo previsto para la versión 1.1, que está en desarrollo. En la versión 1.0, usa la app web de OpenTodo para trabajar con texto cifrado.
+Si usas cifrado de extremo a extremo, ten a mano la frase de contraseña o la clave de recuperación de la app web de OpenTodo. Dayline la pide tras iniciar sesión y en cada nueva sesión. En [Qué sale de tu dispositivo](privacy.md) se explica qué se cifra y qué no está disponible en las cuentas cifradas.
 
 ## Crea un token
 

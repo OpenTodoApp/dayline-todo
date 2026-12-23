@@ -114,6 +114,16 @@ struct HelpGuideTests {
         }
     }
 
+    @Test("Articles describe the installed app, not Dayline 1.0 or 1.1", arguments: HelpLanguage.allCases)
+    func installedVersion(_ language: HelpLanguage) throws {
+        for article in try HelpLibrary.bundled(language).articles {
+            for text in [article.title, article.summary] + article.blocks.flatMap(\.texts) {
+                let versions = Self.matches(#"(?<![0-9.])(1\.[01])(?![0-9]|\.[0-9])"#, in: text)
+                #expect(versions.isEmpty, "\(language.rawValue)/\(article.id): \(text)")
+            }
+        }
+    }
+
     @Test("The Quick Add examples are recognised as the article says", arguments: HelpLanguage.allCases)
     func quickAddExamples(_ language: HelpLanguage) async throws {
         let names = Self.quickAddProjects[language] ?? []

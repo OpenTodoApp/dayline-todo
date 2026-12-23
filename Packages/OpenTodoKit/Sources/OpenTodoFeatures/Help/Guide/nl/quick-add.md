@@ -34,6 +34,6 @@ Herkende woorden verschijnen als chips. Verwijder een chip om de woorden als gew
 Past een naam bij meerdere projecten, dan meldt Dayline dat en gokt het niet. Typ meer van de naam.
 
 > [!NOTE]
-> Een onvoltooide taak wordt als concept bewaard en wordt weer geopend wanneer je de volgende keer een taak toevoegt, ook nadat je Dayline hebt gestopt. Versleutelde accounts in versie 1.1, die in ontwikkeling is, vormen een uitzondering. Hun nieuwe concepten blijven alleen in het geheugen en gaan verloren wanneer de sessie eindigt, bijvoorbeeld wanneer je Dayline stopt.
+> Een onvoltooide taak wordt als concept bewaard en wordt weer geopend wanneer je de volgende keer een taak toevoegt, ook nadat je Dayline hebt gestopt. Versleutelde accounts vormen een uitzondering. Hun nieuwe concepten blijven alleen in het geheugen en gaan verloren wanneer de sessie eindigt, bijvoorbeeld wanneer je Dayline stopt.
 
-Herkenning kun je uitschakelen onder **Instellingen** › **Snel toevoegen** met **Herken datums, prioriteiten en #projecten**. [Wat je apparaat verlaat](privacy.md) legt uit wie de tekst leest. Bij serverherkenning wordt de tekst tijdens het typen naar je server gestuurd. Anders blijft de tekst op dit apparaat totdat je opslaat.
+Herkenning kun je uitschakelen onder **Instellingen** › **Snel toevoegen** met **Herken datums, prioriteiten en #projecten**. [Wat je apparaat verlaat](privacy.md) legt uit wie de tekst leest. Bij serverherkenning wordt de tekst tijdens het typen naar je server gestuurd. Anders blijft de tekst op dit apparaat totdat je opslaat. Je kunt ook alleen **Serverherkenning gebruiken** uitschakelen. Dayline herkent woorden dan nog steeds op dit apparaat.

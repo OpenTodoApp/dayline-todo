@@ -1,4 +1,4 @@
-<!-- keywords: finden, suche, filtern, spotlight, offline suchen -->
+<!-- keywords: finden, suche, filtern, spotlight, offline suchen, verschlüsselte notizen -->
 
 # Eine Aufgabe oder ein Projekt finden
 
@@ -13,11 +13,11 @@ Wähle ein Ergebnis, um es zu öffnen. Auf dem iPhone macht die letzte Zeile aus
 
 ## Im System suchen
 
-Deine offenen Aufgaben erscheinen auch in Spotlight. Wische auf dem Home-Bildschirm des iPhone nach unten oder drücke auf dem Mac `⌘Leertaste` und schreibe einen Teil des Titels.
+Deine offenen Aufgaben erscheinen auch in Spotlight. Wische auf dem Home-Bildschirm des iPhone nach unten oder drücke auf dem Mac `⌘Leertaste` und schreibe einen Teil des Titels. Aufgaben aus verschlüsselten Konten erscheinen dort nie.
 
 ## Wenn etwas fehlt
 
 - Prüfe, ob der richtige **Arbeitsbereich** gewählt ist.
 - Gelöschte Aufgaben liegen im **Papierkorb**.
-- Titel und Notizen mit Ende-zu-Ende-Verschlüsselung sind hier nicht lesbar.
+- Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, entsperre es zuerst. Dann findet die Suche auch verschlüsselte Titel und Notizen.
 - Eine Aufgabe, die du gerade auf einem anderen Gerät hinzugefügt hast, erscheint nach der nächsten Synchronisierung. Siehe [Synchronisieren und offline arbeiten](sync-and-offline.md).

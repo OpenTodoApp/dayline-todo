@@ -1,4 +1,4 @@
-<!-- keywords: dati, tracciamento, analisi, sicurezza, posizione, calendario, crittografia, gdpr, privacy, chi può vedere -->
+<!-- keywords: dati, tracciamento, analisi, sicurezza, posizione, calendario, crittografia, gdpr, privacy, chi può vedere, passphrase, chiave di recupero, account crittografato -->
 
 # Cosa lascia il tuo dispositivo
 
@@ -18,25 +18,20 @@ Dayline comunica con il server che colleghi e con nessun servizio proprio. Non e
 
 Se il tuo server è dietro Cloudflare, la connessione passa per Cloudflare. Chi gestisce il tuo server può avere accesso a ciò che vi è salvato.
 
-## Account crittografati nella versione 1.0
+## Account crittografati
 
-Dayline non può sbloccare il testo crittografato. Mostra un segnaposto al posto di titoli delle attività, note, nomi di progetti, nomi di sezioni e nomi di etichette protetti. Puoi comunque cambiare una data di scadenza o completare un’attività, se hai il permesso.
-
-Dayline non crittografa il nuovo testo con la chiave del tuo account. Questo vale anche per il testo che aggiungi offline e sincronizzi più tardi. Usa l’app web di OpenTodo sbloccata per i contenuti personali, comprese copie e spostamenti tra progetti condivisi e personali. I progetti condivisi usano testo in chiaro. Se non sai se la crittografia è attiva, controlla nell’app web prima di inserire del testo.
-
-## Account crittografati nella versione 1.1
-
-La versione 1.1 è in sviluppo e non è ancora stata pubblicata. La sezione precedente descrive la versione 1.0. Quanto previsto per la 1.1 può ancora cambiare:
+Se il tuo account usa la crittografia end-to-end, Dayline mostra le tue attività solo dopo lo sblocco. Una nuova sessione inizia, per esempio, quando esci da Dayline e lo riapri o quando cambi server. Dayline non salva la tua passphrase né la tua chiave di recupero.
 
 - Dayline riconosce un account crittografato quando accedi. Lo sblocchi su questo dispositivo a ogni nuova sessione con la passphrase o la chiave di recupero dell’app web di OpenTodo.
 - Titoli, note e nomi personali vengono crittografati sul dispositivo prima della sincronizzazione.
 - I progetti condivisi restano in chiaro. Dayline chiede conferma prima che contenuti personali finiscano in un progetto condiviso e trattiene le modifiche che non può inviare in modo sicuro.
-- Widget, condivisione, Spotlight, Siri, Apple Watch e notifiche non mostrano contenuti di un account crittografato, nemmeno dopo lo sblocco. Il riconoscimento dell’aggiunta rapida sul server e la ricerca di indirizzi sono disattivati.
+- Widget, condivisione, Spotlight, Siri, Apple Watch e notifiche non mostrano contenuti di un account crittografato, nemmeno dopo lo sblocco. Il riconoscimento dell’aggiunta rapida sul server e la ricerca di indirizzi sono disattivati. Non arrivano nemmeno i promemoria e l’inserimento rapido su Mac non è disponibile.
+- Dopo lo sblocco dell’account, la ricerca in Dayline trova anche titoli e note crittografati. Le nuove bozze dell’aggiunta rapida restano solo in memoria e vanno perse al termine della sessione.
 - Attivare la crittografia, trasferirvi le attività esistenti e cambiare la passphrase o la chiave di recupero restano nell’app web.
 
 ## Tieni il testo dell’aggiunta rapida sul dispositivo
 
-Disattiva **Riconosci date, priorità e #progetti** in **Impostazioni** › **Aggiunta rapida**. Il testo viene allora inviato solo quando salvi l’attività.
+Per impostazione predefinita, Dayline riconosce date, priorità e progetti su questo dispositivo. Se hai attivato il riconoscimento sul server, disattiva **Usa il riconoscimento sul server** in **Impostazioni** › **Aggiunta rapida**. Il testo viene allora inviato solo quando salvi l’attività. **Riconosci date, priorità e #progetti** può restare attivo.
 
 ## Altri casi in cui viene trasmesso qualcosa
 

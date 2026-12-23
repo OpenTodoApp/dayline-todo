@@ -1,4 +1,4 @@
-<!-- keywords: veri, izleme, analiz, güvenlik, konum, takvim, şifreleme, kvkk, gdpr, kim görebilir -->
+<!-- keywords: veri, izleme, analiz, güvenlik, konum, takvim, şifreleme, kvkk, gdpr, kim görebilir, parola ifadesi, kurtarma anahtarı, şifreli hesap -->
 
 # Aygıtınızdan neler çıkar
 
@@ -18,25 +18,20 @@ Dayline bağladığınız sunucuyla konuşur, kendine ait hiçbir hizmetle konu�
 
 Sunucunuz Cloudflare’in arkasındaysa bağlantı Cloudflare üzerinden geçer. Sunucunuzu çalıştıran kişi, üzerinde saklananlara erişebilir.
 
-## Sürüm 1.0’da şifreli hesaplar
+## Şifreli hesaplar
 
-Dayline şifreli metnin kilidini açamaz. Korunan görev başlıkları, notlar, proje adları, bölüm adları ve etiket adları için bir yer tutucu gösterir. İzniniz varsa bir bitiş tarihini yine de değiştirebilir ya da bir görevi tamamlayabilirsiniz.
-
-Dayline yeni metni hesap anahtarınızla şifrelemez. Buna çevrimdışı ekleyip daha sonra eşzamanladığınız metin de dahildir. Paylaşılan ve kişisel projeler arasındaki kopyalar ve taşımalar dahil kişisel içerik için kilidi açılmış OpenTodo web uygulamasını kullanın. Paylaşılan projeler düz metin kullanır. Şifrelemenin açık olup olmadığından emin değilseniz metin girmeden önce web uygulamasında kontrol edin.
-
-## Sürüm 1.1’de şifreli hesaplar
-
-Sürüm 1.1 geliştirme aşamasındadır ve henüz yayımlanmadı. Yukarıdaki bölüm sürüm 1.0’ı anlatır. 1.1 için planlananlar hâlâ değişebilir:
+Hesabınız uçtan uca şifreleme kullanıyorsa Dayline görevlerinizi yalnızca hesabın kilidini açtıktan sonra gösterir. Yeni bir oturum, örneğin Dayline’dan çıkıp yeniden açtığınızda veya sunucu değiştirdiğinizde başlar. Dayline parola ifadenizi veya kurtarma anahtarınızı kaydetmez.
 
 - Dayline giriş yaptığınızda şifreli bir hesabı tanır. Her yeni oturumda kilidini bu aygıtta OpenTodo web uygulamasındaki parola ifadesi veya kurtarma anahtarıyla açarsınız.
 - Kişisel başlıklar, notlar ve adlar eşzamanlanmadan önce aygıtta şifrelenir.
 - Paylaşılan projeler düz metin olarak kalır. Dayline, kişisel içerik paylaşılan bir projeye geçmeden önce sorar ve güvenle gönderemediği değişiklikleri bekletir.
-- Widget’lar, Paylaş, Spotlight, Siri, Apple Watch ve bildirimler, kilidi açılmış olsa bile şifreli bir hesabın içeriğini göstermez. Hızlı Ekle’nin sunucuda tanıması ve adres arama kapalıdır.
+- Widget’lar, Paylaş, Spotlight, Siri, Apple Watch ve bildirimler, kilidi açılmış olsa bile şifreli bir hesabın içeriğini göstermez. Hızlı Ekle’nin sunucuda tanıması ve adres arama kapalıdır. Hatırlatıcılar da gelmez ve Mac’te Hızlı Giriş kullanılamaz.
+- Hesabın kilidi açıldıktan sonra Dayline’daki arama, şifreli başlıkları ve notları da bulur. Hızlı Ekle’nin yeni taslakları yalnızca bellekte tutulur ve oturum sona erdiğinde kaybolur.
 - Şifrelemeyi açmak, mevcut görevleri ona taşımak ve parola ifadesini veya kurtarma anahtarını değiştirmek web uygulamasında kalır.
 
 ## Hızlı Ekle metnini aygıtta tutun
 
-**Ayarlar** › **Hızlı Ekle** altında **Tarihleri, öncelikleri ve #projeleri tanı**’yı kapatın. Metniniz o zaman yalnızca görevi kaydettiğinizde gönderilir.
+Dayline tarihleri, öncelikleri ve projeleri varsayılan olarak bu aygıtta tanır. Sunucuda tanımayı açtıysanız **Ayarlar** › **Hızlı Ekle** altında **Sunucuda tanımayı kullan**’ı kapatın. Metniniz o zaman yalnızca görevi kaydettiğinizde gönderilir. **Tarihleri, öncelikleri ve #projeleri tanı** açık kalabilir.
 
 ## Bir şeyin aktarıldığı diğer durumlar
 

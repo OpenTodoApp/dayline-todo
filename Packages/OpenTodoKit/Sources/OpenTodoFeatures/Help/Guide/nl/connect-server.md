@@ -4,7 +4,7 @@
 
 Je hebt twee dingen nodig: het adres waarmee je OpenTodo in een browser opent, en een API-token uit de OpenTodo-webapp.
 
-Gebruik je end-to-end-versleuteling, lees dan [Wat je apparaat verlaat](privacy.md) voordat je inlogt. Het artikel beschrijft versie 1.0 en wat gepland is voor versie 1.1, die in ontwikkeling is. Gebruik in versie 1.0 de OpenTodo-webapp om met versleutelde tekst te werken.
+Gebruik je end-to-end-versleuteling, houd dan de wachtwoordzin of herstelsleutel uit de OpenTodo-webapp bij de hand. Dayline vraagt erom nadat je hebt ingelogd en in elke nieuwe sessie. In [Wat je apparaat verlaat](privacy.md) lees je wat er wordt versleuteld en wat niet beschikbaar is voor versleutelde accounts.
 
 ## Maak een token aan
 

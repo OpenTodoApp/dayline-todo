@@ -1,4 +1,4 @@
-<!-- keywords: logowanie nieudane, nieprawidłowy token, zaloguj się ponownie, wygasło, nieosiągalny, cloudflare blokuje, sesja, 401, certyfikat, nie działa, oidc, klucz dostępu, passkey, dostawca tożsamości, pocketid -->
+<!-- keywords: logowanie nieudane, nieprawidłowy token, zaloguj się ponownie, wygasło, nieosiągalny, cloudflare blokuje, sesja, 401, certyfikat, nie działa, oidc, klucz dostępu, passkey, dostawca tożsamości, pocketid, fraza hasła, klucz odzyskiwania, odblokuj, zaszyfrowane konto -->
 
 # Rozwiąż problemy z logowaniem
 
@@ -33,10 +33,10 @@ Jeśli widzisz **Cloudflare blokuje aplikację**, naprawić to może tylko wła�
 
 ## Twoje konto używa szyfrowania end-to-end
 
-Wersja 1.0 loguje, ale w miejscu zaszyfrowanego tekstu pokazuje symbol zastępczy. Zobacz [Co opuszcza Twoje urządzenie](privacy.md).
+Po zalogowaniu Dayline prosi o frazę hasła lub klucz odzyskiwania z aplikacji internetowej OpenTodo. Prosi o nie ponownie w każdej nowej sesji, a do odblokowania konta potrzebuje połączenia z Twoim serwerem. Zobacz [Co opuszcza Twoje urządzenie](privacy.md).
 
-Wersja 1.1 jest w trakcie tworzenia i nie została jeszcze wydana. Zgodnie z planem po zalogowaniu poprosi o frazę hasła lub klucz odzyskiwania z aplikacji internetowej OpenTodo. Jeśli anulujesz, możesz spróbować ponownie lub się wylogować. Dayline nie może zresetować zapomnianej frazy hasła. Użyj klucza odzyskiwania lub aplikacji internetowej.
+Jeśli anulujesz, zadania pozostaną ukryte. Wybierz **Odblokuj**, aby spróbować ponownie, albo się wyloguj. Dayline nie może zresetować zapomnianej frazy hasła. Użyj klucza odzyskiwania lub aplikacji internetowej.
 
-Jeśli zaszyfrowane konto było używane we wcześniejszej wersji, przed wylogowaniem i ponownym zalogowaniem poczekaj, aż oczekujące zmiany się zsynchronizują. Nigdy nie usuwaj aplikacji ani jej danych, aby pominąć odblokowanie.
+Jeśli szyfrowanie włączono już po zalogowaniu albo konto było używane we wcześniejszej wersji Dayline, Dayline może poprosić o ponowne zalogowanie. Wybierz **Zaloguj się** w komunikacie. Nie wylogowuj się wcześniej, bo niezsynchronizowane zmiany zostaną utracone. Nigdy nie usuwaj aplikacji ani jej danych, aby pominąć odblokowanie.
 
 Nadal nie działa? [Uzyskaj pomoc](get-support.md).
