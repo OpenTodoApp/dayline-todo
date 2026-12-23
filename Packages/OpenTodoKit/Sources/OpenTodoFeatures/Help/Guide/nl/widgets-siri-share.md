@@ -4,7 +4,7 @@
 
 Bekijk **Vandaag** zonder Dayline te openen, en voeg taken toe waar je ook bent.
 
-Gebruikt je account end-to-end-versleuteling, dan werken widgets, delen, **Voeg taak toe** en **Voltooi taak** niet met de taken ervan, ook niet na het ontgrendelen. Dayline eerst openen verandert daar niets aan. Snelle invoer op de Mac is ook niet beschikbaar. Voeg taken toe in Dayline zelf.
+Gebruikt je account end-to-end-versleuteling, ontgrendel het dan eerst in Dayline. **Voeg taak toe**, **Voltooi taak** en Snelle invoer op de Mac werken daarna zolang ook je apparaat ontgrendeld is. Met Siri en Opdrachten werken gedeelde projecten en herhalende taken niet, en de antwoorden noemen geen taak. Welke taak je voltooit, kies je elke keer op het scherm. Widgets, delen en Spotlight krijgen geen tekst van je taken. Open in plaats daarvan Dayline.
 
 ## Vandaag-widget
 

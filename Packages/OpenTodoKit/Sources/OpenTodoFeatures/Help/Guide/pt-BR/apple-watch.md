@@ -4,7 +4,7 @@
 
 O app do Watch mostra **Hoje** e recebe novas tarefas por ditado. Ele funciona junto com o Dayline no seu iPhone.
 
-Se a sua conta usa criptografia de ponta a ponta, o Watch não mostra nenhuma das tarefas dela, mesmo depois que você desbloqueia a conta e abre o Dayline no iPhone. As tarefas que você dita ficam no Watch e não são adicionadas à conta. Adicione-as no Dayline no iPhone.
+Se a sua conta usa criptografia de ponta a ponta, o Watch pode mostrar as tarefas dela enquanto a conta estiver desbloqueada no Dayline no iPhone e o iPhone estiver ao alcance, mesmo que o próprio iPhone esteja bloqueado. O Watch não as salva nem as mostra em complicações. As alterações e as tarefas ditadas vão na hora para o iPhone ou não são salvas. Os projetos favoritos não aparecem, e não é possível alterar no Watch tarefas repetidas nem tarefas em projetos compartilhados.
 
 ## Configure
 

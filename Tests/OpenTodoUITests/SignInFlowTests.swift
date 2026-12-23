@@ -31,6 +31,8 @@ final class SignInFlowTests: XCTestCase {
         XCTAssertTrue(explanation.contains("on this device with your passphrase or recovery key"))
         XCTAssertTrue(explanation.contains("Personal tasks stay end-to-end encrypted"))
         XCTAssertTrue(explanation.contains("Tasks in shared projects aren’t end-to-end encrypted"))
+        XCTAssertTrue(explanation.contains("work with this account while it’s unlocked, but not with every task"))
+        XCTAssertTrue(explanation.contains("Widgets, Share and Spotlight get no text from its tasks"))
         XCTAssertTrue(explanation.contains("Its notifications never name a task, and location reminders stay off"))
         app.buttons["signIn.back"].tap()
         XCTAssertTrue(app.secureTextFields["signIn.apiToken"].waitForExistence(timeout: 10))

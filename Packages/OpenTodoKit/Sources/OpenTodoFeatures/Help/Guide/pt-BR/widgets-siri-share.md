@@ -4,7 +4,7 @@
 
 Veja **Hoje** sem abrir o Dayline e adicione tarefas de onde você estiver.
 
-Se a sua conta usa criptografia de ponta a ponta, os widgets, o compartilhamento, **Adicionar Tarefa** e **Concluir Tarefa** não funcionam com as tarefas dela, mesmo depois que você a desbloqueia. Abrir o Dayline antes não muda isso. A Entrada Rápida no Mac também não está disponível. Adicione as tarefas no próprio Dayline.
+Se a sua conta usa criptografia de ponta a ponta, desbloqueie-a primeiro no Dayline. **Adicionar Tarefa**, **Concluir Tarefa** e a Entrada Rápida no Mac funcionam então enquanto o seu dispositivo também estiver desbloqueado. Com a Siri e o app Atalhos, projetos compartilhados e tarefas repetidas não funcionam, e as respostas não dizem o nome da tarefa. A cada vez, você escolhe na tela a tarefa a concluir. Widgets, compartilhamento e Spotlight não recebem texto das suas tarefas. Abra o Dayline em vez disso.
 
 ## Widget Hoje
 

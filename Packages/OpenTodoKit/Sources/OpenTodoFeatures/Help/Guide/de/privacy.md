@@ -25,8 +25,8 @@ Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, zeigt Dayline deine Aufgaben ers
 - Dayline erkennt beim Anmelden ein verschlüsseltes Konto. Du entsperrst es in jeder neuen Sitzung auf diesem Gerät mit der Passphrase oder dem Wiederherstellungsschlüssel aus der OpenTodo-Web-App.
 - Persönliche Titel, Notizen und Namen werden auf dem Gerät verschlüsselt, bevor sie synchronisiert werden.
 - Geteilte Projekte bleiben im Klartext. Dayline fragt nach, bevor persönliche Inhalte in ein geteiltes Projekt gelangen, und hält Änderungen zurück, die es nicht sicher senden kann.
-- Widgets, Teilen, Spotlight, Siri, Apple Watch und Mitteilungen zeigen keine Inhalte aus einem verschlüsselten Konto, auch nicht nach dem Entsperren. Die Erkennung der Schnelleingabe auf dem Server und die Adresssuche sind aus. Auch Ortserinnerungen kommen nicht an, und die Schnelleingabe über anderen Mac-Apps ist nicht verfügbar.
-- Nach dem Entsperren findet die Suche in Dayline auch verschlüsselte Titel und Notizen. Neue Entwürfe der Schnelleingabe bleiben nur im Arbeitsspeicher und gehen am Ende der Sitzung verloren.
+- Widgets, Teilen und Spotlight bekommen von Dayline keinen Aufgabentext. Dort wird also nichts davon gespeichert, indexiert oder als Vorschau gezeigt. Mitteilungen nennen nie eine Aufgabe. Die Erkennung der Schnelleingabe auf dem Server und die Adresssuche sind aus, und Ortserinnerungen kommen nicht an.
+- Nach dem Entsperren findet die Suche in Dayline auch verschlüsselte Titel und Notizen. Auch Siri, Kurzbefehle, die Schnelleingabe über anderen Mac-Apps und die Apple Watch funktionieren dann, aber nicht mit jeder Aufgabe. Die Watch speichert die angezeigten Aufgaben nicht. Was du diktierst, Siri sagst oder in einen Kurzbefehl schreibst, geht durch das System, bevor Dayline es verschlüsseln kann. Neue Entwürfe der Schnelleingabe bleiben nur im Arbeitsspeicher und gehen am Ende der Sitzung verloren.
 - Verschlüsselung einschalten, bestehende Aufgaben umstellen und Passphrase oder Wiederherstellungsschlüssel ändern bleibt in der Web-App.
 
 ## Text der Schnelleingabe auf dem Gerät behalten

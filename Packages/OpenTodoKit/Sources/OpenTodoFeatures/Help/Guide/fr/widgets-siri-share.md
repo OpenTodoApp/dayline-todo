@@ -4,7 +4,7 @@
 
 Voyez **Aujourd’hui** sans ouvrir Dayline, et ajoutez des tâches où que vous soyez.
 
-Si votre compte utilise le chiffrement de bout en bout, les widgets, le partage, **Ajouter une tâche** et **Terminer la tâche** ne fonctionnent pas avec ses tâches, même après le déverrouillage. Ouvrir d’abord Dayline n’y change rien. La saisie rapide sur le Mac n’est pas disponible non plus. Ajoutez vos tâches directement dans Dayline.
+Si votre compte utilise le chiffrement de bout en bout, déverrouillez-le d’abord dans Dayline. **Ajouter une tâche**, **Terminer la tâche** et la saisie rapide sur le Mac fonctionnent alors tant que votre appareil est lui aussi déverrouillé. Avec Siri et Raccourcis, les projets partagés et les tâches récurrentes ne fonctionnent pas, et les réponses ne nomment aucune tâche. Vous choisissez chaque fois à l’écran la tâche à terminer. Les widgets, le partage et Spotlight ne reçoivent aucun texte de vos tâches. Ouvrez plutôt Dayline.
 
 ## Widget Aujourd’hui
 

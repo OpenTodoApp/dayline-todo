@@ -4,7 +4,7 @@
 
 See **Today** without opening Dayline, and add tasks from wherever you are.
 
-If your account uses end-to-end encryption, widgets, sharing, **Add Task** and **Complete Task** don't work with its tasks, even after you unlock the account. Opening Dayline first doesn't change that. Quick Entry on the Mac isn't available either. Add tasks in Dayline itself.
+If your account uses end-to-end encryption, unlock it in Dayline first. **Add Task**, **Complete Task** and Quick Entry on the Mac then work as long as your device is unlocked too. With Siri and Shortcuts, shared projects and repeating tasks don't work, and answers name no task. You choose the task to complete on screen each time. Widgets, sharing and Spotlight get no text from your tasks. Open Dayline instead.
 
 ## Today widget
 

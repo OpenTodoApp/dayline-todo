@@ -25,8 +25,8 @@ Si tu cuenta usa cifrado de extremo a extremo, Dayline solo muestra tus tareas d
 - Dayline reconoce una cuenta cifrada al iniciar sesión. La desbloqueas en este dispositivo en cada nueva sesión con la frase de contraseña o la clave de recuperación de la app web de OpenTodo.
 - Los títulos, notas y nombres personales se cifran en el dispositivo antes de sincronizarse.
 - Los proyectos compartidos siguen en texto sin cifrar. Dayline pregunta antes de que el contenido personal pase a un proyecto compartido y retiene los cambios que no puede enviar de forma segura.
-- Los widgets, Compartir, Spotlight, Siri, el Apple Watch y las notificaciones no muestran contenido de una cuenta cifrada, ni siquiera desbloqueada. El reconocimiento del Añadido rápido en el servidor y la búsqueda de direcciones están desactivados. Tampoco llegan los recordatorios en un lugar, y la Entrada rápida del Mac no está disponible.
-- Con la cuenta desbloqueada, la búsqueda de Dayline también encuentra títulos y notas cifrados. Los borradores nuevos del Añadido rápido se guardan solo en la memoria y se pierden cuando termina la sesión.
+- Dayline no pasa texto de tus tareas a los widgets, Compartir ni Spotlight, así que allí no se guarda, se indexa ni se previsualiza nada. Las notificaciones nunca nombran una tarea. El reconocimiento del Añadido rápido en el servidor y la búsqueda de direcciones están desactivados, y los recordatorios en un lugar no llegan.
+- Con la cuenta desbloqueada, la búsqueda de Dayline también encuentra títulos y notas cifrados. Entonces también funcionan Siri, Atajos, la Entrada rápida del Mac y el Apple Watch, aunque no con todas las tareas. El reloj no guarda las tareas que muestra. Lo que dictas, le dices a Siri o pones en un atajo pasa por el sistema antes de que Dayline pueda cifrarlo. Los borradores nuevos del Añadido rápido se guardan solo en la memoria y se pierden cuando termina la sesión.
 - Activar el cifrado, pasar a él las tareas existentes y cambiar la frase de contraseña o la clave de recuperación se sigue haciendo en la app web.
 
 ## Deja el texto del Añadido rápido en el dispositivo

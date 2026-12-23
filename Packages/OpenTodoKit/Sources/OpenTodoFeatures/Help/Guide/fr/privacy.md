@@ -25,8 +25,8 @@ Si votre compte utilise le chiffrement de bout en bout, Dayline n’affiche vos 
 - Dayline reconnaît un compte chiffré lors de la connexion. Vous le déverrouillez sur cet appareil à chaque nouvelle session avec la phrase secrète ou la clé de secours de l’app web OpenTodo.
 - Les titres, notes et noms personnels sont chiffrés sur l’appareil avant la synchronisation.
 - Les projets partagés restent en texte clair. Dayline demande avant qu’un contenu personnel n’entre dans un projet partagé et retient les modifications qu’il ne peut pas envoyer en toute sécurité.
-- Les widgets, le partage, Spotlight, Siri, l’Apple Watch et les notifications n’affichent aucun contenu d’un compte chiffré, même déverrouillé. La reconnaissance de l’ajout rapide sur le serveur et la recherche d’adresses sont désactivées. Les rappels à un endroit n’arrivent pas non plus, et la saisie rapide sur le Mac n’est pas disponible.
-- Une fois le compte déverrouillé, la recherche dans Dayline trouve aussi les titres et notes chiffrés. Les nouveaux brouillons de l’ajout rapide restent uniquement en mémoire et sont perdus à la fin de la session.
+- Dayline ne transmet aucun texte de tâche aux widgets, au partage ni à Spotlight. Rien n’y est donc enregistré, indexé ou affiché en aperçu. Les notifications ne nomment jamais une tâche. La reconnaissance de l’ajout rapide sur le serveur et la recherche d’adresses sont désactivées, et les rappels à un endroit n’arrivent pas.
+- Une fois le compte déverrouillé, la recherche dans Dayline trouve aussi les titres et notes chiffrés. Siri, Raccourcis, la saisie rapide sur le Mac et l’Apple Watch fonctionnent alors aussi, mais pas avec toutes les tâches. La montre n’enregistre pas les tâches qu’elle affiche. Ce que vous dictez, dites à Siri ou mettez dans un raccourci passe par le système avant que Dayline puisse le chiffrer. Les nouveaux brouillons de l’ajout rapide restent uniquement en mémoire et sont perdus à la fin de la session.
 - Activer le chiffrement, y faire passer les tâches existantes et changer la phrase secrète ou la clé de secours restent dans l’app web.
 
 ## Garder le texte de l’ajout rapide sur l’appareil

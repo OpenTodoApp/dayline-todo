@@ -16107,6 +16107,106 @@
         }
       }
     },
+    "While this encrypted account is unlocked and this iPhone is in reach, your Watch can show its tasks. The Watch doesn't save them, and changes don't wait there." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ما دام قفل هذا الحساب المشفّر مفتوحًا وهذا الـ iPhone في النطاق، يمكن لساعتك عرض مهامه. لا تحفظها الساعة، ولا تنتظر التغييرات عليها."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solange dieses verschlüsselte Konto entsperrt und dieses iPhone erreichbar ist, kann deine Watch seine Aufgaben zeigen. Die Watch speichert sie nicht, und Änderungen warten dort nicht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "While this encrypted account is unlocked and this iPhone is in reach, your Watch can show its tasks. The Watch doesn't save them, and changes don't wait there."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mientras esta cuenta cifrada está desbloqueada y este iPhone está al alcance, tu Watch puede mostrar sus tareas. El Watch no las guarda y los cambios no esperan allí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tant que ce compte chiffré est déverrouillé et que cet iPhone est à portée, votre Watch peut afficher ses tâches. La Watch ne les enregistre pas et les modifications n’y restent pas en attente."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जब तक यह एन्क्रिप्टेड अकाउंट अनलॉक है और यह iPhone पहुँच में है, आपकी वॉच इसके कार्य दिखा सकती है। वॉच उन्हें सहेजती नहीं है और बदलाव वहाँ प्रतीक्षा नहीं करते।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finché questo account crittografato è sbloccato e questo iPhone è raggiungibile, il tuo Watch può mostrare le sue attività. Il Watch non le salva e le modifiche non vi restano in attesa."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この暗号化アカウントのロックが解除されていて、この iPhone が圏内にある間は、Watch にそのタスクを表示できます。Watch はタスクを保存せず、変更も Watch では待機しません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 암호화된 계정의 잠금이 해제되어 있고 이 iPhone이 범위 안에 있는 동안 Watch에 해당 계정의 할 일이 표시될 수 있습니다. Watch는 할 일을 저장하지 않으며, 변경 사항도 Watch에서 대기하지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zolang dit versleutelde account ontgrendeld is en deze iPhone binnen bereik is, kan je Watch de taken ervan tonen. De Watch bewaart ze niet en wijzigingen wachten daar niet."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopóki to zaszyfrowane konto jest odblokowane, a ten iPhone jest w zasięgu, zegarek może pokazywać jego zadania. Zegarek ich nie zapisuje, a zmiany nie czekają na nim."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enquanto esta conta criptografada estiver desbloqueada e este iPhone estiver ao alcance, seu Watch pode mostrar as tarefas dela. O Watch não as salva, e as alterações não ficam esperando nele."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока эта зашифрованная учетная запись разблокирована и этот iPhone рядом, часы могут показывать ее задачи. Часы их не сохраняют, и изменения на них не ждут отправки."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu şifreli hesabın kilidi açık ve bu iPhone erişilebilir olduğu sürece Watch’unuz hesabın görevlerini gösterebilir. Watch bunları kaydetmez ve değişiklikler orada beklemez."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只要此加密账户已解锁，并且此 iPhone 在范围内，手表就可以显示其任务。手表不会存储这些任务，更改也不会在手表上等待发送。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只要此加密帳號已解鎖，而且此 iPhone 在範圍內，手錶就可以顯示其任務。手錶不會儲存這些任務，更改也不會在手錶上等待傳送。"
+          }
+        }
+      }
+    },
     "Use server recognition" : {
       "localizations" : {
         "ar" : {
@@ -16403,6 +16503,106 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你已登出。你的手錶會顯示此狀態，且在你登入之前不會保留任何更改。"
+          }
+        }
+      }
+    },
+    "Your Watch asks for this encrypted account's tasks while Dayline is open there. Send Today Now doesn't send any." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تطلب ساعتك مهام هذا الحساب المشفّر ما دام Dayline مفتوحًا عليها. ولا يرسل الزر «إرسال اليوم الآن» أيًّا منها."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Watch fragt die Aufgaben dieses verschlüsselten Kontos ab, solange Dayline dort geöffnet ist. „Heute jetzt senden“ sendet keine."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Watch asks for this encrypted account's tasks while Dayline is open there. Send Today Now doesn't send any."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu Watch pide las tareas de esta cuenta cifrada mientras Dayline está abierto allí. «Enviar Hoy ahora» no envía ninguna."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre Watch demande les tâches de ce compte chiffré tant que Dayline y est ouvert. « Envoyer Aujourd’hui maintenant » n’en envoie aucune."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जब आपकी वॉच पर Dayline खुला होता है, तब वह इस एन्क्रिप्टेड अकाउंट के कार्य माँगती है। “आज अभी भेजें” कोई कार्य नहीं भेजता।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo Watch richiede le attività di questo account crittografato mentre Dayline è aperto lì. “Invia Oggi ora” non ne invia nessuna."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch は、Watch で Dayline が開いている間、この暗号化アカウントのタスクを要求します。「今日を今すぐ送信」ではタスクは送信されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch에서 Dayline이 열려 있는 동안 Watch가 이 암호화된 계정의 할 일을 요청합니다. ‘지금 오늘 보내기’로는 할 일이 전송되지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je Watch vraagt de taken van dit versleutelde account op zolang Dayline daar geopend is. ‘Stuur Vandaag nu’ stuurt er geen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zegarek pobiera zadania tego zaszyfrowanego konta, gdy Dayline jest na nim otwarty. „Wyślij Dzisiaj teraz” nie wysyła żadnych."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu Watch pede as tarefas desta conta criptografada enquanto o Dayline está aberto nele. “Enviar Hoje Agora” não envia nenhuma."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Часы запрашивают задачи этой зашифрованной учетной записи, пока на них открыт Dayline. Кнопка «Отправить „Сегодня“ сейчас» их не отправляет."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch’unuz, üzerinde Dayline açıkken bu şifreli hesabın görevlerini ister. “Bugün’ü Şimdi Gönder” hiçbirini göndermez."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 在手表上打开时，手表会请求此加密账户的任务。“立即发送‘今天’”不会发送任何任务。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 在手錶上打開時，手錶會請求此加密帳號的任務。「立即傳送『今天』」不會傳送任何任務。"
           }
         }
       }

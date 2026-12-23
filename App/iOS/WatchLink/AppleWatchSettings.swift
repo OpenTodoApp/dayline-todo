@@ -6,8 +6,12 @@ import SwiftUI
 /// the Watch app, when the account's Today was last sent, and Send Today Now. Listed only
 /// while a Watch is paired (``PhoneWatchStatus/showsSettingsPage``); the Mac has no such
 /// page. The rules are ``PhoneWatchStatus``'s, tested on Linux.
+///
+/// For an encrypted account (issue #81) the texts differ: nothing of it is sent ahead or waits,
+/// the Watch asks for its tasks (``PhoneWatchLink/followEncryption(of:)``).
 struct AppleWatchSettings: View {
     @State private var isSending = false
+    @Environment(\.isEncryptedSession) private var isEncryptedSession
 
     private var link: PhoneWatchLink { .shared }
 
@@ -23,6 +27,10 @@ struct AppleWatchSettings: View {
         } footer: {
             if status.connection == .appNotInstalled {
                 Text("Install OpenTodo on your Apple Watch in the Watch app on this iPhone.", tableName: "Settings")
+            } else if isEncryptedSession {
+                Text(
+                    "While this encrypted account is unlocked and this iPhone is in reach, your Watch can show its tasks. The Watch doesn't save them, and changes don't wait there.",
+                    tableName: "Settings")
             } else {
                 Text(
                     "Your Watch shows Today from this iPhone and sends its changes here. When it's out of range, both wait until it's back.",
@@ -57,7 +65,11 @@ struct AppleWatchSettings: View {
         } header: {
             Text("Today on Apple Watch", tableName: "Settings")
         } footer: {
-            if status.isSignedIn {
+            if status.isSignedIn, isEncryptedSession {
+                Text(
+                    "Your Watch asks for this encrypted account's tasks while Dayline is open there. Send Today Now doesn't send any.",
+                    tableName: "Settings")
+            } else if status.isSignedIn {
                 Text(
                     "Today goes to your Watch whenever it changes. Send it now if your Watch shows an older list.",
                     tableName: "Settings")

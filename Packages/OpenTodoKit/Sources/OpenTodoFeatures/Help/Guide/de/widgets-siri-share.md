@@ -4,7 +4,7 @@
 
 Sieh **Heute**, ohne Dayline zu öffnen, und füge Aufgaben hinzu, wo du gerade bist.
 
-Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, funktionieren Widgets, das Teilen, **Aufgabe hinzufügen** und **Aufgabe erledigen** nicht mit seinen Aufgaben, auch nicht nach dem Entsperren. Daran ändert sich nichts, wenn du Dayline vorher öffnest. Auch die Schnelleingabe über anderen Mac-Apps ist nicht verfügbar. Lege Aufgaben direkt in Dayline an.
+Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, entsperre es zuerst in Dayline. **Aufgabe hinzufügen**, **Aufgabe erledigen** und die Schnelleingabe über anderen Mac-Apps funktionieren dann, solange auch dein Gerät entsperrt ist. Mit Siri und Kurzbefehlen gehen geteilte Projekte und wiederkehrende Aufgaben nicht, und die Antworten nennen keine Aufgabe. Welche Aufgabe du erledigst, wählst du jedes Mal auf dem Bildschirm. Widgets, Teilen und Spotlight bekommen keinen Text deiner Aufgaben. Öffne stattdessen Dayline.
 
 ## Das Widget „Heute“
 

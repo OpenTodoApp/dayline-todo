@@ -4,7 +4,7 @@
 
 Dayline’ı açmadan **Bugün**’ü görün ve nerede olursanız olun görev ekleyin.
 
-Hesabınız uçtan uca şifreleme kullanıyorsa widget’lar, paylaşma, **Görev Ekle** ve **Görevi Tamamla**, hesabın kilidini açtıktan sonra bile bu hesabın görevleriyle çalışmaz. Önce Dayline’ı açmak bunu değiştirmez. Mac’teki Hızlı Giriş de kullanılamaz. Görevleri doğrudan Dayline’da ekleyin.
+Hesabınız uçtan uca şifreleme kullanıyorsa önce Dayline’da hesabın kilidini açın. **Görev Ekle**, **Görevi Tamamla** ve Mac’teki Hızlı Giriş, aygıtınızın kilidi de açık olduğu sürece çalışır. Siri ve Kestirmeler’de paylaşılan projeler ve yinelenen görevler çalışmaz, yanıtlar da görevin adını belirtmez. Tamamlanacak görevi her seferinde ekranda seçersiniz. Widget’lar, paylaşma ve Spotlight görevlerinizden metin almaz. Bunun yerine Dayline’ı açın.
 
 ## Bugün widget’ı
 

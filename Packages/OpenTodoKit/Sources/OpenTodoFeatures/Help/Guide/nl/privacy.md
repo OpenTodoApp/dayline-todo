@@ -25,8 +25,8 @@ Gebruikt je account end-to-end-versleuteling, dan toont Dayline je taken pas nad
 - Dayline herkent een versleuteld account wanneer je inlogt. Je ontgrendelt het in elke nieuwe sessie op dit apparaat met de wachtwoordzin of herstelsleutel uit de OpenTodo-webapp.
 - Persoonlijke titels, notities en namen worden op het apparaat versleuteld voordat ze synchroniseren.
 - Gedeelde projecten blijven gewone tekst. Dayline vraagt het voordat persoonlijke inhoud in een gedeeld project terechtkomt en houdt wijzigingen tegen die het niet veilig kan versturen.
-- Widgets, Delen, Spotlight, Siri, Apple Watch en meldingen tonen geen inhoud van een versleuteld account, ook niet als het ontgrendeld is. Herkenning van Snel toevoegen op de server en zoeken naar adressen staan uit. Ook herinneringen op een locatie komen niet binnen, en Snelle invoer op de Mac is niet beschikbaar.
-- Als het account ontgrendeld is, vindt zoeken in Dayline ook versleutelde titels en notities. Nieuwe concepten van Snel toevoegen blijven alleen in het geheugen en gaan verloren wanneer de sessie eindigt.
+- Dayline geeft geen taaktekst door aan widgets, Delen of Spotlight, dus daar wordt er niets van bewaard, geïndexeerd of als voorvertoning getoond. Meldingen noemen nooit een taak. Herkenning van Snel toevoegen op de server en zoeken naar adressen staan uit, en herinneringen op een locatie komen niet binnen.
+- Als het account ontgrendeld is, vindt zoeken in Dayline ook versleutelde titels en notities. Siri, Opdrachten, Snelle invoer op de Mac en de Apple Watch werken dan ook, maar niet met elke taak. De Watch bewaart de getoonde taken niet. Wat je dicteert, tegen Siri zegt of in een opdracht zet, gaat via het systeem voordat Dayline het kan versleutelen. Nieuwe concepten van Snel toevoegen blijven alleen in het geheugen en gaan verloren wanneer de sessie eindigt.
 - Versleuteling inschakelen, bestaande taken overzetten en de wachtwoordzin of herstelsleutel wijzigen blijft in de webapp.
 
 ## Houd tekst uit Snel toevoegen op het apparaat

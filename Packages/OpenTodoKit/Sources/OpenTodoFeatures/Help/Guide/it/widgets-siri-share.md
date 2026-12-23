@@ -4,7 +4,7 @@
 
 Guarda **Oggi** senza aprire Dayline e aggiungi attività ovunque tu sia.
 
-Se il tuo account usa la crittografia end-to-end, i widget, la condivisione, **Aggiungi attività** e **Completa attività** non funzionano con le sue attività, nemmeno dopo lo sblocco. Aprire prima Dayline non cambia nulla. Nemmeno l’Inserimento rapido su Mac è disponibile. Aggiungi le attività direttamente in Dayline.
+Se il tuo account usa la crittografia end-to-end, sbloccalo prima in Dayline. **Aggiungi attività**, **Completa attività** e l’Inserimento rapido su Mac funzionano poi finché anche il tuo dispositivo è sbloccato. Con Siri e Comandi Rapidi non funzionano i progetti condivisi né le attività ricorrenti, e le risposte non nominano alcuna attività. Scegli ogni volta sullo schermo l’attività da completare. Widget, condivisione e Spotlight non ricevono testo dalle tue attività. Apri invece Dayline.
 
 ## Widget Oggi
 
