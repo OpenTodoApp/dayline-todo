@@ -58,6 +58,8 @@ new workload also includes the timeline and other 1.1 changes.
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 130 | d652dd8c | 5129 | 8326 | 11743 | 1644 | 25 | 9699 | 2/7 | 1291 |
 | 130 | 0a111bd4 | 5350 | 6973 | 11088 | 1037 | 21 | 9684 | 1/7 | 889 |
+| 130 | 4417e23f | 5580 | 7944 | 12110 | 1519 | 15 | 10270 | 1/7 | 651 |
+| Median | | 5350 | 7944 | 11743 | 1519 | 21 | 9699 | 1/7 | 889 |
 
 | Revision | Job | Run ID | Queue | Work | Build | Boot | Tests | Result |
 |---|---|---:|---:|---:|---:|---:|---:|---|
@@ -75,6 +77,13 @@ new workload also includes the timeline and other 1.1 changes.
 | 0a111bd4 | editing | 51333963180 | 1035 | 1211 | 84 | 3 | 1082 | success |
 | 0a111bd4 | drag | 51333969102 | 856 | 180 | 86 | 4 | 57 | success |
 | 0a111bd4 | remaining | 51333974407 | 2025 | 2281 | 89 | 5 | 2124 | success |
+| 4417e23f | ipad | 51363090052 | 3 | 827 | 50 | 0 | 737 | success |
+| 4417e23f | mac | 51363098202 | 2 | 2852 | 268 | 0 | 2539 | success |
+| 4417e23f | snapshots | 51363104827 | 2 | 2429 | 821 | 0 | 1568 | success |
+| 4417e23f | navigation | 51363110023 | 2026 | 1659 | 84 | 7 | 1531 | success |
+| 4417e23f | editing | 51363115890 | 822 | 1202 | 88 | 3 | 1076 | success |
+| 4417e23f | drag | 51363123543 | 2420 | 251 | 122 | 5 | 77 | success |
+| 4417e23f | remaining | 51363129857 | 2669 | 2890 | 86 | 0 | 2742 | failure |
 
 The [Mac job](https://github.com/Olli0103/opentodo-apple/actions/runs/51308099261/attempts/1)
 failed on the unfinished transaction check in the local StoreKit session.
@@ -102,8 +111,34 @@ were skipped and six others failed in the same window movement helper.
 Each tried a single drag at 100 points and reported an unchanged window
 frame. The helper now has four more positions to try in clear space.
 
-Collect one more complete first attempt before comparing medians. Keep
-retries, reused statuses and public runs separate from these measurements.
+At `4417e23f` the [Mac job](https://github.com/Olli0103/opentodo-apple/actions/runs/51363098202/attempts/1)
+passed with 75 desktop UI tests passing and three skipped. All 26
+transferred cases passed in [navigation](https://github.com/Olli0103/opentodo-apple/actions/runs/51363110023/attempts/1).
+The [remaining job](https://github.com/Olli0103/opentodo-apple/actions/runs/51363129857/attempts/1)
+failed six consecutive launches. XCTest waited for accessibility to
+load at `AppLaunch.swift` before any of the six could exercise the
+feature. The affected cases covered a location reminder, all three
+timeline flows and two Upcoming flows. The separate largest-text step
+passed all 12 tests. Attempts after the first are excluded.
+
+### Comparison of the two private samples
+
+Median elapsed time fell from 96 min 21 s to 89 min 10 s, a saving of
+7 min 11 s (7.5%). Median aggregate queue time fell by 87 s and worker
+time by 423 s. Build time fell by 648 s while test time grew by 263 s.
+The per-job failure rate stayed at 4 of 21. Median diagnostic uploads
+rose from 664 to 889 bytes. Each median is calculated independently.
+
+The median of the longest iPhone job in each matrix fell from 2,976
+to 2,783 s, a saving of 3 min 13 s. This is less than the projected
+11 min. The median of the longest worker across all seven jobs fell
+from 3,116 to 2,783 s. These durations exclude queue time.
+
+The samples cover different revisions. New tests, varying build times,
+a skipped Watch step and simulator failures limit the comparison.
+The samples show a shorter wait for the full matrix. They cannot tell
+how much of that improvement came from redistribution alone. Keep the
+[separate hosted comparison](#github-hosted-baseline) open.
 
 ## GitHub-hosted baseline
 

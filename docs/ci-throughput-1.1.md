@@ -1,6 +1,6 @@
 # CI throughput for 1.1
 
-Refs [#30](https://github.com/OpenTodoApp/dayline-todo/issues/30). This moves three UI test suites from the longest iPhone job of the full Apple matrix to the shortest one. No test, assertion, snapshot or Release check is removed, and no job or runner is added. The projection below still has to be confirmed by [measured runs](#benchmark).
+Refs [#30](https://github.com/OpenTodoApp/dayline-todo/issues/30). This moves three UI test suites from the longest iPhone job of the full Apple matrix to the shortest one. No test, assertion, snapshot or Release check is removed, and no job or runner is added. [Three full private runs before and after the change](ci-benchmark-1.1.md#comparison-of-the-two-private-samples) show a shorter median wait. The [controlled comparison](#benchmark) stays open.
 
 ## Critical path
 
