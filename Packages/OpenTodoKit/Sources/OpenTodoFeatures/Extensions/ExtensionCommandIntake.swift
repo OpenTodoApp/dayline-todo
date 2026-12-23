@@ -23,6 +23,9 @@ public struct ExtensionIntakeReport: Hashable, Sendable {
     /// Shares saved to a workspace the account no longer has (issue #60). They remain queued
     /// until the user picks another Inbox of the account; none is picked for them.
     public var needsDestination: [CommandID] = []
+    /// New tasks for a workspace that the server of an account that is not open could not confirm
+    /// now (issue #60). They remain queued for the next intake, and hold nothing else back.
+    public var unconfirmed: [CommandID] = []
     /// Sealed shares (issue #81) that the account's key does not open: sealed to an earlier key,
     /// or damaged. They stay where they are, and sign-out counts and removes them.
     public var unopened: [CommandID] = []
@@ -88,12 +91,19 @@ public struct ExtensionIntakeReport: Hashable, Sendable {
 /// **A share saved to a picked Inbox** (issue #60, ``ExtensionCommand/destination``) goes to that
 /// workspace of its account and nowhere else. The workspace is looked up again here. When it is
 /// gone the share stays queued, holds nothing else back, and is offered for review with the
-/// account's other workspaces (``shareForReview``, ``workspacesForReview``).
+/// account's other workspaces (``shareForReview``, ``workspacesForReview``). The server takes a
+/// task for a deleted workspace, and it then shows in the default Inbox. So for any workspace but
+/// the default one, which can't be deleted, `checkWorkspaces` first asks the server, once in a pass.
 ///
 /// **An account that is not open** can have an intake too, made with `whileClosed`
 /// (``ShareCapture``). It takes in only shares saved to a picked Inbox of that account, and asks
 /// before each one whether the account may still be written to. Everything else in the queue
-/// waits for the account's return, as before.
+/// waits for the account's return, as before. A workspace its server did not confirm waits too
+/// (``ExtensionIntakeReport/unconfirmed``). In the open account the share is then stored like a task
+/// typed in its window: the user sees it there while offline.
+///
+/// A task from Siri or Shortcuts can be in the queue as such a share, with its due date
+/// (``AccountSession/store(_:in:for:mayWrite:)``).
 ///
 /// **An encrypted account** (issue #81) has an intake only while it is verified and unlocked,
 /// made with a ``SealedShareReader``. It takes in that account's sealed shares and nothing else:
@@ -125,6 +135,10 @@ public actor ExtensionCommandIntake {
     private let whileClosed: (@MainActor @Sendable () -> Bool)?
     /// Whether an earlier share that was taken in before may go, or the user is at it.
     private let letGo: (@MainActor @Sendable (ExtensionCommand) -> Bool)?
+    /// Asks the server for its workspaces; `false` when it did not answer.
+    private let checkWorkspaces: (@MainActor @Sendable () async -> Bool)?
+    /// What ``checkWorkspaces`` said in this pass; `nil` before it was asked.
+    private var workspacesAreCurrent: Bool?
     private var idleWaiters: [CheckedContinuation<Void, Never>] = []
     /// The earlier shares being stored for the user now (``addEarlierShare(_:with:destination:)``).
     private var adding: Set<CommandID> = []
@@ -149,11 +163,15 @@ public actor ExtensionCommandIntake {
     ///     intake then takes in only shares saved to a picked Inbox of `accountID`.
     ///   - letGo: with `sealedShares`, asked before one of ``earlierSaves`` is removed because it was
     ///     taken in before (``ShareReview/letGo(of:)``). `nil` removes it.
+    ///   - checkWorkspaces: brings the account's workspaces in `repository` up to date, within a
+    ///     limited time (``AccountSession/hasCurrentWorkspaces(_:)``). Asked before a share is
+    ///     stored in one that is not the default. `nil` when there is nothing to ask.
     public init(
         container: SharedContainer, accountID: String, repository: any Repository, ledgerFile: URL?,
         sealedShares: SealedShareReader? = nil, after previous: ExtensionCommandIntake? = nil,
         and other: ExtensionCommandIntake? = nil, whileClosed: (@MainActor @Sendable () -> Bool)? = nil,
         letGo: (@MainActor @Sendable (ExtensionCommand) -> Bool)? = nil,
+        checkWorkspaces: (@MainActor @Sendable () async -> Bool)? = nil,
         now: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.container = container
@@ -164,6 +182,7 @@ public actor ExtensionCommandIntake {
         self.previous = [previous, other].compactMap(\.self)
         self.whileClosed = whileClosed
         self.letGo = letGo
+        self.checkWorkspaces = checkWorkspaces
         self.now = now
         var ledger = ExtensionCommandLedger()
         var hasReadLedger = true
@@ -285,8 +304,10 @@ public actor ExtensionCommandIntake {
     private func pass(into report: inout ExtensionIntakeReport) async {
         shareForReview = nil
         workspacesForReview = nil
+        workspacesAreCurrent = nil
         report.needsEditing.removeAll()
         report.needsDestination.removeAll()
+        report.unconfirmed.removeAll()
         report.unopened.removeAll()
         guard !isClosed, readLedgerIfNeeded() else {
             earlierSaves = nil
@@ -347,6 +368,8 @@ public actor ExtensionCommandIntake {
                     workspacesForReview = workspaces
                 }
                 report.needsDestination.append(command.id)
+            case .unconfirmed:
+                report.unconfirmed.append(command.id)
             case .stored:
                 // No suspension from here to the removal: the ledger is on disk before the
                 // file goes, and the file stays when it could not be written.
@@ -431,7 +454,7 @@ public actor ExtensionCommandIntake {
             case .refused:
                 container.removeSealedShare(ifMatching: share)
                 report.dropped.append(command.id)
-            case .notStored, .partiallyStored:
+            case .notStored, .partiallyStored, .unconfirmed:
                 report.stoppedEarly = true
                 return
             }
@@ -552,7 +575,7 @@ public actor ExtensionCommandIntake {
         case .stored: isStored = true
         case .nothingToDo: isStored = false
         // Also a refusal: only the user throws the text away.
-        case .needsEditing, .needsDestination, .partiallyStored, .refused, .notStored: return .kept
+        case .needsEditing, .needsDestination, .unconfirmed, .partiallyStored, .refused, .notStored: return .kept
         }
         // The write alone doesn't tell: the repository answers a command it holds already as if it
         // had stored it now.
@@ -633,6 +656,8 @@ public actor ExtensionCommandIntake {
         case needsEditing
         /// The workspace the share was saved to is gone; the account has these.
         case needsDestination([Workspace])
+        /// The account is not open, and its server did not say whether the workspace is still there.
+        case unconfirmed
         /// The task's completion was stored, but not every subtask's of its plan; a later
         /// intake goes on with the plan.
         case partiallyStored
@@ -655,7 +680,8 @@ public actor ExtensionCommandIntake {
             return await reopen(taskID, commandID: command.id, tappedAt: command.issuedAt)
         case let .create(taskID, title, notes):
             let trimmedNotes = notes?.trimmingCharacters(in: .whitespacesAndNewlines)
-            let draft = TaskDraft(title: title, notes: trimmedNotes?.isEmpty == false ? trimmedNotes : nil)
+            let draft = TaskDraft(
+                title: title, notes: trimmedNotes?.isEmpty == false ? trimmedNotes : nil, due: command.due)
             guard taskID.isWellFormed else { return .refused }
             do {
                 // Created by an earlier intake (the ID was generated in the extension).
@@ -676,6 +702,7 @@ public actor ExtensionCommandIntake {
                 switch await placement(in: command.destination) {
                 case let .inbox(workspace): task.workspaceID = workspace
                 case let .gone(workspaces): return .needsDestination(workspaces)
+                case .unconfirmed: return .unconfirmed
                 case .unknown: return .notStored
                 }
                 // The checks above can suspend across a lock or account switch.
@@ -702,6 +729,7 @@ public actor ExtensionCommandIntake {
         /// the default one.
         case inbox(WorkspaceID?)
         case gone([Workspace])
+        case unconfirmed
         case unknown
     }
 
@@ -709,6 +737,21 @@ public actor ExtensionCommandIntake {
     /// default one: the user picked it by name.
     private func placement(in destination: ExtensionCommand.Destination?) async -> Placement {
         guard let picked = destination?.workspaceID else { return .inbox(nil) }
+        let known = await placement(in: picked)
+        guard case .inbox(_?) = known, let checkWorkspaces else { return known }
+        let isCurrent: Bool
+        if let workspacesAreCurrent {
+            isCurrent = workspacesAreCurrent
+        } else {
+            isCurrent = await checkWorkspaces()
+            workspacesAreCurrent = isCurrent
+        }
+        if !isCurrent, whileClosed != nil { return .unconfirmed }
+        return await placement(in: picked)
+    }
+
+    /// By the list of workspaces on this device.
+    private func placement(in picked: WorkspaceID) async -> Placement {
         guard let workspaces = await currentValue(of: repository.workspaces()) else { return .unknown }
         let scope = WorkspaceScope(workspaces: workspaces, projects: [], chosen: picked)
         guard scope.workspaces.contains(where: { $0.id == picked }) else { return .gone(scope.workspaces) }

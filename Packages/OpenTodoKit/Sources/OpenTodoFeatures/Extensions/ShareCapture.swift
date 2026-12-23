@@ -21,7 +21,10 @@ import OpenTodoRepository
 ///   One for another account is stored in that account's own database while it stays closed:
 ///   the file is checked first as for the combined lists. The account shares a repository
 ///   with timed reminders and capture intents until the next account switch. What was stored is
-///   sent by that account's own engine, and nothing here waits for the network.
+///   sent by that account's own engine. For a workspace other than the default one that account's
+///   server is asked first whether it is still there, for a limited time and only while a share
+///   waits for it (``AccountSession/hasCurrentWorkspaces(_:)``). Without an answer the share
+///   stays queued.
 ///
 /// It never changes which account is open. While another one opens, nothing is stored for an
 /// account that is not open, and ``takeIn(after:)`` returns only once an earlier run has ended:
@@ -176,30 +179,39 @@ public final class ShareCapture {
     private func pass() async {
         let enrolled = session.enrolledAccounts
         guard enrolled.contains(where: { session.closedShareAccount($0) != nil }) else { return }
-        let waiting = await Self.accounts(waitingIn: container)
+        let waiting = await Self.destinations(waitingIn: container)
         guard !waiting.isEmpty else { return }
-        for stored in enrolled where waiting.contains(stored.id.rawValue) {
-            guard let closed = session.closedShareAccount(stored), !container.isRetired(stored.id.rawValue) else {
-                continue
-            }
-            await takeIn(for: closed)
+        for stored in enrolled {
+            guard let destinations = waiting[stored.id.rawValue], let closed = session.closedShareAccount(stored),
+                !container.isRetired(stored.id.rawValue)
+            else { continue }
+            await takeIn(for: closed, savedTo: destinations)
         }
     }
 
-    private func takeIn(for closed: ClosedShareAccount) async {
+    private func takeIn(for closed: ClosedShareAccount, savedTo destinations: Set<WorkspaceID?>) async {
         let stored = closed.account
         // The account, its user and its schema are checked read-only before anything is opened for
         // writing: an account that has to be migrated or unlocked waits until it is open.
-        guard await CombinedServer.inboxes(of: closed)?.isUnavailable == false,
+        guard let server = await CombinedServer.inboxes(of: closed), !server.isUnavailable,
             session.closedShareAccount(stored) != nil
         else { return }
         let session = session
+        // Before the database takes a write, which would hold up its closing.
+        var isCurrent = false
+        if server.sources.contains(where: { $0.workspace?.isDefault == false && destinations.contains($0.id.value) }) {
+            isCurrent = await session.hasCurrentWorkspaces(stored)
+            // The share sheet offers what the server has now.
+            if isCurrent { refresh() }
+        }
+        let confirmed = isCurrent
         let changed = try? await session.withInactiveRepository(for: stored) { repository -> IntentTarget? in
             guard session.closedShareAccount(stored) != nil else { return nil }
             let intake = ExtensionCommandIntake(
                 container: container, accountID: stored.id.rawValue, repository: repository,
                 ledgerFile: closed.folder.extensionCommandLedger, after: openAccountIntake,
-                whileClosed: { [weak session] in session?.closedShareAccount(stored) != nil })
+                whileClosed: { [weak session] in session?.closedShareAccount(stored) != nil },
+                checkWorkspaces: { confirmed })
             lastIntake = intake
             let report = await intake.takeIn()
             intake.close()
@@ -210,8 +222,18 @@ public final class ShareCapture {
         if let changed { send(changed) }
     }
 
-    /// The accounts with a share that was saved to a picked Inbox.
-    private nonisolated static func accounts(waitingIn container: SharedContainer) async -> Set<String> {
-        Set(container.queuedCommands().filter(\.isBoundShare).map(\.accountID))
+    /// The picked Inboxes that a share waits for, by account.
+    private nonisolated static func destinations(
+        waitingIn container: SharedContainer
+    ) async -> [String: Set<WorkspaceID?>] {
+        Dictionary(grouping: container.queuedCommands().filter(\.isBoundShare), by: \.accountID)
+            .mapValues { Set($0.map { $0.destination?.workspaceID }) }
+    }
+
+    /// For the intake of the open `account` (``ExtensionCommandIntake``): brings its list of
+    /// workspaces up to date, for a limited time.
+    public func checkWorkspaces(of account: String) async -> Bool {
+        guard let stored = session.enrolledAccounts.first(where: { $0.id.rawValue == account }) else { return false }
+        return await session.hasCurrentWorkspaces(stored)
     }
 }

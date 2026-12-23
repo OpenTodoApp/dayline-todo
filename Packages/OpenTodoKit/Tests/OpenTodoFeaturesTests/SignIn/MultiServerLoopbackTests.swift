@@ -254,6 +254,21 @@ struct MultiServerLoopbackTests {
         try #require((200..<300).contains(response.statusCode))
     }
 
+    /// A new workspace of the owner, as the web app makes it.
+    func addWorkspace(
+        _ name: String, to server: Fixture.Server, over network: any HTTPTransport
+    ) async throws -> WorkspaceID {
+        struct Created: Decodable { let id: String }
+        let url = try #require(URL(string: server.base + "/api/v1/workspaces"))
+        let headers: HTTPHeaders = [
+            "Cookie": server.cookie, "Origin": server.base, "Content-Type": "application/json",
+        ]
+        let body = try JSONEncoder().encode(["name": name])
+        let response = try await network.send(HTTPRequest(method: .post, url: url, headers: headers, body: body))
+        try #require(response.statusCode == 201)
+        return WorkspaceID(try JSONDecoder().decode(Created.self, from: response.body).id)
+    }
+
     /// Two independent installations signed in to A. Only the phone loses connectivity.
     @MainActor
     private func offlineQuickAdd(

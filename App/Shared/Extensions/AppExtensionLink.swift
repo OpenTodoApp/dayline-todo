@@ -295,7 +295,8 @@ final class AppExtensionLink {
         let next = ExtensionCommandIntake(
             container: container, accountID: account, repository: repository, ledgerFile: ledger,
             sealedShares: sealed, after: lastIntake, and: shareCapture?.lastIntake,
-            letGo: { [shareReview] in shareReview.letGo(of: $0) })
+            letGo: { [shareReview] in shareReview.letGo(of: $0) },
+            checkWorkspaces: { [weak capture = shareCapture] in await capture?.checkWorkspaces(of: account) ?? false })
         intake = next
         lastIntake = next
         isTakingInSealedShares = sealed != nil

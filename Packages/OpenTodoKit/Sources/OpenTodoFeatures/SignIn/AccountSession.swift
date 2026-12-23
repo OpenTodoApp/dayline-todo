@@ -290,6 +290,10 @@ public final class AccountSession {
     @ObservationIgnored var combinedFixtures: [AccountID: FixtureRepository] = [:]
     #endif
 
+    /// How long a new task waits for its server to confirm the workspace
+    /// (``hasCurrentWorkspaces(_:)``).
+    @ObservationIgnored var workspaceCheckLimit = Duration.seconds(5)
+
     private let manager: AccountManager
     private let signInService: any SignInService
     /// The network of what is open now. Paused for good when it closes, so a window or a
@@ -1782,6 +1786,54 @@ extension AccountSession {
             reminderStores[server.id] === store, mayUseForReminders(server), !Task.isCancelled
         else { throw IntentCaptureUnavailable() }
         return try await store.write { try await work(opened.repository) }
+    }
+
+    /// Asks the server of `account`, open or not, which workspaces it has now (issue #60). A server
+    /// takes a task for a workspace that was deleted, and the task then shows in the account's
+    /// default Inbox. So this comes before a task without a project goes to any other workspace.
+    ///
+    /// One exchange with this account only, also with reminders off. It keeps to the server's
+    /// `Retry-After`. It ends after ``workspaceCheckLimit``, and at once when the open account changes.
+    ///
+    /// - Returns: `true` once an answer is stored, so the list on this device is the server's.
+    ///   `false` without one: a workspace on the list may be gone.
+    func hasCurrentWorkspaces(_ account: StoredAccount) async -> Bool {
+        #if DEBUG && (os(macOS) || (os(iOS) && targetEnvironment(simulator)))
+        if combinedFixtures[account.id] != nil { return true }
+        #endif
+        let isOpen = account.id == self.account?.id
+        guard !isChangingServer, !isInTransition,
+            let opened = isOpen ? opened : await reminderStore(for: account)?.opening.value
+        else { return false }
+        // Nothing syncs here: the list has no server that could have changed it (tests).
+        guard opened.sync != nil, let live = opened.repository as? LiveRepository else { return true }
+        let before = await live.syncEngine.answersStored
+        await wait(atMost: workspaceCheckLimit) { [self] in
+            if isOpen { await sync.refresh(manual: false) } else { await exchange(with: account, sendsNew: true) }
+        }
+        return await live.syncEngine.answersStored > before
+    }
+
+    /// Waits for `work` until it ends, `limit` is over, the open account begins to change or the
+    /// caller is cancelled. What still runs then is cancelled and not waited for.
+    private func wait(atMost limit: Duration, for work: @escaping @MainActor () async -> Void) async {
+        let (ended, end) = AsyncStream.makeStream(of: Never.self)
+        let running = Task {
+            await work()
+            end.finish()
+        }
+        let timer = Task {
+            try? await Task.sleep(for: limit)
+            end.finish()
+        }
+        withObservationTracking {
+            _ = (isChangingServer, isInTransition)
+        } onChange: {
+            end.finish()
+        }
+        for await _ in ended {}
+        running.cancel()
+        timer.cancel()
     }
 
     /// Sends what was just stored in `target`, an account that is not open, whether reminders are

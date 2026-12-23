@@ -27,11 +27,12 @@ private struct Folders {
     func cleanUp() { try? FileManager.default.removeItem(at: root) }
 
     func intake(
-        _ repository: any Repository, whileClosed: (@MainActor @Sendable () -> Bool)? = nil
+        _ repository: any Repository, whileClosed: (@MainActor @Sendable () -> Bool)? = nil,
+        checkWorkspaces: (@MainActor @Sendable () async -> Bool)? = nil
     ) -> ExtensionCommandIntake {
         ExtensionCommandIntake(
             container: container, accountID: accountID, repository: repository, ledgerFile: ledger,
-            whileClosed: whileClosed, now: { now })
+            whileClosed: whileClosed, checkWorkspaces: checkWorkspaces, now: { now })
     }
 
     /// Queues a share; `nil` for one saved without a choice of destinations.
@@ -162,6 +163,86 @@ struct ShareDestinationIntakeTests {
         #expect(!report.hasChanges)
         #expect(try await repository.currentTask(bound.taskID) == nil)
         #expect(folders.container.queuedCommands() == [bound])
+    }
+
+    /// How often the server was asked, and what it said.
+    @MainActor
+    private final class Server {
+        var answers: Bool
+        var asked = 0
+        init(answers: Bool) { self.answers = answers }
+
+        func check() -> Bool {
+            asked += 1
+            return answers
+        }
+    }
+
+    @Test("The server is asked once in a pass, and only for a workspace that can be deleted")
+    @MainActor
+    func checksOnce() async throws {
+        let folders = Folders()
+        defer { folders.cleanUp() }
+        let repository = account(with: [personal, work])
+        let server = Server(answers: true)
+        let intake = folders.intake(repository, checkWorkspaces: { server.check() })
+        try folders.share("Default", in: inbox(personal.id))
+        try folders.share("Unnamed", in: inbox(nil), after: 1)
+        try folders.share("Old", in: nil, after: 2)
+        #expect(await intake.takeIn().stored.count == 3)
+        #expect(server.asked == 0)
+        try folders.share("First", in: inbox(work.id), after: 3)
+        try folders.share("Second", in: inbox(work.id), after: 4)
+        #expect(await intake.takeIn().stored.count == 2)
+        #expect(server.asked == 1)
+        try folders.share("Third", in: inbox(work.id), after: 5)
+        _ = await intake.takeIn()
+        #expect(server.asked == 2, "What it said counts for one pass")
+    }
+
+    @Test("Without an answer the share waits for a closed account and holds nothing back; the open one shows it")
+    @MainActor
+    func unconfirmed() async throws {
+        let folders = Folders()
+        defer { folders.cleanUp() }
+        let repository = account(with: [personal, work])
+        let server = Server(answers: false)
+        let bound = try folders.share("Bound", in: inbox(work.id))
+        let lost = try folders.share("Lost", in: inbox("ws-gone"), after: 1)
+        let standard = try folders.share("Default", in: inbox(personal.id), after: 2)
+        let closed = folders.intake(repository, whileClosed: { true }, checkWorkspaces: { server.check() })
+        let report = await closed.takeIn()
+        #expect(report.unconfirmed == [bound.id])
+        #expect(report.needsDestination == [lost.id])
+        #expect(report.stored == [standard.id])
+        #expect(!report.stoppedEarly)
+        #expect(try await repository.currentTask(bound.taskID) == nil)
+        #expect(folders.container.queuedCommands() == [bound, lost])
+
+        let opened = await folders.intake(repository, checkWorkspaces: { server.check() }).takeIn()
+        #expect(opened.stored == [bound.id] && opened.unconfirmed.isEmpty)
+        #expect(try await repository.currentTask(bound.taskID)?.workspaceID == work.id)
+        #expect(folders.container.queuedCommands() == [lost])
+    }
+
+    @Test("The due date of a task from Siri outlives the queue and a new destination")
+    func due() async throws {
+        let folders = Folders()
+        defer { folders.cleanUp() }
+        let repository = account(with: [personal, work])
+        let due = Due.floating(CalendarDay(year: 2030, month: 3, day: 8), hour: 9)
+        let command = ExtensionCommand(
+            accountID: accountID, action: .create(taskID: .generate(), title: "Said", notes: nil), issuedAt: now,
+            source: .share, destination: inbox("ws-gone"), due: due)
+        try folders.container.enqueue(command)
+        #expect(folders.container.queuedCommands() == [command])
+        let intake = folders.intake(repository)
+        #expect(await intake.takeIn().needsDestination == [command.id])
+        #expect(
+            try await intake.reviseShare(
+                command, with: SharedTaskDraft(title: "Said", notes: nil), destination: inbox(work.id)))
+        #expect(await intake.takeIn().stored == [command.id])
+        #expect(try await repository.currentTask(command.taskID)?.due == due)
     }
 
     @Test("Review: another Inbox is picked by the user, never for them")

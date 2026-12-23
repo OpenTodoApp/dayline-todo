@@ -11,10 +11,10 @@ API tokens are created after the copy: each server knows only its own. The Swift
 to both, queues offline edits, reopens the accounts and reconnects one after the other.
 It also checks an offline Quick Add and completion on a second client, then revokes one token.
 A second test keeps one account open and checks the other one, which is not (issue #60): tasks from
-Siri and the share sheet with reminders off, also once their workspace is deleted, one plan for the
-time reminders of both with identical IDs and times, hidden titles, the notification buttons, a
-shared project whose owner removes the account, and a revoked token. Its notification centre is in
-memory.
+Siri and the share sheet with reminders off, also once their workspace is deleted and before Dayline
+has heard of that, one plan for the time reminders of both with identical IDs and times, hidden
+titles, the notification buttons, a shared project whose owner removes the account, and a revoked
+token. Its notification centre is in memory.
 With --recurrence, server A runs a day ahead of the client calendar for completion and skip.
 They repair a split across a two-year interval, then recover a lost completion reply for a split weekly series and an annual one.
 No token, cookie or password is printed. The servers and their data are removed.
@@ -258,6 +258,7 @@ def run(binary, folder, skip_build, second_binary=None, recurrence=False):
         print("Two-server isolation, offline Quick Add and completion, reconnect and token revocation passed.")
         print("Capture and sharing into the workspace of an account that is not open, and reminders of both, passed.")
         print("A deleted default workspace, hidden titles and removed access to a shared task passed.")
+        print("Capture and sharing after an unheard deletion of their workspace, online and offline, passed.")
         if recurrence:
             print("Weekly and biennial split repairs, leap-year projection, lost reply, retry, Undo, and cross-zone skip and completion passed.")
 

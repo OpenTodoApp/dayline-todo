@@ -110,11 +110,11 @@ struct AddTaskIntent: AppIntent {
             guard draft.canSave else { throw AddTaskIntentError.emptyTitle }
             // Another account may still be signed in (issue #60).
             guard projectIdentifier == nil, let capture = bridge.capture, bridge.hasNoOpenAccount(since: start),
-                let inbox = try await destinationWithoutOpenAccount(of: capture, through: bridge, ask: ask)
+                let added = try await store(
+                    draft, of: capture, for: nil, through: bridge, while: { bridge.hasNoOpenAccount(since: start) },
+                    in: { try await destinationWithoutOpenAccount(of: capture, through: bridge, ask: ask) })
             else { throw error }
-            return try await store(draft, in: inbox, of: capture, for: nil, through: bridge) {
-                bridge.hasNoOpenAccount(since: start)
-            }
+            return added
         }
         // A project picked in another account (or stored without one by an earlier build)
         // is never looked up here, where another project can have its ID (issue #60).
@@ -128,11 +128,10 @@ struct AddTaskIntent: AppIntent {
             let draft = TaskDraft(title: title, due: due)
             guard draft.canSave else { throw AddTaskIntentError.emptyTitle }
             // `nil`: the open account as with a single one, which the rest of this does.
-            if let inbox = try await destination(of: capture, for: target, through: bridge, ask: ask) {
-                return try await store(draft, in: inbox, of: capture, for: target, through: bridge) {
-                    target.isSame(as: bridge.intentTarget)
-                }
-            }
+            let added = try await store(
+                draft, of: capture, for: target, through: bridge, while: { target.isSame(as: bridge.intentTarget) },
+                in: { try await destination(of: capture, for: target, through: bridge, ask: ask) })
+            if let added { return added }
         }
         // Issue #81: nothing is stored while the account is locked or its state unknown.
         try await bridge.requireVerifiedWrites(in: target)
@@ -268,28 +267,38 @@ struct AddTaskIntent: AppIntent {
         throw AddTaskIntentError.noDestinationChosen
     }
 
-    /// Stores `draft` in `inbox` and nowhere else. The account session checks the account, its
-    /// access and the workspace again.
+    /// Stores `draft` in the Inbox that `destination` gives and nowhere else. The account session
+    /// checks the account, its access and the workspace again, the latter with the account's
+    /// server. When that says the workspace is gone, `destination` is asked once more: by then the
+    /// Inbox is no longer among those there are, so the user picks another one.
     /// - Parameters:
     ///   - target: The open account; `nil` while none is.
     ///   - isUnchanged: Whether the account the intent started with is still open, or still none.
+    /// - Returns: `nil` when `destination` gives none.
     @MainActor
     private static func store(
-        _ draft: TaskDraft, in inbox: IntentInbox, of capture: IntentCapture, for target: IntentTarget?,
-        through bridge: QuickAddIntentBridge, while isUnchanged: @escaping @MainActor () -> Bool
-    ) async throws -> Added {
-        let open = target.flatMap { $0.owner == inbox.id.owner ? $0 : nil }
-        do {
-            let stored = try await capture.store(draft, inbox, target) {
-                open.map { bridge.allowsWrites(in: $0) } ?? isUnchanged()
+        _ draft: TaskDraft, of capture: IntentCapture, for target: IntentTarget?,
+        through bridge: QuickAddIntentBridge, while isUnchanged: @escaping @MainActor () -> Bool,
+        in destination: @MainActor () async throws -> IntentInbox?
+    ) async throws -> Added? {
+        for _ in 1...2 {
+            guard let inbox = try await destination() else { return nil }
+            let open = target.flatMap { $0.owner == inbox.id.owner ? $0 : nil }
+            do {
+                let stored = try await capture.store(draft, inbox, target) {
+                    open.map { bridge.allowsWrites(in: $0) } ?? isUnchanged()
+                }
+                return Added(
+                    target: stored, draft: draft, projectName: nil,
+                    withholdsContent: open.map { bridge.withholdsContent(of: $0) } ?? false,
+                    isInClosedAccount: open == nil)
+            } catch let error as IntentCaptureUnavailable where error.isInboxGone {
+                continue
+            } catch {
+                throw AddTaskIntentError.notSaved
             }
-            return Added(
-                target: stored, draft: draft, projectName: nil,
-                withholdsContent: open.map { bridge.withholdsContent(of: $0) } ?? false,
-                isInClosedAccount: open == nil)
-        } catch {
-            throw AddTaskIntentError.notSaved
         }
+        throw AddTaskIntentError.notSaved
     }
 
     /// "Work · Personal", or the account alone where its server has no workspaces. A protected

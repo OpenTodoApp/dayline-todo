@@ -23,6 +23,8 @@ struct SiriCaptureDefaultTests {
         /// The default each read of the Inboxes was for.
         var readFor: [IntentCaptureDefault] = []
         var fails = false
+        /// The Inbox whose server says at the write that it is gone.
+        var gone: WorkspaceRef?
         /// Runs once the Inboxes were read, before the intent goes on.
         var afterReading: (@MainActor () -> Void)?
         var reads = 0
@@ -63,6 +65,7 @@ struct SiriCaptureDefaultTests {
             },
             preference: { state.preference },
             store: { draft, inbox, target, mayWrite in
+                if inbox.id == state.gone { throw IntentCaptureUnavailable(isInboxGone: true) }
                 guard !state.fails, mayWrite(), let account = accounts.first(where: { $0.owner == inbox.id.owner })
                 else { throw IntentCaptureUnavailable() }
                 var task = TaskItem(draft: draft, id: .generate(), createdAt: Date())
@@ -173,6 +176,36 @@ struct SiriCaptureDefaultTests {
         #expect(try await add().target.owner == b.owner)
         #expect(state.readFor == [.inbox(a.first.id), .inbox(b.second.id)])
         #expect(await created(in: b) == ["w2"])
+        #expect(await created(in: a).isEmpty)
+    }
+
+    @Test("A default that its server says is gone at the write is asked about, and stores nothing before")
+    func goneAtTheWrite() async throws {
+        state.preference = .inbox(b.second.id)
+        state.gone = b.second.id
+        await #expect(throws: AddTaskIntentError.noDestinationChosen) {
+            loseSecond(open: true)
+            return try await add { _ in nil }
+        }
+        state.deviceLocked = true
+        await #expect(throws: AddTaskIntentError.destinationRequired) {
+            loseSecond(open: true)
+            return try await add()
+        }
+        await expectNothingWritten()
+        state.deviceLocked = false
+        for isOpen in [true, false] {
+            if !isOpen { closeAll() }
+            loseSecond(open: isOpen)
+            var offered: [String] = []
+            let added = try await add { page in
+                offered += page.rows.map(\.label)
+                return page.rows.first { $0.label == "Work · First" }.map { .destination($0.destination) }
+            }
+            #expect(offered == (isOpen ? ["Private · First", "Private · Second"] : []) + ["Work · First"])
+            #expect(added.target.owner == b.owner)
+        }
+        #expect(await created(in: b) == ["w1", "w1"])
         #expect(await created(in: a).isEmpty)
     }
 
@@ -444,6 +477,21 @@ struct SiriCaptureDefaultTests {
     private func offer(_ inboxes: [IntentInbox], partial: Bool = false) -> IntentCaptureOptions {
         IntentCaptureOptions(
             openOwner: a.owner, destinations: inboxes.map(IntentDestination.inbox), isPartial: partial)
+    }
+
+    /// B's second workspace is still there when the Inboxes are read first, as on this device, and
+    /// gone from then on, as its server says.
+    private func loseSecond(open isOpen: Bool) {
+        let inboxes = (isOpen ? a.inboxes : []) + [b.first]
+        let openOwner = isOpen ? a.owner : nil
+        state.options = IntentCaptureOptions(
+            openOwner: openOwner, destinations: (inboxes + [b.second]).map(IntentDestination.inbox), isPartial: false)
+        let before = state.reads
+        state.afterReading = { [state] in
+            guard state.reads > before + 1 else { return }
+            state.options = IntentCaptureOptions(
+                openOwner: openOwner, destinations: inboxes.map(IntentDestination.inbox), isPartial: false)
+        }
     }
 
     /// The open account signed out; B is still signed in.

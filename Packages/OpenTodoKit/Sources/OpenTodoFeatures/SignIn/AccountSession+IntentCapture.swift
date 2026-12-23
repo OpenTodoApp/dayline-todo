@@ -1,6 +1,7 @@
 import Foundation
 import OpenTodoAPI
 import OpenTodoCredentials
+import OpenTodoExtensionBridge
 import OpenTodoModel
 import OpenTodoRepository
 
@@ -66,10 +67,16 @@ extension AccountSession {
     /// is shown. The account, its access and the workspace are checked again first. The
     /// caller's `mayWrite` and the state of the accounts are asked last, right before the write.
     ///
+    /// Before a workspace other than the default one gets the task, the account's server is asked
+    /// whether it is still there (``hasCurrentWorkspaces(_:)``). Without an answer the open
+    /// account stores the task as its windows would. For any other account it waits in the shared
+    /// folder, bound to this Inbox, as a share does: ``ShareCapture`` stores it once the server
+    /// confirmed the workspace, and it is offered for review if that is gone.
+    ///
     /// - Parameter target: As for ``intentDestinations(for:preference:)``.
-    /// - Returns: The repository that holds the task, with its owner: `target` for the open
-    ///   account. For any other, ``sendInactiveCapture(_:)`` sends the task.
-    /// - Throws: Nothing was stored then.
+    /// - Returns: The repository of the account that has the task, with its owner: `target` for the
+    ///   open account. For any other, ``sendInactiveCapture(_:)`` sends the task.
+    /// - Throws: ``IntentCaptureUnavailable``, or the failed write. Nothing was stored then.
     public func store(
         _ draft: TaskDraft, in inbox: IntentInbox, for target: IntentTarget?, mayWrite: @MainActor () -> Bool
     ) async throws -> IntentTarget {
@@ -81,9 +88,25 @@ extension AccountSession {
             isCurrent(target) && isOrdinary(account)
                 && enrolledAccounts.contains { IntentAccountAccess($0) == access } && mayWrite()
         }
-        guard mayStillWrite(), let server = await inboxes(of: account, for: target),
-            server.sources.contains(where: { $0.id == inbox.id })
-        else { throw IntentCaptureUnavailable() }
+        guard mayStillWrite(), var server = await inboxes(of: account, for: target) else {
+            throw IntentCaptureUnavailable()
+        }
+        // Not through the workspace the open account shows, which would place the task there.
+        let isOpen = inbox.id.owner == target?.owner
+        if server.sources.contains(where: { $0.id == inbox.id && $0.workspace?.isDefault == false }) {
+            let isConfirmed = await hasCurrentWorkspaces(account)
+            // A build without an App Group has no folder to wait in, and stores the task as before.
+            if !isConfirmed, !isOpen, let extensionContainer {
+                return try await keep(draft, for: inbox, of: account, in: extensionContainer, while: mayStillWrite)
+            }
+            guard mayStillWrite(), let current = await inboxes(of: account, for: target) else {
+                throw IntentCaptureUnavailable()
+            }
+            server = current
+        }
+        guard server.sources.contains(where: { $0.id == inbox.id }) else {
+            throw IntentCaptureUnavailable(isInboxGone: true)
+        }
         var task = TaskItem(draft: draft, id: .generate(), createdAt: Date())
         // `nil` in the default workspace, as everywhere (``WorkspaceScope/workspaceIDForNewItems``).
         task.workspaceID =
@@ -92,8 +115,6 @@ extension AccountSession {
             ).workspaceIDForNewItems
         let command = Command.create(id: .generate(), task: task)
 
-        // Not through the workspace the open account shows, which would place the task there.
-        let isOpen = inbox.id.owner == target?.owner
         var open = isOpen ? target?.repository.unscoped : nil
         #if DEBUG && (os(macOS) || (os(iOS) && targetEnvironment(simulator)))
         if open == nil { open = combinedFixtures[id] }
@@ -108,6 +129,27 @@ extension AccountSession {
         return try await withInactiveRepository(for: account) { repository in
             guard mayStillWrite() else { throw IntentCaptureUnavailable() }
             try await repository.perform(command)
+            return IntentTarget(repository: repository, owner: inbox.id.owner)
+        }
+    }
+
+    /// Leaves `draft` in the shared folder's queue for exactly `inbox` of `account`, which is not
+    /// open and whose server did not answer.
+    private func keep(
+        _ draft: TaskDraft, for inbox: IntentInbox, of account: StoredAccount, in container: SharedContainer,
+        while mayWrite: @MainActor () -> Bool
+    ) async throws -> IntentTarget {
+        // The queue holds nothing else of a task. Add Task gives nothing else either.
+        guard draft == TaskDraft(title: draft.title, notes: draft.notes, due: draft.due) else {
+            throw IntentCaptureUnavailable()
+        }
+        let command = ExtensionCommand(
+            accountID: account.id.rawValue,
+            action: .create(taskID: .generate(), title: draft.trimmedTitle, notes: draft.notes), issuedAt: Date(),
+            source: .share, destination: ExtensionCommand.Destination(workspaceID: inbox.id.value), due: draft.due)
+        return try await withInactiveRepository(for: account) { repository in
+            guard mayWrite() else { throw IntentCaptureUnavailable() }
+            try container.enqueue(command)
             return IntentTarget(repository: repository, owner: inbox.id.owner)
         }
     }

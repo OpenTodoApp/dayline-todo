@@ -204,10 +204,13 @@ public struct ExtensionCommand: Hashable, Sendable, Codable, Identifiable {
     public var source: Source
     /// `nil` for the account's default Inbox, and in every file written before there was a choice.
     public var destination: Destination?
+    /// The due date of a new task from Siri or Shortcuts that waits here until its account's server
+    /// has confirmed the workspace (issue #60). No extension saves one.
+    public var due: Due?
 
     public init(
         id: CommandID = .generate(), accountID: String, action: Action, issuedAt: Date, source: Source,
-        destination: Destination? = nil, version: Int = ExtensionSchema.version
+        destination: Destination? = nil, due: Due? = nil, version: Int = ExtensionSchema.version
     ) {
         self.version = version
         self.id = id
@@ -216,6 +219,7 @@ public struct ExtensionCommand: Hashable, Sendable, Codable, Identifiable {
         self.issuedAt = issuedAt
         self.source = source
         self.destination = destination
+        self.due = due
     }
 
     /// The task the command is about.

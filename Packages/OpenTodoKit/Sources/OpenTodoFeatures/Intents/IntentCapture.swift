@@ -118,7 +118,13 @@ public struct IntentCaptureOptions: Hashable, Sendable {
 /// Why nothing was stored: an account, its access or the workspace is not there any more, or
 /// can't be read. It names nothing, so it can be reported anywhere.
 public struct IntentCaptureUnavailable: Error, Hashable, Sendable {
-    public init() {}
+    /// The account no longer has the workspace, maybe only since its server was asked just now. The
+    /// Inboxes read from now on are without it, so the user can be asked for another one.
+    public let isInboxGone: Bool
+
+    public init(isInboxGone: Bool = false) {
+        self.isInboxGone = isInboxGone
+    }
 }
 
 /// The Inboxes one question offers, like ``TaskChoicePage``: the system answers with the text

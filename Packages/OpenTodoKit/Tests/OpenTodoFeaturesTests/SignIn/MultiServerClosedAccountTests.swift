@@ -54,7 +54,7 @@ private struct TwoAccounts {
     }
 
     /// Add Task without a destination: it goes to the Default for New Tasks.
-    func capture(_ title: String, by views: ServerViewStore) async throws -> IntentTarget {
+    func capture(_ title: String, due: Due? = nil, by views: ServerViewStore) async throws -> IntentTarget {
         let target = try target()
         let preference = IntentCaptureDefault(views)
         let options = try #require(try await session.intentDestinations(for: target, preference: preference))
@@ -62,7 +62,7 @@ private struct TwoAccounts {
             Issue.record("The default was not found")
             throw CancellationError()
         }
-        let stored = try await session.store(TaskDraft(title: title), in: inbox, for: target) { true }
+        let stored = try await session.store(TaskDraft(title: title, due: due), in: inbox, for: target) { true }
         try #require(stored.owner == .account(a.account) && !stored.isSame(as: target))
         return stored
     }
@@ -115,6 +115,12 @@ private struct TwoAccounts {
             let tasks = Set(log.filter { $0.field == "title" && $0.value == .string(title) }.map(\.entityId))
             return log.filter { $0.entity == "task" && $0.field == "created_at" && tasks.contains($0.entityId) }.count
         }
+    }
+
+    /// The due date of the one task `title` on `side`.
+    func due(of title: String, on side: Side) async throws -> Due? {
+        let written = try await log(side).first { $0.field == "title" && $0.value == .string(title) }
+        return try await side.audit.task(id: TaskID(try #require(written).entityId)).due
     }
 
     /// The workspace each of `titles` was written to on `side`; `nil` for the default one.
@@ -210,11 +216,7 @@ extension MultiServerLoopbackTests {
         await session.sendInactiveCapture(try await accounts.capture(online, by: views))
         try #require(try await accounts.creations(of: [online], on: a) == [1])
 
-        // Offline, with a share for the same Inbox: both wait on this device.
-        accounts.network.disconnect(a.server)
-        let waiting = "Alpha waiting " + UUID().uuidString
-        await session.sendInactiveCapture(try await accounts.capture(waiting, by: views))
-        let shared = "Alpha shared " + UUID().uuidString
+        // Offline, with a share for the same Inbox: both wait on this device, bound to that Inbox.
         let container = try #require(session.extensionContainer)
         try container.writeState(
             SharedTodayState(
@@ -223,34 +225,206 @@ extension MultiServerLoopbackTests {
         let shares = ShareCapture(
             container: container, session: session, views: views,
             name: { $0.id == a.account ? "Alpha" : "Beta" }, send: { taken.append($0) })
-        await shares.publish()
-        guard case let .choose(offer) = container.shareOpening(), let picked = offer.preselected,
-            case let .inbox(choice) = picked, choice.target.accountID == a.account.rawValue,
-            case .queued = try container.queueSharedTask(
-                SharedTaskDraft(title: shared, notes: nil), to: picked, at: Date())
-        else {
-            Issue.record("The share sheet did not start with A's Inbox")
-            throw CancellationError()
-        }
-        await shares.takeIn(after: nil)
-        try #require(container.queuedCommands().isEmpty)
-        try #require(taken.map(\.owner) == [.account(a.account)])
-        for target in taken { await session.sendInactiveCapture(target) }
-        try #require(accounts.network.refused(a.server) > 0)
+        let steps = BackgroundRefreshSteps.live(
+            session: session,
+            reminders: ReminderCoordinator(
+                scheduler: ReminderScheduler(center: FakeNotificationCenter()), settings: settings),
+            beforeSync: { await shares.takeIn(after: nil) }, scheduleNext: {})
+        let due = Due.floating(CalendarDay(year: 2030, month: 3, day: 8), hour: 9, minute: 30)
+        accounts.network.disconnect(a.server)
+        let waiting = "Alpha waiting " + UUID().uuidString
+        await session.sendInactiveCapture(try await accounts.capture(waiting, due: due, by: views))
+        let shared = "Alpha shared " + UUID().uuidString
+        let picked = try await share(shared, to: home.id, by: shares, in: container).option
+        await steps.sync()
+        await steps.reschedule()
+        let bound = container.queuedCommands()
+        try #require(bound.count == 2 && bound.allSatisfy { $0.isBoundShare && $0.accountID == a.account.rawValue })
+        try #require(bound.allSatisfy { $0.destination?.workspaceID == workspace })
+        try #require(taken.isEmpty && accounts.network.refused(a.server) > 0)
         try #require(try await accounts.creations(of: [online, waiting, shared], on: a) == [1, 0, 0])
 
-        // The app's own refresh sends them although reminders are off, each once and only to A.
+        // The app's own background run sends them although reminders are off, each once and only to A.
         accounts.network.connect(a.server)
         for _ in 0..<2 {
-            await session.refreshInactiveAccounts(for: settings)
+            await steps.sync()
+            await steps.reschedule()
             try #require(try await accounts.creations(of: [online, waiting, shared], on: a) == [1, 1, 1])
+            try #require(container.queuedCommands().isEmpty)
         }
+        try #require(taken.map(\.owner) == [.account(a.account)])
+        try #require(try await accounts.due(of: waiting, on: a) == due)
         let places = try await accounts.workspaces(of: [online, waiting, shared], on: a)
         try #require(places == Array(repeating: workspace.rawValue, count: 3))
         try #require(try await accounts.untouched(b, since: beforeB))
         try #require(try await accounts.creations(of: [online, waiting, shared], on: b) == [0, 0, 0])
         try #require(session.account?.id == b.account && opened.isSame(as: try accounts.target()))
+        try await unheardDeletion(accounts, views: views, shares: shares, steps: steps)
+        try await unheardDeletionWhileOpen(accounts, shares: shares)
         try await lostDefault(accounts, home: home, picked: picked, views: views, shares: shares, settings: settings)
+    }
+
+    /// Shares `title` as the share sheet does, which starts with the default `inbox`.
+    @MainActor
+    private func share(
+        _ title: String, to inbox: WorkspaceRef, by shares: ShareCapture, in container: SharedContainer
+    ) async throws -> (option: ShareOption, command: ExtensionCommand) {
+        await shares.publish()
+        guard case let .account(account) = inbox.owner, case let .choose(offer) = container.shareOpening(),
+            let picked = offer.preselected, case let .inbox(choice) = picked,
+            choice.target == ShareTarget(accountID: account.rawValue, workspaceID: inbox.value),
+            case let .queued(command) = try container.queueSharedTask(
+                SharedTaskDraft(title: title, notes: nil), to: picked, at: Date())
+        else {
+            Issue.record("The share sheet did not start with the default Inbox")
+            throw CancellationError()
+        }
+        return (picked, command)
+    }
+
+    /// A's server deletes the workspace of the default, and Dayline has not heard of it: the test
+    /// never asks A by itself. Only the app's own steps run, with reminders off.
+    @MainActor
+    private func unheardDeletion(
+        _ accounts: TwoAccounts, views: ServerViewStore, shares: ShareCapture, steps: BackgroundRefreshSteps
+    ) async throws {
+        let (session, a, b) = (accounts.session, accounts.a, accounts.b)
+        let direct = URLSessionTransport(timeout: 10) { $0.connectionProxyDictionary = [:] }
+        let container = try #require(session.extensionContainer)
+        let beforeB = try await accounts.log(b)
+        let before = views.views.captureDefault
+        /// A new workspace on A that Dayline knows and that is the default.
+        func place(_ name: String) async throws -> WorkspaceRef {
+            let place = WorkspaceRef(
+                try await addWorkspace(name, to: a.server, over: direct), owner: .account(a.account))
+            await session.refreshConnectedReminders()
+            views.setCaptureDefault(place)
+            return place
+        }
+        func remove(_ place: WorkspaceRef) async throws {
+            try await delete("workspaces/" + (try #require(place.value)).rawValue, of: a.server, over: direct)
+        }
+
+        // A share waits, and the workspace goes before the background run takes it in.
+        let first = try await place("Unheard")
+        let shared = "Alpha unheard share " + UUID().uuidString
+        let command = try await share(shared, to: first, by: shares, in: container).command
+        try await remove(first)
+        await steps.sync()
+        await steps.reschedule()
+        #expect(try await accounts.creations(of: [shared], on: a) == [0], "The share went to a deleted workspace")
+        #expect(container.queuedCommands() == [command], "The share does not wait")
+
+        // The workspace goes before Siri or Shortcuts. They are told, and ask from then on.
+        let second = try await place("Unheard again")
+        try await remove(second)
+        let said = "Alpha unheard capture " + UUID().uuidString
+        await #expect(throws: IntentCaptureUnavailable(isInboxGone: true)) {
+            await session.sendInactiveCapture(try await accounts.capture(said, by: views))
+        }
+        let options = try #require(
+            try await session.intentDestinations(for: try accounts.target(), preference: .inbox(second)))
+        guard case let .ask(left) = options.route(for: .inbox(second)) else {
+            Issue.record("Another Inbox took the place of the default")
+            throw CancellationError()
+        }
+        #expect(!left.contains { if case let .inbox(inbox) = $0 { inbox.id == second } else { false } })
+        #expect(container.queuedCommands() == [command])
+
+        // Both while A can't be reached, and the workspace goes before it can.
+        let third = try await place("Unheard offline")
+        accounts.network.disconnect(a.server)
+        let due = Due.allDay(year: 2030, month: 3, day: 9)
+        let saidOffline = "Alpha offline capture " + UUID().uuidString
+        await session.sendInactiveCapture(try await accounts.capture(saidOffline, due: due, by: views))
+        let sharedOffline = "Alpha offline share " + UUID().uuidString
+        _ = try await share(sharedOffline, to: third, by: shares, in: container)
+        await steps.sync()
+        await steps.reschedule()
+        try await remove(third)
+        accounts.network.connect(a.server)
+        for _ in 0..<2 {
+            await steps.sync()
+            await steps.reschedule()
+        }
+        let titles = [shared, said, saidOffline, sharedOffline]
+        for side in [a, b] {
+            #expect(try await accounts.creations(of: titles, on: side) == [0, 0, 0, 0], "A task left its Inbox")
+        }
+        let waiting = container.queuedCommands()
+        func title(_ command: ExtensionCommand) -> String {
+            if case let .create(_, title, _) = command.action { title } else { "" }
+        }
+        #expect(waiting.map(title) == [shared, saidOffline, sharedOffline])
+        #expect(waiting.map(\.destination?.workspaceID) == [first.value, third.value, third.value])
+
+        // Once A is open, the user picks its remaining Inbox for each. Then each is there once.
+        try await session.switchServer(to: a.account)
+        try await accounts.settle()
+        let intake = ExtensionCommandIntake(
+            container: container, accountID: a.account.rawValue, repository: try #require(session.repository),
+            ledgerFile: session.dataFolder?.extensionCommandLedger, and: shares.lastIntake,
+            checkWorkspaces: { await shares.checkWorkspaces(of: a.account.rawValue) })
+        try #require(await intake.takeIn().needsDestination == waiting.map(\.id))
+        let home = try #require(await intake.workspacesForReview?.first { $0.isDefault })
+        // One after the other, as Settings offers them.
+        for command in waiting {
+            try #require(
+                try await intake.reviseShare(
+                    command, with: SharedTaskDraft(title: title(command), notes: nil),
+                    destination: .init(workspaceID: home.id)))
+            try #require(await intake.takeIn().stored == [command.id])
+        }
+        intake.close()
+        try await session.switchServer(to: b.account)
+        try await accounts.settle()
+        await steps.sync()
+        await steps.reschedule()
+        #expect(try await accounts.creations(of: titles, on: a) == [1, 0, 1, 1])
+        #expect(try await accounts.workspaces(of: titles, on: a) == [nil, nil, nil, nil])
+        #expect(try await accounts.due(of: saidOffline, on: a) == due)
+        #expect(try await accounts.untouched(b, since: beforeB))
+        views.setCaptureDefault(before)
+    }
+
+    /// The same in B, which is open: its server says that the workspace is gone before a share or
+    /// a task from Siri is stored for it.
+    @MainActor
+    private func unheardDeletionWhileOpen(_ accounts: TwoAccounts, shares: ShareCapture) async throws {
+        let (session, b) = (accounts.session, accounts.b)
+        let direct = URLSessionTransport(timeout: 10) { $0.connectionProxyDictionary = [:] }
+        let container = try #require(session.extensionContainer)
+        let beforeB = try await accounts.log(b)
+        let place = try await addWorkspace("Unheard while open", to: b.server, over: direct)
+        await session.sync.refresh(manual: false)
+        let target = try accounts.target()
+        let options = try #require(try await session.intentDestinations(for: target))
+        let inbox = try #require(
+            options.destinations.lazy.compactMap { destination -> IntentInbox? in
+                guard case let .inbox(inbox) = destination else { return nil }
+                return inbox.id == WorkspaceRef(place, owner: target.owner) ? inbox : nil
+            }.first)
+        let shared = "Beta unheard share " + UUID().uuidString
+        let command = ExtensionCommand(
+            accountID: b.account.rawValue, action: .create(taskID: .generate(), title: shared, notes: nil),
+            issuedAt: Date(), source: .share, destination: .init(workspaceID: place))
+        try container.enqueue(command)
+        try await delete("workspaces/" + place.rawValue, of: b.server, over: direct)
+
+        let intake = ExtensionCommandIntake(
+            container: container, accountID: b.account.rawValue, repository: try #require(session.repository),
+            ledgerFile: session.dataFolder?.extensionCommandLedger, and: shares.lastIntake,
+            checkWorkspaces: { await shares.checkWorkspaces(of: b.account.rawValue) })
+        #expect(await intake.takeIn().needsDestination == [command.id])
+        intake.close()
+        let said = "Beta unheard capture " + UUID().uuidString
+        await #expect(throws: IntentCaptureUnavailable(isInboxGone: true)) {
+            try await session.store(TaskDraft(title: said), in: inbox, for: target) { true }
+        }
+        try await accounts.settle()
+        #expect(container.queuedCommands() == [command])
+        #expect(try await accounts.untouched(b, since: beforeB))
+        container.removeCommand(command.id)
     }
 
     /// A's server deletes the workspace of the default `home` after a share was queued for it and

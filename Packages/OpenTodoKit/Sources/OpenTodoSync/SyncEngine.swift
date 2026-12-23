@@ -169,6 +169,9 @@ public actor SyncEngine {
     /// (``BlockedTextDiscard``, ``BlockedUploadGroup``), and a lower one would make an old
     /// review match again. Kept in memory only: after a restart these ops may have been sent.
     package private(set) var unpostedAttempts: [OpID: Int] = [:]
+    /// How many answers of the server were stored since this engine was made. Each replaces the list
+    /// of workspaces, so a higher number than before says that the list is a new one (issue #60).
+    package private(set) var answersStored = 0
 
     /// - Parameter afterPull: called at the end of every run that pulled ops of other
     ///   devices, after they were stored and the activity was updated, before the run
@@ -1155,6 +1158,7 @@ public actor SyncEngine {
                     return (report, nil)
                 }
                 (result, releasedNow) = applied
+                answersStored += 1
                 #if canImport(CryptoKit)
                 observation = result.regenerated || result.hasMore ? nil : membership
                 #endif
