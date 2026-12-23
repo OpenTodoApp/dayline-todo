@@ -14,8 +14,12 @@ import UserNotifications
 /// lifetime.
 ///
 /// `AppAccounts` connects it from the app's `init()` (so a background launch has it too),
-/// points it at each new account repository (none while signed out or on fixture data,
-/// which removes every reminder notification) and reports the scene phase.
+/// points it at each new account repository (none while signed out or on fixture data) and
+/// reports the scene phase.
+///
+/// **Several accounts (issue #60).** Time reminders, their snoozes included, are scheduled for
+/// every connected account (``ConnectedReminderAccounts``), all within the system's one limit.
+/// The badge, the bell, team notifications and location reminders follow the open account only.
 ///
 /// Privacy (issue #81): ``applyPrivacy(_:)`` takes the account session's
 /// ``NotificationPrivacy``, again whenever an encrypted account is unlocked, locked or blocked.
@@ -26,6 +30,7 @@ import UserNotifications
 ///   new is scheduled, and no button or tap reads or changes anything of the account.
 /// - Once its key stopped working or the server's answer blocks it, everything is removed.
 /// - Location reminders stay off throughout: the system would store the place's coordinates.
+/// - While another account is open it is locked, so what it scheduled stays and nothing is added.
 ///
 /// A step down from an account without encryption removes what was delivered with its titles.
 @MainActor
@@ -38,7 +43,7 @@ final class AppReminders {
     /// (``AppBadgeSettingsSection``). It follows the same account as the reminders.
     let badge: AppBadgeModel
     let coordinator: ReminderCoordinator
-    /// Acts on a tap or a button of a notification, for the open account only.
+    /// Acts on a tap or a button of a notification.
     let responses: ReminderResponseHandler
     /// Team notifications (issue #159); Settings › Notifications › Shared Tasks binds to
     /// its settings (``TeamNotificationSettingsSection``).
@@ -88,10 +93,11 @@ final class AppReminders {
         let coordinator = ReminderCoordinator(scheduler: ReminderScheduler(center: center), settings: settings)
         self.coordinator = coordinator
         // A follow-up says why Complete or Done wrote nothing (issue #239). After a button
-        // the queue is read again: a snooze takes a slot of the system's 64 (finding D-7).
+        // the queue is read again: a snooze takes a slot of the system's 64 (finding D-7). The
+        // button's sync waits for that, so it does not wait for other accounts' databases.
         let responses = ReminderResponseHandler(
             center: center, serialized: { await coordinator.serialized($0) },
-            reschedule: { await coordinator.rescheduleNow(reconcileSince: .now) },
+            reschedule: { await coordinator.rescheduleNow(reconcileSince: .now, asksConnected: false) },
             followUps: UserNotificationFollowUpPoster(),
             showsTitles: { settings.preferences.showsTitles && titleGate.showsTitles },
             protectsContent: { !titleGate.showsTitles })
@@ -152,6 +158,7 @@ final class AppReminders {
         guard !isConnected else { return }
         isConnected = true
         self.session = session
+        if let session { connectAccounts(of: session) }
         UserNotificationReminderCenter.registerCategories()
         UNUserNotificationCenter.current().delegate = delegate
         #if os(iOS)
@@ -205,10 +212,34 @@ final class AppReminders {
         // The first request follows from `AppBackgroundSync.connect` (issue #377).
     }
 
-    /// The account's repository changed: every notification of the previous account is
-    /// removed, then the new account's are scheduled (none for `nil`); taps and buttons act
-    /// on the new account only. An account that stays signed in gets its snoozes back when it
-    /// opens again, also after a restart of the app.
+    /// The time reminders of the accounts that are not open (issue #60). Asked at every plan, so
+    /// an account that signed out or locked meanwhile counts at once.
+    private func connectAccounts(of session: AccountSession) {
+        coordinator.connect(
+            ConnectedReminderAccounts(
+                known: { [weak self] in
+                    // Before the first unlock the list cannot be read. Nobody signed out.
+                    guard session.integrationAccounts != nil else { return nil }
+                    var accounts = session.connectedReminderAccounts
+                    // The open account is blocked: nothing of it stays (issue #81).
+                    if let self, self.granted == .withheld {
+                        accounts = accounts.filter { $0.rawValue != self.followedAccount }
+                    }
+                    return ConnectedReminderAccounts.Known(
+                        accounts: accounts, locked: session.lockedReminderAccounts)
+                },
+                sources: { await session.connectedReminderSources() }))
+    }
+
+    /// Another account than the open one changed: it signed in or out, needs a new sign-in, or
+    /// can or cannot be read any more. ``follow(_:session:)`` includes this.
+    func connectedAccountsChanged() { coordinator.connectedAccountsChanged() }
+
+    /// The account's repository changed. The notifications of an account that is not connected
+    /// any more are removed, and the time reminders of the others stay; the team notifications,
+    /// location reminders, bell and badge are the new account's only. An account whose
+    /// notifications went but that stays signed in gets its snoozes back once its data can be
+    /// read, also after a restart of the app.
     func follow(_ repository: (any Repository)?, session: AccountSession?) {
         let previous = granted
         self.repository = repository
@@ -219,7 +250,7 @@ final class AppReminders {
         granted = repository == nil ? .full : privacy.access(for: session?.account?.id)
         titleGate.showsTitles = granted == .full
         // An encrypted account's own notifications name nothing, so they stay while it is
-        // followed, locked or not. The coordinator removes all others.
+        // followed, locked or not. The coordinator removes any of its others.
         let kept = granted == .full || granted == .withheld ? nil : session?.account?.id
         coordinator.setHidesTitles(granted != .full, keepingContentFreeOf: kept)
         // The repository the notifications may read: none before the unlock.
@@ -227,8 +258,8 @@ final class AppReminders {
         coordinator.follow(
             notified.map { RepositoryReminderSource(repository: $0) },
             account: notified == nil ? nil : session?.account?.id,
-            // Issue #60: a switch keeps the snoozes of the account that closes, in its own
-            // data folder. None without a live account's folder (fixture data).
+            // Issue #60: snoozes that are removed although their account stays signed in wait
+            // in its own data folder. None without a live account's folder (fixture data).
             holdingSnoozesOf: ReminderCoordinator.snoozeHolders(
                 in: session, disclosesOpenAccount: granted == .full),
             heldIn: HeldSnoozeFiles(session: session), keepingContentFreeOf: kept)

@@ -155,8 +155,11 @@ public enum ReminderSelection {
         guard limit > 0 else { return nil }
         let tasks = Dictionary(snapshot.tasks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let projects = Dictionary(snapshot.projects.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        // Give the notification centre a moment to deliver before freeing its slot.
-        var next = scheduled.count == limit ? scheduled.first?.fireAt.addingTimeInterval(1) : nil
+        // Give the notification centre a moment to deliver before freeing its slot. One whose
+        // time has come already is left out: it would make this moment the past, over and over.
+        var next =
+            scheduled.count == limit
+            ? scheduled.first(where: { $0.fireAt > now })?.fireAt.addingTimeInterval(1) : nil
         let end = now.addingTimeInterval(window)
         for reminder in snapshot.reminders {
             guard let fireAt = reminder.fireAt, fireAt > end,
