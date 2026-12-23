@@ -6719,7 +6719,7 @@
       }
     },
     "The web app converted this note to a document. Copy your draft before moving the task or signing out.": {
-      "comment": "Explains why a note saved offline was superseded: the web app converted the task’s note to a document, which is read-only in Dayline. The offline text is kept on this device, with Copy Draft and Discard Draft. “Elsewhere” means anywhere the user pastes the copied text (issues #81, #49).",
+      "comment": "Explains why a note saved offline was superseded: the web app converted the task’s note to a document, which is read-only in Dayline. The offline text is kept on this device, with Copy Draft and Discard Draft. Moving to a new task ID leaves the draft with the original. Signing out deletes it (issues #81, #49).",
       "localizations": {
         "ar": {
           "stringUnit": {

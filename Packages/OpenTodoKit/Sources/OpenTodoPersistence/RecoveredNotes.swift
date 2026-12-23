@@ -44,7 +44,8 @@ private struct RecoveredNoteList: Codable {
 
 extension LocalStoreTransaction {
     /// The newest recovered text of the task's note, or `nil`. A task in the Trash shows
-    /// none until it is restored; ``purge(_:)`` removes the text with the task.
+    /// none. Restoring the same ID reveals it again. A new copy has its own ID.
+    /// ``purge(_:)`` removes the text with the original task.
     public func recoveredNote(for taskID: TaskID) throws -> RecoveredNote? {
         guard let newest = try RecoveredNoteList.read(taskID, in: self).entries.last,
             let task = try self.task(taskID), !task.isDeleted
