@@ -94,11 +94,16 @@ struct EncryptedLoopbackTests {
         let tree: String
         let child: String
         let titles: Set<String>
+        let sections = SectionQuestions()
 
         func confirm(_ request: SharedDisclosureRequest) async -> Bool {
             guard request.user == user, request.destinationProjectID.rawValue == destination,
                 request.destinationName == "Synthetic shared project"
             else { return false }
+            switch request.operation {
+            case .changeSection, .placeTask: return sections.answer(request)
+            default: break
+            }
             if request.taskID.rawValue == tree {
                 return request.taskCount == 2 && request.title == "Shared parent"
                     && request.sourceProjectID == nil && request.operation == .createSharedTask(notes: nil)
@@ -116,9 +121,10 @@ struct EncryptedLoopbackTests {
                         return action.notes == "Temporary note" && !action.passesOn && request.contentRevision.isEmpty
                     case .undo:
                         let record = TaskID.occurrenceRecord(of: undoTask, on: Self.day)
-                        return !request.contentRevision.isEmpty && request.contentRevision.allSatisfy {
-                            $0.id == undoTask.rawValue || $0.id == record.rawValue
-                        }
+                        return !request.contentRevision.isEmpty
+                            && request.contentRevision.allSatisfy {
+                                $0.id == undoTask.rawValue || $0.id == record.rawValue
+                            }
                     }
                 }
                 if request.operation == .deleteTask(notes: "Temporary note")
@@ -170,6 +176,74 @@ struct EncryptedLoopbackTests {
         }
 
         static let day = CalendarDay(year: 2032, month: 3, day: 15)
+    }
+
+    /// Answers the questions about the project's sections and about a task's place in them. The
+    /// test announces each change first. One announcement approves one question, and only if it
+    /// shows exactly that change. Every other question is declined and counted.
+    private final class SectionQuestions: Sendable {
+        struct Change: Sendable {
+            let operation: SharedDisclosureRequest.Operation
+            /// The section's name after the change, or the title of the task that is moved.
+            let title: String
+            /// Empty for a change of a section.
+            let task: TaskID
+            let count: Int
+            let account: SharedIntentAccount
+            let owner: String
+            /// All writes with their old values, for the time in milliseconds the change was planned at.
+            let writes: @Sendable (Int64) -> [FieldWrite]
+
+            func matches(_ request: SharedDisclosureRequest) -> Bool {
+                guard request.operation == operation, request.title == title, request.taskID == task,
+                    request.taskCount == count, request.ownerID == owner
+                else { return false }
+                guard request.accountID == account.accountID, request.server == account.server,
+                    request.user == account.user, request.sourceProjectID == request.destinationProjectID
+                else { return false }
+                guard request.names == .init(), request.contents.isEmpty, request.keptRule == nil else { return false }
+                let shown = request.contentRevision
+                let times = shown.compactMap { write -> Int64? in
+                    guard case .milliseconds(let time) = write.value else { return nil }
+                    return time
+                }
+                let now = JSONCoding.milliseconds(Date())
+                guard times.allSatisfy({ abs(now - $0) < 300_000 }) else { return false }
+                let expected = writes(times.first ?? now)
+                return shown.count == expected.count && Set(shown) == Set(expected)
+            }
+        }
+
+        private struct State: Sendable {
+            var announced: Change?
+            var approved: [SharedDisclosureRequest] = []
+            var declined = 0
+        }
+
+        private let state = Mutex(State())
+
+        func announce(_ change: Change) { state.withLock { $0.announced = change } }
+
+        func answer(_ request: SharedDisclosureRequest) -> Bool {
+            state.withLock { current in
+                guard let change = current.announced, change.matches(request) else {
+                    current.declined += 1
+                    return false
+                }
+                current.announced = nil
+                current.approved.append(request)
+                return true
+            }
+        }
+
+        /// The answers since the last call. An announcement nobody asked about is dropped.
+        func take() -> (approved: [SharedDisclosureRequest], declined: Int) {
+            state.withLock { current in
+                let answers = (approved: current.approved, declined: current.declined)
+                current = State()
+                return answers
+            }
+        }
     }
 
     private struct Device {
@@ -365,6 +439,8 @@ struct EncryptedLoopbackTests {
         try await checkSharedUndo(confirmation, owner: owner, member: first)
         try await checkPrivateMove(confirmation, owner: owner, member: first, second: second, rawClient: secondClient)
         try await checkTree(fixture, owner: owner, member: first, second: second)
+        try await checkSections(
+            fixture, questions: confirmation.sections, owner: owner, member: first, second: second)
         try await checkSharing(fixture, owner: owner, member: first, shared: shared, offline: offline)
         if let web = fixture.web {
             try await checkBrowser(web, raw: secondClient, member: first, other: second, file: file)
@@ -1127,6 +1203,284 @@ struct EncryptedLoopbackTests {
         }
         try #require(try await owner.task(id: child.id).parentID == root.id)
         for id in privateIDs { try #require(try await member.database.task(TaskID(id))?.isDeleted == true) }
+    }
+
+    /// The member who changes sections, and the two clients that must see each change: the
+    /// project's owner, an ordinary account, and the member's other encrypted device.
+    private struct SectionRun {
+        typealias Item = SharedDisclosureRequest.SectionChange.Item
+        typealias Kind = SharedDisclosureRequest.SectionChange.Kind
+
+        let questions: SectionQuestions
+        let project: ProjectID
+        let task: TaskItem
+        let ownerID: String
+        let owner: OpenTodoClient
+        let member: Device
+        let second: Device
+        let reader = UUID().uuidString
+        var cursor: Int64 = 0
+
+        /// Announces one change of a section. `writes` gets the time the change is planned at.
+        func expect(
+            _ kind: Kind, _ section: SectionID, title: String, order: [Item] = [], tasks: [Item] = [],
+            writes: @escaping @Sendable (Int64) -> [FieldWrite]
+        ) {
+            let change = SharedDisclosureRequest.SectionChange(
+                kind: kind, sectionID: section, order: order, tasks: tasks)
+            announce(.changeSection(change), title: title, task: TaskID(""), count: tasks.count, writes: writes)
+        }
+
+        /// Announces a new section, after the one at `last` or as the first of the project.
+        func expectCreation(of section: SectionID, name: String, after last: Double?) {
+            let id = section.rawValue
+            let project = project.rawValue
+            expect(.create, section, title: name) { time in
+                let position = last.map { $0 + 1_000 } ?? Double(time)
+                return [
+                    FieldWrite(.section, id, "name", .string(name), previous: nil),
+                    FieldWrite(.section, id, "project_id", .string(project), previous: nil),
+                    FieldWrite(.section, id, "position", .number(position), previous: nil),
+                    FieldWrite(.section, id, "created_at", .milliseconds(time), previous: nil),
+                    FieldWrite(.section, id, "deleted_at", .null, previous: nil),
+                ]
+            }
+        }
+
+        /// Announces that the task leaves `from` for `to`, both sections of its project or none.
+        func expectMove(from: Item?, to: Item?) {
+            var before = task
+            before.sectionID = from.map { SectionID($0.id) }
+            var after = task
+            after.sectionID = to.map { SectionID($0.id) }
+            let writes = [TaskField.projectID, .sectionID, .parentID].map { field in
+                FieldWrite(
+                    .task, task.id.rawValue, field.rawValue, .json(field.value(of: after)),
+                    previous: .json(field.value(of: before)))
+            }
+            let place = SharedDisclosureRequest.Placement(
+                isReorder: false, sectionID: after.sectionID, section: to?.name)
+            announce(.placeTask(place), title: task.title, task: task.id, count: 1) { _ in writes }
+        }
+
+        private func announce(
+            _ operation: SharedDisclosureRequest.Operation, title: String, task: TaskID, count: Int,
+            writes: @escaping @Sendable (Int64) -> [FieldWrite]
+        ) {
+            questions.announce(
+                SectionQuestions.Change(
+                    operation: operation, title: title, task: task, count: count,
+                    account: member.session.intentAccount, owner: ownerID, writes: writes))
+        }
+
+        /// Sends the one change that was just approved as `command`. The owner must receive each
+        /// approved value once, readable, and nothing else from this member.
+        @discardableResult
+        mutating func deliver(
+            _ command: CommandID, sections: [Item], section: Item?
+        ) async throws -> SharedDisclosureRequest {
+            let answers = questions.take()
+            try #require(answers.declined == 0 && answers.approved.map(\.commandID) == [command])
+            let request = answers.approved[0]
+            let approved = try request.contentRevision.map { write in
+                let value = try JSONDecoder().decode(JSONValue.self, from: LocalStructure.value(write.value))
+                return Self.content(write.entity.rawValue, write.id, write.field, value)
+            }
+            let sent = await member.engine.sync()
+            try #require(sent.outcome == .completed && sent.refused.isEmpty)
+            try #require(sent.opsSent == approved.count && sent.opsAcknowledged == approved.count)
+            let changes = try await ownerChanges()
+            try #require(changes.count == approved.count && Set(changes) == Set(approved))
+            try await checkClients(sections, section: section)
+            return request
+        }
+
+        /// Checks that nothing left the device, and that nobody was asked since the last answers.
+        mutating func expectNothingSent(sections: [Item], section: Item?) async throws {
+            let answers = questions.take()
+            try #require(answers.approved.isEmpty && answers.declined == 0)
+            let sent = await member.engine.sync()
+            try #require(sent.outcome == .completed && sent.opsSent == 0)
+            let changes = try await ownerChanges()
+            try #require(changes.isEmpty)
+            try await checkClients(sections, section: section)
+        }
+
+        /// What this member wrote that reached the owner since the last call, from the server's log.
+        mutating func ownerChanges() async throws -> [SyncOp] {
+            var next = cursor
+            var ops: [SyncOp] = []
+            var hasMore = true
+            while hasMore {
+                let page = try await owner.sync(SyncRequest(device: reader, cursor: next, ops: []))
+                try #require(!page.hasMore || page.cursor > next)
+                ops += page.ops
+                next = page.cursor
+                hasMore = page.hasMore
+            }
+            cursor = next
+            let author = member.session.intentAccount.user
+            return ops.filter { $0.actor == author }
+                .map { Self.content($0.entity, $0.entityId, $0.field, $0.value) }
+        }
+
+        /// The sections in their order and the task's place, as the server answers the owner and as
+        /// both encrypted devices store them. Nothing waits, and no approval is left.
+        func checkClients(_ sections: [Item], section: Item?) async throws {
+            let place = section.map { SectionID($0.id) }
+            let served = try await owner.sectionList().items
+                .filter { $0.projectID == project.rawValue && $0.deletedAt == nil }
+            let listed = Self.ordered(served.map { (id: $0.id, name: $0.name ?? "", position: $0.position ?? 0) })
+            try #require(listed == sections)
+            let shown = try await owner.task(id: task.id)
+            try #require(shown.sectionID == place && shown.projectID == project && shown.title == task.title)
+
+            let pulled = await second.engine.sync()
+            try #require(pulled.outcome == .completed && pulled.opsSent == 0)
+            for device in [member, second] {
+                let all = try await device.database.read { try $0.allSections() }
+                let live = all.filter { $0.projectID == project && $0.deletedAt == nil }
+                let stored = Self.ordered(live.map { (id: $0.id.rawValue, name: $0.name, position: $0.position) })
+                try #require(stored == sections)
+                let local = try #require(try await device.database.task(task.id))
+                try #require(local.sectionID == place && local.projectID == project && local.title == task.title)
+                try #require(try await device.database.pendingOps(.all, limit: nil).isEmpty)
+            }
+            try #require(try await member.database.read { try $0.syncMetadata(SharedIntentLedger.key) } == nil)
+        }
+
+        private static func ordered(_ rows: [(id: String, name: String, position: Double)]) -> [Item] {
+            rows.sorted { ($0.position, $0.id) < ($1.position, $1.id) }.map { Item(id: $0.id, name: $0.name) }
+        }
+
+        /// An op without its ID, clock, device, author and place in the log.
+        private static func content(_ entity: String, _ id: String, _ field: String, _ value: JSONValue) -> SyncOp {
+            SyncOp(id: "", entity: entity, entityId: id, field: field, value: value, ts: 0, device: "")
+        }
+    }
+
+    /// Creates, renames, reorders, deletes and restores sections of the shared project, and moves
+    /// the owner's task into a section and out of it. Each change is approved on its own and
+    /// checked on all three clients before the next one. Leaves the project without sections.
+    private func checkSections(
+        _ fixture: Fixture, questions: SectionQuestions, owner: OpenTodoClient, member: Device, second: Device
+    ) async throws {
+        typealias Item = SectionRun.Item
+        let project = ProjectID(fixture.sharedProject)
+        let repository = member.repository
+        try #require(await member.engine.sync().outcome == .completed)
+        let task = try #require(try await member.database.task(TaskID(fixture.sharedTask)))
+        let ownerID = try #require(try await owner.me().user?.id)
+        var run = SectionRun(
+            questions: questions, project: project, task: task, ownerID: ownerID, owner: owner, member: member,
+            second: second)
+        _ = try await run.ownerChanges()
+        try await run.checkClients([], section: nil)
+
+        let kitchenID = SectionID.generate()
+        let hallID = SectionID.generate()
+        let kitchen = Item(id: kitchenID.rawValue, name: "Kitchen")
+        let scullery = Item(id: kitchenID.rawValue, name: "Scullery")
+        let hall = Item(id: hallID.rawValue, name: "Hall")
+        run.expectCreation(of: kitchenID, name: "Kitchen", after: nil)
+        let first = try await repository.perform(
+            StructureCommand(.createSection(kitchenID, projectID: project, name: "Kitchen")))
+        try await run.deliver(first, sections: [kitchen], section: nil)
+
+        let row = try #require(try await member.database.read { try $0.section(kitchenID) })
+        let top = row.position
+        run.expectCreation(of: hallID, name: "Hall", after: top)
+        let creation = try await repository.perform(
+            StructureCommand(.createSection(hallID, projectID: project, name: "Hall")))
+        try await run.deliver(creation, sections: [kitchen, hall], section: nil)
+
+        run.expect(.rename(from: "Kitchen"), kitchenID, title: "Scullery") { _ in
+            [FieldWrite(.section, kitchenID.rawValue, "name", .string("Scullery"), previous: .string("Kitchen"))]
+        }
+        let rename = try await repository.perform(StructureCommand(.renameSection(kitchenID, name: "Scullery")))
+        try await run.deliver(rename, sections: [scullery, hall], section: nil)
+
+        run.expect(.reorder, hallID, title: "Hall", order: [hall, scullery]) { _ in
+            [FieldWrite(.section, hallID.rawValue, "position", .number(top - 1_000), previous: .number(top + 1_000))]
+        }
+        let reorder = try await repository.perform(StructureCommand(.moveSection(hallID, .up)))
+        let sections = [hall, scullery]
+        try await run.deliver(reorder, sections: sections, section: nil)
+
+        // Into the section, out of it, and back in by undoing the last move.
+        let inside = TaskPlacement(projectID: project, sectionID: kitchenID)
+        let outside = TaskPlacement(projectID: project)
+        run.expectMove(from: nil, to: scullery)
+        let entering = try await repository.perform(
+            .move(id: .generate(), taskID: task.id, from: outside, to: inside))
+        try await run.deliver(entering, sections: sections, section: scullery)
+        run.expectMove(from: scullery, to: nil)
+        let leaving = try await repository.perform(
+            .move(id: .generate(), taskID: task.id, from: inside, to: outside))
+        try await run.deliver(leaving, sections: sections, section: nil)
+        run.expectMove(from: nil, to: scullery)
+        let returning = try await repository.undo(leaving)
+        try await run.deliver(returning, sections: sections, section: scullery)
+
+        // The deletion takes the open task out. Its undo and redo each need an approval of their own.
+        let content = [Item(id: task.id.rawValue, name: task.title)]
+        let filed = FieldValue.string(kitchenID.rawValue)
+        run.expect(.delete, kitchenID, title: "Scullery", tasks: content) { time in
+            [
+                FieldWrite(.section, kitchenID.rawValue, "deleted_at", .milliseconds(time), previous: .null),
+                FieldWrite(.task, task.id.rawValue, "section_id", .null, previous: filed),
+            ]
+        }
+        let deletion = try await repository.perform(StructureCommand(.deleteSection(kitchenID)))
+        let deleted = try await run.deliver(deletion, sections: [hall], section: nil)
+        let deletedAt = try #require(deleted.contentRevision.first { $0.field == "deleted_at" }).value
+        run.expect(.restore, kitchenID, title: "Scullery", tasks: content) { _ in
+            [
+                FieldWrite(.task, task.id.rawValue, "section_id", filed, previous: .null),
+                FieldWrite(.section, kitchenID.rawValue, "deleted_at", .null, previous: deletedAt),
+            ]
+        }
+        let restoration = try await repository.undo(deletion)
+        try await run.deliver(restoration, sections: sections, section: scullery)
+        run.expect(.delete, kitchenID, title: "Scullery", tasks: content) { _ in
+            [
+                FieldWrite(.section, kitchenID.rawValue, "deleted_at", deletedAt, previous: .null),
+                FieldWrite(.task, task.id.rawValue, "section_id", .null, previous: filed),
+            ]
+        }
+        let redo = try await repository.undo(restoration)
+        try await run.deliver(redo, sections: [hall], section: nil)
+
+        // An approved rename that is taken back before it is sent never reaches anyone.
+        run.expect(.rename(from: "Hall"), hallID, title: "Attic") { _ in
+            [FieldWrite(.section, hallID.rawValue, "name", .string("Attic"), previous: .string("Hall"))]
+        }
+        let unsent = try await repository.perform(StructureCommand(.renameSection(hallID, name: "Attic")))
+        var answers = questions.take()
+        try #require(answers.declined == 0 && answers.approved.map(\.commandID) == [unsent])
+        _ = try await repository.undo(unsent)
+        try await run.expectNothingSent(sections: [hall], section: nil)
+
+        // That approval does not cover the same rename again, nor any other change.
+        await #expect(throws: SharedDisclosureError.declined) {
+            _ = try await repository.perform(StructureCommand(.renameSection(hallID, name: "Attic")))
+        }
+        await #expect(throws: SharedDisclosureError.declined) {
+            _ = try await repository.perform(
+                .move(
+                    id: .generate(), taskID: task.id, from: outside,
+                    to: TaskPlacement(projectID: project, sectionID: hallID)))
+        }
+        answers = questions.take()
+        try #require(answers.approved.isEmpty && answers.declined == 2)
+        try await run.expectNothingSent(sections: [hall], section: nil)
+
+        // Undoing a creation that was sent deletes the section for everybody.
+        run.expect(.delete, hallID, title: "Hall") { time in
+            [FieldWrite(.section, hallID.rawValue, "deleted_at", .milliseconds(time), previous: .null)]
+        }
+        let removal = try await repository.undo(creation)
+        try await run.deliver(removal, sections: [], section: nil)
     }
 
     private func checkSharing(
