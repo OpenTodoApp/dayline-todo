@@ -109,7 +109,7 @@ struct EncryptedLoopbackTests {
             if request.taskID == undoTask {
                 if request.operation == .deleteTask(notes: "Temporary note")
                     || (request.operation == .createSharedTask(notes: "Temporary note")
-                        && request.sourceProjectID != nil)
+                        && !request.contents.isEmpty)
                 {
                     return request.title == "Temporary" && request.sourceProjectID?.rawValue == destination
                         && request.contentRevision.map(\.field) == ["deleted_at"]
