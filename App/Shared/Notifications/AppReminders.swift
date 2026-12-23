@@ -18,13 +18,16 @@ import UserNotifications
 /// which removes every reminder notification) and reports the scene phase.
 ///
 /// Privacy (issue #81): ``applyPrivacy(_:)`` takes the account session's
-/// ``IntegrationPrivacy``. While it discloses nothing of the open account (locked or
-/// unknown), the account is followed as if none were open: every reminder, team, follow-up
-/// and location notification is removed, the badge shows no count, and no button or tap
-/// changes anything. While it redacts (encrypted and unlocked, no export grant), reminders
-/// still fire but name no task, project or place, whatever Show Task Titles says. A step
-/// down removes what was delivered under the previous policy. ``IntegrationPrivacy/legacy``
-/// (the default) keeps the 1.0 behavior.
+/// ``NotificationPrivacy``, again whenever an encrypted account is unlocked, locked or blocked.
+///
+/// - Unlocked, its reminders, team notifications and count work, but name no task, project,
+///   due date or member, whatever Show Task Titles says.
+/// - Until the unlock, what the last session scheduled stays, since it names nothing. Nothing
+///   new is scheduled, and no button or tap reads or changes anything of the account.
+/// - Once its key stopped working or the server's answer blocks it, everything is removed.
+/// - Location reminders stay off throughout: the system would store the place's coordinates.
+///
+/// A step down from an account without encryption removes what was delivered with its titles.
 @MainActor
 final class AppReminders {
     static let shared = AppReminders()
@@ -56,17 +59,24 @@ final class AppReminders {
     private var isConnected = false
     private var session: AccountSession?
     private var repository: (any Repository)?
-    /// What notifications may show and do (issue #81); the 1.0 behavior until the account
-    /// session connects a policy (`AppIntegrationPrivacy`).
-    private(set) var privacy = IntegrationPrivacy.legacy
+    /// What notifications may show and do (issue #81); everything until the account session
+    /// connects a policy (`AppIntegrationPrivacy`).
+    private(set) var privacy = NotificationPrivacy.unencrypted
+    /// What ``privacy`` gave the followed account; ``NotificationPrivacy/Access/full`` for none.
+    private var granted = NotificationPrivacy.Access.full
     /// The session of the last ``follow(_:session:)``, followed again when ``privacy`` changes.
     private var followedSession: AccountSession?
     /// Whose repository ``repository`` is: the session names the next account before its
     /// repository is followed.
     private var followedAccount: String?
     /// Whether the follow-ups, team and location notifications may name tasks, projects and
-    /// places: off while ``privacy`` redacts, whatever Show Task Titles says.
+    /// places: off for an encrypted account, whatever Show Task Titles says.
     private let titleGate: NotificationTitleGate
+    /// The encrypted account's team signals while the server has not said yet whether it is
+    /// unlocked: the exchange that says so already brings some.
+    private var heldTeam: TeamNotificationAccount?
+    /// The repository ``team`` follows or ``heldTeam`` listens to.
+    private var teamRepository: ObjectIdentifier?
 
     private init() {
         let center = Self.notificationCenter()
@@ -83,7 +93,8 @@ final class AppReminders {
             center: center, serialized: { await coordinator.serialized($0) },
             reschedule: { await coordinator.rescheduleNow(reconcileSince: .now) },
             followUps: UserNotificationFollowUpPoster(),
-            showsTitles: { settings.preferences.showsTitles && titleGate.showsTitles })
+            showsTitles: { settings.preferences.showsTitles && titleGate.showsTitles },
+            protectsContent: { !titleGate.showsTitles })
         self.responses = responses
         let teamStore = UserDefaultsTeamNotificationStore()
         let inbox = NotificationInbox()
@@ -199,70 +210,118 @@ final class AppReminders {
     /// on the new account only. An account that stays signed in gets its snoozes back when it
     /// opens again, also after a restart of the app.
     func follow(_ repository: (any Repository)?, session: AccountSession?) {
+        let previous = granted
         self.repository = repository
         followedSession = session
         followedAccount = repository == nil ? nil : session?.account?.id.rawValue
         // Issue #81: what the policy allows for the open account. Without a repository there
         // is nothing to show either way.
-        let disclosure: IntegrationPrivacy.Disclosure =
-            repository == nil ? .full : privacy.disclosure(for: session?.account?.id.rawValue)
-        titleGate.showsTitles = disclosure == .full
-        coordinator.setHidesTitles(disclosure != .full)
-        // The repository the notifications may follow: none while nothing may be disclosed.
-        let notified = disclosure == .none ? nil : repository
+        granted = repository == nil ? .full : privacy.access(for: session?.account?.id)
+        titleGate.showsTitles = granted == .full
+        // An encrypted account's own notifications name nothing, so they stay while it is
+        // followed, locked or not. The coordinator removes all others.
+        let kept = granted == .full || granted == .withheld ? nil : session?.account?.id
+        coordinator.setHidesTitles(granted != .full, keepingContentFreeOf: kept)
+        // The repository the notifications may read: none before the unlock.
+        let notified = granted >= .contentFree ? repository : nil
         coordinator.follow(
             notified.map { RepositoryReminderSource(repository: $0) },
             account: notified == nil ? nil : session?.account?.id,
             // Issue #60: a switch keeps the snoozes of the account that closes, in its own
             // data folder. None without a live account's folder (fixture data).
             holdingSnoozesOf: ReminderCoordinator.snoozeHolders(
-                in: session, disclosesOpenAccount: disclosure == .full),
-            heldIn: HeldSnoozeFiles(session: session))
-        responses.follow(session: notified == nil ? nil : session)
+                in: session, disclosesOpenAccount: granted == .full),
+            heldIn: HeldSnoozeFiles(session: session), keepingContentFreeOf: kept)
+        followResponses(session)
         // Before the team notifications, which write into it. Its file goes with the
         // account's data folder at sign-out. In the app only, so not withheld.
         inbox.follow(
             repository == nil ? nil : session?.account?.id,
             store: session?.dataFolder.map { FileNotificationInboxStore(url: $0.notificationInbox) })
-        // Team notifications come only from a live account's sync runs, and only once the
-        // server has reported the account's ID ("never for your own changes").
-        team.follow(
-            notified.flatMap { repository in
-                TeamNotificationAccount.live(
-                    repository, account: session?.account?.id, serverID: session?.account?.account.userID)
-            })
-        // The account's own repository: every workspace counts (issue #308).
-        badge.follow(notified)
+        followTeam(repository, session: session, after: previous)
+        // The account's own repository: every workspace counts (issue #308). Until the server
+        // has answered, the icon keeps an encrypted account's number.
+        if granted == .waiting { badge.pause() } else { badge.follow(notified) }
         #if os(iOS)
-        if repository != nil, notified == nil {
-            // Withheld: the circles and their notifications go; they come back with the policy.
+        // The system keeps the circles it watches, coordinates included, in its own storage, so
+        // an encrypted account has none, unlocked or not (issue #81).
+        if repository != nil, granted != .full {
             location.follow(nil)
         } else {
-            followLocation(notified)
+            followLocation(repository)
         }
         #endif
     }
 
-    /// The account session's privacy policy for notifications (issue #81). A change of what
-    /// it allows for the open account follows the account again; a step down first removes
-    /// the team, follow-up and location notifications delivered under the previous policy
-    /// (the reminders' own are removed by ``ReminderCoordinator``).
-    func applyPrivacy(_ privacy: IntegrationPrivacy) {
-        let account = followedAccount
-        let previous = self.privacy.disclosure(for: account)
+    /// Taps and buttons act on the open account. Before its unlock nothing of an encrypted one
+    /// is read or written; while the server has not answered yet, they wait for it.
+    private func followResponses(_ session: AccountSession?) {
+        switch (granted, session?.account?.id) {
+        case (.waiting, let account?): responses.followLocked(account, isDecided: false)
+        case (.locked, let account?): responses.followLocked(account, isDecided: true)
+        case (.full, _), (.contentFree, _): responses.follow(session: repository == nil ? nil : session)
+        case (.withheld, _), (.waiting, nil), (.locked, nil): responses.follow(session: nil)
+        }
+    }
+
+    /// Team notifications come only from a live account's sync runs, and only once the server
+    /// has reported the account's ID ("never for your own changes").
+    /// - Parameter previous: What the policy allowed before. An encrypted account that closes
+    ///   without having been unlocked still has the last session's notifications.
+    private func followTeam(
+        _ repository: (any Repository)?, session: AccountSession?, after previous: NotificationPrivacy.Access
+    ) {
+        let id = repository.map { ObjectIdentifier($0 as AnyObject) }
+        // One that follows this repository already keeps the signals it has not handled yet.
+        let isFollowing = id != nil && id == teamRepository && team.account?.protectsContent == (granted != .full)
+        let held = id == teamRepository ? heldTeam : nil
+        heldTeam = nil
+        teamRepository = id
+        func account() -> TeamNotificationAccount? {
+            repository.flatMap { repository in
+                TeamNotificationAccount.live(
+                    repository, account: session?.account?.id, serverID: session?.account?.account.userID,
+                    protectsContent: granted != .full)
+            }
+        }
+        switch granted {
+        case .full where repository == nil && previous != .full:
+            team.removeAll()
+        case .full, .contentFree:
+            if !isFollowing { team.follow(held ?? account()) }
+        case .waiting:
+            guard !isFollowing else { return }
+            team.follow(nil)
+            heldTeam = held ?? account()
+        case .locked:
+            team.follow(nil)
+        case .withheld:
+            team.removeAll()
+        }
+    }
+
+    /// The account session's policy for notifications (issue #81). A change of what it allows
+    /// for the open account follows the account again. From an account without encryption, that
+    /// first removes the team, follow-up and location notifications, which may name tasks (the
+    /// reminders' own are removed by ``ReminderCoordinator``).
+    func applyPrivacy(_ privacy: NotificationPrivacy) {
         self.privacy = privacy
-        let next = privacy.disclosure(for: account)
-        guard let repository, previous != next else { return }
-        if next < previous {
+        guard let repository else { return }
+        // A switch or a sign-out is under way: this repository is not the session's account's,
+        // and must not be followed under its name or its policy. Without encryption on either
+        // side, the next account's opening replaces it.
+        guard let followedAccount, followedSession?.account?.id.rawValue == followedAccount else {
+            if granted != .full || privacy != .unencrypted { follow(nil, session: followedSession) }
+            return
+        }
+        guard privacy.access(for: followedSession?.account?.id) != granted else { return }
+        if granted == .full {
             team.follow(nil)
             responses.follow(session: nil)
             #if os(iOS)
             location.follow(nil)
             #endif
         }
-        // A switch is under way: this repository is not the session's account's, and must not
-        // be followed under its name. The next account is followed under the new policy.
-        guard followedSession?.account?.id.rawValue == followedAccount else { return }
         follow(repository, session: followedSession)
     }
 

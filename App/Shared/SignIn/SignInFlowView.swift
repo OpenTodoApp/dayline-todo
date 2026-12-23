@@ -635,9 +635,10 @@ struct SignInDoneStep: View {
                     Text(
                         "Unlock your encryption on this device with your passphrase or recovery key; it never leaves the device. Personal tasks stay end-to-end encrypted. Tasks in shared projects aren’t end-to-end encrypted.",
                         tableName: "SignIn")
-                    // Withheld for the whole session, also once unlocked (`AppIntegrationPrivacy`).
+                    // The integrations are withheld for the whole session, also once unlocked; the
+                    // notifications follow the unlock without content (`AppIntegrationPrivacy`).
                     Text(
-                        "Even after you unlock this account, widgets, Share, Spotlight, Siri, Shortcuts and Apple Watch can’t show, add or change its tasks. Dayline sends no reminders or other notifications for it. Address search is unavailable. Drafts are kept in memory only and are lost when Dayline quits.",
+                        "Even after you unlock this account, widgets, Share, Spotlight, Siri, Shortcuts and Apple Watch can’t show, add or change its tasks. Its notifications never name a task, and location reminders stay off. Address search is unavailable. Drafts are kept in memory only and are lost when Dayline quits.",
                         tableName: "SignIn")
                 }
                 .accessibilityIdentifier("signIn.encryptionNotice")

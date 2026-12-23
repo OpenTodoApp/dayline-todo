@@ -188,6 +188,9 @@ extension BackgroundRefreshSteps {
             reschedule: { @MainActor in
                 guard session.account?.id == accountID, opened.isCurrent, !Task.isCancelled
                 else { return }
+                // The run may have found an encrypted account locked or unlocked: what follows
+                // it has to know before the notifications and the count are written.
+                session.updateEncryptedSessionStatus()
                 await reminders.rescheduleNow(reconcileSince: started)
                 guard !Task.isCancelled else { return }
                 if let locationReminders { await locationReminders.repick().value }

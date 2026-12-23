@@ -72,7 +72,12 @@ public struct ReminderScheduler: Sendable {
 
     /// Removes every pending and delivered reminder notification, snoozed ones included
     /// (reminders turned off, sign-out, another account).
-    public func removeAll() async {
-        await center.removeAllReminders()
+    /// - Parameter account: Its notifications that hold nothing of a task stay.
+    public func removeAll(exceptContentFreeOf account: AccountID? = nil) async {
+        if let account {
+            await center.removeReminders(unless: { $0.isContentFree(of: account) })
+        } else {
+            await center.removeAllReminders()
+        }
     }
 }

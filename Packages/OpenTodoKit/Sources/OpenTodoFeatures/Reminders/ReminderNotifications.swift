@@ -170,6 +170,24 @@ public struct ReminderNotificationRequest: Hashable, Sendable {
             isTimeSensitive: userInfo[UserInfoKey.timeSensitive] as? String == "1")
     }
 
+    // MARK: - Without content
+
+    /// The same reminder with nothing of the task in it (issue #81): the system stores the
+    /// title, the project and the due date with the notification. The second line then shows
+    /// the reminder's own time (``ReminderNotificationBody``).
+    public func withoutContent() -> ReminderNotificationRequest {
+        var request = self
+        request.title = nil
+        request.project = nil
+        request.due = nil
+        return request
+    }
+
+    /// Whether this is a notification of `account` that holds nothing of the task.
+    public func isContentFree(of account: AccountID) -> Bool {
+        accountID == account && self == withoutContent()
+    }
+
     /// Older notifications without an owner must never match by task ID alone.
     public var taskRef: TaskRef? {
         accountID.map { TaskRef(taskID, owner: .account($0)) }
@@ -224,6 +242,9 @@ public protocol ReminderNotificationCenter: Sendable {
     /// Removes every pending and delivered reminder notification of this client, snoozed
     /// ones (issue #336) included.
     func removeAllReminders() async
+    /// The same, but those made from a request that `stays` accepts are left alone, pending and
+    /// delivered (issue #81). One that cannot be read goes.
+    func removeReminders(unless stays: @Sendable (ReminderNotificationRequest) -> Bool) async
     /// Removes the delivered reminder notifications of `task`, snoozed ones included (it
     /// was completed from one of them, issue #27).
     func removeDelivered(of task: TaskRef) async
@@ -249,6 +270,11 @@ extension ReminderNotificationCenter {
         reminders: [PendingReminderNotification], snoozes: [SnoozedReminderRequest]
     ) {
         (await pendingReminders(), await pendingSnoozes())
+    }
+
+    /// Without its own way to tell them apart, a centre keeps none.
+    public func removeReminders(unless stays: @Sendable (ReminderNotificationRequest) -> Bool) async {
+        await removeAllReminders()
     }
 }
 

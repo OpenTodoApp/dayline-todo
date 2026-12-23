@@ -13,7 +13,8 @@ import UserNotifications
 /// v1.15.0), which is always so here; an end-to-end encrypted title never appears. Like a
 /// reminder, a team notification follows Show task titles (Settings › Notifications): with
 /// it off, the text is "A shared task", without the title or a comment's words (December
-/// 2026 audit). Who made the change still shows.
+/// 2026 audit). Who made the change still shows, except for an encrypted account, whose
+/// requests carry nothing but the kind of change (issue #81).
 struct UserNotificationTeamPoster: TeamNotificationPoster, @unchecked Sendable {
     // UNUserNotificationCenter is thread-safe; it is not marked Sendable.
     private let center: UNUserNotificationCenter

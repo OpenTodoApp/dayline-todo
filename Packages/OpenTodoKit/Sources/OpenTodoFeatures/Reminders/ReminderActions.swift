@@ -171,6 +171,10 @@ public enum ReminderResponseOutcome: Hashable, Sendable {
         /// not be opened, or the account list could not be read before the first unlock
         /// after a restart (finding B-4). Nothing was touched.
         case accountUnavailable
+        /// The notification's account is encrypted and not unlocked since the app started (issue
+        /// #81): nothing of it was read or written. Open shows the task after the unlock, and
+        /// Complete leaves a follow-up (``ReminderFollowUpRequest/Reason/accountLocked``).
+        case accountLocked
         /// The notification belongs to another account than the open one, or names none
         /// (a build before issue #27): nothing of the open account is touched.
         case otherAccount
@@ -312,6 +316,11 @@ public final class ReminderTaskRouter {
 ///   unlock after a restart, when the account list cannot be read. The button then does
 ///   nothing (``ReminderResponseOutcome/Ignored/accountUnavailable``) instead of waiting
 ///   until the system ends the app.
+/// - **Encrypted account** (issue #81): while ``followLocked(_:isDecided:)`` names it, nothing
+///   of it is read or written. Open remembers the task until the unlock. A snooze only moves
+///   the notification, which the first plan after the unlock checks. Complete says in a
+///   follow-up that the account has to be unlocked. Once it is unlocked, Complete writes only
+///   what needs no question in a window (``ProtectedReminders``).
 @MainActor
 public final class ReminderResponseHandler {
     /// How long a response waits for the app to say which account is open (finding B-4).
@@ -326,6 +335,12 @@ public final class ReminderResponseHandler {
     private var repository: (any Repository)?
     private var sync: (@MainActor () async -> Void)?
     private var hasFollowed = false
+    /// The open encrypted account that is not unlocked (``followLocked(_:isDecided:)``).
+    private var lockedAccount: AccountID?
+    /// The app has said which account is open, and whether it is unlocked.
+    private var isAccountKnown = false
+    /// The task to show once ``lockedAccount`` is unlocked: the last one asked for.
+    private var opensAfterUnlock: TaskRef?
     /// Counts the changes of ``account``: an account closed and opened again is another
     /// opening, with another repository.
     private var opening = 0
@@ -337,6 +352,7 @@ public final class ReminderResponseHandler {
     private let reschedule: @MainActor () async -> Void
     private let followUps: (any ReminderFollowUpPoster)?
     private let showsTitles: @MainActor () -> Bool
+    private let protectsContent: @MainActor () -> Bool
     private let now: @Sendable () -> Date
     private let calendars: CalendarProvider
     private let sleep: @Sendable (Duration) async throws -> Void
@@ -352,6 +368,8 @@ public final class ReminderResponseHandler {
     ///   - followUps: Shows a follow-up when Complete wrote nothing (issue #239); `nil`
     ///     shows none.
     ///   - showsTitles: Whether follow-ups may show the task's title (Show task titles).
+    ///   - protectsContent: Whether the open account is encrypted (issue #81): nothing of its
+    ///     tasks goes into a notification, and Complete asks nothing.
     ///   - now: The completion time, and the time a snooze counts from.
     ///   - calendar: Pins one calendar (tests); `nil` follows `calendars`.
     ///   - calendars: The calendar of Tomorrow Morning (issue #336), read when a button is
@@ -364,6 +382,7 @@ public final class ReminderResponseHandler {
         reschedule: @escaping @MainActor () async -> Void = {},
         followUps: (any ReminderFollowUpPoster)? = nil,
         showsTitles: @escaping @MainActor () -> Bool = { false },
+        protectsContent: @escaping @MainActor () -> Bool = { false },
         now: @escaping @Sendable () -> Date = { Date() },
         calendar: Calendar? = nil,
         calendars: CalendarProvider = .system,
@@ -375,6 +394,7 @@ public final class ReminderResponseHandler {
         self.reschedule = reschedule
         self.followUps = followUps
         self.showsTitles = showsTitles
+        self.protectsContent = protectsContent
         self.now = now
         self.calendars = calendar.map { .fixed($0) } ?? calendars
         self.sleep = sleep
@@ -396,21 +416,45 @@ public final class ReminderResponseHandler {
             snoozeLookups = []
             for lookup in lookups { lookup.answer.resume(returning: .closed) }
             router.clear()
-            if hasFollowed, let followUps {
-                let previous = followUpRemoval
-                followUpRemoval = Task {
-                    await previous?.value
-                    await followUps.removeAllFollowUps()
-                }
-            }
         }
+        // An unlock keeps what was posted for the account while it was locked.
+        if hasFollowed || lockedAccount != nil, account != self.account ?? lockedAccount { removeFollowUps() }
         self.account = account
         self.repository = account == nil ? nil : repository
         self.sync = account == nil ? nil : sync
+        lockedAccount = nil
         hasFollowed = true
+        if let task = opensAfterUnlock, let account, task.owner == .account(account) { router.open(task) }
+        opensAfterUnlock = nil
+        accountBecameKnown()
+    }
+
+    /// The open account is encrypted and not unlocked (issue #81): its notifications stay, but
+    /// nothing of it may be read or written until ``follow(_:account:sync:)`` names it. Another
+    /// account that was open before is closed.
+    /// - Parameter isDecided: `false` while the server has not said yet whether it is unlocked;
+    ///   a response then waits for the answer, at most ``accountWait``.
+    public func followLocked(_ account: AccountID, isDecided: Bool) {
+        if self.account != nil || lockedAccount.map({ $0 != account }) ?? false { follow(nil, account: nil) }
+        lockedAccount = account
+        isAccountKnown = false
+        if isDecided { accountBecameKnown() }
+    }
+
+    private func accountBecameKnown() {
+        isAccountKnown = true
         let waiting = waitingForAccount.values
         waitingForAccount = [:]
         for continuation in waiting { continuation.resume() }
+    }
+
+    private func removeFollowUps() {
+        guard let followUps else { return }
+        let previous = followUpRemoval
+        followUpRemoval = Task {
+            await previous?.value
+            await followUps.removeAllFollowUps()
+        }
     }
 
     /// Acts on `response`, of a reminder notification or of a snoozed one
@@ -420,14 +464,21 @@ public final class ReminderResponseHandler {
         guard
             ReminderNotificationRequest.isReminderIdentifier(response.identifier)
                 || SnoozedReminderRequest.isSnoozeIdentifier(response.identifier),
-            let request = response.request
+            var request = response.request
         else { return .ignored(.notReminder) }
         // As of the button. A wait for the account or a slow read must not move the snooze: past
         // midnight, Tomorrow Morning would be a day late.
         let snoozedUntil = response.action.snooze?.fireDate(after: now(), calendar: calendar)
-        guard await accountIsKnown() else { return .ignored(.accountUnavailable) }
+        let isKnown = await accountIsKnown()
+        if let lockedAccount {
+            guard request.accountID == lockedAccount else { return .ignored(.otherAccount) }
+            return await handleLocked(response.action, of: request, account: lockedAccount, snoozedUntil: snoozedUntil)
+        }
+        guard isKnown else { return .ignored(.accountUnavailable) }
         guard let account, let repository else { return .ignored(.signedOut) }
         guard request.accountID == account else { return .ignored(.otherAccount) }
+        // Nothing an older notification still carries goes into a new one.
+        if protectsContent() { request = request.withoutContent() }
         switch response.action {
         case .open:
             let ref = TaskRef(request.taskID, owner: .account(account))
@@ -446,6 +497,38 @@ public final class ReminderResponseHandler {
         case .moveToTomorrow:
             return await askToMove(request, of: account, in: repository)
         }
+    }
+
+    /// A button of `account` while it is not unlocked: nothing of it is read or written.
+    private func handleLocked(
+        _ action: ReminderNotificationAction, of request: ReminderNotificationRequest, account: AccountID,
+        snoozedUntil: Date?
+    ) async -> ReminderResponseOutcome {
+        switch action {
+        case .open, .moveToTomorrow:
+            // The move fits only a task that can be read, so it opens the task instead.
+            opensAfterUnlock = TaskRef(request.taskID, owner: .account(account))
+        case .complete:
+            await postFollowUp(
+                ReminderFollowUpRequest(
+                    reason: .accountLocked, taskID: request.taskID, title: nil, accountID: account),
+                for: account)
+        case .snoozeTenMinutes, .snoozeOneHour, .snoozeTomorrowMorning:
+            guard let snoozedUntil else { return .ignored(.notReminder) }
+            // Whether the reminder is still right is checked after the unlock (``SnoozeCheck``).
+            let snooze = SnoozedReminderRequest(reminder: request.withoutContent(), fireAt: snoozedUntil)
+            await serialized { [self] coordinator in
+                guard (self.account ?? lockedAccount) == account,
+                    coordinator?.settings.preferences.isEnabled ?? true
+                else { return }
+                await makeRoom(for: snooze)
+                await center.addSnooze(snooze)
+            }
+            // Unlocked meanwhile: its plan may have been made without the snooze.
+            await reschedule()
+            return .snoozed(request.taskID, until: snoozedUntil)
+        }
+        return .ignored(.accountLocked)
     }
 
     /// The user confirmed `review` in a window of `owner` (issue #44). The task is read again,
@@ -497,11 +580,7 @@ public final class ReminderResponseHandler {
         guard ReminderFollowUpRequest.isFollowUpIdentifier(identifier), let target else {
             return .ignored(.notReminder)
         }
-        guard await accountIsKnown() else { return .ignored(.accountUnavailable) }
-        guard let account, repository != nil else { return .ignored(.signedOut) }
-        guard target.accountID == account else { return .ignored(.otherAccount) }
-        router.open(TaskRef(target.taskID, owner: .account(account)))
-        return .opened(target.taskID)
+        return await openTask(target.taskID, of: target.accountID)
     }
 
     /// Shows `followUp` (when there is one) while `account` is still open. Used for Done on
@@ -510,7 +589,9 @@ public final class ReminderResponseHandler {
     public func postFollowUp(_ followUp: ReminderFollowUpRequest?, for account: AccountID? = nil) async {
         guard let followUp, let followUps else { return }
         await followUpRemoval?.value
-        guard let owner = self.account, followUp.accountID == owner, account == nil || account == owner else { return }
+        guard let owner = self.account ?? lockedAccount, followUp.accountID == owner,
+            account == nil || account == owner
+        else { return }
         await followUps.post(followUp)
     }
 
@@ -522,11 +603,7 @@ public final class ReminderResponseHandler {
         guard LocationNotificationRequest.isLocationIdentifier(identifier), let taskID else {
             return .ignored(.notReminder)
         }
-        guard await accountIsKnown() else { return .ignored(.accountUnavailable) }
-        guard let account, repository != nil else { return .ignored(.signedOut) }
-        guard account == accountID else { return .ignored(.otherAccount) }
-        router.open(TaskRef(taskID, owner: .account(account)))
-        return .opened(taskID)
+        return await openTask(taskID, of: accountID)
     }
 
     /// A tap on a team notification (issue #159, ``TeamNotificationRequest``): opens its
@@ -536,20 +613,31 @@ public final class ReminderResponseHandler {
         identifier: String, taskID: TaskID?, accountID: AccountID?
     ) async -> ReminderResponseOutcome {
         guard TeamNotificationRequest.isTeamIdentifier(identifier), let taskID else { return .ignored(.notReminder) }
-        guard await accountIsKnown() else { return .ignored(.accountUnavailable) }
-        guard let account, repository != nil else { return .ignored(.signedOut) }
-        guard accountID == account else { return .ignored(.otherAccount) }
-        router.open(TaskRef(taskID, owner: .account(account)))
-        return .opened(taskID)
+        return await openTask(taskID, of: accountID)
     }
 
     // MARK: - Private
+
+    /// Shows `taskID` while `owner` is the open account, or once it is unlocked.
+    private func openTask(_ taskID: TaskID, of owner: AccountID?) async -> ReminderResponseOutcome {
+        let isKnown = await accountIsKnown()
+        if let lockedAccount {
+            guard owner == lockedAccount else { return .ignored(.otherAccount) }
+            opensAfterUnlock = TaskRef(taskID, owner: .account(lockedAccount))
+            return .ignored(.accountLocked)
+        }
+        guard isKnown else { return .ignored(.accountUnavailable) }
+        guard let account, repository != nil else { return .ignored(.signedOut) }
+        guard owner == account else { return .ignored(.otherAccount) }
+        router.open(TaskRef(taskID, owner: .account(account)))
+        return .opened(taskID)
+    }
 
     /// Waits until the app has said which account is open (``follow(_:account:sync:)``), at
     /// most ``accountWait``; `false` when it did not say in time. Each wait is resumed once:
     /// by `follow`, or by its timer, whichever comes first takes it out of the list.
     private func accountIsKnown() async -> Bool {
-        guard !hasFollowed else { return true }
+        guard !isAccountKnown else { return true }
         let id = UUID()
         let sleep = sleep
         // The sleep itself runs off the main actor (a nonisolated closure); only ending the
@@ -564,7 +652,7 @@ public final class ReminderResponseHandler {
             waitingForAccount[id] = continuation
         }
         timer.cancel()
-        return hasFollowed
+        return isAccountKnown
     }
 
     private func stopWaiting(_ id: UUID) {
@@ -599,8 +687,23 @@ public final class ReminderResponseHandler {
             }
         }
         let date = now()
-        guard let commands = try? await SubtreeCompletion.commands(completing: task, at: date, repository: repository)
+        guard var commands = try? await SubtreeCompletion.commands(completing: task, at: date, repository: repository)
         else { return .ignored(.notStored) }
+        if protectsContent() {
+            // The notification's buttons were chosen when it was scheduled, and the subtasks have
+            // projects of their own. One that would ask in a window stays open, as one that fails.
+            let rules = await ProtectedReminders.current(of: repository)
+            guard let projects = try? await repository.currentProjects() else { return .ignored(.notStored) }
+            let known = Dictionary(projects.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            var allowed: [Command] = []
+            for command in commands {
+                var stored: TaskItem? = task
+                if command.taskID != taskID { stored = try? await repository.currentTask(command.taskID) }
+                if let stored, rules.completes(stored, projects: known) { allowed.append(command) }
+            }
+            guard allowed.first?.taskID == taskID else { return .ignored(.cannotComplete) }
+            commands = allowed
+        }
         // Closed (or another account opened) while the task was read: nothing is written.
         guard current == opening else { return .ignored(.otherAccount) }
         // The task first; when it is not stored, none of its subtasks is completed (the

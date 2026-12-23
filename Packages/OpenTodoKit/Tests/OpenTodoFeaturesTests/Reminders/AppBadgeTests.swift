@@ -125,6 +125,30 @@ struct AppBadgeTests {
         #expect(await eventually { system.counts.last == 0 })
     }
 
+    /// Issue #81: at every start the server has not said yet whether an encrypted account is
+    /// unlocked.
+    @Test("Paused, the icon keeps its number until the account is known; turned off, it goes")
+    func paused() async {
+        let (model, system, _) = make()
+        model.pause()
+        await model.updateNow()
+        #expect(await staysTrue { system.counts.isEmpty })
+        model.follow(repository())
+        #expect(await eventually { system.counts.last == 5 })
+
+        model.pause()
+        await model.updateNow()
+        #expect(await staysTrue { system.counts.last == 5 })
+        model.follow(nil)
+        #expect(await eventually { system.counts.last == 0 })
+
+        model.follow(repository())
+        #expect(await eventually { system.counts.last == 5 })
+        model.pause()
+        await model.setShowsCount(false)
+        #expect(await eventually { system.counts.last == 0 })
+    }
+
     @Test("Off: no badge, and turning it off never asks")
     func off() async {
         let (model, system, store) = make(permission: .notAsked)

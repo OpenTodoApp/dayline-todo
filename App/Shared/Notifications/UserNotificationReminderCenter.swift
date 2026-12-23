@@ -75,13 +75,24 @@ struct UserNotificationReminderCenter: ReminderNotificationCenter, @unchecked Se
         center.removePendingNotificationRequests(withIdentifiers: identifiers)
     }
 
-    func removeAllReminders() async {
-        let pending = await center.pendingNotificationRequests().map(\.identifier)
-            .filter(Self.isReminderOrSnooze)
-        let delivered = await center.deliveredNotifications().map(\.request.identifier)
-            .filter(Self.isReminderOrSnooze)
+    func removeAllReminders() async { await removeReminders(unless: { _ in false }) }
+
+    func removeReminders(unless stays: @Sendable (ReminderNotificationRequest) -> Bool) async {
+        let pending = Self.removable(await center.pendingNotificationRequests(), unless: stays)
+        let delivered = Self.removable(await center.deliveredNotifications().map(\.request), unless: stays)
         center.removePendingNotificationRequests(withIdentifiers: pending)
         center.removeDeliveredNotifications(withIdentifiers: delivered)
+    }
+
+    /// The identifiers of the reminders and snoozes among `requests` that do not stay. The user
+    /// info says what a notification shows: both are written from the same request.
+    static func removable(
+        _ requests: [UNNotificationRequest], unless stays: (ReminderNotificationRequest) -> Bool
+    ) -> [String] {
+        requests.filter { request in
+            isReminderOrSnooze(request.identifier)
+                && !(ReminderNotificationRequest(userInfo: request.content.userInfo).map(stays) ?? false)
+        }.map(\.identifier)
     }
 
     func removeDelivered(of task: TaskRef) async {
@@ -273,6 +284,8 @@ struct UserNotificationFollowUpPoster: ReminderFollowUpPoster, @unchecked Sendab
             String(
                 localized: "Completing a repeating task needs a connection to your server. Open Dayline to try again.",
                 table: "Reminders")
+        case .accountLocked:
+            String(localized: "Unlock your account in Dayline, then complete the task there.", table: "Reminders")
         case .occurrenceMoved:
             String(
                 localized:

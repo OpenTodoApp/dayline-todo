@@ -25,7 +25,7 @@ Jeśli Twoje konto używa szyfrowania end-to-end, Dayline pokazuje zadania dopie
 - Dayline rozpoznaje zaszyfrowane konto podczas logowania. W każdej nowej sesji odblokowujesz je na tym urządzeniu frazą hasła lub kluczem odzyskiwania z aplikacji internetowej OpenTodo.
 - Osobiste tytuły, notatki i nazwy są szyfrowane na urządzeniu przed synchronizacją.
 - Wspólne projekty pozostają zwykłym tekstem. Dayline pyta, zanim osobiste treści trafią do wspólnego projektu, i wstrzymuje zmiany, których nie może bezpiecznie wysłać.
-- Widżety, udostępnianie, Spotlight, Siri, Apple Watch i powiadomienia nie pokazują treści z zaszyfrowanego konta, nawet po odblokowaniu. Rozpoznawanie szybkiego dodawania na serwerze i wyszukiwanie adresów są wyłączone. Nie przychodzą też przypomnienia, a Szybki wpis na Macu jest niedostępny.
+- Widżety, udostępnianie, Spotlight, Siri, Apple Watch i powiadomienia nie pokazują treści z zaszyfrowanego konta, nawet po odblokowaniu. Rozpoznawanie szybkiego dodawania na serwerze i wyszukiwanie adresów są wyłączone. Nie przychodzą też przypomnienia w danym miejscu, a Szybki wpis na Macu jest niedostępny.
 - Po odblokowaniu konta wyszukiwanie w Dayline znajduje także zaszyfrowane tytuły i notatki. Nowe szkice szybkiego dodawania pozostają tylko w pamięci i zostają utracone po zakończeniu sesji.
 - Włączanie szyfrowania, przenoszenie do niego istniejących zadań oraz zmiana frazy hasła lub klucza odzyskiwania pozostają w aplikacji internetowej.
 

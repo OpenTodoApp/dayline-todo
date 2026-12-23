@@ -250,7 +250,7 @@ struct TeamNotificationCoordinatorTests {
 
     private func account(
         _ signals: AsyncStream<[TeamSignal]>, id: AccountID = local, comments: [TaskComment] = [],
-        team: Team = .none
+        team: Team = .none, protectsContent: Bool = false
     ) -> TeamNotificationAccount {
         TeamNotificationAccount(
             id: id, serverID: Self.me, signals: signals,
@@ -265,7 +265,36 @@ struct TeamNotificationCoordinatorTests {
                     continuation.yield(team)
                     continuation.finish()
                 }
-            })
+            }, protectsContent: protectsContent)
+    }
+
+    /// Issue #81: the system stores a notification, so it holds nothing that was decrypted.
+    @Test("An encrypted account's notifications name no task and no member and quote no comment")
+    func protectedContent() async {
+        let (coordinator, poster, _) = makeCoordinator(
+            TeamNotificationPreferences(assignedToMe: true, completedOrReopened: true, comments: true))
+        let team = Team(
+            me: UserID(Self.me),
+            memberships: [
+                ProjectMembership(
+                    projectID: "p", role: .editor, members: [ProjectMember(id: "account-other", name: "Alex")])
+            ])
+        let comment = TaskComment(id: "c1", taskID: "t2", authorID: "account-other", body: "Can you check?")
+        coordinator.follow(
+            account(AsyncStream { $0.finish() }, comments: [comment], team: team, protectsContent: true))
+        let at = Self.now.addingTimeInterval(-30)
+        coordinator.receive(
+            [
+                TeamSignal(
+                    change: .assigned(to: Self.me), taskID: "t1", actor: "account-other", at: at, taskTitle: "Trip"),
+                TeamSignal(
+                    change: .commented("c1"), taskID: "t2", actor: "account-other", at: at, assigneeID: Self.me,
+                    taskTitle: "Budget"),
+            ], for: Self.local)
+        await coordinator.settle()
+        #expect(poster.all.map(\.kind) == [.assigned, .commented])
+        #expect(poster.all.map(\.taskID) == ["t1", "t2"], "A tap still finds the task")
+        #expect(poster.all.allSatisfy { $0.title == nil && $0.excerpt == nil && $0.actorName == nil })
     }
 
     @Test("Each exchange's changes become notifications, with a comment's excerpt and the limit across exchanges")

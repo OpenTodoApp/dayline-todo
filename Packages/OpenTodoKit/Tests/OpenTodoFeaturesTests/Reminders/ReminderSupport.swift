@@ -42,6 +42,8 @@ final class FakeNotificationCenter: ReminderNotificationCenter {
         var snoozes: [String: SnoozedReminderRequest] = [:]
         /// Delivered notifications by identifier, with their task when known.
         var delivered: [String: TaskRef?] = [:]
+        /// What the delivered ones were made from, when known.
+        var deliveredRequests: [String: ReminderNotificationRequest] = [:]
         var calls: [String] = []
         var authorization: ReminderAuthorization = .authorized
         var answer = true
@@ -85,6 +87,7 @@ final class FakeNotificationCenter: ReminderNotificationCenter {
         state.withLock { state in
             state.pending[request.identifier] = nil
             state.delivered[request.identifier] = .some(request.taskRef)
+            state.deliveredRequests[request.identifier] = request
         }
     }
 
@@ -100,6 +103,7 @@ final class FakeNotificationCenter: ReminderNotificationCenter {
         state.withLock { state in
             state.snoozes[snooze.identifier] = nil
             state.delivered[snooze.identifier] = .some(snooze.reminder.taskRef)
+            state.deliveredRequests[snooze.identifier] = snooze.reminder
         }
     }
 
@@ -143,6 +147,18 @@ final class FakeNotificationCenter: ReminderNotificationCenter {
             state.pending = [:]
             state.snoozes = [:]
             state.delivered = [:]
+        }
+    }
+
+    func removeReminders(unless stays: @Sendable (ReminderNotificationRequest) -> Bool) async {
+        let hold = beforeRemoveAll.withLock { $0 }
+        await hold?()
+        state.withLock { state in
+            state.calls.append("removeOthers")
+            state.pending = state.pending.filter { $0.value.request.map(stays) ?? false }
+            state.snoozes = state.snoozes.filter { stays($0.value.reminder) }
+            let requests = state.deliveredRequests
+            state.delivered = state.delivered.filter { requests[$0.key].map(stays) ?? false }
         }
     }
 
@@ -190,18 +206,22 @@ final class FakeReminderSource: ReminderSource {
 
     private let firstReadGate: AsyncStream<Void>?
     private let moves: ReminderMovePolicy?
+    private let protected: ProtectedReminders
     private let changes = AsyncStream.makeStream(of: Void.self, bufferingPolicy: .bufferingNewest(1))
 
     init(
         _ snapshot: ReminderSnapshot = ReminderSnapshot(), firstReadGate: AsyncStream<Void>? = nil,
-        moves: ReminderMovePolicy? = nil
+        moves: ReminderMovePolicy? = nil, protected: ProtectedReminders = .readOnly
     ) {
         state = Mutex((snapshot, 0, 0))
+        self.protected = protected
         self.firstReadGate = firstReadGate
         self.moves = moves
     }
 
     func reminderMovePolicy() async -> ReminderMovePolicy? { moves }
+
+    func protectedReminders() async -> ProtectedReminders { protected }
 
     var reads: Int { state.withLock { $0.reads } }
 

@@ -25,7 +25,7 @@ Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, zeigt Dayline deine Aufgaben ers
 - Dayline erkennt beim Anmelden ein verschlüsseltes Konto. Du entsperrst es in jeder neuen Sitzung auf diesem Gerät mit der Passphrase oder dem Wiederherstellungsschlüssel aus der OpenTodo-Web-App.
 - Persönliche Titel, Notizen und Namen werden auf dem Gerät verschlüsselt, bevor sie synchronisiert werden.
 - Geteilte Projekte bleiben im Klartext. Dayline fragt nach, bevor persönliche Inhalte in ein geteiltes Projekt gelangen, und hält Änderungen zurück, die es nicht sicher senden kann.
-- Widgets, Teilen, Spotlight, Siri, Apple Watch und Mitteilungen zeigen keine Inhalte aus einem verschlüsselten Konto, auch nicht nach dem Entsperren. Die Erkennung der Schnelleingabe auf dem Server und die Adresssuche sind aus. Auch Erinnerungen kommen nicht an, und die Schnelleingabe über anderen Mac-Apps ist nicht verfügbar.
+- Widgets, Teilen, Spotlight, Siri, Apple Watch und Mitteilungen zeigen keine Inhalte aus einem verschlüsselten Konto, auch nicht nach dem Entsperren. Die Erkennung der Schnelleingabe auf dem Server und die Adresssuche sind aus. Auch Ortserinnerungen kommen nicht an, und die Schnelleingabe über anderen Mac-Apps ist nicht verfügbar.
 - Nach dem Entsperren findet die Suche in Dayline auch verschlüsselte Titel und Notizen. Neue Entwürfe der Schnelleingabe bleiben nur im Arbeitsspeicher und gehen am Ende der Sitzung verloren.
 - Verschlüsselung einschalten, bestehende Aufgaben umstellen und Passphrase oder Wiederherstellungsschlüssel ändern bleibt in der Web-App.
 

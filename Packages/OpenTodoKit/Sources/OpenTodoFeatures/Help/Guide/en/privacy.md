@@ -25,7 +25,7 @@ If your account uses end-to-end encryption, Dayline shows your tasks only after 
 - Dayline recognises an encrypted account when you sign in. You unlock it on this device in each new session with the passphrase or recovery key from the OpenTodo web app.
 - Personal titles, notes and names are encrypted on the device before they sync.
 - Shared projects stay in plain text. Dayline asks before personal content goes into a shared project and holds back changes it can't send safely.
-- Widgets, Share, Spotlight, Siri, Apple Watch and notifications show no content from an encrypted account, even when it's unlocked. Quick Add recognition on the server and address search are off. Reminders don't arrive either, and Quick Entry on the Mac isn't available.
+- Widgets, Share, Spotlight, Siri, Apple Watch and notifications show no content from an encrypted account, even when it's unlocked. Quick Add recognition on the server and address search are off. Reminders at a place don't arrive either, and Quick Entry on the Mac isn't available.
 - Once the account is unlocked, search in Dayline also finds encrypted titles and notes. New Quick Add drafts stay in memory only and are lost when the session ends.
 - Turning on encryption, moving existing tasks to it and changing the passphrase or recovery key stay in the web app.
 

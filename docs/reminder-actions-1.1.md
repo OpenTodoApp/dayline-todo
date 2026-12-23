@@ -89,7 +89,7 @@ A pending snooze of the open account goes the same way: a launch removes all rem
 | Reminders are turned off in Dayline | All accounts' are deleted, also those not opened since the restart |
 | Notifications are turned off in the system Settings | Kept until their time passes, scheduled again if allowed before |
 | The account signs out | Its file is deleted at once, then its data folder |
-| The account becomes encrypted | Deleted. Accounts that open encrypted schedule no notifications and never get a file |
+| The account becomes encrypted | Deleted. An encrypted account never gets a file, see [Encrypted accounts](#encrypted-accounts) |
 | The account list can't be read at launch | Left as they are |
 
 Fixture data has no account folder, so nothing is written for it.
@@ -127,6 +127,60 @@ Before the account's day start, tomorrow is the calendar's today. With a day sta
 6. The task's delivered reminders and pending snoozes are removed. Undo restores the due date but not those notifications.
 
 Each question can be confirmed once. Locking an encrypted account, signing out or switching accounts drops it.
+
+## Encrypted accounts
+
+An unlocked encrypted account has reminders, snoozes, team notifications and the number on the app icon ([#81](https://github.com/OpenTodoApp/dayline-todo/issues/81)). The system stores every notification and shows it on the Lock Screen, so these hold nothing of the task, whatever **Show task titles** says:
+
+| Notification | Shows | Stored with it |
+| --- | --- | --- |
+| Reminder and snooze | "Dayline reminder" and the reminder's own time | Task, reminder and account ID, the time and the buttons. No title, project or due date |
+| Team notification | "New comment" and "A shared task", for example. No member's name | Task and account ID and the kind of change |
+| Follow-up after Complete | "Couldn't complete the task" and why | Task and account ID and the reason |
+
+The IDs are random. `NotificationPrivacy` decides what is allowed, `ProtectedReminders` takes the content out.
+
+### Before and after the unlock
+
+A key counts only for the run of the app that unlocked with it. Every start, also one in the background that nobody sees, therefore begins locked.
+
+| State | Notifications | App icon | Buttons |
+| --- | --- | --- | --- |
+| The server hasn't answered yet | Those that name nothing stay, nothing new is scheduled | Keeps its number | Wait for the answer, at most ten seconds |
+| Not unlocked since the start | The same | No number | Nothing of the account is read or written, see below |
+| Unlocked, also while a change waits for review | Scheduled and removed as for any account | Today's count | All that can finish without a question |
+| The key stopped working, or the server's answer blocks the account | All removed, snoozes too | No number | Nothing happens |
+| Signed out, or another account opens | All removed, snoozes too | The next account's | Nothing happens |
+
+So a reminder set yesterday still arrives after iOS has restarted the app overnight. Until the unlock, Dayline can't tell whether its task was completed on another device. Such a reminder can be out of date for up to seven days, the time Dayline schedules ahead. The first plan after the unlock removes it.
+
+Snoozes stay pending through a restart and are checked after the unlock. They are not remembered across a switch.
+
+### Buttons
+
+Before the unlock:
+
+- **Open**, a tap and **Move to Tomorrow** open the app. The task shows once the account is unlocked, but not in another account or after a sign-out.
+- **Complete** writes nothing and says so in a follow-up. Tapping that shows the task after the unlock.
+- The snoozes schedule the same notification again.
+
+After the unlock, a button is offered only if it can finish what it says:
+
+- A task in a shared project, or below one, has no **Complete**. Dayline asks in a window before unencrypted text goes to its members, and a button in the background can't.
+- A repeating task has no **Complete** while the encrypted sync can't complete an occurrence.
+- **Move to Tomorrow** is missing while the encrypted sync can't send a changed reminder.
+
+The last two read what the sync supports at that moment, so they appear with it. The rules are checked again when the button is used. A subtask in a shared project stays open when its parent is completed.
+
+### Location reminders
+
+They stay off. The system would keep the coordinates of each place in its own storage, readable without the key.
+
+### Tests
+
+```
+swift test --package-path Packages/OpenTodoKit --filter 'NotificationPrivacy|ProtectedReminders|EncryptedReminder|EncryptedAccountSession'
+```
 
 ## Badge and Today when the day starts
 

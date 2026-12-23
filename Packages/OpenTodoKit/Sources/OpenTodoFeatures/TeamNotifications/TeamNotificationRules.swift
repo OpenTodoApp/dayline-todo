@@ -85,6 +85,16 @@ public struct TeamNotificationRequest: Hashable, Sendable {
         self.actorName = actorName
     }
 
+    /// The same change without the task's title, the comment's words and the member's name, for
+    /// an encrypted account (issue #81).
+    func withoutContent() -> TeamNotificationRequest {
+        var request = self
+        request.title = nil
+        request.excerpt = nil
+        request.actorName = nil
+        return request
+    }
+
     /// `opentodo.team.<kind>.<task id>.<time in Unix ms>`.
     public var identifier: String {
         let milliseconds = Int64((at.timeIntervalSince1970 * 1_000).rounded())

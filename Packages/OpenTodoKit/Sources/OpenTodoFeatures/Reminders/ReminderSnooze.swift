@@ -125,6 +125,15 @@ public struct SnoozedReminderRequest: Hashable, Sendable {
     }
 }
 
+extension SnoozedReminderRequest {
+    /// The same snooze of the changed reminder notification.
+    func with(_ change: (ReminderNotificationRequest) -> ReminderNotificationRequest) -> SnoozedReminderRequest {
+        var changed = self
+        changed.reminder = change(reminder)
+        return changed
+    }
+}
+
 /// What an account's data says about its snoozed notifications: one rule for a snooze that is
 /// pending and for one that waited while its account was closed (issues #44 and #60).
 ///

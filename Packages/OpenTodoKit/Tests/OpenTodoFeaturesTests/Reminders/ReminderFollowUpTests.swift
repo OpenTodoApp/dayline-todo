@@ -66,6 +66,8 @@ struct ReminderFollowUpDecisionTests {
             .ignored(.occurrenceMoved): .occurrenceMoved,
             .ignored(.notReminder): nil,
             .ignored(.signedOut): nil,
+            // The handler posts that one itself: nothing of the task may be read for it.
+            .ignored(.accountLocked): nil,
             .ignored(.otherAccount): nil,
             .ignored(.taskGone): nil,
             .ignored(.cannotComplete): nil,

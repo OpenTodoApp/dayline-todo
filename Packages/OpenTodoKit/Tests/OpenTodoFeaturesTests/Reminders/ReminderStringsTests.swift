@@ -81,6 +81,7 @@ struct ReminderStringsTests {
         #expect(keys.contains("Couldn't complete the task"))
         #expect(keys.contains { $0.hasPrefix("Completing a repeating task needs a connection") })
         #expect(keys.contains { $0.hasPrefix("The occurrence this reminder was for") })
+        #expect(keys.contains { $0.hasPrefix("Unlock your account in Dayline") })
         // The snooze buttons (issue #336).
         #expect(keys.isSuperset(of: ["Snooze 10 Min", "Snooze 1 Hour", "Tomorrow Morning"]))
         // Move to Tomorrow and its question (issue #44).

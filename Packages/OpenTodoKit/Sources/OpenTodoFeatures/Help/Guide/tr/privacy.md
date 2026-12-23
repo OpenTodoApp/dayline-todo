@@ -25,7 +25,7 @@ Hesabınız uçtan uca şifreleme kullanıyorsa Dayline görevlerinizi yalnızca
 - Dayline giriş yaptığınızda şifreli bir hesabı tanır. Her yeni oturumda kilidini bu aygıtta OpenTodo web uygulamasındaki parola ifadesi veya kurtarma anahtarıyla açarsınız.
 - Kişisel başlıklar, notlar ve adlar eşzamanlanmadan önce aygıtta şifrelenir.
 - Paylaşılan projeler düz metin olarak kalır. Dayline, kişisel içerik paylaşılan bir projeye geçmeden önce sorar ve güvenle gönderemediği değişiklikleri bekletir.
-- Widget’lar, Paylaş, Spotlight, Siri, Apple Watch ve bildirimler, kilidi açılmış olsa bile şifreli bir hesabın içeriğini göstermez. Hızlı Ekle’nin sunucuda tanıması ve adres arama kapalıdır. Hatırlatıcılar da gelmez ve Mac’te Hızlı Giriş kullanılamaz.
+- Widget’lar, Paylaş, Spotlight, Siri, Apple Watch ve bildirimler, kilidi açılmış olsa bile şifreli bir hesabın içeriğini göstermez. Hızlı Ekle’nin sunucuda tanıması ve adres arama kapalıdır. Bir yerdeki hatırlatıcılar da gelmez ve Mac’te Hızlı Giriş kullanılamaz.
 - Hesabın kilidi açıldıktan sonra Dayline’daki arama, şifreli başlıkları ve notları da bulur. Hızlı Ekle’nin yeni taslakları yalnızca bellekte tutulur ve oturum sona erdiğinde kaybolur.
 - Şifrelemeyi açmak, mevcut görevleri ona taşımak ve parola ifadesini veya kurtarma anahtarını değiştirmek web uygulamasında kalır.
 

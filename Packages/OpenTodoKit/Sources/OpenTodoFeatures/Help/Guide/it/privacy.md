@@ -25,7 +25,7 @@ Se il tuo account usa la crittografia end-to-end, Dayline mostra le tue attivit�
 - Dayline riconosce un account crittografato quando accedi. Lo sblocchi su questo dispositivo a ogni nuova sessione con la passphrase o la chiave di recupero dell’app web di OpenTodo.
 - Titoli, note e nomi personali vengono crittografati sul dispositivo prima della sincronizzazione.
 - I progetti condivisi restano in chiaro. Dayline chiede conferma prima che contenuti personali finiscano in un progetto condiviso e trattiene le modifiche che non può inviare in modo sicuro.
-- Widget, condivisione, Spotlight, Siri, Apple Watch e notifiche non mostrano contenuti di un account crittografato, nemmeno dopo lo sblocco. Il riconoscimento dell’aggiunta rapida sul server e la ricerca di indirizzi sono disattivati. Non arrivano nemmeno i promemoria e l’inserimento rapido su Mac non è disponibile.
+- Widget, condivisione, Spotlight, Siri, Apple Watch e notifiche non mostrano contenuti di un account crittografato, nemmeno dopo lo sblocco. Il riconoscimento dell’aggiunta rapida sul server e la ricerca di indirizzi sono disattivati. Non arrivano nemmeno i promemoria in un luogo e l’inserimento rapido su Mac non è disponibile.
 - Dopo lo sblocco dell’account, la ricerca in Dayline trova anche titoli e note crittografati. Le nuove bozze dell’aggiunta rapida restano solo in memoria e vanno perse al termine della sessione.
 - Attivare la crittografia, trasferirvi le attività esistenti e cambiare la passphrase o la chiave di recupero restano nell’app web.
 

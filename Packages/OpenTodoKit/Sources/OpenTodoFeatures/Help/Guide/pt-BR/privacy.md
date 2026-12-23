@@ -25,7 +25,7 @@ Se a sua conta usa criptografia de ponta a ponta, o Dayline só mostra as suas t
 - O Dayline reconhece uma conta criptografada quando você entra. Você a desbloqueia neste dispositivo a cada nova sessão com a frase-senha ou a chave de recuperação do app web do OpenTodo.
 - Títulos, notas e nomes pessoais são criptografados no dispositivo antes de sincronizar.
 - Projetos compartilhados continuam em texto simples. O Dayline pergunta antes de conteúdo pessoal ir para um projeto compartilhado e retém alterações que não consegue enviar com segurança.
-- Widgets, Compartilhar, Spotlight, Siri, Apple Watch e notificações não mostram conteúdo de uma conta criptografada, mesmo desbloqueada. O reconhecimento da Adição Rápida no servidor e a busca de endereços ficam desativados. Os lembretes também não chegam, e a Entrada Rápida no Mac não está disponível.
+- Widgets, Compartilhar, Spotlight, Siri, Apple Watch e notificações não mostram conteúdo de uma conta criptografada, mesmo desbloqueada. O reconhecimento da Adição Rápida no servidor e a busca de endereços ficam desativados. Os lembretes em um local também não chegam, e a Entrada Rápida no Mac não está disponível.
 - Com a conta desbloqueada, a busca no Dayline também encontra títulos e notas criptografados. Os novos rascunhos da Adição Rápida ficam só na memória e são perdidos quando a sessão termina.
 - Ativar a criptografia, migrar tarefas existentes e alterar a frase-senha ou a chave de recuperação continuam no app web.
 

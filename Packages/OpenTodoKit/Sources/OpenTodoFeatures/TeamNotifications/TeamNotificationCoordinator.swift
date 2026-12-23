@@ -25,25 +25,30 @@ public struct TeamNotificationAccount: Sendable {
     /// The account's memberships (``Repository/team()``), for the names of who made the
     /// changes (issue #334).
     public var team: @Sendable () -> AsyncStream<Team>
+    /// The account is encrypted (issue #81): its notifications name no task and nobody, and
+    /// quote no comment, since the system stores them.
+    public var protectsContent: Bool
 
     public init(
         id: AccountID, serverID: String, signals: AsyncStream<[TeamSignal]>,
         comments: @escaping @Sendable (TaskID) -> AsyncStream<[TaskComment]>,
-        team: @escaping @Sendable () -> AsyncStream<Team> = { AsyncStream { $0.finish() } }
+        team: @escaping @Sendable () -> AsyncStream<Team> = { AsyncStream { $0.finish() } },
+        protectsContent: Bool = false
     ) {
         self.id = id
         self.serverID = serverID
         self.signals = signals
         self.comments = comments
         self.team = team
+        self.protectsContent = protectsContent
     }
 
     /// The account behind `repository`, or `nil` when it does not sync (fixture or demo
     /// data) or the account's ID is not known: neither reported at sign-in (`serverID`)
     /// nor learned by the repository since (``LiveRepository/userID``, issue #159).
-    public static func live(_ repository: any Repository, account: AccountID?, serverID: String?)
-        -> TeamNotificationAccount?
-    {
+    public static func live(
+        _ repository: any Repository, account: AccountID?, serverID: String?, protectsContent: Bool = false
+    ) -> TeamNotificationAccount? {
         guard let live = repository as? LiveRepository, let account,
             let serverID = serverID.flatMap({ $0.isEmpty ? nil : $0 }) ?? live.userID?.rawValue
         else {
@@ -51,7 +56,7 @@ public struct TeamNotificationAccount: Sendable {
         }
         return TeamNotificationAccount(
             id: account, serverID: serverID, signals: live.syncEngine.teamSignals(),
-            comments: { live.comments(of: $0) }, team: { live.team() })
+            comments: { live.comments(of: $0) }, team: { live.team() }, protectsContent: protectsContent)
     }
 }
 
@@ -114,6 +119,16 @@ public final class TeamNotificationCoordinator {
         }
     }
 
+    /// Follows none, and removes every delivered notification and the logs, also those of an
+    /// earlier launch: for an encrypted account that closes or may show nothing any more before
+    /// it was followed in this launch (issue #81).
+    public func removeAll() {
+        follow(nil)
+        logs.removeAll()
+        let poster = poster
+        enqueue { await poster.removeAll() }
+    }
+
     /// Handles one exchange's signals (after those received before).
     public func receive(_ signals: [TeamSignal], for accountID: AccountID) {
         enqueue { [weak self] in await self?.handle(signals, for: accountID) }
@@ -153,7 +168,8 @@ public final class TeamNotificationCoordinator {
         }
         guard !candidates.isEmpty else { return }
         var excerpts: [CommentID: String] = [:]
-        for (taskID, commentID) in TeamNotificationRules.commentIDs(in: candidates) {
+        let quoted = account.protectsContent ? [] : TeamNotificationRules.commentIDs(in: candidates)
+        for (taskID, commentID) in quoted {
             for await comments in account.comments(taskID) {
                 if let comment = comments.first(where: { $0.id == commentID }) { excerpts[commentID] = comment.body }
                 break
@@ -172,6 +188,6 @@ public final class TeamNotificationCoordinator {
         guard self.account?.id == accountID else { return }
         logs.save(log, for: accountID)
         guard !requests.isEmpty else { return }
-        await poster.post(requests)
+        await poster.post(account.protectsContent ? requests.map { $0.withoutContent() } : requests)
     }
 }

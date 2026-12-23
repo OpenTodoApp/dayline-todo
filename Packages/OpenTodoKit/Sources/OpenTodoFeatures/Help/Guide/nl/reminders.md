@@ -4,7 +4,7 @@
 
 Dayline toont de herinneringen van je taken als meldingen. Op de iPhone kan het je ook op een locatie herinneren. Beide staan uit totdat je ze inschakelt.
 
-Gebruikt je account end-to-end-versleuteling, dan stuurt Dayline geen herinneringen en toont het geen getal op het appsymbool, ook niet na het ontgrendelen. Dayline toont de herinneringen die bij een taak zijn bewaard, maar kan ze niet toevoegen, wijzigen of verwijderen. Gebruik daarvoor de OpenTodo-webapp. Wijzig daar ook de datum of deadline van een taak als daardoor een herinnering zou verschuiven, want Dayline bewaart die wijziging niet.
+Gebruikt je account end-to-end-versleuteling, dan noemen de herinneringen nooit de taak en blijven herinneringen op een locatie uit. Ontgrendel het account elke keer dat je Dayline start. Tot die tijd worden er geen nieuwe herinneringen gepland en toont het appsymbool geen getal. Dayline toont de herinneringen die bij een taak zijn bewaard, maar kan ze niet toevoegen, wijzigen of verwijderen. Gebruik daarvoor de OpenTodo-webapp. Wijzig daar ook de datum of deadline van een taak als daardoor een herinnering zou verschuiven, want Dayline bewaart die wijziging niet.
 
 ## Herinneringen op een tijdstip
 

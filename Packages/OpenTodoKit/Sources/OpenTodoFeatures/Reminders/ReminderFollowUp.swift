@@ -6,10 +6,10 @@ import OpenTodoModel
 /// completed nothing (issue #239). The system removes a notification once one of its
 /// buttons is used, so without it the user would see nothing at all.
 ///
-/// Posted at once, only for the two outcomes the user can understand and act on
-/// (``init(after:task:showsTitles:account:)``): a repeating task whose occurrence needs a
-/// connection (``Reason/needsConnection``), and a notification whose occurrence has moved
-/// on (``Reason/occurrenceMoved``). Nothing is retried in the background: opening the task
+/// Posted at once, only for the outcomes the user can understand and act on: a repeating task
+/// whose occurrence needs a connection (``Reason/needsConnection``), a notification whose
+/// occurrence has moved on (``Reason/occurrenceMoved``), and an encrypted account that is not
+/// unlocked (``Reason/accountLocked``). Nothing is retried in the background: opening the task
 /// and completing it there is the way to try again. Tapping the follow-up, or its Open
 /// button (the time reminders' Open-only category, ``category``), opens the task.
 public struct ReminderFollowUpRequest: Hashable, Sendable {
@@ -27,6 +27,9 @@ public struct ReminderFollowUpRequest: Hashable, Sendable {
         /// The task repeats and no longer stands on the occurrence the notification was
         /// about: completed, skipped or moved since. Nothing was written.
         case occurrenceMoved = "occurrence-moved"
+        /// The account is encrypted and was not unlocked since the app started (issue #81).
+        /// Nothing was read or written.
+        case accountLocked = "account-locked"
     }
 
     public var reason: Reason
@@ -60,8 +63,8 @@ public struct ReminderFollowUpRequest: Hashable, Sendable {
         switch ignored {
         case .needsConnection: self.init(.needsConnection, task: task, showsTitles: showsTitles, account: account)
         case .occurrenceMoved: self.init(.occurrenceMoved, task: task, showsTitles: showsTitles, account: account)
-        case .notReminder, .signedOut, .accountUnavailable, .otherAccount, .taskGone, .cannotComplete, .notStored,
-            .cannotMove, .reminderChanged:
+        case .notReminder, .signedOut, .accountUnavailable, .accountLocked, .otherAccount, .taskGone, .cannotComplete,
+            .notStored, .cannotMove, .reminderChanged:
             return nil
         }
     }

@@ -1001,6 +1001,106 @@
         }
       }
     },
+    "Unlock your account in Dayline, then complete the task there." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افتح قفل حسابك في Dayline، ثم أكمل المهمة هناك."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entsperre dein Konto in Dayline und erledige die Aufgabe dann dort."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlock your account in Dayline, then complete the task there."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquea tu cuenta en Dayline y completa allí la tarea."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déverrouillez votre compte dans Dayline, puis terminez-y la tâche."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline में अपना अकाउंट अनलॉक करें, फिर कार्य वहीं पूरा करें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sblocca il tuo account in Dayline, poi completa lì l’attività."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline でアカウントのロックを解除してから、そこでタスクを完了してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline에서 계정의 잠금을 해제한 다음 거기에서 할 일을 완료하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ontgrendel je account in Dayline en voltooi de taak daar."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odblokuj konto w Dayline, a potem ukończ tam zadanie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloqueie sua conta no Dayline e conclua a tarefa lá."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разблокируйте учетную запись в Dayline, затем выполните задачу там."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline’da hesabınızın kilidini açın, ardından görevi orada tamamlayın."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在 Dayline 中解锁账户，然后在那里完成任务。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請在 Dayline 中解鎖帳號，然後在那裡完成任務。"
+          }
+        }
+      }
+    },
     "The occurrence this reminder was for has already been completed, skipped or moved. Nothing was completed." : {
       "localizations" : {
         "ar" : {
