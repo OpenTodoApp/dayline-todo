@@ -51,8 +51,8 @@ Apple's documentation, checked 2026-12-10:
     to test". The reference gives no maximum length. --max-length defaults to 4000 characters,
     the limit App Store Connect uses for its other release-note fields; notes of about 2,800
     characters were pasted into "What to Test" by hand without trouble. Longer notes are
-    shortened: "Known limits" lines go first, then "Please test" lines, then lines of the
-    changes (a pointer to the changelog takes their place).
+    shortened by pointing to the changelog first, then reducing the test list. Keep the
+    known limits, including warnings about losing unsent work, for as long as they fit.
 """
 
 from __future__ import annotations
@@ -234,10 +234,8 @@ def _join(blocks: list[list[str]]) -> str:
 
 
 def trim_notes(text: str, limit: int) -> tuple[str, int]:
-    """The notes at most limit long, and how many lines were left out. Lines go from the end of
-    KNOWN LIMITS first, then PLEASE TEST, then the changes (NEW IN THIS …), which get a pointer
-    to the changelog. A section left without lines goes with its heading. The title and the
-    feedback line stay. As a last resort the text is cut."""
+    """Shorten the changes first, then test steps, then warnings. Count omitted lines.
+    Preserve the title and feedback unless a hard cut is the only way to fit."""
     if text_length(text) <= limit:
         return text, 0
     blocks = _blocks(text)
@@ -246,16 +244,20 @@ def trim_notes(text: str, limit: int) -> tuple[str, int]:
     def find(prefix: str) -> Optional[list[str]]:
         return next((block for block in blocks if block[0].strip().startswith(prefix)), None)
 
-    for heading in ("KNOWN LIMITS", "PLEASE TEST", "NEW IN THIS"):
+    for heading in ("NEW IN THIS", "PLEASE TEST", "KNOWN LIMITS"):
         block = find(heading)
         if block is None:
             continue
         pointer = heading == "NEW IN THIS"
+        # A link can cost more than the short changes it would replace.
+        if (pointer and CHANGELOG_POINTER not in block
+                and text_length("\n".join(block[2:])) <= text_length(CHANGELOG_POINTER)):
+            continue
         while text_length(_join(blocks)) > limit and len(block) > (2 if pointer else 1):
             index = len(block) - 1
             if pointer and block[index] == CHANGELOG_POINTER:
                 index -= 1
-            if index < 1:
+            if index < (2 if pointer else 1):
                 break
             del block[index]
             dropped += 1
