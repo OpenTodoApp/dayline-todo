@@ -15,6 +15,10 @@ package struct SharedDisclosureRequest: Hashable, Sendable {
     package enum Operation: Hashable, Sendable {
         case moveTaskAcrossScopes
         case redoMoveTaskAcrossScopes
+        /// A task of one shared project is copied to another one. Once the server has the
+        /// copies, the originals are deleted for all members of `from`. Also the undo of such a
+        /// move, in the other direction. The answer covers both projects.
+        case moveTaskBetweenSharedProjects(from: SharedProject)
         case editTaskText(notes: String?)
         case createSharedTask(notes: String?)
         /// A task of the shared project that goes to the Trash for all its members, with its
@@ -78,6 +82,20 @@ package struct SharedDisclosureRequest: Hashable, Sendable {
             self.sectionID = sectionID
             self.order = order
             self.tasks = tasks
+        }
+    }
+
+    /// The shared project a task leaves for another one, with the owner its cached memberships
+    /// name. The dialog shows the name, so it binds the answer.
+    package struct SharedProject: Hashable, Sendable {
+        package var projectID: ProjectID
+        package var ownerID: String
+        package var name: String
+
+        package init(projectID: ProjectID, ownerID: String, name: String) {
+            self.projectID = projectID
+            self.ownerID = ownerID
+            self.name = name
         }
     }
 
@@ -226,7 +244,7 @@ package protocol SharedDisclosureConfirming: Sendable {
 }
 
 /// Why a move to a shared project of an encrypted session was not written. Nothing was
-/// queued in either case.
+/// queued, except for ``incompleteMove``.
 package enum SharedDisclosureError: Error, Hashable, Sendable {
     /// The user did not confirm.
     case declined
@@ -238,6 +256,13 @@ package enum SharedDisclosureError: Error, Hashable, Sendable {
     /// time (the tree is restored only after a fresh confirmation). Nothing was written and
     /// the step stays available.
     case inverseUnsupported
+    /// A move between two shared projects needs a complete sync before it starts, and that
+    /// failed. Nothing was changed, so the same move can be tried again.
+    case unreachable(AppError)
+    /// A move between two shared projects, or its undo, stopped halfway: new or restored tasks
+    /// may have reached the server, but it was not proven that all of them did. Nothing was
+    /// deleted, so the task can be in both projects. Trying again could add another copy.
+    case incompleteMove
 }
 
 /// The confirmation an encrypted session uses, with the account it confirms for.
@@ -250,7 +275,7 @@ package struct SharedDisclosureGate: Sendable {
     let presenter: any SharedDisclosureConfirming
     /// The transport's current session, which changes with every lock and unlock. An answer
     /// about an occurrence counts only in the session it was given in; without this, no
-    /// occurrence of a shared task is acted on.
+    /// occurrence of a shared task is acted on and no task moves between two shared projects.
     var sessionID: (@Sendable () async -> UUID)?
 }
 
@@ -361,8 +386,9 @@ extension LiveRepository {
     /// Refuses a move across scopes that an encrypted account could not send
     /// (``EncryptedWriteGuard``). A move records the copies when it discloses them and the
     /// originals' tombstones when it takes them out of a shared project, never both: a move
-    /// between two shared projects is refused, and so is one whose personal copies would
-    /// carry a repeat rule or another value the transport does not write for them.
+    /// between two shared projects is refused here (``performSharedMove(_:gate:session:redoing:)``
+    /// makes it in two steps), and so is one whose personal copies would carry a repeat rule or
+    /// another value the transport does not write for them.
     static func refuseUnsendable(
         _ writes: [FieldWrite], discloses: Bool, withdraws: Bool, in tx: any LocalStoreTransaction
     ) throws {

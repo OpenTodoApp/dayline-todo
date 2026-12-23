@@ -128,6 +128,26 @@ struct SharedDisclosurePromptTests {
         return shown
     }
 
+    @Test("The sheet names both projects of a move between shared projects, and only then")
+    func betweenSharedProjects() async throws {
+        var move = request("Loft")
+        #expect(try await shown(move).leavesProject == nil)
+        move.operation = .moveTaskBetweenSharedProjects(
+            from: .init(projectID: "renovation", ownerID: "u-alex", name: "Renovation"))
+        move.taskCount = 2
+        let sheet = try await shown(move)
+        #expect(sheet.leavesProject == "Renovation" && sheet.project == "Loft" && sheet.count == 2)
+        #expect(!sheet.isTextEdit && !sheet.isCreation && !sheet.isDeletion && !sheet.trashesPrivateCopy)
+    }
+
+    @Test("A move that stopped halfway isn't offered again, one that never started is")
+    func moveFailures() {
+        let halfway = WriteFailure.Reason(SharedDisclosureError.incompleteMove)
+        #expect(halfway == .incompleteMove && !halfway.isRetryable)
+        let offline = WriteFailure.Reason(SharedDisclosureError.unreachable(.offline))
+        #expect(offline == .error(.offline) && offline.isRetryable)
+    }
+
     @Test("The sheet shows the plan, labels, location and assignee being sent")
     func fields() async throws {
         var edit = request()

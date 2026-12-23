@@ -710,6 +710,14 @@ private struct DisclosureHost: ViewModifier {
                                     }
                                 }
                             }
+                            if let source = request.leavesProject {
+                                LabeledContent {
+                                    Text(verbatim: source).privacySensitive()
+                                } label: {
+                                    Text("Previous shared project", tableName: "AccountUnlock")
+                                }
+                                .accessibilityIdentifier("accountDisclosure.previousProject")
+                            }
                             LabeledContent {
                                 Text(verbatim: request.project).privacySensitive()
                             } label: {
@@ -789,6 +797,11 @@ private struct DisclosureHost: ViewModifier {
                             case nil:
                                 Text(
                                     "Project members and the server can read these tasks and their notes without end-to-end encryption.",
+                                    tableName: "AccountUnlock")
+                            }
+                            if request.leavesProject != nil {
+                                Text(
+                                    "Once the server has accepted the tasks in the new project, Dayline deletes them from the previous project for all its members. Comments, reminders and locations are not moved.",
                                     tableName: "AccountUnlock")
                             }
                             if request.changesSeries {

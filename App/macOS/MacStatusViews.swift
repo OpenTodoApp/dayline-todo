@@ -363,6 +363,10 @@ struct MacWriteFailureBanner: View {
             Text("Your role in this shared project doesn't allow this change.", tableName: "Mac")
         case .storage:
             Text(verbatim: StorageFailurePresentation.detail(locale: locale))
+        case .incompleteMove:
+            Text(
+                "The task may be in both projects. Dayline deleted nothing. Check both projects before you try again.",
+                tableName: "AccountUnlock")
         }
     }
 

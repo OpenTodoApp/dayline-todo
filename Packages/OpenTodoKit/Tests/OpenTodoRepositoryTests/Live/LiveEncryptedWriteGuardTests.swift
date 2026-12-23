@@ -490,7 +490,8 @@ struct LiveEncryptedWriteGuardTests {
 
     // MARK: - Moves across sharing scopes
 
-    @Test("A move between two shared projects is refused before anyone is asked")
+    /// ``LiveSharedProjectMoveTests`` has the move in an unlocked session.
+    @Test("Without an unlocked session, a move between two shared projects is refused before anyone is asked")
     func betweenSharedProjects() async throws {
         let (h, repository, asked) = try await session()
         let theirs = try #require(try await h.task("theirs"))

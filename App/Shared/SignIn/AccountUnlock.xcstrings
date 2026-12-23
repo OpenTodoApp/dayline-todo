@@ -5556,6 +5556,309 @@
         }
       }
     },
+    "Previous shared project" : {
+      "comment" : "Encrypted sync: the shared project a task leaves for another shared project.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المشروع المشترك السابق"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous shared project"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bisheriges geteiltes Projekt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proyecto compartido anterior"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projet partagé précédent"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पिछला शेयर किया गया प्रोजेक्ट"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progetto condiviso precedente"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以前の共有プロジェクト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 공유 프로젝트"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorig gedeeld project"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poprzedni wspólny projekt"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projeto compartilhado anterior"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прежний общий проект"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önceki paylaşılan proje"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "之前的共享项目"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先前的共享專案"
+          }
+        }
+      }
+    },
+    "Once the server has accepted the tasks in the new project, Dayline deletes them from the previous project for all its members. Comments, reminders and locations are not moved." : {
+      "comment" : "Encrypted sync: before tasks move from one shared project to another. Also shown for the undo, in the other direction.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بعد أن يقبل الخادم المهام في المشروع الجديد، يحذفها Dayline من المشروع السابق لجميع أعضائه. لا تُنقل التعليقات والتذكيرات والمواقع."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Once the server has accepted the tasks in the new project, Dayline deletes them from the previous project for all its members. Comments, reminders and locations are not moved."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobald der Server die Aufgaben im neuen Projekt angenommen hat, löscht Dayline sie im bisherigen Projekt für alle Mitglieder. Kommentare, Erinnerungen und Orte werden nicht verschoben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando el servidor ha aceptado las tareas en el proyecto nuevo, Dayline las elimina del proyecto anterior para todos sus miembros. Los comentarios, recordatorios y lugares no se mueven."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une fois que le serveur a accepté les tâches dans le nouveau projet, Dayline les supprime du projet précédent pour tous ses membres. Les commentaires, les rappels et les lieux ne sont pas déplacés."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जब सर्वर नए प्रोजेक्ट में कार्यों को स्वीकार कर लेता है, तब Dayline उन्हें पिछले प्रोजेक्ट से उसके सभी सदस्यों के लिए हटा देता है। टिप्पणियाँ, रिमाइंडर और लोकेशन साथ नहीं जाते।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando il server ha accettato le attività nel nuovo progetto, Dayline le elimina dal progetto precedente per tutti i suoi membri. Commenti, promemoria e luoghi non vengono spostati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバが新しいプロジェクトでタスクを受け付けると、Dayline は以前のプロジェクトのすべてのメンバーからタスクを削除します。コメント、リマインダー、場所は移動されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버가 새 프로젝트의 할 일을 수락하면 Dayline이 이전 프로젝트의 모든 구성원에게서 해당 할 일을 삭제합니다. 댓글, 미리 알림, 위치는 이동되지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zodra de server de taken in het nieuwe project heeft geaccepteerd, verwijdert Dayline ze voor alle leden uit het vorige project. Reacties, herinneringen en locaties worden niet verplaatst."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy serwer przyjmie zadania w nowym projekcie, Dayline usunie je z poprzedniego projektu dla wszystkich jego członków. Komentarze, przypomnienia i miejsca nie są przenoszone."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois que o servidor aceita as tarefas no novo projeto, o Dayline as apaga do projeto anterior para todos os membros. Comentários, lembretes e locais não são movidos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда сервер примет задачи в новом проекте, Dayline удалит их из прежнего проекта для всех его участников. Комментарии, напоминания и места не переносятся."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucu yeni projedeki görevleri kabul ettikten sonra Dayline bunları önceki projeden tüm üyeleri için siler. Yorumlar, hatırlatıcılar ve konumlar taşınmaz."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器接受新项目中的任务后，Dayline 会为之前项目的所有成员将其从该项目中删除。评论、提醒和地点不会移动。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伺服器接受新專案中的任務後，Dayline 會為先前專案的所有成員將其從該專案中刪除。留言、提醒和地點不會移動。"
+          }
+        }
+      }
+    },
+    "The task may be in both projects. Dayline deleted nothing. Check both projects before you try again." : {
+      "comment" : "Encrypted sync: a move between two shared projects, or its undo, stopped halfway.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قد تكون المهمة في كلا المشروعين. لم يحذف Dayline شيئًا. تحقق من المشروعين قبل المحاولة مجددًا."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The task may be in both projects. Dayline deleted nothing. Check both projects before you try again."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Aufgabe ist möglicherweise in beiden Projekten. Dayline hat nichts gelöscht. Prüfe beide Projekte, bevor du es erneut versuchst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es posible que la tarea esté en ambos proyectos. Dayline no ha eliminado nada. Comprueba los dos proyectos antes de volver a intentarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tâche se trouve peut-être dans les deux projets. Dayline n’a rien supprimé. Vérifiez les deux projets avant de réessayer."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हो सकता है कि कार्य दोनों प्रोजेक्ट में हो। Dayline ने कुछ भी नहीं हटाया। फिर से कोशिश करने से पहले दोनों प्रोजेक्ट जाँचें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’attività potrebbe trovarsi in entrambi i progetti. Dayline non ha eliminato nulla. Controlla entrambi i progetti prima di riprovare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タスクが両方のプロジェクトにある可能性があります。Dayline は何も削除していません。もう一度試す前に、両方のプロジェクトを確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "할 일이 두 프로젝트에 모두 있을 수 있습니다. Dayline은 아무것도 삭제하지 않았습니다. 다시 시도하기 전에 두 프로젝트를 모두 확인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De taak staat mogelijk in beide projecten. Dayline heeft niets verwijderd. Controleer beide projecten voordat je het opnieuw probeert."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadanie może być w obu projektach. Dayline niczego nie usunął. Sprawdź oba projekty, zanim spróbujesz ponownie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tarefa pode estar nos dois projetos. O Dayline não apagou nada. Verifique os dois projetos antes de tentar novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Возможно, задача есть в обоих проектах. Dayline ничего не удалил. Проверьте оба проекта, прежде чем повторить попытку."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görev her iki projede de olabilir. Dayline hiçbir şey silmedi. Yeniden denemeden önce iki projeyi de kontrol edin."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任务可能同时存在于两个项目中。Dayline 没有删除任何内容。请先检查这两个项目，然后再重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任務可能同時存在於兩個專案中。Dayline 沒有刪除任何內容。請先檢查這兩個專案，然後再試一次。"
+          }
+        }
+      }
+    },
     "Mentions" : {
       "comment" : "Encrypted sync: the project members a shared comment mentions.",
       "localizations" : {

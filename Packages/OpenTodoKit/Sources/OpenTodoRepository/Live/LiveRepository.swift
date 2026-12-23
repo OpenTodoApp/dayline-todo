@@ -239,6 +239,9 @@ public actor LiveRepository: Repository {
     /// Structure changes (issue #320) and their undos performed in this session, with
     /// the field writes each made (LiveRepository+Structure.swift).
     var structureSteps: [CommandID: StructureStep] = [:]
+    /// A move between two shared projects of an encrypted account, or its undo, is being
+    /// performed (issue #81, LiveRepository+SharedProjectMove.swift).
+    var isMovingBetweenSharedProjects = false
     /// Occurrence actions whose request failed without an answer, by the action's ID, for
     /// Retry (issue #223): the first attempt may have been applied.
     var occurrenceAttempts: [CommandID: OccurrenceAttempt] = [:]

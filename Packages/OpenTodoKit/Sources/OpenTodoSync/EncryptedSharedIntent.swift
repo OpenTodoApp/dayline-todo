@@ -72,6 +72,8 @@ package enum SharingOrigin: Codable, Hashable, Sendable {
     /// the original's deletion. Accepted only at edit time, only for task tombstones, and
     /// only when no op of the same command goes to another shared project or stays
     /// unresolved. The tombstone carries no content; the copy stays personal (sealed).
+    /// Also the tombstones of a move between two shared projects, in a command of their own
+    /// that is queued only after the server accepted every copy in the other project.
     case removedFromShared
 }
 

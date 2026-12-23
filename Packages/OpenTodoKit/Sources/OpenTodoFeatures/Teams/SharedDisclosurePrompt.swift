@@ -28,6 +28,9 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         public let title: String
         /// The project's name as it is now.
         public let project: String
+        /// The shared project a task leaves for ``project``, where it is then deleted for all
+        /// members; `nil` for every other change.
+        public let leavesProject: String?
         public let count: Int
         public let isTextEdit: Bool
         public let isCreation: Bool
@@ -181,6 +184,7 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         var placement: Placement?
         var section: SectionChange?
         var projectChange: ProjectChange?
+        var leavesProject: String?
         switch request.operation {
         case .editTaskText(let notes):
             (editedNotes, isTextEdit, isCreation) = (notes, true, false)
@@ -191,6 +195,9 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
             isDeletion = true
         case .moveTaskAcrossScopes, .redoMoveTaskAcrossScopes:
             (editedNotes, isTextEdit, isCreation) = (nil, false, false)
+        case .moveTaskBetweenSharedProjects(let source):
+            (editedNotes, isTextEdit, isCreation) = (nil, false, false)
+            leavesProject = source.name
         case .addComment(let body):
             (editedNotes, isTextEdit, isCreation) = (nil, true, false)
             comment = Comment(action: .add, body: body, mentions: request.names.mentions)
@@ -236,7 +243,8 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
                 && write.previous.map { $0 != write.value } ?? false
         }
         let shown = Presentation(
-            title: request.title, project: request.destinationName, count: request.taskCount,
+            title: request.title, project: request.destinationName, leavesProject: leavesProject,
+            count: request.taskCount,
             isTextEdit: isTextEdit, isCreation: isCreation,
             isRestoration: restores, isDeletion: isDeletion,
             leavesParent: (restores || placement != nil) && leavesParent,

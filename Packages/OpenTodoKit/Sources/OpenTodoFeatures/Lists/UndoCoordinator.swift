@@ -194,12 +194,19 @@ public struct WriteFailure: Identifiable, Hashable, Sendable {
         /// This device's storage could not be read or written: a full disk, an I/O error, a
         /// damaged value (``StorageFailure``). Nothing was changed; Retry may succeed.
         case storage
+        /// A move between two shared projects of an encrypted account, or its undo, stopped
+        /// halfway (issue #81): the task can be in both projects, and nothing was deleted.
+        /// Not retryable: another attempt could add a second copy.
+        case incompleteMove
 
         /// How a failed write is reported: an ``AppError`` as it is, or as
         /// ``needsConnection(_:)`` when the server could not be reached;
         /// ``CommandError/unsupported(_:_:)`` as ``unsupported(_:)``; an
         /// `OpenTodoRefusal` with `forbidden` as ``readOnly``; a failure of the local store as
-        /// ``storage``; anything else (a task that is gone, a series that moved on elsewhere) as ``conflict``.
+        /// ``storage``; a move between shared projects that could not start for want of a
+        /// complete sync as that sync's ``error(_:)`` and one that stopped halfway as
+        /// ``incompleteMove``; anything else (a task that is gone, a series that moved on
+        /// elsewhere) as ``conflict``.
         public init(_ error: any Error) {
             switch error {
             case let error as AppError:
@@ -211,6 +218,11 @@ public struct WriteFailure: Identifiable, Hashable, Sendable {
                 self = .unsupported(write)
             case let refusal as OpenTodoRefusal where refusal.code == .forbidden:
                 self = .readOnly
+            case let SharedDisclosureError.unreachable(error):
+                // Not ``needsConnection(_:)``, whose text is about repeating tasks.
+                self = .error(error)
+            case SharedDisclosureError.incompleteMove:
+                self = .incompleteMove
             case let error where StorageFailure.isCause(of: error):
                 self = .storage
             default:
@@ -222,7 +234,7 @@ public struct WriteFailure: Identifiable, Hashable, Sendable {
         public var isRetryable: Bool {
             switch self {
             case .error, .needsConnection, .storage: true
-            case .conflict, .unsupported, .readOnly: false
+            case .conflict, .unsupported, .readOnly, .incompleteMove: false
             }
         }
     }

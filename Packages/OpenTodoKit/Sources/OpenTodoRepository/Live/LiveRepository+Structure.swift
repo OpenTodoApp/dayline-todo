@@ -22,6 +22,9 @@ struct StructureStep: Sendable {
     /// The same for a change of a shared project itself:
     /// ``LiveRepository/undoSharedProject(_:step:_:)``.
     var sharedProject: SharedProjectStep?
+    /// Set when the step moved a task between two shared projects in an encrypted session, or
+    /// took that back (issue #81): ``LiveRepository/undoSharedMove(_:_:)``.
+    var sharedMove: SharedMove?
     #endif
 
     /// The task that took `id`'s place in one of `steps` (issue #334): its copy while the
@@ -55,6 +58,12 @@ extension LiveRepository {
         // Issue #81: an encrypted session discloses a task to a shared project only with
         // the user's confirmation of exactly this move, recorded with its ops.
         if case .moveTaskAcrossScopes = command.intent, let disclosureGate {
+            // Between two shared projects the originals wait until the copies were accepted.
+            if let session = await disclosureGate.sessionID?(),
+                try await store.read({ tx in try Self.isMoveBetweenSharedProjects(command, in: tx) })
+            {
+                return try await performSharedMove(command, gate: disclosureGate, session: session)
+            }
             return try await performDisclosingMove(command, gate: disclosureGate)
         }
         // The same for a section of a shared project. Without an approval the write below
@@ -113,6 +122,7 @@ extension LiveRepository {
         if let withdrawal = step.withdrawal { return try await undoWithdrawal(commandID, step: step, withdrawal) }
         if let shared = step.sharedSection { return try await undoSharedSection(commandID, step: step, shared) }
         if let shared = step.sharedProject { return try await undoSharedProject(commandID, step: step, shared) }
+        if let sharedMove = step.sharedMove { return try await undoSharedMove(commandID, sharedMove) }
         #endif
         guard !step.isUndone else { throw CommandError.alreadyUndone(commandID) }
         let inverse = StructurePlanner.inverse(of: step.writes, now: clock.now())
