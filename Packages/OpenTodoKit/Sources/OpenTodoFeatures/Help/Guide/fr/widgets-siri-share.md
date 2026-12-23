@@ -25,7 +25,7 @@ Vous pouvez dire à Siri « Ajouter une tâche à Dayline ». Utilisez aussi c
 
 ## Enregistrer depuis d’autres apps
 
-Sélectionnez du texte ou ouvrez une page web, choisissez *Partager* puis *Dayline*. **Enregistrer comme tâche** la place dans votre **Boîte de réception**. Dayline synchronise la tâche la prochaine fois qu’il s’exécute. Avec le chiffrement de bout en bout, **Enregistrer** n’est pas proposé et Dayline ne conserve rien de ce que vous partagez. Choisissez **Copier le texte**, ouvrez Dayline et collez le texte dans une nouvelle tâche. Si vous ouvrez Dayline dans la minute qui suit et que le compte est déverrouillé, l’ajout rapide s’ouvre tout seul. Sur le Mac, c’est la saisie rapide qui s’ouvre. Le texte reste dans le presse-papiers jusqu’à ce que vous copiiez autre chose. D’autres apps peuvent l’y lire, et il peut parvenir à vos autres appareils.
+Sélectionnez du texte ou ouvrez une page web, choisissez *Partager* puis *Dayline*. **Enregistrer comme tâche** la place dans votre **Boîte de réception**. Dayline synchronise la tâche la prochaine fois qu’il s’exécute. Avec le chiffrement de bout en bout, **Enregistrer** n’est pas proposé et Dayline ne conserve rien de ce que vous partagez. Choisissez **Copier le texte**, ouvrez Dayline et collez le texte dans une nouvelle tâche. Si vous ouvrez Dayline dans la minute qui suit et que le compte est déverrouillé, l’ajout rapide s’ouvre tout seul. Sur le Mac, c’est la saisie rapide qui s’ouvre. Le texte reste dans le presse-papiers jusqu’à ce que vous copiiez autre chose. D’autres apps peuvent l’y lire.
 
 > [!NOTE]
 > Ouvrez Dayline une fois et connectez-vous avant d’utiliser les widgets ou le partage. D’ici là, il n’y a rien à afficher ni aucun compte où enregistrer.

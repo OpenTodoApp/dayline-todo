@@ -25,7 +25,7 @@ Puoi dire a Siri «Aggiungi un’attività a Dayline». Usa queste azioni anche 
 
 ## Salva da altre app
 
-Seleziona del testo o apri una pagina web, scegli *Condividi* e poi *Dayline*. **Salva come attività** lo mette in **In arrivo**. Dayline sincronizza l’attività la prossima volta che è in esecuzione. Con la crittografia end-to-end non c’è **Salva**, e Dayline non conserva nulla di ciò che condividi. Scegli **Copia testo**, apri Dayline e incolla il testo in una nuova attività. Se apri Dayline entro un minuto e l’account è sbloccato, l’aggiunta rapida si apre da sola. Su Mac si apre l’Inserimento rapido. Il testo resta negli appunti finché non copi qualcos’altro. Altre app possono leggerlo lì, e può arrivare sugli altri tuoi dispositivi.
+Seleziona del testo o apri una pagina web, scegli *Condividi* e poi *Dayline*. **Salva come attività** lo mette in **In arrivo**. Dayline sincronizza l’attività la prossima volta che è in esecuzione. Con la crittografia end-to-end non c’è **Salva**, e Dayline non conserva nulla di ciò che condividi. Scegli **Copia testo**, apri Dayline e incolla il testo in una nuova attività. Se apri Dayline entro un minuto e l’account è sbloccato, l’aggiunta rapida si apre da sola. Su Mac si apre l’Inserimento rapido. Il testo resta negli appunti finché non copi qualcos’altro. Altre app possono leggerlo lì.
 
 > [!NOTE]
 > Apri Dayline una volta ed esegui l’accesso prima di usare i widget o la condivisione. Fino ad allora non c’è niente da mostrare e nessun account in cui salvare.

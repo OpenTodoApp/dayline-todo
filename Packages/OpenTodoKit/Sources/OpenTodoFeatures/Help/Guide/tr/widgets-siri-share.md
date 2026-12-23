@@ -25,7 +25,7 @@ Siri’ye “Dayline’a görev ekle” diyebilirsiniz. Eylemleri kendi kestirme
 
 ## Diğer uygulamalardan kaydedin
 
-Metin seçin ya da bir web sayfası açın, *Paylaş*’ı ve ardından *Dayline*’ı seçin. **Görev Olarak Kaydet**, onu **Gelen Kutusu**’nuza koyar. Dayline görevi bir sonraki çalıştığında eşzamanlar. Uçtan uca şifrelemede **Kaydet** yoktur ve Dayline paylaştıklarınızdan hiçbir şey saklamaz. **Metni Kopyala**’yı seçin, Dayline’ı açın ve metni yeni bir göreve yapıştırın. Dayline’ı bir dakika içinde açarsanız ve hesabın kilidi açıksa Hızlı Ekle kendiliğinden açılır. Mac’te Hızlı Giriş açılır. Metin, siz başka bir şey kopyalayana kadar panoda kalır. Diğer uygulamalar onu orada okuyabilir ve metin diğer aygıtlarınıza ulaşabilir.
+Metin seçin ya da bir web sayfası açın, *Paylaş*’ı ve ardından *Dayline*’ı seçin. **Görev Olarak Kaydet**, onu **Gelen Kutusu**’nuza koyar. Dayline görevi bir sonraki çalıştığında eşzamanlar. Uçtan uca şifrelemede **Kaydet** yoktur ve Dayline paylaştıklarınızdan hiçbir şey saklamaz. **Metni Kopyala**’yı seçin, Dayline’ı açın ve metni yeni bir göreve yapıştırın. Dayline’ı bir dakika içinde açarsanız ve hesabın kilidi açıksa Hızlı Ekle kendiliğinden açılır. Mac’te Hızlı Giriş açılır. Metin, siz başka bir şey kopyalayana kadar panoda kalır. Diğer uygulamalar onu orada okuyabilir.
 
 > [!NOTE]
 > Widget’ları ya da paylaşmayı kullanmadan önce Dayline’ı bir kez açın ve giriş yapın. O zamana kadar gösterilecek bir şey ve kaydedilecek bir hesap yoktur.

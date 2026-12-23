@@ -25,7 +25,7 @@ Sage zu Siri zum Beispiel „Aufgabe zu Dayline hinzufügen“. Die Aktionen las
 
 ## Aus anderen Apps sichern
 
-Markiere Text oder öffne eine Webseite, wähle *Teilen* und dann *Dayline*. **Als Aufgabe sichern** legt sie in deinen **Eingang**. Dayline synchronisiert sie, sobald es das nächste Mal läuft. Mit Ende-zu-Ende-Verschlüsselung gibt es kein **Sichern**, und Dayline speichert nichts von dem, was du teilst. Wähle **Text kopieren**, öffne Dayline und füge den Text in eine neue Aufgabe ein. Öffnest du Dayline innerhalb einer Minute und ist das Konto entsperrt, erscheint die Schnelleingabe von selbst, auf dem Mac als kleines Fenster. Der Text bleibt in der Zwischenablage, bis du etwas anderes kopierst. Andere Apps können ihn dort lesen, und er kann auf deine anderen Geräte gelangen.
+Markiere Text oder öffne eine Webseite, wähle *Teilen* und dann *Dayline*. **Als Aufgabe sichern** legt sie in deinen **Eingang**. Dayline synchronisiert sie, sobald es das nächste Mal läuft. Mit Ende-zu-Ende-Verschlüsselung gibt es kein **Sichern**, und Dayline speichert nichts von dem, was du teilst. Wähle **Text kopieren**, öffne Dayline und füge den Text in eine neue Aufgabe ein. Öffnest du Dayline innerhalb einer Minute und ist das Konto entsperrt, erscheint die Schnelleingabe von selbst, auf dem Mac als kleines Fenster. Der Text bleibt in der Zwischenablage, bis du etwas anderes kopierst. Andere Apps können ihn dort lesen.
 
 > [!NOTE]
 > Öffne Dayline einmal und melde dich an, bevor du Widgets oder das Teilen nutzt. Vorher gibt es nichts zu zeigen und kein Konto, in dem gesichert werden kann.

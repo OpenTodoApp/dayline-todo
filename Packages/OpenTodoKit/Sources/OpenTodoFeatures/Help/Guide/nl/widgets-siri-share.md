@@ -25,7 +25,7 @@ Je kunt tegen Siri zeggen: “Voeg een taak toe aan Dayline”. Gebruik de actie
 
 ## Bewaar vanuit andere apps
 
-Selecteer tekst of open een webpagina, kies *Deel* en daarna *Dayline*. **Bewaar als taak** zet het in je **Inbox**. Dayline synchroniseert de taak wanneer het weer actief is. Met end-to-end-versleuteling is er geen **Bewaar**, en Dayline bewaart niets van wat je deelt. Kies **Kopieer tekst**, open Dayline en plak de tekst in een nieuwe taak. Open je Dayline binnen een minuut en is het account ontgrendeld, dan opent Snel toevoegen vanzelf. Op de Mac opent Snelle invoer. De tekst blijft op het klembord tot je iets anders kopieert. Andere apps kunnen de tekst daar lezen, en de tekst kan op je andere apparaten terechtkomen.
+Selecteer tekst of open een webpagina, kies *Deel* en daarna *Dayline*. **Bewaar als taak** zet het in je **Inbox**. Dayline synchroniseert de taak wanneer het weer actief is. Met end-to-end-versleuteling is er geen **Bewaar**, en Dayline bewaart niets van wat je deelt. Kies **Kopieer tekst**, open Dayline en plak de tekst in een nieuwe taak. Open je Dayline binnen een minuut en is het account ontgrendeld, dan opent Snel toevoegen vanzelf. Op de Mac opent Snelle invoer. De tekst blijft op het klembord tot je iets anders kopieert. Andere apps kunnen de tekst daar lezen.
 
 > [!NOTE]
 > Open Dayline één keer en log in voordat je widgets of delen gebruikt. Tot die tijd is er niets te tonen en geen account om in te bewaren.

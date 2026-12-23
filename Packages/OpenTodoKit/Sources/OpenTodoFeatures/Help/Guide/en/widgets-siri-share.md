@@ -25,7 +25,7 @@ You can say “Add a task to Dayline” to Siri. Use the actions in your own sho
 
 ## Save from other apps
 
-Select text or open a web page, choose *Share* and then *Dayline*. **Save as Task** puts it into your **Inbox**. Dayline syncs the task the next time it runs. With end-to-end encryption, there is no **Save**, and Dayline stores nothing you share. Choose **Copy Text**, open Dayline and paste the text into a new task. If you open Dayline within a minute and the account is unlocked, Quick Add opens by itself. On the Mac, Quick Entry opens. The text stays on the clipboard until you copy something else. Other apps can read it there, and it can reach your other devices.
+Select text or open a web page, choose *Share* and then *Dayline*. **Save as Task** puts it into your **Inbox**. Dayline syncs the task the next time it runs. With end-to-end encryption, there is no **Save**, and Dayline stores nothing you share. Choose **Copy Text**, open Dayline and paste the text into a new task. If you open Dayline within a minute and the account is unlocked, Quick Add opens by itself. On the Mac, Quick Entry opens. The text stays on the clipboard until you copy something else. Other apps can read it there.
 
 > [!NOTE]
 > Open Dayline once and sign in before you use widgets or sharing. Until then there is nothing to show, and no account to save to.
