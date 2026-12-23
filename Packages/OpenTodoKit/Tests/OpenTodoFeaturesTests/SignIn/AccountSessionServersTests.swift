@@ -473,6 +473,28 @@ struct AccountSessionServersTests {
         #expect(session.enrolledAccounts.map(\.id) == [a, b])
     }
 
+    @Test("A switch while a confirmed sign-out counts again keeps both accounts signed in")
+    func switchDuringRecount() async throws {
+        defer { cleanUp() }
+        let (session, a, b) = try await two()
+        let held = SignOutRecountTests.HeldCount()
+        session.gate.requestSignOut(unsentChangeCount: 0)
+        let asked = try #require(session.gate.signOutRequest)
+        session.gate.unsentChangeCount = { await held.count() }
+        let confirming = Task { await session.gate.recountAndConfirmSignOut(asked) }
+        try #require(await eventually { held.isWaiting })
+        try await session.switchServer(to: a)
+        await session.waitUntilOpened()
+        held.resume()
+        await confirming.value
+        // A Settings window that still shows the question can't sign the next account out either.
+        #expect(await session.gate.recountAndSignOut(confirming: asked) == nil)
+        #expect(session.account?.id == a)
+        #expect(session.enrolledAccounts.map(\.id) == [a, b])
+        #expect(try token(of: a) == "ot_token-a")
+        #expect(try token(of: b) == "ot_token-b")
+    }
+
     @Test("A Settings confirmation without extension saves still belongs to the account that was counted")
     func staleRestrictedQuestion() async throws {
         defer { cleanUp() }

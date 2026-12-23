@@ -66,10 +66,24 @@ public final class SignInGateModel {
 
         /// The same question with what the extensions have waiting `now`; the rest as asked.
         func replacingSaves(with now: PendingExtensionSaves) -> SignOutRequest {
+            var now = now
+            // Taken in before this question counted the outbox: in that count, not twice.
+            if let counted = extensionSaves?.takenInBefore {
+                now.takenInSince.subtract(counted)
+                now.takenInBefore = counted
+            }
             var updated = SignOutRequest(
                 otherChanges: otherChangeCount, otherChangesAreUnknown: otherChangesAreUnknown, saves: now)
             updated.owner = owner
             return updated
+        }
+
+        /// Whether this question warned about as much as `now` would lose. One that said the
+        /// changes are unknown warned about whatever is there; a known count does not cover
+        /// changes that can no longer be counted.
+        func covers(_ now: SignOutRequest) -> Bool {
+            if unsentChangesAreUnknown { return true }
+            return !now.unsentChangesAreUnknown && now.unsentChangeCount <= unsentChangeCount
         }
 
         /// Whether the question must warn that unsent changes will be lost.
@@ -122,7 +136,12 @@ public final class SignInGateModel {
     }
 
     /// The signed-in account; `nil` shows the sign-in flow.
-    public private(set) var account: SignedInAccount?
+    public private(set) var account: SignedInAccount? {
+        didSet { accountChanges += 1 }
+    }
+    /// How often ``account`` was set. A confirmation that counts again notices by it that the
+    /// account was signed out or switched meanwhile, also when the same one is back.
+    @ObservationIgnored private var accountChanges = 0
     /// The running sign-in flow: the first sign-in while there is no account, or a new
     /// sign-in for the same account after its token was rejected.
     public private(set) var signIn: SignInModel?
@@ -394,6 +413,60 @@ public final class SignInGateModel {
         signOutRequest = nil
     }
 
+    /// The user confirmed `question` in the app: signs out, or shows the question again when
+    /// more would be lost now than it said (``recountAndSignOut(confirming:)``).
+    public func recountAndConfirmSignOut(_ question: SignOutRequest) async {
+        if let again = await recountAndSignOut(confirming: question) {
+            signOutRequest = again
+        } else {
+            // Signed out, or `question` was about an account that is no longer open. A question
+            // asked for the next one stays.
+            cancelSignOut(question)
+        }
+    }
+
+    /// The user confirmed `question`, shown here or by the Mac's Settings window. Counts the
+    /// account's unsent changes and task edits again before ``signOut(confirming:)``, because
+    /// another window can add some while the question shows.
+    ///
+    /// Asks again only when the total grew or can no longer be read; fewer changes, or an edit
+    /// that was saved into the outbox, need no second answer. Nothing is signed out when the
+    /// account was signed out or switched during the count.
+    /// - Returns: the question to ask instead; `nil` once signed out, or when `question` is not
+    ///   about the open account.
+    public func recountAndSignOut(confirming question: SignOutRequest) async -> SignOutRequest? {
+        guard account != nil, isAboutOpenAccount(question) else { return nil }
+        let changes = accountChanges
+        let now = await recount(question)
+        guard changes == accountChanges else { return nil }
+        // No suspension from here on: nothing typed in the app comes between count and sign-out.
+        return signOut(confirming: question, recount: now)
+    }
+
+    /// `question` as it would be asked now. `nil` when there is nothing to compare: it said
+    /// that the changes are unknown (a database that does not open must not hold up signing
+    /// out), or no store counts them (fixture data).
+    private func recount(_ question: SignOutRequest) async -> SignOutRequest? {
+        guard !question.unsentChangesAreUnknown, let unsentChangeCount else { return nil }
+        return await signOutQuestion(counting: unsentChangeCount)
+    }
+
+    /// Whether `question` counted the account that is open now: a Settings window can outlive
+    /// the account whose changes it counted.
+    private func isAboutOpenAccount(_ question: SignOutRequest) -> Bool {
+        question.owner == signOutOwner?() && question.extensionSaves?.accountID == extensionSaves?()?.accountID
+    }
+
+    /// What to ask instead of going on with `question`; `nil` once the account is retired in the
+    /// shared folder, when there is one. `recount` is the question as of now, if it was counted.
+    private func questionToAskAgain(after question: SignOutRequest, recount: SignOutRequest?) -> SignOutRequest? {
+        if let recount, !question.covers(recount) { return recount }
+        guard let saves = extensionSaves?(), case let .askAgain(now) = saves.confirm(question.extensionSaves) else {
+            return nil
+        }
+        return (recount ?? question).replacingSaves(with: now)
+    }
+
     /// The user confirmed the question shown: see ``confirmSignOut(_:)``.
     public func confirmSignOut() {
         guard let signOutRequest else { return }
@@ -401,13 +474,15 @@ public final class SignInGateModel {
     }
 
     /// The user confirmed `question`: signs out (``signOut(confirming:)``), or shows the
-    /// question again when more would be lost now than it said.
+    /// question again when the extensions saved more than it said. The app's button uses
+    /// ``recountAndConfirmSignOut(_:)``.
     public func confirmSignOut(_ question: SignOutRequest) {
         signOutRequest = signOut(confirming: question)
     }
 
-    /// The user confirmed `question`, shown here or by the Mac's Settings window: forget the
-    /// account and start a new sign-in flow.
+    /// The user confirmed `question`: forget the account and start a new sign-in flow. This
+    /// step cannot wait, so it does not read the outbox again; what the user confirms goes
+    /// through ``recountAndSignOut(confirming:)``.
     ///
     /// First the account's saves in the shared folder are looked at again, under the
     /// folder's lock (audit 1): when something was saved or taken in that `question` did not
@@ -417,13 +492,12 @@ public final class SignInGateModel {
     /// - Returns: `nil` once signed out, or when no account is signed in.
     @discardableResult
     public func signOut(confirming question: SignOutRequest) -> SignOutRequest? {
-        guard let account, question.owner == signOutOwner?() else { return nil }
-        let saves = extensionSaves?()
-        // A Settings window can outlive the account whose changes it counted.
-        guard saves?.accountID == question.extensionSaves?.accountID else { return nil }
-        if let saves, case let .askAgain(now) = saves.confirm(question.extensionSaves) {
-            return question.replacingSaves(with: now)
-        }
+        signOut(confirming: question, recount: nil)
+    }
+
+    private func signOut(confirming question: SignOutRequest, recount: SignOutRequest?) -> SignOutRequest? {
+        guard let account, isAboutOpenAccount(question) else { return nil }
+        if let again = questionToAskAgain(after: question, recount: recount) { return again }
         signOutRequest = nil
         pendingSwitch = nil
         accountSwitchRequest = nil
@@ -561,6 +635,27 @@ public final class SignInGateModel {
 
     // MARK: Another account
 
+    /// The user confirmed `request` in the app: ``confirmAccountSwitch()``, once the signed-in
+    /// account's unsent changes and task edits are counted again. The question shows again when
+    /// they grew or can no longer be read (``recountAndSignOut(confirming:)``).
+    ///
+    /// The question goes at once and the sign-in stays held while counting, so the dialog that
+    /// closes after its button does not cancel the switch (``cancelAccountSwitch(_:)``).
+    public func recountAndConfirmAccountSwitch(_ request: AccountSwitchRequest) {
+        guard accountSwitchRequest == request, let result = pendingSwitch else { return }
+        accountSwitchRequest = nil
+        let changes = accountChanges
+        Task { [weak self] in
+            let now = await self?.recount(request.question)
+            guard let self, self.pendingSwitch == result else { return }
+            guard changes == self.accountChanges else {
+                self.cancelAccountSwitch()
+                return
+            }
+            self.switchAccount(to: result, confirming: request, recount: now)
+        }
+    }
+
     /// The user confirmed the switch: the other account's sign-in goes on to the app, which
     /// deletes the signed-in account (credentials and local data) before storing the new one.
     ///
@@ -573,8 +668,17 @@ public final class SignInGateModel {
     /// the sign-in turn out to be its own. It then goes on as a new token of the account,
     /// which keeps everything and is not retired: an ID that is retired once can never be
     /// used by the extensions again.
+    ///
+    /// The app's button uses ``recountAndConfirmAccountSwitch(_:)``: this step cannot wait, so it
+    /// does not read the outbox again.
     public func confirmAccountSwitch() {
         guard let request = accountSwitchRequest, let result = pendingSwitch else { return }
+        switchAccount(to: result, confirming: request, recount: nil)
+    }
+
+    private func switchAccount(
+        to result: SignInResult, confirming request: AccountSwitchRequest, recount: SignOutRequest?
+    ) {
         if request.question.owner == signOutOwner?(), isAnotherAccount?(result) == false {
             accountSwitchRequest = nil
             pendingSwitch = nil
@@ -582,15 +686,13 @@ public final class SignInGateModel {
             return
         }
         guard acceptsReplacement(result) else { return }
-        let saves = extensionSaves?()
-        guard request.question.owner == signOutOwner?(), saves?.accountID == request.extensionSaves?.accountID else {
+        guard isAboutOpenAccount(request.question) else {
             cancelAccountSwitch()
             return
         }
-        if let saves, case let .askAgain(now) = saves.confirm(request.extensionSaves) {
+        if let again = questionToAskAgain(after: request.question, recount: recount) {
             accountSwitchRequest = AccountSwitchRequest(
-                newAccount: request.newAccount, identityIsUnconfirmed: request.identityIsUnconfirmed,
-                question: request.question.replacingSaves(with: now))
+                newAccount: request.newAccount, identityIsUnconfirmed: request.identityIsUnconfirmed, question: again)
             return
         }
         accountSwitchRequest = nil
@@ -608,9 +710,9 @@ public final class SignInGateModel {
     }
 
     /// The question `presented` was dismissed: ``cancelAccountSwitch()``, unless confirming
-    /// replaced it with a new question meanwhile.
+    /// took it away to count again, or replaced it with a new question, meanwhile.
     public func cancelAccountSwitch(_ presented: AccountSwitchRequest?) {
-        guard accountSwitchRequest == presented else { return }
+        guard let presented, accountSwitchRequest == presented else { return }
         cancelAccountSwitch()
     }
 
