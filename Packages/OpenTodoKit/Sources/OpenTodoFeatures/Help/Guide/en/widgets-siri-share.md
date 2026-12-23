@@ -1,4 +1,4 @@
-<!-- keywords: widget, siri, shortcuts, share sheet, control center, action button, spotlight, lock screen, safari, automation -->
+<!-- keywords: widget, siri, shortcuts, share sheet, control center, action button, spotlight, lock screen, safari, automation, encrypted account -->
 
 # Widgets, Siri and sharing
 
@@ -37,3 +37,11 @@ If a task is missing after you unlock the account, **Settings** › **Account & 
 
 > [!NOTE]
 > Open Dayline once and sign in before you use widgets or sharing. Until then there is nothing to show, and no account to save to.
+
+## Saved before encryption
+
+If you turned on end-to-end encryption later, tasks you saved from other apps before that may still be waiting on this device. Dayline doesn't add them by itself. Their text stays unencrypted in the folder Dayline shares with its extensions until you add or discard them, or sign out.
+
+Unlock the account and open **Settings** › **Account & Server**. Check the text under **Review Shared Task**, then choose **Save to Inbox** or **Discard…**. Your edits are kept only in memory, so save them before the account locks, you switch servers or quit Dayline.
+
+If you see **Widget Changes Not Applied** there, you changed these tasks in the widget before the encryption. Dayline won't apply these changes later. Check the tasks, change them yourself if needed, then discard the list.

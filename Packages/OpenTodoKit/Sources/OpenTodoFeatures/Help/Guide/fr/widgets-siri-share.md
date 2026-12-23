@@ -1,4 +1,4 @@
-<!-- keywords: widget, siri, raccourcis, feuille de partage, centre de contrôle, bouton action, spotlight, écran verrouillé, safari, automatisation -->
+<!-- keywords: widget, siri, raccourcis, feuille de partage, centre de contrôle, bouton action, spotlight, écran verrouillé, safari, automatisation, compte chiffré -->
 
 # Widgets, Siri et partage
 
@@ -37,3 +37,11 @@ S’il manque une tâche après le déverrouillage du compte, **Réglages** › 
 
 > [!NOTE]
 > Ouvrez Dayline une fois et connectez-vous avant d’utiliser les widgets ou le partage. D’ici là, il n’y a rien à afficher ni aucun compte où enregistrer.
+
+## Tâches enregistrées avant le chiffrement
+
+Si vous avez activé le chiffrement de bout en bout plus tard, des tâches enregistrées auparavant depuis d’autres apps attendent peut-être encore sur cet appareil. Dayline ne les ajoute pas de lui-même. Leur texte reste non chiffré dans le dossier que Dayline partage avec ses extensions jusqu’à ce que vous les ajoutiez ou les supprimiez, ou que vous vous déconnectiez.
+
+Déverrouillez le compte et ouvrez **Réglages** › **Compte et serveur**. Relisez le texte sous **Vérifier la tâche partagée**, puis choisissez **Enregistrer dans la boîte de réception** ou **Supprimer…**. Vos modifications y restent uniquement en mémoire. Enregistrez-les avant que le compte ne se verrouille, et avant de changer de serveur ou de quitter Dayline.
+
+Si **Modifications du widget non appliquées** s’y affiche, vous avez modifié ces tâches dans le widget avant le chiffrement. Dayline n’appliquera pas ces modifications plus tard. Vérifiez les tâches, modifiez-les vous-même si nécessaire, puis supprimez la liste.

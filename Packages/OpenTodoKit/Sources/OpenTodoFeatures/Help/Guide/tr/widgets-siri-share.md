@@ -1,4 +1,4 @@
-<!-- keywords: widget, siri, kestirmeler, paylaşma sayfası, denetim merkezi, eylem düğmesi, spotlight, kilitli ekran, safari, otomasyon -->
+<!-- keywords: widget, siri, kestirmeler, paylaşma sayfası, denetim merkezi, eylem düğmesi, spotlight, kilitli ekran, safari, otomasyon, şifreli hesap -->
 
 # Widget’lar, Siri ve paylaşma
 
@@ -37,3 +37,11 @@ Hesabın kilidini açtıktan sonra bir görev eksikse **Ayarlar** › **Hesap ve
 
 > [!NOTE]
 > Widget’ları ya da paylaşmayı kullanmadan önce Dayline’ı bir kez açın ve giriş yapın. O zamana kadar gösterilecek bir şey ve kaydedilecek bir hesap yoktur.
+
+## Şifrelemeden önce kaydedilen görevler
+
+Uçtan uca şifrelemeyi sonradan açtıysanız daha önce diğer uygulamalardan kaydettiğiniz görevler bu aygıtta hâlâ bekliyor olabilir. Dayline bunları kendiliğinden eklemez. Siz bu görevleri ekleyene, atana ya da çıkış yapana kadar metinleri, Dayline’ın uzantılarıyla paylaştığı klasörde şifrelenmemiş olarak kalır.
+
+Hesabın kilidini açın ve **Ayarlar** › **Hesap ve Sunucu** bölümüne gidin. **Paylaşılan Görevi Gözden Geçir** altındaki metne bakın, ardından **Gelen Kutusu’na Kaydet** veya **At…** seçeneğini kullanın. Orada yaptığınız düzenlemeler yalnızca bellekte tutulur. Hesap kilitlenmeden, sunucu değiştirmeden veya Dayline’dan çıkmadan önce bunları kaydedin.
+
+Orada **Uygulanmayan Widget Değişiklikleri** görünüyorsa bu görevleri şifrelemeden önce widget’ta değiştirmişsinizdir. Dayline bu değişiklikleri sonradan uygulamaz. Görevleri denetleyin, gerekirse kendiniz değiştirin, ardından listeyi atın.

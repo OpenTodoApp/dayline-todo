@@ -1,4 +1,4 @@
-<!-- keywords: widget, siri, atalhos, planilha de compartilhamento, central de controle, botão de ação, spotlight, tela bloqueada, safari, automação, compartilhar -->
+<!-- keywords: widget, siri, atalhos, planilha de compartilhamento, central de controle, botão de ação, spotlight, tela bloqueada, safari, automação, compartilhar, conta criptografada -->
 
 # Widgets, Siri e compartilhamento
 
@@ -37,3 +37,11 @@ Se faltar uma tarefa depois de desbloquear a conta, veja em **Ajustes** › **Co
 
 > [!NOTE]
 > Abra o Dayline uma vez e inicie sessão antes de usar widgets ou o compartilhamento. Até lá não há nada para mostrar nem conta onde salvar.
+
+## Tarefas salvas antes da criptografia
+
+Se você só ativou a criptografia de ponta a ponta mais tarde, tarefas que já tinha salvado de outros apps ainda podem estar em espera neste dispositivo. O Dayline não as adiciona por conta própria. O texto delas fica sem criptografia na pasta que o Dayline compartilha com suas extensões até você adicioná-las, descartá-las ou sair da conta.
+
+Desbloqueie a conta e abra **Ajustes** › **Conta e Servidor**. Confira o texto em **Revisar Tarefa Compartilhada** e escolha **Salvar na Entrada** ou **Descartar…**. O que você editar ali fica só na memória. Salve antes que a conta seja bloqueada e antes de trocar de servidor ou encerrar o Dayline.
+
+Se **Alterações do Widget Não Aplicadas** aparecer ali, você alterou essas tarefas no widget antes da criptografia. O Dayline não aplicará essas alterações depois. Confira as tarefas, altere-as você mesmo se necessário e depois descarte a lista.

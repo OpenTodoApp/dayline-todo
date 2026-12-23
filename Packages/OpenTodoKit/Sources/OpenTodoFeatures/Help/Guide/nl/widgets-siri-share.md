@@ -1,4 +1,4 @@
-<!-- keywords: widget, siri, opdrachten, deelmenu, bedieningspaneel, actieknop, spotlight, toegangsscherm, safari, automatisering -->
+<!-- keywords: widget, siri, opdrachten, deelmenu, bedieningspaneel, actieknop, spotlight, toegangsscherm, safari, automatisering, versleuteld account -->
 
 # Widgets, Siri en delen
 
@@ -37,3 +37,11 @@ Ontbreekt er een taak nadat je je account hebt ontgrendeld? Onder **Instellingen
 
 > [!NOTE]
 > Open Dayline één keer en log in voordat je widgets of delen gebruikt. Tot die tijd is er niets te tonen en geen account om in te bewaren.
+
+## Bewaard vóór de versleuteling
+
+Heb je end-to-end-versleuteling pas later ingeschakeld, dan kunnen op dit apparaat nog taken wachten die je eerder vanuit andere apps hebt bewaard. Dayline voegt ze niet uit zichzelf toe. Hun tekst blijft onversleuteld in de map die Dayline met zijn extensies deelt, totdat je ze toevoegt of weggooit of uitlogt.
+
+Ontgrendel het account en open **Instellingen** › **Account en server**. Bekijk de tekst onder **Controleer gedeelde taak** en kies dan **Bewaar in Inbox** of **Gooi weg…**. Wat je daar aanpast, blijft alleen in het geheugen. Bewaar het voordat het account wordt vergrendeld, je van server wisselt of Dayline stopt.
+
+Staat daar **Niet toegepaste widgetwijzigingen**, dan heb je die taken vóór de versleuteling in de widget gewijzigd. Dayline past deze wijzigingen niet alsnog toe. Controleer de taken, wijzig ze zo nodig zelf en gooi daarna de lijst weg.

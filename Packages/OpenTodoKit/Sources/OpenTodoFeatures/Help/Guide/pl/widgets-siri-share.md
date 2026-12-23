@@ -1,4 +1,4 @@
-<!-- keywords: widżet, siri, skróty, arkusz udostępniania, centrum sterowania, przycisk czynności, spotlight, ekran blokady, safari, automatyzacja -->
+<!-- keywords: widżet, siri, skróty, arkusz udostępniania, centrum sterowania, przycisk czynności, spotlight, ekran blokady, safari, automatyzacja, zaszyfrowane konto -->
 
 # Widżety, Siri i udostępnianie
 
@@ -37,3 +37,11 @@ Jeśli po odblokowaniu konta brakuje zadania, w sekcji **Ustawienia** › **Kont
 
 > [!NOTE]
 > Zanim użyjesz widżetów lub udostępniania, otwórz raz Dayline i zaloguj się. Do tego czasu nie ma czego pokazać ani konta, na którym można zachować.
+
+## Zadania zachowane przed szyfrowaniem
+
+Jeśli szyfrowanie end-to-end zostało włączone dopiero później, na tym urządzeniu mogą jeszcze czekać zadania zachowane wcześniej z innych aplikacji. Dayline nie dodaje ich automatycznie. Ich tekst pozostaje niezaszyfrowany w folderze, który Dayline współdzieli ze swoimi rozszerzeniami, dopóki nie dodasz lub nie odrzucisz tych zadań albo się nie wylogujesz.
+
+Odblokuj konto i otwórz **Ustawienia** › **Konto i serwer**. Sprawdź tekst w sekcji **Przejrzyj wspólne zadanie**, a potem wybierz **Zachowaj w Skrzynce odbiorczej** lub **Odrzuć…**. Wprowadzone tam zmiany pozostają tylko w pamięci. Zachowaj je, zanim konto zostanie zablokowane, zmienisz serwer lub zakończysz Dayline.
+
+Jeśli widzisz tam **Niezastosowane zmiany z widżetu**, te zadania zmieniono w widżecie przed włączeniem szyfrowania. Dayline nie zastosuje tych zmian później. Sprawdź zadania, w razie potrzeby zmień je samodzielnie, a potem odrzuć listę.

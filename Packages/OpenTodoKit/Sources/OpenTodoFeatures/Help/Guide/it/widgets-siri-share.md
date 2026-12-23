@@ -1,4 +1,4 @@
-<!-- keywords: widget, siri, comandi rapidi, foglio di condivisione, centro di controllo, tasto azione, spotlight, schermata di blocco, safari, automazione -->
+<!-- keywords: widget, siri, comandi rapidi, foglio di condivisione, centro di controllo, tasto azione, spotlight, schermata di blocco, safari, automazione, account crittografato -->
 
 # Widget, Siri e condivisione
 
@@ -37,3 +37,11 @@ Se manca un’attività dopo aver sbloccato l’account, in **Impostazioni** ›
 
 > [!NOTE]
 > Apri Dayline una volta ed esegui l’accesso prima di usare i widget o la condivisione. Fino ad allora non c’è niente da mostrare e nessun account in cui salvare.
+
+## Attività salvate prima della crittografia
+
+Se hai attivato la crittografia end-to-end solo in seguito, su questo dispositivo potrebbero essere ancora in attesa attività salvate in precedenza da altre app. Dayline non le aggiunge da solo. Il loro testo resta non crittografato nella cartella che Dayline condivide con le sue estensioni finché non le aggiungi, le scarti o esci dall’account.
+
+Sblocca l’account e apri **Impostazioni** › **Account e server**. Controlla il testo in **Controlla attività condivisa**, poi scegli **Salva in In arrivo** o **Scarta…**. Ciò che modifichi lì resta solo in memoria. Salvalo prima che l’account si blocchi e prima di cambiare server o uscire da Dayline.
+
+Se lì appare **Modifiche dal widget non applicate**, hai modificato quelle attività nel widget prima della crittografia. Dayline non applicherà queste modifiche in seguito. Controlla le attività, modificale tu se necessario, poi scarta l’elenco.

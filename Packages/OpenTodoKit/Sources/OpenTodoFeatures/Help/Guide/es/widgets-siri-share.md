@@ -1,4 +1,4 @@
-<!-- keywords: widget, siri, atajos, hoja de compartir, centro de control, botón de acción, spotlight, pantalla bloqueada, safari, automatización -->
+<!-- keywords: widget, siri, atajos, hoja de compartir, centro de control, botón de acción, spotlight, pantalla bloqueada, safari, automatización, cuenta cifrada -->
 
 # Widgets, Siri y compartir
 
@@ -37,3 +37,11 @@ Si falta alguna tarea después de desbloquear la cuenta, en **Ajustes** › **Cu
 
 > [!NOTE]
 > Abre Dayline una vez e inicia sesión antes de usar los widgets o compartir. Hasta entonces no hay nada que mostrar ni ninguna cuenta en la que guardar.
+
+## Tareas guardadas antes del cifrado
+
+Si activaste el cifrado de extremo a extremo más tarde, puede que en este dispositivo sigan en espera tareas que guardaste antes desde otras apps. Dayline no las añade por su cuenta. Su texto permanece sin cifrar en la carpeta que Dayline comparte con sus extensiones hasta que las añadas o las descartes, o cierres sesión.
+
+Desbloquea la cuenta y abre **Ajustes** › **Cuenta y servidor**. Comprueba el texto en **Revisar tarea compartida** y elige **Guardar en la Entrada** o **Descartar…**. Lo que edites ahí se queda solo en la memoria. Guárdalo antes de que se bloquee la cuenta, de cambiar de servidor o de salir de Dayline.
+
+Si ahí aparece **Cambios del widget sin aplicar**, cambiaste esas tareas en el widget antes del cifrado. Dayline no aplicará esos cambios más tarde. Revisa las tareas, cámbialas tú si hace falta y luego descarta la lista.

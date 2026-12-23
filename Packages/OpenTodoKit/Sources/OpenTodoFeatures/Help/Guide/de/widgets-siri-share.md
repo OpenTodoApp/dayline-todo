@@ -1,4 +1,4 @@
-<!-- keywords: widget, siri, kurzbefehle, teilen, kontrollzentrum, aktionstaste, spotlight, sperrbildschirm, safari, automation -->
+<!-- keywords: widget, siri, kurzbefehle, teilen, kontrollzentrum, aktionstaste, spotlight, sperrbildschirm, safari, automation, verschlüsseltes konto -->
 
 # Widgets, Siri und Teilen
 
@@ -37,3 +37,11 @@ Fehlt nach dem Entsperren eine Aufgabe, siehst du unter **Einstellungen** › **
 
 > [!NOTE]
 > Öffne Dayline einmal und melde dich an, bevor du Widgets oder das Teilen nutzt. Vorher gibt es nichts zu zeigen und kein Konto, in dem gesichert werden kann.
+
+## Vor der Verschlüsselung gesichert
+
+Hast du die Ende-zu-Ende-Verschlüsselung erst später eingeschaltet, können auf diesem Gerät noch Aufgaben warten, die du vorher aus anderen Apps gesichert hast. Dayline übernimmt sie nicht von selbst. Ihr Text bleibt unverschlüsselt in dem Ordner, den Dayline mit seinen Erweiterungen teilt, bis du sie übernimmst oder verwirfst oder dich abmeldest.
+
+Entsperre das Konto und öffne **Einstellungen** › **Konto & Server**. Sieh dir den Text unter **Geteilte Aufgabe prüfen** an und wähle dann **Im Eingang sichern** oder **Verwerfen …**. Was du dort änderst, bleibt nur im Arbeitsspeicher. Sichere es, bevor das Konto gesperrt wird, du den Server wechselst oder Dayline beendest.
+
+Steht dort **Nicht übernommene Widget-Änderungen**, hast du diese Aufgaben vor der Verschlüsselung im Widget geändert. Dayline holt diese Änderungen nicht nach. Prüfe die Aufgaben, ändere sie bei Bedarf selbst und verwirf dann die Liste.
