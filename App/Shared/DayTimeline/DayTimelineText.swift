@@ -8,6 +8,12 @@ struct DayTimelineText {
     let locale: Locale
     let calendar: Calendar
 
+    /// Omit minutes on the narrow axis only for whole hours. A clock change can shift a tick by 30 minutes.
+    func axisLabel(_ date: Date, compact: Bool) -> String {
+        guard compact, calendar.component(.minute, from: date) == 0 else { return clock(date) }
+        return date.formatted(Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone).hour())
+    }
+
     /// "09:30".
     func clock(_ date: Date) -> String {
         date.formatted(

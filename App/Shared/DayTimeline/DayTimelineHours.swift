@@ -69,11 +69,15 @@ struct DayTimelineHours<TaskMenu: View>: View {
     @State private var settling: Resizing?
     @ScaledMetric(relativeTo: .subheadline) private var hourHeight: CGFloat = 72
     @ScaledMetric(relativeTo: .caption) private var gutter: CGFloat = 60
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.calendar) private var calendar
     @Environment(\.locale) private var locale
     @Environment(\.taskHapticsEnabled) private var haptics
 
-    private var scale: DayTimelineScale { DayTimelineScale(window: day.window, hourHeight: hourHeight) }
+    // At accessibility sizes a half-hour block needs space for two lines of its title.
+    private var scale: DayTimelineScale {
+        DayTimelineScale(window: day.window, hourHeight: typeSize.isAccessibilitySize ? hourHeight * 1.5 : hourHeight)
+    }
 
     var body: some View {
         if #available(iOS 27, macOS 27, *) {
@@ -92,7 +96,7 @@ struct DayTimelineHours<TaskMenu: View>: View {
     private var hours: some View {
         let text = DayTimelineText(locale: locale, calendar: calendar)
         let placeable = day.untimed.filter { model.canReschedule($0) }
-        return DayTimelineLayout(scale: scale, gutter: gutter) {
+        return DayTimelineLayout(scale: scale, gutter: typeSize.isAccessibilitySize ? gutter * 0.6 : gutter) {
             hourLines(text)
             ForEach(items) { item in
                 switch item {
@@ -132,7 +136,7 @@ struct DayTimelineHours<TaskMenu: View>: View {
 
     private func hourLines(_ text: DayTimelineText) -> some View {
         ForEach(day.hours(in: calendar), id: \.self) { hour in
-            Text(verbatim: text.clock(hour))
+            Text(verbatim: text.axisLabel(hour, compact: typeSize.isAccessibilitySize))
                 .font(.caption)
                 .monospacedDigit()
                 .foregroundStyle(.secondaryText)

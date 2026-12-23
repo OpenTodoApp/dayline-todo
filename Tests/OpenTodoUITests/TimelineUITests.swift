@@ -125,6 +125,8 @@ final class TimelineUITests: XCTestCase {
         let options = app.buttons[Self.options].firstMatch
         XCTAssertTrue(window.contains(block.frame), "The block fits \(window): \(block.frame)")
         XCTAssertTrue(window.contains(options.frame), "Its menu fits \(window): \(options.frame)")
+        XCTAssertGreaterThan(block.frame.width, window.width * 0.4, "Leave room for the title beside the hour and menu")
+        XCTAssertTrue(block.label.contains("Write stand-up notes"), "VoiceOver reads the whole title")
 
         let before = chooseFromBlockMenu("Move Later", in: app)
         waitForTimes(["8:15"], of: block, "The task moves a quarter hour", in: app)

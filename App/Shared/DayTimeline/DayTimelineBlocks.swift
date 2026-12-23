@@ -18,6 +18,7 @@ struct DayTimelineTaskBlock<TaskMenu: View>: View {
 
     @ScaledMetric(relativeTo: .subheadline) private var lineHeight: CGFloat = 20
     @ScaledMetric(relativeTo: .subheadline) private var barWidth: CGFloat = 4
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.locale) private var locale
     @Environment(\.calendar) private var calendar
 
@@ -72,19 +73,20 @@ struct DayTimelineTaskBlock<TaskMenu: View>: View {
     private func lines(_ text: DayTimelineText, project: Project?) -> some View {
         // The title's own line, the time, then the project and the deadline.
         let count = Int(height / lineHeight)
+        let titleLines = typeSize.isAccessibilitySize && count >= 2 || count >= 4 ? 2 : 1
         return VStack(alignment: .leading, spacing: 0) {
             Text(taskTitle: task.title, locale: locale)
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(Color.primary)
-                .lineLimit(count < 4 ? 1 : 2)
-            if count >= 2 {
+                .lineLimit(titleLines)
+            if count > titleLines {
                 Text(verbatim: text.time(of: block))
                     .font(.footnote)
                     .monospacedDigit()
                     .foregroundStyle(.secondaryText)
                     .lineLimit(1)
             }
-            if count >= 3, let project {
+            if count >= titleLines + 2, let project {
                 DayTimelineProjectName(project: project)
             }
             if count >= 5, let deadline = task.deadline {
