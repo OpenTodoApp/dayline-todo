@@ -51,6 +51,29 @@ There is one snooze per reminder. If the system delivers a button again, also af
 
 A snooze whose time has come is not written again, because the system would show it twice.
 
+## Notification identifiers across accounts
+
+Two servers can issue the same task and reminder IDs. For system notifications
+the app adds `a1/<account>.` after the prefix for the notification kind.
+The account is the Base64 encoding of a local account ID. The identifier
+contains neither the server address nor the task title. This applies to
+time and place reminders, snoozes, follow-ups and team notifications.
+Read marks in the app stay in the individual account with their old keys.
+
+Before updating the pending queue, Dayline looks for reminders and snoozes
+from 1.0 with a known owner. It adds each under its new identifier with
+the same time, content and buttons, then removes the original. If the
+new one is already there, only the original needs removal. A request
+about to fire or one the system refuses to add can stay under its old
+identifier. The scheduler uses the old identifier to replace or remove
+that request until it can be renamed. It verifies the owner before doing
+so. Downgrading can lose the snoozes with new identifiers.
+
+Already delivered notifications keep their old identifiers. The app
+uses the owner recorded in the notification and ignores a different
+account's response. A new identifier must agree with that owner, including
+on the Watch. These checks do not enable reminders from closed accounts.
+
 ## Snoozes and switching accounts
 
 Only the open account's notifications are scheduled. When you switch to another account that stays signed in on this device, the app removes the pending snoozes of the account that closes and remembers them: the task and reminder IDs, the reminder's time, the snoozed time and the snooze button used, without the title or project. While the account is closed, its snoozes don't show.

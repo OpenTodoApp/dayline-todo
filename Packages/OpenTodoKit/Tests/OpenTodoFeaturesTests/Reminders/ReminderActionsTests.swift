@@ -214,7 +214,7 @@ struct ReminderNotificationCategoryTests {
 
         let center = FakeNotificationCenter()
         let wanted = ReminderNotificationRequest(
-            reminderID: "r", taskID: "t", fireAt: reminderNow.adding(minutes: 5), title: nil)
+            reminderID: "r", taskID: "t", fireAt: reminderNow.adding(minutes: 5), title: nil, accountID: owner)
         var stale = wanted
         stale.accountID = nil
         center.setPending([PendingReminderNotification(stale)])
@@ -222,7 +222,9 @@ struct ReminderNotificationCategoryTests {
             tasks: [reminderTask("t")], reminders: [timeReminder("r", task: "t", fireAt: wanted.fireAt)])
         let plan = await ReminderScheduler(center: center, now: { reminderNow })
             .reschedule(snapshot, showsTitles: false, account: owner)
-        // Added again under the same identifier, which replaces it.
+        // The unidentified request must go before scheduling the account's own reminder.
+        #expect(plan.remove == [stale.identifier])
+        #expect(stale.identifier != wanted.identifier)
         #expect(plan.add.map(\.identifier) == [wanted.identifier])
         #expect(center.pendingRequests.map(\.accountID) == [owner])
     }

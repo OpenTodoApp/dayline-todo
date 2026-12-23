@@ -102,6 +102,30 @@ struct ReminderRemovalTests {
         #expect(UserNotificationReminderCenter.pendingSnooze(stored(foreign.identifier, snooze.userInfo)) == nil)
     }
 
+    @Test func earlierRequestsAboutToFireAreUpdatedInPlace() throws {
+        let mine = reminder("r")
+        let snooze = SnoozedReminderRequest(reminder: mine, fireAt: Self.fireAt)
+        let old = stored(mine.localIdentifier, mine.userInfo)
+        let oldSnooze = stored(snooze.localIdentifier, snooze.userInfo)
+        let pending = [old, oldSnooze]
+        let adoption = EarlierReminderAdoption(
+            pending.map { (identifier: $0.identifier, userInfo: $0.content.userInfo) },
+            at: Self.fireAt.addingTimeInterval(-1))
+        #expect(adoption.steps.isEmpty && adoption.leavesSome)
+        let names = UserNotificationReminderCenter.earlierIdentifiers(in: pending)
+        #expect(names == [mine.identifier: old.identifier, snooze.identifier: oldSnooze.identifier])
+        let scheduled = try #require(UserNotificationReminderCenter.pendingReminder(old))
+        #expect(scheduled.identifier == mine.identifier)
+        #expect(scheduled.request == mine)
+        let other = reminder("r", of: AccountID(rawValue: "b"))
+        #expect(names[other.identifier] == nil)
+        #expect(names[SnoozedReminderRequest(reminder: other, fireAt: Self.fireAt).identifier] == nil)
+
+        let both = pending + [stored(mine), stored(snooze.identifier, snooze.userInfo)]
+        #expect(UserNotificationReminderCenter.earlierIdentifiers(in: both).isEmpty)
+        #expect(UserNotificationReminderCenter.earlierIdentifiers(in: []).isEmpty)
+    }
+
     @Test func aFollowUpTakesThePlaceOfAnEarlierBuilds() {
         let followUp = ReminderFollowUpRequest(
             reason: .needsConnection, taskID: "t", title: nil, accountID: Self.owner)
