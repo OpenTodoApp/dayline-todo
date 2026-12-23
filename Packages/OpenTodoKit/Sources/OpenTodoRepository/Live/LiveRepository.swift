@@ -1273,6 +1273,12 @@ public actor LiveRepository: Repository {
                 resolved = command.resolved(current: current)
             }
             let plan = try Self.plan(resolved, now: now, calendar: calendar, carry: .derive, in: tx)
+            #if canImport(CryptoKit)
+            let approved: Set<EntityRef> = approval == nil ? [] : [.task(command.taskID)]
+            #else
+            let approved: Set<EntityRef> = []
+            #endif
+            try EncryptedWriteGuard.check(resolved, ops: plan.ops, approved: approved, in: tx)
             let queued = try tx.applyLocalChange(
                 LocalChange(
                     commandID: command.id, tasks: [plan.updated] + plan.records, reminders: plan.reminders,
@@ -1419,9 +1425,13 @@ public actor LiveRepository: Repository {
     /// Writes one `user_prefs` field as one op without a command: it is not undoable, and a
     /// final refusal drops it, so the server's value stands. An earlier change of the same
     /// field that was never handed to the network is replaced rather than sent as well.
+    ///
+    /// - Throws: ``StructureError/notAllowed`` on an encrypted account, which cannot send
+    ///   preferences yet (``EncryptedWriteGuard``). An earlier change then stays as it is.
     private func writePreference(_ op: LocalOp) async throws {
         let now = clock.now()
         try await store.write { tx in
+            guard try EncryptedWriteGuard.refusal(of: [op], in: tx) == nil else { throw StructureError.notAllowed }
             let unsent = try tx.pendingOps(.entity(op.entity), limit: nil).filter {
                 $0.field == op.field && $0.attempts == 0 && !$0.status.isRejected
             }
@@ -1558,7 +1568,12 @@ public actor LiveRepository: Repository {
                         throw SharedDisclosureError.changed
                     }
                     let previous = approval == nil ? nil : try WriteSafety.current(inverse.taskID, in: tx)
+                    let approved: Set<EntityRef> =
+                        approval == nil && !deletesAttemptedCreation ? [] : [.task(inverse.taskID)]
+                    #else
+                    let approved: Set<EntityRef> = []
                     #endif
+                    try EncryptedWriteGuard.check(inverse, ops: plan.ops, approved: approved, in: tx)
                     let queued = try tx.applyLocalChange(
                         LocalChange(
                             commandID: inverse.id, tasks: [plan.updated] + plan.records, reminders: plan.reminders,
@@ -1645,7 +1660,8 @@ public actor LiveRepository: Repository {
     /// ``WriteSafety`` refuses what other entities rule out (open occurrence records of a
     /// series), and adds the reminder ops every `due` op and every changed `deadline` op
     /// needs (refusing when a reminder's firing time is unclear). A refusal throws
-    /// ``CommandError/unsupported(_:_:)`` before anything is written.
+    /// ``CommandError/unsupported(_:_:)`` before anything is written. On an encrypted account
+    /// the callers also refuse ops it could not send (``EncryptedWriteGuard``).
     ///
     /// A reminder command (WP-45) needs its task to exist and not be deleted; its reminder
     /// is read from the registers and unconfirmed ops (``WriteSafety/currentReminder(_:in:)``),

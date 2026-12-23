@@ -144,6 +144,7 @@ extension LiveRepository {
                 moved.due = Due(date: next, time: due.time, timeZoneIdentifier: due.timeZoneIdentifier)
                 guard let command = Command.update(current, to: moved)?.resolved(current: current) else { return false }
                 let plan = try Self.plan(command, now: now, calendar: calendar, carry: .derive, in: tx)
+                try EncryptedWriteGuard.check(command, ops: plan.ops, in: tx)
                 try tx.applyLocalChange(
                     LocalChange(
                         commandID: command.id, tasks: [plan.updated] + plan.records, reminders: plan.reminders,

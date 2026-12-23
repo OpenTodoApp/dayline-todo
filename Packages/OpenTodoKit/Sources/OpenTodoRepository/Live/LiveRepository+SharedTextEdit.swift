@@ -8,12 +8,13 @@ extension LiveRepository {
     /// Asks before a direct change to a shared task of an encrypted session is queued: a new
     /// task in a shared project, an update of its title, notes, priority or due date, or
     /// its completion (issue #81). Any other command, or one with unsupported content,
-    /// returns `nil` and its ops stay unrecorded, so they are never sent.
+    /// returns `nil`: it has no approval, so writing it is refused (``EncryptedWriteGuard``).
     ///
     /// A command carries no evidence of where its editor opened. Never infer consent from
     /// the task's current project alone. In particular, a draft may predate a share.
     func confirmSharedTextEdit(_ command: Command, now: Date) async throws -> SharedTextApproval? {
         guard let gate = disclosureGate, SharedTextApproval.isCandidate(command) else { return nil }
+        let calendar = calendar
         let request = try await store.read { tx -> SharedDisclosureRequest? in
             guard try tx.syncMetadata(AccountBoundDatabase.encryptionMarker) != nil else { return nil }
             let current = try WriteSafety.current(command.taskID, in: tx)
@@ -31,6 +32,13 @@ extension LiveRepository {
             let resolved = command.resolved(current: current)
             guard SharedTextApproval.isSupported(resolved, previous: current) else { return nil }
             let updated = try resolved.apply(to: current, at: now)
+            if CommandOps.fields(of: resolved).contains(.due) {
+                // Nobody is asked about a new date that is then refused: its reminders would
+                // have to move with it, and an encrypted account cannot send them.
+                let reminders = try WriteSafety.reminderOps(
+                    forDueOf: updated.id, due: updated.due, calendar: calendar, in: tx)
+                try EncryptedWriteGuard.check(resolved, ops: reminders, in: tx)
+            }
             return try SharedTextApproval.request(resolved, previous: current, updated: updated, gate: gate, in: tx)
         }
         guard let request else { return nil }

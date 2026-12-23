@@ -127,6 +127,7 @@ extension LiveRepository {
             {
                 do {
                     let plan = try Self.plan(command, now: now, calendar: calendar, carry: .derive, in: tx)
+                    try EncryptedWriteGuard.check(command, ops: plan.ops, in: tx)
                     try tx.applyLocalChange(
                         LocalChange(
                             commandID: command.id, tasks: [plan.updated] + plan.records, reminders: plan.reminders,
@@ -134,8 +135,8 @@ extension LiveRepository {
                     try WriteSafety.refreshReminderRows(touchedBy: plan.ops, except: nil, in: tx)
                     for finding in proposals { written[finding] = finding.proposal }
                 } catch is CommandError {
-                    // A project the account may only view, or a reminder whose firing time is
-                    // unclear: left for the user.
+                    // A project the account may only view, a reminder whose firing time is
+                    // unclear, or a change an encrypted account cannot send: left for the user.
                 }
             }
             for finding in findings {
