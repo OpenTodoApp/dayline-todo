@@ -40,6 +40,14 @@ Du brauchst an beiden Orten das Recht zum Bearbeiten. Nutzt dein Konto Ende-zu-E
 
 Mit der Rolle **Betrachter** kannst du Aufgaben lesen, aber nicht bearbeiten. Frage die Person, der das Projekt gehört, nach einer anderen Rolle.
 
-Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, fragt Dayline nach, bevor es eine Änderung in einem geteilten Projekt teilt. Das gilt, wenn du Aufgaben und Unteraufgaben hinzufügst, erledigst oder wieder öffnest und wenn du Titel, Notizen, Datum, Dauer, Deadline, Priorität, Labels, Ort oder zuständige Person änderst. Brichst du ab, ändert sich nichts. Widerrufst du eine schon gesendete Änderung, kann Dayline erneut nachfragen. Deine Erinnerungen gehören nur dir und werden nicht geteilt. Dayline fragt auch nach, wenn du eine Wiederholung festlegst, änderst oder entfernst oder die ganze Serie verschiebst. Auch das Löschen und Wiederherstellen geteilter Aufgaben bestätigst du vorher. Nach dem Entsperren kannst du außerdem Aufgaben in einem geteilten Projekt neu ordnen, in einen anderen Abschnitt desselben Projekts verschieben oder ganz aus ihrem Abschnitt herausnehmen. Dayline fragt vor jeder dieser Änderungen nach. Verschiebst du mehrere Aufgaben oder brauchen auch benachbarte Aufgaben eine neue Position, kann es mehrmals nachfragen. Brichst du erst bei einer späteren Nachfrage ab, bleiben die schon bestätigten Änderungen bestehen.
+Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, fragt Dayline nach, bevor es eine Änderung in einem geteilten Projekt teilt. Nach dem Entsperren kannst du:
 
-Für andere Änderungen in geteilten Projekten brauchst du die OpenTodo-Web-App: Aufgaben direkt in ein anderes geteiltes Projekt verschieben, eine vorhandene Aufgabe zur Unteraufgabe einer anderen machen und das Projekt oder seine Abschnitte bearbeiten. Eine nicht unterstützte Änderung speichert Dayline nicht. Wartet eine solche Änderung schon aufs Senden, kann sie weiterhin die Synchronisierung des ganzen Kontos anhalten. Siehe [Probleme beim Synchronisieren lösen](fix-sync.md).
+- Aufgaben und Unteraufgaben hinzufügen, erledigen, wieder öffnen, löschen oder wiederherstellen
+- Titel, Notizen, Datum, Dauer, Deadline, Priorität, Labels, Ort oder zuständige Person ändern
+- eine Wiederholung festlegen, ändern oder entfernen oder die ganze Serie verschieben
+- Aufgaben neu ordnen, in einen anderen Abschnitt desselben Projekts verschieben oder ganz aus ihrem Abschnitt herausnehmen
+- Abschnitte hinzufügen, umbenennen, neu ordnen oder löschen
+
+Brichst du ab, ändert sich nichts. Verschiebst du mehrere Aufgaben oder brauchen auch benachbarte Aufgaben eine neue Position, kann Dayline mehrmals nachfragen. Brichst du erst bei einer späteren Nachfrage ab, bleiben die schon bestätigten Änderungen bestehen. Auch wenn du eine schon gesendete Änderung widerrufst, kann Dayline erneut nachfragen. Deine Erinnerungen gehören nur dir und werden nicht geteilt.
+
+Mit Ende-zu-Ende-Verschlüsselung brauchst du für andere Änderungen in geteilten Projekten die OpenTodo-Web-App: Aufgaben direkt in ein anderes geteiltes Projekt verschieben und das Projekt selbst bearbeiten. Eine nicht unterstützte Änderung speichert Dayline nicht. Wartet eine solche Änderung schon aufs Senden, kann sie weiterhin die Synchronisierung des ganzen Kontos anhalten. Siehe [Probleme beim Synchronisieren lösen](fix-sync.md).

@@ -40,6 +40,14 @@ Her iki yerde de düzenleme izniniz olmalıdır. Hesabınız uçtan uca şifrele
 
 **Görüntüleyici** rolüyle görevleri okuyabilir ama düzenleyemezsiniz. Proje sahibinden başka bir rol isteyin.
 
-Hesabınız uçtan uca şifreleme kullanıyorsa Dayline, paylaşılan bir projede bir değişikliği paylaşmadan önce sorar. Bu, görev ve alt görev eklediğinizde, bunları tamamladığınızda veya yeniden açtığınızda ve başlığı, notları, tarihi, süreyi, son tarihi, önceliği, etiketleri, konumu veya atanan kişiyi değiştirdiğinizde geçerlidir. Vazgeçerseniz hiçbir şey değişmez. Gönderilmiş bir değişikliği geri alırsanız Dayline yeniden sorabilir. Hatırlatıcılarınız yalnızca size aittir ve paylaşılmaz. Yinelemeyi ayarlarken, değiştirirken veya kaldırırken ya da tüm serinin tarihini değiştirirken de Dayline onayınızı ister. Paylaşılan bir görevi silmeden veya geri yüklemeden önce de onayınızı ister. Hesabın kilidini açtıktan sonra paylaşılan bir projedeki görevleri yeniden sıralayabilir ve aynı projenin başka bir bölümüne ya da bölüm dışına taşıyabilirsiniz. Dayline bu değişikliklerin her birinden önce sorar. Birden çok görev taşırsanız veya komşu görevlerin yerinin de değişmesi gerekirse birkaç kez sorabilir. Sonraki sorulardan birinde vazgeçerseniz daha önce onayladığınız değişiklikler korunur.
+Hesabınız uçtan uca şifreleme kullanıyorsa Dayline, paylaşılan bir projede bir değişikliği paylaşmadan önce sorar. Hesabın kilidini açtıktan sonra şunları yapabilirsiniz:
 
-Paylaşılan projelerdeki diğer değişiklikler için OpenTodo web uygulaması gerekir: görevleri doğrudan başka bir paylaşılan projeye taşımak, var olan bir görevi başka bir görevin alt görevi yapmak ve projeyi veya bölümlerini düzenlemek. Dayline desteklenmeyen değişiklikleri kaydetmez. Eşzamanlanmayı zaten bekleyen böyle bir değişiklik ise tüm hesabınızın eşzamanlamasını yine de duraklatabilir. [Eşzamanlama sorunlarını giderin](fix-sync.md) makalesine bakın.
+- görev ve alt görev eklemek, bunları tamamlamak, yeniden açmak, silmek veya geri yüklemek
+- başlığı, notları, tarihi, süreyi, son tarihi, önceliği, etiketleri, konumu veya atanan kişiyi değiştirmek
+- yinelemeyi ayarlamak, değiştirmek veya kaldırmak ya da tüm serinin tarihini değiştirmek
+- görevleri yeniden sıralamak ya da aynı projenin başka bir bölümüne veya bölüm dışına taşımak
+- bölüm eklemek, bölümleri yeniden adlandırmak, yeniden sıralamak veya silmek
+
+Vazgeçerseniz hiçbir şey değişmez. Birden çok görev taşırsanız veya komşu görevlerin yerinin de değişmesi gerekirse Dayline birkaç kez sorabilir. Sonraki sorulardan birinde vazgeçerseniz daha önce onayladığınız değişiklikler korunur. Gönderilmiş bir değişikliği geri aldığınızda da Dayline yeniden sorabilir. Hatırlatıcılarınız yalnızca size aittir ve paylaşılmaz.
+
+Uçtan uca şifreleme kullanıyorsanız paylaşılan projelerdeki diğer değişiklikler için OpenTodo web uygulaması gerekir: görevleri doğrudan başka bir paylaşılan projeye taşımak ve projenin kendisini düzenlemek. Dayline desteklenmeyen değişiklikleri kaydetmez. Eşzamanlanmayı zaten bekleyen böyle bir değişiklik ise tüm hesabınızın eşzamanlamasını yine de duraklatabilir. [Eşzamanlama sorunlarını giderin](fix-sync.md) makalesine bakın.

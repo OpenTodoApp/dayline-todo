@@ -40,6 +40,14 @@ Devi poter modificare in entrambi i posti. Se il tuo account usa la crittografia
 
 Con il ruolo **Lettore** puoi leggere le attività ma non modificarle. Chiedi un altro ruolo al proprietario del progetto.
 
-Se il tuo account usa la crittografia end-to-end, Dayline chiede conferma prima di condividere una modifica in un progetto condiviso. Questo vale quando aggiungi attività e sottoattività, le completi o le riapri, e quando cambi titolo, note, data, durata, scadenza, priorità, etichette, luogo o assegnatario. Se non confermi, non cambia nulla. Se annulli una modifica già inviata, Dayline può chiedere di nuovo conferma. I tuoi promemoria sono solo tuoi e non vengono condivisi. Dayline chiede conferma anche prima di impostare, modificare o rimuovere una ripetizione o di cambiare la data dell’intera serie. Dayline chiede conferma anche prima di eliminare o ripristinare un’attività condivisa. Dopo aver sbloccato l’account puoi anche riordinare le attività di un progetto condiviso e spostarle in un’altra sezione dello stesso progetto o fuori da ogni sezione. Dayline chiede conferma prima di ognuna di queste modifiche. Se sposti più attività, o se anche le attività vicine devono cambiare posizione, può chiedere conferma più volte. Se non confermi una delle richieste successive, le modifiche già confermate restano.
+Se il tuo account usa la crittografia end-to-end, Dayline chiede conferma prima di condividere una modifica in un progetto condiviso. Dopo aver sbloccato l’account puoi:
 
-Per altre modifiche nei progetti condivisi serve l’app web di OpenTodo: spostare le attività direttamente in un altro progetto condiviso, trasformare un’attività esistente in una sottoattività di un’altra, e modificare il progetto o le sue sezioni. Dayline non salva le modifiche non supportate. Una modifica di questo tipo già in attesa di sincronizzazione può ancora mettere in pausa la sincronizzazione di tutto l’account. Consulta [Risolvi i problemi di sincronizzazione](fix-sync.md).
+- aggiungere, completare, riaprire, eliminare o ripristinare attività e sottoattività
+- cambiare titolo, note, data, durata, scadenza, priorità, etichette, luogo o assegnatario
+- impostare, modificare o rimuovere una ripetizione, o cambiare la data dell’intera serie
+- riordinare le attività, o spostarle in un’altra sezione dello stesso progetto o fuori da ogni sezione
+- aggiungere, rinominare, riordinare o eliminare sezioni
+
+Se non confermi, non cambia nulla. Se sposti più attività, o se anche le attività vicine devono cambiare posizione, Dayline può chiedere conferma più volte. Se non confermi una delle richieste successive, le modifiche già confermate restano. Dayline può chiedere di nuovo conferma anche quando annulli una modifica già inviata. I tuoi promemoria sono solo tuoi e non vengono condivisi.
+
+Con la crittografia end-to-end, per altre modifiche nei progetti condivisi serve l’app web di OpenTodo: spostare le attività direttamente in un altro progetto condiviso e modificare il progetto stesso. Dayline non salva le modifiche non supportate. Una modifica di questo tipo già in attesa di sincronizzazione può ancora mettere in pausa la sincronizzazione di tutto l’account. Consulta [Risolvi i problemi di sincronizzazione](fix-sync.md).

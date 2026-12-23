@@ -40,6 +40,14 @@ Je hebt op beide plekken toestemming nodig om te bewerken. Gebruikt je account e
 
 Met de rol **Kijker** kun je taken lezen, maar niet wijzigen. Vraag de eigenaar van het project om een andere rol.
 
-Gebruikt je account end-to-end-versleuteling, dan vraagt Dayline het voordat het een wijziging in een gedeeld project deelt. Dat geldt als je taken en subtaken toevoegt, voltooit of heropent, en als je de titel, notities, datum, duur, deadline, prioriteit, labels, locatie of toegewezen persoon wijzigt. Annuleer je, dan verandert er niets. Maak je een wijziging ongedaan die al is verstuurd, dan kan Dayline het opnieuw vragen. Je herinneringen zijn alleen van jou en worden niet gedeeld. Dayline vraagt ook om bevestiging als je een herhaling instelt, wijzigt of verwijdert of de hele reeks verplaatst. Dayline vraagt ook om bevestiging voordat je een gedeelde taak verwijdert of terugzet. Nadat je het account hebt ontgrendeld, kun je ook taken in een gedeeld project herschikken en ze naar een andere sectie van hetzelfde project verplaatsen of buiten elke sectie zetten. Dayline vraagt het vóór elk van deze wijzigingen. Verplaats je meerdere taken of hebben ook naburige taken een nieuwe positie nodig, dan kan Dayline het meerdere keren vragen. Annuleer je bij een latere vraag, dan blijven de wijzigingen die je al hebt bevestigd behouden.
+Gebruikt je account end-to-end-versleuteling, dan vraagt Dayline het voordat het een wijziging in een gedeeld project deelt. Nadat je het account hebt ontgrendeld, kun je:
 
-Voor andere wijzigingen in gedeelde projecten heb je de OpenTodo-webapp nodig: taken rechtstreeks naar een ander gedeeld project verplaatsen, van een bestaande taak een subtaak van een andere taak maken, en het project of de secties ervan bewerken. Dayline bewaart niet-ondersteunde wijzigingen niet. Een niet-ondersteunde wijziging die al op synchronisatie wachtte, kan de synchronisatie van je hele account nog steeds pauzeren. Zie [Los synchronisatieproblemen op](fix-sync.md).
+- taken en subtaken toevoegen, voltooien, heropenen, verwijderen of terugzetten
+- de titel, notities, datum, duur, deadline, prioriteit, labels, locatie of toegewezen persoon wijzigen
+- een herhaling instellen, wijzigen of verwijderen, of de hele reeks verplaatsen
+- taken herschikken, naar een andere sectie van hetzelfde project verplaatsen of buiten elke sectie zetten
+- secties toevoegen, een andere naam geven, herschikken of verwijderen
+
+Annuleer je, dan verandert er niets. Verplaats je meerdere taken of hebben ook naburige taken een nieuwe positie nodig, dan kan Dayline het meerdere keren vragen. Annuleer je bij een latere vraag, dan blijven de wijzigingen die je al hebt bevestigd behouden. Ook als je een wijziging ongedaan maakt die al is verstuurd, kan Dayline het opnieuw vragen. Je herinneringen zijn alleen van jou en worden niet gedeeld.
+
+Met end-to-end-versleuteling heb je voor andere wijzigingen in gedeelde projecten de OpenTodo-webapp nodig: taken rechtstreeks naar een ander gedeeld project verplaatsen en het project zelf bewerken. Dayline bewaart niet-ondersteunde wijzigingen niet. Een niet-ondersteunde wijziging die al op synchronisatie wachtte, kan de synchronisatie van je hele account nog steeds pauzeren. Zie [Los synchronisatieproblemen op](fix-sync.md).

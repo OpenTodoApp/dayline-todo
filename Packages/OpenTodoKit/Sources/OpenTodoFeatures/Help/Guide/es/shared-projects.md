@@ -40,6 +40,14 @@ Necesitas permiso para editar en ambos lugares. Si tu cuenta usa cifrado de extr
 
 Con el rol **Lector** puedes leer las tareas, pero no editarlas. Pide otro rol al propietario del proyecto.
 
-Si tu cuenta usa cifrado de extremo a extremo, Dayline pregunta antes de compartir un cambio en un proyecto compartido. Esto incluye añadir tareas y subtareas, completarlas o reabrirlas, y cambiar el título, las notas, la fecha, la duración, la fecha límite, la prioridad, las etiquetas, el lugar o la persona responsable. Si cancelas, no cambia nada. Si deshaces un cambio que ya se envió, Dayline puede volver a preguntar. Tus recordatorios son solo tuyos y no se comparten. Dayline también te pide confirmación si defines, cambias o quitas una repetición o cambias la fecha de toda la serie. También te pide confirmación antes de eliminar o restaurar una tarea compartida. Después de desbloquear la cuenta, también puedes reordenar las tareas de un proyecto compartido y moverlas a otra sección del mismo proyecto o dejarlas sin sección. Dayline pregunta antes de cada uno de estos cambios. Si mueves varias tareas, o si las tareas vecinas también necesitan una nueva posición, puede preguntar varias veces. Si cancelas en una de las preguntas posteriores, los cambios que ya confirmaste se mantienen.
+Si tu cuenta usa cifrado de extremo a extremo, Dayline pregunta antes de compartir un cambio en un proyecto compartido. Después de desbloquear la cuenta, puedes:
 
-Para otros cambios en proyectos compartidos necesitas la app web de OpenTodo: mover tareas directamente a otro proyecto compartido, convertir una tarea existente en subtarea de otra, y editar el proyecto o sus secciones. Dayline no guarda los cambios no admitidos. Uno que ya estaba pendiente de sincronizar todavía puede pausar la sincronización de toda la cuenta. Consulta [Soluciona problemas de sincronización](fix-sync.md).
+- añadir, completar, reabrir, eliminar o restaurar tareas y subtareas
+- cambiar el título, las notas, la fecha, la duración, la fecha límite, la prioridad, las etiquetas, el lugar o la persona responsable
+- definir, cambiar o quitar una repetición, o cambiar la fecha de toda la serie
+- reordenar tareas, moverlas a otra sección del mismo proyecto o dejarlas sin sección
+- añadir, renombrar, reordenar o eliminar secciones
+
+Si cancelas, no cambia nada. Si mueves varias tareas, o si las tareas vecinas también necesitan una nueva posición, Dayline puede preguntar varias veces. Si cancelas en una de las preguntas posteriores, los cambios que ya confirmaste se mantienen. Dayline también puede volver a preguntar si deshaces un cambio que ya se envió. Tus recordatorios son solo tuyos y no se comparten.
+
+Con cifrado de extremo a extremo, para otros cambios en proyectos compartidos necesitas la app web de OpenTodo: mover tareas directamente a otro proyecto compartido y editar el propio proyecto. Dayline no guarda los cambios no admitidos. Uno que ya estaba pendiente de sincronizar todavía puede pausar la sincronización de toda la cuenta. Consulta [Soluciona problemas de sincronización](fix-sync.md).
