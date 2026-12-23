@@ -1088,7 +1088,11 @@ public actor SyncEngine {
                     // current permissions and remote changes without sending any part
                     // of the batch. Replan once after the last page so the session
                     // still reports the pause if the old change remains.
-                    if failure == .unsupportedWrite || (failure == .unresolvedScope && encrypted != nil),
+                    // A normal pull can itself bring a project back and make its
+                    // waiting copies reviewable. Another pull would invalidate
+                    // that review and two empty responses would stall the run.
+                    let needsScopePull = failure == .unresolvedScope && encrypted != nil && observation == nil
+                    if failure == .unsupportedWrite || needsScopePull,
                         !refreshed, !plan.sent.isEmpty
                     {
                         pullOnly = true

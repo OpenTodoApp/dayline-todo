@@ -1568,6 +1568,98 @@ struct EncryptedLoopbackTests {
         try await run.deliver(removal, sections: [], section: nil)
     }
 
+    /// One move and its Undo share the same view of the owner's log.
+    private struct MoveRun {
+        typealias Shared = SharedDisclosureRequest.SharedProject
+
+        let suite: EncryptedLoopbackTests
+        let user: String
+        let owner: OpenTodoClient
+        let member: Device
+        let second: Device
+        let questions: MoveQuestions
+        let source: Shared
+        let originals: [TaskID]
+        let move: Command
+        var seen: Set<String>
+
+        /// What this member wrote that reached the owner since the last call, by task and field.
+        mutating func ownerChanges() async throws -> [String: [String: JSONValue]] {
+            let log = try await suite.serverOps(owner)
+            let new = log.filter { !seen.contains($0.id) && $0.actor == user }
+            seen = Set(log.map(\.id))
+            var changes: [String: [String: JSONValue]] = [:]
+            for op in new {
+                let earlier = changes[op.entityId, default: [:]].updateValue(op.value, forKey: op.field)
+                try #require(op.entity == "task" && earlier == nil)
+            }
+            return changes
+        }
+
+        /// The question about `tasks`, the root first, going from one project to the other.
+        func question(
+            _ tasks: [TaskItem], from: Shared, to: Shared, writes: @escaping @Sendable ([FieldWrite]) -> Bool
+        ) -> MoveQuestions.Question {
+            let account = member.session.intentAccount
+            let request = SharedDisclosureRequest(
+                operation: .moveTaskBetweenSharedProjects(from: from), accountID: account.accountID,
+                server: account.server, user: account.user, commandID: .generate(), taskID: tasks[0].id,
+                sourceProjectID: from.projectID, destinationProjectID: to.projectID, ownerID: to.ownerID,
+                title: tasks[0].title, taskCount: tasks.count, destinationName: to.name, contentRevision: [],
+                contents: tasks.map { SharedDisclosureRequest.Contents($0) })
+            return MoveQuestions.Question(request: request, writes: writes)
+        }
+
+        /// The question about the move was asked once, and nothing was written or sent.
+        mutating func expectNothingMoved() async throws {
+            let asked = questions.take()
+            try #require(asked.unexpected == 0 && asked.answered.map(\.commandID) == [move.id])
+            try #require(try await member.database.pendingOps(.all, limit: nil).isEmpty)
+            let sent = await member.engine.sync()
+            try #require(sent.outcome == .completed && sent.opsSent == 0)
+            let changes = try await ownerChanges()
+            try #require(changes.isEmpty)
+            let copy = await member.repository.replacement(of: originals[0])
+            try #require(copy == nil)
+            try await suite.checkMovedTask(
+                originals, in: source.projectID, deleted: [], owner: owner, member: member, second: second)
+        }
+
+        /// The deletions of `leaving` wait here, and everybody else still has both trees.
+        func expectBothTrees(_ staying: [TaskID], leaving: [TaskID], after command: CommandID) async throws {
+            let waiting = try await member.database.pendingOps(.all, limit: nil)
+            try #require(waiting.count == leaving.count)
+            try #require(Set(waiting.map(\.entity)) == Set(leaving.map { EntityRef.task($0) }))
+            for op in waiting {
+                let value = try JSONDecoder().decode(JSONValue.self, from: op.value)
+                try #require(op.field == "deleted_at" && value != .null && op.commandID != command)
+            }
+            let pulled = await second.engine.sync()
+            try #require(pulled.outcome == .completed && pulled.opsSent == 0)
+            let received = try await suite.storedTasks(staying + leaving, on: second)
+            try #require(received.count == staying.count + leaving.count)
+            try #require(received.allSatisfy { !$0.isDeleted })
+            for id in staying + leaving {
+                let shown = try await owner.task(id: id)
+                try #require(!shown.isDeleted)
+            }
+        }
+
+        /// Sends the waiting deletions of `tasks`. One run pulls first and then sends them. The
+        /// owner receives them and nothing else.
+        mutating func sendDeletions(of tasks: [TaskID]) async throws {
+            let sent = await member.engine.sync()
+            try #require(sent.outcome == .completed && sent.refused.isEmpty && sent.exchanges > 1)
+            try #require(sent.opsSent == tasks.count && sent.opsAcknowledged == tasks.count)
+            let changes = try await ownerChanges()
+            try #require(Set(changes.keys) == Set(tasks.map(\.rawValue)))
+            for change in changes.values {
+                let deletedAt = try #require(change["deleted_at"])
+                try #require(change.count == 1 && deletedAt != .null)
+            }
+        }
+    }
+
     /// Moves the owner's task with its subtask to the second shared project and back. A declined
     /// question and a move cancelled while it is asked copy nothing. After that the owner must have
     /// every copy before an original is deleted, and every original again before a copy is. The
@@ -1590,82 +1682,13 @@ struct EncryptedLoopbackTests {
         let before = try await storedTasks(originals, on: member)
         let move = try #require(Command.move(before[0], toProject: target.projectID))
 
-        var seen = Set(try await serverOps(owner).map(\.id))
-        /// What this member wrote that reached the owner since the last call, by task and field.
-        func ownerChanges() async throws -> [String: [String: JSONValue]] {
-            let log = try await serverOps(owner)
-            let new = log.filter { !seen.contains($0.id) && $0.actor == fixture.user }
-            seen = Set(log.map(\.id))
-            var changes: [String: [String: JSONValue]] = [:]
-            for op in new {
-                let earlier = changes[op.entityId, default: [:]].updateValue(op.value, forKey: op.field)
-                try #require(op.entity == "task" && earlier == nil)
-            }
-            return changes
-        }
-        /// The question about `tasks`, the root first, going from one project to the other.
-        func question(
-            _ tasks: [TaskItem], from: Shared, to: Shared, writes: @escaping @Sendable ([FieldWrite]) -> Bool
-        ) -> MoveQuestions.Question {
-            let account = member.session.intentAccount
-            let request = SharedDisclosureRequest(
-                operation: .moveTaskBetweenSharedProjects(from: from), accountID: account.accountID,
-                server: account.server, user: account.user, commandID: .generate(), taskID: tasks[0].id,
-                sourceProjectID: from.projectID, destinationProjectID: to.projectID, ownerID: to.ownerID,
-                title: tasks[0].title, taskCount: tasks.count, destinationName: to.name, contentRevision: [],
-                contents: tasks.map { SharedDisclosureRequest.Contents($0) })
-            return MoveQuestions.Question(request: request, writes: writes)
-        }
-        /// The question about the move was asked once, and nothing was written or sent.
-        func expectNothingMoved() async throws {
-            let asked = questions.take()
-            try #require(asked.unexpected == 0 && asked.answered.map(\.commandID) == [move.id])
-            try #require(try await member.database.pendingOps(.all, limit: nil).isEmpty)
-            let sent = await member.engine.sync()
-            try #require(sent.outcome == .completed && sent.opsSent == 0)
-            let changes = try await ownerChanges()
-            try #require(changes.isEmpty)
-            let copy = await repository.replacement(of: originals[0])
-            try #require(copy == nil)
-            try await checkMovedTask(
-                originals, in: source.projectID, deleted: [], owner: owner, member: member, second: second)
-        }
-        /// The deletions of `leaving` wait here, and everybody else still has both trees.
-        func expectBothTrees(_ staying: [TaskID], leaving: [TaskID], after command: CommandID) async throws {
-            let waiting = try await member.database.pendingOps(.all, limit: nil)
-            try #require(waiting.count == leaving.count)
-            try #require(Set(waiting.map(\.entity)) == Set(leaving.map { EntityRef.task($0) }))
-            for op in waiting {
-                let value = try JSONDecoder().decode(JSONValue.self, from: op.value)
-                try #require(op.field == "deleted_at" && value != .null && op.commandID != command)
-            }
-            let pulled = await second.engine.sync()
-            try #require(pulled.outcome == .completed && pulled.opsSent == 0)
-            let received = try await storedTasks(staying + leaving, on: second)
-            try #require(received.count == staying.count + leaving.count)
-            try #require(received.allSatisfy { !$0.isDeleted })
-            for id in staying + leaving {
-                let shown = try await owner.task(id: id)
-                try #require(!shown.isDeleted)
-            }
-        }
-        /// Sends the waiting deletions of `tasks`. One run pulls first and then sends them. The
-        /// owner receives them and nothing else.
-        func sendDeletions(of tasks: [TaskID]) async throws {
-            let sent = await member.engine.sync()
-            try #require(sent.outcome == .completed && sent.refused.isEmpty && sent.exchanges > 1)
-            try #require(sent.opsSent == tasks.count && sent.opsAcknowledged == tasks.count)
-            let changes = try await ownerChanges()
-            try #require(Set(changes.keys) == Set(tasks.map(\.rawValue)))
-            for change in changes.values {
-                let deletedAt = try #require(change["deleted_at"])
-                try #require(change.count == 1 && deletedAt != .null)
-            }
-        }
+        var run = MoveRun(
+            suite: self, user: fixture.user, owner: owner, member: member, second: second, questions: questions,
+            source: source, originals: originals, move: move, seen: Set(try await serverOps(owner).map(\.id)))
 
         // The question shows a new copy of each task and the deletion of each original.
         let moving = originals.map(\.rawValue)
-        let there = question(before, from: source, to: target) { writes in
+        let there = run.question(before, from: source, to: target) { writes in
             let copied = Set(writes.filter { $0.previous == nil }.map(\.id))
             let deletions = writes.filter { $0.previous != nil }
             guard writes.allSatisfy({ $0.entity == .task }), copied.count == moving.count,
@@ -1677,7 +1700,7 @@ struct EncryptedLoopbackTests {
         await #expect(throws: SharedDisclosureError.declined) {
             _ = try await repository.perform(move)
         }
-        try await expectNothingMoved()
+        try await run.expectNothingMoved()
 
         // Cancelled while the question is open. A yes that comes after that counts for nothing.
         questions.announce(there, answer: .yesOnceCancelled)
@@ -1688,7 +1711,7 @@ struct EncryptedLoopbackTests {
         await #expect(throws: CancellationError.self) {
             _ = try await cancelled.value
         }
-        try await expectNothingMoved()
+        try await run.expectNothingMoved()
 
         // The same command again, now confirmed. The copies arrive first and as they were approved.
         questions.announce(there, answer: .yes)
@@ -1715,11 +1738,13 @@ struct EncryptedLoopbackTests {
             }
             expected[copy, default: [:]][write.field] = value
         }
-        let uploaded = try await ownerChanges()
+        let uploaded = try await run.ownerChanges()
         let parent = try #require(uploaded[root.rawValue])
         let subtask = try #require(uploaded[child.rawValue])
         // The moved task is placed by the time of the move, which the question can't know.
-        expected[root.rawValue]?["position"] = try #require(parent["position"])
+        let position: JSONValue = try #require(parent["position"])
+        try #require(position != .null)
+        expected[root.rawValue]?["position"] = position
         try #require(uploaded == expected)
         try #require(parent["title"] == .string("Moved parent"))
         try #require(parent["description"] == .string("Moved shared note"))
@@ -1728,8 +1753,8 @@ struct EncryptedLoopbackTests {
         for copy in [parent, subtask] {
             try #require(copy["project_id"] == .string(target.projectID.rawValue))
         }
-        try await expectBothTrees(copies, leaving: originals, after: move.id)
-        try await sendDeletions(of: originals)
+        try await run.expectBothTrees(copies, leaving: originals, after: move.id)
+        try await run.sendDeletions(of: originals)
         try await checkMovedTask(
             copies, in: target.projectID, deleted: originals, owner: owner, member: member, second: second)
 
@@ -1739,16 +1764,16 @@ struct EncryptedLoopbackTests {
             FieldWrite(
                 .task, task.id.rawValue, "deleted_at", .null, previous: .json(TaskField.deletedAt.value(of: task)))
         }
-        let back = question(trashed, from: target, to: source) { $0 == restores }
+        let back = run.question(trashed, from: target, to: source) { $0 == restores }
         questions.announce(back, answer: .yes)
         let undone = try await repository.undo(move.id)
         asked = questions.take()
         try #require(asked.unexpected == 0 && asked.answered.map(\.commandID) == [undone])
-        let restored = try await ownerChanges()
+        let restored = try await run.ownerChanges()
         try #require(Set(restored.keys) == Set(moving))
         try #require(restored.values.allSatisfy { $0 == ["deleted_at": .null] })
-        try await expectBothTrees(originals, leaving: copies, after: undone)
-        try await sendDeletions(of: copies)
+        try await run.expectBothTrees(originals, leaving: copies, after: undone)
+        try await run.sendDeletions(of: copies)
         try await checkMovedTask(
             originals, in: source.projectID, deleted: copies, owner: owner, member: member, second: second)
         let contents = before.map { SharedDisclosureRequest.Contents($0) }
