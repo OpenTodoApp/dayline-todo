@@ -8,21 +8,15 @@ import OpenTodoFeatures
 /// the text and can look up or change nothing.
 extension SubtaskStepGenerator {
     static let onDevice = SubtaskStepGenerator { text in
-        let model = SystemLanguageModel.default
-        switch model.availability {
-        case .available: break
-        case .unavailable(.appleIntelligenceNotEnabled): return .notEnabled
-        case .unavailable(.modelNotReady): return .notReady
-        case .unavailable: return .notSupported
-        }
-        guard let language = SubtaskStepPrompt.language(of: text) else { return nil }
-        return model.supportsLocale(Locale(identifier: language)) ? nil : .notSupported
+        SubtaskStepPrompt.unavailable(for: text)
     } generate: { text in
         // A session of its own, so nothing of an earlier text is in its context.
         let session = LanguageModelSession(
-            model: .default, instructions: SubtaskStepPrompt.instructions(language: SubtaskStepPrompt.language(of: text)))
+            model: .default,
+            instructions: SubtaskStepPrompt.instructions(language: SubtaskStepPrompt.language(of: text)))
         let answer = try await session.respond(
-            to: SubtaskStepPrompt.prompt(for: text), generating: GeneratedSteps.self, options: SubtaskStepPrompt.options)
+            to: SubtaskStepPrompt.prompt(for: text), generating: GeneratedSteps.self,
+            options: SubtaskStepPrompt.options())
         return answer.content.steps.map { SuggestedStep(title: $0.title, source: $0.source) }
     }
 }
@@ -42,6 +36,19 @@ private struct GeneratedStep {
 }
 
 enum SubtaskStepPrompt {
+    /// Why the model can't read `text`; `nil` when it can. Ramble asks the same.
+    static func unavailable(for text: String) -> SubtaskStepGenerator.Unavailable? {
+        let model = SystemLanguageModel.default
+        switch model.availability {
+        case .available: break
+        case .unavailable(.appleIntelligenceNotEnabled): return .notEnabled
+        case .unavailable(.modelNotReady): return .notReady
+        case .unavailable: return .notSupported
+        }
+        guard let language = Self.language(of: text) else { return nil }
+        return model.supportsLocale(Locale(identifier: language)) ? nil : .notSupported
+    }
+
     /// The language `text` is written in, such as `de`; `nil` when it can't be told, as for
     /// a single name. Recognized on the device.
     static func language(of text: String) -> String? {
@@ -70,11 +77,11 @@ enum SubtaskStepPrompt {
 
     /// The same text gives the same steps while the model stays the same. The limit ends an
     /// answer that runs away.
-    static var options: GenerationOptions {
+    static func options(maximumResponseTokens limit: Int = 1_000) -> GenerationOptions {
         #if compiler(>=6.4)
-        GenerationOptions(samplingMode: .greedy, maximumResponseTokens: 1_000)
+        GenerationOptions(samplingMode: .greedy, maximumResponseTokens: limit)
         #else
-        GenerationOptions(sampling: .greedy, maximumResponseTokens: 1_000)
+        GenerationOptions(sampling: .greedy, maximumResponseTokens: limit)
         #endif
     }
 }

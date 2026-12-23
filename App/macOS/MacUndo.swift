@@ -350,6 +350,8 @@ enum MacUndoText {
         case .commentAdded: String(localized: "Add Comment", table: "TaskDetail")
         case .commentDeleted: String(localized: "Delete Comment", table: "TaskDetail")
         case .subtaskAdded: String(localized: "Add Subtask", table: "TaskDetail")
+        // Issue #11: the tasks saved from one Ramble note.
+        case .tasksAdded: String(localized: "Add Tasks", table: "Ramble")
         // Several selected tasks at once (issue #194): the same names as for one task.
         case .completedTasks: String(localized: "Complete", table: "Mac")
         case .reopenedTasks: String(localized: "Mark as Not Done", table: "Mac")

@@ -31,6 +31,8 @@ struct UndoActionTextTests {
             at: root.appendingPathComponent("App/Shared/Repeat/Repeat.xcstrings"))
         catalogs[UndoActionText.orderingTable] = catalog(
             at: root.appendingPathComponent("App/Shared/Ordering/Ordering.xcstrings"))
+        catalogs[UndoActionText.rambleTable] = catalog(
+            at: root.appendingPathComponent("App/Shared/Ramble/Ramble.xcstrings"))
         return catalogs
     }()
 
@@ -79,6 +81,7 @@ struct UndoActionTextTests {
         .commentAdded,
         .commentDeleted,
         .subtaskAdded(title: "Oat milk"),
+        .tasksAdded(title: "Buy milk (+2)"),
         .deleted(title: "Buy milk"),
         .scheduled(.today),
         .scheduled(.thisEvening),
@@ -125,6 +128,7 @@ struct UndoActionTextTests {
         case .commentAdded: ("Comment added", "Kommentar hinzugefügt")
         case .commentDeleted: ("Comment deleted", "Kommentar gelöscht")
         case .subtaskAdded: ("Subtask added: Oat milk", "Unteraufgabe hinzugefügt: Oat milk")
+        case .tasksAdded: ("Added: Buy milk (+2)", "Hinzugefügt: Buy milk (+2)")
         case .deleted: ("Deleted: Buy milk", "Gelöscht: Buy milk")
         case .scheduled(.today): ("Moved to Today", "Auf heute verschoben")
         case .scheduled(.thisEvening): ("Moved to This Evening", "Auf heute Abend verschoben")
@@ -262,6 +266,7 @@ struct UndoActionTextTests {
         #expect(UndoAction.skipped(title: secret).showingTitles(shown) == .skipped(title: "Encrypted title"))
         #expect(UndoAction.deleted(title: secret).showingTitles(shown) == .deleted(title: "Encrypted title"))
         #expect(UndoAction.subtaskAdded(title: secret).showingTitles(shown) == .subtaskAdded(title: "Encrypted title"))
+        #expect(UndoAction.tasksAdded(title: secret).showingTitles(shown) == .tasksAdded(title: "Encrypted title"))
         #expect(UndoAction.deleted(title: "Buy milk").showingTitles(shown) == .deleted(title: "Buy milk"))
         #expect(UndoAction.moved(projectName: secret).showingTitles(shown) == .moved(projectName: secret))
         #expect(UndoAction.retitled.showingTitles(shown) == .retitled)

@@ -608,6 +608,24 @@
           }
         }
       }
+    },
+    "NSMicrophoneUsageDescription" : {
+      "comment" : "Shown by the system when Ramble (issue #11) asks for the microphone, after the user taps Start Recording.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline verwendet das Mikrofon nur, während du eine Ramble-Notiz aufnimmst. Deine Sprache wird auf diesem Gerät zu Text und die Aufnahme wird weder aufbewahrt noch irgendwohin gesendet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline uses the microphone only while you record a Ramble note. Your speech becomes text on this device, and the recording isn't kept or sent anywhere."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

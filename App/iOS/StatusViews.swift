@@ -47,6 +47,8 @@ extension UndoActionText {
         case .commentAdded: Text("Comment added", tableName: "TaskDetail")
         case .commentDeleted: Text("Comment deleted", tableName: "TaskDetail")
         case let .subtaskAdded(title): Text("Subtask added: \(title)", tableName: "TaskDetail")
+        // Issue #11: the tasks saved from one Ramble note.
+        case let .tasksAdded(title): Text("Added: \(title)", tableName: "Ramble")
         // Several tasks at once: the multi-selection (issues #194, #366), and tasks
         // completed one after the other (issue #410).
         case let .completedTasks(count): Text("Completed \(count) tasks", tableName: "Selection")

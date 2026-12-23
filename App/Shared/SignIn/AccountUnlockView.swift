@@ -648,6 +648,16 @@ private struct BlockedEditButton: View {
     }
 }
 
+extension View {
+    /// Asks over this view whether a task may go to the members of a shared project. For a sheet
+    /// that saves tasks while it is open: its window can't ask under it, and the save would wait
+    /// for an answer nobody can give.
+    @ViewBuilder
+    func asksBeforeSharingTasks(_ prompt: SharedDisclosurePrompt?) -> some View {
+        if let prompt { modifier(DisclosureHost(prompt: prompt)) } else { self }
+    }
+}
+
 /// Register only visible, unlocked windows. A dismissed sheet never grants permission.
 private struct DisclosureHost: ViewModifier {
     let prompt: SharedDisclosurePrompt

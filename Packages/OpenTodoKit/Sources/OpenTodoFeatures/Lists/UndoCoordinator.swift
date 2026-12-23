@@ -43,6 +43,9 @@ public enum UndoAction: Hashable, Sendable {
     /// A subtask added in the task detail's checklist (WP-37,
     /// ``TaskDetailModel/commitSubtask()``).
     case subtaskAdded(title: String)
+    /// Tasks saved from Ramble in one step (issue #11, ``RambleModel/save()``): the first
+    /// one's title and how many more ("Buy milk (+2)").
+    case tasksAdded(title: String)
     /// The task's location set or changed in the Where editor (issue #93,
     /// ``TaskDetailModel/setLocation(_:)``).
     case locationChanged
@@ -459,12 +462,12 @@ public final class UndoCoordinator {
         case dropped
     }
 
-    private func performOne(_ command: Command, action: UndoAction, playsCompletionFeedback: Bool) async
-        -> OneOutcome
-    {
+    private func performOne(
+        _ command: Command, action: UndoAction, playsCompletionFeedback: Bool, writer: Writer? = nil
+    ) async -> OneOutcome {
         let before = feedback.snapshot([command])
         do {
-            let id = try await store(command)
+            let id = try await store(command, with: writer)
             clearFailure(ifPerformed: command)
             if playsCompletionFeedback { completionFeedbackCount += 1 }
             feedback.stored(action, [command], before: before)
@@ -489,6 +492,15 @@ public final class UndoCoordinator {
             try await ReopenDecision.check(command.taskID, in: repository)
         }
         return try await repository.perform(command)
+    }
+
+    /// Stores a command in place of ``store(_:)``: for new tasks whose place is checked together
+    /// with the write (``performCreates(_:writing:action:)``).
+    typealias Writer = @MainActor (Command) async throws -> CommandID
+
+    private func store(_ command: Command, with writer: Writer?) async throws -> CommandID {
+        guard let writer else { return try await store(command) }
+        return try await writer(command)
     }
 
     /// Performs several commands as one undo step (one toast, one Edit › Undo entry),
@@ -587,7 +599,17 @@ public final class UndoCoordinator {
         retryAs: RetryShape = .units,
         action: ([Int]) -> UndoAction
     ) async -> UnitsOutcome {
-        await performUnits(units, unread: [], reason: nil, playsCompletionFeedback, retryAs, action)
+        await performUnits(units, unread: [], reason: nil, playsCompletionFeedback, retryAs, nil, action)
+    }
+
+    /// Creates tasks as one undo step, each stored by `writer` (Ramble, issue #11): it checks
+    /// for every task that the account and the workspace are still the ones the user saw. What
+    /// failed is in ``failure`` like any write; the caller retries it with the same checks and
+    /// dismisses that one.
+    func performCreates(
+        _ commands: [Command], writing writer: @escaping Writer, action: ([Int]) -> UndoAction
+    ) async -> UnitsOutcome {
+        await performUnits(commands.map { [$0] }, unread: [], reason: nil, false, .units, writer, action)
     }
 
     /// ``performUnits(_:playsCompletionFeedback:retryAs:action:)`` for the units of `plan`.
@@ -601,7 +623,7 @@ public final class UndoCoordinator {
     ) async -> UnitsOutcome {
         await performUnits(
             plan.units.map(\.commands), unread: plan.unread, reason: plan.unreadReason, playsCompletionFeedback,
-            retryAs, action)
+            retryAs, nil, action)
     }
 
     private func performUnits(
@@ -610,13 +632,15 @@ public final class UndoCoordinator {
         reason unreadReason: WriteFailure.Reason?,
         _ playsCompletionFeedback: Bool,
         _ retryAs: RetryShape,
+        _ writer: Writer?,
         _ action: ([Int]) -> UndoAction
     ) async -> UnitsOutcome {
         var outcome = UnitsOutcome(failed: unread.count)
         let all = units.enumerated().filter { !$0.element.isEmpty }
         if unread.isEmpty, all.count == 1, all[0].element.count == 1 {
             switch await performOne(
-                all[0].element[0], action: action([all[0].offset]), playsCompletionFeedback: playsCompletionFeedback)
+                all[0].element[0], action: action([all[0].offset]), playsCompletionFeedback: playsCompletionFeedback,
+                writer: writer)
             {
             case .stored: outcome.stored = 1
             case .failed: outcome.failed = 1
@@ -634,7 +658,7 @@ public final class UndoCoordinator {
             var unitDropped = false
             for (index, command) in unit.enumerated() {
                 do {
-                    stored.append(try await store(command))
+                    stored.append(try await store(command, with: writer))
                     successful.append(command)
                     if storedUnits.last != unitIndex { storedUnits.append(unitIndex) }
                     clearFailure(ifPerformed: command)

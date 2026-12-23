@@ -78,6 +78,7 @@ struct MacShell: View {
     @State private var selection: Set<TaskID> = []
     @State private var columnVisibility: NavigationSplitViewVisibility = .all
     @State private var quickAdd: QuickAddModel
+    @State private var ramble: RamblePresenter
     @State private var hasRestored = false
     @State private var pendingProject: ProjectID?
     /// The task something outside the lists asked for, until it has been read.
@@ -164,6 +165,7 @@ struct MacShell: View {
         _undoRegistrar = State(initialValue: registrar)
         _commands = State(initialValue: MacWindowCommands(undo: registrar.menu))
         _quickAdd = State(initialValue: .forApp(lists: lists))
+        _ramble = State(initialValue: RamblePresenter(lists: lists))
     }
 
     /// Filters & Labels and Reporting open a task beside the list they show.
@@ -301,7 +303,7 @@ struct MacShell: View {
         }
         .onAppear(perform: restoreSidebar)
         // Quick Add (WP-12): draft restore, Edit ▸ Undo Add Task, Ramble and Shortcuts.
-        .quickAddHost(quickAdd)
+        .quickAddHost(quickAdd, ramble: ramble)
         .taskFeedback(lists)
         .task { await lists.run() }
         .endsLaunchSignpost(when: lists.today.hasLoaded)
@@ -795,10 +797,10 @@ struct MacShell: View {
         return { [quickAdd] in quickAdd.present(in: context) }
     }
 
-    /// File › New Task with Ramble…: `nil` (item hidden) until Ramble exists (WP-52).
-    /// Until then Ramble is only reachable from the chip in Quick Add, behind
-    /// `--ramble-available`.
-    private var newTaskWithRambleAction: (() -> Void)? { nil }
+    /// File › New Task with Ramble… (issue #11), like the chip in Quick Add.
+    private var newTaskWithRambleAction: (() -> Void)? {
+        return { [ramble] in ramble.open() }
+    }
 
     private var captureContext: QuickAddContext {
         guard !isSearching else { return .inbox }
@@ -1012,7 +1014,7 @@ struct MacShell: View {
 
     /// Quick Add or one of the window's sheets is in front of the list.
     private var isCovered: Bool {
-        quickAdd.isPresented || movingTasks != nil || palette != nil || structureEditor != nil
+        quickAdd.isPresented || ramble.model != nil || movingTasks != nil || palette != nil || structureEditor != nil
             || sectionsProject != nil || showsLabels || showsCombinedLists || isPlanningToday
             || structureDeletion != nil || structureFailure != nil
     }

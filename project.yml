@@ -84,10 +84,12 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
         "INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad": UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
         TARGETED_DEVICE_FAMILY: "1,2"
-        # Mac entitlements from build settings: App Sandbox, outgoing connections and reading
-        # the calendars (issue #322: calendar events in Today and Upcoming, opt-in).
+        # Mac entitlements from build settings: App Sandbox, outgoing connections, reading the
+        # calendars (issue #322: calendar events in Today and Upcoming, opt-in) and the
+        # microphone (issue #11: Ramble, only while the user records).
         ENABLE_APP_SANDBOX: YES
         ENABLE_OUTGOING_NETWORK_CONNECTIONS: YES
+        ENABLE_RESOURCE_ACCESS_AUDIO_INPUT: YES
         ENABLE_RESOURCE_ACCESS_CALENDARS: YES
         ENABLE_HARDENED_RUNTIME: YES
         # Signing (docs/release.md): automatic, team and bundle ID prefix from the untracked

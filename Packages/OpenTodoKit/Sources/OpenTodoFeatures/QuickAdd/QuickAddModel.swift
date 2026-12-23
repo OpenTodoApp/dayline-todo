@@ -1633,9 +1633,9 @@ public final class QuickAddModel {
 
     // MARK: - Ramble
 
-    /// Switches from typing to Ramble, voice capture of several tasks (WP-52). `nil`
-    /// while Ramble isn't available for this server and user; then no Ramble button
-    /// is shown (no UI that does nothing).
+    /// Switches from typing to Ramble, several tasks from one spoken or typed note (issue
+    /// #11). `nil` where there is no window to show it, as in the Mac's Quick Entry panel;
+    /// then no Ramble button is shown (no UI that does nothing).
     public var rambleAction: (@MainActor () -> Void)?
 
     /// `true` when capture offers the Ramble button.

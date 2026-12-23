@@ -211,13 +211,23 @@ struct ScreenSnapshotTests {
             }, fixture, variant)
     }
 
-    #if DEBUG
-    @Test("Ramble placeholder with Close enabled", arguments: ScreenVariant.appearances)
+    /// The list to check before anything is added (issue #11): a day and a project read from the
+    /// note, and a task that isn't wanted.
+    @Test("Ramble's tasks with Add enabled", arguments: ScreenVariant.appearances)
     func rambleConfirmation(_ variant: ScreenVariant) async throws {
         let fixture = ScreenFixture()
-        try await snapshot(SheetHost { RamblePlaceholderView() }, fixture, variant)
+        let model = fixture.lists.rambleModel(speech: .unavailable, proposer: .linesOnly) { true }
+        model.typeInstead()
+        model.transcript =
+            fixture.language == .german
+            ? "Morgen um 15 Uhr die Werkstatt anrufen\nBlumen gießen\nSteuerbescheid prüfen"
+            : "Call the garage tomorrow at 3pm\nWater the plants\nCheck the tax assessment"
+        await model.propose()?.value
+        let last = try #require(model.proposals.last)
+        model.setSelected(false, of: last.id)
+        try #require(model.canSave)
+        try await snapshot(SheetHost { RambleSheet(model: model) }, fixture, variant)
     }
-    #endif
 
     @Test("Deadline sheet", arguments: ScreenVariant.allCases)
     func deadlineSheet(_ variant: ScreenVariant) async throws {

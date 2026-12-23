@@ -1037,11 +1037,9 @@ struct QuickAddView: View {
             if !model.labels.isEmpty {
                 labelsChip
             }
-            #if DEBUG
             if model.showsRambleButton {
                 rambleChip
             }
-            #endif
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -1285,9 +1283,7 @@ struct QuickAddView: View {
         }
     }
 
-    #if DEBUG
-    /// Opens the Ramble placeholder (`--ramble-available`). Debug builds only, like the
-    /// placeholder (U7): Ramble itself (WP-52) brings the chip to Release builds.
+    /// Switches to Ramble: several tasks from one spoken or typed note (issue #11).
     private var rambleChip: some View {
         chip {
             Button {
@@ -1296,10 +1292,10 @@ struct QuickAddView: View {
                 chipLabel(Text("Ramble", tableName: "QuickAdd"), symbol: "waveform", symbolStyle: .secondary)
             }
             .buttonStyle(.plain)
+            .accessibilityHint(Text("Finds several tasks in one spoken or typed note", tableName: "Ramble"))
             .accessibilityIdentifier("quick-add-ramble")
         }
     }
-    #endif
 }
 
 /// The height of the target menu (docs/design.md, "Quick Add"; the chips' own sizes are

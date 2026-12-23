@@ -34,7 +34,8 @@ public struct UndoActionText: Hashable, Sendable {
     /// an assignee change (App/Shared/Teams/Teams.xcstrings, issue #159), `"Repeat"` for
     /// repeat rules (App/Shared/Repeat/Repeat.xcstrings, issue #312), `"Ordering"` for a
     /// task dragged or moved within its list (App/Shared/Ordering/Ordering.xcstrings,
-    /// issue #336).
+    /// issue #336), `"Ramble"` for tasks saved from a note (App/Shared/Ramble/Ramble.xcstrings,
+    /// issue #11).
     public let table: String?
     /// The value for the key's placeholder; `nil` when the key has none.
     public let argument: Argument?
@@ -61,6 +62,7 @@ public struct UndoActionText: Hashable, Sendable {
         case .repeatChanged: self.init("Repeat changed", table: Self.repeatTable)
         case .repeatStopped: self.init("Repeat stopped", table: Self.repeatTable)
         case let .subtaskAdded(title): self.init("Subtask added: %@", .text(title), table: Self.taskDetailTable)
+        case let .tasksAdded(title): self.init("Added: %@", .text(title), table: Self.rambleTable)
         case let .deleted(title): self.init("Deleted: %@", .text(title), table: Self.taskTreesTable)
         case let .scheduled(choice): self.init(scheduled: choice)
         case .locationChanged: self.init("Location changed", table: Self.taskDetailTable)
@@ -173,6 +175,9 @@ public struct UndoActionText: Hashable, Sendable {
     /// The ordering table (``table``, ``OrderingStrings``), for a task moved within its
     /// list (issue #336).
     public static let orderingTable = OrderingStrings.table
+    /// Ramble's table (``table``, App/Shared/Ramble/Ramble.xcstrings), for tasks saved from a
+    /// note (issue #11).
+    public static let rambleTable = "Ramble"
 }
 
 extension UndoAction {
@@ -185,6 +190,7 @@ extension UndoAction {
         case let .reopened(title): .reopened(title: shown(title))
         case let .skipped(title): .skipped(title: shown(title))
         case let .subtaskAdded(title): .subtaskAdded(title: shown(title))
+        case let .tasksAdded(title): .tasksAdded(title: shown(title))
         case let .deleted(title): .deleted(title: shown(title))
         default: self
         }

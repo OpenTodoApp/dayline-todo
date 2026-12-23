@@ -49,6 +49,7 @@ public final class TaskLists {
     /// ending.
     public let editDrafts: TaskEditDraftStore
     let now: @Sendable () -> Date
+    let calendars: CalendarProvider
 
     /// - Parameters:
     ///   - repository: The data source (a `FixtureRepository` until the live one exists).
@@ -74,6 +75,7 @@ public final class TaskLists {
         self.owner = owner
         self.now = now
         let calendars = calendar.map { .fixed($0) } ?? calendars
+        self.calendars = calendars
         let editDrafts = editDrafts ?? TaskEditDraftStore()
         self.editDrafts = editDrafts
         noteDrafts = NoteDraftShelf(repository: repository, editDrafts: editDrafts)

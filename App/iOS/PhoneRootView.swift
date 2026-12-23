@@ -41,6 +41,7 @@ private let resetsNavigation = false
 struct PhoneShell: View {
     @State private var lists: TaskLists
     @State private var quickAdd: QuickAddModel
+    @State private var ramble: RamblePresenter
     @State private var navigation = NavigationState()
     @State private var hasRestored = false
     @State private var pendingStartProject: ProjectID?
@@ -99,6 +100,7 @@ struct PhoneShell: View {
         _taskActions = State(initialValue: taskActions)
         let quickAdd = QuickAddModel.forApp(lists: lists)
         _quickAdd = State(initialValue: quickAdd)
+        _ramble = State(initialValue: RamblePresenter(lists: lists))
         let searchField = SearchFieldRequest()
         _searchField = State(initialValue: searchField)
         let presentations = PresentationTracker()
@@ -113,7 +115,8 @@ struct PhoneShell: View {
         Group {
             if hasRestored {
                 layout.opensReminderTasks(openTask)
-                    .reviewsReminderMoves(in: lists, isBlocked: isShowingSettings || quickAdd.isPresented)
+                    .reviewsReminderMoves(
+                        in: lists, isBlocked: isShowingSettings || quickAdd.isPresented || ramble.model != nil)
             } else {
                 // Let the window register the new content before deciding who takes
                 // a waiting link. A second window can finish opening first.
@@ -124,7 +127,7 @@ struct PhoneShell: View {
                 }
             }
         }
-        .quickAddSheet(quickAdd)
+        .quickAddSheet(quickAdd, ramble: ramble)
         .writeFailureBanners(lists.undo)
         .task { await lists.run() }
         .task(id: lists.projects.hasLoaded && pendingStartProject != nil) {

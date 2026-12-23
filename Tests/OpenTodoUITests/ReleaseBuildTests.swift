@@ -19,11 +19,11 @@ final class ReleaseBuildTests: XCTestCase {
 
     @MainActor
     func testFirstLaunchIgnoresTestArgumentsAndOpensTheDemo() throws {
-        // `--fixtures` and the navigation reset come with every launch; the onboarding,
-        // Ramble and quick action arguments would each change the screen in a Debug build.
+        // `--fixtures` and the navigation reset come with every launch; the onboarding and
+        // quick action arguments would each change the screen in a Debug build.
         let app = XCUIApplication.launchWithFixtures(
             defaults: ["OpenTodoResetOnboarding": "YES", "OpenTodoQuickAction": "upcoming"],
-            flags: ["--onboarding", "--ramble-available"])
+            flags: ["--onboarding"])
 
         let next = app.buttons["onboarding.continue"].firstMatch
         XCTAssertTrue(
@@ -47,7 +47,7 @@ final class ReleaseBuildTests: XCTestCase {
 
         let title = tapAddTask(in: app)
         XCTAssertTrue(title.exists, "Quick Add opens")
-        XCTAssertFalse(app.buttons["quick-add-ramble"].exists, "No Ramble placeholder in a Release build")
+        XCTAssertTrue(app.buttons["quick-add-ramble"].exists, "Ramble is in Release builds too (issue #11)")
         app.buttons["quick-add-cancel"].firstMatch.tap()
         XCTAssertTrue(title.waitForNonExistence(timeout: 5), "An unedited draft closes at once")
 
