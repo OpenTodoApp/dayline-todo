@@ -4,7 +4,7 @@
 
 Sieh **Heute**, ohne Dayline zu öffnen, und füge Aufgaben hinzu, wo du gerade bist.
 
-Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, entsperre es zuerst in Dayline. **Aufgabe hinzufügen**, **Aufgabe erledigen** und die Schnelleingabe über anderen Mac-Apps funktionieren dann, solange auch dein Gerät entsperrt ist. Mit Siri und Kurzbefehlen gehen geteilte Projekte und wiederkehrende Aufgaben nicht, und die Antworten nennen keine Aufgabe. Welche Aufgabe du erledigst, wählst du jedes Mal auf dem Bildschirm. Widgets und Spotlight bekommen keinen Text deiner Aufgaben, und beim Teilen wird nichts gesichert. Was stattdessen geht, steht weiter unten.
+Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, entsperre es zuerst in Dayline. **Aufgabe hinzufügen**, **Aufgabe erledigen** und die Schnelleingabe über anderen Mac-Apps funktionieren dann, solange auch dein Gerät entsperrt ist. Mit Siri und Kurzbefehlen gehen geteilte Projekte und wiederkehrende Aufgaben nicht, und die Antworten nennen keine Aufgabe. Welche Aufgabe du erledigst, wählst du jedes Mal auf dem Bildschirm. Widgets und Spotlight bekommen keinen Text deiner Aufgaben.
 
 ## Das Widget „Heute“
 
@@ -25,7 +25,7 @@ Sage zu Siri zum Beispiel „Aufgabe zu Dayline hinzufügen“. Die Aktionen las
 
 ## Aus anderen Apps sichern
 
-Markiere Text oder öffne eine Webseite, wähle *Teilen* und dann *Dayline*. **Als Aufgabe sichern** legt sie in deinen **Eingang**. Dayline synchronisiert sie, sobald es das nächste Mal läuft. Mit Ende-zu-Ende-Verschlüsselung gibt es kein **Sichern**, und Dayline speichert nichts von dem, was du teilst. Wähle **Text kopieren**, öffne Dayline und füge den Text in eine neue Aufgabe ein. Öffnest du Dayline innerhalb einer Minute und ist das Konto entsperrt, erscheint die Schnelleingabe von selbst, auf dem Mac als kleines Fenster. Der Text bleibt in der Zwischenablage, bis du etwas anderes kopierst. Andere Apps können ihn dort lesen.
+Markiere Text oder öffne eine Webseite, wähle *Teilen* und dann *Dayline*. **Als Aufgabe sichern** legt sie in deinen **Eingang**. Dayline synchronisiert sie, sobald es das nächste Mal läuft. Wenn dein Konto Ende-zu-Ende-verschlüsselt ist, entsperre es zuerst einmal in Dayline. Beim Sichern aus einer anderen App bleibt die neue Aufgabe verschlüsselt auf diesem Gerät, bis Dayline sie im entsperrten Konto ablegen kann. Beim Abmelden werden wartende Aufgaben gelöscht. Falls du nicht sichern kannst, nutze die Zwischenablage. Wähle **Text kopieren**, öffne Dayline und füge den Text in eine neue Aufgabe ein. Öffnest du Dayline innerhalb einer Minute und ist das Konto entsperrt, erscheint die Schnelleingabe von selbst, auf dem Mac als kleines Fenster. Der Text bleibt in der Zwischenablage, bis du etwas anderes kopierst. Andere Apps können ihn dort lesen.
 
 > [!NOTE]
 > Öffne Dayline einmal und melde dich an, bevor du Widgets oder das Teilen nutzt. Vorher gibt es nichts zu zeigen und kein Konto, in dem gesichert werden kann.

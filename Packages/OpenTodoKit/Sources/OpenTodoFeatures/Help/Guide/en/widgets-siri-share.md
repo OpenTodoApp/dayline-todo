@@ -4,7 +4,7 @@
 
 See **Today** without opening Dayline, and add tasks from wherever you are.
 
-If your account uses end-to-end encryption, unlock it in Dayline first. **Add Task**, **Complete Task** and Quick Entry on the Mac then work as long as your device is unlocked too. With Siri and Shortcuts, shared projects and repeating tasks don't work, and answers name no task. You choose the task to complete on screen each time. Widgets and Spotlight get no text from your tasks, and sharing saves nothing. What you can do instead is described below.
+If your account uses end-to-end encryption, unlock it in Dayline first. **Add Task**, **Complete Task** and Quick Entry on the Mac then work as long as your device is unlocked too. With Siri and Shortcuts, shared projects and repeating tasks don't work, and answers name no task. You choose the task to complete on screen each time. Widgets and Spotlight get no text from your tasks.
 
 ## Today widget
 
@@ -25,7 +25,7 @@ You can say “Add a task to Dayline” to Siri. Use the actions in your own sho
 
 ## Save from other apps
 
-Select text or open a web page, choose *Share* and then *Dayline*. **Save as Task** puts it into your **Inbox**. Dayline syncs the task the next time it runs. With end-to-end encryption, there is no **Save**, and Dayline stores nothing you share. Choose **Copy Text**, open Dayline and paste the text into a new task. If you open Dayline within a minute and the account is unlocked, Quick Add opens by itself. On the Mac, Quick Entry opens. The text stays on the clipboard until you copy something else. Other apps can read it there.
+Select text or open a web page, choose *Share* and then *Dayline*. **Save as Task** puts it into your **Inbox**. Dayline syncs the task the next time it runs. For accounts with end-to-end encryption, unlock the account in Dayline once before sharing. When you save from another app, the new task waits encrypted on this device until Dayline can add it to the unlocked account. Signing out deletes waiting tasks. If you can't save, you can use the clipboard. Choose **Copy Text**, open Dayline and paste the text into a new task. If you open Dayline within a minute and the account is unlocked, Quick Add opens by itself. On the Mac, Quick Entry opens. The text stays on the clipboard until you copy something else. Other apps can read it there.
 
 > [!NOTE]
 > Open Dayline once and sign in before you use widgets or sharing. Until then there is nothing to show, and no account to save to.

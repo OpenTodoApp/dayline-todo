@@ -88,9 +88,9 @@ private enum SealedShareBinding {
 #if canImport(CryptoKit)
 extension ShareInboxAddress {
     /// The key to seal to; `nil` for an address of another version or a damaged one.
-    private var recipient: Curve25519.KeyAgreement.PublicKey? {
+    private var recipient: CryptoKit.Curve25519.KeyAgreement.PublicKey? {
         guard version == ExtensionSchema.version, SharedAccount.isUsableID(accountID) else { return nil }
-        return try? Curve25519.KeyAgreement.PublicKey(rawRepresentation: publicKey)
+        return try? CryptoKit.Curve25519.KeyAgreement.PublicKey(rawRepresentation: publicKey)
     }
 
     /// Whether a share can be sealed to this address.
@@ -113,19 +113,19 @@ extension ShareInboxAddress {
 
 /// The private half of a ``ShareInboxAddress``. Only the app has it, in its Keychain.
 package struct ShareInboxKey: Sendable, CustomStringConvertible, CustomReflectable {
-    private let key: Curve25519.KeyAgreement.PrivateKey
+    private let key: CryptoKit.Curve25519.KeyAgreement.PrivateKey
 
     package var description: String { "ShareInboxKey(<redacted>)" }
     package var customMirror: Mirror { Mirror(self, children: [:]) }
 
     /// A new random key.
     package init() {
-        key = Curve25519.KeyAgreement.PrivateKey()
+        key = CryptoKit.Curve25519.KeyAgreement.PrivateKey()
     }
 
     /// The stored key; `nil` when `rawRepresentation` is not one.
     package init?(rawRepresentation: Data) {
-        guard let key = try? Curve25519.KeyAgreement.PrivateKey(rawRepresentation: rawRepresentation) else {
+        guard let key = try? CryptoKit.Curve25519.KeyAgreement.PrivateKey(rawRepresentation: rawRepresentation) else {
             return nil
         }
         self.key = key
