@@ -70,6 +70,36 @@ struct AppLinksModelTests {
         #expect(try await repository.currentAppLinks().trusted.isEmpty, "Nothing is remembered either")
     }
 
+    @Test("Removing the app while saving Don't ask again prevents the handoff", arguments: [false, true])
+    func revokedDuringConfirmation(writeFails: Bool) async throws {
+        let base = makeRepository(empty: true)
+        await base.setAppLinks(AppLinkSettings(entries: [zotero]))
+        let repository = FailingWritesRepository(
+            base: base,
+            beforeLinkChange: {
+                await base.setAppLinks(.none)
+                if writeFails { throw AppError.offline }
+            },
+            fails: { _ in false })
+        let model = AppLinksModel(repository: repository)
+        let question = try question(await model.activate(paper))
+        #expect(await model.confirm(question, stopsAsking: true) == .refused)
+        #expect(!model.settings.allows(paper))
+        #expect(try await base.currentAppLinks().trusted.isEmpty)
+    }
+
+    @Test("If only remembering the choice failed, Open still works once")
+    func failedChoiceWrite() async throws {
+        let base = makeRepository(empty: true)
+        await base.setAppLinks(AppLinkSettings(entries: [zotero]))
+        let repository = FailingWritesRepository(
+            base: base, beforeLinkChange: { throw AppError.offline }, fails: { _ in false })
+        let model = AppLinksModel(repository: repository)
+        let first = try question(await model.activate(paper))
+        #expect(await model.confirm(first, stopsAsking: true) == .open(paper))
+        #expect(try question(await model.activate(paper)) == first)
+    }
+
     @Test("The stored list decides, not what the screen still shows")
     func decidesOnTheStoredList() async throws {
         let repository = makeRepository(empty: true)

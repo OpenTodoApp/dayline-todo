@@ -26,7 +26,8 @@ The first time a link of an entry is opened on a device, a sheet shows the whole
 - It is kept in the account's local database (`sync_meta`, `app_links_trusted`), is never sent, and goes with the account's local data on sign-out.
 - It belongs to the list entry, so a choice for `obsidian:open` does not cover all of `obsidian`.
 - **Ask before opening on this device** in Settings takes it back.
-- Removing the entry forgets it, on this device at once and on others once they have synced the list. Adding the app again asks again.
+- Removing the entry forgets it, on this device at once and on others when they receive the removal. The store checks every winning list in a sync transaction, even if a later change on the same page adds the entry again and no window is open. If a server only sends the final list, Dayline cannot infer an intermediate removal.
+- When saving “Don’t ask again”, Dayline checks the current list again after the write. A removal during the write cancels opening. If the device could only read the list, an allowed link still opens once.
 
 The address shown is exactly the one the system gets, with every character outside ASCII percent-encoded, so it cannot imitate another address.
 

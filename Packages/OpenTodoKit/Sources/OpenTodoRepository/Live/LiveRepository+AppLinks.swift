@@ -59,9 +59,9 @@ extension LiveRepository {
 /// with it on sign-out.
 enum AppLinksPreference {
     /// The register's field name.
-    static let field = "app_link_schemes"
+    static let field = AppLinkTrust.field
     /// The `sync_meta` key of this device's choices.
-    static let trustedKey = "app_links_trusted"
+    static let trustedKey = AppLinkTrust.key
 
     static func settings(in tx: any LocalStoreTransaction) throws -> AppLinkSettings {
         let choices = try tx.syncMetadata(trustedKey).map { String(decoding: $0, as: UTF8.self) }

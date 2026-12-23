@@ -462,6 +462,48 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(element("settings-app-link-zotero", in: app).waitForNonExistence(timeout: 5))
     }
 
+    /// Use a made-up scheme and cancel both times. No app needs to be installed.
+    @MainActor
+    func testAppLinkShowsTheFullAddressAndCancelNeverRemembersTheChoice() {
+        let app = launch(resettingSettings: true)
+        openSettings(in: app)
+        open(page: "privacy", in: app)
+        let scheme = "exampledayline"
+        let field = app.textFields["settings-app-links-field"].firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        for _ in 0..<4 where !field.isHittable { app.swipeUp() }
+        guard waitForStableControl(field, "The scheme can be entered", in: app) else { return }
+        field.tap()
+        field.typeText(scheme + "\n")
+        XCTAssertTrue(element("settings-app-link-\(scheme)", in: app).waitForPresence(timeout: 5))
+        app.buttons["settings-close"].firstMatch.tap()
+
+        let row = element("task-row-fixture-en-call-plumber", in: app)
+        XCTAssertTrue(row.waitForPresence(timeout: 10))
+        row.tap()
+        let notes = element("task-notes-field", in: app)
+        XCTAssertTrue(notes.waitForPresence(timeout: 5))
+        notes.tap()
+        let address = "\(scheme)://open/items/one?source=notes&mode=read#part"
+        notes.typeText("[Read the full example document](\(address))")
+        element("task-title-field", in: app).tap()
+        let formatted = element("task-notes-formatted", in: app)
+        let shown = element("app-link-address", in: app)
+        let remember = app.switches["app-link-stop-asking"].firstMatch
+        for _ in 0..<2 {
+            XCTAssertTrue(formatted.waitForPresence(timeout: 5))
+            formatted.tap()
+            XCTAssertTrue(shown.waitForExistence(timeout: 5))
+            XCTAssertEqual(shown.label, address)
+            XCTAssertTrue(remember.waitForPresence(timeout: 5))
+            XCTAssertEqual(remember.value as? String, "0")
+            remember.tap()
+            XCTAssertEqual(remember.value as? String, "1")
+            app.buttons["app-link-cancel"].firstMatch.tap()
+            XCTAssertTrue(shown.waitForNonExistence(timeout: 5))
+        }
+    }
+
     @MainActor
     func testSupportIsOptionalAndCanBeDismissedWithoutBuying() {
         let app = launch(resettingSettings: true)

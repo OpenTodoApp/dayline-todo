@@ -16,6 +16,7 @@ struct FailingWritesRepository: Repository {
     let error: any Error & Sendable
     /// Awaited before every write.
     let beforeWrite: @Sendable (Command) async -> Void
+    let beforeLinkChange: @Sendable () async throws -> Void
     /// Awaited after a task was read, before the reader gets it.
     let afterRead: @Sendable (TaskID) async -> Void
     /// Whether reading a task fails, with `error`.
@@ -24,6 +25,7 @@ struct FailingWritesRepository: Repository {
     init(
         base: FixtureRepository, error: any Error & Sendable = AppError.offline,
         beforeWrite: @escaping @Sendable (Command) async -> Void = { _ in },
+        beforeLinkChange: @escaping @Sendable () async throws -> Void = {},
         afterRead: @escaping @Sendable (TaskID) async -> Void = { _ in },
         failsRead: @escaping @Sendable (TaskID) -> Bool = { _ in false },
         fails: @escaping @Sendable (Command) -> Bool
@@ -31,6 +33,7 @@ struct FailingWritesRepository: Repository {
         self.base = base
         self.error = error
         self.beforeWrite = beforeWrite
+        self.beforeLinkChange = beforeLinkChange
         self.afterRead = afterRead
         self.failsRead = failsRead
         self.fails = fails
@@ -51,6 +54,13 @@ struct FailingWritesRepository: Repository {
         let task = try await base.currentTask(id)
         await afterRead(id)
         return task
+    }
+
+    func currentAppLinks() async throws -> AppLinkSettings { try await base.currentAppLinks() }
+
+    func changeAppLinks(_ change: AppLinkChange) async throws {
+        try await beforeLinkChange()
+        try await base.changeAppLinks(change)
     }
 
     func today() -> AsyncStream<TodayBuckets> { base.today() }

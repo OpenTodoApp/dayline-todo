@@ -156,6 +156,7 @@ REQUIRED_FLOWS = {
     ),
     "SettingsTests": (
         "testAppsForLinksCanBeAddedAndRemovedOnThePrivacyPage",
+        "testAppLinkShowsTheFullAddressAndCancelNeverRemembersTheChoice",
         "testNotificationsAreOffByDefault",
         "testCancellingAddServerKeepsTheRenamedAccount",
         "testExpiredTokenThenRenewalAndLastSignOut",
