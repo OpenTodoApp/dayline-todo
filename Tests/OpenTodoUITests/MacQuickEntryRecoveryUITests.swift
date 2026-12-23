@@ -200,11 +200,11 @@ final class MacQuickEntryRecoveryUITests: XCTestCase {
         return title
     }
 
-    /// "Call the plumber about the leak" becomes "Call the plumber": three words, then the space.
+    /// Delete only the suffix. Repeated Option presses can trigger a system-wide
+    /// shortcut and move the keyboard focus out of the panel during the save.
     @MainActor
     private func shorten(_ title: XCUIElement, in app: XCUIApplication) {
-        for _ in 0..<3 { app.pressKey(.delete, modifierFlags: .option) }
-        app.pressKey(.delete, modifierFlags: [])
+        for _ in " about the leak" { app.pressKey(.delete, modifierFlags: []) }
         waitForValue("Call the plumber", of: title, "The title can be edited during the save")
     }
 

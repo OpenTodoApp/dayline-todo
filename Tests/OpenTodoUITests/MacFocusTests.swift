@@ -336,8 +336,19 @@ final class MacFocusTests: XCTestCase {
         // Home has tasks Today doesn't: the shed is planned for later.
         let shed = element("task-row-fixture-en-paint-shed", in: app)
         waitUntil("Home lists its tasks", in: app) { shed.exists && toggle.exists && passport.exists }
+        // The sidebar and the middle of the list can be covered independently.
+        // Keep both row clicks clear, then restore the window for the next test.
+        let window = app.windows.firstMatch
+        let originalY = window.frame.minY
+        defer { restore(window, toY: originalY, in: app) }
+        if !toggle.isHittable || !parent.isHittable { moveClearOfSystemAlert(window, in: app) }
+        guard waitUntil("The disclosure button can be clicked", in: app, { toggle.isHittable }) else {
+            return (parent, child)
+        }
         toggle.click()
-        waitUntil("The parent shows its subtask", in: app) { child.exists }
+        guard waitUntil("The expanded parent can be selected", in: app, { child.exists && parent.isHittable }) else {
+            return (parent, child)
+        }
         parent.click()
         let title = element("task-title-field", in: app)
         let selected = XCTNSPredicateExpectation(
