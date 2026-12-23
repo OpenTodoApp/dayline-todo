@@ -1,6 +1,7 @@
 #if os(iOS)
 import Foundation
 import Observation
+import OpenTodoCredentials
 import OpenTodoFeatures
 import OpenTodoModel
 import OpenTodoRepository
@@ -35,6 +36,10 @@ import WatchConnectivity
 /// opens again when the policy allows. ``IntegrationPrivacy/legacy`` (the default) keeps the
 /// 1.0 behavior.
 ///
+/// An encrypted account's policy never allows it. With ``followEncryption(of:)`` a Watch app in
+/// front may ask for its tasks while the account is unlocked, one message at a time
+/// (``ProtectedWatchAccess``); nothing of them is handed to the system to keep.
+///
 /// Next to Today go the Inbox, the next seven days and the favorite projects
 /// (``PhoneWatchLists``, issue #97), in the same snapshot and so under the same rules.
 ///
@@ -60,6 +65,40 @@ final class PhoneWatchLink {
     @ObservationIgnored private var started: (repository: any Repository, ledger: URL, accountKey: String)?
     /// Whether the account of ``started`` is withheld now.
     @ObservationIgnored private var isWithheld = false
+    /// The session that says whether an encrypted account is unlocked (issue #81); without it the
+    /// Watch gets nothing of one.
+    @ObservationIgnored private weak var session: AccountSession?
+    @ObservationIgnored private var encryptionChanges: Task<Void, Never>?
+    /// The encrypted account's repository a Watch in front may ask about now.
+    @ObservationIgnored private var protectedIdentity: ObjectIdentifier?
+
+    /// Lets a Watch app in front ask for the tasks of `session`'s encrypted account while it is
+    /// unlocked (issue #81). The account's privacy policy stays as it is. The session is asked at
+    /// each use, never remembered as unlocked, and followed only so that a lock clears the Watch
+    /// at once. Call it once, at launch, with the app's one session.
+    func followEncryption(of session: AccountSession) {
+        self.session = session
+        encryptionChanges?.cancel()
+        let states = Observations { @MainActor [weak session] in
+            SessionState(
+                status: session?.encryptedSessionStatus, account: session?.account?.id,
+                isRestricted: session?.contentExposure == .restricted)
+        }
+        encryptionChanges = Task { [weak self] in
+            for await _ in states { self?.accounts?.protectedAccess?.statusChanged() }
+        }
+        // Started before the session was known.
+        guard let started, isWithheld else { return }
+        start(repository: started.repository, ledger: started.ledger, accountKey: started.accountKey)
+    }
+
+    /// What `AccountSession.isUnlocked(for:)` depends on besides the repository, whose changes
+    /// come through ``start(repository:ledger:accountKey:)`` and ``stop()``.
+    private struct SessionState: Equatable, Sendable {
+        var status: EncryptedSessionStatus?
+        var account: AccountID?
+        var isRestricted: Bool
+    }
 
     /// The accounts signed in on this iPhone and the one the app shows (issue #60): opaque keys,
     /// the `accountKey` of ``start(repository:ledger:accountKey:)``. Call it at launch and with
@@ -89,6 +128,7 @@ final class PhoneWatchLink {
         started = nil
         isWithheld = false
         repositoryIdentity = nil
+        protectedIdentity = nil
     }
 
     /// Activates the session (once) and runs the bridge on `repository`, the account whose
@@ -106,7 +146,7 @@ final class PhoneWatchLink {
         guard privacy.showsLists(for: accountKey) else {
             repositoryIdentity = nil
             isWithheld = true
-            accounts.withhold(accountKey: accountKey)
+            withhold(repository, accountKey: accountKey, in: accounts)
             connectivity?.activate()
             refreshStatus()
             return
@@ -115,6 +155,7 @@ final class PhoneWatchLink {
         guard identity != repositoryIdentity || isWithheld else { return }
         repositoryIdentity = identity
         isWithheld = false
+        protectedIdentity = nil
         accounts.open(
             PhoneWatchAccountLink.Account(
                 key: accountKey, storage: FileWatchBridgeStorage(fileURL: ledger), port: .repository(repository)),
@@ -126,6 +167,21 @@ final class PhoneWatchLink {
                 lists: PhoneWatchLists.source(of: repository, accountKey: accountKey)))
         connectivity?.activate()
         refreshStatus()
+    }
+
+    /// Keeps the account's content on this iPhone, but for what a Watch in front asks of an
+    /// encrypted account. The same repository again changes nothing.
+    private func withhold(_ repository: any Repository, accountKey: String, in accounts: PhoneWatchAccountLink) {
+        guard let session, session.contentExposure == .restricted else {
+            protectedIdentity = nil
+            accounts.withhold(accountKey: accountKey)
+            return
+        }
+        let identity = ObjectIdentifier(repository as AnyObject)
+        guard identity != protectedIdentity || accounts.protectedAccess?.accountKey != accountKey else { return }
+        protectedIdentity = identity
+        accounts.withhold(
+            accountKey: accountKey, protected: .repository(repository, accountKey: accountKey, session: session))
     }
 
     /// No repository is open: the account's bridge stops, and the Watch is told. What it is
@@ -359,21 +415,49 @@ final class PhoneWatchConnectivity: NSObject, WCSessionDelegate, WatchTransport,
         forward(WatchEnvelope(dictionary: message))
     }
 
+    /// The Watch asks for the tasks of an encrypted account (issue #81). Always answered, once:
+    /// with nothing for a message that is no such question.
+    func session(
+        _ session: WCSession, didReceiveMessage message: [String: Any],
+        replyHandler: @escaping ([String: Any]) -> Void
+    ) {
+        let reply = WatchReplyHandler(replyHandler)
+        let received = WatchEnvelope(dictionary: message)
+        guard let envelope = received, envelope.protectedMessage != nil else {
+            forward(received)
+            reply.finish()
+            return
+        }
+        let isHandled = handle { link in
+            await link.answer(envelope) { reply.send($0) }
+            reply.finish()
+        }
+        if !isHandled { reply.finish() }
+    }
+
+    private func forward(_ envelope: WatchEnvelope?) {
+        guard let envelope else { return }
+        handle { await $0.receive(envelope) }
+    }
+
     /// WatchConnectivity wakes the app in the background for a message and lets it be
     /// suspended once the delegate call returned. The commands are stored (and acked) only
     /// after that, so an expiring activity, begun before the call returns, keeps the app
     /// running until they are. (`UIApplication`'s background tasks need the main actor.)
-    private func forward(_ envelope: WatchEnvelope?) {
-        guard let envelope, let link = target.withLock({ $0.link }) else { return }
+    /// `false` when there is nobody to do the work.
+    @discardableResult
+    private func handle(_ work: @escaping @MainActor @Sendable (PhoneWatchAccountLink) async -> Void) -> Bool {
+        guard let link = target.withLock({ $0.link }) else { return false }
         let handled = DispatchSemaphore(value: 0)
         ProcessInfo.processInfo.performExpiringActivity(withReason: "Watch message") { isExpired in
             // Called again when the system takes the time back: lets the first call return.
             if isExpired { handled.signal() } else { handled.wait() }
         }
         Task { @MainActor in
-            await link.receive(envelope)
+            await work(link)
             handled.signal()
         }
+        return true
     }
 
     private func republish() {
@@ -383,6 +467,35 @@ final class PhoneWatchConnectivity: NSObject, WCSessionDelegate, WatchTransport,
 
     private func changed() {
         target.withLock { $0.onChange }?()
+    }
+}
+
+/// The reply handler of one message from the Watch, called at most once. WatchConnectivity takes
+/// a reply from any thread, but its handler isn't marked `Sendable`.
+private final class WatchReplyHandler: @unchecked Sendable {
+    // @unchecked: the handler is only taken out, once, under the lock. Not a `Mutex`, which takes
+    // and gives back only what may cross threads.
+    private let lock = NSLock()
+    private var handler: (([String: Any]) -> Void)?
+
+    init(_ handler: @escaping ([String: Any]) -> Void) {
+        self.handler = handler
+    }
+
+    func send(_ envelope: WatchEnvelope) {
+        take()?(envelope.dictionary)
+    }
+
+    /// Without an answer so far: an empty one, so the Watch does not wait for it.
+    func finish() {
+        take()?([:])
+    }
+
+    private func take() -> (([String: Any]) -> Void)? {
+        lock.withLock {
+            defer { handler = nil }
+            return handler
+        }
     }
 }
 #endif

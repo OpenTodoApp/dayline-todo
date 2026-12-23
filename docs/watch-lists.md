@@ -52,12 +52,55 @@ A Watch or iPhone app without these fields ignores them. What happens to a chang
 
 ## Privacy
 
-- Signed out, locked, or encrypted without a grant: the snapshot carries no lists. Both `setLists(_:)` and the decoder enforce it, and the Watch replaces its stored copy.
+- Signed out, locked, or encrypted: the stored snapshot carries no lists. Both `setLists(_:)` and the decoder enforce it, and the Watch replaces its stored copy. An unlocked encrypted account's lists reach the Watch another way, see [Encrypted accounts](#encrypted-accounts).
 - In Always On, task titles, project names and the workspace's name are redacted. A navigation title can't be redacted, so a project's screen is then called "Project".
 - The complications and the Smart Stack get nothing of the lists. A change to the lists alone does not reload them.
 - Accounts with encryption have no favorites, so they have no projects here.
 
+## Encrypted accounts
+
+Issue #81. The Watch keeps an ordinary account's Today in a file, and WatchConnectivity keeps the last application context and queued transfers. None of that may hold anything of an encrypted account. While such an account is open, the Watch asks the iPhone for its tasks when the user looks, and holds them in memory for at most a minute. The account's `IntegrationPrivacy` stays unknown; widgets, Siri suggestions and complications get nothing. No key ever goes to the Watch.
+
+| Direction | Mechanism | Message |
+|---|---|---|
+| iPhone → Watch | application context | `TodaySnapshot`, withheld, with `protected: true`: no content |
+| Watch → iPhone | `sendMessage` with a reply handler | `ProtectedWatchRequest`: the account, the unlocked period it knows, one change or none |
+| iPhone → Watch | the reply to it | `ProtectedWatchReply`: Today and the lists, or why not, and what became of the change |
+| iPhone → Watch | `sendMessage` | `ProtectedWatchNotice`: ended or available, no content |
+
+The three live messages are not `WatchInbound` cases, so neither app can store, queue or resend one. The schema version stays 2. An older Watch app ignores the marker and shows the withheld state as before. With an older iPhone app the marker is missing and the Watch never asks.
+
+**On the iPhone** (`ProtectedWatchAccess`, connected in `ProtectedWatchPort.swift`)
+
+- It answers only while the account's session is verified and unlocked, on that account's own repository. It asks the session again after every read, right before a write and right before the reply.
+- A random session ID names one unlocked period. Locking, closing or switching ends it and tells a Watch in reach. A change made on what an earlier period showed is refused.
+- Without `PhoneWatchLink.followEncryption(of:)` at launch there is no marker, and encrypted accounts stay withheld.
+
+**On the Watch** (`ProtectedWatchStore`, `WatchProtectedModel`)
+
+- It asks only while the app is in front, and again every 30 seconds. An answer is shown for at most 60 seconds from the question, on a clock that setting the time does not move.
+- Only the answer to a question that is still open, about the account that is still open, is used.
+- The tasks go at once when the iPhone locks the account, opens another one or is out of reach, and when the app goes to the background. While the app is inactive (wrist down) they are not drawn at all.
+- In place of the tasks the list says that it is asking, that the account is locked, that the iPhone is not reachable, or that it did not answer, with **Try Again**.
+
+**Changes**
+
+- A change goes to the iPhone at once or not at all. Its row says "Waiting to sync" until the iPhone has stored it. Without a confirmation the row turns back and an alert says so. Nothing is queued on the Watch.
+- A dictated task closes the sheet only once the iPhone stored it. Otherwise the words stay on the review page and nowhere else. A retry of the same words has the same IDs, so a task whose answer got lost is not added twice.
+- Repeating tasks and tasks in shared projects can't be changed from the Watch. Only the server moves a repeating task on, and members of a shared project would get unencrypted text without the question Dayline asks in its windows.
+- Changes that waited on the Watch when the account became encrypted leave the system's queue and go out one at a time over the live messages. Until then they stay in the Watch's file, as they were. Those the iPhone had already taken in are deleted.
+
+**Limits**
+
+- Without the iPhone in reach there is nothing to see and nothing to add.
+- If the notice about a lock is lost, the tasks stay until their minute is up.
+- The iPhone answers while the account is unlocked in Dayline, also with the iPhone's own screen locked. Whoever holds an unlocked Watch next to it can read the tasks.
+- Dictation is the system's own input. Dayline controls the words only after watchOS hands them over.
+- A task completed from a list leaves that list at once, so it is reopened on the iPhone.
+
 ## Changes and reconnecting
+
+For ordinary accounts:
 
 - Completing a listed task uses the same durable queue as Today, with the same command IDs and account keys. Out of range the row reads "Saved on Watch". The iPhone applies each ID once.
 - Completing a repeating task is for the date its row showed, however late the change arrives and also after a relaunch of either app. If the task stands on another date by then, because it was completed, skipped or moved elsewhere, the iPhone refuses the change and completes nothing. The same holds if the task no longer repeats, or if the iPhone has to move it off a date that is already done. The next occurrence never reads as completed or as "Saved on Watch" because of an earlier one.
@@ -89,4 +132,5 @@ Eight additional AX3 snapshots cover a long project name. In English the symbol 
 
 - `WatchListsTests` in `OpenTodoWatchBridgeTests`: wire format, limits, privacy, queue, bridge. `WatchListsLimitTests` next to it: the byte limit leaves out exactly what encoding again after every row did, on lists from fixed seeds. `WatchSnapshotLimitTests` compares the complete snapshot with the original row-by-row cut at the 60 KiB boundary and checks the encoding count. `WatchListsFeedTests` in `OpenTodoFeaturesTests`: workspace, favorites, live changes. `WatchListsTests` in `OpenTodoWatchTests`: navigation, model, complications, and the layout of a row in the choice of lists.
 - `WatchOccurrenceTests` in `OpenTodoWatchBridgeTests` (three suites) and `LiveWatchReceiptTests` in `OpenTodoRepositoryTests`: a change to a repeating task stays with the date shown, through late and repeated delivery, relaunches, a lost reply and older apps.
+- Encrypted accounts: `ProtectedWatchAccessTests`, `ProtectedWatchLinkTests`, `ProtectedWatchStoreTests`, `ProtectedWatchQueueTests` and `ProtectedWatchMessageTests` in `OpenTodoWatchBridgeTests` cover the answers, identity, expiry, clearing, what is on disk, and the wire format. `WatchProtectedModelTests` in `OpenTodoWatchTests` covers the Watch model, and `ProtectedWatchPortTests` in `OpenTodoTests` the repository behind it. No test covers a real pair of devices.
 - Previews in `Watch/Lists/WatchListsView.swift` use the fictional fixtures: 40 mm, German at AX3 (also with long project names), Always On, an old snapshot, empty. The Debug prototype (`--prototype`) has the lists too.

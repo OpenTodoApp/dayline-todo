@@ -13,6 +13,9 @@ import SwiftUI
 /// The sheet closes only once the task is saved on the Watch. When it cannot be saved
 /// (audit 3), the review page stays with the words, says so, and offers Try Again, an edit of
 /// the words and Cancel. Nothing was queued or sent, and a retry is the same task.
+///
+/// A task for an encrypted account (issue #81) goes to the iPhone at once and is never kept on
+/// the Watch: the sheet waits for the iPhone's answer, and stays with the words without one.
 struct WatchCaptureView: View {
     /// Reads the dictated text: the title, and the date and time its words name.
     var read: @MainActor (String) -> WatchDictation = { WatchDictation(line: $0) }
@@ -21,6 +24,9 @@ struct WatchCaptureView: View {
     /// The task is for no account: the Watch knows none yet, or the iPhone left the one open
     /// when the capture began. It waits on the Watch ("Not assigned yet").
     var isUnassigned = false
+    /// For an encrypted account, in place of ``onAdd``: hands the task to the iPhone and waits
+    /// until it is stored there, or says why not.
+    var onSend: (@MainActor (WatchDictation) async -> WatchCaptureRefusal?)?
     /// Queues the task, or says why not. Then the page stays, with the words and the reason.
     let onAdd: @MainActor (WatchDictation) -> WatchCaptureRefusal?
 
@@ -29,6 +35,8 @@ struct WatchCaptureView: View {
     @State private var refusal: WatchCaptureRefusal?
     /// The last try to add the words under review could not be saved on the Watch.
     @State private var isNotSaved = false
+    /// ``onSend`` waits for the iPhone.
+    @State private var sending: Task<Void, Never>?
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -39,7 +47,7 @@ struct WatchCaptureView: View {
             .navigationDestination(for: WatchDictation.self) { dictation in
                 WatchCaptureConfirmation(
                     dictation: dictation, dayStartMinutes: dayStartMinutes, isUnassigned: isUnassigned,
-                    isNotSaved: isNotSaved,
+                    isNotSaved: isNotSaved, isSending: sending != nil,
                     add: { reviewed in add(reviewed) },
                     edit: { text in review(text) },
                     cancel: { dismiss() }
@@ -61,6 +69,7 @@ struct WatchCaptureView: View {
                 }
             }
         }
+        .onDisappear { sending?.cancel() }
     }
 
     /// Shows typed or dictated words for review. New words have not been tried yet.
@@ -74,7 +83,19 @@ struct WatchCaptureView: View {
     /// Closes only for a task saved on the Watch. Not saved: the page stays with the words and
     /// offers Try Again, Edit and Cancel; no success, and nothing was sent (audit 3).
     private func add(_ reviewed: WatchDictation) {
-        switch onAdd(reviewed) {
+        guard sending == nil else { return }
+        guard let onSend else { return finish(onAdd(reviewed)) }
+        sending = Task {
+            let refusal = await onSend(reviewed)
+            // Closed meanwhile: a sheet opened since must not close for this answer.
+            guard !Task.isCancelled else { return }
+            sending = nil
+            finish(refusal)
+        }
+    }
+
+    private func finish(_ result: WatchCaptureRefusal?) {
+        switch result {
         case nil:
             dismiss()
         case .notSaved?:
@@ -90,6 +111,12 @@ struct WatchCaptureView: View {
         case .tooLong: "The text is too long for a title. Dictate a shorter one."
         case .signedOut: "Signed out on iPhone"
         case .notSaved: "Try again or edit this draft. Closing may lose it."
+        case .notSent:
+            LocalizedStringResource(
+                "Your iPhone didn't confirm the task. Unlock this account in Dayline on your iPhone, keep it nearby and try again.",
+                table: "WatchProtected")
+        case .refused:
+            LocalizedStringResource("Your iPhone can't add this task. Add it there.", table: "WatchProtected")
         }
     }
 }
@@ -113,6 +140,8 @@ struct WatchCaptureConfirmation: View {
     var isUnassigned = false
     /// The last try to add these words could not be saved on the Watch (audit 3).
     var isNotSaved = false
+    /// The iPhone is storing it (issue #81).
+    var isSending = false
     /// Adds what is on the page: with the date, or with every word as the title.
     let add: (WatchDictation) -> Void
     /// Edited words, to review; offered after a failed save.
@@ -135,9 +164,9 @@ struct WatchCaptureConfirmation: View {
             ScrollView {
                 WatchCaptureConfirmationContent(
                     title: reviewed.title, due: reviewed.due, dayStartMinutes: dayStartMinutes,
-                    isUnassigned: isUnassigned,
+                    isUnassigned: isUnassigned, isSending: isSending,
                     recovery: isNotSaved ? WatchCaptureRecovery(line: dictation.line, edit: edit, cancel: cancel) : nil,
-                    removeDate: { keepsWordsAsText = true },
+                    removeDate: isSending ? nil : { keepsWordsAsText = true },
                     add: { add(reviewed) })
             }
             .onChange(of: isNotSaved) { _, notSaved in
@@ -176,6 +205,8 @@ struct WatchCaptureConfirmationContent: View {
     var dayStartMinutes = 0
     /// There is no Inbox to name yet: the button only says that the task is saved.
     var isUnassigned = false
+    /// The iPhone is storing it (issue #81): says so in place of the button.
+    var isSending = false
     /// The last try could not be saved on the Watch: what the page offers instead.
     var recovery: WatchCaptureRecovery?
     /// The × on the date; `nil` for none.
@@ -201,6 +232,15 @@ struct WatchCaptureConfirmationContent: View {
                     WatchButtonLabel("Cancel", systemImage: "xmark")
                 }
                 .watchButtonBorder()
+            } else if isSending {
+                HStack(spacing: 8) {
+                    ProgressView()
+                        .fixedSize()
+                        .accessibilityHidden(true)
+                    WatchText(LocalizedStringResource("Sending to your iPhone…", table: "WatchProtected"))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
             } else {
                 addButton
             }

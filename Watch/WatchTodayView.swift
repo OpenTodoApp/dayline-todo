@@ -19,7 +19,8 @@ import SwiftUI
 /// top. Lists, at the top left, leads to the Inbox, the next seven days and the favorite
 /// projects (issue #97, ``WatchListsView``). Tasks dictated for no account wait under "Not
 /// assigned yet": begun before an account was known, or for one the iPhone left meanwhile
-/// (audit G-12).
+/// (audit G-12). An encrypted account's tasks come from the iPhone while the app is in front, or
+/// the list says why not (issue #81, ``WatchProtectedStatusView``).
 ///
 /// In Always On the system dims the screen and the task titles are redacted
 /// (`watchAppearance()`, audit G-5); the list adds no dimming of its own.
@@ -44,6 +45,8 @@ struct WatchTodayView: View {
     /// was known never goes into one that appeared meanwhile, and one begun for an account
     /// the iPhone left meanwhile is kept for no account (the draft stays open, audit G-12).
     @State private var captureAccount = WatchPhoneAccount.unknown
+    /// That account was encrypted: the words are for the iPhone only, whatever opens meanwhile.
+    @State private var capturesProtected = false
     @State private var path: [WatchRoute] = []
 
     /// The groups of the list, in order. This Evening follows Today (owner decision Q5,
@@ -60,7 +63,8 @@ struct WatchTodayView: View {
         case stale(isOutdated: Bool)
         /// The iPhone app is signed out.
         case signedOut
-        /// The iPhone app keeps the open account's content to itself (issue #81).
+        /// The iPhone app keeps the open account's content to itself, or its tasks are not on the
+        /// Watch right now (issue #81).
         case withheld
         /// No snapshot from the iPhone yet.
         case waitingForPhone
@@ -102,7 +106,7 @@ struct WatchTodayView: View {
                 }
             }
             // Another account or workspace, a project no longer shared: its screens close.
-            .onChange(of: WatchRoute.valid(path, account: model.phoneAccount, lists: model.lists)) { _, valid in
+            .onChange(of: WatchRoute.valid(path, account: model.phoneAccount, lists: model.routeLists)) { _, valid in
                 if valid != path { path = valid }
             }
             .onChange(of: reminders?.pending, initial: true) { _, pending in
@@ -150,17 +154,29 @@ struct WatchTodayView: View {
             }
             .sheet(isPresented: $isCapturing, onDismiss: { model.endCapture() }) {
                 WatchCaptureView(
-                    read: { model.dictation($0) }, dayStartMinutes: model.snapshot.dayStartMinutes ?? 0,
-                    isUnassigned: captureAccount.key == nil || captureAccount != model.phoneAccount,
-                    onAdd: { model.capture($0, startedFor: captureAccount) })
+                    read: { model.dictation($0) }, dayStartMinutes: model.dayStartMinutes,
+                    isUnassigned: !sendsCapture
+                        && (captureAccount.key == nil || captureAccount != model.phoneAccount),
+                    onSend: sendsCapture ? { await model.captureProtected($0, startedFor: captureAccount) } : nil,
+                    onAdd: { model.capture($0, startedFor: captureAccount) }
+                )
+                .redacted(reason: sendsCapture && model.protected.isConcealed ? .privacy : [])
             }
         }
+        .watchProtectedFailure(of: model.protected)
+    }
+
+    /// Whether the task goes to the iPhone at once, and is never kept on the Watch: begun for an
+    /// encrypted account, or for one encrypted since.
+    private var sendsCapture: Bool {
+        capturesProtected || (model.protected.isActive && captureAccount == model.phoneAccount)
     }
 
     private func beginCapture() {
         // A second Quick Add request must not retarget an open draft after an account switch.
         guard !isCapturing else { return }
         captureAccount = model.phoneAccount
+        capturesProtected = model.protected.isActive
         isCapturing = true
     }
 
@@ -168,7 +184,7 @@ struct WatchTodayView: View {
     private func openCapture() {
         path = []
         // Signed out on the iPhone: the list says so, and there is nothing to add to.
-        guard model.acceptsChanges else { return }
+        guard model.acceptsQuickCapture else { return }
         beginCapture()
     }
 
@@ -189,7 +205,8 @@ struct WatchTodayView: View {
                             || content.isPhoneWithheld
                             ? nil : content.updatedAt,
                         hiddenCount: content.hiddenCount,
-                        isPhoneReachable: model.isPhoneReachable
+                        // The status of an encrypted account says it already.
+                        isPhoneReachable: model.isPhoneReachable || model.protected.hidesTasks
                     )
                 }
             }
@@ -260,7 +277,11 @@ struct WatchTodayView: View {
         case .signedOut:
             WatchSignedOutView()
         case .withheld:
-            WatchWithheldView()
+            if model.protected.isActive {
+                WatchProtectedStatusView(model.protected)
+            } else {
+                WatchWithheldView()
+            }
         case .waitingForPhone:
             WatchWaitingForPhoneView()
             // Dictation works without the iPhone: the task waits on the Watch.

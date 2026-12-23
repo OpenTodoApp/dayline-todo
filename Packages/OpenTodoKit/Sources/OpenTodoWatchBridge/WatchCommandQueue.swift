@@ -472,6 +472,34 @@ public struct WatchCommandQueue: Hashable, Sendable, Codable {
         return true
     }
 
+    // MARK: Encrypted accounts
+
+    /// Drops the changes for the account `key` the iPhone has taken in, once that account is
+    /// encrypted (issue #81): no ack comes for them any more, and nothing of the account stays on
+    /// the Watch. One it never confirmed stays until it is handed over (``remove(_:)``), and so
+    /// do the words of a dictated task it refused. Returns `true` when there were any.
+    @discardableResult
+    mutating func removeTakenIn(byAccount key: String) -> Bool {
+        let before = changes.count
+        changes.removeAll { change in
+            guard change.command.accountKey == key else { return false }
+            switch change.state {
+            case .savedOnWatch: return false
+            case .rejected: return change.command.kind != .createFromDictation
+            case .sentToPhone, .synced, .notSynced, .failed: return true
+            }
+        }
+        return changes.count != before
+    }
+
+    /// Deletes a change the iPhone has stored. Returns `true` when it was here.
+    @discardableResult
+    mutating func remove(_ id: CommandID) -> Bool {
+        let before = changes.count
+        changes.removeAll { $0.id == id }
+        return changes.count != before
+    }
+
     // MARK: Unassigned captures
 
     /// The dictated tasks that are for no account yet, oldest first.

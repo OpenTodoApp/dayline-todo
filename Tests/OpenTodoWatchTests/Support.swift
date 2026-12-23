@@ -48,6 +48,12 @@ final class RecordingLink: WatchPhoneLink {
     var reachabilityHandler: (@MainActor (Bool) -> Void)?
     private(set) var deliveries: [WatchDelivery] = []
     private(set) var snapshotRequests: [WatchSnapshotRequest] = []
+    var noticeHandler: (@MainActor (ProtectedWatchNotice) -> Void)?
+    /// The iPhone's answers about an encrypted account; `nil` for no answer.
+    var answer: @MainActor (ProtectedWatchRequest) async -> ProtectedWatchReply? = { _ in nil }
+    private(set) var asked: [ProtectedWatchRequest] = []
+    /// How often the model took back what the system still held.
+    private(set) var cancelCount = 0
 
     init(isPhoneReachable: Bool = true) {
         self.isPhoneReachable = isPhoneReachable
@@ -59,6 +65,15 @@ final class RecordingLink: WatchPhoneLink {
 
     func requestSnapshot(_ request: WatchSnapshotRequest) {
         snapshotRequests.append(request)
+    }
+
+    func ask(_ request: ProtectedWatchRequest) async -> ProtectedWatchReply? {
+        asked.append(request)
+        return await answer(request)
+    }
+
+    func cancelQueuedCommands() {
+        cancelCount += 1
     }
 
     /// The command IDs of each delivery, in order.

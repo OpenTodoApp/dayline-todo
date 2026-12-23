@@ -24,6 +24,18 @@ protocol WatchPhoneLink: AnyObject {
     /// Asks the iPhone for the latest snapshot, as an immediate message only: a queued
     /// request would be answered long after the next snapshot came anyway.
     func requestSnapshot(_ request: WatchSnapshotRequest)
+
+    // The tasks of an encrypted account (issue #81), ``WatchProtectedModel``.
+
+    /// Called on the main actor when the iPhone says that the account locked or unlocked.
+    var noticeHandler: (@MainActor (ProtectedWatchNotice) -> Void)? { get set }
+    /// Asks the iPhone, as an immediate message, and waits for the reply to it; `nil` when none
+    /// comes in time or the iPhone is not reachable. Neither the question nor the reply may take
+    /// a channel the system keeps on disk.
+    func ask(_ request: ProtectedWatchRequest) async -> ProtectedWatchReply?
+    /// Takes back every batch of ``send(_:)`` the system still holds for later: its words must
+    /// not stay there once the account is encrypted. The Watch's own queue has the changes.
+    func cancelQueuedCommands()
 }
 
 #if DEBUG
@@ -38,6 +50,7 @@ final class SimulatedPhoneLink: WatchPhoneLink {
 
     @ObservationIgnored var inboundHandler: (@MainActor (WatchInbound) -> Void)?
     @ObservationIgnored var reachabilityHandler: (@MainActor (Bool) -> Void)?
+    @ObservationIgnored var noticeHandler: (@MainActor (ProtectedWatchNotice) -> Void)?
     @ObservationIgnored private let timing: SimulatedSyncTiming
     @ObservationIgnored private var heldCommands: [WatchCommand] = []
     @ObservationIgnored private var heldAcks: [Ack] = []
@@ -72,6 +85,13 @@ final class SimulatedPhoneLink: WatchPhoneLink {
 
     /// The pretend iPhone's Today never changes.
     func requestSnapshot(_ request: WatchSnapshotRequest) {}
+
+    /// The pretend iPhone has no encrypted account.
+    func ask(_ request: ProtectedWatchRequest) async -> ProtectedWatchReply? { nil }
+
+    func cancelQueuedCommands() {
+        heldCommands = []
+    }
 
     private func deliver(_ command: WatchCommand) {
         let timing = timing

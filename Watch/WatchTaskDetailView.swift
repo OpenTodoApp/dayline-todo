@@ -14,6 +14,13 @@ struct WatchTaskDetailView: View {
             ScrollView {
                 WatchTaskDetailContent(model: model, route: route)
             }
+        } else if model.protected.hidesTasks {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    WatchProtectedStatusView(model.protected)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
         } else {
             Group {
                 if route.list == nil {

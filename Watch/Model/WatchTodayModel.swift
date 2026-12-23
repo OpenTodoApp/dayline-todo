@@ -3,6 +3,7 @@ import Observation
 import OpenTodoDesignSystem
 import OpenTodoModel
 import OpenTodoWatchBridge
+import SwiftUI
 
 /// A row or detail action can survive a snapshot change with colliding IDs.
 struct WatchTaskRoute: Hashable {
@@ -27,6 +28,9 @@ struct WatchTaskRoute: Hashable {
 /// ``WatchComplicationWriter`` brings what the complications and the Smart Stack card show
 /// up to date (audit G-20); a write that failed is tried again at the next publish without a
 /// change, such as the refresh when the app becomes active (audit 6).
+///
+/// Encrypted accounts (issue #81): the store has nothing of one. While one is open on the iPhone,
+/// Today, the lists and every change go through ``protected`` instead.
 @Observable
 @MainActor
 final class WatchTodayModel {
@@ -37,10 +41,12 @@ final class WatchTodayModel {
     /// Event counters observed at the scene root, including after the capture sheet closes.
     private(set) var savedFeedback = 0
     private(set) var failureFeedback = 0
-    /// The account's day on the Watch; a new value re-renders the list re-bucketed when the
-    /// day turns (at the day start the iPhone sent, else midnight).
-    private(set) var day: CalendarDay
+    /// ``day`` of the stored snapshot; a new value re-renders the list re-bucketed when the
+    /// day turns.
+    private var storedDay: CalendarDay
     private var timeZoneID: String
+    /// The tasks of an encrypted account, in memory only; inactive for any other.
+    let protected: WatchProtectedModel
 
     @ObservationIgnored private let store: WatchTodayStore
     @ObservationIgnored private let link: any WatchPhoneLink
@@ -50,6 +56,7 @@ final class WatchTodayModel {
 
     init(
         store: WatchTodayStore, link: any WatchPhoneLink, complications: WatchComplicationWriter? = nil,
+        protectedStore: ProtectedWatchStore? = nil,
         announce: @escaping @MainActor (ActionAnnouncement) -> Void = { $0.post() }
     ) {
         self.store = store
@@ -59,14 +66,19 @@ final class WatchTodayModel {
         snapshot = store.snapshot
         queue = store.queue
         updateNotice = store.updateNotice
-        day = store.day
+        storedDay = store.day
         timeZoneID = store.calendar.timeZone.identifier
+        protected = WatchProtectedModel(
+            store: protectedStore ?? ProtectedWatchStore(calendar: store.calendar), stored: store, link: link)
+        protected.didSettle = { [weak self] in self?.publish() }
         link.inboundHandler = { [weak self] inbound in
             self?.receive(inbound)
         }
         link.reachabilityHandler = { [weak self] _ in
             self?.send(force: true)
+            self?.protected.refresh()
         }
+        protected.follow(store.snapshot)
         // Anything still unconfirmed (restored from disk) is sent again; the iPhone drops
         // duplicates by command ID.
         send(force: true)
@@ -81,14 +93,26 @@ final class WatchTodayModel {
     /// The snapshot, re-bucketed with this Watch's clock, with this Watch's changes applied.
     var content: WatchTodayContent {
         // Read the observed copies, so the view updates when any of them changes.
-        _ = (snapshot, queue, day, timeZoneID)
-        return store.content()
+        _ = (snapshot, queue, storedDay, timeZoneID)
+        return protected.isActive ? protected.content(over: store.content()) : store.content()
     }
 
     /// The lists next to Today (issue #97), as ``content``; `nil` when the iPhone sent none.
     var lists: WatchListsContent? {
-        _ = (snapshot, queue, day, timeZoneID)
-        return store.lists()
+        _ = (snapshot, queue, storedDay, timeZoneID)
+        return protected.isActive ? protected.lists : store.lists()
+    }
+
+    /// ``lists`` for ``WatchRoute/valid(_:account:lists:)``: the open screens stay while an
+    /// encrypted account's tasks are only not drawn.
+    var routeLists: WatchListsContent? { protected.isActive ? protected.openLists : lists }
+
+    /// The account's day on the Watch: it turns at the day start the iPhone sent, else at midnight.
+    var day: CalendarDay { protected.day ?? storedDay }
+
+    /// The account's day start; midnight without one.
+    var dayStartMinutes: Int {
+        (protected.isActive ? protected.dayStartMinutes : snapshot.dayStartMinutes) ?? 0
     }
 
     /// ``lists`` while they are still those of `scope`: a screen left open for a moment after a
@@ -108,11 +132,15 @@ final class WatchTodayModel {
     var isPhoneReachable: Bool { link.isPhoneReachable }
 
     /// Whether the Watch takes new changes: not while the iPhone app is signed out
-    /// (issue #149). "+" and capture are hidden then.
+    /// (issue #149), nor while an encrypted account is out of reach. "+" and capture are hidden
+    /// then.
     var acceptsChanges: Bool {
         _ = snapshot
-        return store.acceptsChanges
+        return protected.isActive ? protected.acceptsCapture : store.acceptsChanges
     }
+
+    /// ``acceptsChanges`` for the New Task complication and control.
+    var acceptsQuickCapture: Bool { protected.isActive ? protected.acceptsQuickCapture : acceptsChanges }
 
     /// The user read "2 changes not sent" (changes dropped at a sign-out or account switch).
     func dismissDiscarded() {
@@ -182,6 +210,7 @@ final class WatchTodayModel {
     /// The rotor actions of the lists and the detail button report the local result here.
     private func setCompletion(of taskID: TaskID, row: WatchTodayContent.Row?, to isCompleted: Bool) {
         guard let row, row.isCompleted != isCompleted else { return }
+        guard !protected.isActive else { return setProtectedCompletion(of: taskID, item: row.item, to: isCompleted) }
         let queued =
             isCompleted ? store.complete(taskID, shown: row.item) : store.uncomplete(taskID, shown: row.item)
         guard queued else { return }
@@ -194,6 +223,31 @@ final class WatchTodayModel {
             locale: TaskActionFeedback.appLocale))
     }
 
+    /// A task of an encrypted account (issue #81): changed on the iPhone now or not at all, so
+    /// success is only what the iPhone confirmed.
+    private func setProtectedCompletion(of taskID: TaskID, item: TodaySnapshot.Item, to isCompleted: Bool) {
+        guard let key = phoneAccount.key else { return }
+        let shown = WatchCommand.Shown(item)
+        let command: WatchCommand =
+            isCompleted
+            ? .complete(taskID, accountKey: key, shown: shown) : .uncomplete(taskID, accountKey: key, shown: shown)
+        Task {
+            let outcome = await protected.perform(command)
+            // Another account by now: nothing to say about this one's task.
+            guard phoneAccount.key == key else { return }
+            switch outcome {
+            case .stored:
+                if isCompleted { savedFeedback += 1 }
+                let text = TaskActionFeedback.completion(
+                    title: item.title, isCompleted: isCompleted, locale: TaskActionFeedback.appLocale)
+                announce(.success(text))
+            case .refused, .notStored:
+                failureFeedback += 1
+                protected.failure = outcome == .refused ? .refused : .notSent
+            }
+        }
+    }
+
     /// Adds a dictated task to the Inbox. Returns `false` and does nothing for a
     /// blank title.
     @discardableResult
@@ -204,7 +258,7 @@ final class WatchTodayModel {
     /// What the dictated `text` says as a task (issue #350): its title, and the date and
     /// time its words name, read on the Watch. The review page shows it before saving.
     func dictation(_ text: String) -> WatchDictation {
-        store.dictation(text)
+        protected.isActive ? protected.dictation(text) : store.dictation(text)
     }
 
     /// Adds a reviewed dictation to the Inbox, with its date and time. Returns `false`
@@ -234,8 +288,28 @@ final class WatchTodayModel {
         return nil
     }
 
+    /// ``capture(_:startedFor:)`` for an encrypted account (issue #81): the iPhone stores the
+    /// task at once, or the words stay on the review page and nowhere else.
+    func captureProtected(_ dictation: WatchDictation, startedFor account: WatchPhoneAccount) async
+        -> WatchCaptureRefusal?
+    {
+        let refusal = await protected.add(dictation, startedFor: account)
+        switch refusal {
+        case nil: savedFeedback += 1
+        case .notSent?, .refused?: failureFeedback += 1
+        default: break
+        }
+        return refusal
+    }
+
     func endCapture() {
         store.endCapture()
+        protected.endCapture()
+    }
+
+    /// Whether the app is in front decides whether an encrypted account's tasks may be here.
+    func sceneChanged(to phase: ScenePhase) {
+        protected.sceneChanged(to: phase)
     }
 
     /// What VoiceOver says when a dictated task could not be saved: what the review page shows.
@@ -257,11 +331,15 @@ final class WatchTodayModel {
     }
 
     private func receive(_ inbound: WatchInbound) {
-        let before = (account: store.phoneAccount, isWithheld: store.snapshot.isWithheld)
+        let before = (
+            account: store.phoneAccount, isWithheld: store.snapshot.isWithheld, isProtected: store.isProtected
+        )
         let changed = store.receive(inbound)
-        if store.phoneAccount != before.account || store.snapshot.isWithheld != before.isWithheld {
+        if store.phoneAccount != before.account || store.snapshot.isWithheld != before.isWithheld
+            || store.isProtected != before.isProtected
+        {
             // Nothing while the iPhone would not take it in.
-            if !store.snapshot.isWithheld { sendChanges(force: true) }
+            if !store.snapshot.isWithheld || store.isProtected { sendChanges(force: true) }
         }
         if changed, case let .ack(ack) = inbound, ack.stage == .failed || ack.stage == .rejected {
             failureFeedback += 1
@@ -269,8 +347,13 @@ final class WatchTodayModel {
         publish()
     }
 
-    /// Hands the open account's unsent changes to the link.
+    /// Hands the open account's unsent changes to the link. An encrypted account's are not
+    /// queued there, and what the link still has is taken back (``protected`` sends them).
     private func sendChanges(force: Bool) {
+        guard !store.isProtected else {
+            if force { link.cancelQueuedCommands() }
+            return
+        }
         if let delivery = store.delivery(isPhoneReachable: link.isPhoneReachable, force: force) {
             link.send(delivery)
         }
@@ -296,6 +379,7 @@ final class WatchTodayModel {
             // costs them no reload.
             changed = !snapshot.hasSameToday(as: store.snapshot) || snapshot.lists == store.snapshot.lists
             snapshot = store.snapshot
+            protected.follow(snapshot)
         }
         if queue != store.queue {
             queue = store.queue
@@ -308,8 +392,8 @@ final class WatchTodayModel {
             timeZoneID = zone
             changed = true
         }
-        if day != store.day {
-            day = store.day
+        if storedDay != store.day {
+            storedDay = store.day
             changed = true
         }
         if changed {

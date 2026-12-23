@@ -99,6 +99,16 @@ public final class WatchCommandOutbox {
         return delivery
     }
 
+    /// ``WatchCommandQueue/removeTakenIn(byAccount:)``, and saves.
+    func removeTakenIn(byAccount key: String) {
+        if queue.removeTakenIn(byAccount: key) { persist() }
+    }
+
+    /// ``WatchCommandQueue/remove(_:)``, and saves.
+    func remove(_ id: CommandID) {
+        if queue.remove(id) { persist() }
+    }
+
     /// When something is next due, for scheduling ``delivery(isPhoneReachable:force:)``.
     public var nextAttemptAt: Date? { queue.nextAttemptAt }
 

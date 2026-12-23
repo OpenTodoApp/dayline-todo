@@ -721,7 +721,9 @@ public actor PhoneWatchBridge {
         completedFromWatch = completedFromWatch.filter { isToday($1) && completedRecord(of: $0) == nil }
         // The Repository's completions win over the Watch's own copy of the same task.
         var completedByID = completedFromWatch
-        for item in completedTodayItems(now: context.accountTime(date)) where isToday(item) {
+        for item in TodaySnapshot.completedItems(
+            of: completedToday, now: context.accountTime(date), calendar: calendar)
+        where isToday(item) {
             completedByID[item.id] = item
         }
         // An open row wins: the task was reopened on the iPhone (or the Today list is
@@ -777,18 +779,6 @@ public actor PhoneWatchBridge {
             .max { ($0.completedAt ?? .distantPast) < ($1.completedAt ?? .distantPast) }
     }
 
-    /// The Repository's tasks completed today that belong on the Watch's Today list: those
-    /// that would be in Today, This Evening or Overdue if they were still open (a completed
-    /// Inbox task without a date never was). `now` is already moved back by the day start.
-    private func completedTodayItems(now: Date) -> [TodaySnapshot.Item] {
-        completedToday.compactMap { task in
-            var open = task
-            open.completedAt = nil
-            guard let group = TodayBucketing.todayGroup(for: open, now: now, calendar: calendar) else { return nil }
-            return TodaySnapshot.Item(task, isOverdue: group == .overdue, isEvening: group == .evening)
-        }
-    }
-
     // MARK: - Sending
 
     private func send(_ ack: Ack) {
@@ -807,5 +797,20 @@ public actor PhoneWatchBridge {
         guard unlessClosed({ isLedgerPersisted = storage.saveValue(pruned) }) else { return false }
         if isLedgerPersisted { ledger = pruned }
         return isLedgerPersisted
+    }
+}
+
+extension TodaySnapshot {
+    /// The tasks among `completed`, a Repository's tasks completed today, that belong on the
+    /// Watch's Today list: those that would be in Today, This Evening or Overdue if they were
+    /// still open (a completed Inbox task without a date never was). `now` is already moved back
+    /// by the day start.
+    static func completedItems(of completed: [TaskItem], now: Date, calendar: Calendar) -> [Item] {
+        completed.compactMap { task in
+            var open = task
+            open.completedAt = nil
+            guard let group = TodayBucketing.todayGroup(for: open, now: now, calendar: calendar) else { return nil }
+            return Item(task, isOverdue: group == .overdue, isEvening: group == .evening)
+        }
     }
 }

@@ -96,6 +96,10 @@ struct OpenTodoWatchApp: App {
                     }
                 }
         }
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            // An encrypted account's tasks are only here while the app is in front (issue #81).
+            model.sceneChanged(to: phase)
+        }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
             // Back from the background (the loop above was suspended): maybe a new day.
