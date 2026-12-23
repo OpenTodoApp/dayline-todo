@@ -5152,6 +5152,107 @@
         }
       }
     },
+    "The task gets a new place in the project for every project member." : {
+      "comment" : "Encrypted sync: under a shared task, before its order or its section in the project changes.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحصل المهمة على مكان جديد في المشروع لجميع أعضاء المشروع."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The task gets a new place in the project for every project member."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Aufgabe bekommt für alle Projektmitglieder einen neuen Platz im Projekt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tarea cambia de lugar en el proyecto para todos los miembros del proyecto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tâche change de place dans le projet pour tous les membres du projet."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट के सभी सदस्यों के लिए प्रोजेक्ट में कार्य की जगह बदल जाती है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’attività cambia posto nel progetto per tutti i membri del progetto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロジェクトのすべてのメンバーに対して、プロジェクト内のタスクの位置が変わります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 프로젝트 구성원에게 프로젝트에서 할 일의 위치가 바뀝니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De taak krijgt voor alle projectleden een nieuwe plek in het project."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadanie zmieni miejsce w projekcie dla wszystkich członków projektu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tarefa muda de lugar no projeto para todos os membros do projeto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задача получит новое место в проекте для всех участников проекта."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görevin projedeki yeri tüm proje üyeleri için değişir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此任务在项目中的位置将为所有项目成员更改。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此任務在專案中的位置將為所有專案成員變更。"
+          }
+        }
+      }
+    },
     "Delete shared task?" : {
       "comment" : "Encrypted sync: title of the question before a task of a shared project is deleted.",
       "localizations" : {

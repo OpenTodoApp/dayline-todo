@@ -376,6 +376,43 @@ struct SharedDisclosurePromptTests {
         #expect(try await !shown(restore).leavesParent)
     }
 
+    @Test("The sheet shows the section a task goes to, and tells a new order from a move")
+    func placement() async throws {
+        var change = request()
+        change.sourceProjectID = change.destinationProjectID
+        change.operation = .placeTask(.init(isReorder: false, sectionID: "hall", section: "Hall"))
+        change.contentRevision = [
+            write("project_id", #""renovation""#), write("section_id", #""hall""#),
+            FieldWrite(.task, "own", "parent_id", .json(Data("null".utf8)), previous: .json(Data(#""theirs""#.utf8))),
+        ]
+        var sheet = try await shown(change)
+        #expect(sheet.placement == SharedDisclosurePrompt.Placement(isReorder: false, section: "Hall"))
+        #expect(sheet.isTextEdit && !sheet.isCreation && !sheet.isRestoration && !sheet.isDeletion)
+        #expect(sheet.leavesParent && sheet.parent == nil && !sheet.trashesPrivateCopy)
+        #expect(sheet.details.isEmpty && !sheet.changesDate && !sheet.clearsNotes && sheet.editedNotes == nil)
+
+        // The undo takes it back under its parent, outside every section.
+        change.operation = .placeTask(.init(isReorder: false, parentID: "theirs"))
+        change.names = .init(parent: "Paint")
+        change.contentRevision = [
+            write("project_id", #""renovation""#), write("section_id", "null"),
+            FieldWrite(.task, "own", "parent_id", .json(Data(#""theirs""#.utf8)), previous: .json(Data("null".utf8))),
+        ]
+        sheet = try await shown(change)
+        #expect(sheet.placement == SharedDisclosurePrompt.Placement(isReorder: false, section: nil))
+        #expect(!sheet.leavesParent && sheet.parent == "Paint")
+
+        change.operation = .placeTask(.init(isReorder: true, sectionID: "hall", section: "Hall"))
+        change.names = .init()
+        change.contentRevision = [write("position", "5")]
+        sheet = try await shown(change)
+        #expect(sheet.placement == SharedDisclosurePrompt.Placement(isReorder: true, section: "Hall"))
+        #expect(!sheet.leavesParent && sheet.parent == nil)
+
+        change.operation = .editTaskText(notes: nil)
+        #expect(try await shown(change).placement == nil)
+    }
+
     @Test("The sheet shows a comment with its action, text and mentions")
     func comments() async throws {
         var change = request()

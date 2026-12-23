@@ -217,7 +217,7 @@ struct LiveEncryptedWriteGuardTests {
         case dueWithReminder, deadlineWithReminder
         case createRepeating, startRepeating, changeRepeat
         case addComment, reservedTitle
-        case sharedPosition, sharedSection, sharedMixed, sharedRepeat
+        case sharedForeignSection, sharedNewParent, sharedMixed, sharedRepeat
         case intoSharedParent
 
         var personal: Bool {
@@ -270,16 +270,20 @@ struct LiveEncryptedWriteGuardTests {
         case .reservedTitle:
             // Not an encrypted value, but the transport refuses the prefix.
             return (update("own", TaskChanges(title: .init(old: own.title, new: "enc: cables"))), .encryptedValue)
-        case .sharedPosition:
-            return (update("theirs", TaskChanges(position: .init(old: theirs.position, new: 5))), .readOnlyProject)
-        case .sharedSection:
-            return (try #require(Command.move(theirs, toProject: "renovation")), .readOnlyProject)
+        case .sharedForeignSection:
+            // Order and section alone ask (LiveSharedPlacementApprovalTests.swift). This section
+            // belongs to another project.
+            let move = Command.move(theirs, to: TaskPlacement(projectID: "renovation", sectionID: "beds"))
+            return (try #require(move), .readOnlyProject)
+        case .sharedNewParent:
+            let move = Command.move(theirs, to: TaskPlacement(projectID: "renovation", parentID: "call"))
+            return (try #require(move), .readOnlyProject)
         case .sharedMixed:
             let changes = TaskChanges(
                 title: .init(old: theirs.title, new: "Paint door"), position: .init(old: theirs.position, new: 5))
             return (update("theirs", changes), .readOnlyProject)
         case .sharedRepeat:
-            // A rule alone asks (LiveSharedRepeatApprovalTests.swift); the order still can't.
+            // A rule alone asks (LiveSharedRepeatApprovalTests.swift), and so does the order; not both.
             let weekly = try #require(try await h.task("weekly"))
             let changes = TaskChanges(
                 position: .init(old: weekly.position, new: 5),

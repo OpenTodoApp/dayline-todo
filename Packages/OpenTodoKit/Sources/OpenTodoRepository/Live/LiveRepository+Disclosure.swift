@@ -28,6 +28,28 @@ package struct SharedDisclosureRequest: Hashable, Sendable {
         case restoreComment(body: String)
         /// One date of a repeating task is completed or skipped, or that is taken back.
         case occurrence(Occurrence)
+        /// A task gets another place in the shared project it is in: another position, or
+        /// another section or parent.
+        case placeTask(Placement)
+    }
+
+    /// Where a task stands in its shared project after the change. ``contentRevision`` holds the
+    /// exact values, old and new. The dialog shows the section, so its name binds the answer.
+    package struct Placement: Hashable, Sendable {
+        /// Only the position changes. The section and parent then say where the task stands
+        /// while the user is asked, which the answer is bound to as well.
+        package var isReorder: Bool
+        package var sectionID: SectionID?
+        /// The section's name; `nil` for no section.
+        package var section: String?
+        package var parentID: TaskID?
+
+        package init(isReorder: Bool, sectionID: SectionID? = nil, section: String? = nil, parentID: TaskID? = nil) {
+            self.isReorder = isReorder
+            self.sectionID = sectionID
+            self.section = section
+            self.parentID = parentID
+        }
     }
 
     /// One date of a repeating task in a shared project (``SharedOccurrenceApproval``). The
@@ -68,7 +90,7 @@ package struct SharedDisclosureRequest: Hashable, Sendable {
     /// names, so they bind the answer too: a label or member renamed while the user is
     /// asked is not what they confirmed.
     package struct Names: Hashable, Sendable {
-        /// The title of the task a new subtask goes under.
+        /// The title of the task above a subtask that is new, deleted, restored or placed.
         package var parent: String?
         /// The labels the task has after the change, when the change writes them.
         package var labels: [String] = []

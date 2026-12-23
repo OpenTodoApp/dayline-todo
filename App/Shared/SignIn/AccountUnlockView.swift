@@ -753,6 +753,10 @@ private struct DisclosureHost: ViewModifier {
                                 Text("The comment is deleted for every project member.", tableName: "AccountUnlock")
                             case nil where request.isDeletion:
                                 Text("The task is deleted for every project member.", tableName: "AccountUnlock")
+                            case nil where request.placement != nil:
+                                Text(
+                                    "The task gets a new place in the project for every project member.",
+                                    tableName: "AccountUnlock")
                             case nil:
                                 Text(
                                     "Project members and the server can read these tasks and their notes without end-to-end encryption.",
@@ -890,9 +894,32 @@ private struct DisclosureOccurrenceEffect: View {
     }
 }
 
+/// The section a shared task goes to, or a new order in the section it stays in. Which tasks it
+/// ends up between is not shown: that depends on the order of the list it was moved in.
+private struct DisclosurePlacement: View {
+    let placement: SharedDisclosurePrompt.Placement
+
+    var body: some View {
+        if placement.isReorder {
+            Text("Reorder", tableName: "Ordering")
+                .accessibilityIdentifier("accountDisclosure.reorder")
+        }
+        LabeledContent {
+            if let section = placement.section {
+                Text(verbatim: section).privacySensitive()
+            } else {
+                Text("No Section", tableName: "TaskDetail")
+            }
+        } label: {
+            Text("Section", tableName: "TaskDetail")
+        }
+        .accessibilityIdentifier("accountDisclosure.section")
+    }
+}
+
 /// What a shared change sends besides the task's title, notes, date, rule and priority: the parent of
-/// a new, deleted or restored subtask, the planning fields, labels, location, duration and assignee, or
-/// a comment.
+/// a new, deleted, restored or placed subtask, the task's new place, the planning fields, labels,
+/// location, duration and assignee, or a comment.
 private struct DisclosureDetails: View {
     let request: SharedDisclosurePrompt.Presentation
 
@@ -913,6 +940,7 @@ private struct DisclosureDetails: View {
                 Text("Parent task", tableName: "AccountUnlock")
             }
         }
+        if let placement = request.placement { DisclosurePlacement(placement: placement) }
         if let comment = request.comment {
             Text(verbatim: comment.body).privacySensitive()
             if !comment.mentions.isEmpty {

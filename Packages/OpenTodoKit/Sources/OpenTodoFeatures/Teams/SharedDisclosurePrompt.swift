@@ -30,7 +30,7 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         public let isRestoration: Bool
         /// Whether the task goes to the Trash for every member of the project.
         public let isDeletion: Bool
-        /// Whether a restored subtask leaves its parent, which stays in the Trash.
+        /// Whether a subtask leaves its parent: restored without it, or moved out of it.
         public let leavesParent: Bool
         public let trashesPrivateCopy: Bool
         public let editedNotes: String?
@@ -47,7 +47,7 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         public let changesEstimate: Bool
         /// The minutes being sent; `nil` with ``changesEstimate`` when they are removed.
         public let estimate: Int?
-        /// The parent of a subtask that is new, deleted or restored.
+        /// The parent of a subtask that is new, deleted, restored or placed.
         public let parent: String?
         /// The start, deadline, part of the day, time sector, labels and location being sent.
         public let details: [RefusedChangeItem]
@@ -57,6 +57,16 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         public let comment: Comment?
         /// What happens to the one date shown (``due``); `nil` for every other change.
         public let occurrence: Occurrence?
+        /// Where the task goes within the project; `nil` for every other change.
+        public let placement: Placement?
+    }
+
+    /// Another place for a shared task within its project.
+    public struct Placement: Equatable, Sendable {
+        /// Whether only the order changes: the task stays in ``section``.
+        public let isReorder: Bool
+        /// The name of the section the task is in after the change; `nil` for no section.
+        public let section: String?
     }
 
     /// One date of a repeating shared task is completed or skipped, or that is taken back.
@@ -131,6 +141,7 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         var isDeletion = false
         var comment: Comment?
         var occurrence: SharedDisclosureRequest.Occurrence?
+        var placement: Placement?
         switch request.operation {
         case .editTaskText(let notes):
             (editedNotes, isTextEdit, isCreation) = (notes, true, false)
@@ -153,6 +164,9 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         case .occurrence(let shared):
             (editedNotes, isTextEdit, isCreation) = (shared.notes, true, false)
             occurrence = shared
+        case .placeTask(let place):
+            (editedNotes, isTextEdit, isCreation) = (nil, true, false)
+            placement = Placement(isReorder: place.isReorder, section: place.section)
         }
         // Preview only fields bound to this approval. A move can contain many
         // different tasks and has a separate summary.
@@ -177,7 +191,8 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         let shown = Presentation(
             title: request.title, project: request.destinationName, count: request.taskCount,
             isTextEdit: isTextEdit, isCreation: isCreation,
-            isRestoration: restores, isDeletion: isDeletion, leavesParent: restores && leavesParent,
+            isRestoration: restores, isDeletion: isDeletion,
+            leavesParent: (restores || placement != nil) && leavesParent,
             trashesPrivateCopy: restores && request.sourceProjectID != request.destinationProjectID,
             editedNotes: editedNotes,
             clearsNotes: isTextEdit && value("description") != nil && (editedNotes ?? "").isEmpty,
@@ -192,7 +207,7 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
             parent: request.names.parent,
             details: comment == nil ? Self.details(of: request, isCreation: isCreation, value: value) : [],
             assignee: value("assignee_id").map { Self.assignee($0, of: request) }, comment: comment,
-            occurrence: occurrence.map { Self.occurrence($0) })
+            occurrence: occurrence.map { Self.occurrence($0) }, placement: placement)
         return await withTaskCancellationHandler {
             await withCheckedContinuation { continuation in
                 presentingWindow = window

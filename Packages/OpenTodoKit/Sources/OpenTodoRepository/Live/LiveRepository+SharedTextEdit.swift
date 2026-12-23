@@ -7,9 +7,9 @@ import OpenTodoSync
 extension LiveRepository {
     /// Asks before a direct change in a shared project of an encrypted session is queued: a
     /// new task or subtask, an update of a task's own fields, its completion, its deletion,
-    /// or a comment of the user's own (issue #81). Any other command, or one with unsupported
-    /// content, returns `nil`: it has no approval, so writing it is refused
-    /// (``EncryptedWriteGuard``).
+    /// its order or section in the project, or a comment of the user's own (issue #81). Any
+    /// other command, or one with unsupported content, returns `nil`: it has no approval, so
+    /// writing it is refused (``EncryptedWriteGuard``).
     ///
     /// Every command asks for itself: deleting a task with subtasks is one command, and one
     /// question, per task. The undo of a confirmed deletion, and its redo, only stand for the
@@ -64,6 +64,11 @@ extension LiveRepository {
             let change = SharedTextApproval.Change(
                 command: resolved, previous: current, updated: plan.updated, previousComment: comment,
                 updatedComment: plan.comments.first, ops: plan.ops)
+            if SharedTextApproval.isPlacement(resolved) {
+                guard try SharedTextApproval.placement(of: change, in: project, tx: tx) != nil else { return nil }
+                // Only an undo or redo puts a task under a parent again.
+                if resolving, let parent = plan.updated.parentID, parent != current?.parentID { return nil }
+            }
             try EncryptedWriteGuard.check(resolved, ops: plan.ops, approved: [change.entity], in: tx)
             return try SharedTextApproval.request(change, gate: gate, in: tx)
         }
@@ -77,6 +82,8 @@ extension LiveRepository {
 /// Short-lived approval only for the exact fields and values shown, of one task or one
 /// comment in one shared project. Other commands, moves, copies and undo never inherit it. The
 /// sync engine independently checks current access.
+///
+/// A new order or section is bound to the task's stored place, too (``placement(of:in:tx:)``).
 ///
 /// A deletion and the undo of one write only `deleted_at`, which says nothing about the task.
 /// They are bound to all of it (``SharedDisclosureRequest/contents``), so a task that anybody
@@ -116,11 +123,15 @@ struct SharedTextApproval: Sendable {
         .completedAt, .deletedAt, .workspaceID, .assigneeID, .deadline, .start, .evening, .dayPart, .sector, .location,
         .estimateMinutes,
     ]
-    /// Fields an update may write. Order and placement are not among them.
+    /// Fields an update may write. A new order is an update of its own (``orderFields``).
     private static let updateFields: Set<TaskField> = [
         .title, .description, .priority, .due, .labels, .deadline, .start, .evening, .dayPart, .sector, .location,
         .assigneeID, .estimateMinutes,
     ]
+    /// The only field a new order writes.
+    private static let orderFields: Set<TaskField> = [.position]
+    /// Fields a move within the project may write. The project is written unchanged.
+    private static let moveFields: Set<TaskField> = [.projectID, .sectionID, .parentID, .position]
     /// A server fact, not a modelled field (``CommandOps``).
     private static let recurrence = TaskFactField.recurrence.rawValue
     private static let completedBy = "completed_by"
@@ -136,7 +147,7 @@ struct SharedTextApproval: Sendable {
     /// Whether `command` is of a kind that may ask at all.
     static func isCandidate(_ command: Command) -> Bool {
         switch command {
-        case .create, .delete, .update, .complete, .uncomplete, .addComment, .deleteComment: true
+        case .create, .delete, .update, .move, .complete, .uncomplete, .addComment, .deleteComment: true
         default: false
         }
     }
@@ -174,7 +185,14 @@ struct SharedTextApproval: Sendable {
         case .uncomplete:
             guard let previous else { return false }
             return !previous.isRecurring && !previous.isOccurrence && previous.completedAt != nil
+        case let .move(_, _, from, to):
+            guard let previous else { return false }
+            return isMoveWithinProject(from: from, to: to, of: previous)
+                && CommandOps.fields(of: command).allSatisfy(moveFields.contains)
         case let .update(_, _, changes):
+            if let previous, changes.position != nil {
+                return isReorder(changes, of: previous) && CommandOps.fields(of: command) == [.position]
+            }
             // Equal only when nothing else changes: no order, no review.
             guard let previous, !changes.isEmpty,
                 changes
@@ -336,7 +354,19 @@ struct SharedTextApproval: Sendable {
             guard let previous = change.previous, startsFrom(previous, changes) else {
                 throw SharedDisclosureError.changed
             }
-            operation = .editTaskText(notes: changes.notes?.new)
+            if isPlacement(command) {
+                guard let place = try placement(of: change, in: project, tx: tx) else {
+                    throw SharedDisclosureError.changed
+                }
+                operation = .placeTask(place)
+            } else {
+                operation = .editTaskText(notes: changes.notes?.new)
+            }
+        case .move:
+            guard let previous = change.previous, startsFrom(previous, command),
+                let place = try placement(of: change, in: project, tx: tx)
+            else { throw SharedDisclosureError.changed }
+            operation = .placeTask(place)
         case .complete, .uncomplete:
             operation = .editTaskText(notes: nil)
         case .addComment:
@@ -420,7 +450,9 @@ struct SharedTextApproval: Sendable {
         let allowed: Set<String> =
             switch change.command {
             case .create: Set(creationFields.map(\.rawValue)).union([recurrence])
+            case .update where isPlacement(change.command): Set(orderFields.map(\.rawValue))
             case .update: Set(updateFields.map(\.rawValue)).union([recurrence])
+            case .move: Set(moveFields.map(\.rawValue))
             case .complete, .uncomplete: [TaskField.completedAt.rawValue, completedBy]
             case .addComment: commentFields
             case .delete, .deleteComment: [TaskField.deletedAt.rawValue]
@@ -455,7 +487,9 @@ struct SharedTextApproval: Sendable {
     ) throws -> SharedDisclosureRequest.Names? {
         var names = SharedDisclosureRequest.Names()
         let fields = Set(change.covered.map(\.field))
-        if [.create, .delete].contains(change.command.kind), let parent = change.updated.parentID {
+        if [.create, .delete].contains(change.command.kind) || isPlacement(change.command),
+            let parent = change.updated.parentID
+        {
             guard let title = try tx.task(parent)?.title else { return nil }
             names.parent = title
         }
