@@ -658,17 +658,23 @@ extension View {
     }
 }
 
+extension EnvironmentValues {
+    @Entry fileprivate var disclosurePresenter: UUID?
+}
+
 /// Register only visible, unlocked windows. A dismissed sheet never grants permission.
 private struct DisclosureHost: ViewModifier {
     let prompt: SharedDisclosurePrompt
     @State private var window = UUID()
+    @Environment(\.disclosurePresenter) private var parent
     @Environment(\.scenePhase) private var phase
 
     func body(content: Content) -> some View {
         let shown = prompt.presentation(in: window)
         content
+            .environment(\.disclosurePresenter, window)
             .onChange(of: phase, initial: true) { _, phase in
-                if phase == .active { prompt.attach(window) }
+                if phase == .active { prompt.attach(window, covering: parent) }
                 if phase == .background { prompt.detach(window) }
             }
             .onDisappear { prompt.detach(window) }

@@ -499,6 +499,36 @@ struct SharedDisclosurePromptTests {
         #expect(sheet.completion == nil && sheet.details.isEmpty)
     }
 
+    @Test("An open sheet keeps the question above its window on return", arguments: [false, true])
+    func returningToSheet(sheetFirst: Bool) async throws {
+        let prompt = SharedDisclosurePrompt()
+        let window = UUID()
+        let sheet = UUID()
+        let request = request()
+        prompt.attach(window)
+        prompt.attach(sheet, covering: window)
+        prompt.detach(window)
+        prompt.detach(sheet)
+
+        if sheetFirst { prompt.attach(sheet, covering: window) }
+        prompt.attach(window)
+        if !sheetFirst { prompt.attach(sheet, covering: window) }
+        let answer = Task { await prompt.confirm(request) }
+        _ = try #require(await pending(prompt))
+        #expect(prompt.presentation(in: window) == nil)
+        let first = try #require(prompt.presentation(in: sheet))
+        prompt.detach(sheet)
+        #expect(await answer.value == false)
+
+        let retry = Task { await prompt.confirm(request) }
+        _ = try #require(await pending(prompt))
+        let next = try #require(prompt.presentation(in: window))
+        prompt.answer(first, confirmed: true)
+        #expect(prompt.presentation(in: window) == next)
+        prompt.answer(next, confirmed: true)
+        #expect(await retry.value)
+    }
+
     @Test("Closing the presenting window revokes only its own prompt, even on an identical retry")
     func staleWindow() async throws {
         let prompt = SharedDisclosurePrompt()

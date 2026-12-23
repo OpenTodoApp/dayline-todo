@@ -124,19 +124,26 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
     }
 
     private var presentation: Presentation?
-    private var windows: [UUID] = []
+    private struct Host {
+        let id: UUID
+        let covering: UUID?
+    }
+
+    private var windows: [Host] = []
     private var presentingWindow: UUID?
     private var closed = false
 
     package init() {}
 
-    public func attach(_ window: UUID) {
-        guard !closed, !windows.contains(window) else { return }
-        windows.append(window)
+    /// A sheet may become active before its presenting window on return from the background.
+    /// That window cannot present another sheet until the first is dismissed.
+    public func attach(_ window: UUID, covering parent: UUID? = nil) {
+        guard !closed, !windows.contains(where: { $0.id == window }) else { return }
+        windows.append(Host(id: window, covering: parent))
     }
 
     public func detach(_ window: UUID) {
-        windows.removeAll { $0 == window }
+        windows.removeAll { $0.id == window }
         if presentingWindow == window { cancel() }
     }
 
@@ -156,7 +163,9 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
     }
 
     package func confirm(_ request: SharedDisclosureRequest) async -> Bool {
-        guard !closed, let window = windows.last, pending == nil, waiting == nil, !Task.isCancelled
+        let covered = Set(windows.compactMap(\.covering))
+        guard !closed, let window = windows.last(where: { !covered.contains($0.id) })?.id,
+            pending == nil, waiting == nil, !Task.isCancelled
         else { return false }
         let editedNotes: String?
         let isTextEdit: Bool

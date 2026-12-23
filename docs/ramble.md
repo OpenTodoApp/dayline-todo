@@ -94,7 +94,7 @@ To check on a device, because no test can: the microphone question, recording in
 - A note that isn't added is lost with the sheet. There is no draft.
 - **Change Note** gives up the listed tasks and their edits.
 - Ramble is not in the Mac's Quick Entry panel, on the Watch, or in Shortcuts.
-- In an encrypted account, the question about sharing tasks with a project's members appears over the sheet. After the app returns from the background, the window behind may claim that question first.
+- In an encrypted account, the sharing question belongs above the open sheet. The sheet identifies the window it covers so that the window cannot claim the question on reactivation. Check the return from the background on a device with Ramble still open.
 
 ## Different from the first plan
 
