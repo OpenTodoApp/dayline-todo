@@ -78,6 +78,61 @@ final class FakeNotificationCenter: ReminderNotificationCenter {
         }
     }
 
+    /// What an earlier build scheduled (Dayline 1.0): the identifiers name no account.
+    func setEarlier(_ requests: [ReminderNotificationRequest] = [], snoozes: [SnoozedReminderRequest] = []) {
+        state.withLock { state in
+            for request in requests {
+                state.pending[request.localIdentifier] = PendingReminderNotification(
+                    identifier: request.localIdentifier, request: request)
+            }
+            for snooze in snoozes { state.snoozes[snooze.localIdentifier] = snooze }
+        }
+    }
+
+    /// What an earlier build delivered.
+    func deliverEarlier(_ request: ReminderNotificationRequest) {
+        state.withLock { state in
+            state.delivered[request.localIdentifier] = .some(request.taskRef)
+            state.deliveredRequests[request.localIdentifier] = request
+        }
+    }
+
+    /// The identifiers of everything pending, snoozes included.
+    var pendingIdentifiers: [String] {
+        state.withLock { Array($0.pending.keys) + Array($0.snoozes.keys) }.sorted()
+    }
+
+    /// Moves them as the app's centre does. Without permission the system adds nothing.
+    func adoptEarlierReminders() async -> Bool {
+        state.withLock { state in
+            var pending: [(identifier: String, userInfo: [AnyHashable: Any])] = []
+            for (identifier, notification) in state.pending {
+                pending.append((identifier: identifier, userInfo: notification.request?.userInfo ?? [:]))
+            }
+            for (identifier, snooze) in state.snoozes {
+                pending.append((identifier: identifier, userInfo: snooze.userInfo))
+            }
+            let adoption = EarlierReminderAdoption(pending, at: reminderNow)
+            var isDone = !adoption.leavesSome
+            for step in adoption.steps {
+                if !step.isScheduled {
+                    guard state.authorization == .authorized else {
+                        isDone = false
+                        continue
+                    }
+                    if let request = state.pending[step.earlierIdentifier]?.request {
+                        state.pending[step.identifier] = PendingReminderNotification(request)
+                    }
+                    if let snooze = state.snoozes[step.earlierIdentifier] { state.snoozes[step.identifier] = snooze }
+                }
+                state.pending[step.earlierIdentifier] = nil
+                state.snoozes[step.earlierIdentifier] = nil
+                state.calls.append("adopt \(step.identifier)")
+            }
+            return isDone
+        }
+    }
+
     func deliver(_ identifier: String) {
         state.withLock { $0.delivered[identifier] = .some(nil) }
     }

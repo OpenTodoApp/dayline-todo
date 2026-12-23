@@ -45,9 +45,10 @@ public struct NotificationEvent: Hashable, Sendable, Codable, Identifiable {
         self.init(kind: kind, taskID: signal.taskID, commentID: commentID, actorID: actor, at: signal.at)
     }
 
-    /// The identifier of the system notification for the same change, so tapping that one
-    /// marks this one read.
-    public var id: String { TeamNotificationRequest(kind: kind, taskID: taskID, title: nil, at: at).identifier }
+    /// What the system notification for the same change is called within the account
+    /// (``TeamNotificationRequest/localIdentifier``), so tapping that one marks this one read
+    /// (``NotificationInbox/Opened``). Each account has its own log, so it names no account.
+    public var id: String { TeamNotificationRequest(kind: kind, taskID: taskID, title: nil, at: at).localIdentifier }
 
     /// Completed and reopened are two states of one thing.
     fileprivate var isCompletionChange: Bool { kind == .completed || kind == .reopened }
@@ -62,7 +63,8 @@ public struct NotificationInboxLog: Hashable, Sendable, Codable {
 
     /// Oldest first.
     public private(set) var events: [NotificationEvent]
-    /// The read items' identifiers (team activity and reminders), with the item's time.
+    /// The read items' identifiers within the account (team activity and reminders), with the
+    /// item's time.
     public private(set) var read: [String: Date]
 
     public init(events: [NotificationEvent] = [], read: [String: Date] = [:]) {
@@ -209,19 +211,23 @@ public final class NotificationInbox {
         var at: Date?
 
         /// `nil` for a notification the bell does not list (a location reminder, a
-        /// follow-up) or that names no account.
+        /// follow-up), that names no account, or whose identifier contradicts its user info.
         public init?(identifier: String, userInfo: [AnyHashable: Any]) {
             if TeamNotificationRequest.isTeamIdentifier(identifier) {
-                guard let account = TeamNotificationRequest.accountID(fromUserInfo: userInfo) else { return nil }
+                guard let account = TeamNotificationRequest.accountID(fromUserInfo: userInfo),
+                    let entry = AccountNotificationIdentifier.local(
+                        identifier, prefix: TeamNotificationRequest.identifierPrefix, of: account)
+                else { return nil }
                 self.account = account
-                id = identifier
+                id = entry
             } else if ReminderNotificationRequest.isReminderIdentifier(identifier)
                 || SnoozedReminderRequest.isSnoozeIdentifier(identifier)
             {
-                guard let request = ReminderNotificationRequest(userInfo: userInfo), let account = request.accountID
+                guard let request = ReminderNotificationRequest(userInfo: userInfo),
+                    request.isIdentified(by: identifier), let account = request.accountID
                 else { return nil }
                 self.account = account
-                id = request.identifier
+                id = request.localIdentifier
                 at = request.fireAt
             } else {
                 return nil

@@ -87,9 +87,24 @@ public struct ReminderFollowUpRequest: Hashable, Sendable {
             accountID: account)
     }
 
-    /// `opentodo.followup.<task id>`: one per task, so a second follow-up for the same task
-    /// replaces the first instead of piling up.
-    public var identifier: String { Self.identifierPrefix + taskID.rawValue }
+    /// `opentodo.followup.a1/<account>.<task id>` (``AccountNotificationIdentifier``, issue
+    /// #60): one per task of an account, so a second follow-up for the same task replaces the
+    /// first instead of piling up.
+    public var identifier: String {
+        AccountNotificationIdentifier.owned(localIdentifier, prefix: Self.identifierPrefix, by: accountID)
+    }
+
+    /// `opentodo.followup.<task id>`: the identifier up to Dayline 1.0. A follow-up of that
+    /// build about the same task is replaced too (``replaces(identifier:userInfo:)``).
+    public var localIdentifier: String { Self.identifierPrefix + taskID.rawValue }
+
+    /// Whether a delivered notification is an earlier build's follow-up about the same task of
+    /// the same account: the system does not replace it by itself, since its identifier names
+    /// no account. One whose user info names none either may be another account's, so it stays.
+    public func replaces(identifier: String, userInfo: [AnyHashable: Any]) -> Bool {
+        guard let accountID, identifier == localIdentifier, identifier != self.identifier else { return false }
+        return Self.target(fromUserInfo: userInfo)?.accountID == accountID
+    }
 
     public static func isFollowUpIdentifier(_ identifier: String) -> Bool {
         identifier.hasPrefix(identifierPrefix)

@@ -455,7 +455,9 @@ final class ReminderNotificationDelegate: NSObject, @MainActor UNUserNotificatio
             return
         }
         if LocationNotificationRequest.isLocationIdentifier(request.identifier) {
-            guard let owner = LocationNotificationRequest.owner(in: userInfo) else { return }
+            // Also for Done and Dismiss, which write (issue #60).
+            guard let owner = LocationNotificationRequest.owner(of: request.identifier, userInfo: userInfo)
+            else { return }
             #if os(iOS)
             if let action = LocationNotificationRequest.Action(rawValue: response.actionIdentifier),
                 let target = LocationNotificationRequest.target(fromUserInfo: userInfo)

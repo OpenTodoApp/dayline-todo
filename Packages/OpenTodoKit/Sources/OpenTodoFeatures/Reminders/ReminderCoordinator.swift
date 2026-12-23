@@ -24,6 +24,9 @@ public final class ReminderCoordinator {
     private var lastWanted: [ReminderNotificationRequest]?
     private var lastReconcile: ContinuousClock.Instant?
     private var reconcileSince: ContinuousClock.Instant?
+    /// An earlier build may have left pending notifications whose identifiers name no account
+    /// (issue #60).
+    private var mayHoldEarlier = true
     /// The next replan writes every pending notification again (``textFormatChanged()``).
     private var rewritesText = false
     /// The pending snoozed notifications as last read. The system keeps the 64 pending
@@ -454,6 +457,12 @@ public final class ReminderCoordinator {
         let task = Task { [weak self] in
             await previous?.value
             guard let self else { return }
+            // First of all: every operation finds pending notifications by the identifiers this
+            // build gives them, and could otherwise lose or double an earlier one.
+            if self.mayHoldEarlier {
+                let isDone = await self.scheduler.center.adoptEarlierReminders()
+                self.mayHoldEarlier = !isDone
+            }
             await operation(self)
         }
         tail = task

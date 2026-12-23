@@ -138,7 +138,7 @@ struct ReminderFollowUpDecisionTests {
     func identity() throws {
         let followUp = ReminderFollowUpRequest(
             reason: .needsConnection, taskID: "series", title: "Water the herbs", accountID: owner)
-        #expect(followUp.identifier == "opentodo.followup.series")
+        #expect(followUp.identifier == "opentodo.followup.a1/YWNjb3VudC1h.series")
         #expect(ReminderFollowUpRequest.isFollowUpIdentifier(followUp.identifier))
         #expect(!ReminderNotificationRequest.isReminderIdentifier(followUp.identifier))
         #expect(!LocationNotificationRequest.isLocationIdentifier(followUp.identifier))

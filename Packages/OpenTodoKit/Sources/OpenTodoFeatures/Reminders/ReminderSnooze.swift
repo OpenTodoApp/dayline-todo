@@ -63,9 +63,10 @@ public enum ReminderSnoozeChoice: String, CaseIterable, Hashable, Sendable, Coda
 /// A reminder notification shown again later on this device (issue #336): the notification
 /// the user snoozed, with its title, task, account and buttons, at a new time.
 ///
-/// Its identifier, `opentodo.snooze.<reminder id>`, is outside the reminders' own prefix
-/// (``ReminderNotificationRequest/identifierPrefix``), so the scheduler's reschedules never
-/// take it away; one per reminder, so snoozing it again replaces it. Its user info is the
+/// Its identifier, `opentodo.snooze.a1/<account>.<reminder id>`, is outside the reminders' own
+/// prefix (``ReminderNotificationRequest/identifierPrefix``), so the scheduler's reschedules
+/// never take it away; one per reminder of an account, so snoozing it again replaces it, and
+/// never the snooze of an equal ID in another account (issue #60). Its user info is the
 /// reminder notification's, the reminder's own `fire_at` included (so Complete on a
 /// repeating task still checks the occurrence it was about, issue #221), plus the time it
 /// was snoozed to and the button that did it.
@@ -95,8 +96,15 @@ public struct SnoozedReminderRequest: Hashable, Sendable {
     /// without one, and without a known button nothing says that there was one.
     public var isTimeSensitive: Bool { reminder.isTimeSensitive && choice?.isExact == true }
 
-    /// `opentodo.snooze.<reminder id>`.
-    public var identifier: String { Self.identifierPrefix + reminder.reminderID.rawValue }
+    /// ``localIdentifier`` with the account (``AccountNotificationIdentifier``, issue #60):
+    /// `opentodo.snooze.a1/<account>.<reminder id>`.
+    public var identifier: String {
+        AccountNotificationIdentifier.owned(
+            localIdentifier, prefix: Self.identifierPrefix, by: reminder.accountID)
+    }
+
+    /// `opentodo.snooze.<reminder id>`: the snooze's identifier up to Dayline 1.0.
+    public var localIdentifier: String { Self.identifierPrefix + reminder.reminderID.rawValue }
 
     public var taskID: TaskID { reminder.taskID }
 

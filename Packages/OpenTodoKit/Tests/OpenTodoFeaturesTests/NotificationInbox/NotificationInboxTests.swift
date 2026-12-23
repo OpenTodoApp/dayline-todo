@@ -27,7 +27,7 @@ struct NotificationInboxTests {
         return inbox
     }
 
-    @Test("A signal becomes an entry by the team notification rules, with the notification's identifier")
+    @Test("A signal becomes an entry by the team notification rules, with the notification's name in the account")
     func fromSignal() throws {
         func signal(_ change: TeamSignal.Change, actor: String? = other) -> TeamSignal {
             TeamSignal(
@@ -36,7 +36,7 @@ struct NotificationInboxTests {
         let comment = try #require(NotificationEvent(signal(.commented("c1")), me: me, preferences: everyKind))
         #expect(comment.commentID == "c1" && comment.actorID == other)
         let request = TeamNotificationRequest(kind: .commented, taskID: "t1", title: "Secret", at: reminderNow)
-        #expect(comment.id == request.identifier)
+        #expect(comment.id == request.localIdentifier)
         #expect(NotificationEvent(signal(.completed, actor: me), me: me, preferences: everyKind) == nil)
         #expect(NotificationEvent(signal(.completed, actor: nil), me: me, preferences: everyKind) == nil)
         #expect(
@@ -109,10 +109,35 @@ struct NotificationInboxTests {
         let snooze = SnoozedReminderRequest(reminder: request, fireAt: reminderNow)
         inbox.markRead(
             try #require(NotificationInbox.Opened(identifier: snooze.identifier, userInfo: snooze.userInfo)))
-        #expect(inbox.isRead(request.identifier))
+        #expect(inbox.isRead(request.localIdentifier))
         #expect(
             NotificationInbox.Opened(
                 identifier: LocationNotificationRequest.identifierPrefix + "r1", userInfo: request.userInfo) == nil)
+    }
+
+    /// The read marks on disk are from before the update to identifiers with an account.
+    @Test("A notification of Dayline 1.0 and one of this build mark the same item read; a damaged one marks none")
+    func tappedEitherForm() throws {
+        let entry = event()
+        let team = TeamNotificationRequest(kind: .assigned, taskID: "t1", title: nil, accountID: local, at: entry.at)
+        let reminder = ReminderNotificationRequest(
+            reminderID: "r1", taskID: "t1", fireAt: reminderNow.adding(minutes: -5), title: nil, accountID: local)
+        for (ofTeam, ofReminder) in [
+            (team.localIdentifier, reminder.localIdentifier), (team.identifier, reminder.identifier),
+        ] {
+            let inbox = makeInbox()
+            inbox.record([entry], for: local)
+            inbox.markRead(try #require(NotificationInbox.Opened(identifier: ofTeam, userInfo: team.userInfo)))
+            inbox.markRead(try #require(NotificationInbox.Opened(identifier: ofReminder, userInfo: reminder.userInfo)))
+            #expect(
+                inbox.log.read.keys.sorted() == [
+                    "opentodo.reminder.r1.1796723700000", "opentodo.team.assigned.t1.1796723400000",
+                ])
+        }
+        var foreign = reminder
+        foreign.accountID = AccountID(rawValue: "local-2")
+        #expect(NotificationInbox.Opened(identifier: foreign.identifier, userInfo: reminder.userInfo) == nil)
+        #expect(NotificationInbox.Opened(identifier: "opentodo.team.a1/.assigned.t1.1", userInfo: team.userInfo) == nil)
     }
 
     @Test("The file holds no text, survives a relaunch and never brings a deleted account folder back")

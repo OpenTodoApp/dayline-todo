@@ -4,9 +4,10 @@ import OpenTodoModel
 
 /// One local notification for a reminder, as the app hands it to the system (issue #156).
 ///
-/// The identifier names the reminder and its firing time, so a reminder whose `fire_at`
-/// moves (a snooze, a due change) becomes a new notification and the old one is removed.
-/// The notification also names the account it belongs to and its category (its buttons,
+/// The identifier names the account, the reminder and its firing time, so a reminder whose
+/// `fire_at` moves (a snooze, a due change) becomes a new notification and the old one is
+/// removed, and equal IDs in two accounts stay apart (issue #60).
+/// The user info also names the account it belongs to and its category (its buttons,
 /// issue #27): a tap or a button acts only on the account that scheduled it
 /// (``ReminderResponseHandler``).
 public struct ReminderNotificationRequest: Hashable, Sendable {
@@ -69,10 +70,27 @@ public struct ReminderNotificationRequest: Hashable, Sendable {
             isTimeSensitive: allowsTimeSensitive && reminder.hasChosenTime)
     }
 
-    /// `opentodo.reminder.<reminder id>.<fire_at in Unix ms>`. Reminder IDs never contain
-    /// a character that needs escaping here (1 to 64 of letters, digits and `. _ : @ + = ~ -`).
+    /// ``localIdentifier`` with the account (``AccountNotificationIdentifier``, issue #60):
+    /// `opentodo.reminder.a1/<account>.<reminder id>.<fire_at in Unix ms>`.
     public var identifier: String {
+        AccountNotificationIdentifier.owned(localIdentifier, prefix: Self.identifierPrefix, by: accountID)
+    }
+
+    /// `opentodo.reminder.<reminder id>.<fire_at in Unix ms>`: names the reminder within its
+    /// account. The notifications bell keeps it (``NotificationInboxLog``), and up to Dayline
+    /// 1.0 it was the notification's identifier, so it must not change. Reminder IDs never
+    /// contain a character that needs escaping here (1 to 64 of letters, digits and
+    /// `. _ : @ + = ~ -`).
+    public var localIdentifier: String {
         "\(Self.identifierPrefix)\(reminderID.rawValue).\(fireAtMilliseconds)"
+    }
+
+    /// Whether `identifier` is this notification's or that of its snooze, as this build or an
+    /// earlier one writes them. If not, one of the two is damaged or names another account, and
+    /// nothing may act on it (issue #60).
+    public func isIdentified(by identifier: String) -> Bool {
+        let snooze = SnoozedReminderRequest(reminder: self, fireAt: fireAt)
+        return [self.identifier, localIdentifier, snooze.identifier, snooze.localIdentifier].contains(identifier)
     }
 
     /// `fire_at` in Unix milliseconds, the server's precision.
@@ -228,6 +246,11 @@ public enum ReminderAuthorization: Hashable, Sendable {
 /// The system's notification centre, as the reminder scheduler needs it. The app
 /// implements it with `UNUserNotificationCenter`; tests use a fake.
 public protocol ReminderNotificationCenter: Sendable {
+    /// Gives an earlier build's pending reminders and snoozes the identifiers that name their
+    /// account, with the content and time they have (``EarlierReminderAdoption``, issue #60).
+    /// ``ReminderCoordinator`` asks for it before anything else. `false` when some are left:
+    /// it then asks again before its next change.
+    func adoptEarlierReminders() async -> Bool
     /// This client's pending reminder notifications (identifiers with
     /// ``ReminderNotificationRequest/identifierPrefix``).
     func pendingReminders() async -> [PendingReminderNotification]
@@ -266,6 +289,9 @@ public protocol ReminderNotificationCenter: Sendable {
 }
 
 extension ReminderNotificationCenter {
+    /// A centre that holds nothing of an earlier build has nothing to move.
+    public func adoptEarlierReminders() async -> Bool { true }
+
     public func pendingReminderSchedule() async -> (
         reminders: [PendingReminderNotification], snoozes: [SnoozedReminderRequest]
     ) {

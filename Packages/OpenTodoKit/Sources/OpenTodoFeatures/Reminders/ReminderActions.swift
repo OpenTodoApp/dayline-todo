@@ -273,8 +273,10 @@ public final class ReminderTaskRouter {
 ///
 /// - **Account:** each notification names the account that scheduled it. A response is
 ///   acted on only while that account is open; a notification of another account, or of
-///   none (a build before issue #27), changes nothing and opens no task. While signed out
-///   nothing is acted on.
+///   none (a build before issue #27), changes nothing and opens no task. Nor does one whose
+///   identifier is damaged or contradicts its user info (issue #60). One of Dayline 1.0, whose
+///   identifier names no account, is acted on by its user info. While signed out nothing is
+///   acted on.
 /// - **Open** (the button, or a tap on the notification): ``router`` holds the task until a
 ///   window shows it.
 /// - **Complete:** the task as stored now is completed through the Repository's
@@ -461,11 +463,9 @@ public final class ReminderResponseHandler {
     /// (``SnoozedReminderRequest``, issue #336); returns what it did.
     @discardableResult
     public func handle(_ response: ReminderNotificationResponse) async -> ReminderResponseOutcome {
-        guard
-            ReminderNotificationRequest.isReminderIdentifier(response.identifier)
-                || SnoozedReminderRequest.isSnoozeIdentifier(response.identifier),
-            var request = response.request
-        else { return .ignored(.notReminder) }
+        guard var request = response.request, request.isIdentified(by: response.identifier) else {
+            return .ignored(.notReminder)
+        }
         // As of the button. A wait for the account or a slow read must not move the snooze: past
         // midnight, Tomorrow Morning would be a day late.
         let snoozedUntil = response.action.snooze?.fireDate(after: now(), calendar: calendar)
@@ -582,7 +582,9 @@ public final class ReminderResponseHandler {
         guard ReminderFollowUpRequest.isFollowUpIdentifier(identifier), let target else {
             return .ignored(.notReminder)
         }
-        return await openTask(target.taskID, of: target.accountID)
+        let owner = AccountNotificationIdentifier.owner(
+            target.accountID, of: identifier, prefix: ReminderFollowUpRequest.identifierPrefix)
+        return await openTask(target.taskID, of: owner)
     }
 
     /// Shows `followUp` (when there is one) while `account` is still open. Used for Done on
@@ -605,7 +607,9 @@ public final class ReminderResponseHandler {
         guard LocationNotificationRequest.isLocationIdentifier(identifier), let taskID else {
             return .ignored(.notReminder)
         }
-        return await openTask(taskID, of: accountID)
+        let owner = AccountNotificationIdentifier.owner(
+            accountID, of: identifier, prefix: LocationNotificationRequest.identifierPrefix)
+        return await openTask(taskID, of: owner)
     }
 
     /// A tap on a team notification (issue #159, ``TeamNotificationRequest``): opens its
@@ -615,7 +619,9 @@ public final class ReminderResponseHandler {
         identifier: String, taskID: TaskID?, accountID: AccountID?
     ) async -> ReminderResponseOutcome {
         guard TeamNotificationRequest.isTeamIdentifier(identifier), let taskID else { return .ignored(.notReminder) }
-        return await openTask(taskID, of: accountID)
+        let owner = AccountNotificationIdentifier.owner(
+            accountID, of: identifier, prefix: TeamNotificationRequest.identifierPrefix)
+        return await openTask(taskID, of: owner)
     }
 
     // MARK: - Private

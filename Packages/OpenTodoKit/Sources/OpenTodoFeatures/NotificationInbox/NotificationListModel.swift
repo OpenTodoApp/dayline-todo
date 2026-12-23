@@ -194,7 +194,7 @@ public final class NotificationListModel {
 
         var items = due.filter { shown.contains($0.taskID) }.map { reminder in
             NotificationItem(
-                id: ReminderNotificationRequest(reminder, showsTitles: false).identifier, content: .reminder,
+                id: ReminderNotificationRequest(reminder, showsTitles: false).localIdentifier, content: .reminder,
                 taskID: reminder.taskID, title: reminder.taskTitle.flatMap(TeamNotificationRules.readableTitle),
                 at: reminder.fireAt)
         }

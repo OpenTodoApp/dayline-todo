@@ -108,7 +108,7 @@ struct ReminderSnoozeTests {
     func snoozedUserInfo() throws {
         let request = notification(category: .reminderWithoutComplete)
         let snoozed = SnoozedReminderRequest(reminder: request, fireAt: reminderNow.adding(minutes: 10))
-        #expect(snoozed.identifier == "opentodo.snooze.r")
+        #expect(snoozed.identifier == "opentodo.snooze.a1/YWNjb3VudC1h.r")
         #expect(SnoozedReminderRequest.isSnoozeIdentifier(snoozed.identifier))
         #expect(!ReminderNotificationRequest.isReminderIdentifier(snoozed.identifier), "The scheduler never removes it")
         #expect(ReminderNotificationRequest(userInfo: snoozed.userInfo) == request)
@@ -155,7 +155,7 @@ struct ReminderSnoozeTests {
         #expect(hidden.reminder.title == nil)
         #expect(hidden.reminder.project == nil)
         #expect(hidden.reminder.due == request.due, "The due time stays, as on every reminder without titles")
-        #expect(hidden.identifier == "opentodo.snooze.r")
+        #expect(hidden.identifier == SnoozedReminderRequest(reminder: request, fireAt: reminderNow).identifier)
         #expect(hidden.reminder.category == request.category)
 
         titles.isOn = true
@@ -238,7 +238,7 @@ struct ReminderSnoozeTests {
         handler.follow(
             FixtureRepository(tasks: [reminderTask("t")], reminders: [reminder], now: { reminderNow }), account: owner)
         _ = await handler.handle(response(.snoozeTenMinutes, notification()))
-        #expect(center.snoozes.map(\.identifier) == ["opentodo.snooze.r"])
+        #expect(center.snoozes.map(\.reminder.reminderID) == ["r"])
     }
 
     @Test("Complete used just before a switch, also away and back, writes nothing", .timeLimit(.minutes(1)))

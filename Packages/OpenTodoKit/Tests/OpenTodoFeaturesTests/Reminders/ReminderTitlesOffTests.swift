@@ -143,7 +143,7 @@ struct ReminderTitlesOffTests {
         // Whole requests: identifier, time, account, due date, buttons and Time Sensitive stay.
         #expect(center.pendingRequests == reminders.map(\.untitled))
         #expect(center.snoozes == snoozes.map(\.untitled))
-        #expect(changes(since: before) == ["add 1", "addSnooze opentodo.snooze.fired"])
+        #expect(changes(since: before) == ["add 1"] + snoozes.map { "addSnooze \($0.identifier)" })
 
         // Neither another failed read nor the first one that works has anything left to write.
         before = center.calls.count
@@ -184,7 +184,7 @@ struct ReminderTitlesOffTests {
         await coordinator.waitUntilIdle()
         #expect(center.pendingRequests == reminders.map { $0.untitled.withoutTimeSensitive() })
         #expect(center.snoozes == snoozes.map { $0.untitled.withoutTimeSensitive() })
-        #expect(changes(since: before) == ["add 1", "addSnooze opentodo.snooze.fired"])
+        #expect(changes(since: before) == ["add 1"] + snoozes.map { "addSnooze \($0.identifier)" })
     }
 
     /// The plan had already chosen what to write, titles included.

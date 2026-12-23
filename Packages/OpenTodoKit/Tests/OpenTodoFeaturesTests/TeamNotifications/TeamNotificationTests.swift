@@ -167,7 +167,7 @@ struct TeamNotificationRulesTests {
         let request = TeamNotificationRequest(
             kind: .completed, taskID: "t1", title: nil, accountID: AccountID(rawValue: "local-1"),
             at: Date(timeIntervalSince1970: 1_800_000_000.5))
-        #expect(request.identifier == "opentodo.team.completed.t1.1800000000500")
+        #expect(request.identifier == "opentodo.team.a1/bG9jYWwtMQ==.completed.t1.1800000000500")
         #expect(TeamNotificationRequest.isTeamIdentifier(request.identifier))
         #expect(!TeamNotificationRequest.isTeamIdentifier("opentodo.reminder.r1.1"))
         let info: [AnyHashable: Any] = request.userInfo
