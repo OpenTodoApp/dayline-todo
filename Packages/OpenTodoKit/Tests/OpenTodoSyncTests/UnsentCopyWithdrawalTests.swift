@@ -146,7 +146,8 @@ struct UnsentCopyWithdrawalTests {
     private func revoke(_ store: any LocalStore) async throws {
         try await store.write { tx in
             let seen = MembershipObservation(user: "user-1", memberships: [], observedAt: Self.now)
-            #expect(try SharedIntentLedger.reconcile(account: Self.account, observation: seen, in: tx).revoked > 0)
+            let result = try SharedIntentLedger.reconcile(account: Self.account, observation: seen, in: tx)
+            #expect(result.revoked > 0)
         }
     }
 

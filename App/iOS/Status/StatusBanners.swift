@@ -245,6 +245,10 @@ struct WriteFailureBanner: View {
             Text("Your role in this shared project doesn't allow this change.", tableName: "Status")
         case .storage:
             Text(verbatim: StorageFailurePresentation.detail(locale: locale))
+        case .unmergedNote:
+            Text(
+                "Some note text would be left behind. Open the task and its subtasks in the OpenTodo web app, then sync before moving them.",
+                tableName: "AccountUnlock")
         case .transferPaused:
             Text("Encrypted sync paused", tableName: "AccountUnlock")
         case .incompleteMove:

@@ -200,6 +200,8 @@ public struct WriteFailure: Identifiable, Hashable, Sendable {
         case incompleteMove
         /// A move needs a successful sync, but an encrypted change is blocking uploads.
         case transferPaused
+        /// A task or subtask has a note addition that has not been merged into its document.
+        case unmergedNote
 
         /// How a failed write is reported: an ``AppError`` as it is, or as
         /// ``needsConnection(_:)`` when the server could not be reached;
@@ -227,6 +229,8 @@ public struct WriteFailure: Identifiable, Hashable, Sendable {
                 self = .incompleteMove
             case SharedDisclosureError.transferPaused:
                 self = .transferPaused
+            case SharedDisclosureError.unmergedNote:
+                self = .unmergedNote
             case let error where StorageFailure.isCause(of: error):
                 self = .storage
             default:
@@ -238,7 +242,7 @@ public struct WriteFailure: Identifiable, Hashable, Sendable {
         public var isRetryable: Bool {
             switch self {
             case .error, .needsConnection, .storage: true
-            case .conflict, .unsupported, .readOnly, .incompleteMove, .transferPaused: false
+            case .conflict, .unsupported, .readOnly, .incompleteMove, .transferPaused, .unmergedNote: false
             }
         }
     }

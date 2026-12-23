@@ -1,6 +1,107 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Some note text would be left behind. Open the task and its subtasks in the OpenTodo web app, then sync before moving them." : {
+      "comment" : "An unmerged note addition would not be copied to the other shared project. The move did not start.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سيبقى جزء من الملاحظات في المشروع الأصلي. افتح المهمة ومهامها الفرعية في تطبيق الويب OpenTodo، ثم قم بالمزامنة قبل نقلها."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Teil der Notizen würde zurückbleiben. Öffne die Aufgabe und ihre Unteraufgaben in der OpenTodo-Web-App und synchronisiere sie vor dem Verschieben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some note text would be left behind. Open the task and its subtasks in the OpenTodo web app, then sync before moving them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parte de las notas se quedaría atrás. Abre la tarea y sus subtareas en la app web de OpenTodo y sincroniza antes de moverlas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une partie des notes resterait dans le projet d’origine. Ouvrez la tâche et ses sous-tâches dans l’app web OpenTodo, puis synchronisez-les avant de les déplacer."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नोट्स का कुछ हिस्सा पीछे छूट जाएगा। OpenTodo वेब ऐप में टास्क और उसके सबटास्क खोलें और उन्हें ले जाने से पहले सिंक करें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parte delle note rimarrebbe nel vecchio progetto. Apri l’attività e le sue sottoattività nell’app web di OpenTodo e sincronizza prima di spostarle."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メモの一部が元のプロジェクトに残ります。OpenTodo の Web アプリでタスクとサブタスクを開き、同期してから移動してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메모 일부가 기존 프로젝트에 남습니다. OpenTodo 웹 앱에서 작업과 하위 작업을 열고 동기화한 후 이동하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een deel van de notities zou achterblijven. Open de taak en de subtaken in de OpenTodo-webapp en synchroniseer ze voordat je ze verplaatst."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Część notatek pozostałaby w poprzednim projekcie. Otwórz zadanie i jego podzadania w aplikacji internetowej OpenTodo i zsynchronizuj je przed przeniesieniem."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parte das notas ficaria no projeto original. Abra a tarefa e as subtarefas no app web do OpenTodo e sincronize antes de movê-las."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Часть заметок останется в исходном проекте. Откройте задачу и её подзадачи в веб-приложении OpenTodo и выполните синхронизацию перед перемещением."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notların bir kısmı eski projede kalacak. Görevi ve alt görevlerini OpenTodo web uygulamasında açın ve taşımadan önce eşzamanlayın."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "部分备注会留在原项目中。请在 OpenTodo 网页版中打开任务及其子任务，同步后再移动。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "部分附註會留在原專案中。請在 OpenTodo 網頁 App中打開任務及其子任務，同步後再移動。"
+          }
+        }
+      }
+    },
     "Review Unsynced Edit" : {
       "comment" : "Discard one unsynced oversized private task field to resume encrypted sync (development only, issue #81).",
       "localizations" : {

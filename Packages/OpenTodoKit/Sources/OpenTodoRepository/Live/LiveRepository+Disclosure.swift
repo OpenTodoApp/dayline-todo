@@ -261,6 +261,8 @@ package enum SharedDisclosureError: Error, Hashable, Sendable {
     case unreachable(AppError)
     /// An existing encrypted upload needs attention before the move can start.
     case transferPaused
+    /// An original has extra text that the copy would not include.
+    case unmergedNote
     /// A move between two shared projects, or its undo, stopped halfway: new or restored tasks
     /// may have reached the server, but it was not proven that all of them did. Nothing was
     /// deleted, so the task can be in both projects. Trying again could add another copy.

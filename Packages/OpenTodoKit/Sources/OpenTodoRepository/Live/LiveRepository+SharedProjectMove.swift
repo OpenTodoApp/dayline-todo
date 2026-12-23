@@ -136,10 +136,12 @@ extension LiveRepository {
             }
             // The transport also holds copies back when access changed. That is no connection
             // problem, and trying again would not help.
-            if case .unreachable? = error as? SharedDisclosureError,
-                (try? await store.read { tx in try SharedMovePlan(command, gate: gate, me: me, in: tx) }) != asked
-            {
-                throw SharedDisclosureError.changed
+            switch error as? SharedDisclosureError {
+            case .unreachable, .transferPaused:
+                let current = try? await store.read { tx in try SharedMovePlan(command, gate: gate, me: me, in: tx) }
+                guard current == asked else { throw SharedDisclosureError.changed }
+            default:
+                break
             }
             throw error
         }
@@ -438,7 +440,7 @@ struct SharedMovePlan: Sendable, Equatable {
             }
             // ScopeCopy includes the notes field but not separate appends awaiting a merge.
             guard try LocalStructure.noteAppends(of: id, in: tx).isEmpty else {
-                throw StructureError.cannotMoveTask
+                throw SharedDisclosureError.unmergedNote
             }
             return SharedDisclosureRequest.Contents(row)
         }

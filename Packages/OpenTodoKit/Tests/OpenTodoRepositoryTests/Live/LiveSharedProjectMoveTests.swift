@@ -293,7 +293,7 @@ struct LiveSharedProjectMoveTests {
         s.h.server.write("task", id, "appends.a1", .string("Bring the key"), ts: 4)
         await s.h.repository.refresh()
         let command = try await move(s.h)
-        await #expect(throws: StructureError.cannotMoveTask) { try await s.repository.perform(command) }
+        await #expect(throws: SharedDisclosureError.unmergedNote) { try await s.repository.perform(command) }
         #expect(await s.asked.requests.isEmpty)
         #expect(try await s.h.outbox().isEmpty)
         #expect(copies(s.h).isEmpty)

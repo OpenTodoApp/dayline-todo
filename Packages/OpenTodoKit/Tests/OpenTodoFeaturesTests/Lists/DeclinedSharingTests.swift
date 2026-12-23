@@ -16,6 +16,13 @@ struct DeclinedSharingTests {
         #expect(!reason.isRetryable)
     }
 
+    @Test("An unmerged note needs attention before moving its task")
+    func unmergedNote() {
+        let reason = WriteFailure.Reason(SharedDisclosureError.unmergedNote)
+        #expect(reason == .unmergedNote)
+        #expect(!reason.isRetryable)
+    }
+
     @Test("Cancel leaves the task and previous undo offer alone")
     func cancel() async throws {
         let base = makeRepository()
