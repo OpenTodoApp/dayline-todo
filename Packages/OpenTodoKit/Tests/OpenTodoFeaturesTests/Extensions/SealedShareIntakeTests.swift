@@ -127,6 +127,25 @@ struct SealedShareIntakeTests {
         #expect(waiting.isEmpty)
     }
 
+    @Test("A lock during the duplicate check keeps the share sealed for the next unlock")
+    func lockedDuringRead() async throws {
+        defer { cleanUp() }
+        let command = try share("Wait for unlock")
+        let session = session
+        let base = makeRepository()
+        let locking = FailingWritesRepository(
+            base: base, afterRead: { _ in await session.lock() }, fails: { _ in false })
+        let report = await intake(locking).takeIn()
+        #expect(report.stoppedEarly)
+        #expect(report.stored.isEmpty)
+        #expect(waiting == [command.id])
+        #expect(try await base.currentTask(command.taskID) == nil)
+
+        session.isUnlocked = true
+        #expect(await intake(base).takeIn().stored == [command.id])
+        #expect(waiting.isEmpty)
+    }
+
     @Test("Locked while shares are taken in: the one being stored counts, the next one stays")
     func lockedMeanwhile() async throws {
         defer { cleanUp() }

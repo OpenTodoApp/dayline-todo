@@ -56,10 +56,11 @@ struct EncryptedShareInboxTests {
     /// What the app does once the account is unlocked.
     private func takeIn(_ session: AccountSession) async throws -> ExtensionIntakeReport {
         let account = try #require(session.account).id
+        let reader: SealedShareReader = try #require(session.sealedShareReader())
         let intake = ExtensionCommandIntake(
             container: container, accountID: account.rawValue, repository: try #require(session.repository),
             ledgerFile: try #require(harness.manager().dataFolder(for: account)).extensionCommandLedger,
-            sealedShares: try #require(session.sealedShareReader()))
+            sealedShares: reader)
         return await intake.takeIn()
     }
 

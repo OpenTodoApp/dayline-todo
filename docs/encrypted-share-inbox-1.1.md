@@ -1,8 +1,8 @@
 # Save to Inbox from the share sheet for an encrypted account
 
-Refs [#81](https://github.com/OpenTodoApp/dayline-todo/issues/81). Until now the share sheet of an encrypted account showed the text with Copy Text and had no Save. Now it can save the task: it encrypts the task on the device for the app alone, and the app adds it to the Inbox the next time this account is open and unlocked. Copy Text stays as the fallback. Ordinary accounts share as before.
+Refs [#81](https://github.com/OpenTodoApp/dayline-todo/issues/81). The share sheet encrypts the task on the device for the app alone. The app adds it to the Inbox the next time this account is open and unlocked. Copy Text stays as the fallback. Ordinary accounts share as before.
 
-Status: written and parsed, **not yet built or run**. Nothing here was checked on a device. See [Not checked](#not-checked).
+See [tests](#tests) and [remaining device checks](#not-checked).
 
 ## What must stay true
 
@@ -90,17 +90,16 @@ After a switch away and back, sharing works again after the next unlock. The key
 | `EncryptedShareInboxTests` | session with real database files: address only after an unlock, restart, server switch, sign-out, Keychain errors. Every file is searched for the shared text. |
 | `EncryptionTests`, `CredentialStoreTests` | the size limit against the real encryption in both formats, and the protection of the new Keychain item |
 
+The Swift package suites above ran on macOS on 23 December 2026. They
+covered a restart with sealed files, switching accounts, signing out and a
+lock during the check for an existing task. The intake left the share
+waiting in that last case. Tests used a substitute for the device Keychain.
+
 ### Not checked
 
-- No build, type check or test run. Every changed Swift file was parsed, and the repository's lint ran.
 - The real Keychain, a locked device, the share sheet on iPhone, iPad and Mac, and VoiceOver.
 - The translations of the two new strings, by native speakers.
 
-## Texts that still describe the old behavior
+## Checking a signed build
 
-These say that an encrypted account can only copy from the share sheet. They were left alone here and need an update before release:
-
-- the help guide (`widgets-siri-share.md` and `privacy.md`, 16 languages)
-- `docs/architecture.md` ("An encrypted account" and the table of files in the App Group folder)
-- `docs/account-data-privacy-1.1.md` ("Widgets and Share")
-- the privacy page on the website and the App Store notes, if they mention it
+Follow the [tester instructions](1.1-distribution.md#draft-tester-instructions) with disposable accounts. Also switch accounts with a share waiting, then unlock the original account. It should receive the task once. Repeat with a second share and start signing out. Confirm the warning counts the pending task, cancel, and check that the task still arrives. Use a fresh test installation to check Copy Text before a key has been provisioned.

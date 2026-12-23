@@ -430,6 +430,8 @@ public actor ExtensionCommandIntake {
                 }
                 guard draft.canSave else { return .refused }
                 let task = TaskItem(draft: draft, id: taskID, createdAt: command.issuedAt)
+                // The duplicate check can suspend across a lock or account switch.
+                if let sealedShares, !(await sealedShares.isUnlocked(repository)) { return .notStored }
                 guard mayWrite else { return .notStored }
                 try await repository.perform(.create(id: command.id, task: task))
                 return .stored
