@@ -333,6 +333,8 @@ struct EncryptedReminderResponseTests {
         #expect(outcome == .snoozed("t", until: reminderNow.adding(minutes: 10)))
         let snooze = try #require(center.snoozes.first)
         #expect(snooze.reminder.isContentFree(of: owner))
+        #expect(snooze.choice == .tenMinutes)
+        #expect(!snooze.isTimeSensitive)
         #expect(snooze.fireAt == reminderNow.adding(minutes: 10))
     }
 

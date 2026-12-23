@@ -516,13 +516,15 @@ public final class ReminderResponseHandler {
         case .snoozeTenMinutes, .snoozeOneHour, .snoozeTomorrowMorning:
             guard let snoozedUntil else { return .ignored(.notReminder) }
             // Whether the reminder is still right is checked after the unlock (``SnoozeCheck``).
-            let snooze = SnoozedReminderRequest(reminder: request.withoutContent(), fireAt: snoozedUntil)
+            let snooze = SnoozedReminderRequest(
+                reminder: request.withoutContent(), fireAt: snoozedUntil, choice: action.snooze)
             await serialized { [self] coordinator in
                 guard (self.account ?? lockedAccount) == account,
                     coordinator?.settings.preferences.isEnabled ?? true
                 else { return }
                 await makeRoom(for: snooze)
-                await center.addSnooze(snooze)
+                let allowed = coordinator?.settings.preferences.allowsTimeSensitive == true
+                await center.addSnooze(allowed ? snooze : snooze.withoutTimeSensitive())
             }
             // Unlocked meanwhile: its plan may have been made without the snooze.
             await reschedule()
