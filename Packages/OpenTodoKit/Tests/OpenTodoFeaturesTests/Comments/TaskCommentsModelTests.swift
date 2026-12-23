@@ -107,6 +107,28 @@ struct TaskCommentsModelTests {
         #expect(presentation.author == "Alex")
     }
 
+    /// Decides whether an encrypted session offers the field for a new comment (issue #81).
+    @Test("Only the task's own project decides whether its comments are shared")
+    func sharedProject() async throws {
+        let repository = makeRepository()
+        let tasks = Fixtures.sample(.english).tasks.filter { !$0.isDeleted }
+        let shared = try #require(tasks.first { $0.projectID != nil })
+        let project = try #require(shared.projectID)
+        let personal = try #require(tasks.first { $0.projectID != project })
+        await repository.setTeam(
+            Team(me: UserID(Self.me), memberships: [ProjectMembership(projectID: project, role: .viewer)]))
+        let (lists, run) = makeLists(repository)
+        defer { run.cancel() }
+        for (task, isShared) in [(shared, true), (personal, false)] {
+            let model = lists.commentsModel(task.id, accountID: Self.me)
+            #expect(!model.isInSharedProject, "Unknown until the task is found")
+            let modelRun = Task { await model.run() }
+            defer { modelRun.cancel() }
+            #expect(await eventually { model.task != nil && lists.team.team.sharesProjects })
+            #expect(model.isInSharedProject == isShared)
+        }
+    }
+
     @Test("Sending writes a top-level comment by the account, clears the field and offers Undo")
     func send() async throws {
         let repository = makeRepository()

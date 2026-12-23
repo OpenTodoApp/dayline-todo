@@ -1267,9 +1267,17 @@ public actor LiveRepository: Repository {
             // this final check in the same transaction as the outbox write.
             switch command {
             case let .create(_, task):
-                // The encrypted shared outbox cannot authorize a parent relationship.
-                // Refuse the entire write before a child can block the rest of the queue.
-                if let parentID = task.parentID, try tx.syncMetadata(AccountIdentity.encryptionMarker) != nil {
+                // Without an approval the encrypted shared outbox cannot authorize a parent
+                // relationship. Refuse the entire write before a child can block the rest of
+                // the queue. An approval checks every parent again when it is recorded below.
+                #if canImport(CryptoKit)
+                let isApproved = approval != nil
+                #else
+                let isApproved = false
+                #endif
+                if !isApproved, let parentID = task.parentID,
+                    try tx.syncMetadata(AccountIdentity.encryptionMarker) != nil
+                {
                     let memberships = try TeamDirectory.read(tx)
                     var next: TaskID? = parentID
                     var seen: Set<TaskID> = [task.id]
@@ -1316,7 +1324,11 @@ public actor LiveRepository: Repository {
             }
             let plan = try Self.plan(resolved, now: now, calendar: calendar, carry: .derive, in: tx)
             #if canImport(CryptoKit)
-            let approved: Set<EntityRef> = approval == nil ? [] : [.task(command.taskID)]
+            let change = SharedTextApproval.Change(
+                command: resolved, previous: current, updated: plan.updated,
+                previousComment: try resolved.commentID.flatMap { try tx.comment($0) },
+                updatedComment: plan.comments.first, ops: plan.ops)
+            let approved: Set<EntityRef> = approval == nil ? [] : [change.entity]
             #else
             let approved: Set<EntityRef> = []
             #endif
@@ -1326,7 +1338,7 @@ public actor LiveRepository: Repository {
                     commandID: command.id, tasks: [plan.updated] + plan.records, reminders: plan.reminders,
                     comments: plan.comments, ops: plan.ops, now: now))
             #if canImport(CryptoKit)
-            try approval?.record(resolved, previous: current, updated: plan.updated, queued: queued, at: now, in: tx)
+            try approval?.record(change, queued: queued, at: now, in: tx)
             #endif
             try WriteSafety.refreshReminderRows(touchedBy: plan.ops, except: resolved.reminderID, in: tx)
             return (resolved, plan.carried)
@@ -1541,7 +1553,9 @@ public actor LiveRepository: Repository {
                     guard original.kind != .create, original.kind != .delete else {
                         throw SharedDisclosureError.inverseUnsupported
                     }
-                    guard let confirmed = try await confirmSharedTextEdit(inverse, now: clock.now()),
+                    guard
+                        let confirmed = try await confirmSharedTextEdit(
+                            inverse, resolving: false, now: clock.now()),
                         confirmed.confirmed.destinationProjectID == destination.project,
                         confirmed.confirmed.ownerID == destination.owner
                     else { throw SharedDisclosureError.changed }
@@ -1609,9 +1623,13 @@ public actor LiveRepository: Repository {
                     if entry.textDestination != nil && approval == nil && !deletesAttemptedCreation {
                         throw SharedDisclosureError.changed
                     }
-                    let previous = approval == nil ? nil : try WriteSafety.current(inverse.taskID, in: tx)
+                    let change = SharedTextApproval.Change(
+                        command: inverse, previous: try WriteSafety.current(inverse.taskID, in: tx),
+                        updated: plan.updated,
+                        previousComment: try inverse.commentID.flatMap { try tx.comment($0) },
+                        updatedComment: plan.comments.first, ops: plan.ops)
                     let approved: Set<EntityRef> =
-                        approval == nil && !deletesAttemptedCreation ? [] : [.task(inverse.taskID)]
+                        approval == nil && !deletesAttemptedCreation ? [] : [change.entity]
                     #else
                     let approved: Set<EntityRef> = []
                     #endif
@@ -1621,8 +1639,7 @@ public actor LiveRepository: Repository {
                             commandID: inverse.id, tasks: [plan.updated] + plan.records, reminders: plan.reminders,
                             comments: plan.comments, ops: plan.ops, now: now))
                     #if canImport(CryptoKit)
-                    try approval?.record(
-                        inverse, previous: previous, updated: plan.updated, queued: queued, at: now, in: tx)
+                    try approval?.record(change, queued: queued, at: now, in: tx)
                     if deletesAttemptedCreation {
                         guard let destination = entry.textDestination, let gate = self.disclosureGate else {
                             throw SharedDisclosureError.changed

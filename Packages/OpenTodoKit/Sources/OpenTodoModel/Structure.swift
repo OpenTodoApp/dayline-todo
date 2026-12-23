@@ -97,6 +97,9 @@ public enum StructureEntity: String, Hashable, Sendable, CaseIterable {
     case note
     /// The account's `user_prefs` row: the day order (issue #390).
     case userPreferences = "user_prefs"
+    /// A comment. No structure change writes one; the confirmation of a comment on a shared
+    /// task lists its fields as writes (issue #81).
+    case comment
 }
 
 /// A JSON op value of a structure write.

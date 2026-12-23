@@ -17,6 +17,35 @@ package struct SharedDisclosureRequest: Hashable, Sendable {
         case redoMoveTaskAcrossScopes
         case editTaskText(notes: String?)
         case createSharedTask(notes: String?)
+        /// The user's own comment on a shared task, with its text: a new one, one they
+        /// delete, and a deleted one that comes back.
+        case addComment(body: String)
+        case deleteComment(body: String)
+        case restoreComment(body: String)
+    }
+
+    /// What the IDs in ``contentRevision`` are called on this device. The dialog shows these
+    /// names, so they bind the answer too: a label or member renamed while the user is
+    /// asked is not what they confirmed.
+    package struct Names: Hashable, Sendable {
+        /// The title of the task a new subtask goes under.
+        package var parent: String?
+        /// The labels the task has after the change, when the change writes them.
+        package var labels: [String] = []
+        /// The member the task is assigned to; `nil` for nobody, or for the user when the
+        /// memberships don't list them.
+        package var assignee: String?
+        /// The members a comment mentions, in its order.
+        package var mentions: [String] = []
+
+        package init(
+            parent: String? = nil, labels: [String] = [], assignee: String? = nil, mentions: [String] = []
+        ) {
+            self.parent = parent
+            self.labels = labels
+            self.assignee = assignee
+            self.mentions = mentions
+        }
     }
 
     package var operation: Operation
@@ -42,6 +71,7 @@ package struct SharedDisclosureRequest: Hashable, Sendable {
     /// Keep the typed plan in memory for the lifetime of the prompt. No text serialization
     /// or logging of field values. Generated IDs and times are fixed for both plans.
     package var contentRevision: [FieldWrite]
+    package var names = Names()
 }
 
 /// Shows ``SharedDisclosureRequest`` to the user and returns `true` only for an explicit

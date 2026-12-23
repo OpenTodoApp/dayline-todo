@@ -217,9 +217,7 @@ struct LiveEncryptedWriteGuardTests {
         case dueWithReminder, deadlineWithReminder
         case createRepeating, startRepeating, changeRepeat
         case addComment, reservedTitle
-        case sharedDelete, sharedLabels, sharedDeadline, sharedEvening, sharedDayPart, sharedAssignee, sharedLocation
-        case sharedPosition, sharedSection, sharedMixed, sharedRepeat, sharedSomedayCreation
-        case sharedComment, sharedCommentDeletion
+        case sharedDelete, sharedPosition, sharedSection, sharedMixed, sharedRepeat
         case intoSharedParent
 
         var personal: Bool {
@@ -274,18 +272,6 @@ struct LiveEncryptedWriteGuardTests {
             return (update("own", TaskChanges(title: .init(old: own.title, new: "enc: cables"))), .encryptedValue)
         case .sharedDelete:
             return (.delete(theirs), .readOnlyProject)
-        case .sharedLabels:
-            return (update("theirs", TaskChanges(labelIDs: .init(old: theirs.labelIDs, new: []))), .readOnlyProject)
-        case .sharedDeadline:
-            return (try #require(Command.setDeadline(theirs, to: Self.day)), .readOnlyProject)
-        case .sharedEvening:
-            return (try #require(Command.setEvening(theirs, to: true)), .readOnlyProject)
-        case .sharedDayPart:
-            return (try #require(Command.setPartOfDay(theirs, to: .morning)), .readOnlyProject)
-        case .sharedAssignee:
-            return (try #require(Command.assign(theirs, to: Self.me)), .readOnlyProject)
-        case .sharedLocation:
-            return (try #require(Command.setLocation(theirs, to: TaskLocation(name: "Shop"))), .readOnlyProject)
         case .sharedPosition:
             return (update("theirs", TaskChanges(position: .init(old: theirs.position, new: 5))), .readOnlyProject)
         case .sharedSection:
@@ -297,15 +283,6 @@ struct LiveEncryptedWriteGuardTests {
         case .sharedRepeat:
             let rule = try RepeatRule(parsing: "every week")
             return (try #require(Command.setRepeat(theirs, to: rule, today: Self.day)), .readOnlyProject)
-        case .sharedSomedayCreation:
-            let task = TaskItem(id: "new", title: "Later", start: .someday, projectID: "renovation", createdAt: now)
-            return (.create(id: .generate(), task: task), .readOnlyProject)
-        case .sharedComment:
-            let add = Command.addComment(to: theirs, text: "Blue?", authorID: Self.me.rawValue, at: now)
-            return (try #require(add), .readOnlyProject)
-        case .sharedCommentDeletion:
-            let comment = try #require(try await h.store.commentsSnapshot(of: "theirs").first)
-            return (.deleteComment(comment), .readOnlyProject)
         case .intoSharedParent:
             // The parent alone leads into the shared project.
             let move = Command.move(own, to: TaskPlacement(projectID: own.projectID, parentID: "theirs"))
@@ -594,6 +571,8 @@ struct LiveEncryptedWriteGuardTests {
         }
     }
 
+    /// The planning fields, labels, location, assignee, subtasks and comments are in
+    /// ``LiveSharedEditApprovalTests``.
     @Test("A confirmed shared edit, completion and creation and their undo can still be sent")
     func confirmedSharedEdits() async throws {
         let (h, repository, asked) = try await session()

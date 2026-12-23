@@ -177,7 +177,7 @@ package enum LocalStructure {
                 case .project: try tx.project(ProjectID(write.id))?.name
                 case .section: try tx.section(SectionID(write.id))?.name
                 case .label: try tx.label(LabelID(write.id))?.name
-                case .task, .note, .userPreferences: nil
+                case .task, .note, .userPreferences, .comment: nil
                 }
             let confirmed = try confirmedName(of: entity(write), in: tx)
             if write.changesProtectedName(from: row ?? confirmed) { throw StructureError.protectedName }
@@ -265,6 +265,7 @@ package enum LocalStructure {
             case .task: .task
             case .note: "note"
             case .userPreferences: UserPreferences.entity.kind
+            case .comment: .comment
             }
         return EntityRef(kind: kind, id: write.id)
     }

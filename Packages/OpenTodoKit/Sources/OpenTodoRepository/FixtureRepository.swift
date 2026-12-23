@@ -346,7 +346,7 @@ public actor FixtureRepository: Repository {
             case .project: projectList.contains { $0.id.rawValue == id } || deletedProjects[ProjectID(id)] != nil
             case .section: sectionList.contains { $0.id.rawValue == id }
             case .label: labelList.contains { $0.id.rawValue == id }
-            case .task, .note, .userPreferences: false
+            case .task, .note, .userPreferences, .comment: false
             }
         guard known else { return }
         apply([FieldWrite(entity, id, "name", .string(name), previous: nil)])
@@ -597,7 +597,7 @@ public actor FixtureRepository: Repository {
         case .project: (projectList.first { $0.id.rawValue == write.id } ?? deletedProjects[ProjectID(write.id)])?.name
         case .section: sectionList.first { $0.id.rawValue == write.id }?.name
         case .label: labelList.first { $0.id.rawValue == write.id }?.name
-        case .task, .note, .userPreferences: nil
+        case .task, .note, .userPreferences, .comment: nil
         }
     }
 
@@ -609,7 +609,7 @@ public actor FixtureRepository: Repository {
             case .section: applySection(write)
             case .label: applyLabel(write)
             case .task: applyTask(write)
-            case .note: break
+            case .note, .comment: break
             case .userPreferences: applyPreference(write)
             }
         }

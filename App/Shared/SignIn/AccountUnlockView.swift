@@ -679,6 +679,7 @@ private struct DisclosureHost: ViewModifier {
                                 Text("Shared project", tableName: "AccountUnlock")
                             }
                             if request.isTextEdit || request.isCreation {
+                                DisclosureDetails(request: request)
                                 if let notes = request.editedNotes, !notes.isEmpty {
                                     Text(verbatim: notes).privacySensitive()
                                 } else if request.clearsNotes {
@@ -723,9 +724,18 @@ private struct DisclosureHost: ViewModifier {
                             }
                         }
                         Section {
-                            Text(
-                                "Project members and the server can read these tasks and their notes without end-to-end encryption.",
-                                tableName: "AccountUnlock")
+                            switch request.comment?.action {
+                            case .add?, .restore?:
+                                Text(
+                                    "Project members and the server can read this comment without end-to-end encryption.",
+                                    tableName: "AccountUnlock")
+                            case .delete?:
+                                Text("The comment is deleted for every project member.", tableName: "AccountUnlock")
+                            case nil:
+                                Text(
+                                    "Project members and the server can read these tasks and their notes without end-to-end encryption.",
+                                    tableName: "AccountUnlock")
+                            }
                             if request.trashesPrivateCopy && request.count > 1 {
                                 Text(
                                     "Restoring the shared task and its subtasks moves all their private copies to Trash.",
@@ -738,7 +748,13 @@ private struct DisclosureHost: ViewModifier {
                             Button(role: .destructive) {
                                 prompt.answer(request, confirmed: true)
                             } label: {
-                                if request.isRestoration {
+                                if let comment = request.comment {
+                                    switch comment.action {
+                                    case .add: Text("Add Comment", tableName: "TaskDetail")
+                                    case .delete: Text("Delete Comment", tableName: "TaskDetail")
+                                    case .restore: Text("Restore", tableName: "Trash")
+                                    }
+                                } else if request.isRestoration {
                                     Text("Restore", tableName: "Trash")
                                 } else if request.isCreation {
                                     Text("Create and Share", tableName: "AccountUnlock")
@@ -772,6 +788,53 @@ private struct DisclosureHost: ViewModifier {
                 #endif
                 .onDisappear { prompt.answer(request, confirmed: false) }
             }
+    }
+}
+
+/// What a shared change sends besides the task's title, notes, date and priority: the parent of
+/// a new subtask, the planning fields, labels, location and assignee, or a comment.
+private struct DisclosureDetails: View {
+    let request: SharedDisclosurePrompt.Presentation
+
+    @Environment(\.locale) private var locale
+    @Environment(\.calendar) private var calendar
+
+    var body: some View {
+        if let parent = request.parent {
+            LabeledContent {
+                Text(verbatim: parent).privacySensitive()
+            } label: {
+                Text("Parent task", tableName: "AccountUnlock")
+            }
+        }
+        if let comment = request.comment {
+            Text(verbatim: comment.body).privacySensitive()
+            if !comment.mentions.isEmpty {
+                LabeledContent {
+                    Text(verbatim: comment.mentions.joined(separator: ", ")).privacySensitive()
+                } label: {
+                    Text("Mentions", tableName: "AccountUnlock")
+                }
+            }
+        }
+        ForEach(request.details, id: \.self) { item in
+            LabeledContent {
+                Text(
+                    verbatim: RefusedChangePresentation.text(
+                        of: item.value, now: Date(), calendar: calendar, locale: locale)
+                )
+                .privacySensitive()
+            } label: {
+                Text(verbatim: RefusedChangePresentation.title(of: item.field, locale: locale))
+            }
+        }
+        if let assignee = request.assignee {
+            LabeledContent {
+                TeamText.name(of: assignee).privacySensitive()
+            } label: {
+                TeamText.assignee
+            }
+        }
     }
 }
 

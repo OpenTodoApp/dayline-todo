@@ -119,6 +119,10 @@ public final class TaskCommentsModel {
     /// (``TaskItem/canBeCommented``).
     public var canCompose: Bool { accountID != nil && task?.canBeCommented == true }
 
+    /// The task is in a shared project, where an encrypted session writes the user's comments
+    /// after they confirmed each one (issue #81).
+    public var isInSharedProject: Bool { task.map { team?.isShared($0.projectID) == true } ?? false }
+
     /// The draft is over the server's limit for one value.
     public var isDraftTooLong: Bool { CommentText.isTooLong(draft) }
 

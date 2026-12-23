@@ -545,6 +545,61 @@ struct EncryptedSharedIntentTests {
         #expect(scopes["task.original.deleted_at"] == .personal)
     }
 
+    @Test("A subtask created under a shared parent is authorized; one under a personal parent is not recorded")
+    func subtask() async throws {
+        let store = try await makeStore()
+        try await confirm(task, "project_id", .string("s"), in: store)
+        let mine = EntityRef.task("mine")
+        try await confirm(mine, "project_id", .string("p"), in: store)
+        func child(_ id: TaskID, under parent: String) -> [Change] {
+            let child = EntityRef.task(id)
+            return [
+                created(child), change(child, "project_id", .string("s")), change(child, "parent_id", .string(parent)),
+                change(child, "title", .string("Sand")),
+            ]
+        }
+        let stray = try await enqueue(child("stray", under: "mine"), command: "stray", in: store)
+        await #expect(throws: SharedIntentLedger.Failure.self) { try await record(stray, store: store) }
+        #expect(try await intents(store).isEmpty)
+        try await store.write { tx in try tx.removePendingOps(stray) }
+
+        let ids = try await enqueue(child("sub", under: "t"), in: store)
+        try await record(ids, store: store)
+        let authorization = try await authorize(try await plan(store), store: store)
+        #expect(authorization.isAuthorized)
+    }
+
+    /// Reminders belong to the account, also those of shared tasks. Until the resolver places
+    /// them, the whole edit stays refused.
+    @Test("A shared date moves the user's own reminder without an approval for it, and nothing else personal")
+    func reminderBesideSharedDate() async throws {
+        let store = try await makeStore()
+        try await confirm(task, "project_id", .string("s"), in: store)
+        let reminder = EntityRef.reminder("r")
+        try await confirm(reminder, "task_id", .string("t"), in: store)
+        let date = change(task, "due", .object(["date": .string("2026-03-13")]))
+        let ids = try await enqueue([date, change(reminder, "fire_at", .number(1_773_400_000_000))], in: store)
+        let shared = [ids[0]]
+        if EncryptedScopeResolver.supportsEntity("reminder") {
+            try await record(shared, store: store)
+            #expect(try await intents(store).map(\.opID) == shared.map(\.rawValue))
+            #expect(try await authorize(try await plan(store), store: store).isAuthorized)
+        } else {
+            await #expect(throws: SharedIntentLedger.Failure.personalSource) {
+                try await record(shared, store: store)
+            }
+        }
+
+        let mine = EntityRef.task("mine")
+        try await confirm(mine, "project_id", .string("p"), in: store)
+        let mixed = try await enqueue(
+            [change(task, "title", .string("Paint")), change(mine, "title", .string("Secret"))], command: "mixed",
+            in: store)
+        await #expect(throws: SharedIntentLedger.Failure.personalSource) {
+            try await record([mixed[0]], store: store)
+        }
+    }
+
     @Test("A project_id move across sharing is never recorded, even with consent")
     func moveAcrossSharing() async throws {
         let store = try await makeStore()

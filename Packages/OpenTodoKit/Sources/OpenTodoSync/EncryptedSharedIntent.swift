@@ -61,7 +61,8 @@ package struct DisclosureConsent: Codable, Hashable, Sendable {
 package enum SharingOrigin: Codable, Hashable, Sendable {
     /// Written directly in the shared project: a new entity created there, or an edit of
     /// one the store already places there. Refused at record time when the same command
-    /// also touches personal content (a copy and tombstone, for example).
+    /// also touches personal content (a copy and tombstone, for example). Only the user's own
+    /// reminders may move with a shared task's date.
     case shared
     /// Content of the personal scope, copied or moved into the shared project, disclosed
     /// with the user's explicit consent.
@@ -386,9 +387,10 @@ package enum SharedIntentLedger {
             for op in siblings {
                 switch resolution.decision(for: op) {
                 case .shared where resolution.sharedProjects(for: ScopeEntity(op)) == [projectID]: continue
-                // Moving a date also reschedules the viewer's private reminder.
-                // Its timestamp carries no text and receives no sharing approval.
-                case .personal where op.entity == "reminder" && op.field == "fire_at"
+                // Moving a shared date reschedules a personal reminder and resets
+                // its delivery state. None of these fields gets a sharing approval.
+                case .personal where op.entity == "reminder"
+                    && ["fire_at", "delivered_at", "dismissed_at"].contains(op.field)
                     && wire.contains(where: { $0.entity == "task" && ($0.field == "due" || $0.field == "deadline") }):
                     continue
                 default: throw Failure.personalSource
