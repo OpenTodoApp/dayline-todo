@@ -26,6 +26,42 @@ package struct SharedDisclosureRequest: Hashable, Sendable {
         case addComment(body: String)
         case deleteComment(body: String)
         case restoreComment(body: String)
+        /// One date of a repeating task is completed or skipped, or that is taken back.
+        case occurrence(Occurrence)
+    }
+
+    /// One date of a repeating task in a shared project (``SharedOccurrenceApproval``). The
+    /// server writes the result of a completion or skip, so ``contentRevision`` is empty then:
+    /// the answer is bound to what is asked of the server and to every value it plans from. For
+    /// an undo ``contentRevision`` holds the task's fields being put back.
+    package struct Occurrence: Hashable, Sendable {
+        package enum Kind: Hashable, Sendable {
+            case complete, skip, undo
+        }
+
+        package var kind: Kind
+        /// The date acted on, or the one the task goes back to.
+        package var due: Due
+        /// The completion time that is sent, or when the undo was asked for.
+        package var at: Date
+        /// The task's notes, which the record of the date gets, too.
+        package var notes: String?
+        /// Members take turns with the task: the server can assign it to the next one.
+        package var passesOn: Bool
+        /// The series' raw values the server plans from or copies, by field.
+        package var planned: [String: Data]
+
+        package init(
+            kind: Kind, due: Due, at: Date, notes: String? = nil, passesOn: Bool = false,
+            planned: [String: Data] = [:]
+        ) {
+            self.kind = kind
+            self.due = due
+            self.at = at
+            self.notes = notes
+            self.passesOn = passesOn
+            self.planned = planned
+        }
     }
 
     /// What the IDs in ``contentRevision`` are called on this device. The dialog shows these
@@ -87,8 +123,8 @@ package struct SharedDisclosureRequest: Hashable, Sendable {
     /// or logging of field values. Generated IDs and times are fixed for both plans.
     package var contentRevision: [FieldWrite]
     package var names = Names()
-    /// The repeat rule of a series whose dates this change moves, or which it deletes or
-    /// restores, without writing the rule. A rule the change writes is in ``contentRevision``.
+    /// The rule kept when moving, deleting or restoring a series or acting on one date.
+    /// A rule the change writes is in ``contentRevision``.
     package var keptRule: String?
     /// The tasks a deletion takes away or a restore brings back, which ``contentRevision``
     /// doesn't show: it only holds their `deleted_at`. Binds the answer like everything else
@@ -125,6 +161,10 @@ package struct SharedDisclosureGate: Sendable {
     let server: URL
     let user: String
     let presenter: any SharedDisclosureConfirming
+    /// The transport's current session, which changes with every lock and unlock. An answer
+    /// about an occurrence counts only in the session it was given in; without this, no
+    /// occurrence of a shared task is acted on.
+    var sessionID: (@Sendable () async -> UUID)?
 }
 
 #if canImport(CryptoKit)

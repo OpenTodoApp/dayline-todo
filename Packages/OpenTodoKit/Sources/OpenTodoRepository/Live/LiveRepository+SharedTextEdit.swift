@@ -218,7 +218,7 @@ struct SharedTextApproval: Sendable {
 
     /// Whether the sheet can show `rule`: in words, or as it is stored when this client cannot
     /// read it (as the Repeat row does).
-    private static func canShow(_ rule: String?) -> Bool {
+    static func canShow(_ rule: String?) -> Bool {
         guard let rule else { return true }
         if RepeatRule.parse(rule) != nil { return true }
         return rule.count <= RepeatRule.maximumLength && !rule.allSatisfy(\.isWhitespace)

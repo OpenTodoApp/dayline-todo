@@ -55,6 +55,19 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         public let assignee: Assignee?
         /// The comment being written, deleted or restored; `nil` for a change of a task.
         public let comment: Comment?
+        /// What happens to the one date shown (``due``); `nil` for every other change.
+        public let occurrence: Occurrence?
+    }
+
+    /// One date of a repeating shared task is completed or skipped, or that is taken back.
+    public struct Occurrence: Equatable, Sendable {
+        public enum Action: Equatable, Sendable {
+            case complete, skip, undo
+        }
+
+        public let action: Action
+        /// Members take turns with the task, so the server can assign it to the next one.
+        public let passesOn: Bool
     }
 
     /// How a shared task repeats after the change.
@@ -117,6 +130,7 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         let isCreation: Bool
         var isDeletion = false
         var comment: Comment?
+        var occurrence: SharedDisclosureRequest.Occurrence?
         switch request.operation {
         case .editTaskText(let notes):
             (editedNotes, isTextEdit, isCreation) = (notes, true, false)
@@ -136,6 +150,9 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         case .restoreComment(let body):
             (editedNotes, isTextEdit, isCreation) = (nil, true, false)
             comment = Comment(action: .restore, body: body, mentions: [])
+        case .occurrence(let shared):
+            (editedNotes, isTextEdit, isCreation) = (shared.notes, true, false)
+            occurrence = shared
         }
         // Preview only fields bound to this approval. A move can contain many
         // different tasks and has a separate summary.
@@ -147,7 +164,8 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
             return data
         }
         let date = value("due")
-        let due = date.flatMap { try? JSONDecoder().decode(Due.self, from: $0) }
+        // The date an action is about. The server works out the next one, so none is shown.
+        let due = occurrence?.due ?? date.flatMap { try? JSONDecoder().decode(Due.self, from: $0) }
         let estimate = value("estimate_minutes")
         let restores =
             isCreation
@@ -163,16 +181,18 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
             trashesPrivateCopy: restores && request.sourceProjectID != request.destinationProjectID,
             editedNotes: editedNotes,
             clearsNotes: isTextEdit && value("description") != nil && (editedNotes ?? "").isEmpty,
-            completion: isTextEdit ? value("completed_at").map { $0 != Data("null".utf8) } : nil,
+            completion: isTextEdit && occurrence == nil
+                ? value("completed_at").map { $0 != Data("null".utf8) } : nil,
             priority: value("priority").flatMap { try? JSONDecoder().decode(Int.self, from: $0) },
-            changesDate: date != nil && (isTextEdit || due != nil), due: due,
+            changesDate: occurrence != nil || date != nil && (isTextEdit || due != nil), due: due,
             repetition: Self.repetition(of: request, sent: value("recurrence")),
-            changesSeries: isTextEdit && Self.changesSeries(request),
+            changesSeries: isTextEdit && occurrence == nil && Self.changesSeries(request),
             changesEstimate: estimate != nil,
             estimate: estimate.flatMap { try? JSONDecoder().decode(Int.self, from: $0) },
             parent: request.names.parent,
             details: comment == nil ? Self.details(of: request, isCreation: isCreation, value: value) : [],
-            assignee: value("assignee_id").map { Self.assignee($0, of: request) }, comment: comment)
+            assignee: value("assignee_id").map { Self.assignee($0, of: request) }, comment: comment,
+            occurrence: occurrence.map { Self.occurrence($0) })
         return await withTaskCancellationHandler {
             await withCheckedContinuation { continuation in
                 presentingWindow = window
@@ -183,6 +203,16 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         } onCancel: {
             Task { @MainActor in self.answer(shown, confirmed: false) }
         }
+    }
+
+    private static func occurrence(_ shared: SharedDisclosureRequest.Occurrence) -> Occurrence {
+        let action: Occurrence.Action =
+            switch shared.kind {
+            case .complete: .complete
+            case .skip: .skip
+            case .undo: .undo
+            }
+        return Occurrence(action: action, passesOn: shared.passesOn)
     }
 
     /// The rule being sent, else the one the request says stays.

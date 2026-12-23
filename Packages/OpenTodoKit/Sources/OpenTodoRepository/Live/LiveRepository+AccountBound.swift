@@ -141,7 +141,8 @@ extension LiveRepository {
         let account = aware.intentAccount
         guard account.accountID == accountID, !account.user.isEmpty else { return nil }
         return SharedDisclosureGate(
-            accountID: account.accountID, server: account.server, user: account.user, presenter: presenter)
+            accountID: account.accountID, server: account.server, user: account.user, presenter: presenter,
+            sessionID: { await aware.sessionID })
     }
 }
 #endif

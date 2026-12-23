@@ -46,6 +46,8 @@ struct OccurrenceUndo: Sendable {
     /// The record's fields before the action, when it existed then; `nil` when the
     /// action created it (or wrote none).
     var recordBefore: [String: Data?]?
+    /// Where the user approved the action for; `nil` when nobody was asked.
+    var destination: SharedOccurrenceDestination?
 
     /// The answer is a record of the series, not the series.
     var recordID: TaskID? { answer.id == seriesID ? nil : answer.id }
@@ -111,6 +113,8 @@ struct OccurrenceSnapshot: Sendable, Codable {
 /// - **Encrypted accounts** (issue #81) act only through their open session
 ///   (``SessionOccurrences``) and only on series that ``EncryptedOccurrences`` allows. The
 ///   request has no content; the text of the record follows as a sealed change after the pull.
+///   In a shared project every action and every undo is asked about first
+///   (LiveRepository+SharedOccurrences.swift).
 extension LiveRepository {
     /// The series fields an action may write: the dates moved to the next occurrence,
     /// `completed_at` and `completed_by` when it ends the series, `assignee_id` when a
@@ -375,16 +379,35 @@ extension LiveRepository {
         if let attempt = occurrenceAttempts[requested.id], let applied = try await settled(attempt) {
             return try await finish(attempt.action, answer: applied, before: attempt.before)
         }
-        let action = try await prepare(requested)
+        let action = try await prepare(requested, mayAsk: disclosureGate?.sessionID != nil)
+        #if canImport(CryptoKit)
+        if let applied = try await approvedEarlier(action) { return applied }
+        let approval = try await confirmSharedOccurrence(action, through: occurrences)
+        sharedOccurrences[action.id] = approval
+        #endif
         let before = try await snapshot(of: action.seriesID)
         let answer: OccurrenceAnswer
         try await syncEngine.requireCheckedConnection()
         do {
+            #if canImport(CryptoKit)
+            if let approval {
+                answer = try await sendShared(approval, through: occurrences)
+            } else {
+                answer = try await occurrences.actOnOccurrence(
+                    action.kind, taskID: action.seriesID, date: action.date, completedAt: action.at)
+            }
+            #else
             answer = try await occurrences.actOnOccurrence(
                 action.kind, taskID: action.seriesID, date: action.date, completedAt: action.at)
+            #endif
+        } catch let error as OccurrenceNotSent {
+            // Nothing left this device, so a Retry has nothing new to look for and asks again.
+            if occurrenceAttempts[action.id] == nil { sharedOccurrences[action.id] = nil }
+            throw error.reason
         } catch let refusal as OpenTodoRefusal {
             guard refusal.code == .notAnOccurrence || refusal.code == .notRecurring else {
                 occurrenceAttempts[action.id] = nil
+                sharedOccurrences[action.id] = nil
                 // Pull what the server holds, so the lists show it.
                 await syncEngine.sync()
                 throw refusal
@@ -416,23 +439,52 @@ extension LiveRepository {
         guard case .completed = try await syncEngine.syncForOccurrence() else {
             throw syncEngine.currentActivity.lastError ?? AppError.offline
         }
-        let others = occurrenceAttempts.values.filter {
-            $0.action.id != action.id && $0.action.kind == action.kind && $0.action.seriesID == action.seriesID
-                && $0.action.date == action.date
-        }
-        for attempt in [own] + others {
+        for attempt in [own] + unanswered(like: action) {
             guard let applied = try await appliedEarlier(attempt.action, before: attempt.before) else { continue }
-            return try await finish(action, answer: applied, before: attempt.before)
+            return try await finish(action, answer: applied, before: attempt.before, sentAs: attempt.action.id)
         }
         occurrenceAttempts[action.id] = nil
+        sharedOccurrences[action.id] = nil
         throw refusal
     }
 
+    /// Other requests for the same action on the same occurrence that got no answer: the user
+    /// gave them up and tapped again.
+    private func unanswered(like action: OccurrenceAction) -> [OccurrenceAttempt] {
+        occurrenceAttempts.values.filter {
+            $0.action.id != action.id && $0.action.kind == action.kind && $0.action.seriesID == action.seriesID
+                && $0.action.date == action.date
+        }
+    }
+
+    #if canImport(CryptoKit)
+    /// `action` as done when an approved request for the same occurrence was applied although
+    /// its answer was lost. Looked up before the user is asked about the new tap: the occurrence
+    /// is done, so there is nothing left to approve.
+    private func approvedEarlier(_ action: OccurrenceAction) async throws -> (OccurrenceAction, OccurrenceUndo)? {
+        let earlier = unanswered(like: action).filter { sharedOccurrences[$0.action.id] != nil }
+        guard !earlier.isEmpty else { return nil }
+        guard case .completed = try await syncEngine.syncForOccurrence() else {
+            throw syncEngine.currentActivity.lastError ?? AppError.offline
+        }
+        for attempt in earlier {
+            guard let applied = try await appliedEarlier(attempt.action, before: attempt.before) else { continue }
+            return try await finish(action, answer: applied, before: attempt.before, sentAs: attempt.action.id)
+        }
+        return nil
+    }
+    #endif
+
     /// Records that the server stored `action`, and returns it with what its undo needs.
-    private func finish(_ action: OccurrenceAction, answer: OccurrenceAnswer, before: OccurrenceSnapshot) async throws
-        -> (OccurrenceAction, OccurrenceUndo)
-    {
+    ///
+    /// - Parameter sent: the action whose request the server applied, when it is an earlier one.
+    private func finish(
+        _ action: OccurrenceAction, answer: OccurrenceAnswer, before: OccurrenceSnapshot, sentAs sent: CommandID? = nil
+    ) async throws -> (OccurrenceAction, OccurrenceUndo) {
         occurrenceAttempts[action.id] = nil
+        let sent = sent ?? action.id
+        // The series itself answered: there is no record that could need its text.
+        if answer.id == action.seriesID { sharedOccurrences[sent]?.fillsRecord = false }
         let now = clock.now()
         _ = try await store.write { tx in
             // Issue #75: the action has no op of its own; the server stored it.
@@ -441,7 +493,8 @@ extension LiveRepository {
         let recordBefore = before.records[answer.id] ?? nil
         let undo = OccurrenceUndo(
             seriesID: action.seriesID, series: before.series, answer: answer,
-            recordBefore: answer.id == action.seriesID ? nil : recordBefore)
+            recordBefore: answer.id == action.seriesID ? nil : recordBefore,
+            destination: sharedOccurrences[sent]?.destination)
         return (action, undo)
     }
 
@@ -479,16 +532,18 @@ extension LiveRepository {
     /// needs one, so it is tried again after each sync run (at most three runs). A retry
     /// after a request without an answer names the first attempt's date, unrepaired.
     ///
+    /// - Parameter mayAsk: the user can be asked about a series in a shared project of an
+    ///   encrypted account. Without that it is refused.
     /// - Throws: the sync run's ``AppError`` (``AppError/offline`` when there is none)
     ///   while the series still has unsent changes; the ``AppError`` of the read of the
     ///   series' dates.
-    private func prepare(_ action: OccurrenceAction) async throws -> OccurrenceAction {
+    private func prepare(_ action: OccurrenceAction, mayAsk: Bool = false) async throws -> OccurrenceAction {
         try await syncEngine.checkConnectionForOccurrence()
         let seriesID = action.seriesID
         if let attempt = occurrenceAttempts[action.id] {
-            if !(try await checkSeries(seriesID)) {
+            if !(try await checkSeries(seriesID, mayAsk: mayAsk)) {
                 try await syncEngine.syncForOccurrence()
-                guard try await checkSeries(seriesID) else {
+                guard try await checkSeries(seriesID, mayAsk: mayAsk) else {
                     throw syncEngine.currentActivity.lastError ?? AppError.offline
                 }
             }
@@ -498,12 +553,12 @@ extension LiveRepository {
         var runs = 0
         while true {
             try await repairSeries(seriesID, beforeAction: true)
-            if try await checkSeries(seriesID) { break }
+            if try await checkSeries(seriesID, mayAsk: mayAsk) { break }
             guard runs < 3 else { throw syncEngine.currentActivity.lastError ?? AppError.offline }
             runs += 1
             if case .completed = try await syncEngine.syncForOccurrence() { continue }
             // A run that stopped may still have sent the series' changes.
-            guard try await checkSeries(seriesID) else {
+            guard try await checkSeries(seriesID, mayAsk: mayAsk) else {
                 throw syncEngine.currentActivity.lastError ?? AppError.offline
             }
         }
@@ -513,10 +568,11 @@ extension LiveRepository {
     }
 
     /// `true` when the series can be acted on now: it has no change waiting to be sent and, in
-    /// an encrypted account, it is known to be personal.
+    /// an encrypted account, it is known where it belongs.
+    /// - Parameter mayAsk: see ``prepare(_:mayAsk:)``.
     /// - Throws: ``CommandError`` when it is not an open series, or one an encrypted account
     ///   cannot act on.
-    private func checkSeries(_ seriesID: TaskID) async throws -> Bool {
+    private func checkSeries(_ seriesID: TaskID, mayAsk: Bool = false) async throws -> Bool {
         try await store.write { tx in
             guard let series = try WriteSafety.current(seriesID, in: tx), !series.isDeleted else {
                 throw CommandError.taskNotFound(seriesID)
@@ -526,6 +582,7 @@ extension LiveRepository {
             }
             switch try EncryptedOccurrences.eligibility(of: seriesID, in: tx) {
             case .allowed: break
+            case .shared: guard mayAsk else { throw CommandError.unsupported(seriesID, .recurringCompletion) }
             case .unproven: return false
             case .refused: throw CommandError.unsupported(seriesID, .recurringCompletion)
             }
@@ -631,25 +688,38 @@ extension LiveRepository {
                 try await checkChangedSince(undo, of: id)
             }
         }
+        #if canImport(CryptoKit)
+        if let undoID = try await undoSharedOccurrence(undo) {
+            sharedOccurrences[id]?.fillsRecord = false
+            return undoID
+        }
+        #endif
         let undoID = CommandID.generate()
         let now = clock.now()
         let calendar = calendar
         try await store.write { tx in
             let ops = try EncryptedOccurrences.undoOps(
                 Self.undoOps(undo, now: now, calendar: calendar, in: tx), of: undo.seriesID, in: tx)
-            var rows: [TaskItem] = []
-            for id in Set(ops.map(\.entity).filter { $0.kind == .task }.map { TaskID($0.id) }) {
-                guard var row = try tx.task(id) else { continue }
-                for op in ops where op.entity == .task(id) {
-                    try TaskField(rawValue: op.field)?.apply(op.value, to: &row)
-                    if op.field == TaskFactField.skipped.rawValue { row.serverFacts.isSkipped = true }
-                }
-                rows.append(row)
-            }
-            try tx.applyLocalChange(LocalChange(commandID: undoID, tasks: rows, ops: ops, now: now))
-            try WriteSafety.refreshReminderRows(touchedBy: ops, except: nil, in: tx)
+            try Self.applyUndo(ops, as: undoID, now: now, in: tx)
         }
         return undoID
+    }
+
+    /// Queues the `ops` of an undo and changes the rows they write.
+    static func applyUndo(
+        _ ops: [LocalOp], as undoID: CommandID, now: Date, in tx: any LocalStoreTransaction
+    ) throws {
+        var rows: [TaskItem] = []
+        for id in Set(ops.map(\.entity).filter { $0.kind == .task }.map { TaskID($0.id) }) {
+            guard var row = try tx.task(id) else { continue }
+            for op in ops where op.entity == .task(id) {
+                try TaskField(rawValue: op.field)?.apply(op.value, to: &row)
+                if op.field == TaskFactField.skipped.rawValue { row.serverFacts.isSkipped = true }
+            }
+            rows.append(row)
+        }
+        try tx.applyLocalChange(LocalChange(commandID: undoID, tasks: rows, ops: ops, now: now))
+        try WriteSafety.refreshReminderRows(touchedBy: ops, except: nil, in: tx)
     }
 
     /// `true` when the store holds what the server answered: the answered task's
@@ -684,7 +754,7 @@ extension LiveRepository {
     }
 
     /// The ops of an undo, in one batch.
-    private static func undoOps(
+    static func undoOps(
         _ undo: OccurrenceUndo, now: Date, calendar: Calendar, in tx: any LocalStoreTransaction
     ) throws -> [LocalOp] {
         var ops: [LocalOp] = []

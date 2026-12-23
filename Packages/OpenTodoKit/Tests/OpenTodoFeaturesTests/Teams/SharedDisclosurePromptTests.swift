@@ -236,6 +236,49 @@ struct SharedDisclosurePromptTests {
             ])
     }
 
+    @Test("One date of a series is shown with its rule, its notes and what happens to it")
+    func occurrence() async throws {
+        let due = Due.allDay(year: 2026, month: 12, day: 7)
+        var action = request()
+        action.keptRule = "every week"
+        action.operation = .occurrence(
+            .init(kind: .complete, due: due, at: Date(timeIntervalSince1970: 0), notes: "Open every window"))
+        var sheet = try await shown(action)
+        #expect(sheet.occurrence == SharedDisclosurePrompt.Occurrence(action: .complete, passesOn: false))
+        #expect(sheet.changesDate && sheet.due == due && sheet.repetition == .rule("every week"))
+        #expect(sheet.editedNotes == "Open every window" && !sheet.clearsNotes)
+        // Not a change of the whole series, and not the completion of the task.
+        #expect(sheet.isTextEdit && !sheet.changesSeries && sheet.completion == nil)
+
+        action.operation = .occurrence(
+            .init(kind: .skip, due: due, at: Date(timeIntervalSince1970: 0), passesOn: true))
+        sheet = try await shown(action)
+        #expect(sheet.occurrence == SharedDisclosurePrompt.Occurrence(action: .skip, passesOn: true))
+        #expect(sheet.editedNotes == nil)
+    }
+
+    @Test("Taking back an occurrence shows the date and every plan it puts back, not the record's own fields")
+    func undoneOccurrence() async throws {
+        var undo = request()
+        undo.keptRule = "every week"
+        undo.names = .init(assignee: "Alex")
+        undo.operation = .occurrence(
+            .init(
+                kind: .undo, due: .allDay(year: 2026, month: 12, day: 7), at: Date(timeIntervalSince1970: 0)))
+        undo.contentRevision = [
+            write("due", #"{"date":"2026-12-07"}"#), write("deadline", #""2026-12-09""#),
+            write("assignee_id", #""u-alex""#),
+            FieldWrite(.task, "record", "deleted_at", .json(Data("1234".utf8)), previous: nil),
+            FieldWrite(.task, "record", "completed_at", .json(Data("null".utf8)), previous: nil),
+        ]
+        let sheet = try await shown(undo)
+        #expect(sheet.occurrence == SharedDisclosurePrompt.Occurrence(action: .undo, passesOn: false))
+        #expect(sheet.changesDate && sheet.due == .allDay(year: 2026, month: 12, day: 7))
+        #expect(sheet.details == [.init(field: .deadline, value: .day(CalendarDay(year: 2026, month: 12, day: 9)))])
+        #expect(sheet.assignee == .member(ProjectMember(id: "u-alex", name: "Alex")))
+        #expect(sheet.completion == nil && !sheet.changesSeries && !sheet.isRestoration)
+    }
+
     @Test("A new repeating task and one that comes back show their rule", arguments: [false, true])
     func repeatingCreation(restoring: Bool) async throws {
         var creation = request()

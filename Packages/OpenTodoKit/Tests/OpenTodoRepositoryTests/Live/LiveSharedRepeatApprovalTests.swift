@@ -521,8 +521,8 @@ extension LiveSharedEditApprovalTests {
         #expect(try await h.outbox().isEmpty)
     }
 
-    /// Acting on an occurrence of a shared series is refused in LiveEncryptedOccurrenceTests.
-    @Test("No approval covers completing or reopening a series")
+    /// One occurrence of a shared series has its own approval (LiveSharedOccurrenceApprovalTests).
+    @Test("No approval of a change covers completing or reopening a series")
     func seriesCompletion() async throws {
         let confirmer = Confirmer()
         let (h, repository) = try await session(confirmer)

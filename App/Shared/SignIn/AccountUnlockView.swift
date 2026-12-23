@@ -710,6 +710,9 @@ private struct DisclosureHost: ViewModifier {
                                         Text("Reopen", tableName: "Intents")
                                     }
                                 }
+                                if let occurrence = request.occurrence {
+                                    DisclosureOccurrenceAction(action: occurrence.action)
+                                }
                                 if let priority = request.priority {
                                     TaskDetailPriorityText.name(priority).privacySensitive()
                                 }
@@ -761,6 +764,9 @@ private struct DisclosureHost: ViewModifier {
                                     tableName: "AccountUnlock"
                                 )
                                 .accessibilityIdentifier("accountDisclosure.series")
+                            }
+                            if let occurrence = request.occurrence {
+                                DisclosureOccurrenceEffect(occurrence: occurrence)
                             }
                             if request.trashesPrivateCopy && request.count > 1 {
                                 Text(
@@ -840,6 +846,47 @@ private struct DisclosureRepetition: View {
             Text("Repeat", tableName: "Repeat")
         }
         .accessibilityIdentifier("accountDisclosure.repeat")
+    }
+}
+
+/// What happens to one date of a shared repeating task, in the words of the button that asked for it.
+private struct DisclosureOccurrenceAction: View {
+    let action: SharedDisclosurePrompt.Occurrence.Action
+
+    var body: some View {
+        Group {
+            switch action {
+            case .complete: Text("Complete Task", tableName: "Intents")
+            case .skip: Text("Skip Occurrence")
+            case .undo: Text("Undo")
+            }
+        }
+        .accessibilityIdentifier("accountDisclosure.occurrence")
+    }
+}
+
+/// What the server or the undo does with the rest of the series, for every member.
+private struct DisclosureOccurrenceEffect: View {
+    let occurrence: SharedDisclosurePrompt.Occurrence
+
+    var body: some View {
+        switch occurrence.action {
+        case .complete:
+            Text(
+                "This completes only the date shown. The server then moves the task to its next date for all project members, or ends it if this was the last one.",
+                tableName: "AccountUnlock")
+        case .skip:
+            Text(
+                "This skips only the date shown. The server then moves the task to its next date for all project members.",
+                tableName: "AccountUnlock")
+        case .undo:
+            Text(
+                "This takes back the last change for all project members. The task returns to the date shown.",
+                tableName: "AccountUnlock")
+        }
+        if occurrence.passesOn {
+            Text("The server can also assign the task to another member.", tableName: "AccountUnlock")
+        }
     }
 }
 

@@ -317,8 +317,8 @@ public struct WriteFailure: Identifiable, Hashable, Sendable {
         /// Completing a series without a date: it has no occurrence to complete.
         case undated
         /// Completing an occurrence, which has a date. An encrypted account is refused this
-        /// for a series in a shared project or with other encrypted details, such as a place
-        /// (issue #81).
+        /// for a series with other encrypted details, such as a place, and for one in a shared
+        /// project that the user can't be asked about (issue #81).
         case completion
         /// Skipping an occurrence, refused for the same reasons.
         case skip

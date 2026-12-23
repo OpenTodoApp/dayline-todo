@@ -6565,6 +6565,410 @@
           }
         }
       }
+    },
+    "This completes only the date shown. The server then moves the task to its next date for all project members, or ends it if this was the last one." : {
+      "comment" : "Encrypted sync: in the question before one date of a shared repeating task is completed. The date is shown above (issue #81).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يُكمل هذا التاريخ المعروض فقط. ثم ينقل الخادم المهمة إلى تاريخها التالي لجميع أعضاء المشروع، أو ينهيها إذا كان هذا آخر تاريخ."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das erledigt nur den angezeigten Termin. Danach verschiebt der Server die Aufgabe für alle Projektmitglieder auf den nächsten Termin oder beendet sie, wenn es der letzte war."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This completes only the date shown. The server then moves the task to its next date for all project members, or ends it if this was the last one."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto completa solo la fecha mostrada. Después, el servidor pasa la tarea a su siguiente fecha para todos los miembros del proyecto, o la finaliza si era la última."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela termine uniquement la date affichée. Le serveur déplace ensuite la tâche à sa prochaine date pour tous les membres du projet, ou y met fin si c’était la dernière."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इससे केवल दिखाई गई तिथि पूरी होती है। इसके बाद सर्वर प्रोजेक्ट के सभी सदस्यों के लिए कार्य को उसकी अगली तिथि पर ले जाता है, या यह आख़िरी तिथि थी तो उसे समाप्त कर देता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo completa solo la data mostrata. Il server sposta poi l’attività alla data successiva per tutti i membri del progetto, oppure la conclude se era l’ultima."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "表示されている日付の分だけを完了します。その後、サーバがプロジェクトの全メンバーのタスクを次の日付に進めます。最後の回だった場合は、タスクが終了します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "표시된 날짜만 완료합니다. 그런 다음 서버가 모든 프로젝트 구성원의 할 일을 다음 날짜로 옮기며, 마지막 날짜였다면 할 일을 종료합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit voltooit alleen de getoonde datum. Daarna verplaatst de server de taak voor alle projectleden naar de volgende datum, of beëindigt de taak als dit de laatste was."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To ukończy tylko pokazaną datę. Następnie serwer przeniesie zadanie na kolejną datę dla wszystkich członków projektu albo je zakończy, jeśli była to ostatnia data."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso conclui apenas a data mostrada. Depois, o servidor passa a tarefa para a próxima data para todos os membros do projeto, ou a encerra se esta era a última."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это завершит только показанную дату. Затем сервер перенесет задачу на следующую дату для всех участников проекта или закончит ее, если эта дата была последней."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu, yalnızca gösterilen tarihi tamamlar. Ardından sunucu, görevi tüm proje üyeleri için bir sonraki tarihe taşır veya bu son tarihse görevi sonlandırır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这只会完成所显示的日期。随后，服务器会为所有项目成员将任务移到下一个日期；如果这是最后一次，则结束任务。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這只會完成所顯示的日期。隨後，伺服器會為所有專案成員將任務移到下一個日期；如果這是最後一次，則結束任務。"
+          }
+        }
+      }
+    },
+    "This skips only the date shown. The server then moves the task to its next date for all project members." : {
+      "comment" : "Encrypted sync: in the question before one date of a shared repeating task is skipped. The date is shown above (issue #81).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتخطى هذا التاريخ المعروض فقط. ثم ينقل الخادم المهمة إلى تاريخها التالي لجميع أعضاء المشروع."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das überspringt nur den angezeigten Termin. Danach verschiebt der Server die Aufgabe für alle Projektmitglieder auf den nächsten Termin."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This skips only the date shown. The server then moves the task to its next date for all project members."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto omite solo la fecha mostrada. Después, el servidor pasa la tarea a su siguiente fecha para todos los miembros del proyecto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela ignore uniquement la date affichée. Le serveur déplace ensuite la tâche à sa prochaine date pour tous les membres du projet."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इससे केवल दिखाई गई तिथि छोड़ी जाती है। इसके बाद सर्वर प्रोजेक्ट के सभी सदस्यों के लिए कार्य को उसकी अगली तिथि पर ले जाता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo salta solo la data mostrata. Il server sposta poi l’attività alla data successiva per tutti i membri del progetto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "表示されている日付の分だけをスキップします。その後、サーバがプロジェクトの全メンバーのタスクを次の日付に進めます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "표시된 날짜만 건너뜁니다. 그런 다음 서버가 모든 프로젝트 구성원의 할 일을 다음 날짜로 옮깁니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit slaat alleen de getoonde datum over. Daarna verplaatst de server de taak voor alle projectleden naar de volgende datum."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To pominie tylko pokazaną datę. Następnie serwer przeniesie zadanie na kolejną datę dla wszystkich członków projektu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso pula apenas a data mostrada. Depois, o servidor passa a tarefa para a próxima data para todos os membros do projeto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это пропустит только показанную дату. Затем сервер перенесет задачу на следующую дату для всех участников проекта."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu, yalnızca gösterilen tarihi atlar. Ardından sunucu, görevi tüm proje üyeleri için bir sonraki tarihe taşır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这只会跳过所显示的日期。随后，服务器会为所有项目成员将任务移到下一个日期。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這只會略過所顯示的日期。隨後，伺服器會為所有專案成員將任務移到下一個日期。"
+          }
+        }
+      }
+    },
+    "This takes back the last change for all project members. The task returns to the date shown." : {
+      "comment" : "Encrypted sync: in the question before a completed or skipped date of a shared repeating task is undone. The date is shown above (issue #81).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتراجع هذا عن آخر تغيير لجميع أعضاء المشروع. تعود المهمة إلى التاريخ المعروض."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das macht die letzte Änderung für alle Projektmitglieder rückgängig. Die Aufgabe kehrt zum angezeigten Termin zurück."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This takes back the last change for all project members. The task returns to the date shown."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto deshace el último cambio para todos los miembros del proyecto. La tarea vuelve a la fecha mostrada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela annule la dernière modification pour tous les membres du projet. La tâche revient à la date affichée."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इससे प्रोजेक्ट के सभी सदस्यों के लिए पिछला बदलाव वापस लिया जाता है। कार्य दिखाई गई तिथि पर लौट आता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo annulla l’ultima modifica per tutti i membri del progetto. L’attività torna alla data mostrata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロジェクトの全メンバーに対して、直前の変更を取り消します。タスクは表示されている日付に戻ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 프로젝트 구성원에 대해 마지막 변경을 취소합니다. 할 일이 표시된 날짜로 돌아갑니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit maakt de laatste wijziging ongedaan voor alle projectleden. De taak keert terug naar de getoonde datum."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To cofnie ostatnią zmianę dla wszystkich członków projektu. Zadanie wróci do pokazanej daty."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso desfaz a última alteração para todos os membros do projeto. A tarefa volta à data mostrada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это отменит последнее изменение для всех участников проекта. Задача вернется к показанной дате."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu, son değişikliği tüm proje üyeleri için geri alır. Görev, gösterilen tarihe döner."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这会为所有项目成员撤销上一次更改。任务将回到所显示的日期。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這會為所有專案成員還原上一次變更。任務將回到所顯示的日期。"
+          }
+        }
+      }
+    },
+    "The server can also assign the task to another member." : {
+      "comment" : "Encrypted sync: under the text about completing or skipping one date of a shared repeating task whose members take turns (issue #81).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكن للخادم أيضًا تكليف عضو آخر بالمهمة."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server kann die Aufgabe dabei auch einem anderen Mitglied zuweisen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server can also assign the task to another member."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor también puede asignar la tarea a otro miembro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur peut aussi attribuer la tâche à un autre membre."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सर्वर कार्य को किसी दूसरे सदस्य को असाइन भी कर सकता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il server può anche assegnare l’attività a un altro membro."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバがタスクを別のメンバーに割り当てることもあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버가 할 일을 다른 구성원에게 할당할 수도 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De server kan de taak ook aan een ander lid toewijzen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serwer może też przypisać zadanie innemu członkowi."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O servidor também pode atribuir a tarefa a outro membro."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер также может назначить задачу другому участнику."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucu, görevi başka bir üyeye de atayabilir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器还可能将任务指派给其他成员。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伺服器也可能將任務指派給其他成員。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

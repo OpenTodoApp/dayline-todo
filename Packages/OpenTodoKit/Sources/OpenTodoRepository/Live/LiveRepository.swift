@@ -251,6 +251,9 @@ public actor LiveRepository: Repository {
     /// The occurrence records that got their series' text in this session of an encrypted
     /// account (issue #81, LiveRepository+EncryptedOccurrences.swift).
     var filledOccurrences: Set<TaskID> = []
+    /// The occurrence actions the user approved in this session for a series in a shared project
+    /// of an encrypted account (issue #81, LiveRepository+SharedOccurrences.swift).
+    var sharedOccurrences: [CommandID: SharedOccurrenceApproval] = [:]
     /// Sends occurrence actions; `nil` refuses them (tests of other parts).
     let occurrences: (any OccurrenceTransport)?
     /// Sends place searches (issue #93); `nil` answers ``PlaceSearchError/unavailable``.
@@ -386,6 +389,9 @@ public actor LiveRepository: Repository {
             guard !Task.isCancelled else { return }
             // Issue #81: records the server wrote for an encrypted account have no text yet.
             await self?.fillOccurrencesAfterPull()
+            #if canImport(CryptoKit)
+            await self?.fillSharedOccurrencesAfterPull()
+            #endif
             // Issue #223: after every pull, a series that stands on a recorded date moves on.
             await self?.repairSeriesAfterPull()
         }
