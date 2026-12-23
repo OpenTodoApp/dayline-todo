@@ -8,28 +8,50 @@ import OpenTodoModel
 public final class ShareReview {
     public private(set) var editor: Editor?
     public private(set) var sealedIssueCount = 0
+    /// Shares from before the account was encrypted that wait for a decision, the one in ``editor``
+    /// among them (issue #81).
+    public private(set) var earlierShareCount = 0
+    /// Widget changes from before the account was encrypted. They are shown, never applied.
+    public private(set) var earlierWidgetChanges: [EarlierWidgetChange] = []
 
     public init() {}
 
     /// Keep only a number for sealed shares, never a draft, a title or a list of IDs.
     /// A partial read can't establish that an earlier problem has gone away.
-    /// - Parameter workspaces: the account's, when the one the share was saved to is gone
-    ///   (``ExtensionCommandIntake/workspacesForReview``).
+    /// - Parameters:
+    ///   - workspaces: the account's, when the one the share was saved to is gone
+    ///     (``ExtensionCommandIntake/workspacesForReview``).
+    ///   - earlier: with `sealedReport`, what the unlocked account's extensions saved before it was
+    ///     encrypted. `nil` is unknown: what is shown stays until the app clears it, which it does
+    ///     as soon as the account is locked or another one opens.
     public func show(
-        _ command: ExtensionCommand?, workspaces: [Workspace]? = nil, sealedReport: ExtensionIntakeReport? = nil
+        _ command: ExtensionCommand?, workspaces: [Workspace]? = nil, sealedReport: ExtensionIntakeReport? = nil,
+        earlier: EarlierSaves? = nil
     ) {
         if let sealedReport {
             let count = Set(sealedReport.unopened).union(sealedReport.needsEditing).count
             if count > 0 || !sealedReport.stoppedEarly { sealedIssueCount = count }
-            editor = nil
+            if let earlier {
+                earlierShareCount = earlier.shares.count
+                earlierWidgetChanges = earlier.widgetChanges
+                edit(earlier.shares.first, workspaces: earlier.workspaces, isEarlier: true)
+            } else if editor?.isEarlier == false {
+                editor = nil
+            }
             return
         }
         sealedIssueCount = 0
-        guard editor?.command != command else {
-            editor?.update(workspaces)
-            return
+        earlierShareCount = 0
+        earlierWidgetChanges = []
+        edit(command, workspaces: workspaces, isEarlier: false)
+    }
+
+    private func edit(_ command: ExtensionCommand?, workspaces: [Workspace]?, isEarlier: Bool) {
+        if let editor, editor.command == command, editor.isEarlier == isEarlier {
+            editor.update(workspaces)
+        } else {
+            editor = command.flatMap { Editor($0, workspaces: workspaces, isEarlier: isEarlier) }
         }
-        editor = command.flatMap { Editor($0, workspaces: workspaces) }
     }
 
     /// All windows edit the same in-memory copy. A refresh for the same command
@@ -47,6 +69,9 @@ public final class ShareReview {
         }
 
         public let command: ExtensionCommand
+        /// Saved before the account was encrypted: its text stays in memory, so nothing offers to
+        /// copy it, and the user can discard it.
+        public let isEarlier: Bool
         public var title: String
         public var notes: String
         public var saving = false
@@ -57,6 +82,12 @@ public final class ShareReview {
         public var place: ExtensionCommand.Destination?
         /// The text can be saved once an Inbox is picked.
         public var needsPlace: Bool { !places.isEmpty && place == nil }
+        /// The text as edited, with the limit of the account it goes to.
+        public var draft: SharedTaskDraft {
+            SharedTaskDraft(
+                title: title, notes: notes,
+                maximumTextBytes: isEarlier ? SyncValueSize.maximumBytesBeforeEncryption : SyncValueSize.maximumBytes)
+        }
 
         /// A workspace that is gone meanwhile is not offered, and no longer picked.
         fileprivate func update(_ workspaces: [Workspace]?) {
@@ -73,9 +104,10 @@ public final class ShareReview {
             if !places.contains(where: { $0.id == place }) { place = nil }
         }
 
-        init?(_ command: ExtensionCommand, workspaces: [Workspace]?) {
+        init?(_ command: ExtensionCommand, workspaces: [Workspace]?, isEarlier: Bool) {
             guard case let .create(_, title, notes) = command.action else { return nil }
             self.command = command
+            self.isEarlier = isEarlier
             self.title = title
             self.notes = notes ?? ""
             update(workspaces)

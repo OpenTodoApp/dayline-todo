@@ -5,7 +5,8 @@ import SwiftUI
 
 /// A sealed share that couldn't be imported is counted but never opened here.
 /// Ordinary drafts from earlier builds can be shortened before saving. A share whose workspace is
-/// gone gets another Inbox of its account here (issue #60).
+/// gone gets another Inbox of its account here (issue #60). What an encrypted account's extensions
+/// saved before it was encrypted is decided here too, while the account is unlocked (issue #81).
 struct SharedDraftSection: View {
     var body: some View {
         let review = AppExtensionLink.shared.shareReview
@@ -22,22 +23,45 @@ struct SharedDraftSection: View {
                     "Check the Inbox and share any missing tasks again. Signing out deletes the waiting copies on this device.",
                     tableName: "Settings")
             }
-        } else if let editor = review.editor {
-            SharedDraftEditor(editor: editor).id(editor.command.id)
+        }
+        if let editor = review.editor {
+            SharedDraftEditor(editor: editor, waiting: review.earlierShareCount).id(editor.command.id)
+        }
+        if !review.earlierWidgetChanges.isEmpty {
+            EarlierWidgetChangeList(changes: review.earlierWidgetChanges)
         }
     }
 }
 
 private struct SharedDraftEditor: View {
     @Bindable var editor: ShareReview.Editor
+    /// How many shares from before the encryption wait, this one included.
+    let waiting: Int
     @State private var copied = false
+    @State private var confirmsDiscard = false
+    @State private var discardFailed = false
 
     var body: some View {
-        let draft = SharedTaskDraft(title: editor.title, notes: editor.notes)
+        let draft = editor.draft
         Section {
-            if editor.places.isEmpty {
+            if editor.isEarlier {
                 Text(
-                    "This shared task is waiting on this device. Edit it to fit before saving.", tableName: "Settings")
+                    "Saved before this account was encrypted. Add it to your tasks or discard it.",
+                    tableName: "Settings")
+                if waiting > 1 {
+                    LabeledContent {
+                        Text(waiting, format: .number)
+                    } label: {
+                        Text("Shared tasks waiting", tableName: "Settings")
+                    }
+                }
+            }
+            if editor.places.isEmpty {
+                if !editor.isEarlier {
+                    Text(
+                        "This shared task is waiting on this device. Edit it to fit before saving.",
+                        tableName: "Settings")
+                }
             } else {
                 Text("Workspace no longer available", tableName: "Servers")
             }
@@ -67,39 +91,177 @@ private struct SharedDraftEditor: View {
                 .pickerStyle(.inline)
                 .accessibilityIdentifier("settings-share-destination")
             }
+            // An encrypted account's text does not leave the app from here.
+            if !editor.isEarlier { copyButton }
             Button {
-                SettingsPasteboard.copy(editor.notes.isEmpty ? editor.title : editor.title + "\n\n" + editor.notes)
-                copied = true
-                AccessibilityNotification.Announcement(String(localized: "Copied", table: "Settings")).post()
-            } label: {
-                if copied {
-                    Text("Copied", tableName: "Settings")
-                } else {
-                    Text("Copy Text", tableName: "Settings")
-                }
-            }
-            .onChange(of: editor.title) { copied = false }
-            .onChange(of: editor.notes) { copied = false }
-            Button {
-                guard !editor.saving else { return }
-                editor.saving = true
-                Task {
+                resolve {
+                    let link = AppExtensionLink.shared
                     editor.failed =
-                        !(await AppExtensionLink.shared.reviseShare(
-                            editor.command, with: draft, destination: editor.place))
-                    editor.saving = false
+                        editor.isEarlier
+                        ? !(await link.addEarlierShare(editor.command, with: draft, destination: editor.place))
+                        : !(await link.reviseShare(editor.command, with: draft, destination: editor.place))
                 }
             } label: {
                 Text("Save to Inbox", tableName: "Settings")
             }
             .disabled(!draft.canSave || editor.needsPlace)
+            .accessibilityIdentifier("settings-share-save")
+            if editor.isEarlier { discardButton }
         } header: {
             Text("Review Shared Task", tableName: "Settings")
         } footer: {
-            if editor.failed {
-                Text("Couldn’t update the shared task. Copy your edits before leaving.", tableName: "Settings")
+            if discardFailed {
+                Text("Couldn’t discard this. It’s still waiting on this device.", tableName: "Settings")
+            } else if editor.failed {
+                if editor.isEarlier {
+                    Text(
+                        "Couldn’t add the task. It’s still waiting on this device. Sync, then try again.",
+                        tableName: "Settings")
+                } else {
+                    Text("Couldn’t update the shared task. Copy your edits before leaving.", tableName: "Settings")
+                }
             }
         }
         .disabled(editor.saving)
+    }
+
+    private var copyButton: some View {
+        Button {
+            SettingsPasteboard.copy(editor.notes.isEmpty ? editor.title : editor.title + "\n\n" + editor.notes)
+            copied = true
+            AccessibilityNotification.Announcement(String(localized: "Copied", table: "Settings")).post()
+        } label: {
+            if copied {
+                Text("Copied", tableName: "Settings")
+            } else {
+                Text("Copy Text", tableName: "Settings")
+            }
+        }
+        .onChange(of: editor.title) { copied = false }
+        .onChange(of: editor.notes) { copied = false }
+    }
+
+    private var discardButton: some View {
+        Button(role: .destructive) {
+            confirmsDiscard = true
+        } label: {
+            Text("Discard…", tableName: "Settings")
+        }
+        .accessibilityIdentifier("settings-share-discard")
+        .confirmationDialog(
+            Text("Discard this shared task?", tableName: "Settings"), isPresented: $confirmsDiscard,
+            titleVisibility: .visible
+        ) {
+            Button(role: .destructive) {
+                resolve {
+                    discardFailed = !(await AppExtensionLink.shared.discardEarlierSaves([editor.command]))
+                }
+            } label: {
+                Text("Discard", tableName: "Settings")
+            }
+            Button(role: .cancel) {
+            } label: {
+                Text("Cancel", tableName: "Servers")
+            }
+        } message: {
+            Text("It will be deleted from this device and can’t be restored.", tableName: "Settings")
+        }
+    }
+
+    /// One decision at a time, in every window that shows this share.
+    private func resolve(_ action: @escaping @MainActor () async -> Void) {
+        guard !editor.saving else { return }
+        editor.saving = true
+        editor.failed = false
+        discardFailed = false
+        Task {
+            await action()
+            editor.saving = false
+        }
+    }
+}
+
+/// What was tapped in the widget before the account was encrypted. The tasks may have changed since,
+/// so nothing here applies a tap: the user looks at the tasks and clears the list.
+private struct EarlierWidgetChangeList: View {
+    let changes: [EarlierWidgetChange]
+    /// The entries the question is about; one that turns up later is not deleted with them.
+    @State private var asked: [EarlierWidgetChange] = []
+    @State private var confirmsDiscard = false
+    @State private var isDiscarding = false
+    @State private var failed = false
+
+    var body: some View {
+        Section {
+            ForEach(changes) { EarlierWidgetChangeRow(change: $0) }
+            Button(role: .destructive) {
+                asked = changes
+                confirmsDiscard = true
+            } label: {
+                Text("Discard…", tableName: "Settings")
+            }
+            .accessibilityIdentifier("settings-widget-changes-discard")
+            .confirmationDialog(
+                Text("Discard these widget changes?", tableName: "Settings"), isPresented: $confirmsDiscard,
+                titleVisibility: .visible
+            ) {
+                Button(role: .destructive) {
+                    guard !isDiscarding else { return }
+                    isDiscarding = true
+                    Task {
+                        failed = !(await AppExtensionLink.shared.discardEarlierSaves(asked.map(\.command)))
+                        isDiscarding = false
+                    }
+                } label: {
+                    Text("Discard", tableName: "Settings")
+                }
+                Button(role: .cancel) {
+                } label: {
+                    Text("Cancel", tableName: "Servers")
+                }
+            } message: {
+                Text("This only clears the list. Your tasks stay as they are.", tableName: "Settings")
+            }
+        } header: {
+            Text("Widget Changes Not Applied", tableName: "Settings")
+        } footer: {
+            if failed {
+                Text("Couldn’t discard this. It’s still waiting on this device.", tableName: "Settings")
+            } else {
+                Text(
+                    "Tapped in the widget before this account was encrypted. Dayline won’t apply these changes. Check the tasks, change them yourself if needed, then discard the list.",
+                    tableName: "Settings")
+            }
+        }
+        .disabled(isDiscarding)
+    }
+}
+
+private struct EarlierWidgetChangeRow: View {
+    let change: EarlierWidgetChange
+
+    var body: some View {
+        let date = change.command.issuedAt.formatted(date: .abbreviated, time: .shortened)
+        VStack(alignment: .leading) {
+            switch change.task {
+            case let .open(title), let .completed(title): Text(verbatim: title)
+            case .missing: Text("Task isn’t on this device", tableName: "Settings")
+            }
+            Group {
+                if change.completes {
+                    Text("Completed in the widget: \(date)", tableName: "Settings")
+                } else {
+                    Text("Reopened in the widget: \(date)", tableName: "Settings")
+                }
+                switch change.task {
+                case .open: Text("The task is open now.", tableName: "Settings")
+                case .completed: Text("The task is completed now.", tableName: "Settings")
+                case .missing: EmptyView()
+                }
+            }
+            .font(.footnote)
+            .foregroundStyle(.secondaryText)
+        }
+        .accessibilityElement(children: .combine)
     }
 }

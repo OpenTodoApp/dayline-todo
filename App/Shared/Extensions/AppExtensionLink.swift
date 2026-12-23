@@ -49,7 +49,9 @@ import WidgetKit
 ///   (``AccountSession/settleShareInbox()``), and it waits in the folder, also while the account
 ///   is locked and across restarts. ``applyShareInbox(_:)`` says when it can be opened: the
 ///   intake then takes in this account's sealed shares and nothing else, and it closes at once
-///   when the account is locked or no longer the open one.
+///   when the account is locked or no longer the open one. What the extensions saved as plain
+///   text before the app learned of the encryption is offered in Settings › Account & Server
+///   meanwhile (``ShareReview``): the user adds or discards it, and it never goes in by itself.
 ///
 /// - **Shares for a picked Inbox (issue #60):** with several accounts the share sheet offers
 ///   their Inboxes and starts with "Default for New Tasks" (``ShareCapture``, from
@@ -355,8 +357,10 @@ final class AppExtensionLink {
         let report = await intake.takeIn()
         let draft = await intake.shareForReview
         let workspaces = await intake.workspacesForReview
+        let earlier = await intake.earlierSaves
         guard self.intake === intake else { return }
-        shareReview.show(draft, workspaces: workspaces, sealedReport: isTakingInSealedShares ? report : nil)
+        shareReview.show(
+            draft, workspaces: workspaces, sealedReport: isTakingInSealedShares ? report : nil, earlier: earlier)
         if report.hasChanges, sendsChanges {
             AppIntentBridge.shared.syncAfterWrite()
         }
@@ -375,6 +379,30 @@ final class AppExtensionLink {
         shareReview.show(nil)
         await takeIn()
         return true
+    }
+
+    /// Adds a share that was saved before the account was encrypted, because the user asked for it
+    /// (issue #81). The intake checks the account, its lock and the file again.
+    /// - Returns: `false` when nothing was stored and the share still waits.
+    func addEarlierShare(
+        _ original: ExtensionCommand, with draft: SharedTaskDraft, destination: ExtensionCommand.Destination? = nil
+    ) async -> Bool {
+        guard let intake, isTakingInSealedShares, followedAccount == original.accountID else { return false }
+        let result = await intake.addEarlierShare(original, with: draft, destination: destination)
+        if self.intake === intake {
+            if result == .added { AppIntentBridge.shared.syncAfterWrite() }
+            await takeIn()
+        }
+        return result != .kept
+    }
+
+    /// Deletes what was saved before the account was encrypted, after the user confirmed it.
+    /// - Returns: `false` when something of it still waits.
+    func discardEarlierSaves(_ commands: [ExtensionCommand]) async -> Bool {
+        guard let intake, isTakingInSealedShares else { return false }
+        let areGone = await intake.discardEarlierSaves(commands)
+        if self.intake === intake { await takeIn() }
+        return areGone
     }
 
     /// After a background sync (issue #377): writes the open account's Today list as it is

@@ -1121,13 +1121,16 @@ public final class AccountSession {
         if hasWaitingExtensionSaves { throw .extensionSavesWaiting }
     }
 
-    /// Whether the extensions saved something for the open account that is not in its
-    /// database. Resolve known pending saves before switching. This applies also to
-    /// an account whose content they may not show, which can have saves from before.
-    /// Its sealed shares do not count (issue #81): only this account can ever open them, so they
-    /// wait for its return, and a locked account can still be left for another one.
+    /// Whether the extensions saved something for the open account that has to be in its database
+    /// before another one opens.
+    ///
+    /// Nothing does for an account that is known to be encrypted (issue #81). The app never takes
+    /// its plain queue in by itself, so waiting for that would never end. What was saved there
+    /// before the encryption names this account, as its sealed shares do: no other account takes it
+    /// in or removes it, and it waits for this one's return, where the user decides about it
+    /// (``ExtensionCommandIntake/earlierSaves``). Sign-out still counts it.
     private var hasWaitingExtensionSaves: Bool {
-        guard let extensionContainer, let account else { return false }
+        guard let extensionContainer, let account, account.account.encryptionEnabled != true else { return false }
         let saves = ExtensionSaves(
             container: extensionContainer, accountID: account.id.rawValue,
             ledgerFile: manager.dataFolder(for: account.id)?.extensionCommandLedger)

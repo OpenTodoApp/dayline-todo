@@ -551,6 +551,63 @@ public struct SharedContainer: Hashable, Sendable {
         }
     }
 
+    // MARK: - Plain text from before the encryption (issue #81)
+
+    /// What still waits for `account` in the plain queue, from both folders, oldest first. Unlike
+    /// ``queuedCommands()`` it only looks: no file is removed or moved, and no other account's is
+    /// returned. Damaged files and those of another schema version are left out.
+    /// - Returns: `nil` when a folder cannot be listed, which is not the same as nothing waiting.
+    package func waitingCommands(for account: String) -> [ExtensionCommand]? {
+        var found: [CommandID: ExtensionCommand] = [:]
+        for folder in queueFolders {
+            guard let files = Self.listing(of: folder) else { return nil }
+            for file in files where file.pathExtension == "json" {
+                guard let data = try? Data(contentsOf: file), Self.version(of: data) == ExtensionSchema.version,
+                    let command = try? ExtensionCoder.decode(ExtensionCommand.self, from: data),
+                    command.accountID == account, file.lastPathComponent == Self.fileName(command.id),
+                    found[command.id] == nil
+                else { continue }
+                found[command.id] = command
+            }
+        }
+        return found.values.sorted { ($0.issuedAt, $0.id) < ($1.issuedAt, $1.id) }
+    }
+
+    /// Whether `original` still waits exactly as it was read, for an account that has not signed
+    /// out. Asked right before it is acted on.
+    package func isQueued(_ original: ExtensionCommand) -> Bool {
+        guard original.id.isWellFormed else { return false }
+        let isWaiting = try? withQueueLock {
+            !isRetired(original.accountID)
+                && files(of: original.id).contains { file in
+                    guard let data = try? Data(contentsOf: file) else { return false }
+                    return (try? ExtensionCoder.decode(ExtensionCommand.self, from: data)) == original
+                }
+        }
+        return isWaiting ?? false
+    }
+
+    /// Deletes `original` because the user said so. A file that holds anything else by now stays.
+    /// - Returns: whether nothing waits under its ID any more.
+    /// - Throws: when the file could not be read or deleted; it is still waiting then.
+    package func discardCommand(_ original: ExtensionCommand) throws -> Bool {
+        guard original.id.isWellFormed else { return false }
+        return try withQueueLock {
+            guard !isRetired(original.accountID) else { return false }
+            var isGone = true
+            for file in files(of: original.id) {
+                let data: Data
+                do { data = try Data(contentsOf: file) } catch  where Self.isMissing(error) { continue }
+                guard (try? ExtensionCoder.decode(ExtensionCommand.self, from: data)) == original else {
+                    isGone = false
+                    continue
+                }
+                try FileManager.default.removeItem(at: file)
+            }
+            return isGone
+        }
+    }
+
     /// Removes every queued command (sign-out: nothing is kept for a later account).
     public func removeAllCommands() {
         for folder in waitingFolders { try? FileManager.default.removeItem(at: folder) }

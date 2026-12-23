@@ -100,7 +100,10 @@ public struct ExtensionIntakeReport: Hashable, Sendable {
 /// the plain queue stays as it is. A share is opened in memory, stored in the account's
 /// encrypted database, noted in the ledger by its ID and then removed, in the same order as
 /// above; its text goes nowhere else, not into ``shareForReview`` either. The session is asked
-/// again before each one.
+/// again before each one. What an extension saved as plain text before the app learned of the
+/// encryption is listed in ``earlierSaves`` and otherwise left alone: a share is stored only when
+/// the user asks for that very one (``addEarlierShare(_:with:destination:)``), a widget's change
+/// never, and both go when the user says so (``discardEarlierSaves(_:)``).
 public actor ExtensionCommandIntake {
     private let container: SharedContainer
     private let accountID: String
@@ -121,6 +124,8 @@ public actor ExtensionCommandIntake {
     /// For an account that is not open: whether a share may still be stored for it.
     private let whileClosed: (@MainActor @Sendable () -> Bool)?
     private var idleWaiters: [CheckedContinuation<Void, Never>] = []
+    /// The earlier shares being stored for the user now (``addEarlierShare(_:with:destination:)``).
+    private var adding: Set<CommandID> = []
     private var isRunning = false
     private var runAgain = false
     /// The calls that came while an intake ran: they wait for its extra pass and get its report.
@@ -193,9 +198,7 @@ public actor ExtensionCommandIntake {
         let waiting = followers
         followers.removeAll()
         for follower in waiting { follower.resume(returning: report) }
-        let idle = idleWaiters
-        idleWaiters.removeAll()
-        for waiter in idle { waiter.resume() }
+        resumeIdleWaiters()
         return report
     }
 
@@ -212,13 +215,20 @@ public actor ExtensionCommandIntake {
     /// Whether this intake may still write: open, and its account not signed out.
     private var mayWrite: Bool { !isClosed && !container.isRetired(accountID) }
 
-    /// Returns once no pass runs, also none of the intakes before this one.
+    /// Returns once no pass runs and no share is being added, also none of the intakes before
+    /// this one.
     func waitUntilIdle() async {
-        if isRunning {
+        while isRunning || !adding.isEmpty {
             await withCheckedContinuation { idleWaiters.append($0) }
-        } else {
-            for intake in previous { await intake.waitUntilIdle() }
         }
+        for intake in previous { await intake.waitUntilIdle() }
+    }
+
+    private func resumeIdleWaiters() {
+        guard !isRunning, adding.isEmpty else { return }
+        let idle = idleWaiters
+        idleWaiters.removeAll()
+        for waiter in idle { waiter.resume() }
     }
 
     /// Before the first pass: the previous intake may be of the same account (switched away
@@ -245,7 +255,7 @@ public actor ExtensionCommandIntake {
     public func reviseShare(
         _ original: ExtensionCommand, with draft: SharedTaskDraft, destination: ExtensionCommand.Destination? = nil
     ) throws -> Bool {
-        guard !isClosed, shareForReview == original, isOffered(destination),
+        guard !isClosed, shareForReview == original, Self.isOffered(destination, among: workspacesForReview),
             try container.reviseShare(original, for: accountID, with: draft, destination: destination)
         else { return false }
         shareForReview = nil
@@ -254,11 +264,13 @@ public actor ExtensionCommandIntake {
     }
 
     /// Whether `destination` answers what the share under review needs.
-    private func isOffered(_ destination: ExtensionCommand.Destination?) -> Bool {
-        guard let workspacesForReview else { return destination == nil }
+    private static func isOffered(
+        _ destination: ExtensionCommand.Destination?, among workspaces: [Workspace]?
+    ) -> Bool {
+        guard let workspaces else { return destination == nil }
         guard let destination else { return false }
-        guard let workspace = destination.workspaceID else { return workspacesForReview.isEmpty }
-        return workspacesForReview.contains { $0.id == workspace }
+        guard let workspace = destination.workspaceID else { return workspaces.isEmpty }
+        return workspaces.contains { $0.id == workspace }
     }
 
     /// A call came while an intake ran: the running intake takes one more pass (tests).
@@ -271,11 +283,13 @@ public actor ExtensionCommandIntake {
         report.needsDestination.removeAll()
         report.unopened.removeAll()
         guard !isClosed, readLedgerIfNeeded() else {
+            earlierSaves = nil
             report.stoppedEarly = true
             return
         }
         if let sealedShares {
             await passSealed(with: sealedShares, into: &report)
+            earlierSaves = await lookForEarlierSaves(with: sealedShares, into: &report)
             return
         }
         // An earlier build's widget completions leave the shares' folder, so the widget never
@@ -418,6 +432,134 @@ public actor ExtensionCommandIntake {
         }
     }
 
+    // MARK: - Saved before the encryption
+
+    /// What waits for the user's decision on an unlocked encrypted account (issue #81), as the last
+    /// pass found it. `nil` when it could not tell, for example because the account was locked
+    /// meanwhile, and for every other account.
+    public private(set) var earlierSaves: EarlierSaves?
+
+    /// Lists the account's own plain text entries and stores none of them. One that was taken in
+    /// before is known by its ID or its task, as in the plain queue, and only its file goes.
+    private func lookForEarlierSaves(
+        with reader: SealedShareReader, into report: inout ExtensionIntakeReport
+    ) async -> EarlierSaves? {
+        guard reader.accountID == accountID, await reader.isUnlocked(repository), mayWrite,
+            let waiting = container.waitingCommands(for: accountID)
+        else { return nil }
+        var saves = EarlierSaves()
+        do {
+            for command in waiting {
+                if try await wasTakenIn(command) {
+                    guard mayWrite else { return nil }
+                    settle(command)
+                    report.alreadyTakenIn.append(command.id)
+                    continue
+                }
+                switch command.action {
+                case .create:
+                    saves.shares.append(command)
+                case let .complete(id), let .reopen(id):
+                    let task = try await repository.currentTask(id)
+                    saves.widgetChanges.append(EarlierWidgetChange(command: command, task: EarlierWidgetChange.TaskNow(task)))
+                }
+            }
+        } catch {
+            return nil
+        }
+        if let first = saves.shares.first, case let .gone(workspaces) = await placement(in: first.destination) {
+            saves.workspaces = workspaces
+        }
+        // Locked, or another account opened, during the reads: none of it is shown.
+        guard await reader.isUnlocked(repository), mayWrite else { return nil }
+        // Added by the user during the reads.
+        if let first = saves.shares.first, ledger.contains(first.id) { saves.workspaces = nil }
+        saves.shares.removeAll { ledger.contains($0.id) }
+        return saves
+    }
+
+    /// Whether an earlier intake performed `command` as a whole, also when it could not note that.
+    private func wasTakenIn(_ command: ExtensionCommand) async throws -> Bool {
+        if ledger.contains(command.id) { return true }
+        if case .create = command.action {
+            if try await repository.currentTask(command.taskID) != nil { return true }
+        } else if ledger.plan(command.id) != nil || ledger.isUnfinished(command.id) {
+            // Some of its subtasks are still open.
+            return false
+        }
+        switch try await repository.commandSyncStateSnapshot(command.id) {
+        case .pending, .sent, .confirmed, .failed, .cancelled: return true
+        case .unknown, .rejected: return false
+        }
+    }
+
+    /// Notes `command` as taken in, then removes its file, as after every other one.
+    private func settle(_ command: ExtensionCommand) {
+        ledger.record(command.id, at: now())
+        if persistLedger() { container.removeCommand(ifMatching: command) }
+    }
+
+    /// The user looked at `original`, the first of ``earlierSaves``, and wants it as a task.
+    ///
+    /// `draft` goes from memory into the account's encrypted database, never back into the shared
+    /// folder. The account, its lock and the file are checked again right before the write, and the
+    /// task keeps the ID the share sheet gave it, so it can't be made twice. Whatever fails leaves
+    /// the entry as it is. An account that never synced on this device can't tell whether the
+    /// server has the task, so nothing is stored for it yet.
+    /// - Parameter destination: the Inbox the user picked instead of one that is gone; one of
+    ///   ``EarlierSaves/workspaces``.
+    public func addEarlierShare(
+        _ original: ExtensionCommand, with draft: SharedTaskDraft, destination: ExtensionCommand.Destination? = nil
+    ) async -> EarlierShareResult {
+        guard let sealedShares, let earlierSaves, earlierSaves.shares.first == original,
+            Self.isOffered(destination, among: earlierSaves.workspaces), readLedgerIfNeeded(),
+            case let .create(taskID, _, _) = original.action, draft.taskDraft.canSave,
+            adding.insert(original.id).inserted
+        else { return .kept }
+        defer {
+            adding.remove(original.id)
+            resumeIdleWaiters()
+        }
+        // Asked again before the write; a locked or closed account's database is not even read.
+        guard await sealedShares.isUnlocked(repository), mayWrite,
+            await currentValue(of: repository.status())?.lastSyncedAt != nil
+        else { return .kept }
+        let task = draft.taskDraft
+        var command = original
+        command.action = .create(taskID: taskID, title: task.trimmedTitle, notes: task.notes)
+        if let destination { command.destination = destination }
+        switch await perform(command, queuedAs: original) {
+        case .stored:
+            settle(original)
+            return .added
+        case .nothingToDo:
+            settle(original)
+            return .alreadyAdded
+        // Also a refusal: only the user throws the text away.
+        case .needsEditing, .needsDestination, .partiallyStored, .refused, .notStored:
+            return .kept
+        }
+    }
+
+    /// The user confirmed that `commands`, all of them from ``earlierSaves``, are to be deleted.
+    /// Nothing is changed in the account.
+    /// - Returns: `false` when one of them still waits.
+    public func discardEarlierSaves(_ commands: [ExtensionCommand]) async -> Bool {
+        guard let sealedShares, let offered = earlierSaves?.commands, commands.allSatisfy(offered.contains),
+            readLedgerIfNeeded(), await sealedShares.isUnlocked(repository), mayWrite
+        else { return false }
+        // No suspension from here on.
+        var areGone = true
+        for command in commands {
+            let isGone = !adding.contains(command.id) && (try? container.discardCommand(command)) == true
+            areGone = areGone && isGone
+        }
+        forgetPlansOfRemovedCommands()
+        return areGone
+    }
+
+    // MARK: - One command
+
     /// The most bytes a shared title or note may take: an encrypted account's grow when they are
     /// sent, and one that is too large would hold back all its other changes.
     private var maximumTextBytes: Int {
@@ -462,7 +604,9 @@ public actor ExtensionCommandIntake {
         case notStored
     }
 
-    private func perform(_ command: ExtensionCommand) async -> Outcome {
+    /// - Parameter original: `command` as it waits in the plain queue, when the user may have edited
+    ///   it: a new task is then stored only while that is still there.
+    private func perform(_ command: ExtensionCommand, queuedAs original: ExtensionCommand? = nil) async -> Outcome {
         switch command.action {
         case let .complete(taskID):
             return await complete(taskID, commandID: command.id, at: command.issuedAt)
@@ -496,7 +640,7 @@ public actor ExtensionCommandIntake {
                 // The checks above can suspend across a lock or account switch.
                 if let sealedShares, !(await sealedShares.isUnlocked(repository)) { return .notStored }
                 if let whileClosed, !(await whileClosed()) { return .notStored }
-                guard mayWrite else { return .notStored }
+                guard mayWrite, original.map(container.isQueued) != false else { return .notStored }
                 try await repository.perform(.create(id: command.id, task: task))
                 return .stored
             } catch CommandError.taskAlreadyExists(_) {
@@ -770,6 +914,16 @@ public actor ExtensionCommandIntake {
         guard let ledgerFile else { return true }
         guard hasReadLedger, !container.isRetired(accountID) else { return false }
         return ledger.save(to: ledgerFile)
+    }
+}
+
+extension EarlierWidgetChange.TaskNow {
+    fileprivate init(_ task: TaskItem?) {
+        guard let task, !task.isDeleted else {
+            self = .missing
+            return
+        }
+        self = task.isCompleted ? .completed(title: task.title) : .open(title: task.title)
     }
 }
 

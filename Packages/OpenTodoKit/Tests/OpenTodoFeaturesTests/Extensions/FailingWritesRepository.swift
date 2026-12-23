@@ -27,6 +27,8 @@ struct FailingWritesRepository: Repository {
     let failsRead: @Sendable (TaskID) -> Bool
     /// Whether a structure change fails, with `error`; `nil` for a repository without them.
     let failsStructure: (@Sendable (StructureCommand) -> Bool)?
+    /// The status says that the account never synced on this device.
+    let hasNeverSynced: Bool
 
     init(
         base: FixtureRepository, error: any Error & Sendable = AppError.offline,
@@ -36,7 +38,7 @@ struct FailingWritesRepository: Repository {
         afterProjects: @escaping @Sendable () async throws -> Void = {},
         failsUndo: @escaping @Sendable (CommandID) -> Bool = { _ in false },
         failsRead: @escaping @Sendable (TaskID) -> Bool = { _ in false },
-        failsStructure: (@Sendable (StructureCommand) -> Bool)? = nil,
+        failsStructure: (@Sendable (StructureCommand) -> Bool)? = nil, hasNeverSynced: Bool = false,
         fails: @escaping @Sendable (Command) -> Bool
     ) {
         self.base = base
@@ -48,6 +50,7 @@ struct FailingWritesRepository: Repository {
         self.failsUndo = failsUndo
         self.failsRead = failsRead
         self.failsStructure = failsStructure
+        self.hasNeverSynced = hasNeverSynced
         self.fails = fails
     }
 
@@ -113,7 +116,10 @@ struct FailingWritesRepository: Repository {
     func offersTimeSectors() -> AsyncStream<Bool> { base.offersTimeSectors() }
     func weekStart() -> AsyncStream<WeekStart> { base.weekStart() }
     func search(_ text: String) -> AsyncStream<[TaskItem]> { base.search(text) }
-    func status() -> AsyncStream<RepositoryStatus> { base.status() }
+    func status() -> AsyncStream<RepositoryStatus> {
+        guard hasNeverSynced else { return base.status() }
+        return AsyncStream { $0.yield(RepositoryStatus()) }
+    }
     func completedToday() -> AsyncStream<[TaskItem]> { base.completedToday() }
     func completed(_ scope: CompletedScope, limit: Int) -> AsyncStream<CompletedPage> {
         base.completed(scope, limit: limit)

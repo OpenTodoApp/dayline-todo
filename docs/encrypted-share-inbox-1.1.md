@@ -59,6 +59,19 @@ With several servers, the share sheet also offers plain text destinations from `
 - A share sheet that was already open looks up its destination again under the folder's lock at Save. It saves nothing, keeps the text and asks for another destination. It never picks one itself. Without a choice it offers the copy.
 - The other accounts' destinations stay, and so does a default among them. Shares that already wait are neither changed nor removed.
 
+### Saved before the encryption
+
+Shares and widget actions can wait as plain text when the app learns that the account is encrypted, in `queue/` and `completions/`. Usually the app has taken them in by then. They are left when it couldn't, for example because the account's database didn't open, a share was too long or its workspace was gone. From then on the app never takes them in by itself. Until 23 December 2026 they also kept the account open: switching and adding a server failed until the user signed out.
+
+- **Switching and adding a server** no longer wait for them (`AccountSession.hasWaitingExtensionSaves`). Each file names its account. No other account's intake takes it in or removes it, and an account that is encrypted is never written to while it is closed. An ordinary account still has to take in its saves first.
+- **While the account is unlocked**, its intake lists them (`ExtensionCommandIntake.earlierSaves`) and Settings → Account & Server shows them. Nothing is listed while the account is locked, not verified or paused. A lock or a switch clears the list, also in windows that are open.
+- **A share** is offered one at a time, oldest first, with its title and notes to edit. *Save to Inbox* stores it in the encrypted database directly from memory (`addEarlierShare`). The edited text is never written back to the shared folder. The view has no Copy Text. If the workspace it was saved to is gone, the user has to pick another Inbox of the same account.
+- **A widget action** is never applied. The list shows the task's title, what was tapped and when, and whether the task is open or completed now. The task may have changed on another device since, so the user changes it in the app and then clears the list.
+- **Discard…** deletes exactly the entries that were shown, after a question. It changes no task.
+- **Sign-out** counts them like before.
+
+Right before a write the app checks again that the account is open and unlocked, that it hasn't signed out, and that the file still holds the entry that was shown. Anything that fails leaves the entry where it is. The task keeps the ID from the share sheet. An entry the account took in before is recognised by the ledger, the task or the command, and then only its file goes. A deleted task stays deleted. An account that has never synced on this device can't rule out a duplicate, so it adds nothing yet.
+
 ## When something goes wrong
 
 | Case | Result |
@@ -82,7 +95,7 @@ With several servers, the share sheet also offers plain text destinations from `
 
 The app also checks extension saves again under the folder lock. An additional share requires a new question. After confirmation the app retires the account under the same lock, so no later share can land. Its shares, address and key are deleted.
 
-**Switching accounts.** Sealed shares don't block a switch, unlike saves in the plain queue. Only their own account can open them, so they wait for its return.
+**Switching accounts.** Nothing an encrypted account has waiting blocks a switch. Only that account can open its sealed shares, and what was [saved before the encryption](#saved-before-the-encryption) waits for its return too. An ordinary account's saves in the plain queue have to be taken in first.
 
 ## Limits
 
@@ -90,7 +103,7 @@ The app also checks extension saves again under the folder lock. An additional s
 - **No proof of who sealed a share.** Anyone who can write to the App Group folder has the public key and could add an Inbox task. Such a writer could also replace the address with their own and read later shares, until the app writes its own address back. That takes code running as Dayline or one of its extensions, or other write access to the folder. The path can't read, change or complete existing tasks.
 - **One key per sign-in.** It isn't replaced over time. Someone who gets the private key can open shares that are still waiting and any copies of earlier files.
 - **A lost key can't be recovered.** Shares sealed to it stay in the folder and are counted at sign-out. After an unlocked intake, Settings → Account & Server shows how many shares could not be opened or added. The count combines `unopened` and `needsEditing` without showing text or identifiers. Locking or switching accounts clears it. Check the Inbox and share missing tasks again from their source. A device that can't read the key at all may not know the count yet.
-- **Encryption turned on in the web app:** until the next sign-in tells the app, the account counts as an ordinary one here. Plain text saved for it before that stays in the queue and still blocks a switch while the account is open. The app never takes it in, because the account counts as encrypted from then on. Only signing out removes it, after a question that counts it.
+- **Encryption turned on in the web app:** until the next sign-in tells the app, the account counts as an ordinary one here. Plain text saved for it before that stays readable in the App Group folder until the user [adds or discards it](#saved-before-the-encryption) or signs out. The app doesn't seal it afterwards. A file written by a build with another schema version can't be shown. It waits for that build or for sign-out.
 - **Encryption turned off on the server:** shares that are still sealed are not converted. They stay until sign-out.
 - **The app is closed during a switch:** the previous account's address can remain until the next launch. Shares saved then are sealed for that account, and wait for it.
 - **Memory** isn't wiped. The text is in the extension while the sheet is open and in the app during the intake.
@@ -105,9 +118,11 @@ The app also checks extension saves again under the folder lock. An additional s
 | `SealedShareFolderTests` | folder: no readable text, retry, stale address, failed and interrupted writes, damaged files, counting, sign-out, size limit |
 | `ShareModelTests` | sheet: save, retry, account or address changed meanwhile, copy fallback |
 | `SealedShareIntakeTests` | intake: order, lock before and during a pass, duplicates with and without the ledger, failed writes, other accounts, lost key |
+| `EarlierSavesTests`, `EarlierSavesSessionTests` | Saved before the encryption: nothing goes in by itself, adding and discarding, a lock before and during both, a restart, a switch, another server, a missing workspace, changed files, failed writes, entries taken in before. The session tests start with an ordinary account and turn on its encryption. |
+| `SharedContainerEarlierSavesTests` | folder: looking changes no file, only the very entry is discarded |
 | `EncryptedShareInboxTests` | session with real database files: address only after an unlock, restart, server switch, sign-out, Keychain errors. Every file is searched for the shared text. |
 | `SignOutRecountTests` | Confirm a question after more changes, unreadable counts, another save or a switch to another account. |
-| `LiveDeletedShareTests` | Retry after a ledger failure, deletion, a forgotten command or a purge, with the same IDs in another account. |
+| `LiveDeletedShareTests` | Retry after a ledger failure, deletion, a forgotten command or a purge, with the same IDs in another account. Also when the account was encrypted in between and the user adds the old share. |
 | `ShareCaptureTests`, `ShareTargetsTests`, `WidgetWithheldTests` | An open or inactive account turns out to be encrypted while its database hangs or fails, at a launch and during a publication. The same for a single account without a choice, with its list still being published. A stale choice or an open sheet saves nothing, and the other account keeps its list and destinations. |
 | `ShareReviewTests` | Show only the count for a sealed share and clear it when the session closes. |
 | `EncryptionTests`, `CredentialStoreTests` | the size limit against the real encryption in both formats, and the protection of the new Keychain item |
@@ -120,7 +135,8 @@ waiting in that last case. Tests used a substitute for the device Keychain.
 ### Not checked
 
 - The real Keychain, a locked device, the share sheet on iPhone, iPad and Mac, and VoiceOver.
-- The translations of the two new strings, by native speakers.
+- The translations of the new strings, by native speakers.
+- The list of earlier saves in Settings on a device, with VoiceOver and at the largest text size. A signed build has no simple way to leave such an entry behind, because the app takes the queue in at launch.
 
 ## Checking a signed build
 

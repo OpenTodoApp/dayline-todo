@@ -123,11 +123,16 @@ struct LiveDeletedShareTests {
         return (h, share)
     }
 
-    /// The next launch: a new repository on the same database, and a ledger that knows nothing.
-    private func relaunch(_ device: Device, _ h: Harness) async -> ExtensionIntakeReport {
-        let repository = LiveRepository(
+    /// Another repository on the same database. It has not performed any command itself.
+    private func reopened(_ h: Harness) -> LiveRepository {
+        LiveRepository(
             store: h.store, client: h.client, clock: h.clock.clock, calendar: Fixtures.referenceCalendar,
             options: LiveRepository.Options(autoSync: false, jitter: { 0.5 }), dayChanges: .never)
+    }
+
+    /// The next launch: a new repository on the same database, and a ledger that knows nothing.
+    private func relaunch(_ device: Device, _ h: Harness) async -> ExtensionIntakeReport {
+        let repository = reopened(h)
         let report = await device.intake(of: account, into: repository).takeIn()
         await repository.flush()
         return report
@@ -203,4 +208,45 @@ struct LiveDeletedShareTests {
         #expect(try await other.repository.currentTask(share.taskID)?.title == "Read later")
         #expect(try await h.task(share.taskID)?.isDeleted == true)
     }
+
+    #if canImport(CryptoKit)
+    @Test(
+        "Encrypted since: the user adds an old share whose task was deleted, and it stays deleted",
+        arguments: StoreKind.allCases)
+    func deletedBeforeEncryption(kind: StoreKind) async throws {
+        let device = Device(.ordinary)
+        defer { device.cleanUp() }
+        let (h, share) = try await takeInAndDelete(device, kind)
+        // Without one complete sync the account can't rule out a duplicate and adds nothing.
+        await h.repository.refresh()
+        try #require(try await h.store.syncCheckpoint().lastSyncedAt != nil)
+        let deleted = try await h.task(share.taskID)
+        try #require(deleted?.isDeleted == true)
+        let sent = h.server.sentOps.count
+        try await h.store.write { try $0.setSyncMetadata(Data([1]), for: AccountIdentity.encryptionMarker) }
+        let reader = SealedShareReader(accountID: account, isUnlocked: { _ in true }, opener: { _ in { _ in nil } })
+        let repository = reopened(h)
+        func intake() -> ExtensionCommandIntake {
+            ExtensionCommandIntake(
+                container: device.container, accountID: account, repository: repository, ledgerFile: nil,
+                sealedShares: reader, now: { Fixtures.referenceDate })
+        }
+        // The database still knows the command: only the file goes.
+        #expect(await intake().takeIn().alreadyTakenIn == [share.id])
+        #expect(device.container.queuedCommandIDs(for: account) == [])
+
+        // It forgot the command, so the share is offered once more.
+        try device.container.enqueue(share)
+        try await h.store.write { try $0.setSyncMetadata(nil, for: "command_outcomes") }
+        let last = intake()
+        #expect(await last.takeIn() == ExtensionIntakeReport())
+        try #require(await last.earlierSaves?.shares == [share])
+        let draft = SharedTaskDraft(title: "Read later", notes: nil)
+        #expect(await last.addEarlierShare(share, with: draft) == .alreadyAdded)
+        await repository.flush()
+        #expect(try await h.task(share.taskID) == deleted)
+        #expect(h.server.sentOps.count == sent, "Nothing to send")
+        #expect(device.container.queuedCommandIDs(for: account) == [])
+    }
+    #endif
 }
