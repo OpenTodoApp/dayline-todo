@@ -1,7 +1,8 @@
 import re
 import unittest
 from pathlib import Path
-from partition import DRAG, LARGEST_TEXT, PAD_FLOWS, SMALL_IPAD_SKIPS, UNREQUIRED_WIDE, WIDE, load_groups, partition
+from partition import (DRAG, LARGEST_TEXT, PAD_FLOWS, PAD_SUITE, SMALL_IPAD_SKIPS,
+                       UNREQUIRED_WIDE, WIDE, load_groups, partition)
 from apple_plan import REQUIRED_FLOWS, UI_SUITES, selectors, verify
 
 
@@ -191,7 +192,11 @@ class PartitionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, PAD_FLOWS[0]):
                 verify(report, partition(group)[1])
         pad = [dict(nodeType="Test Case", name=case.split("/")[-1] + "()", result="Passed") for case in PAD_FLOWS]
-        suites[0]["children"] += pad
+        links = [case for case, flow in zip(pad, PAD_FLOWS) if flow.startswith(PAD_SUITE + "/")]
+        source = Path("Tests", PAD_SUITE + ".swift").read_text()
+        self.assertEqual({case["name"][:-2] for case in links}, set(re.findall(r"func (test\w+)\(", source)))
+        suites[0]["children"] += [case for case in pad if case not in links]
+        suites.append(dict(name=PAD_SUITE.split("/")[1], children=links))
         for group in ("ipad", "small-ipad"):
             self.assertEqual(verify(report, partition(group)[1]), len(cases) + len(pad))
         # The iPad mini leaves out only iPad flows it can't show, each named with its reason,
@@ -199,9 +204,10 @@ class PartitionTests(unittest.TestCase):
         self.assertTrue(SMALL_IPAD_SKIPS)
         self.assertLessEqual(set(SMALL_IPAD_SKIPS), set(PAD_FLOWS))
         self.assertTrue(all(reason.strip() for reason in SMALL_IPAD_SKIPS.values()))
-        self.assertEqual(partition("ipad")[0], partition("wide")[0])
+        tablet = partition("wide")[0] + ["-only-testing:" + PAD_SUITE]
+        self.assertEqual(partition("ipad")[0], tablet)
         self.assertEqual(
-            partition("small-ipad")[0], partition("wide")[0] + ["-skip-testing:" + case for case in SMALL_IPAD_SKIPS])
+            partition("small-ipad")[0], tablet + ["-skip-testing:" + case for case in SMALL_IPAD_SKIPS])
         for case in pad:
             if WIDE + case["name"][:-2] in SMALL_IPAD_SKIPS:
                 case["result"] = "Skipped"

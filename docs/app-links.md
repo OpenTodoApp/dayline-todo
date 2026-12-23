@@ -58,7 +58,9 @@ An end-to-end encrypted account sends the entire JSON string as encrypted conten
 
 ## Tests
 
-`AppLinksTests`, `TaskOriginTests`, `NotesMarkdownTests`, `CommentLinkTests`, `LiveAppLinksTests`, `AppLinksModelTests`, `WorkspaceSwitcherTests`, and `SettingsTests` on iPhone. Upstream's shared cases are not copied here. `AppLinksTests` runs them from a local copy:
+The UI tests cover iPhone (`SettingsTests`), iPad Pro and mini (`PadAppLinkUITests`) and Mac (`MacAppLinkUITests`). They check the whole address, including the query and fragment, then turn on **Don't ask again** and cancel. Opening the link a second time must still ask. These tests never launch an external app.
+
+The package suites include `AppLinksTests`, `TaskOriginTests`, `NotesMarkdownTests`, `CommentLinkTests`, `LiveAppLinksTests`, `AppLinksModelTests` and `WorkspaceSwitcherTests`. `AppLinksTests` reads upstream's shared examples from a local copy.
 
 ```sh
 DAYLINE_APP_LINK_VECTORS=/path/to/app_links.vectors.json swift test --filter AppLinksTests
