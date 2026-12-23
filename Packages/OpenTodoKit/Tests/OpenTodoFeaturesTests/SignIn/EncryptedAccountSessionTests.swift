@@ -699,6 +699,181 @@ struct EncryptedAccountSessionTests {
         }
     }
 
+    // MARK: - Shared edits approved before a server restore
+
+    private struct SentExchange {
+        let cursor: Int
+        let ops: [[String: Any]]
+    }
+
+    /// Every exchange so far, in order. None of them may name one of `texts` in plaintext.
+    private func sentExchanges(withholding texts: String...) throws -> [SentExchange] {
+        var sent: [SentExchange] = []
+        for request in wire.requests(to: Self.sync) {
+            let body = try #require(request.body)
+            let text = String(decoding: body, as: UTF8.self)
+            for secret in texts { #expect(!text.contains(secret)) }
+            let json = try #require(JSONSerialization.jsonObject(with: body) as? [String: Any])
+            let cursor = try #require(json["cursor"] as? Int)
+            let ops = try #require(json["ops"] as? [[String: Any]])
+            sent.append(SentExchange(cursor: cursor, ops: ops))
+        }
+        return sent
+    }
+
+    /// An empty page of the restored server. Without `owner` it lists no memberships.
+    private func restoredPage(applied: Int = 0, cursor: Int, owner: String?) -> ScriptedTransport.Handler {
+        let listed = owner.map { #","memberships":[{"projectId":"s","role":"editor","ownerId":"\#($0)"}]"# } ?? ""
+        return Answer.json(
+            200,
+            #"{"applied":\#(applied),"cursor":\#(cursor),"serverTime":100,"ops":[],"generation":"new"\#(listed)}"#)
+    }
+
+    /// Queues `text` as an approved edit of the shared task `t1`, whose confirmed title is
+    /// "Shared" and note "Agreed", and behind it a private edit of `p1`. Returns the shared one.
+    private func queueApprovedEdit(
+        of field: TaskField, _ text: String, personal title: String, in database: SQLiteLocalStore,
+        account: SharedIntentAccount
+    ) async throws -> PendingOp {
+        try await database.write { tx -> PendingOp in
+            try tx.setSyncCheckpoint(SyncCheckpoint(deviceID: "d", cursor: 9, generation: "original"))
+            try tx.setSyncMetadata(Data("u".utf8), for: "account_user_id")
+            try tx.setSyncMetadata(JSONCoding.encode(["s"]), for: "shared_projects")
+            let membership = ProjectMembership(projectID: "s", role: .editor, ownerID: "creator")
+            try tx.setSyncMetadata(JSONCoding.encode([membership]), for: "memberships")
+            try tx.upsertTask(
+                TaskItem(
+                    id: "t1", title: field == .title ? text : "Shared", notes: field == .description ? text : "Agreed",
+                    projectID: "s", createdAt: Date(timeIntervalSince1970: 1)))
+            let confirmed: [(task: TaskID, field: String, value: JSONValue)] = [
+                ("t1", "project_id", .string("s")), ("t1", "title", .string("Shared")),
+                ("t1", "description", .string("Agreed")), ("t1", "created_at", .number(1_000)),
+                ("p1", "project_id", .null),
+            ]
+            for entry in confirmed {
+                try tx.writeFieldRegister(
+                    FieldRegister(
+                        entity: .task(entry.task), field: entry.field, value: JSONCoding.encode(entry.value),
+                        ts: 1, device: "remote"))
+            }
+            let date = Date()
+            let edits = try tx.enqueue(
+                [LocalOp(entity: .task("t1"), field: field.rawValue, value: JSONCoding.encode(text))],
+                commandID: "shared-edit", now: date)
+            try SharedIntentLedger.record(edits.map(\.id), in: "s", origin: .shared, account: account, at: date, tx: tx)
+            _ = try tx.enqueue(
+                [LocalOp(entity: .task("p1"), field: "title", value: JSONCoding.encode(title))],
+                commandID: "private-edit", now: date)
+            return try #require(edits.first)
+        }
+    }
+
+    /// The edit waits exactly as the user wrote it, alone on its task, and all that is left of
+    /// its approval is a revoked record.
+    private func expectWaitingUnapproved(
+        _ edit: PendingOp, in database: SQLiteLocalStore, account: SharedIntentAccount
+    ) async throws {
+        let queued = try await database.pendingOps(.all, limit: nil).filter { $0.entity == edit.entity }
+        try #require(queued.map(\.id) == [edit.id])
+        #expect(queued[0].register == edit.register)
+        #expect(queued[0].commandID == edit.commandID)
+        #expect(queued[0].status == .pending)
+        let field = try #require(TaskField(rawValue: edit.field))
+        let row = try #require(try await database.task("t1"))
+        #expect(field.value(of: row) == edit.value)
+        let intents = try await database.read { try SharedIntentLedger.intents(for: account, in: $0) }
+        try #require(intents.map(\.opID) == [edit.id.rawValue])
+        #expect(intents[0].revokedAt != nil)
+    }
+
+    @Test(
+        "A server restore revokes the approval of a shared edit, which only an explicit discard then removes",
+        arguments: [TaskField.title, .description])
+    func restoredApproval(_ field: TaskField) async throws {
+        let database = try SQLiteLocalStore.inMemory()
+        let (repository, session) = try openSession(database)
+        let text = "Approved before the restore"
+        let personal = "Private dentist visit"
+        let edit = try await queueApprovedEdit(
+            of: field, text, personal: personal, in: database, account: session.intentAccount)
+        let transport = try #require(session.unlocking)
+        try await transport.unlock(recovery)
+        // The project, its owner and the role are the ones the edit was approved for.
+        wire.on(
+            Self.sync, restoredPage(cursor: 1, owner: "creator"), restoredPage(cursor: 2, owner: "creator"))
+
+        // The answer naming the new generation offers nothing yet: the same run pulls again,
+        // from zero. A retry pulls once more, and neither stands in for the lost approval.
+        var offers: [UUID] = []
+        for cursors in [[9, 0], [9, 0, 2]] {
+            let report = await repository.syncEngine.sync()
+            #expect(report.outcome == .transferPaused)
+            #expect(report.opsSent == 0)
+            let sent = try sentExchanges(withholding: text, personal)
+            #expect(sent.map(\.cursor) == cursors)
+            #expect(sent.allSatisfy { $0.ops.isEmpty })
+            try await expectWaitingUnapproved(edit, in: database, account: session.intentAccount)
+            let offer = try #require(session.reviewableEdit)
+            #expect(offer.proposal.isRevokedShared)
+            #expect(offer.proposal.isTitle == (field == .title))
+            #expect(offer.proposal.taskID == "t1")
+            offers.append(offer.id)
+        }
+
+        let superseded = try await transport.discardBlockedEdit(offers[0])
+        #expect(!superseded)
+        try await expectWaitingUnapproved(edit, in: database, account: session.intentAccount)
+        try #require(try await transport.discardBlockedEdit(offers[1]))
+        #expect(session.reviewableEdit == nil)
+        let row = try #require(try await database.task("t1"))
+        #expect(row.title == "Shared")
+        #expect(row.notes == "Agreed")
+        #expect(try await database.read { try $0.syncMetadata(SharedIntentLedger.key) } == nil)
+        let left = try await database.pendingOps(.all, limit: nil)
+        #expect(left.allSatisfy { $0.entity == .task("p1") })
+        #expect(left.contains { $0.commandID == "private-edit" })
+        #expect(wire.requests(to: Self.sync).count == 3, "Discarding sends nothing")
+
+        // The private edit and the register the restore queued again, both held back until now.
+        wire.on(Self.sync, restoredPage(applied: 2, cursor: 3, owner: "creator"))
+        let resumed = await repository.syncEngine.sync()
+        #expect(resumed.outcome == .completed)
+        #expect(resumed.opsSent == 2)
+        #expect(session.currentStatus == .unlocked)
+        #expect(try await database.pendingOps(.all, limit: nil).isEmpty)
+        let sent = try sentExchanges(withholding: text, personal)
+        try #require(sent.count == 4)
+        #expect(sent[3].ops.allSatisfy { $0["entityId"] as? String == "p1" })
+        let sealed = try #require(sent[3].ops.first { $0["field"] as? String == "title" })
+        #expect((sealed["value"] as? String)?.hasPrefix("enc:v1:") == true)
+        #expect(try await database.task("t1") == row)
+    }
+
+    @Test(
+        "After a server restore no discard is offered unless a new answer lists the project with the same owner",
+        arguments: ["unlisted", "transferred"])
+    func restoredWithoutEvidence(_ scenario: String) async throws {
+        let database = try SQLiteLocalStore.inMemory()
+        let (repository, session) = try openSession(database)
+        let text = "Approved before the restore"
+        let personal = "Private dentist visit"
+        let edit = try await queueApprovedEdit(
+            of: .title, text, personal: personal, in: database, account: session.intentAccount)
+        try await #require(session.unlocking).unlock(recovery)
+        // The restoring answer still agrees with the approval; only the one after it does not.
+        wire.on(
+            Self.sync, restoredPage(cursor: 1, owner: "creator"),
+            restoredPage(cursor: 2, owner: scenario == "transferred" ? "successor" : nil))
+        let report = await repository.syncEngine.sync()
+        #expect(report.outcome != .completed)
+        #expect(report.opsSent == 0)
+        #expect(session.reviewableEdit == nil)
+        let sent = try sentExchanges(withholding: text, personal)
+        #expect(sent.map(\.cursor) == [9, 0])
+        #expect(sent.allSatisfy { $0.ops.isEmpty })
+        try await expectWaitingUnapproved(edit, in: database, account: session.intentAccount)
+    }
+
     // MARK: - No fallback to plaintext
 
     @Test("The account screen stays covered until a verified session can show content")
