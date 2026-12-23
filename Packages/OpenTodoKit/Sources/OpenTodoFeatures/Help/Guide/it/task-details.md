@@ -8,7 +8,7 @@ Apri un’attività per vedere tutto ciò che la riguarda. Le modifiche vengono 
 
 Sotto le note vedi ciò che è già impostato. Seleziona il segno più per aggiungere altro: una data, **Scadenza**, **Ripeti**, **Priorità**, **Etichette**, un luogo in **Dove** o un **Promemoria**. Nei progetti condivisi puoi anche assegnare una persona.
 
-Se il tuo account usa la crittografia end-to-end, puoi aggiungere tutto questo alle attività personali, ma i promemoria in un luogo non scattano. Nei progetti condivisi non puoi impostare una ripetizione né usare **Aggiungi alla nota…**, e Dayline chiede conferma prima di condividere una modifica. Consulta [Lavora nei progetti condivisi](shared-projects.md).
+Se il tuo account usa la crittografia end-to-end, puoi aggiungere tutto questo alle attività personali, ma i promemoria in un luogo non scattano. Nei progetti condivisi non puoi usare **Aggiungi alla nota…**, e Dayline chiede conferma prima di condividere una modifica. Consulta [Lavora nei progetti condivisi](shared-projects.md).
 
 ## Scrivi note
 

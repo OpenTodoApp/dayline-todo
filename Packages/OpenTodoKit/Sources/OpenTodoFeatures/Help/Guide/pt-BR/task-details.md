@@ -8,7 +8,7 @@ Abra uma tarefa para ver tudo sobre ela. As alterações são salvas enquanto vo
 
 Abaixo das notas, você vê o que já está definido. Selecione o sinal de mais para adicionar mais: uma data, **Prazo**, **Repetir**, **Prioridade**, **Etiquetas**, um local em **Onde** ou um **Lembrete**. Em projetos compartilhados, você também pode atribuir uma pessoa.
 
-Se a sua conta usa criptografia de ponta a ponta, você pode adicionar tudo isso às tarefas pessoais, mas os lembretes em um local não disparam. Em projetos compartilhados, você não pode definir uma repetição nem usar **Adicionar à Nota…**, e o Dayline pergunta antes de compartilhar uma alteração. Veja [Trabalhar em projetos compartilhados](shared-projects.md).
+Se a sua conta usa criptografia de ponta a ponta, você pode adicionar tudo isso às tarefas pessoais, mas os lembretes em um local não disparam. Em projetos compartilhados, você não pode usar **Adicionar à Nota…**, e o Dayline pergunta antes de compartilhar uma alteração. Veja [Trabalhar em projetos compartilhados](shared-projects.md).
 
 ## Escreva notas
 

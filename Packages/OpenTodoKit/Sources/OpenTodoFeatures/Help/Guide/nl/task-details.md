@@ -8,7 +8,7 @@ Open een taak om er alles over te zien. Wijzigingen worden bewaard terwijl je ze
 
 Onder de notities zie je wat al is ingesteld. Selecteer het plusteken om meer toe te voegen: een datum, **Deadline**, **Herhaal**, **Prioriteit**, **Labels**, een locatie onder **Waar** of een **Herinnering**. In gedeelde projecten kun je ook iemand toewijzen.
 
-Gebruikt je account end-to-end-versleuteling, dan kun je dit allemaal aan persoonlijke taken toevoegen, maar herinneringen op een locatie gaan niet af. In gedeelde projecten kun je geen herhaling instellen en **Voeg toe aan notitie…** niet gebruiken, en Dayline vraagt het voordat het een wijziging deelt. Zie [Werken in gedeelde projecten](shared-projects.md).
+Gebruikt je account end-to-end-versleuteling, dan kun je dit allemaal aan persoonlijke taken toevoegen, maar herinneringen op een locatie gaan niet af. In gedeelde projecten kun je **Voeg toe aan notitie…** niet gebruiken, en Dayline vraagt het voordat het een wijziging deelt. Zie [Werken in gedeelde projecten](shared-projects.md).
 
 ## Schrijf notities
 

@@ -8,7 +8,7 @@ Abre una tarea para ver todo lo que tiene. Los cambios se guardan a medida que l
 
 Debajo de las notas ves lo que ya está configurado. Selecciona el signo más para añadir más: una fecha, **Fecha límite**, **Repetir**, **Prioridad**, **Etiquetas**, un lugar en **Dónde** o un **Recordatorio**. En los proyectos compartidos también puedes asignar a una persona.
 
-Si tu cuenta usa cifrado de extremo a extremo, puedes añadir todo esto a tus tareas personales, pero los recordatorios en un lugar no se activan. En los proyectos compartidos no puedes definir una repetición ni usar **Añadir a la nota…**, y Dayline pregunta antes de compartir un cambio. Consulta [Trabaja en proyectos compartidos](shared-projects.md).
+Si tu cuenta usa cifrado de extremo a extremo, puedes añadir todo esto a tus tareas personales, pero los recordatorios en un lugar no se activan. En los proyectos compartidos no puedes usar **Añadir a la nota…**, y Dayline pregunta antes de compartir un cambio. Consulta [Trabaja en proyectos compartidos](shared-projects.md).
 
 ## Escribe notas
 
