@@ -84,6 +84,7 @@ public actor FixtureRepository: Repository {
         case ownAvatarVersion(AsyncStream<Int?>.Continuation)
         case assigned(AsyncStream<[TaskItem]>.Continuation)
         case showsOthersTasks(AsyncStream<Bool>.Continuation)
+        case appLinks(AsyncStream<AppLinkSettings>.Continuation)
         case dayOrder(AsyncStream<DayOrderSettings>.Continuation)
         case purgedUnsentChanges(AsyncStream<Int>.Continuation)
         case restoreAccessNotice(AsyncStream<RestoreAccessNotice?>.Continuation)
@@ -162,6 +163,9 @@ public actor FixtureRepository: Repository {
     /// The account's `user_prefs.today_assignees` is `"all"` (``setShowsOthersTasks(_:)``,
     /// issue #159).
     private var accountShowsOthersTasks = false
+    /// The account's list of apps whose links may open, and this device's choices about it
+    /// (``setAppLinks(_:)``, issue #120).
+    private var accountAppLinks = AppLinkSettings.none
 
     /// The account's `user_prefs.maps` is not `"off"` (``setShowsMaps(_:)``).
     private var accountShowsMaps = true
@@ -409,6 +413,25 @@ public actor FixtureRepository: Repository {
     public func setShowsOthersTasks(_ shows: Bool) async throws {
         accountShowsOthersTasks = shows
         notify()
+    }
+
+    /// Sets which links to other apps may open, as if another device had (issue #120).
+    /// Nothing is allowed until then.
+    public func setAppLinks(_ settings: AppLinkSettings) {
+        accountAppLinks = settings
+        notify()
+    }
+
+    public func changeAppLinks(_ change: AppLinkChange) async throws {
+        let next = accountAppLinks.applying(change)
+        switch change {
+        case .allow, .remove:
+            guard accountAppLinks.isEditable else { throw StructureError.notAllowed }
+            if case let .allow(entry) = change, !next.entries.contains(entry) { throw AppLinkEntryProblem.full }
+        case .stopAsking, .askAgain, .forgetRemoved:
+            break
+        }
+        setAppLinks(next)
     }
 
     /// Sets the account's maps switch (`user_prefs.maps` is not `"off"`) as if another
@@ -1161,6 +1184,11 @@ public actor FixtureRepository: Repository {
         observe { .showsOthersTasks($0) }.mapDistinct { $0 }
     }
 
+    /// The value of ``setAppLinks(_:)``, without repeats.
+    public nonisolated func appLinks() -> AsyncStream<AppLinkSettings> {
+        observe { .appLinks($0) }.mapDistinct { $0 }
+    }
+
     /// The value of ``setShowsMaps(_:)`` (`true` until set), without repeats.
     public nonisolated func showsMaps() -> AsyncStream<Bool> {
         observe { .showsMaps($0) }.mapDistinct { $0 }
@@ -1638,6 +1666,7 @@ public actor FixtureRepository: Repository {
             result = c.yield(version).isLive
         case let .assigned(c): result = c.yield(assignedSnapshot()).isLive
         case let .showsOthersTasks(c): result = c.yield(accountShowsOthersTasks).isLive
+        case let .appLinks(c): result = c.yield(accountAppLinks).isLive
         case let .dayOrder(c): result = c.yield(accountDayOrder).isLive
         case let .purgedUnsentChanges(c): result = c.yield(purgedUnsentCount).isLive
         case let .restoreAccessNotice(c): result = c.yield(restoreAccess).isLive

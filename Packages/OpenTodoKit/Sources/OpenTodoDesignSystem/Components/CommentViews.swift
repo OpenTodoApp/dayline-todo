@@ -18,6 +18,10 @@ import SwiftUI
 /// VoiceOver reads the row as one element, the Markdown as plain text. Each link in the
 /// text is a named action of the row ("Open Link: the docs", audit H-12), so links stay
 /// reachable although the text is not an element of its own.
+///
+/// A comment can come from anyone who shares the project, so its links follow the rules of
+/// notes (issue #120): web and mail addresses open, a link to another app only when the
+/// account's list allows it and through ``AppLinkActions``, and any other link is text.
 public struct CommentRow<Avatar: View>: View {
     private let comment: TaskComment
     private let isReply: Bool
@@ -31,6 +35,7 @@ public struct CommentRow<Avatar: View>: View {
     @Environment(\.locale) private var locale
     @Environment(\.calendar) private var calendar
     @Environment(\.openURL) private var openURL
+    @Environment(\.appLinks) private var appLinks
 
     /// - Parameters:
     ///   - comment: The comment.
@@ -62,7 +67,9 @@ public struct CommentRow<Avatar: View>: View {
             comment, isReply: isReply, accountID: accountID, memberName: memberName, memberRole: memberRole, now: now,
             calendar: calendar, locale: locale)
         // Parsed once: shown, read and searched for links.
-        let markdown = presentation.isPlaceholder ? nil : CommentMarkdown.text(presentation.body)
+        let markdown =
+            presentation.isPlaceholder
+            ? nil : CommentMarkdown.text(presentation.body, appLinks: appLinks.settings)
         VStack(alignment: .leading, spacing: 4) {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -78,6 +85,7 @@ public struct CommentRow<Avatar: View>: View {
             if let markdown {
                 Text(markdown)
                     .textSelection(.enabled)
+                    .environment(\.openURL, appLinks.openURLAction)
             } else {
                 Text(verbatim: presentation.body)
                     .italic()
@@ -105,9 +113,18 @@ public struct CommentRow<Avatar: View>: View {
         .accessibilityActions {
             if let markdown {
                 ForEach(CommentMarkdown.links(in: markdown)) { link in
-                    Button(link.actionName(locale: locale)) { openURL(link.url) }
+                    Button(link.actionName(locale: locale)) { open(link.url) }
                 }
             }
+        }
+    }
+
+    /// What activating the link in the text does.
+    private func open(_ url: URL) {
+        switch appLinks.target(of: url) {
+        case let .system(url): openURL(url)
+        case let .app(link): appLinks.open(link)
+        case .nothing: break
         }
     }
 
@@ -151,7 +168,24 @@ public struct CommentRow<Avatar: View>: View {
 enum CommentMarkdown {
     /// Inline Markdown (emphasis, code, links); the text as typed when it does not parse.
     /// Block syntax (lists, headings) stays as written, with its line breaks.
-    static func text(_ body: String) -> AttributedString {
+    ///
+    /// Only web and mail links and links to apps that `appLinks` allows stay links. The
+    /// parser makes a link of every address, whatever its scheme, and would hand it to the
+    /// system as it is.
+    static func text(_ body: String, appLinks: AppLinkSettings = .none) -> AttributedString {
+        var text = parsed(body)
+        // The links to apps as notes read them: only "[text](address)", and judged by the
+        // address as written. The parser has percent-encoded hidden characters by now.
+        lazy var written = Set(NotesMarkdown.inlines(body).compactMap(\.appLink))
+        for (link, range) in text.runs[\.link] {
+            guard let link, NotesMarkdown.linkURL(link.absoluteString) == nil else { continue }
+            let app = AppLink(link.absoluteString).flatMap { written.contains($0) && appLinks.allows($0) ? $0 : nil }
+            text[range].link = app?.inAppURL
+        }
+        return text
+    }
+
+    private static func parsed(_ body: String) -> AttributedString {
         let options = AttributedString.MarkdownParsingOptions(
             interpretedSyntax: .inlineOnlyPreservingWhitespace, failurePolicy: .returnPartiallyParsedIfPossible)
         return (try? AttributedString(markdown: body, options: options)) ?? AttributedString(body)
@@ -175,7 +209,8 @@ enum CommentMarkdown {
             guard let url else { return nil }
             let words = String(text.characters[range]).trimmingCharacters(in: .whitespacesAndNewlines)
             let offset = text.characters.distance(from: text.startIndex, to: range.lowerBound)
-            return CommentLink(id: offset, text: words.isEmpty ? url.absoluteString : words, url: url)
+            let address = AppLink(inAppURL: url)?.address ?? url.absoluteString
+            return CommentLink(id: offset, text: words.isEmpty ? address : words, url: url)
         }
     }
 }

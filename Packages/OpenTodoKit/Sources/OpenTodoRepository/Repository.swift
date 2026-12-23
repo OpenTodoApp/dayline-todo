@@ -308,6 +308,22 @@ public protocol Repository: Sendable {
     /// nothing (a repository without the account's settings).
     /// - Throws: ``AppError`` when the change cannot be stored locally.
     func setShowsOthersTasks(_ shows: Bool) async throws
+    /// Which links to other apps may open (issue #120, docs/app-links.md): the account's
+    /// synced `user_prefs.app_link_schemes`, empty until the person allows an app, with this
+    /// device's choices about asking first. Yields the current value right away and again
+    /// whenever it changes, without repeats. Anything that cannot be read allows nothing.
+    /// The default implementation yields ``AppLinkSettings/none`` once.
+    func appLinks() -> AsyncStream<AppLinkSettings>
+    /// The same once, as it is now. Decides whether a link opens, so that a change that has
+    /// not reached the screen yet counts already.
+    func currentAppLinks() async throws -> AppLinkSettings
+    /// Changes the list or this device's choices about it. The list syncs like
+    /// ``setShowsOthersTasks(_:)``; the choices stay on this device. The default
+    /// implementation does nothing (a repository without the account's settings).
+    /// - Throws: ``StructureError/notAllowed`` when the account's list cannot be changed here
+    ///   (``AppLinkSettings/isEditable``), ``AppLinkEntryProblem/full`` for one entry too
+    ///   many, ``AppError`` when the change cannot be stored locally.
+    func changeAppLinks(_ change: AppLinkChange) async throws
     /// Tasks (open and completed, never deleted) whose title or notes contain `text`,
     /// ignoring case and diacritics. Open tasks first. Empty for blank `text`.
     /// The server has no search endpoint; search always runs over the local copy
@@ -685,6 +701,21 @@ extension Repository {
 
     /// Nothing to write: for a repository without the account's synced switch.
     public func setShowsOthersTasks(_ shows: Bool) async throws {}
+
+    /// No app allowed, once: for a repository without the account's synced list.
+    public func appLinks() -> AsyncStream<AppLinkSettings> {
+        AsyncStream { continuation in
+            continuation.yield(.none)
+            continuation.finish()
+        }
+    }
+
+    public func currentAppLinks() async throws -> AppLinkSettings {
+        try await Self.first(of: appLinks()) ?? AppLinkSettings.none
+    }
+
+    /// Nothing to write: for a repository without the account's synced list.
+    public func changeAppLinks(_ change: AppLinkChange) async throws {}
 
     /// The current ``showsOthersTasks()``, once.
     public func currentShowsOthersTasks() async -> Bool {

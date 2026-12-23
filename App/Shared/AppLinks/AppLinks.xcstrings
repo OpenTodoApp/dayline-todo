@@ -1,0 +1,448 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ added" : {
+      "comment" : "VoiceOver announcement after an app was added to the list in Settings. The placeholder is its scheme, such as zotero.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ hinzugefügt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ added"
+          }
+        }
+      }
+    },
+    "%@ removed" : {
+      "comment" : "VoiceOver announcement after an app was removed from the list in Settings. The placeholder is its scheme, such as zotero.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ entfernt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ removed"
+          }
+        }
+      }
+    },
+    "Add" : {
+      "comment" : "Button beside the field for an app's scheme in Settings.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hinzufügen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add"
+          }
+        }
+      }
+    },
+    "App scheme, such as zotero" : {
+      "comment" : "Prompt and label of the field in Settings that takes the scheme of an app, the part of its links before the colon. Keep zotero.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schema der App, z. B. zotero"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App scheme, such as zotero"
+          }
+        }
+      }
+    },
+    "Ask before opening %@ links on this device" : {
+      "comment" : "What VoiceOver reads for the switch \"Ask before opening on this device\". The placeholder is the app's scheme, such as zotero.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf diesem Gerät vor dem Öffnen von %@-Links fragen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask before opening %@ links on this device"
+          }
+        }
+      }
+    },
+    "Ask before opening on this device" : {
+      "comment" : "Switch under an app's scheme in Settings: whether its links open only after a confirmation.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf diesem Gerät vor dem Öffnen fragen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask before opening on this device"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "comment" : "Closes the confirmation without opening the link.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbrechen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
+    },
+    "Check the address before you open it. Someone else may have written this link." : {
+      "comment" : "Under \"Open in Another App?\" in the confirmation.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfe die Adresse, bevor du sie öffnest. Jemand anderes könnte diesen Link geschrieben haben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the address before you open it. Someone else may have written this link."
+          }
+        }
+      }
+    },
+    "Don’t ask again for %@ links on this device" : {
+      "comment" : "Switch in the confirmation. The placeholder is the app's scheme, such as zotero.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei %@-Links auf diesem Gerät nicht mehr fragen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don’t ask again for %@ links on this device"
+          }
+        }
+      }
+    },
+    "Enter the app’s scheme, such as zotero or obsidian:open." : {
+      "comment" : "Shown when what was typed in Settings is not a scheme. Keep zotero and obsidian:open.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib das Schema der App ein, z. B. zotero oder obsidian:open."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the app’s scheme, such as zotero or obsidian:open."
+          }
+        }
+      }
+    },
+    "Full address" : {
+      "comment" : "Header above the link's address in the confirmation.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vollständige Adresse"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full address"
+          }
+        }
+      }
+    },
+    "Links in notes, comments and task origins can open the apps you list here, after you confirm. Other links stay text. The list syncs with your account. Whether to ask is set on each device." : {
+      "comment" : "Footer of \"Links to Other Apps\" in Settings, Privacy. Web and mail links are not affected.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Links in Notizen, Kommentaren und der Herkunft einer Aufgabe können die Apps öffnen, die du hier einträgst, nachdem du zugestimmt hast. Andere Links bleiben Text. Die Liste wird mit deinem Konto synchronisiert. Ob gefragt wird, legst du auf jedem Gerät fest."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Links in notes, comments and task origins can open the apps you list here, after you confirm. Other links stay text. The list syncs with your account. Whether to ask is set on each device."
+          }
+        }
+      }
+    },
+    "Links to Other Apps" : {
+      "comment" : "Header of the list in Settings, Privacy.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Links zu anderen Apps"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Links to Other Apps"
+          }
+        }
+      }
+    },
+    "No app on this device opened it. The app may not be installed." : {
+      "comment" : "Message of the alert \"The Link Couldn’t Be Opened\".",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine App auf diesem Gerät hat ihn geöffnet. Vielleicht ist die App nicht installiert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No app on this device opened it. The app may not be installed."
+          }
+        }
+      }
+    },
+    "OK" : {
+      "comment" : "Closes the alert \"The Link Couldn’t Be Opened\".",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "Open" : {
+      "comment" : "Opens the link in the other app.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        }
+      }
+    },
+    "Open in Another App?" : {
+      "comment" : "Heading of the confirmation before a link opens another app.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In einer anderen App öffnen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in Another App?"
+          }
+        }
+      }
+    },
+    "Opens in another app" : {
+      "comment" : "VoiceOver hint of a task's origin that leads to another app.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet sich in einer anderen App"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens in another app"
+          }
+        }
+      }
+    },
+    "Remove %@" : {
+      "comment" : "Button that takes an app off the list in Settings. The placeholder is its scheme, such as zotero.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ entfernen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %@"
+          }
+        }
+      }
+    },
+    "The Link Couldn’t Be Opened" : {
+      "comment" : "Title of an alert.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Link konnte nicht geöffnet werden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Link Couldn’t Be Opened"
+          }
+        }
+      }
+    },
+    "The change could not be saved. Try again." : {
+      "comment" : "Shown in Settings when a change to the list could not be stored on this device.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Änderung konnte nicht gesichert werden. Versuche es erneut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The change could not be saved. Try again."
+          }
+        }
+      }
+    },
+    "The list holds at most %lld apps." : {
+      "comment" : "Shown when another app cannot be added in Settings. The number is always 20.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Liste fasst höchstens %lld Apps."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The list holds at most %lld apps."
+          }
+        }
+      }
+    },
+    "This app is already on the list." : {
+      "comment" : "Shown when what was typed in Settings is on the list.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese App steht schon auf der Liste."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This app is already on the list."
+          }
+        }
+      }
+    },
+    "This app is not on your list. You can add it in Settings under Privacy." : {
+      "comment" : "Message of the alert \"The Link Couldn’t Be Opened\" when the app was taken off the list in the meantime.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese App steht nicht auf deiner Liste. Du kannst sie in den Einstellungen unter „Datenschutz“ hinzufügen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This app is not on your list. You can add it in Settings under Privacy."
+          }
+        }
+      }
+    },
+    "This kind of link can never open." : {
+      "comment" : "Shown when what was typed in Settings is a scheme that is always refused, such as javascript or file.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Links dieser Art lassen sich nie öffnen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This kind of link can never open."
+          }
+        }
+      }
+    },
+    "You can change this in Settings under Privacy." : {
+      "comment" : "Under \"Don’t ask again\" in the confirmation.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst das in den Einstellungen unter „Datenschutz“ ändern."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can change this in Settings under Privacy."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

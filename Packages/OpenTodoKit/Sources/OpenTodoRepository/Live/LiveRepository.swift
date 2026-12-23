@@ -206,7 +206,7 @@ public actor LiveRepository: Repository {
     /// The outbox counts of every ``status()`` observer: one query per change, not one each
     /// (issue #61). Only for readers of the counts. Equal counts are not sent again here, so
     /// what takes the outbox as a signal to read something else
-    /// (``observeSyncedValue(default:_:)``) follows its commits instead.
+    /// (``observeSyncedValue(default:also:_:)``) follows its commits instead.
     private nonisolated let outboxFeed = SharedObservation<AccountList, OutboxSummary>()
     /// The account's `user_prefs.day_start`, applied to Today, Upcoming and the counts.
     private let dayStart: AccountDayStart
@@ -279,6 +279,9 @@ public actor LiveRepository: Repository {
     /// dismissed warning to ``restoreAccessNotice()`` (issue #81) and a discarded refusal to
     /// ``refusedStructureChanges()`` (issue #26).
     private let noticeDismissals = ChangeSignal()
+    /// Signals a choice about links to other apps to ``appLinks()`` (issue #120): kept in
+    /// `sync_meta`, which no store observation reports.
+    nonisolated let appLinkChoices = ChangeSignal()
 
     /// - Parameters:
     ///   - store: the local working copy and outbox (``SQLiteLocalStore`` in the app).
@@ -625,8 +628,8 @@ public actor LiveRepository: Repository {
         observeSyncedValue(default: false, read)
     }
 
-    /// What `read` returns now, after every change of the outbox and after every change of the
-    /// sync engine's activity, without repeats.
+    /// What `read` returns now, after every change of the outbox, after every change of the
+    /// sync engine's activity and after every element of `signals`, without repeats.
     ///
     /// SQLite signals the commits that change an op or store an exchange, without counting the
     /// outbox for it (``SQLiteLocalStore/outboxChanges()``, issue #61). Any other store sends
@@ -637,7 +640,8 @@ public actor LiveRepository: Repository {
     /// sends `unreadable` when there is none, and reads again after a growing delay
     /// (``readRetryDelay(afterFailures:)``) or at the next change.
     nonisolated func observeSyncedValue<Value: Equatable & Sendable>(
-        default unreadable: Value? = nil, _ read: @escaping @Sendable (any LocalStore) async throws -> Value
+        default unreadable: Value? = nil, also signals: AsyncStream<Void>? = nil,
+        _ read: @escaping @Sendable (any LocalStore) async throws -> Value
     ) -> AsyncStream<Value> {
         let store = store
         // Both are followed before the first read, which the current activity starts.
@@ -650,6 +654,9 @@ public actor LiveRepository: Repository {
             let feeders = Task {
                 await withDiscardingTaskGroup { group in
                     group.addTask { for await _ in activity { change.yield() } }
+                    if let signals {
+                        group.addTask { for await _ in signals { change.yield() } }
+                    }
                     group.addTask {
                         if let commits {
                             for await _ in commits { change.yield() }
@@ -693,7 +700,7 @@ public actor LiveRepository: Repository {
         return stream
     }
 
-    /// The wait before ``observeSyncedValue(default:_:)`` reads again after its `failures`-th
+    /// The wait before ``observeSyncedValue(default:also:_:)`` reads again after its `failures`-th
     /// failed read in a row: half a second, doubled each time, at most 30 seconds, as the
     /// store's observed lists wait (`SQLiteLocalStore.retryDelay(afterFailures:)`).
     static func readRetryDelay(afterFailures failures: Int) -> Duration {
@@ -1481,22 +1488,10 @@ public actor LiveRepository: Repository {
         try await writePreference(TodayAssigneesPreference.op(shows: shows))
     }
 
-    /// Writes one `user_prefs` field as one op without a command: it is not undoable, and a
-    /// final refusal drops it, so the server's value stands. An earlier change of the same
-    /// field that was never handed to the network is replaced rather than sent as well.
-    ///
-    /// - Throws: ``StructureError/notAllowed`` if encrypted sync refuses the value
-    ///   (``EncryptedWriteGuard``). An earlier change then stays as it is.
+    /// Writes one `user_prefs` field (``SyncedUserPreference/queue(_:now:in:)``) and syncs.
     private func writePreference(_ op: LocalOp) async throws {
         let now = clock.now()
-        try await store.write { tx in
-            guard try EncryptedWriteGuard.refusal(of: [op], in: tx) == nil else { throw StructureError.notAllowed }
-            let unsent = try tx.pendingOps(.entity(op.entity), limit: nil).filter {
-                $0.field == op.field && $0.attempts == 0 && !$0.status.isRejected
-            }
-            try tx.removePendingOps(unsent.map(\.id))
-            try tx.applyLocalChange(LocalChange(ops: [op], now: now))
-        }
+        try await store.write { tx in try SyncedUserPreference.queue(op, now: now, in: tx) }
         await syncEngine.trigger(.localChange)
     }
 

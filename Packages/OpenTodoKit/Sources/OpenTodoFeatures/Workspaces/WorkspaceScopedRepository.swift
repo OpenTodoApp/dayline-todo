@@ -224,6 +224,9 @@ public final class WorkspaceScopedRepository: Repository {
     /// "Show tasks assigned to others" is the account's synced choice (issue #159), the
     /// same in every workspace.
     public func showsOthersTasks() -> AsyncStream<Bool> { base.showsOthersTasks() }
+    /// The apps whose links may open are the account's too (issue #120).
+    public func appLinks() -> AsyncStream<AppLinkSettings> { base.appLinks() }
+    public func currentAppLinks() async throws -> AppLinkSettings { try await base.currentAppLinks() }
     public func showsMaps() -> AsyncStream<Bool> { base.showsMaps() }
     /// Address search is not filtered: the server answers for the whole account (issue #93).
     public func searchPlaces(_ query: String, language: String) async throws(PlaceSearchError)
@@ -417,6 +420,9 @@ public final class WorkspaceScopedRepository: Repository {
     public func setShowsOthersTasks(_ shows: Bool) async throws {
         try await base.setShowsOthersTasks(shows)
     }
+
+    /// The account's list of apps, the same in every workspace (issue #120).
+    public func changeAppLinks(_ change: AppLinkChange) async throws { try await base.changeAppLinks(change) }
 
     // MARK: Plumbing
 

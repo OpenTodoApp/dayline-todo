@@ -1,4 +1,5 @@
 import Foundation
+import OpenTodoModel
 
 /// A task's notes as blocks of formatted text, for reading them in the task detail
 /// (issue #391, owner decision of 2026-12-12: formatted when reading, the raw text with
@@ -16,8 +17,10 @@ import Foundation
 ///   and a bare `https://…`) and images, which show their description.
 /// - **Line breaks stay.** A paragraph's lines are shown as typed, as the comments do:
 ///   notes are often plain lines, and joining them would change what the user wrote.
-/// - **Links open only `http`, `https` and `mailto` addresses** (``linkURL(_:)``). Any
-///   other link keeps its text and is not a link.
+/// - **Links open only `http`, `https` and `mailto` addresses** (``linkURL(_:)``), and
+///   `[text](address)` may also lead to another app (``Inline/appLink``, issue #120), which
+///   opens only when the account's list allows it. Any other link keeps its text and is not
+///   a link.
 /// - Anything it doesn't know (tables, HTML, reference links) stays as written.
 ///
 /// Reading never changes the notes: the editor shows and saves the stored text.
@@ -81,11 +84,15 @@ public struct NotesMarkdown: Hashable, Sendable {
         public var style: Style
         /// Where the run leads, when it is a link that may be opened (``NotesMarkdown/linkURL(_:)``).
         public var link: URL?
+        /// The place in another app the run leads to. It says nothing about permission: the
+        /// run is a link only where the account's list allows it (``AppLinkSettings``).
+        public var appLink: AppLink?
 
-        public init(_ text: String, style: Style = [], link: URL? = nil) {
+        public init(_ text: String, style: Style = [], link: URL? = nil, appLink: AppLink? = nil) {
             self.text = text
             self.style = style
             self.link = link
+            self.appLink = appLink
         }
     }
 
@@ -110,8 +117,8 @@ public struct NotesMarkdown: Hashable, Sendable {
 
     /// The address `target` as a link that may be opened, or `nil`: only `http` and
     /// `https` addresses with a host and `mailto` addresses with a recipient. A note can
-    /// come from anyone who shares a project, so no other scheme (`tel`, `file`, an app's
-    /// own) is ever opened from it.
+    /// come from anyone who shares a project, so no other scheme (`tel`, `file`) is opened
+    /// from it unasked; an app's own is an ``Inline/appLink``.
     public static func linkURL(_ target: String) -> URL? {
         let target = target.trimmingCharacters(in: .whitespaces)
         guard !target.isEmpty, !target.contains(where: { $0.isWhitespace || $0.isNewline }),
@@ -341,6 +348,26 @@ private struct InlineParser {
     let characters: [Character]
     var runs: [NotesMarkdown.Inline] = []
 
+    /// Where a link leads: to the web or mail, or into another app.
+    enum Destination: Equatable {
+        case system(URL)
+        case app(AppLink)
+
+        /// `nil` for an address nothing here may open.
+        init?(_ address: String) {
+            if let url = NotesMarkdown.linkURL(address) {
+                self = .system(url)
+            } else if let link = AppLink(address) {
+                self = .app(link)
+            } else {
+                return nil
+            }
+        }
+
+        var url: URL? { if case let .system(url) = self { url } else { nil } }
+        var appLink: AppLink? { if case let .app(link) = self { link } else { nil } }
+    }
+
     /// Emphasis inside emphasis inside a link is as deep as notes go.
     private static let maximumDepth = 12
     /// The most characters a link's text and its address have. Longer ones stay as written.
@@ -371,16 +398,17 @@ private struct InlineParser {
         lastClosing = last
     }
 
-    private mutating func append(_ text: String, style: NotesMarkdown.Style, link: URL?) {
+    private mutating func append(_ text: String, style: NotesMarkdown.Style, link: Destination?) {
         guard !text.isEmpty else { return }
-        if let last = runs.indices.last, runs[last].style == style, runs[last].link == link {
-            runs[last].text += text
+        let run = NotesMarkdown.Inline(text, style: style, link: link?.url, appLink: link?.appLink)
+        if let last = runs.last, last.style == run.style, last.link == run.link, last.appLink == run.appLink {
+            runs[runs.count - 1].text += text
         } else {
-            runs.append(NotesMarkdown.Inline(text, style: style, link: link))
+            runs.append(run)
         }
     }
 
-    mutating func parse(_ range: Range<Int>, style: NotesMarkdown.Style, link: URL?, depth: Int) {
+    mutating func parse(_ range: Range<Int>, style: NotesMarkdown.Style, link: Destination?, depth: Int) {
         var pending = ""
         var index = range.lowerBound
         func isBoundary(_ index: Int) -> Bool {
@@ -412,21 +440,21 @@ private struct InlineParser {
                 if index + 1 < range.upperBound, characters[index + 1] == "[", depth < Self.maximumDepth,
                     let target = linkTarget(at: index + 1, in: range)
                 {
-                    let url = link ?? NotesMarkdown.linkURL(target.address)
-                    handled = (target.end, { $0.parse(target.text, style: style, link: url, depth: depth + 1) })
+                    let destination = link ?? Destination(target.address)
+                    handled = (target.end, { $0.parse(target.text, style: style, link: destination, depth: depth + 1) })
                 }
             case "[":
                 if depth < Self.maximumDepth, let target = linkTarget(at: index, in: range) {
-                    let url = link ?? NotesMarkdown.linkURL(target.address)
-                    handled = (target.end, { $0.parse(target.text, style: style, link: url, depth: depth + 1) })
+                    let destination = link ?? Destination(target.address)
+                    handled = (target.end, { $0.parse(target.text, style: style, link: destination, depth: depth + 1) })
                 }
             case "<":
                 if let found = autolink(at: index, in: range) {
-                    handled = (found.end, { $0.append(found.text, style: style, link: link ?? found.url) })
+                    handled = (found.end, { $0.append(found.text, style: style, link: link ?? .system(found.url)) })
                 }
             case "h", "H":
                 if link == nil, isBoundary(index), let bare = bareLink(at: index, in: range) {
-                    handled = (bare.end, { $0.append(bare.text, style: style, link: bare.url) })
+                    handled = (bare.end, { $0.append(bare.text, style: style, link: .system(bare.url)) })
                 }
             default:
                 break

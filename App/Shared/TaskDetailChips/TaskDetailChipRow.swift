@@ -847,9 +847,12 @@ private struct DeadlinePopover: View {
 #endif
 
 /// Shared by the phone, iPad and Mac details. The supplied title is plain text.
-/// A link always shows its own destination, even when the title names another site.
+/// A link always shows its own destination, even when the title names another site. A place
+/// in another app is a link only when the account's list allows it (docs/app-links.md).
 struct TaskOriginRow: View {
     let origin: TaskOrigin
+
+    @Environment(\.appLinks) private var appLinks
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
@@ -876,6 +879,8 @@ struct TaskOriginRow: View {
                             }
                         }
                     }
+                } else if let link = source.appLink {
+                    appLink(link, of: source)
                 } else {
                     label(source)
                 }
@@ -884,6 +889,40 @@ struct TaskOriginRow: View {
         .font(.callout)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("task-origin")
+    }
+
+    /// Someone else can have written the origin, so the address stands under its title, and
+    /// ``AppLinkActions/open`` asks before anything opens.
+    @ViewBuilder private func appLink(_ link: AppLink, of source: TaskOrigin.Source) -> some View {
+        if appLinks.settings.allows(link) {
+            Button {
+                appLinks.open(link)
+            } label: {
+                VStack(alignment: .leading, spacing: 2) {
+                    label(source)
+                    Label {
+                        Text(verbatim: link.address)
+                            .lineLimit(2)
+                            .truncationMode(.middle)
+                            .environment(\.layoutDirection, .leftToRight)
+                    } icon: {
+                        Image(systemName: "arrow.up.forward.app")
+                    }
+                }
+                .multilineTextAlignment(.leading)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.borderless)
+            .accessibilityRemoveTraits(.isButton)
+            .accessibilityAddTraits(.isLink)
+            .accessibilityHint(Text("Opens in another app", tableName: "AppLinks"))
+            .accessibilityIdentifier("task-origin-app-link")
+        } else {
+            VStack(alignment: .leading, spacing: 2) { label(source) }
+                #if os(macOS)
+                .help(Text(verbatim: link.address))
+                #endif
+        }
     }
 
     @ViewBuilder private func label(_ source: TaskOrigin.Source) -> some View {

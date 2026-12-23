@@ -394,6 +394,20 @@ struct WorkspaceSwitcherTests {
         #expect(await first(scoped.showsOthersTasks(), where: { !$0 }) == false, "A change from another device")
     }
 
+    @Test("The apps whose links may open are the account's: the scoped repository writes and reads them (issue #120)")
+    func appLinksAreForwarded() async throws {
+        let base = makeData()
+        let choices = InMemoryWorkspaceChoiceStore(["a": "ws-work"])
+        let scoped = WorkspaceScopedRepository(base: base, selection: WorkspaceSelection(account: "a", store: choices))
+        let zotero = try #require(AppLinkEntry("zotero"))
+        #expect(await first(scoped.appLinks(), where: { _ in true }) == AppLinkSettings.none)
+        try await scoped.changeAppLinks(.allow(zotero))
+        #expect(try await base.currentAppLinks().entries == [zotero], "Written to the account's repository")
+        #expect(try await scoped.currentAppLinks().entries == [zotero])
+        await base.setAppLinks(.none)
+        #expect(await first(scoped.appLinks(), where: { $0.entries.isEmpty }) != nil, "A change from another device")
+    }
+
     @Test("Refused and purged changes reach the account's repository, whatever workspace is chosen (#299)")
     func refusedAndPurgedAreForwarded() async throws {
         let base = makeData()

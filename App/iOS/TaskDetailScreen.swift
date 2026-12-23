@@ -166,6 +166,7 @@ struct TaskDetailScreen: View {
         }
         // The menu bar's commands are dimmed under it (audit E-1).
         .coversWindow(while: ownSheet != nil)
+        .opensAppLinks(lists.appLinks)
     }
 
     /// Opens `sheet` (``TaskDetailSheetContent``), or closes the open one with `nil`.

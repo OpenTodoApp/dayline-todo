@@ -231,6 +231,8 @@ private struct SettingsSheetContent: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .accessibilityIdentifier("settings-\(page.rawValue)")
                 .toolbar { closeButton }
+                // The list on the Privacy page (issue #120).
+                .task { if page == .privacy { await model.appLinks.run() } }
             }
             .navigationDestination(for: HelpRoute.self) { route in
                 HelpScreen(route: route) { path.append($0) }

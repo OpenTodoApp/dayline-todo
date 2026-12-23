@@ -54,7 +54,9 @@ struct SettingsPageContent: View {
             EmptyView()
             #endif
         case .appearance: AppearanceSettings()
-        case .privacy: PrivacySettings(offersServerRecognition: context.model.offersServerRecognition)
+        case .privacy:
+            PrivacySettings(offersServerRecognition: context.model.offersServerRecognition)
+            AppLinksSettingsSection(model: context.model.appLinks)
         case .about: AboutSettings(account: context.account, onboarding: context.onboarding)
         }
     }

@@ -37,6 +37,7 @@ private final class StreamRecordingRepository: Repository {
     func assignedToMe() -> AsyncStream<[TaskItem]> { recorded("assignedToMe", base.assignedToMe()) }
     func status() -> AsyncStream<RepositoryStatus> { recorded("status", base.status()) }
     func weekStart() -> AsyncStream<WeekStart> { recorded("weekStart", base.weekStart()) }
+    func appLinks() -> AsyncStream<AppLinkSettings> { recorded("appLinks", base.appLinks()) }
 
     func task(_ id: TaskID) -> AsyncStream<TaskItem?> { base.task(id) }
     func subtasks(of taskID: TaskID) -> AsyncStream<[TaskItem]> { base.subtasks(of: taskID) }
@@ -75,9 +76,10 @@ private final class StreamRecordingRepository: Repository {
 @MainActor
 struct TaskWindowListsTests {
     /// What the detail and its sheets read: the sync status, the projects, the labels, the
-    /// team, the week start; and Today and the Inbox for the completion feedback.
+    /// team, the week start, the apps its links may open; and Today and the Inbox for the
+    /// completion feedback.
     private static let detail: Set<String> = [
-        "status", "projects", "labels", "team", "weekStart", "todayRows", "inboxRows",
+        "status", "projects", "labels", "team", "weekStart", "appLinks", "todayRows", "inboxRows",
     ]
     /// The shell's lists, outlines and counts.
     private static let shell: Set<String> = [

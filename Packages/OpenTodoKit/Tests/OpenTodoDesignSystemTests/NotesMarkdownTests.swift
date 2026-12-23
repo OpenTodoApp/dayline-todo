@@ -1,4 +1,5 @@
 import Foundation
+import OpenTodoModel
 import Testing
 @testable import OpenTodoDesignSystem
 
@@ -240,6 +241,22 @@ struct NotesMarkdownTests {
         #expect(auto.allSatisfy { $0.link == nil })
     }
 
+    @Test("A link to another app is kept apart from the links that open")
+    func appLinks() throws {
+        let zotero = try #require(AppLink("zotero://select/items/ABC"))
+        #expect(runs("see [the **paper**](zotero://select/items/ABC) now") == [
+            Inline("see "), Inline("the ", appLink: zotero), Inline("paper", style: .bold, appLink: zotero),
+            Inline(" now"),
+        ])
+        #expect(runs("![scan](zotero://select/items/ABC)") == [Inline("scan", appLink: zotero)])
+        // Only a link someone wrote as one: an address on its own stays text.
+        #expect(runs("zotero://select/items/ABC") == [Inline("zotero://select/items/ABC")])
+        #expect(runs("<zotero://select/items/ABC>").allSatisfy { $0.appLink == nil })
+        for address in ["javascript:alert(1)", "opentodo-app-link:x", "zotero://a\u{202e}b", "file:///tmp/x"] {
+            #expect(runs("[this](\(address))").allSatisfy { $0.appLink == nil && $0.link == nil }, "\(address)")
+        }
+    }
+
     @Test("An address with a space is no address, and such a link stays as written")
     func addressWithSpace() {
         #expect(NotesMarkdown.linkURL("https://exa mple.com") == nil)
@@ -339,6 +356,36 @@ struct NotesMarkdownTests {
         #expect(links == [example])
         #expect(bold == "bold")
         #expect(code == "code")
+    }
+
+    @Test("A link to another app is text until its app is allowed, and never carries its address")
+    func attributedAppLinks() throws {
+        let runs = runs("[paper](zotero://select/items/ABC) and [note](obsidian://new?name=x)")
+        #expect(NotesMarkdown.attributedText(runs).runs.allSatisfy { $0.link == nil })
+
+        let settings = AppLinkSettings(entries: ["zotero", "obsidian:open"].compactMap(AppLinkEntry.init))
+        let text = NotesMarkdown.attributedText(runs, appLinks: settings)
+        #expect(String(text.characters) == "paper and note")
+        let links = text.runs.compactMap { $0.link }
+        #expect(links.count == 1)
+        let link = try #require(links.first)
+        #expect(link.scheme != "zotero")
+        #expect(AppLink(inAppURL: link) == AppLink("zotero://select/items/ABC"))
+    }
+
+    @Test("Activating a link opens web pages directly, allowed apps through the app, and nothing else")
+    func targets() throws {
+        let settings = AppLinkSettings(entries: ["zotero"].compactMap(AppLinkEntry.init))
+        let actions = AppLinkActions(settings: settings) { _ in }
+        let zotero = try #require(AppLink("zotero://select/items/ABC"))
+        let bear = try #require(AppLink("bear://x"))
+        #expect(actions.target(of: example) == .system(example))
+        #expect(actions.target(of: zotero.inAppURL) == .app(zotero))
+        // Neither an app that is not on the list, nor any link that carries its real address.
+        for url in [bear.inAppURL, zotero.url, URL(string: "tel:+10000000000")!, URL(string: "file:///tmp/x")!] {
+            #expect(actions.target(of: url) == .nothing, "\(url)")
+        }
+        #expect(AppLinkActions.none.target(of: zotero.inAppURL) == .nothing, "Nothing is allowed by default")
     }
     #endif
 

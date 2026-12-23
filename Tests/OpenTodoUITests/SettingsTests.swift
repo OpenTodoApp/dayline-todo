@@ -430,6 +430,38 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(policy.waitForExistence(timeout: 2), "The Privacy page links the policy")
     }
 
+    /// The apps whose links may open (issue #120): none at first, a refused scheme says why,
+    /// an added one asks before opening and can be taken off again. No link is opened.
+    @MainActor
+    func testAppsForLinksCanBeAddedAndRemovedOnThePrivacyPage() {
+        let app = launch(resettingSettings: true)
+        openSettings(in: app)
+        open(page: "privacy", in: app)
+        let location = element("settings-privacy-location", in: app)
+        XCTAssertTrue(location.waitForExistence(timeout: 5))
+        let field = app.textFields["settings-app-links-field"].firstMatch
+        for _ in 0..<4 where !field.isHittable { app.swipeUp() }
+        guard waitForStableControl(field, "The field for an app's scheme is shown", in: app) else { return }
+        XCTAssertFalse(element("settings-app-link-zotero", in: app).exists, "No app is allowed at first")
+
+        field.tap()
+        field.typeText("javascript\n")
+        XCTAssertTrue(element("settings-app-links-problem", in: app).waitForPresence(timeout: 5))
+        XCTAssertFalse(element("settings-app-link-javascript", in: app).exists)
+
+        let refused = field.value as? String ?? ""
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: refused.count))
+        field.typeText("zotero\n")
+        XCTAssertTrue(element("settings-app-link-zotero", in: app).waitForPresence(timeout: 5))
+        XCTAssertFalse(element("settings-app-links-problem", in: app).exists)
+        let asks = app.switches["settings-app-link-ask-zotero"].firstMatch
+        XCTAssertTrue(asks.waitForPresence(timeout: 5))
+        XCTAssertEqual(asks.value as? String, "1", "It asks before opening until the person says otherwise")
+
+        app.buttons["settings-app-link-remove-zotero"].firstMatch.tap()
+        XCTAssertTrue(element("settings-app-link-zotero", in: app).waitForNonExistence(timeout: 5))
+    }
+
     @MainActor
     func testSupportIsOptionalAndCanBeDismissedWithoutBuying() {
         let app = launch(resettingSettings: true)

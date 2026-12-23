@@ -1,6 +1,7 @@
 import Foundation
 
 #if canImport(SwiftUI)
+import OpenTodoModel
 import SwiftUI
 
 /// A task's notes, formatted for reading (issue #391): headings, bold and italic text,
@@ -13,8 +14,9 @@ import SwiftUI
 ///   rules of the environment's language, as the other components' texts are
 ///   (issue #428: a German heading was broken by another language's rules,
 ///   "Wochenen-dausflug").
-/// - Links open in the browser (or Mail); only `http`, `https` and `mailto` addresses are
-///   links at all, and nothing else is ever opened from here.
+/// - Links open in the browser (or Mail). A link to another app is a link only when the
+///   account's list allows it, and opens through ``AppLinkActions``, which asks first (issue
+///   #120). Nothing else is a link, and nothing else is ever opened from here.
 /// - VoiceOver reads headings as headings and links as links; a list's bullet is not
 ///   read, its number is, and a checklist's box says "Checked" or "Not checked". The boxes
 ///   are shown, not changed.
@@ -22,6 +24,7 @@ public struct FormattedNotes: View {
     private let markdown: NotesMarkdown
 
     @Environment(\.locale) private var locale
+    @Environment(\.appLinks) private var appLinks
 
     public init(_ markdown: NotesMarkdown) {
         self.markdown = markdown
@@ -31,12 +34,8 @@ public struct FormattedNotes: View {
         NotesBlocks(blocks: markdown.blocks)
             .typesettingLanguage(locale.language)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .environment(
-                \.openURL,
-                OpenURLAction { url in
-                    // The runs only carry allowed links; this holds whatever the text holds.
-                    NotesMarkdown.linkURL(url.absoluteString) == nil ? .discarded : .systemAction
-                })
+            // The runs only carry allowed links; this holds whatever the text holds.
+            .environment(\.openURL, appLinks.openURLAction)
     }
 }
 
@@ -57,25 +56,26 @@ private struct NotesBlock: View {
     let block: NotesMarkdown.Block
 
     @Environment(\.locale) private var locale
+    @Environment(\.appLinks.settings) private var appLinks
     /// One level of a nested list, growing with the text size.
     @ScaledMetric(relativeTo: .body) private var indent: CGFloat = Spacing.l
 
     var body: some View {
         switch block {
         case .heading(let level, let text):
-            Text(NotesMarkdown.attributedText(text))
+            Text(NotesMarkdown.attributedText(text, appLinks: appLinks))
                 .font(Self.headingFont(level))
                 // The label colour, whatever quieter style the notes around it have.
                 .foregroundStyle(Color.primary)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
         case .paragraph(let text):
-            Text(NotesMarkdown.attributedText(text))
+            Text(NotesMarkdown.attributedText(text, appLinks: appLinks))
                 .fixedSize(horizontal: false, vertical: true)
         case .listItem(let item):
             HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
                 marker(item.marker)
-                Text(NotesMarkdown.attributedText(item.text))
+                Text(NotesMarkdown.attributedText(item.text, appLinks: appLinks))
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.leading, CGFloat(item.depth) * indent)
@@ -161,8 +161,9 @@ public struct EncryptedValueLabel: View {
 extension NotesMarkdown {
     /// `runs` as one attributed text: emphasis as presentation intents (which SwiftUI's
     /// `Text` draws and VoiceOver reads) and each link on its run. Only links that passed
-    /// ``linkURL(_:)`` are in `runs`, so nothing else becomes tappable.
-    public static func attributedText(_ runs: [Inline]) -> AttributedString {
+    /// ``linkURL(_:)`` and links to apps that `appLinks` allows become tappable; the latter
+    /// only through ``AppLinkActions`` (``AppLink/inAppURL``).
+    public static func attributedText(_ runs: [Inline], appLinks: AppLinkSettings = .none) -> AttributedString {
         var result = AttributedString()
         for run in runs {
             var part = AttributedString(run.text)
@@ -172,7 +173,11 @@ extension NotesMarkdown {
             if run.style.contains(.code) { intent.insert(.code) }
             if run.style.contains(.strikethrough) { intent.insert(.strikethrough) }
             if !intent.isEmpty { part.inlinePresentationIntent = intent }
-            if let link = run.link { part.link = link }
+            if let link = run.link {
+                part.link = link
+            } else if let link = run.appLink, appLinks.allows(link) {
+                part.link = link.inAppURL
+            }
             result.append(part)
         }
         return result

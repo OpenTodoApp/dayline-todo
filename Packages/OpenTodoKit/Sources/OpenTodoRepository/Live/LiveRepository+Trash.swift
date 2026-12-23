@@ -9,7 +9,7 @@ extension LiveRepository {
     /// The stream stays open through the database's failures, as the store's observed lists
     /// do (audit A-5): a task whose stored values cannot be decoded is left out and its row
     /// stays stored, and a read that fails keeps the last list and is tried again
-    /// (``observeSyncedValue(default:_:)``). Nothing is sent before the first list is read:
+    /// (``observeSyncedValue(default:also:_:)``). Nothing is sent before the first list is read:
     /// a Trash that cannot be read is not an empty one.
     public nonisolated func trash() -> AsyncStream<[TrashItem]> {
         observeSyncedValue { store in
