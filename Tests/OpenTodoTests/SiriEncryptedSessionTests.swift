@@ -55,7 +55,7 @@ struct SiriEncryptedSessionTests {
     // MARK: Unlocked
 
     @Test("Unlocked: Add Task stores in the open account and repeats nothing")
-    func add() async throws {
+    func addWhileUnlocked() async throws {
         let due = Due.allDay(CalendarDay(year: 2026, month: 12, day: 24))
         let inbox = try await add(due: due)
         let project = try await add(to: "own")
