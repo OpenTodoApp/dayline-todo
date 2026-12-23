@@ -65,7 +65,7 @@ struct RambleProposalsTests {
         let (list, isShortened) = RambleProposals.lineProposals(in: note, reading: reading)
         #expect(expected(list) == tasks)
         #expect(!isShortened)
-        #expect(list.allSatisfy(\.isSelected))
+        #expect(list.allSatisfy { $0.isSelected })
         for proposal in list {
             #expect(proposal.source.map { String(note[$0.range]) == $0.text } == true, "The words are the note's own")
         }

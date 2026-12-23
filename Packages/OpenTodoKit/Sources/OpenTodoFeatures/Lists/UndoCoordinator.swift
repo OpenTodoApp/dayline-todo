@@ -950,7 +950,7 @@ public final class UndoCoordinator {
     private func retry(_ changes: [SubtreeChange], units: [[Command]], action: UndoAction) async {
         let plan = await SubtreePlan.read(changes, from: repository)
         _ = await performUnits(
-            units + plan.units.map(\.commands), unread: plan.unread, reason: plan.unreadReason, false, .units
+            units + plan.units.map(\.commands), unread: plan.unread, reason: plan.unreadReason, false, .units, nil
         ) { _ in action }
     }
 

@@ -839,15 +839,9 @@ Left as text because the client has no field for them yet (issue #427, "Blocked 
 
 ## Ramble
 
-**Current builds.** In Debug, `--ramble-available` adds a Quick Add button that opens a placeholder. It records no audio and sends no data. Release builds omit the button, the sheet and the placeholder view. `ReleaseBuildTests` checks the launch flag on a fresh install. `scripts/release/verify_archive.py` rejects the view's type name or accessibility identifier in the app bundle. The shared localization catalogs retain the wording. DesignLab and the RambleFM spike build separately.
+Quick Add and the Mac File menu open [Ramble](ramble.md). The user can type or start a recording. The app asks for microphone access after **Start Recording**. Apple's [speech permission guidance](https://developer.apple.com/documentation/speech/asking-permission-to-use-speech-recognition) distinguishes the on-device SpeechAnalyzer modules used here from SFSpeechRecognizer. Dayline includes the microphone purpose string. Audio stays in memory.
 
-**Planned integration**
-
-- Feature-flagged per server and user, based on the capability check (WP-07).
-- The flow and API calls are checked against the installed server version.
-- Raw audio is never logged.
-- The partial-failure rule: saving N proposals where some fail produces no duplicates on retry. New entities carry the server-supplied `entityId` from the assistant's change set; the client persists the change set before review and writes the selected items as one local transaction with op IDs generated once.
-- **Blocked as of upstream v1.16.0:** the assistant route `POST /api/v1/assistant/turn` accepts only a browser session cookie, not API tokens (decision D5b).
+Ramble uses the on-device language model when available and can split the text into lines and sentences on any supported device. Quick Add reads dates locally from the source words. The user can correct the note, edit or deselect proposals and cancel. Only **Add** writes tasks. Each task keeps its ID across retries. The model checks uncertain saves against the repository and removes successful tasks from the next attempt.
 
 ## Adaptive phone navigation and project progress
 

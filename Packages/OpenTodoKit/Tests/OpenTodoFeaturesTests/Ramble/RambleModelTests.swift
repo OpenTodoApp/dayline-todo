@@ -107,6 +107,7 @@ struct RambleModelTests {
         defer { open.finish() }
         let calls = Mutex(0)
         let isLate = Mutex(true)
+        let modelTime = RambleModel.modelTime
         let (model, _) = ramble(
             Self.english,
             proposer: RambleProposer(unavailable: { _ in nil }) { _ in
@@ -119,7 +120,7 @@ struct RambleModelTests {
                 return [RambleProposedTask(title: "Call Anna", source: "Call Anna")]
             },
             sleep: { duration in
-                guard duration == RambleModel.modelTime, isLate.withLock({ $0 }) else {
+                guard duration == modelTime, isLate.withLock({ $0 }) else {
                     return try await RambleTest.never(duration)
                 }
             })

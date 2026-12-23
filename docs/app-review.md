@@ -10,6 +10,8 @@ A draft for the maintainer, checked against the code. It is not a submission or 
 >
 > Next to everyday tasks, the demo holds a sample project, "Caschys Blog". Its tasks link to that blog (stadt-bremerhaven.de) and to its pages on social networks; a link opens in the browser only when tapped. Dayline's developer writes for Caschys Blog, and the idea for Dayline came from articles about OpenTodo there.
 >
+> To try Ramble, open Quick Add in the main window and choose Ramble. Type a short note with one task per line, review the suggestions and select Add. Recording on supported devices requires microphone permission. Speech recognition and task suggestions run on the device. Dayline keeps no recording.
+>
 > Widgets, the Share extension, Siri and Shortcuts, Spotlight, reminder notifications and the Apple Watch app follow a signed-in account only. On the demo data they show a signed-out or empty state.
 >
 > Dayline has no accounts of its own, no ads, no analytics and no tracking. People sign in to a server that they or someone they trust runs.

@@ -13,7 +13,7 @@ Source of truth for the menus: `App/macOS/MacCommands.swift`; strings: `App/macO
 | Command (EN) | Befehl (DE) | Shortcut | What it does |
 |---|---|---|---|
 | New Task | Neue Aufgabe | ⌘N | Quick Add in the current list: the selected project, due today on Today, on the selected task's day in Upcoming (tomorrow without a selection), otherwise the Inbox. With no task window in front (all are closed, or Help is), it opens Quick Entry. |
-| New Task with Ramble… | Neue Aufgabe mit Ramble … | ⌥⌘N | Quick Add starting with Ramble. Only shown while Ramble is available for your server. |
+| New Task with Ramble… | Neue Aufgabe mit Ramble … | ⌥⌘N | Open Ramble to review several tasks from one spoken or typed note. |
 | New Window | Neues Fenster | ⇧⌘N | Another window with its own list, selection, search and undo history. |
 | New Project… | Neues Projekt … | – | A new top-level project: its name and colour. Undo deletes it again. |
 | Labels… | Labels … | – | The labels: add (New Label… / Neues Label … under the list), edit, delete and drag them into order. |
