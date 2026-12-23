@@ -169,6 +169,13 @@ struct LocalQuickAddParserTests {
         #expect(
             try await parser.parse("Sketch every Monday in the morning")?.tokens.map(\.value)
                 == [repeatValue, .due(.floating(monday, hour: 9))])
+        // A part of the day beside a clock time describes it, also in a series (issue #42).
+        let eight = QuickAddToken.Value.due(.floating(monday, hour: 8))
+        #expect(
+            try await parser.parse("Sketch jeden Montag um 8 Uhr morgens")?.tokens.map(\.value)
+                == [repeatValue, eight, eight])
+        #expect(
+            try await parser.parse("Sketch jeden Montag um 20 Uhr morgens")?.tokens.map(\.text) == ["jeden Montag"])
         #expect(
             try await parser.parse("Sketch alle 3 Tage nach Erledigung")?.tokens.first?.value
                 == .recurrence("every 3 days after completion", firstDue: .allDay(year: 2026, month: 12, day: 31)))

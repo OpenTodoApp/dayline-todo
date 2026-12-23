@@ -61,6 +61,27 @@ struct WatchDictationTests {
         #expect(dated.keepingWordsAsText.due == nil)
     }
 
+    @Test(
+        "A part of the day beside a clock time: the clock time counts (issue #42)",
+        arguments: [
+            ("Zahnarzt morgen früh um 8", "Zahnarzt", 8), ("Dentist tomorrow morning at 8", "Dentist", 8),
+            ("Essen morgen Abend um 19 Uhr", "Essen", 19),
+        ])
+    func partOfDayWithClockTime(line: String, title: String, hour: Int) {
+        let dictation = WatchDictation(line, now: Times.now, calendar: Times.calendar)
+        #expect(dictation.due == .floating(Times.today.adding(days: 1), hour: hour))
+        #expect(dictation.title == title && dictation.line == line)
+        #expect(dictation.keepingWordsAsText.title == line)
+    }
+
+    @Test(
+        "A part of the day that contradicts the clock time: every word is the title (issue #42)",
+        arguments: ["Zahnarzt morgen früh um 20 Uhr", "Dentist tomorrow morning at 8pm"])
+    func contradictingPartOfDay(line: String) {
+        let dictation = WatchDictation(line, now: Times.now, calendar: Times.calendar)
+        #expect(dictation.recognised == nil && dictation.title == line)
+    }
+
     @Test("Today is the account's day: the snapshot's day start counts")
     func dayStart() {
         // 02:00 on Thursday is still Wednesday with a 04:30 day start.

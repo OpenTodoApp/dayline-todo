@@ -161,6 +161,8 @@ public struct LocalQuickAddParser: QuickAddDeviceReading {
         let due = Due(date: day, time: time?.value)
         if let date { add(.due(due), at: date.range) }
         if let time, time.range != date?.range { add(.due(due), at: time.range) }
+        // "früh" in "morgen früh um 8" leaves the title with the time it describes.
+        for part in phrases.partsBesideTime { add(.due(due), at: part) }
         if let repetition, let rule {
             let firstDue = date == nil && time == nil ? due : nil
             add(.recurrence(rule.stored(due: day), firstDue: firstDue), at: repetition.range)

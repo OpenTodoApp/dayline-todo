@@ -47,6 +47,9 @@ package struct LocalQuickAddGrammar {
         /// The wall time the line names. "in 2 hours" is a day and a time at once: both
         /// phrases then have the same range.
         package let time: Phrase<WallTime>?
+        /// The words of a part of the day that only describe ``time``: "früh" in "morgen früh
+        /// um 8". Empty when the part of the day is itself the time ("morgen früh").
+        package let partsBesideTime: [Range<String.Index>]
         package let repetition: Phrase<Repetition>?
         package let priority: Phrase<Int>?
         /// Every `#name` reference, without the `#`. Empty for a `#` that no letter or number
@@ -55,7 +58,8 @@ package struct LocalQuickAddGrammar {
         package let projects: [Phrase<String>]
         /// Every `@name` reference, without the `@`; empty as for ``projects``.
         package let labels: [Phrase<String>]
-        /// Two dates, two times, or a date and a time in the same words: left as text.
+        /// Two dates, two times, or a date and a time in the same words: left as text. A part of
+        /// the day and a clock time are two times only when they contradict each other.
         package let hasDueConflict: Bool
         /// The line has repeat words, whether they make a rule or not.
         package let hasRepeatWords: Bool
@@ -118,35 +122,33 @@ package struct LocalQuickAddGrammar {
         var taken = reserved
         for match in matches(Self.dates, excluding: reserved) {
             // "deadline friday" is the server's deadline, which Quick Add does not set.
-            if Self.isDeadline(before: match.range.lowerBound, in: line) {
+            if precedingWord(at: match.range.lowerBound) == "deadline" {
                 taken.append(match.range)
             } else if let value = date(match) {
                 dates.append((value.day, value.time, match.range))
             }
         }
         var times = matches(Self.times, excluding: taken).compactMap { match in
-            Self.time(match).map { Phrase(value: $0, range: match.range) }
+            Self.time(match).map { TimeWords(value: $0.value, part: $0.part, range: match.range) }
         }
         // "tom night", "morgen früh", "Freitag Abend": a part of the day right after a day.
         if dates.count == 1, dates[0].time == nil,
             let part = matches(Self.partAfterDate, in: dates[0].range.upperBound..<line.endIndex, excluding: taken)
                 .first(where: { $0.range.lowerBound == dates[0].range.upperBound }),
-            let hour = Self.dayPartHours[part["part"]],
+            let meaning = Self.partsOfDay[part["part"]],
             !times.contains(where: { $0.range.overlaps(part.range) })
         {
-            times.append(Phrase(value: WallTime(hour: hour), range: part.range))
+            times.append(TimeWords(value: WallTime(hour: meaning.hour), part: meaning, range: part.range))
         }
         let priorities = matches(Self.priorities, excluding: reserved).compactMap { match in
             Int(match[1]).map { Phrase(value: $0, range: match.range) }
         }
 
-        // The same time twice is no conflict: the first is taken, as on the server ("Call
-        // tomorrow 3pm 3pm" keeps the second "3pm" in the title).
-        if let first = times.first, times.allSatisfy({ $0.value == first.value }) { times = [first] }
+        let named = oneTime(of: times, day: dates.first?.range, onNamedDay: !dates.isEmpty || !repeats.found.isEmpty)
 
         var date = dates.first.map { Phrase(value: $0.day, range: $0.range) }
-        var time = times.first
-        var conflict = dates.count > 1 || times.count > 1
+        var time = named?.time
+        var conflict = dates.count > 1 || (named == nil && !times.isEmpty)
         if let found = dates.first, let moment = found.time {
             // "in 2 hours" names the time itself; another time contradicts it.
             if times.isEmpty { time = Phrase(value: moment, range: found.range) } else { conflict = true }
@@ -158,9 +160,9 @@ package struct LocalQuickAddGrammar {
             time = nil
         }
         return Phrases(
-            date: date, time: time, repetition: repetition, priority: priorities.count == 1 ? priorities.first : nil,
-            projects: projects, labels: labels, hasDueConflict: conflict,
-            hasRepeatWords: !repeats.found.isEmpty || !repeats.blocked.isEmpty)
+            date: date, time: time, partsBesideTime: conflict ? [] : named?.parts ?? [], repetition: repetition,
+            priority: priorities.count == 1 ? priorities.first : nil, projects: projects, labels: labels,
+            hasDueConflict: conflict, hasRepeatWords: !repeats.found.isEmpty || !repeats.blocked.isEmpty)
     }
 
     // MARK: - Dates
@@ -286,19 +288,89 @@ package struct LocalQuickAddGrammar {
         CalendarDay(year: year, month: month, day: CalendarDay.length(ofMonth: month, year: year))
     }
 
-    /// `true` when the word right before `index` is "deadline".
-    private static func isDeadline(before index: String.Index, in line: String) -> Bool {
+    /// The word right before `index`, in lower case; `nil` when no space ends it.
+    private func precedingWord(at index: String.Index) -> String? {
         let lead = line[..<index]
-        guard let last = lead.last, last.isWhitespace else { return false }
-        let words = lead.split(whereSeparator: \.isWhitespace)
-        return words.last?.lowercased() == "deadline"
+        guard let last = lead.last, last.isWhitespace else { return nil }
+        return lead.split(whereSeparator: \.isWhitespace).last?.lowercased()
     }
 
     // MARK: - Times
 
-    private static func time(_ match: Match) -> WallTime? {
-        let part = match["namedTime"] + match["germanPart"] + match["partOfDay"] + match["atNight"]
-        if let hour = dayPartHours[part] { return WallTime(hour: hour) }
+    /// Words that name a time: a clock time, or a part of the day.
+    private struct TimeWords {
+        let value: WallTime
+        /// `nil` for a clock time; "noon" is one, too.
+        let part: PartOfDay?
+        let range: Range<String.Index>
+    }
+
+    /// What a part of the day means.
+    private struct PartOfDay {
+        /// The hour it means without a clock time.
+        let hour: Int
+        /// The hours of a clock time that it can describe. From 24 on they are after midnight.
+        let clockHours: Range<Int>
+
+        /// Whether `time` is in this part of the day, so that both are one time.
+        /// - Parameter onNamedDay: The line names a day or a repeat rule. Then an hour after
+        ///   midnight is not read: "Friday night at 1am" can be Friday or Saturday.
+        func agrees(with time: WallTime, onNamedDay: Bool) -> Bool {
+            clockHours.contains(time.hour) || (!onNamedDay && clockHours.contains(time.hour + 24))
+        }
+    }
+
+    /// The one time that `times` name together, and the parts of the day that only describe it:
+    /// "tomorrow morning at 8" is 08:00. `nil` when they are two times ("tomorrow morning at
+    /// 8pm"), or none.
+    /// - Parameter day: The words of the day the line names.
+    private func oneTime(
+        of times: [TimeWords], day: Range<String.Index>?, onNamedDay: Bool
+    ) -> (time: Phrase<WallTime>, parts: [Range<String.Index>])? {
+        let clockTimes = times.filter { $0.part == nil }
+        let named = clockTimes.isEmpty ? times : clockTimes
+        // The same time twice is no conflict: the first is taken, as on the server ("Call
+        // tomorrow 3pm 3pm" keeps the second "3pm" in the title).
+        guard let first = named.first, named.allSatisfy({ $0.value == first.value }) else { return nil }
+        let time = Phrase(value: first.value, range: first.range)
+        guard !clockTimes.isEmpty else { return (time, []) }
+        var parts: [Range<String.Index>] = []
+        for words in times {
+            guard let part = words.part else { continue }
+            guard part.agrees(with: first.value, onNamedDay: onNamedDay),
+                !isListed(words.range, with: first.range, day: day)
+            else { return nil }
+            parts.append(words.range)
+        }
+        return (time, parts)
+    }
+
+    /// Whether "and" or "or" stands right before the later of two time phrases: "morgens und um
+    /// 11", "at 10 or tomorrow morning" are two times, also when each could describe the other.
+    private func isListed(
+        _ first: Range<String.Index>, with second: Range<String.Index>, day: Range<String.Index>?
+    ) -> Bool {
+        var start = max(first.lowerBound, second.lowerBound)
+        // The day right before a time belongs to it.
+        if let day, day.upperBound <= start, line[day.upperBound..<start].allSatisfy(\.isWhitespace) {
+            start = day.lowerBound
+        }
+        guard let before = precedingWord(at: start) else { return false }
+        return Self.conjunctions.contains(before)
+    }
+
+    private static let conjunctions: Set<String> = ["and", "or", "und", "oder", "&"]
+
+    private static func time(_ match: Match) -> (value: WallTime, part: PartOfDay?)? {
+        if let part = partsOfDay[match["germanPart"] + match["partOfDay"] + match["atNight"]] {
+            return (WallTime(hour: part.hour), part)
+        }
+        guard let time = clockTime(match) else { return nil }
+        return (time, nil)
+    }
+
+    private static func clockTime(_ match: Match) -> WallTime? {
+        if !match["namedTime"].isEmpty { return WallTime(hour: 12) }
         if let hour = Int(match["bareHour"]) { return hour < 24 ? WallTime(hour: hour) : nil }
         guard let hour = Int(match["hour"]) else { return nil }
         let minute = Int(match["minute"]) ?? 0
@@ -312,15 +384,24 @@ package struct LocalQuickAddGrammar {
         return WallTime(hour: hour, minute: minute)
     }
 
-    /// The wall time a part of the day means.
-    private static let dayPartHours: [String: Int] = [
-        "morning": 9, "morgens": 9, "früh": 9, "frueh": 9,
-        "vormittags": 10, "vormittag": 10,
-        "noon": 12, "midday": 12, "mittags": 12, "mittag": 12,
-        "afternoon": 15, "nachmittags": 15, "nachmittag": 15,
-        "evening": 18, "abends": 18, "abend": 18,
-        "night": 21, "nachts": 21, "nacht": 21,
-    ]
+    /// Neighbours overlap where people draw the line differently: 18:00 is afternoon or evening,
+    /// and an English night begins with the evening. "At 8" is 08:00 as everywhere in the grammar,
+    /// so it does not agree with an evening.
+    private static let partsOfDay: [String: PartOfDay] = {
+        let spellings: [(PartOfDay, [String])] = [
+            (PartOfDay(hour: 9, clockHours: 0..<12), ["morning", "morgens", "früh", "frueh"]),
+            (PartOfDay(hour: 10, clockHours: 6..<12), ["vormittags", "vormittag"]),
+            (PartOfDay(hour: 12, clockHours: 11..<15), ["mittags", "mittag"]),
+            (PartOfDay(hour: 15, clockHours: 12..<19), ["afternoon", "nachmittags", "nachmittag"]),
+            (PartOfDay(hour: 18, clockHours: 17..<24), ["evening", "abends", "abend"]),
+            (PartOfDay(hour: 21, clockHours: 18..<30), ["night", "nachts", "nacht"]),
+        ]
+        var result: [String: PartOfDay] = [:]
+        for (part, names) in spellings {
+            for name in names { result[name] = part }
+        }
+        return result
+    }()
 
     // MARK: - Repetition
 

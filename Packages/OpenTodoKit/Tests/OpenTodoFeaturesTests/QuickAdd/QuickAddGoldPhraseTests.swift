@@ -131,6 +131,11 @@ struct QuickAddGoldPhraseTests {
             ("nachmittags", ["nachmittags"], "2026-12-10 15:00"), ("nachts", ["nachts"], "2026-12-10 21:00"),
             ("vormittags", ["vormittags"], "2026-12-10 10:00"), ("morgens", ["morgens"], "2026-12-11 09:00"),
             ("tom noon", ["tom", "noon"], "2026-12-11 12:00"),
+            // Beside a clock time that agrees, the part of the day only describes it (issue #42).
+            ("tomorrow morning at 8", ["tomorrow", " morning", "at 8"], "2026-12-11 08:00"),
+            ("morgen früh um 8", ["morgen", " früh", "um 8"], "2026-12-11 08:00"),
+            ("heute Abend um 19:00", ["heute", " Abend", "um 19:00"], "2026-12-10 19:00"),
+            ("8 Uhr morgens", ["8 Uhr", "morgens"], "2026-12-11 08:00"),
         ])
     func time(phrase: String, words: [String], expected: String) async throws {
         let line = "Call Anna \(phrase)"
@@ -391,6 +396,9 @@ struct QuickAddGoldPhraseTests {
             ("every now and then", "`every` without a rule"),
             ("Call every Monday and", "an unfinished rule keeps its weekday from becoming a date"),
             ("today or tomorrow", "two dates"),
+            ("Call Anna tomorrow morning at 8pm", "two times: 20:00 is not in the morning"),
+            ("Anna anrufen heute Abend um 8", "two times: `um 8` is 08:00, not in the evening"),
+            ("Tabletten morgens und um 11 Uhr", "two times, joined by `und`"),
             ("\"tom\" https://example.invalid/tom name@tom.invalid", "quotes, links and addresses are shielded"),
         ])
     func leftAsText(line: String, reason: String) async throws {
