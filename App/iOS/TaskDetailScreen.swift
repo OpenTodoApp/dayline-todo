@@ -278,6 +278,10 @@ struct TaskDetailScreen: View {
                 }
 
                 if task.serverFacts.hasNoteDocument, !task.areNotesEncrypted {
+                    if let note = model.offlineNote {
+                        OfflineNoteNotice(model: model, note: note)
+                            .padding(.leading, isTitleStacked ? 0 : CompletionButton.titleInset)
+                    }
                     NoteAppendsView(appends: appends.appends) { show(.addToNote) }
                         .padding(.leading, isTitleStacked ? 0 : CompletionButton.titleInset)
                 }

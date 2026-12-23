@@ -59,14 +59,17 @@ enum ConcurrentNoteEdits {
         _ acknowledged: [OpID], sent: [OpID: PendingOp], in tx: any LocalStoreTransaction
     ) throws -> [Edit] {
         var edits = try read(tx)
+        var indices: [TaskID: Int] = [:]
+        for (index, edit) in edits.enumerated() { indices[edit.task] = index }
         for id in acknowledged {
             guard let planned = sent[id], planned.entity.kind == .task, planned.field == field,
                 let op = try tx.pendingOp(id), op.commandID != nil
             else { continue }
             let edit = Edit(op)
-            if let index = edits.firstIndex(where: { $0.task == edit.task }) {
+            if let index = indices[edit.task] {
                 if edit.clock.wins(over: edits[index].clock) { edits[index] = edit }
             } else {
+                indices[edit.task] = edits.count
                 edits.append(edit)
             }
         }
@@ -81,6 +84,7 @@ enum ConcurrentNoteEdits {
     static func settle(
         _ edits: [Edit], purged: Set<EntityRef>, complete: Bool, in tx: any LocalStoreTransaction
     ) throws {
+        guard !edits.isEmpty else { return }
         var waiting: [Edit] = []
         for var edit in edits where !purged.contains(edit.entity) {
             guard complete else {

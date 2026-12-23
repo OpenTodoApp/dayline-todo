@@ -80,6 +80,18 @@ public final class TaskDetailModel {
     /// as it is. `nil` without such text.
     public private(set) var unsavedNoteDraft: String?
 
+    /// The device had already saved this edit before the web app converted the
+    /// previous text to a document. It can coexist with a newer, unsaved draft.
+    public struct OfflineNote: Equatable, Sendable {
+        public let id: String
+        public let text: String
+    }
+
+    public private(set) var offlineNote: OfflineNote?
+    public private(set) var discardOfflineNoteFailed = false
+    @ObservationIgnored private var offlineNoteObserver: Task<Void, Never>?
+    @ObservationIgnored private var offlineNoteTaskID: TaskID?
+
     /// The stored note that ``notesDraft`` is an edit of: the draft has unsaved text
     /// while the two differ.
     private var notesDraftBase = ""
@@ -296,7 +308,10 @@ public final class TaskDetailModel {
     /// the task while at least one call runs.
     public func run() async {
         runCount += 1
-        if runCount == 1 { observeSections(of: task?.projectID) }
+        if runCount == 1 {
+            observeSections(of: task?.projectID)
+            if phase == .loaded { observeOfflineNote(for: task) }
+        }
         editDrafts?.register(self)
         adoptRecordedDrafts()
         await withDiscardingTaskGroup { group in
@@ -306,6 +321,7 @@ public final class TaskDetailModel {
         }
         runCount -= 1
         guard runCount == 0 else { return }
+        observeOfflineNote(for: nil)
         sectionsObserver?.cancel()
         sectionsObserver = nil
         sectionsProjectID = nil
@@ -1171,6 +1187,7 @@ public final class TaskDetailModel {
         adoptRecordedDrafts()
         // A retried write or a sync may have stored what the draft holds.
         editDrafts?.refresh(self)
+        if isRunning { observeOfflineNote(for: new) }
         if isRunning, new.projectID != sectionsProjectID {
             observeSections(of: new.projectID)
         }
@@ -1181,12 +1198,47 @@ public final class TaskDetailModel {
     private func receive(_ found: TaskItem?) {
         guard let found else {
             phase = .missing
+            observeOfflineNote(for: nil)
             dropNoteDrafts()
             editDrafts?.forget(taskID)
             return
         }
         if found != task || phase != .loaded {
             update(found)
+        }
+    }
+
+    /// This copy belongs to the old task. Never follow a move across a sharing boundary.
+    private func observeOfflineNote(for item: TaskItem?) {
+        let id = item.flatMap { $0.serverFacts.hasNoteDocument && !$0.areNotesEncrypted ? $0.id : nil }
+        guard offlineNoteTaskID != id else { return }
+        offlineNoteObserver?.cancel()
+        offlineNoteObserver = nil
+        offlineNoteTaskID = id
+        offlineNote = nil
+        discardOfflineNoteFailed = false
+        guard let id, let live = repository.unscoped as? LiveRepository else { return }
+        let notes = live.recoveredNotes(for: id)
+        offlineNoteObserver = Task { [weak self] in
+            for await note in notes {
+                guard !Task.isCancelled, let self, self.taskID == id else { return }
+                offlineNote = note.map { OfflineNote(id: $0.id, text: $0.text) }
+                discardOfflineNoteFailed = false
+            }
+        }
+    }
+
+    /// Discard just the version shown when the user pressed the button. The
+    /// observation removes the notice in every window after the write commits.
+    public func discardOfflineNote(_ note: OfflineNote) async {
+        let id = taskID
+        guard offlineNote == note, offlineNoteTaskID == id, let live = repository.unscoped as? LiveRepository else {
+            return
+        }
+        do {
+            try await live.discardRecoveredNote(for: id, id: note.id)
+        } catch {
+            if taskID == id, offlineNote == note { discardOfflineNoteFailed = true }
         }
     }
 
@@ -1252,6 +1304,7 @@ public final class TaskDetailModel {
                 }
                 editDrafts?.move(id, to: copy)
                 origin = .absent
+                observeOfflineNote(for: nil)
                 taskID = copy
                 return true
             }

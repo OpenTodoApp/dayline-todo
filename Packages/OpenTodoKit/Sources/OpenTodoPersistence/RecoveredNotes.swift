@@ -6,6 +6,8 @@ import OpenTodoModel
 /// edit waited here, and wrote the document's text over it. The server keeps its value.
 /// The text stays in this account's store until the user discards it, to be copied.
 public struct RecoveredNote: Equatable, Sendable {
+    static let keyPrefix = "recovered_note."
+
     /// Names this text, for ``LocalStoreTransaction/discardRecoveredNote(for:id:)``.
     public let id: String
     /// The note as the user left it on this device, Markdown.
@@ -27,7 +29,7 @@ private struct RecoveredNoteList: Codable {
 
     var entries: [Entry] = []
 
-    static func key(_ taskID: TaskID) -> String { "recovered_note." + taskID.rawValue }
+    static func key(_ taskID: TaskID) -> String { RecoveredNote.keyPrefix + taskID.rawValue }
 
     /// A list that does not decode counts as empty, so it never stops a sync.
     static func read(_ taskID: TaskID, in tx: any LocalStoreTransaction) throws -> RecoveredNoteList {

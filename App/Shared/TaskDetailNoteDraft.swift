@@ -110,6 +110,48 @@ private struct NoteDraftNoticeWords: View {
     }
 }
 
+/// An edit that was saved locally and later superseded by a web document.
+/// Unlike unsaved typing this copy survives closing the window.
+struct OfflineNoteNotice: View {
+    let model: TaskDetailModel
+    let note: TaskDetailModel.OfflineNote
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let text = UnsavedNoteDraftPresentation(draft: note.text, locale: locale)
+        VStack(alignment: .leading, spacing: 8) {
+            NoteDraftNoticeWords(
+                title: String(localized: "Your offline note is still on this device.", table: "SignIn", locale: locale),
+                detail: String(
+                    localized:
+                        "The web app converted this note to a document. Copy your draft to keep your changes elsewhere.",
+                    table: "SignIn", locale: locale))
+            Text(verbatim: note.text)
+                .foregroundStyle(.secondaryText)
+                .textSelection(.enabled)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("offline-note-text")
+            NoteDraftCopyButton(
+                title: text.copyTitle, copiedText: text.copiedText, text: note.text, identifier: "offline-note-copy")
+            if model.discardOfflineNoteFailed {
+                let message = String(
+                    localized: "The draft could not be discarded. Try again.", table: "SignIn", locale: locale)
+                Text(verbatim: message)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .onAppear { AccessibilityNotification.Announcement(message).post() }
+            }
+            Button(role: .destructive) {
+                Task { await model.discardOfflineNote(note) }
+            } label: {
+                Text(verbatim: text.discardTitle)
+            }
+            .buttonStyle(.borderless)
+            .accessibilityIdentifier("offline-note-discard")
+        }
+        .id(note.id)
+    }
+}
+
 /// Copies one version's text to the clipboard and says "Copied" for a moment.
 private struct NoteDraftCopyButton: View {
     let title: String

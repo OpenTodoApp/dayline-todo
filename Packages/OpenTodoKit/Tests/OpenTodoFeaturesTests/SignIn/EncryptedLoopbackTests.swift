@@ -26,6 +26,8 @@ struct EncryptedLoopbackTests {
         let child: String
         /// Present when the launcher has Node: a task sealed by standard WebCrypto.
         let web: Web?
+        /// When requested, the local server's bundled web app makes the competing edit.
+        let webUI: Bool?
 
         var customMirror: Mirror { Mirror(self, children: [:]) }
     }
@@ -307,7 +309,9 @@ struct EncryptedLoopbackTests {
                 server: config, transport: network, auth: OpenTodoTokenAuth(token: .init(fixture.firstToken))),
             user: fixture.user, directory: directory)
         let fresh = try await Device(server: server, client: secondClient, user: fixture.user, directory: directory)
-        try await checkRetryAndConflict(third, network: network, other: second, fresh: fresh, raw: secondClient)
+        try await checkRetryAndConflict(
+            third, network: network, other: second, fresh: fresh, raw: secondClient,
+            webUI: fixture.webUI == true ? file : nil)
         await third.session.close()
         await fresh.session.close()
         await first.session.close()
@@ -371,11 +375,30 @@ struct EncryptedLoopbackTests {
         try #require(copy.title == web.revisedTitle && copy.notes == web.notes)
     }
 
+    @MainActor
+    private func checkOfflineCopy(_ repository: LiveRepository, taskID: TaskID, text: String) async throws {
+        let first = TaskLists(repository: repository).detailModel(taskID)
+        let second = TaskLists(repository: repository).detailModel(taskID)
+        let one = Task { await first.run() }
+        let two = Task { await second.run() }
+        defer {
+            one.cancel()
+            two.cancel()
+        }
+        try #require(await eventually { first.offlineNote?.text == text && second.offlineNote == first.offlineNote })
+        let copy = try #require(first.offlineNote)
+        try #require(first.unsavedNoteDraft == nil && first.noteConflict == nil)
+        await first.discardOfflineNote(copy)
+        try #require(await eventually { first.offlineNote == nil && second.offlineNote == nil })
+        try #require(!first.discardOfflineNoteFailed)
+    }
+
     /// The server stores an upload whose answer is lost. The retry must reuse the op IDs, so
     /// nothing is duplicated. Then an offline edit loses its title to a later remote edit,
-    /// while its notes, a field nobody else changed, survive. Everything stays sealed.
+    /// while independent changes survive. The web UI also writes the description when
+    /// converting it to a document. In that case the earlier note loses on the same field.
     private func checkRetryAndConflict(
-        _ device: Device, network: FlakyTransport, other: Device, fresh: Device, raw: OpenTodoClient
+        _ device: Device, network: FlakyTransport, other: Device, fresh: Device, raw: OpenTodoClient, webUI: URL?
     ) async throws {
         try await device.transport.unlock(.passphrase("Dayline cafe\u{301} 🔏"))
         let initial = await device.engine.sync()
@@ -408,40 +431,79 @@ struct EncryptedLoopbackTests {
         let loser = "Offline private title " + UUID().uuidString
         let offlineNote = "Offline private note " + UUID().uuidString
         let offlineChanges = TaskChanges(
-            title: .init(old: title, new: loser), notes: .init(old: note, new: offlineNote))
+            title: .init(old: title, new: loser), notes: .init(old: note, new: offlineNote),
+            priority: .init(old: 4, new: 2))
         try await device.repository.perform(.update(id: .generate(), taskID: id, changes: offlineChanges))
         let offline = await device.engine.sync()
         try #require(offline.outcome == .stopped(.offline) && network.refused > 0)
-        try #require(try await device.database.pendingOps(.sendable, limit: nil).count == 2)
+        let edits = try await device.database.pendingOps(.sendable, limit: nil)
+        try #require(edits.count == 3)
         // Keep the remote edit strictly later on the hybrid clock.
         try await Task.sleep(for: .milliseconds(50))
         let winner = "Remote winning title " + UUID().uuidString
-        let remoteChanges = TaskChanges(title: .init(old: title, new: winner))
-        try await other.repository.perform(.update(id: .generate(), taskID: id, changes: remoteChanges))
-        let remote = await other.engine.sync()
-        try #require(remote.outcome == .completed && remote.opsSent == 1)
+        if let webUI {
+            // Only synthetic task data crosses this barrier. Keep the device offline until
+            // the browser has seen the original note and received its upload response.
+            let edit = ["title": title, "note": note, "winner": winner, "offlineNote": offlineNote, "id": id.rawValue]
+            try JSONEncoder().encode(edit).write(to: webUI.appendingPathExtension("edit"), options: .atomic)
+            let deadline = ContinuousClock.now.advanced(by: .seconds(90))
+            while !FileManager.default.fileExists(atPath: webUI.appendingPathExtension("edited").path) {
+                try #require(ContinuousClock.now < deadline, "The web app did not finish its edit")
+                try await Task.sleep(for: .milliseconds(100))
+            }
+        } else {
+            let remoteChanges = TaskChanges(title: .init(old: title, new: winner))
+            try await other.repository.perform(.update(id: .generate(), taskID: id, changes: remoteChanges))
+            let remote = await other.engine.sync()
+            try #require(remote.outcome == .completed && remote.opsSent == 1)
+        }
         network.set(.online)
         let merged = await device.engine.sync()
-        try #require(merged.outcome == .completed && merged.opsSent == 2)
+        try #require(merged.outcome == .completed && merged.opsSent == 3)
         try #require(try await device.database.pendingOps(.all, limit: nil).isEmpty)
         try #require(device.session.currentStatus == .unlocked && device.session.reviewableEdit == nil)
         let local = try #require(try await device.database.task(id))
-        try #require(local.title == winner && local.notes == offlineNote)
+        let expectedNote = webUI == nil ? offlineNote : note
+        try #require(local.title == winner && local.notes == expectedNote && local.priority == 2)
+        try #require(local.serverFacts.hasNoteDocument == (webUI != nil))
         let back = await other.engine.sync()
         try #require(back.outcome == .completed)
         let mirrored = try #require(try await other.database.task(id))
-        try #require(mirrored.title == winner && mirrored.notes == offlineNote)
+        try #require(mirrored.title == winner && mirrored.notes == expectedNote && mirrored.priority == 2)
         // A replica with no history shows what the server itself kept.
         try await fresh.transport.unlock(
             .recovery("QCAY-FA4E-QWDI-PCEJ-RKFY-ZDMO-R6IJ-DEUT-SSKZ-NF4Y-TGNJ-XHE5-T2PQ-QLMG"))
         let copied = await fresh.engine.sync()
         try #require(copied.outcome == .completed)
         let replica = try #require(try await fresh.database.task(id))
-        try #require(replica.title == winner && replica.notes == offlineNote)
+        try #require(replica.title == winner && replica.notes == expectedNote && replica.priority == 2)
+        let saved = try await device.database.read { try $0.recoveredNote(for: id) }
+        try #require(saved?.text == (webUI == nil ? nil : offlineNote))
+        try #require(try await fresh.database.read { try $0.recoveredNote(for: id) } == nil)
+        if let saved {
+            try await checkOfflineCopy(device.repository, taskID: id, text: saved.text)
+            try #require(try await device.database.read { try $0.recoveredNote(for: id) } == nil)
+            try #require(try await device.database.pendingOps(.all, limit: nil).isEmpty)
+            try #require(try await device.database.task(id)?.notes == expectedNote)
+        }
         let log = try await serverOps(raw).filter { $0.entityId == id.rawValue }
+        try #require(Set(log.map(\.id)).count == log.count)
+        try #require(log.filter { $0.field == "title" }.count == 3)
+        let descriptions = log.filter { $0.field == "description" }
+        try #require(descriptions.count == (webUI == nil ? 2 : 3))
+        if let webUI {
+            let edit = try #require(edits.first { $0.field == "description" })
+            let offlineOp = try #require(descriptions.first { $0.id == edit.id.rawValue })
+            let document = try #require(log.first { $0.field == "notes_doc" })
+            try #require(document.ts > offlineOp.ts)
+            try #require(descriptions.contains { $0.ts == document.ts && $0.device == document.device })
+            // The launcher independently opens the original sealed operation
+            // from the server log and compares it with the offline text.
+            try JSONEncoder().encode([offlineOp]).write(to: webUI.appendingPathExtension("offline"))
+        }
         let text = String(decoding: try JSONEncoder().encode(log), as: UTF8.self)
         for secret in [title, note, loser, offlineNote, winner] { try #require(!text.contains(secret)) }
-        for op in log where ["title", "description"].contains(op.field) {
+        for op in log where ["title", "description", "notes_doc"].contains(op.field) {
             guard case .string(let value) = op.value, value.hasPrefix("enc:v1:") else {
                 Issue.record("A retried or conflicting edit reached the server unsealed")
                 return

@@ -467,7 +467,7 @@ Model: a **field-level last-writer-wins operation log** (a state-based CRDT of L
 | REST 409 `body_changed` / `note_ahead` | Note text changed meanwhile (only with `If-Match`) | [API "Body version"] |
 | History marks an op `lost` | An op that arrived after a newer write to the same field | [SYNC "History"] |
 
-Consequence for design.md's "Conflict" state: a both-versions conflict view is only possible for **refused** ops (server value comes back) and for REST note edits with `If-Match`. Silent LWW overwrites are by design and not reported; detecting them would need client-side comparison of `ts` against local edits (not a server feature).
+Consequence for design.md's "Conflict" state: a both-versions conflict view is only possible for **refused** ops (server value comes back) and for REST note edits with `If-Match`. The server does not report overwritten edits. When the web client converts a note to a document, Dayline compares the acknowledged local note edit with the winning field register at the end of the pull. A local copy for recovery leaves the server’s winner unchanged.
 
 #### The rule in upstream's words (issue #22)
 
